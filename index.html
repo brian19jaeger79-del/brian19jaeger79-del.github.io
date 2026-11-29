@@ -3,34 +3,79 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Herr Jaegers Escape Rooms</title>
+<title>Herr Jaegers Lernwelt</title>
 <style>
-  body{margin:0;min-height:100vh;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;background:linear-gradient(160deg,#1a0b2e,#3b1f5e 60%,#ff5a8a);color:#fff;display:flex;align-items:center;justify-content:center}
-  main{max-width:640px;padding:32px 20px}
+  body{margin:0;min-height:100vh;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;background:linear-gradient(160deg,#1a0b2e,#3b1f5e 60%,#ff5a8a) fixed;color:#fff}
+  main{max-width:680px;margin:0 auto;padding:40px 20px 60px}
   h1{font-size:clamp(28px,6vw,44px);margin:0 0 6px}
-  p{opacity:.85;margin:0 0 24px}
-  a{display:block;background:#fff;color:#1a0b2e;text-decoration:none;border-radius:14px;padding:16px 20px;margin:0 0 12px;font-weight:700;box-shadow:4px 4px 0 #ffc93c}
-  a small{display:block;font-weight:500;opacity:.7;margin-top:4px}
+  .sub{opacity:.85;margin:0 0 22px}
+  .tabs{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 20px}
+  .tabs button{font:inherit;font-weight:700;border:2px solid #ffc93c;background:transparent;color:#fff;border-radius:999px;padding:9px 16px;cursor:pointer}
+  .tabs button[aria-selected=true]{background:#ffc93c;color:#1a0b2e}
+  .tabs button .n{opacity:.7;font-weight:500;margin-left:4px}
+  .panel[hidden]{display:none}
+  .intro{opacity:.8;margin:0 0 14px;font-size:15px}
+  a.card{display:block;background:#fff;color:#1a0b2e;text-decoration:none;border-radius:14px;padding:16px 20px;margin:0 0 12px;font-weight:700;box-shadow:4px 4px 0 #ffc93c;transition:transform .1s}
+  a.card:hover{transform:translate(-1px,-1px);box-shadow:5px 5px 0 #ffc93c}
+  a.card small{display:block;font-weight:500;opacity:.7;margin-top:4px}
+  footer{opacity:.6;font-size:13px;margin-top:30px}
 </style>
 </head>
 <body>
 <main>
-  <h1>Herr Jaegers Escape Rooms</h1>
-  <p>Englisch · Technische Schulen Steinfurt</p>
-  <!-- ROOMS: new escape rooms are added below -->
-  <a href="/whats-yours-is-mine/">🖼 What’s Yours Is Mine<small>Textanalyse · Guardian „Instagram, an artist and the $100,000 selfies“ · Meinung der Autorin über Sprache &amp; Struktur · Englisch-LK · 60–90 Minuten · mit KI-Feedback</small></a>
-  <a href="/lab-lockdown/">🤖 TSST Lockdown<small>KI &amp; Robotik · 13. Klasse · ca. 90 Minuten</small></a>
-  <a href="/romeo-and-juliet/">💌 The Letter Must Arrive<small>Romeo + Juliet (Baz Luhrmann) · 13. Klasse LK</small></a>
-  <a href="/doom-loop/">🌱 Doom Loop<small>Sachtextanalyse · Cavendish „How to break out of the climate doom loop“ · Oberstufe GK · 60–90 Minuten · mit KI-Feedback</small></a>
-  <a href="/grand-theft-gluehwein/">🍷 Grand Theft Glühwein<small>Weihnachtsfeier des Kollegiums · Logikrätsel auf Deutsch · ca. 20 Minuten</small></a>
-  <a href="/slay-the-dragon/">🐉 Slay the Dragon<small>Kurzgeschichte „The Dragon“ · Zusammenfassung &amp; Charakterisierung · Klasse 11 · 60 Minuten</small></a>
-  <a href="/grand-theft-doener-1/">🥙 Grand Theft Döner<small>Simple Past · Klasse 10 · 30 Minuten</small></a>
-  <a href="/grand-theft-doener-2/">🥙 Grand Theft Döner 2: Undercover<small>Simple Present &amp; Present Progressive · Klasse 10 · 30 Minuten</small></a>
-  <a href="/grand-theft-doener-3/">🥙 Grand Theft Döner 3: Tomorrow Never Döners<small>will &amp; going to · Klasse 10 · 45 Minuten</small></a>
-  <a href="/grand-theft-doener-4/">🥙 Grand Theft Döner 4: Been There, Döner That<small>simple past &amp; present perfect · Klasse 10 · 45 Minuten</small></a>
-  <a href="/grand-theft-doener-5/">🥙 Grand Theft Döner 5: Back to the Döner<small>Finale · alle Zeiten gemischt · Klasse 10 · 45 Minuten</small></a>
-  <a href="/grand-theft-doener-6/">🥙 Grand Theft Döner 6: Smooth Operators<small>Adjektive &amp; Adverbien · Klasse 10 · 45 Minuten</small></a>
-  <a href="https://jaegers-escaperooms.netlify.app/abitur-lab/">📚 Abitur Grammar Lab<small>Grammatik-Übungen, Spickzettel &amp; Live-Quiz · Oberstufe</small></a>
+  <h1>Herr Jaegers Lernwelt</h1>
+  <p class="sub">Englisch · Technische Schulen Steinfurt</p>
+  <div class="tabs" role="tablist" id="tabs"></div>
+  <div id="panels"></div>
+  <footer>Lehreransicht: im jeweiligen Raum oben auf „Lehrkraft“ tippen.</footer>
 </main>
+<script>
+/* ======================================================================
+   INHALT – hier neue Reiter oder Seiten ergänzen.
+   Neuer Reiter:  { id:"...", title:"...", intro:"...", items:[ ... ] }
+   Neue Seite:    { icon:"🎯", title:"...", info:"...", href:"/ordner/" }
+   ====================================================================== */
+const SECTIONS = [
+  { id: "escape", title: "🔐 Escape Rooms", intro: "Spielbare Escape Rooms mit Teams, Live-Ranking und Lehreransicht.", items: [
+    { icon: "🖼", title: "What’s Yours Is Mine", info: "Textanalyse · Guardian „Instagram, an artist and the $100,000 selfies“ · Englisch-LK · 60–90 Minuten · mit KI-Feedback", href: "/whats-yours-is-mine/" },
+    { icon: "🤖", title: "TSST Lockdown", info: "KI & Robotik · 13. Klasse · ca. 90 Minuten", href: "/lab-lockdown/" },
+    { icon: "💌", title: "The Letter Must Arrive", info: "Romeo + Juliet (Baz Luhrmann) · 13. Klasse LK", href: "/romeo-and-juliet/" },
+    { icon: "🌱", title: "Doom Loop", info: "Sachtextanalyse · Cavendish „How to break out of the climate doom loop“ · Oberstufe GK · 60–90 Minuten · mit KI-Feedback", href: "/doom-loop/" },
+    { icon: "🐉", title: "Slay the Dragon", info: "Kurzgeschichte „The Dragon“ · Zusammenfassung & Charakterisierung · Klasse 11 · 60 Minuten · mit KI-Feedback", href: "/slay-the-dragon/" },
+    { icon: "🥙", title: "Grand Theft Döner", info: "Simple Past · Klasse 10 · 30 Minuten", href: "/grand-theft-doener-1/" },
+    { icon: "🥙", title: "Grand Theft Döner 2: Undercover", info: "Simple Present & Present Progressive · Klasse 10 · 30 Minuten", href: "/grand-theft-doener-2/" },
+    { icon: "🥙", title: "Grand Theft Döner 3: Tomorrow Never Döners", info: "will & going to · Klasse 10 · 45 Minuten", href: "/grand-theft-doener-3/" },
+    { icon: "🥙", title: "Grand Theft Döner 4: Been There, Döner That", info: "Simple Past & Present Perfect · Klasse 10 · 45 Minuten", href: "/grand-theft-doener-4/" },
+    { icon: "🥙", title: "Grand Theft Döner 5: Back to the Döner", info: "Finale · alle Zeiten gemischt · Klasse 10 · 45 Minuten", href: "/grand-theft-doener-5/" },
+    { icon: "🥙", title: "Grand Theft Döner 6: Smooth Operators", info: "Adjektive & Adverbien · Klasse 10 · 45 Minuten", href: "/grand-theft-doener-6/" },
+  ]},
+  { id: "grammatik", title: "📚 Grammatikseiten", intro: "Übungsseiten zum selbstständigen Lernen und für Live-Quizze in der Klasse.", items: [
+    { icon: "📚", title: "Abitur Grammar Lab", info: "Grammatik-Übungen, Spickzettel & Live-Quiz · Oberstufe", href: "https://jaegers-escaperooms.netlify.app/abitur-lab/" },
+  ]},
+  { id: "kollegium", title: "🎄 Fürs Kollegium", intro: "Spiele und Aktionen für Kolleginnen und Kollegen.", items: [
+    { icon: "🍷", title: "Grand Theft Glühwein", info: "Weihnachtsfeier des Kollegiums · Logikrätsel auf Deutsch · ca. 20 Minuten", href: "/grand-theft-gluehwein/" },
+  ]},
+];
+
+/* ---------- Darstellung (muss nicht angepasst werden) ---------- */
+const tabs = document.getElementById("tabs"), panels = document.getElementById("panels");
+const el = (tag, props = {}, kids = []) => { const e = Object.assign(document.createElement(tag), props); kids.forEach(k => e.append(k)); return e; };
+SECTIONS.forEach(s => {
+  tabs.append(el("button", { role: "tab", id: "tab-" + s.id, onclick: () => show(s.id) }, [s.title, el("span", { className: "n", textContent: "(" + s.items.length + ")" })]));
+  panels.append(el("section", { className: "panel", id: "p-" + s.id, role: "tabpanel" }, [
+    el("p", { className: "intro", textContent: s.intro || "" }),
+    ...s.items.map(i => el("a", { className: "card", href: i.href }, [(i.icon ? i.icon + " " : "") + i.title, el("small", { textContent: i.info || "" })]))
+  ]));
+});
+function show(id) {
+  if (!SECTIONS.some(s => s.id === id)) id = SECTIONS[0].id;
+  SECTIONS.forEach(s => {
+    document.getElementById("tab-" + s.id).setAttribute("aria-selected", s.id === id);
+    document.getElementById("p-" + s.id).hidden = s.id !== id;
+  });
+  history.replaceState(null, "", "#" + id);
+}
+show(location.hash.slice(1));
+</script>
 </body>
 </html>
