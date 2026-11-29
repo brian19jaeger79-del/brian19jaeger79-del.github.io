@@ -4219,7 +4219,7 @@ function showStart(){
   '<div class="foot"><span>Oberstufe · English · Text analysis</span><span>Position · Language · Strategies</span></div>';
   typeOut($("#introSay"),C.intro,0);
   $("#teamName").addEventListener("input",()=>Sfx.key());$("#teamMembers").addEventListener("input",()=>Sfx.key());
-  $("#go").onclick=()=>{const n=$("#teamName").value.trim();if(!n){$("#teamName").focus();toast("Please enter a team name.");return;}Sfx.ac();Sfx.boot();Voice.init();S=newState(n,$("#teamMembers").value.trim(),false);if(window.__ghost){S.ghost=true;window.__ghost=false;}S.view="game";save();route();setTimeout(()=>Voice.speak(ALL[0].atlas,0),900);};
+  $("#go").onclick=()=>{const n=$("#teamName").value.trim();if(!n){$("#teamName").focus();toast("Please enter a team name.");return;}Sfx.ac();Sfx.boot();Voice.init();S=newState(n,$("#teamMembers").value.trim(),false);if(window.__ghost){S.ghost=true;window.__ghost=false;}S.view="game";save();route();if(S.toolsTour||S.test)setTimeout(()=>Voice.speak(ALL[0].atlas,0),900);};
   $("#replayBrief").onclick=()=>{Sfx.ac();unlockAudio();playBriefing();};
   if(S)$("#resume").onclick=()=>{Sfx.ac();Sfx.boot();Voice.init();route();};
 }
@@ -5386,7 +5386,7 @@ document.addEventListener("mouseout",e=>{const m=e.target.closest&&e.target.clos
 addEventListener("scroll",()=>{if(VPOP&&Date.now()-(VPOP._t||0)>600)hideVpop();},true);
 function vocabMark(line){return esc(line).replace(/\b([A-Za-z][A-Za-z’'-]+)\b/g,w=>{const i=VMAP[w.toLowerCase()];return i==null?w:'<span class="vmark" data-v="'+i+'" role="button" tabindex="0">'+w+"</span>";});}
 const VMAP=(()=>{const m={},SKIP=["financial","impact","emissions","acceptance","bring"];C.vocab.forEach((v,i)=>{const core=v.w.replace(/^to /,"").replace(/\b(sth|sb|sth to sb)\b.*$/,"").trim().split(" ").filter(x=>!SKIP.includes(x)&&!["the","at","off","into","up","out","through"].includes(x));if(!core.length)return;const k=core.length===1?core[0]:core.slice().sort((a,b)=>b.length-a.length)[0];[k,k+"s",k+"es",k+"ing",k.replace(/e$/,"")+"ing",k.replace(/y$/,"ies"),k+"d",k+"ed"].forEach(x=>{if(x&&x.length>3&&m[x.toLowerCase()]==null)m[x.toLowerCase()]=i;});});return m;})();
-function toolsTour(){if(!S||document.querySelector(".tooltour"))return;const m=document.createElement("div");m.className="apop tooltour";
+function toolsTour(){if(!S||document.querySelector(".tooltour"))return;try{Voice.stop();}catch(e){}const m=document.createElement("div");m.className="apop tooltour";
   m.innerHTML='<div class="apbox" role="dialog" aria-modal="true" aria-labelledby="ttT"><span class="aplab">Your three tools · top right</span><h3 id="ttT">Always there when you need them</h3>'+
    '<div class="ttgrid"><div><b>📄 Text</b><span>Cavendish’s column with <b>line numbers</b>. The lines for each loop are highlighted. Quote like this: “…” (l. 38).</span></div>'+
    '<div><b>📖 Vocab</b><span>Difficult words with <b>German translation</b> and line number – tap the line to jump to the word.</span></div>'+
