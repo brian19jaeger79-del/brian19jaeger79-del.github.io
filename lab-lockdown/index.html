@@ -929,7 +929,7 @@ body.spot .bar{filter:brightness(.35) blur(1px);pointer-events:none}
 <script src="config.js"></script>
 </head>
 <body>
-<script src="/warp-in.js"></script>
+<script src="/warp-in.js"></script><script src="/lib/ipad-guard.js"></script>
 <canvas id="bgfx" aria-hidden="true"></canvas><div class="vignette" aria-hidden="true"></div>
 <header class="bar"><div class="in"><div class="brand"><svg class="mark" viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="18" fill="none" stroke="#46e6dc" stroke-width="1.5" stroke-dasharray="3 3"/><circle cx="20" cy="20" r="12" fill="none" stroke="#a996ff" stroke-width="2"/><circle cx="20" cy="20" r="5" fill="#a996ff"/></svg><span>TSST Lockdown<small>Technische Schulen Steinfurt</small></span></div><button type="button" class="tbtn" id="tLink" title="Lehreransicht öffnen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 2 8l10 5 8-4v6h2V8z M6 12v4c0 1.7 2.7 3 6 3s6-1.3 6-3v-4l-6 3z" fill="currentColor"/></svg>Lehrkraft</button><div class="spacer"></div><div class="stats" id="stats"></div></div></header>
 <div class="wrap"><main id="view"></main></div>
@@ -3399,10 +3399,13 @@ const Voice={on:true,tts:null,ready:null,
   init(){try{if("speechSynthesis" in window){speechSynthesis.getVoices();speechSynthesis.onvoiceschanged=()=>speechSynthesis.getVoices();}}catch(e){}if(this.ready)return this.ready;this.ready=(async()=>{try{if(window.claude&&typeof window.claude.use==="function"){this.tts=await Promise.race([window.claude.use("tts"),wait(6000).then(()=>null)]);}}catch(e){this.tts=null;}})();try{if("speechSynthesis" in window)speechSynthesis.getVoices();}catch(e){}return this.ready;},
   pickVoice(){let vs=[];try{vs=speechSynthesis.getVoices();}catch(e){}for(const r of VOICE_PREF){const v=vs.find(v=>r.test(v.name)&&/^en/i.test(v.lang));if(v)return v;}return vs.find(v=>/en[-_]GB/i.test(v.lang))||vs.find(v=>/^en/i.test(v.lang))||null;},
   chunks(t){return (t.match(/[^.!?,…]+[.!?,…]*/g)||[t]).map(x=>x.trim()).filter(Boolean);},
-  bufs:{},cur:null,
+  bufs:{},bufOrder:[],
+  // iPad-Speicher schonen: nur die letzten 6 dekodierten Sprachclips behalten
+  keep(text,b){this.bufs[text]=b;this.bufOrder=this.bufOrder.filter(k=>k!==text);this.bufOrder.push(text);while(this.bufOrder.length>6){delete this.bufs[this.bufOrder.shift()];}},
+  cur:null,
   playClip(text,onEnd){const ctx=Sfx.ac();const c=CLIPS[text];if(!ctx||!c)return false;this.stop();this.onEnd=onEnd||null;const tok=++this.tok;
     const go=buf=>{if(tok!==this.tok)return;const src=ctx.createBufferSource(),g=ctx.createGain();g.gain.value=1.15;src.buffer=buf;src.connect(g).connect(Sfx.out);this.cur=src;Sfx.bed(true,buf.duration*1000+600);if(c.l>0.6)this.noise(c.l*0.6);src.onended=()=>{if(this.cur===src){this.cur=null;Sfx.bed(false);this.done();}};src.start();};
-    if(this.bufs[text])go(this.bufs[text]);else{try{const bin=atob(c.a),u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);ctx.decodeAudioData(u.buffer,b=>{this.bufs[text]=b;go(b);},()=>{if(tok===this.tok)this.browser(text,c.l,onEnd);});}catch(e){return false;}}
+    if(this.bufs[text])go(this.bufs[text]);else{try{const bin=atob(c.a),u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);ctx.decodeAudioData(u.buffer,b=>{this.keep(text,b);go(b);},()=>{if(tok===this.tok)this.browser(text,c.l,onEnd);});}catch(e){return false;}}
     return true;},
   tok:0,
   speakSeq(list,lvl,onEnd){const next=i=>{if(i>=list.length){if(onEnd)onEnd();return;}this.speak(list[i],lvl,()=>setTimeout(()=>next(i+1),250));};next(0);},
@@ -3416,7 +3419,7 @@ const Voice={on:true,tts:null,ready:null,
       mk(1,0.22+(L-0.4)*0.55,0.15);                       // 2nd voice: distorted synthetic double
       if(L>=0.6)mk(0.74,0.16+(L-0.6)*0.45,0.3);           // 3rd voice: deep, almost male
       if(L>=0.85)mk(1.22,0.12,0.45);};                    // 4th voice: thin, high glitch
-    if(this.bufs[text])go(this.bufs[text]);else{try{const bin=atob(c.a),u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);ctx.decodeAudioData(u.buffer,b=>{this.bufs[text]=b;go(b);},()=>{});}catch(e){}}},
+    if(this.bufs[text])go(this.bufs[text]);else{try{const bin=atob(c.a),u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);ctx.decodeAudioData(u.buffer,b=>{this.keep(text,b);go(b);},()=>{});}catch(e){}}},
   layers:[],
   pickDe(){let vs=[];try{vs=speechSynthesis.getVoices();}catch(e){}const de=vs.filter(v=>/^de/i.test(v.lang));return de.find(v=>/anna|petra|helena|katja|vicki|hedda|marlene|female|weiblich|google deutsch/i.test(v.name))||de[0]||null;},
   browser(text,lvl,onEnd){this.onEnd=onEnd||null;lvl=lvl||0;const t=sayFix(glitchify(text,lvl)),r=rng(t+"#v");let parts=this.chunks(t);
