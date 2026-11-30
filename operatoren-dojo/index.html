@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Operator Dojo · Abi-Operatoren trainieren</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Shippori+Mincho+B1:wght@700;800&family=Zen+Kaku+Gothic+New:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+/* VOICE: ruhiges Dojo – konzentriert, ein bisschen feierlich, mit Augenzwinkern
+   IDEA: Operatoren wie Kampfkunst-Techniken lernen, Gürtel für Gürtel bis zum schwarzen Gürtel
+   COLOUR/TYPE: Reispapier, Tusche-Schwarz, Sonnenrot, Gürtelfarben; Shippori Mincho + Zen Kaku Gothic */
+:root{--paper:#f5efe2;--paper2:#fbf8f1;--ink:#1d1a17;--red:#c8312b;--mut:#7a7267;--line:#e3d9c4;--I:#3d8b5a;--II:#c27c0e;--III:#b3261e}
+*{box-sizing:border-box;min-width:0}
+html{background:var(--paper)}
+body{margin:0;color:var(--ink);font:17px/1.6 "Zen Kaku Gothic New",system-ui,sans-serif;
+  background:radial-gradient(circle at 88% 8%,rgba(200,49,43,.16) 0 120px,transparent 121px),repeating-linear-gradient(0deg,transparent 0 3px,rgba(0,0,0,.012) 3px 4px),var(--paper)}
+.wrap{max-width:960px;margin:0 auto;padding:18px max(4vw,16px) 60px}
+a{color:var(--red)}
+.top{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.back{font-weight:700;text-decoration:none}
+.pill{border:2px solid var(--line);background:var(--paper2);border-radius:999px;padding:6px 14px;font:700 14px "Zen Kaku Gothic New";color:var(--ink);cursor:pointer}
+h1{font:800 clamp(36px,6vw,64px)/1 "Shippori Mincho B1";margin:28px 0 4px;letter-spacing:-.01em}
+h1 .k{color:var(--red)}
+h2{font:800 28px/1.2 "Shippori Mincho B1";margin:0 0 10px}
+.lede{color:var(--mut);max-width:620px}
+.belts{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px;margin:22px 0}
+.belt{position:relative;text-align:left;border:0;border-radius:18px;padding:18px 18px 16px;background:var(--paper2);cursor:pointer;color:var(--ink);box-shadow:0 8px 24px rgba(29,26,23,.08);font:inherit;overflow:hidden}
+.belt::before{content:"";position:absolute;left:0;right:0;top:44px;height:16px;background:var(--c);box-shadow:0 2px 0 rgba(0,0,0,.15)}
+.belt::after{content:"";position:absolute;right:28px;top:36px;width:22px;height:34px;background:var(--c);border-radius:3px;transform:rotate(18deg);box-shadow:0 2px 0 rgba(0,0,0,.15)}
+.belt b{font:800 22px "Shippori Mincho B1";display:block;margin-top:52px}
+.belt span{color:var(--mut);font-size:15px;display:block}
+.belt .stars{font-size:14px;color:var(--red);font-weight:700;margin-top:6px}
+.belt.lockd{opacity:.5}
+.mat{background:var(--paper2);border-radius:22px;padding:clamp(18px,3vw,30px);box-shadow:0 10px 30px rgba(29,26,23,.08);margin:18px 0}
+.prog{height:8px;border-radius:8px;background:var(--line);overflow:hidden;margin-bottom:16px}
+.prog i{display:block;height:100%;background:var(--red);transition:width .3s}
+.q{font:800 clamp(22px,3.4vw,32px)/1.3 "Shippori Mincho B1";margin:6px 0 18px}
+.q.snip{font:500 clamp(17px,2.2vw,20px)/1.6 "Zen Kaku Gothic New";background:#fff;border-left:5px solid var(--ink);padding:14px 16px;border-radius:8px;font-style:italic}
+.ask{color:var(--mut);font-weight:700;text-transform:uppercase;letter-spacing:.1em;font-size:13px}
+.opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px}
+.opts button{min-height:58px;border-radius:14px;border:3px solid var(--line);background:#fff;font:700 18px "Zen Kaku Gothic New";cursor:pointer;color:var(--ink);padding:8px 12px;transition:transform .1s}
+.opts button:active{transform:scale(.97)}
+.opts button.ok{border-color:var(--I);background:#e4f3ea}
+.opts button.no{border-color:var(--III);background:#fbe5e3}
+.afb{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.afb button{min-height:90px;border-radius:16px;border:0;color:#fff;font:800 30px "Shippori Mincho B1";cursor:pointer}
+.afb button small{display:block;font:700 13px "Zen Kaku Gothic New";opacity:.9}
+.afb [data-v="I"]{background:var(--I)}.afb [data-v="II"]{background:var(--II)}.afb [data-v="III"]{background:var(--III)}
+.why{margin-top:16px;padding:12px 16px;border-radius:12px;background:#f3ecdc;display:none}
+.why.on{display:block}
+.btn{display:inline-flex;align-items:center;gap:8px;min-height:50px;padding:0 22px;border-radius:14px;border:0;background:var(--ink);color:#fff;font:700 17px "Zen Kaku Gothic New";cursor:pointer}
+.btn.red{background:var(--red)}
+.btn.ghost{background:#fff;color:var(--ink);border:2px solid var(--line)}
+.btns{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
+/* Lernkarten */
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px}
+.fc{perspective:900px;min-height:220px;cursor:pointer;border:0;background:none;padding:0;font:inherit;text-align:left;color:var(--ink)}
+.fc .in{position:relative;width:100%;height:100%;min-height:220px;transition:transform .5s;transform-style:preserve-3d}
+.fc.flip .in{transform:rotateY(180deg)}
+.fc .f,.fc .b{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:18px;padding:16px;background:#fff;box-shadow:0 6px 18px rgba(29,26,23,.08);border-top:8px solid var(--c)}
+.fc .f{display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center}
+.fc .f b{font:800 30px "Shippori Mincho B1"}
+.fc .f span{font-weight:700;color:var(--c)}
+.fc .b{transform:rotateY(180deg);font-size:14.5px;overflow:auto}
+.fc .b b{display:block}
+.tag{display:inline-block;border-radius:999px;padding:1px 10px;font:700 12px "Zen Kaku Gothic New";color:#fff;background:var(--c)}
+.result{text-align:center}
+.result .big{font:800 72px "Shippori Mincho B1";color:var(--red)}
+.hanko{display:inline-block;border:5px solid var(--red);color:var(--red);border-radius:14px;padding:6px 18px;font:800 28px "Shippori Mincho B1";transform:rotate(-6deg);animation:st .45s cubic-bezier(.2,1.6,.4,1)}
+@keyframes st{from{transform:rotate(-6deg) scale(2.4);opacity:0}}
+.streak{float:right;font-weight:700;color:var(--red)}
+@media (max-width:560px){.afb button{font-size:24px;min-height:74px}}
+</style>
+</head>
+<body>
+<script src="/warp-in.js"></script>
+<div class="wrap">
+  <div class="top"><a class="back" href="/#englisch">← Lernwelt</a><button class="pill" id="sound"></button></div>
+  <main id="app"></main>
+</div>
+<script src="/lib/lw-kit.js"></script>
+<script>
+{
+const $=s=>document.querySelector(s),app=$("#app"),esc=LW.esc,S=LW.sfx;
+const gong=()=>{LW.tone(98,2.4,{vol:.2,atk:.01});LW.tone(147,2,{vol:.08});LW.tone(196,1.6,{vol:.05});};
+const wood=()=>{LW.tone(880,.08,{type:"triangle",vol:.18,to:820});LW.tone(1320,.12,{type:"sine",vol:.06,at:.05});};
+$("#sound").onclick=()=>{LW.setSound(!LW.soundOn);ps();};const ps=()=>$("#sound").textContent=LW.soundOn?"🔊 Sound":"🔇 Sound";ps();
+
+/* Operatoren nach der Operatorenliste Englisch (abitur.nrw / IQB) – Erläuterungen in eigenen Worten */
+const OPS=[
+ {op:"describe",afb:"I",de:"beschreiben",mean:"Say in detail what someone or something is like – without interpreting.",task:"Describe the situation of the family at the beginning of the story.",do:"Neutral, precise details; present tense.",dont:"No interpretation, no opinion."},
+ {op:"outline",afb:"I",de:"umreißen, in Grundzügen darstellen",mean:"Give the main points or general structure of something in a short form.",task:"Outline the narrator's living conditions.",do:"Main points only, own words, structured.",dont:"No details, no quotations, no opinion."},
+ {op:"summarise / sum up",afb:"I",de:"zusammenfassen",mean:"Give a short version of the main ideas of a text in your own words.",task:"Summarise the information the article gives about e-scooters.",do:"Topic sentence, main ideas, simple present, own words.",dont:"No quotations, no examples, no own opinion."},
+ {op:"point out",afb:"I",de:"aufzeigen, herausstellen",mean:"Find certain aspects in the text and present them briefly.",task:"Point out the effects of climate change mentioned in the text.",do:"Name exactly the aspects asked for, briefly.",dont:"No long explanations, no opinion."},
+ {op:"explain",afb:"II",de:"erklären, erläutern",mean:"Make clear WHY or HOW something is the way it is, using the text and its context.",task:"Explain why the protagonist doubts the American Dream.",do:"Give reasons and connections; refer to the text.",dont:"Not just repeat what happens."},
+ {op:"analyse / examine",afb:"II",de:"analysieren, untersuchen",mean:"Look at specific aspects in detail and explain how language and structure create an effect.",task:"Analyse how the author tries to convince the reader.",do:"Thesis, PEEL paragraphs, quotations with line numbers, effect on the reader.",dont:"No list of devices without effect, no summary, no 'I/we/you'."},
+ {op:"compare",afb:"II",de:"vergleichen",mean:"Point out similarities AND differences between two or more things according to certain aspects.",task:"Compare the attitudes of the two characters towards technology.",do:"Use aspects; whereas, while, both, in contrast to …",dont:"Not two separate descriptions one after the other."},
+ {op:"characterise",afb:"II",de:"charakterisieren",mean:"Describe and analyse a character's traits, behaviour and development with evidence from the text.",task:"Write a characterisation of the narrator.",do:"Traits + evidence (quotations), direct and indirect characterisation.",dont:"Not just retell the plot."},
+ {op:"assess / evaluate",afb:"III",de:"beurteilen, bewerten",mean:"Give a well-founded judgement on the value, quality or effectiveness of something.",task:"Assess whether the central image of the cartoon is appropriate.",do:"Criteria, arguments, examples, clear judgement.",dont:"No judgement without reasons."},
+ {op:"comment (on)",afb:"III",de:"Stellung nehmen, kommentieren",mean:"Give your own opinion on a statement or topic and support it with arguments and examples.",task:"Comment on the author's claim that school should start later.",do:"Clear opinion, arguments + examples, counter-argument, conclusion.",dont:"No opinion without arguments; don't just summarise."},
+ {op:"discuss",afb:"III",de:"erörtern, diskutieren",mean:"Weigh up arguments for and against something and come to a well-founded conclusion.",task:"Discuss whether social media should be banned for under-16s.",do:"Pro and con, weighed against each other, conclusion.",dont:"Not only one side."},
+ {op:"write (+ text type)",afb:"III",de:"(eine Textsorte) verfassen",mean:"Produce a text with the typical features of the text type asked for (letter, speech, blog …).",task:"Write a letter to the editor in response to the article.",do:"Typical features of the text type, addressee, register.",dont:"Don't ignore the text type or the addressee."},
+];
+const SNIPS=[
+ {t:"The article deals with the rise of e-scooters in big cities. The author states that they reduce traffic but also cause accidents and create waste because they break quickly.",op:"summarise / sum up",why:"Main ideas, own words, no quotes, no opinion → summary."},
+ {t:"By calling the problem 'a ticking time bomb' (l. 12), the author creates a sense of urgency, which makes the reader feel that action is needed immediately.",op:"analyse / examine",why:"Quote + line number + effect on the reader → analysis."},
+ {t:"In my view, the demand for a later school start is convincing, because teenagers need more sleep. Critics may say that … However, …",op:"comment (on)",why:"Own opinion with arguments and a counter-argument → comment."},
+ {t:"The cartoon shows an old man sitting on a park bench. Next to him, three teenagers are staring at their smartphones.",op:"describe",why:"Only what can be seen, no interpretation → description."},
+ {t:"The narrator is afraid of the city because he grew up in a tiny village and has never been surrounded by so many strangers.",op:"explain",why:"Gives the reason WHY → explanation."},
+ {t:"While Ann regards technology as a great chance, Ben sees it as a threat. Both, however, agree that young people need to learn about it.",op:"compare",why:"Differences AND similarities (while, both) → comparison."},
+ {t:"On the one hand, a ban would protect young people from cyberbullying. On the other hand, … Weighing up both sides, a strict ban seems …",op:"discuss",why:"Pro and con weighed up, then a conclusion → discussion."},
+ {t:"The image of the drowning city is effective because it shocks the viewer, but it exaggerates the danger, so it is only partly appropriate.",op:"assess / evaluate",why:"Judges the quality/effectiveness with reasons → assessment."},
+ {t:"The text mentions three effects: rising sea levels, longer droughts and more extreme storms.",op:"point out",why:"Briefly presents certain aspects from the text → point out."},
+ {t:"Mary is very ambitious, which becomes clear when she says 'I will be the first in our family to go to university' (l. 4).",op:"characterise",why:"Character trait + evidence from the text → characterisation."},
+ {t:"Dear Editor, I am writing in response to your article 'Phones out of schools!' published on 3 March …",op:"write (+ text type)",why:"Typical features of a letter to the editor → write (text type)."},
+ {t:"In short, the narrator moves from his village to London, finds a job in a factory and slowly loses contact with his family.",op:"outline",why:"Main stages in short form, no details → outline."},
+];
+const FAILS=[
+ {t:"Summary: 'The author says that school starts \"far too early\" (l. 3), which I totally agree with.'",a:"Quotation and own opinion",o:["Quotation and own opinion","Too short","Wrong tense"],why:"A summary contains no quotations and no opinion."},
+ {t:"Analysis: 'The author uses a metaphor, an enumeration and a rhetorical question.'",a:"Devices are only named, the effect is missing",o:["Devices are only named, the effect is missing","Too many quotations","It should be in the past tense"],why:"Always explain the effect on the reader (PEEL: Explanation)."},
+ {t:"Analysis intro: 'The article \"Doom loop\" was written by Camilla Cavendish and published in 2023 in the FT.'",a:"Title/author/year belong to the reading comprehension, not to the analysis intro",o:["Title/author/year belong to the reading comprehension, not to the analysis intro","The date format is wrong","It's too short"],why:"The analysis starts directly with a thesis: what the author thinks + how it becomes visible."},
+ {t:"Analysis: 'We all know that climate change is dangerous, and you can see that the author agrees.'",a:"'We' and 'you' – not objective",o:["'We' and 'you' – not objective","Wrong linking word","It's a summary"],why:"Use 'the reader' or 'people' instead of including yourself."},
+ {t:"Comment: 'I think the idea is bad.'",a:"Opinion without arguments",o:["Opinion without arguments","Too formal","Wrong operator"],why:"A comment needs arguments and examples."},
+ {t:"Describe: 'The cartoon shows a sad old man, probably because society has forgotten the elderly.'",a:"Interpretation instead of description",o:["Interpretation instead of description","Too many details","No quotation"],why:"Describe only what you see – interpretation comes later."},
+ {t:"Compare: 'Ann likes technology. She uses it a lot. Ben doesn't like technology. He is afraid of it.'",a:"No direct comparison – just two descriptions",o:["No direct comparison – just two descriptions","Too much opinion","Wrong tense"],why:"Link the two sides directly: whereas, while, in contrast to, both …"},
+ {t:"Discuss: 'Social media is great because you can talk to friends, share photos and watch videos. That's why it should never be banned.'",a:"Only one side is considered",o:["Only one side is considered","No quotations","Too formal"],why:"Discuss = pro AND con, then a weighed conclusion."},
+];
+const TWIN=["outline","summarise / sum up"],clash=(a,b)=>TWIN.includes(a)&&TWIN.includes(b);
+const COL={I:"var(--I)",II:"var(--II)",III:"var(--III)"};
+const BELTS=[
+ {id:"white",name:"Weißer Gürtel",c:"#ffffff",sub:"Lernkarten: alle Operatoren kennenlernen",mode:"cards"},
+ {id:"yellow",name:"Gelber Gürtel",c:"#f5c518",sub:"Anforderungsbereich I, II oder III?",mode:"afb"},
+ {id:"orange",name:"Oranger Gürtel",c:"#f08a24",sub:"Was verlangt der Operator?",mode:"mean"},
+ {id:"green",name:"Grüner Gürtel",c:"#3d8b5a",sub:"Welcher Operator passt zur Antwort?",mode:"snip"},
+ {id:"blue",name:"Blauer Gürtel",c:"#2f5fb3",sub:"Fehler finden: Was ist hier falsch?",mode:"fail"},
+ {id:"black",name:"Schwarzer Gürtel",c:"#1d1a17",sub:"Meisterprüfung: alles gemischt",mode:"mix"},
+];
+let best=LW.load("od-best",{});
+
+function home(){
+  app.innerHTML=`<h1>Operator <span class="k">Dojo</span></h1><p class="lede">Analyse, comment, discuss … wer die Operatoren beherrscht, beantwortet die Aufgabe richtig. Trainiere Gürtel für Gürtel – ab 80 % gibt's den Stempel.</p>
+  <div class="belts">${BELTS.map(b=>`<button class="belt" data-b="${b.id}" style="--c:${b.c}"><b>${b.name}</b><span>${b.sub}</span><div class="stars">${best[b.id]!=null?"Bestwert: "+best[b.id]+" %"+(best[b.id]>=80?" · 🥋 bestanden":""):"&nbsp;"}</div></button>`).join("")}</div>`;
+  app.querySelectorAll("[data-b]").forEach(b=>b.onclick=()=>{const belt=BELTS.find(x=>x.id===b.dataset.b);gong();belt.mode==="cards"?cards():quiz(belt);});
+}
+function cards(){
+  app.innerHTML=`<p><a href="#" id="bk">← Dojo</a></p><h2>Weißer Gürtel · Lernkarten</h2><p class="lede">Tippe auf eine Karte, um sie umzudrehen.</p>
+  <div class="cards">${OPS.map(o=>`<button class="fc" style="--c:${COL[o.afb]}"><div class="in"><div class="f"><span class="tag">AFB ${o.afb}</span><b>${esc(o.op)}</b><span>${esc(o.de)}</span></div>
+  <div class="b"><b>${esc(o.mean)}</b><p style="margin:6px 0"><i>${esc(o.task)}</i></p><p style="margin:4px 0">✅ ${esc(o.do)}</p><p style="margin:4px 0">⛔ ${esc(o.dont)}</p></div></div></button>`).join("")}</div>
+  <div class="btns"><button class="btn red" id="done">Gelesen – zum gelben Gürtel</button></div>`;
+  app.querySelectorAll(".fc").forEach(c=>c.onclick=()=>{c.classList.toggle("flip");S.whoosh();});
+  $("#bk").onclick=e=>{e.preventDefault();home();};
+  $("#done").onclick=()=>{best.white=100;LW.save("od-best",best);quiz(BELTS[1]);};
+}
+function makeQ(mode){
+  if(mode==="afb"){const o=LW.pick(OPS);return{kind:"afb",ask:"Welcher Anforderungsbereich?",q:o.op,a:o.afb,why:`<b>${esc(o.op)}</b> gehört zu AFB ${o.afb}: ${esc(o.mean)}`};}
+  if(mode==="mean"){const o=LW.pick(OPS),opts=LW.shuffle([o,...LW.shuffle(OPS.filter(x=>x!==o&&!clash(x.op,o.op))).slice(0,3)]);return{kind:"opt",ask:"Welcher Operator verlangt das?",q:o.mean,a:o.op,opts:opts.map(x=>x.op),why:`<b>${esc(o.op)}</b> (AFB ${o.afb}) – Beispiel: <i>${esc(o.task)}</i>`};}
+  if(mode==="snip"){const s=LW.pick(SNIPS),opts=LW.shuffle([s.op,...LW.shuffle(OPS.map(x=>x.op).filter(x=>x!==s.op&&!clash(x,s.op))).slice(0,3)]);return{kind:"opt",snip:1,ask:"Diese Antwort erfüllt welchen Operator?",q:s.t,a:s.op,opts,why:esc(s.why)};}
+  if(mode==="fail"){const f=LW.pick(FAILS);return{kind:"opt",snip:1,ask:"Was ist hier falsch?",q:f.t,a:f.a,opts:LW.shuffle(f.o),why:esc(f.why)};}
+  return makeQ(LW.pick(["afb","mean","snip","fail"]));
+}
+function quiz(belt){
+  const N=belt.mode==="mix"?15:10;let i=0,right=0,streak=0,used=new Set();
+  const next=()=>{
+    if(i>=N)return result();
+    let q,t=0;do{q=makeQ(belt.mode);t++;}while(used.has(q.q)&&t<20);used.add(q.q);
+    app.innerHTML=`<p><a href="#" id="bk">← Dojo</a></p><div class="mat" style="border-top:10px solid ${belt.c==="#ffffff"?"#ddd":belt.c}">
+    <div class="prog"><i style="width:${i/N*100}%"></i></div><span class="streak">${streak>=3?"🔥 "+streak:""}</span><div class="ask">${belt.name} · ${i+1}/${N} · ${q.ask}</div>
+    <div class="q ${q.snip?"snip":""}">${esc(q.q)}</div>
+    ${q.kind==="afb"?`<div class="afb">${["I","II","III"].map(v=>`<button data-v="${v}">${v}<small>${{I:"Wiedergeben",II:"Anwenden / Analysieren",III:"Beurteilen / Gestalten"}[v]}</small></button>`).join("")}</div>`
+      :`<div class="opts">${q.opts.map(o=>`<button data-v="${esc(o)}">${esc(o)}</button>`).join("")}</div>`}
+    <div class="why" id="why"></div><div class="btns" id="nx" hidden><button class="btn">Weiter →</button></div></div>`;
+    $("#bk").onclick=e=>{e.preventDefault();home();};
+    app.querySelectorAll("[data-v]").forEach(b=>b.onclick=()=>{
+      const ok=b.dataset.v===q.a;app.querySelectorAll("[data-v]").forEach(x=>{x.disabled=true;if(x.dataset.v===q.a)x.classList.add("ok");});
+      if(ok){right++;streak++;wood();}else{b.classList.add("no");streak=0;S.bad();}
+      $("#why").innerHTML=(ok?"✅ ":"❌ ")+q.why;$("#why").classList.add("on");$("#nx").hidden=false;
+      $("#nx button").onclick=()=>{i++;next();};$("#nx button").focus();
+    });
+  };
+  const result=()=>{const p=Math.round(right/N*100),pass=p>=80;if(best[belt.id]==null||p>best[belt.id])best[belt.id]=p;LW.save("od-best",best);
+    const nb=BELTS[BELTS.indexOf(belt)+1];
+    app.innerHTML=`<div class="mat result"><div class="ask">${belt.name}</div><div class="big">${p} %</div><p>${right} von ${N} richtig</p>
+    ${pass?`<div class="hanko">合格 bestanden</div><p style="margin-top:18px">Stark! ${nb?"Der "+nb.name+" wartet.":"Du bist Operator-Meister. 🥋"}</p>`:`<p>Noch ${Math.ceil(.8*N)-right} richtige Antwort(en) bis zum Gürtel. Nochmal!</p>`}
+    <div class="btns" style="justify-content:center"><button class="btn ghost" id="re">↻ Nochmal</button>${pass&&nb?`<button class="btn red" id="nb">${nb.name} →</button>`:""}<button class="btn ghost" id="hm">Dojo</button></div></div>`;
+    pass?(gong(),setTimeout(()=>S.fanfare(),300)):S.pop();
+    $("#re").onclick=()=>quiz(belt);$("#hm").onclick=home;if($("#nb"))$("#nb").onclick=()=>quiz(nb);
+  };
+  next();
+}
+home();
+}
+</script>
+</body>
+</html>

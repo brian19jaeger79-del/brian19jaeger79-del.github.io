@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Talk Roulette · ON AIR</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bungee&family=DM+Sans:opsz,wght@9..40,400;9..40,700;9..40,900&display=swap" rel="stylesheet">
+<style>
+/* VOICE: Radiostudio kurz vor der Live-Sendung – Spannung, Applaus, „You're on air!“
+   IDEA: Themen-Roulette dreht, ON-AIR-Lampe geht an, Countdown läuft
+   COLOUR/TYPE: Studio-Anthrazit, ON-AIR-Rot, VU-Meter-Grün/Gelb; Bungee + DM Sans */
+:root{--bg:#121216;--panel:#1d1d24;--panel2:#26262f;--red:#ff3b3b;--glow:rgba(255,59,59,.55);--green:#3ddc84;--amber:#ffb627;--txt:#f4f1ea;--mut:#9a98a6}
+*{box-sizing:border-box;min-width:0}
+html{background:var(--bg)}
+body{margin:0;color:var(--txt);font:17px/1.5 "DM Sans",system-ui,sans-serif;min-height:100vh;
+  background:radial-gradient(900px 500px at 50% -20%,rgba(255,59,59,.12),transparent 60%),repeating-linear-gradient(90deg,#15151a 0 22px,#131318 22px 44px)}
+.wrap{max-width:1180px;margin:0 auto;padding:16px max(3vw,14px) 40px}
+a{color:var(--amber)}
+.top{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.back{font-weight:700;text-decoration:none}
+.pill{border:2px solid #3a3a46;background:var(--panel);border-radius:999px;padding:6px 14px;font:700 14px "DM Sans";color:var(--txt);cursor:pointer}
+.head{display:flex;align-items:center;gap:18px;margin:18px 0 10px;flex-wrap:wrap}
+.onair{font:400 clamp(22px,3.4vw,34px) Bungee;padding:8px 18px;border-radius:12px;border:4px solid #3a2222;color:#5a2a2a;background:#2a1414;transition:all .3s;letter-spacing:.06em}
+.onair.live{color:#fff;background:var(--red);border-color:#ffb0b0;box-shadow:0 0 30px var(--glow),0 0 80px var(--glow);animation:hum 1.6s ease-in-out infinite}
+@keyframes hum{50%{box-shadow:0 0 20px var(--glow),0 0 50px var(--glow)}}
+h1{font:400 clamp(30px,5vw,54px)/1 Bungee;margin:0;letter-spacing:.02em}
+h1 small{display:block;font:700 16px "DM Sans";color:var(--mut);letter-spacing:0;margin-top:6px}
+.grid{display:grid;grid-template-columns:1fr 330px;gap:16px}
+.panel{background:var(--panel);border:2px solid #2c2c36;border-radius:20px;padding:16px}
+.panel h3{font:400 15px Bungee;letter-spacing:.06em;color:var(--mut);margin:0 0 10px}
+/* Bühne */
+.stage{position:relative;min-height:420px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:14px;overflow:hidden}
+.speaker{font:700 20px "DM Sans";color:var(--amber);min-height:30px}
+.reel{position:relative;width:100%;max-width:820px;height:clamp(130px,22vw,200px);overflow:hidden;border-radius:18px;background:linear-gradient(#0d0d11,#1b1b22 30%,#1b1b22 70%,#0d0d11);border:3px solid #33333f}
+.reel::before,.reel::after{content:"";position:absolute;left:0;right:0;height:30%;z-index:2;pointer-events:none}
+.reel::before{top:0;background:linear-gradient(#0d0d11,transparent)}.reel::after{bottom:0;background:linear-gradient(transparent,#0d0d11)}
+.strip{position:absolute;left:0;right:0;top:0;will-change:transform}
+.strip div{height:clamp(130px,22vw,200px);display:flex;align-items:center;justify-content:center;padding:0 24px;font:900 clamp(22px,3.6vw,40px)/1.2 "DM Sans"}
+.cat{font:400 14px Bungee;color:var(--red);letter-spacing:.08em;min-height:20px}
+.clock{position:relative;width:clamp(150px,20vw,210px);aspect-ratio:1}
+.clock svg{width:100%;height:100%;transform:rotate(-90deg)}
+.clock .tt{position:absolute;inset:0;display:grid;place-items:center;font:400 clamp(38px,6vw,58px) Bungee}
+.clock .ph{position:absolute;left:0;right:0;bottom:22%;text-align:center;font:700 13px "DM Sans";color:var(--mut);text-transform:uppercase;letter-spacing:.12em}
+.vu{display:flex;gap:4px;height:26px;align-items:flex-end}
+.vu i{width:10px;border-radius:3px;background:#2c2c36;height:30%;transition:height .12s}
+.vu.on i{background:linear-gradient(var(--red),var(--amber) 40%,var(--green))}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:54px;padding:0 24px;border-radius:16px;border:0;background:var(--red);color:#fff;font:400 18px Bungee;cursor:pointer;box-shadow:0 5px 0 #a11d1d;letter-spacing:.03em}
+.btn:active{transform:translateY(4px);box-shadow:0 1px 0 #a11d1d}
+.btn.dark{background:var(--panel2);box-shadow:0 5px 0 #0c0c10;font:700 16px "DM Sans"}
+.btn.green{background:var(--green);color:#0c2a19;box-shadow:0 5px 0 #1f8a50}
+.btn[disabled]{opacity:.45;pointer-events:none}
+.btns{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
+label{display:block;font-weight:700;margin:10px 0 4px;font-size:15px}
+select,input,textarea{font:inherit;width:100%;background:var(--panel2);color:var(--txt);border:2px solid #3a3a46;border-radius:12px;padding:9px 12px}
+textarea{min-height:110px;font-size:15px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chips button{border:2px solid #3a3a46;background:var(--panel2);color:var(--txt);border-radius:999px;padding:6px 12px;font:700 14px "DM Sans";cursor:pointer}
+.chips button[aria-pressed=true]{background:var(--amber);color:#1a1205;border-color:var(--amber)}
+.phr{font-size:15px;color:#d8d4ca}
+.phr b{display:block;color:var(--amber);margin-top:8px;font-size:14px}
+.hist{font-size:14px;color:var(--mut);max-height:160px;overflow:auto}
+.full .side{display:none}.full .grid{grid-template-columns:1fr}
+.full .stage{min-height:72vh}
+.flash{animation:flash .6s}
+@keyframes flash{30%{background:rgba(255,59,59,.25)}}
+@media (max-width:900px){.grid{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<script src="/warp-in.js"></script>
+<div class="wrap" id="wrap">
+  <div class="top"><a class="back" href="/#englisch">← Lernwelt</a>
+    <div style="display:flex;gap:8px"><button class="pill" id="sound"></button><button class="pill" id="fs">⛶ Beamer</button></div></div>
+  <div class="head"><div class="onair" id="onair">ON AIR</div><h1>Talk Roulette<small>Spin a topic · think · talk without stopping</small></h1></div>
+  <div class="grid">
+    <section class="panel stage" id="stage">
+      <div class="speaker" id="speaker"></div>
+      <div class="cat" id="cat">Ready when you are</div>
+      <div class="reel"><div class="strip" id="strip"><div>🎙️ Press SPIN</div></div></div>
+      <div class="clock" id="clock"><svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="52" fill="none" stroke="#2c2c36" stroke-width="10"/><circle id="arc" cx="60" cy="60" r="52" fill="none" stroke="#3ddc84" stroke-width="10" stroke-linecap="round" stroke-dasharray="326.7" stroke-dashoffset="0"/></svg><div class="tt" id="tt">1:00</div><div class="ph" id="ph">talk</div></div>
+      <div class="vu" id="vu"></div>
+      <div class="btns">
+        <button class="btn" id="spin">🎰 Spin</button>
+        <button class="btn green" id="start" disabled>▶ Start</button>
+        <button class="btn dark" id="pause" disabled>⏸ Pause</button>
+        <button class="btn dark" id="plus" disabled>+15 s</button>
+        <button class="btn dark" id="say" disabled>🔈 Read topic</button>
+      </div>
+    </section>
+    <aside class="side">
+      <div class="panel"><h3>Mode</h3>
+        <div class="chips" id="modes"></div>
+        <label>Topics</label><div class="chips" id="cats"></div>
+        <label>Who speaks? <small style="color:var(--mut)">(Klasse aus dem Freiwilligen-Automaten)</small></label>
+        <select id="cls"><option value="">– niemand auslosen –</option></select>
+        <details style="margin-top:10px"><summary style="cursor:pointer;font-weight:700">✏️ Eigene Themen</summary><textarea id="own" placeholder="Ein Thema pro Zeile"></textarea></details>
+      </div>
+      <div class="panel" style="margin-top:16px"><h3>Survival phrases</h3><div class="phr">
+        <b>Gaining time</b>Well, that's an interesting question … · Let me think … · How can I put it …
+        <b>Giving your opinion</b>In my opinion … · I'm convinced that … · Personally, I think …
+        <b>Adding ideas</b>What's more … · Apart from that … · Another point is …
+        <b>Giving examples</b>For instance … · Take … for example. · A good example is …
+        <b>Finishing</b>All in all … · To sum up … · That's why I think …</div></div>
+      <div class="panel" style="margin-top:16px"><h3>On air today</h3><div class="hist" id="hist">–</div></div>
+    </aside>
+  </div>
+</div>
+<script src="/lib/lw-kit.js"></script>
+<script>
+{
+const $=s=>document.querySelector(s),S=LW.sfx;
+const TOPICS={
+ everyday:{label:"🏠 Everyday",list:["Your perfect weekend","The best meal you've ever had","Your morning routine","A place you'd love to visit","Your favourite app and why","Pets – cats or dogs?","The best gift you've ever received","Your dream job","A film everyone should see","What makes a good friend?","Your favourite season","A typical day in your life","Your hobby in 60 seconds","The most useful thing you own","Your favourite holiday memory","What you would do with 1,000 euros","Your favourite food from another country","Your hometown","A skill you'd like to learn","The best way to relax"]},
+ work:{label:"🔧 School & Work",list:["The perfect teacher","Should school start at 9 o'clock?","Your dream company","Working from home – yes or no?","The most important skill for your job","Your first day at work or school","Homework should be banned","Apprenticeship or university?","What makes a good boss?","A four-day week for everyone","School uniforms","The job you would never do","Team work vs. working alone","How to prepare for a job interview","Mobile phones in class","What you learned in your internship","Smartphones at the workplace","Should everyone learn to code?"]},
+ tech:{label:"🤖 Tech & Engineering",list:["Robots in our daily lives","Self-driving cars","Is AI a threat or a chance?","The invention that changed the world most","E-cars – the future?","Life without the internet for a week","Your favourite gadget","Smart homes","Should we live on Mars?","Social media – good or bad?","Video games make you smarter","3D printing","The perfect smartphone","Drones for deliveries","How technology changed school","Online shopping vs. real shops","Renewable energy","Cyber security for teenagers"]},
+ society:{label:"🌍 Society & Abi",list:["Climate change – what can young people do?","Voting at 16","Fast fashion","The American Dream today","Should we eat less meat?","Living in a big city or in the countryside","Influencers as role models","Globalisation – winners and losers","Freedom of speech online","Is English a global language?","Multicultural societies","Tourism – blessing or curse?","Fake news","Protests – do they change anything?","Should rich countries take in more refugees?","Gender equality at work","The UK after Brexit","Space travel – a waste of money?","Utopia: the perfect society","Should social media be banned for under-16s?"]},
+ fun:{label:"🎉 Fun & Absurd",list:["Convince us to buy a pen","You are a pizza – describe your day","Why socks disappear in the washing machine","Explain the internet to someone from 1800","Your superpower and how you'd use it","A day as your teacher","If animals could talk …","Sell us a broken umbrella","You woke up as a cat","The worst holiday ever (invented!)","Why Mondays should be abolished","Invent a new sport","Describe your room as a TV advert","You are the last person on Earth","Your life as a movie – which genre?","A conversation with your future self"]},
+ rather:{label:"🤔 Would you rather …",list:["… be able to fly or be invisible?","… live without music or without films?","… travel to the past or to the future?","… be famous or be rich?","… live in the mountains or by the sea?","… never use social media again or never watch TV again?","… speak all languages or play every instrument?","… have more time or more money?","… work alone or in a big team?","… live in the USA or in the UK?","… be a robot engineer or a professional footballer?","… lose your phone or your wallet?"]},
+};
+const MODES={jam:{label:"⏱ Just a Minute",prep:0,talk:60},prep:{label:"🧠 Prep 30 + Talk 60",prep:30,talk:60},long:{label:"🎤 Prep 60 + Talk 120",prep:60,talk:120},quick:{label:"⚡ 30 s Sprint",prep:0,talk:30}};
+let st=LW.load("tr-st",{mode:"prep",cats:["everyday","work","tech"],own:"",cls:""});
+const save=()=>LW.save("tr-st",st);
+
+/* UI */
+$("#modes").innerHTML=Object.entries(MODES).map(([k,m])=>`<button data-m="${k}">${m.label}</button>`).join("");
+$("#cats").innerHTML=Object.entries(TOPICS).map(([k,t])=>`<button data-c="${k}">${t.label}</button>`).join("")+`<button data-c="own">✏️ Eigene</button>`;
+const paint=()=>{document.querySelectorAll("[data-m]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.m===st.mode));document.querySelectorAll("[data-c]").forEach(b=>b.setAttribute("aria-pressed",st.cats.includes(b.dataset.c)));};
+document.querySelectorAll("[data-m]").forEach(b=>b.onclick=()=>{st.mode=b.dataset.m;save();paint();S.tap();resetClock();});
+document.querySelectorAll("[data-c]").forEach(b=>b.onclick=()=>{const c=b.dataset.c;st.cats=st.cats.includes(c)?st.cats.filter(x=>x!==c):st.cats.concat(c);if(!st.cats.length)st.cats=[c];save();paint();S.tap();});
+paint();
+$("#own").value=st.own;$("#own").oninput=()=>{st.own=$("#own").value;save();};
+const classes=LW.classes();$("#cls").innerHTML+=classes.map((c,i)=>`<option value="${i}">${LW.esc(c.name)}</option>`).join("");
+$("#cls").value=st.cls;$("#cls").onchange=()=>{st.cls=$("#cls").value;save();};
+$("#sound").onclick=()=>{LW.setSound(!LW.soundOn);ps();};const ps=()=>$("#sound").textContent=LW.soundOn?"🔊 Sound":"🔇 Sound";ps();
+$("#fs").onclick=()=>{document.body.classList.toggle("full");try{if(!document.fullscreenElement)document.documentElement.requestFullscreen&&document.documentElement.requestFullscreen();else document.exitFullscreen();}catch(e){}};
+const vu=$("#vu");for(let i=0;i<16;i++)vu.append(document.createElement("i"));
+
+/* Themen-Pool ohne Wiederholung */
+const used=new Set(),spoken=new Set();let topic=null,hist=[];
+function pool(){let p=[];st.cats.forEach(c=>{if(c==="own")p=p.concat(st.own.split("\n").map(s=>s.trim()).filter(Boolean).map(t=>({t,c:"✏️ Own topic"})));else if(TOPICS[c])p=p.concat(TOPICS[c].list.map(t=>({t,c:TOPICS[c].label})));});
+  if(!p.length)p=TOPICS.everyday.list.map(t=>({t,c:TOPICS.everyday.label}));let f=p.filter(x=>!used.has(x.t));if(!f.length){used.clear();f=p;}return {p,f};}
+
+/* Drehen */
+let spinning=false;
+$("#spin").onclick=()=>{
+  if(spinning)return;stopClock();spinning=true;$("#spin").disabled=true;["start","pause","plus","say"].forEach(id=>$("#"+id).disabled=true);
+  const {p,f}=pool(),win=LW.pick(f);used.add(win.t);topic=win;
+  const filler=[];for(let i=0;i<26;i++)filler.push(LW.pick(p).t);filler.push(win.t);
+  const strip=$("#strip");strip.innerHTML=filler.map(t=>`<div>${LW.esc(t)}</div>`).join("");
+  const h=strip.firstElementChild.offsetHeight,end=(filler.length-1)*h,dur=2600,t0=performance.now();let lastI=-1;
+  $("#cat").textContent="…";$("#speaker").textContent="";
+  const ease=x=>1-Math.pow(1-x,4);
+  const frame=now=>{const k=Math.min(1,(now-t0)/dur),y=ease(k)*end;strip.style.transform=`translateY(${-y}px)`;const i=Math.floor(y/h);if(i!==lastI){lastI=i;S.tick();}
+    if(k<1)requestAnimationFrame(frame);else landed();};
+  requestAnimationFrame(frame);S.whoosh();
+};
+function landed(){
+  spinning=false;$("#spin").disabled=false;$("#start").disabled=false;$("#say").disabled=false;$("#cat").textContent=topic.c;S.bell();
+  if(st.cls!==""&&classes[+st.cls]){const names=classes[+st.cls].names;let f=names.filter(n=>!spoken.has(n));if(!f.length){spoken.clear();f=names;}const n=LW.pick(f);spoken.add(n);$("#speaker").textContent="🎤 "+n+", you're up!";}
+  resetClock();
+}
+$("#say").onclick=()=>topic&&LW.say(topic.t.replace(/^…/,"Would you rather"),"en-GB");
+
+/* Uhr */
+let phase="idle",left=0,total=0,timer=null,paused=false;
+const fmt=s=>Math.floor(s/60)+":"+String(s%60).padStart(2,"0");
+function draw(){$("#tt").textContent=fmt(Math.max(0,left));const k=total?left/total:1;$("#arc").style.strokeDashoffset=326.7*(1-k);
+  $("#arc").style.stroke=phase==="prep"?"#ffb627":left<=10&&phase==="talk"?"#ff3b3b":"#3ddc84";$("#ph").textContent=phase==="prep"?"think":"talk";}
+function resetClock(){stopClock();const m=MODES[st.mode];phase=m.prep?"prep":"talk";left=total=m.prep||m.talk;draw();}
+function stopClock(){clearInterval(timer);timer=null;paused=false;$("#pause").textContent="⏸ Pause";live(false);LW.wake(false);}
+function live(on){$("#onair").classList.toggle("live",on);vu.classList.toggle("on",on);}
+setInterval(()=>{vu.querySelectorAll("i").forEach((b,i)=>b.style.height=vu.classList.contains("on")?(20+Math.random()*80*(1-i/24))+"%":"30%");},140);
+$("#start").onclick=()=>{resetClock();run();$("#start").disabled=true;$("#pause").disabled=false;$("#plus").disabled=false;};
+function run(){
+  if(phase==="talk")goLive();else{S.beep(660);}
+  LW._wantWake=true;LW.wake(true);
+  timer=setInterval(()=>{if(paused)return;left--;
+    if(phase==="prep"&&left<=3&&left>0)S.beep(660);
+    if(phase==="talk"&&left<=10&&left>0)S.tick();
+    if(left<=0){if(phase==="prep"){phase="talk";left=total=MODES[st.mode].talk;goLive();}else{finish();return;}}
+    draw();},1000);draw();
+}
+function goLive(){S.go();live(true);$("#stage").classList.remove("flash");void $("#stage").offsetWidth;$("#stage").classList.add("flash");}
+function finish(){stopClock();left=0;draw();S.horn();setTimeout(()=>S.applause(),500);$("#start").disabled=false;$("#start").textContent="↻ Again";$("#pause").disabled=true;$("#plus").disabled=true;
+  hist.unshift(($("#speaker").textContent.replace("🎤 ","").replace(", you're up!","")||"–")+" · "+topic.t);$("#hist").innerHTML=hist.slice(0,12).map(LW.esc).join("<br>");}
+$("#pause").onclick=()=>{paused=!paused;$("#pause").textContent=paused?"▶ Weiter":"⏸ Pause";live(!paused&&phase==="talk");};
+$("#plus").onclick=()=>{left+=15;total=Math.max(total,left);draw();S.pop();};
+addEventListener("keydown",e=>{if(e.target.matches("input,textarea,select"))return;if(e.code==="Space"){e.preventDefault();(!$("#start").disabled?$("#start"):$("#spin")).click();}});
+resetClock();
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Zirkeltraining-Timer · Herr Jaegers Lernwelt</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@700;900&family=Barlow:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: Anzeigetafel im Stadion – laut, klar, aus 20 Metern lesbar
+   IDEA: Hallen-Scoreboard mit Stationen, Belastung grün, Wechsel orange, Hupe und Pfiff
+   COLOUR/TYPE: Asphaltschwarz, Flutlicht-Weiß, Signalgrün/-orange; Big Shoulders Display + Barlow */
+:root{--bg:#0b0e11;--panel:#151a1f;--line:#252d35;--txt:#f3f6f8;--mut:#8a96a3;--work:#2ee66b;--rest:#ff9f1c;--pause:#4cc9f0}
+*{box-sizing:border-box;min-width:0}
+html{background:var(--bg)}
+body{margin:0;color:var(--txt);font:17px/1.5 Barlow,system-ui,sans-serif;min-height:100vh;background:radial-gradient(1000px 500px at 50% -20%,rgba(255,255,255,.07),transparent 60%),var(--bg)}
+.wrap{max-width:1100px;margin:0 auto;padding:16px max(3vw,14px) 50px}
+a{color:var(--rest)}
+.top{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.back{font-weight:800;text-decoration:none}
+.pill{border:2px solid var(--line);background:var(--panel);border-radius:999px;padding:6px 14px;font:700 14px Barlow;color:var(--txt);cursor:pointer}
+h1{font:900 clamp(40px,7vw,80px)/.9 "Big Shoulders Display";text-transform:uppercase;margin:22px 0 4px;letter-spacing:.01em}
+h1 span{color:var(--work)}
+.lede{color:var(--mut);max-width:640px}
+.panel{background:var(--panel);border:2px solid var(--line);border-radius:18px;padding:16px;margin:14px 0}
+.panel h3{font:900 22px "Big Shoulders Display";text-transform:uppercase;letter-spacing:.04em;margin:0 0 10px;color:var(--mut)}
+.row{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px}
+label{display:block;font-weight:800;margin:6px 0 4px;font-size:15px}
+input,select{font:inherit;width:100%;background:#0f1317;color:var(--txt);border:2px solid var(--line);border-radius:12px;padding:9px 12px}
+.st{display:grid;grid-template-columns:44px 1.3fr 1fr 40px;gap:8px;align-items:center;margin:6px 0}
+.st b{font:900 26px "Big Shoulders Display";color:var(--work);text-align:center}
+.st button{border:0;background:none;color:var(--mut);font-size:20px;cursor:pointer}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips button{border:2px solid var(--line);background:#0f1317;color:var(--txt);border-radius:999px;padding:7px 12px;font:700 14px Barlow;cursor:pointer}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:54px;padding:0 26px;border-radius:14px;border:0;background:var(--work);color:#062611;font:900 24px "Big Shoulders Display";text-transform:uppercase;letter-spacing:.04em;cursor:pointer;box-shadow:0 5px 0 #179443}
+.btn:active{transform:translateY(4px);box-shadow:0 1px 0 #179443}
+.btn.dark{background:#222a32;color:var(--txt);box-shadow:0 5px 0 #0a0d10}
+.btns{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
+.sum{color:var(--mut);font-weight:700}
+/* Anzeige */
+.board{position:fixed;inset:0;display:none;flex-direction:column;background:var(--bg);z-index:10;padding:max(2vh,12px) max(3vw,14px)}
+.board.on{display:flex}
+.bhead{display:flex;justify-content:space-between;align-items:center;font:900 clamp(18px,3vw,30px) "Big Shoulders Display";text-transform:uppercase;color:var(--mut);letter-spacing:.05em}
+.phase{font:900 clamp(34px,7vw,90px)/1 "Big Shoulders Display";text-transform:uppercase;text-align:center;margin-top:1vh;letter-spacing:.04em}
+.big{flex:1;display:grid;place-items:center}
+.digits{font:900 clamp(120px,34vh,420px)/.85 "Big Shoulders Display";font-variant-numeric:tabular-nums;text-shadow:0 0 40px currentColor;letter-spacing:.02em}
+.now{font:800 clamp(30px,6vw,72px)/1.05 Barlow;text-align:center}
+.now small{display:block;font:900 clamp(16px,2.5vw,26px) "Big Shoulders Display";color:var(--mut);letter-spacing:.1em}
+.nxt{text-align:center;color:var(--mut);font:700 clamp(18px,2.6vw,28px) Barlow;margin:1vh 0}
+.bar{height:16px;border-radius:10px;background:#1c232a;overflow:hidden}
+.bar i{display:block;height:100%;width:0;transition:width .95s linear}
+.ctl{display:flex;justify-content:center;gap:10px;flex-wrap:wrap;margin-top:1.5vh}
+.board.work{--c:var(--work)}.board.rest{--c:var(--rest)}.board.ready{--c:var(--pause)}.board.done{--c:var(--work)}
+.board .digits,.board .phase{color:var(--c)}.board .bar i{background:var(--c)}
+.board.paused .digits{opacity:.35}
+.flash{animation:fl .5s}
+@keyframes fl{0%{background:var(--c)}100%{background:var(--bg)}}
+/* Stationskarten */
+#print{display:none}
+@media print{body{background:#fff;color:#000}.wrap,.board{display:none!important}#print{display:block}
+  .card{page-break-after:always;height:95vh;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;border:6px solid #000;border-radius:30px;margin:2vh}
+  .card .n{font:900 260px/1 "Big Shoulders Display"}.card .t{font:800 64px/1.1 Barlow;padding:0 30px}.card .e{font:700 34px Barlow;color:#555;margin-top:20px}}
+</style>
+</head>
+<body>
+<script src="/warp-in.js"></script>
+<div class="wrap">
+  <div class="top"><a class="back" href="/#sport">← Lernwelt</a><button class="pill" id="sound"></button></div>
+  <h1>Zirkel<span>training</span></h1>
+  <p class="lede">Stationen eintragen, Zeiten wählen, Start – die Anzeige ist aus der ganzen Halle lesbar. Hupe zum Start, Pfiff zum Wechsel, auf Wunsch sagt die Stimme die nächste Station an.</p>
+  <div class="panel"><h3>Zeiten</h3><div class="row">
+    <div><label>Belastung</label><select id="work"></select></div>
+    <div><label>Pause / Wechsel</label><select id="rest"></select></div>
+    <div><label>Durchgänge</label><select id="rounds"><option>1</option><option>2</option><option>3</option><option>4</option></select></div>
+    <div><label>Pause zwischen Durchgängen</label><select id="rbreak"><option value="0">keine</option><option value="60">1 Minute</option><option value="120">2 Minuten</option><option value="180">3 Minuten</option></select></div>
+    <div><label>Ansage</label><select id="voice"><option value="de">Deutsch</option><option value="en">Englisch (Sports English)</option><option value="off">aus</option></select></div>
+  </div><p class="sum" id="sum"></p></div>
+  <div class="panel"><h3>Stationen</h3><div id="sts"></div>
+    <div class="btns"><button class="btn dark" id="add">+ Station</button></div>
+    <label style="margin-top:14px">Vorlagen</label><div class="chips" id="tpl"></div></div>
+  <div class="btns"><button class="btn" id="go">▶ Start</button><button class="btn dark" id="pr">🖨 Stationskarten drucken</button></div>
+</div>
+<div class="board ready" id="board">
+  <div class="bhead"><span id="bRound"></span><span id="bSt"></span></div>
+  <div class="phase" id="bPhase"></div>
+  <div class="big"><div class="digits" id="bDig">0</div></div>
+  <div class="now" id="bNow"></div>
+  <div class="nxt" id="bNext"></div>
+  <div class="bar"><i id="bBar"></i></div>
+  <div class="ctl"><button class="btn dark" id="bPause">⏸ Pause</button><button class="btn dark" id="bSkip">⏭ Weiter</button><button class="btn dark" id="bStop">■ Stopp</button></div>
+</div>
+<div id="print"></div>
+<script src="/lib/lw-kit.js"></script>
+<script>
+{
+const $=s=>document.querySelector(s),S=LW.sfx,esc=LW.esc;
+const TPL={
+ kraft:{label:"💪 Kraft",l:[["Liegestütze","Push-ups"],["Kniebeugen","Squats"],["Sit-ups","Sit-ups"],["Unterarmstütz","Plank"],["Ausfallschritte","Lunges"],["Trizeps-Dips an der Bank","Triceps dips"],["Rückenstrecker","Back extensions"],["Wandsitzen","Wall sit"]]},
+ ausdauer:{label:"🏃 Ausdauer",l:[["Hampelmann","Jumping jacks"],["Seilspringen","Skipping"],["Bergsteiger","Mountain climbers"],["Skippings auf der Stelle","High knees"],["Burpees","Burpees"],["Kastenaufsteiger","Step-ups"],["Pendellauf","Shuttle run"],["Hockstrecksprünge","Squat jumps"]]},
+ koord:{label:"🤹 Koordination",l:[["Koordinationsleiter","Agility ladder"],["Einbeinstand auf der Matte","One-leg balance"],["Ball prellen im Slalom","Dribbling slalom"],["Jonglieren mit zwei Bällen","Juggling"],["Balancieren auf der Bank","Balancing on the bench"],["Seilspringen rückwärts","Skipping backwards"],["Zielwurf auf Kasten","Target throw"],["Hütchen-Sprint","Cone sprint"]]},
+ ball:{label:"⚽ Ballspiele",l:[["Pässe gegen die Wand","Passes against the wall"],["Korbleger","Lay-ups"],["Pritschen über Kopf","Volleyball overhead pass"],["Torschuss","Shooting at goal"],["Dribbling um Hütchen","Dribbling around cones"],["Brustpass mit Partner","Chest pass with a partner"]]},
+};
+let st=LW.load("zt-st",{work:40,rest:20,rounds:2,rbreak:60,voice:"de",stations:TPL.kraft.l.slice(0,6).map(x=>x.slice())});
+const save=()=>LW.save("zt-st",st);
+$("#work").innerHTML=[20,30,40,45,60,90,120].map(s=>`<option value="${s}">${s} Sekunden</option>`).join("");
+$("#rest").innerHTML=[10,15,20,30,45,60].map(s=>`<option value="${s}">${s} Sekunden</option>`).join("");
+["work","rest","rounds","rbreak","voice"].forEach(k=>{$("#"+k).value=st[k];$("#"+k).onchange=()=>{st[k]=isNaN(+$("#"+k).value)?$("#"+k).value:+$("#"+k).value;save();sum();};});
+$("#tpl").innerHTML=Object.entries(TPL).map(([k,t])=>`<button data-t="${k}">${t.label}</button>`).join("");
+document.querySelectorAll("[data-t]").forEach(b=>b.onclick=()=>{if(st.stations.length>1&&!confirm("Stationen durch Vorlage ersetzen?"))return;st.stations=TPL[b.dataset.t].l.map(x=>x.slice());save();paint();S.tap();});
+function paint(){$("#sts").innerHTML=st.stations.map((s,i)=>`<div class="st"><b>${i+1}</b><input data-i="${i}" value="${esc(s[0])}" placeholder="Übung"><input data-e="${i}" value="${esc(s[1]||"")}" placeholder="englisch (optional)"><button data-x="${i}" aria-label="entfernen">✕</button></div>`).join("");
+  document.querySelectorAll("[data-i]").forEach(x=>x.oninput=()=>{st.stations[+x.dataset.i][0]=x.value;save();});
+  document.querySelectorAll("[data-e]").forEach(x=>x.oninput=()=>{st.stations[+x.dataset.e][1]=x.value;save();});
+  document.querySelectorAll("[data-x]").forEach(x=>x.onclick=()=>{st.stations.splice(+x.dataset.x,1);save();paint();sum();});sum();}
+$("#add").onclick=()=>{st.stations.push(["",""]);save();paint();const l=[...document.querySelectorAll("[data-i]")].pop();l&&l.focus();};
+function sum(){const n=st.stations.length,t=st.rounds*n*(st.work+st.rest)+(st.rounds-1)*st.rbreak;$("#sum").textContent=`${n} Stationen × ${st.rounds} Durchgang${st.rounds>1?"änge":""} ≈ ${Math.round(t/60)} Minuten`;}
+paint();
+$("#sound").onclick=()=>{LW.setSound(!LW.soundOn);ps();};const ps=()=>$("#sound").textContent=LW.soundOn?"🔊 Sound":"🔇 Sound";ps();
+$("#pr").onclick=()=>{$("#print").innerHTML=st.stations.filter(s=>s[0].trim()).map((s,i)=>`<div class="card"><div class="n">${i+1}</div><div class="t">${esc(s[0])}</div>${s[1]?`<div class="e">${esc(s[1])}</div>`:""}</div>`).join("");print();};
+
+/* Ablauf */
+let plan=[],idx=0,left=0,tm=null,paused=false;
+const name=s=>st.voice==="en"&&s[1]?s[1]:s[0];
+function build(){const sts=st.stations.filter(s=>s[0].trim());plan=[{k:"ready",d:10}];
+  for(let r=1;r<=st.rounds;r++){sts.forEach((s,i)=>{plan.push({k:"work",d:st.work,s,i,r,n:sts.length});const last=i===sts.length-1;
+    if(!last)plan.push({k:"rest",d:st.rest,s:sts[i+1],i:i+1,r,n:sts.length});
+    else if(r<st.rounds)plan.push({k:"rest",d:st.rbreak||st.rest,s:sts[0],i:0,r:r+1,n:sts.length,big:!!st.rbreak});});}
+  plan.push({k:"done",d:0});}
+$("#go").onclick=()=>{if(!st.stations.some(s=>s[0].trim()))return alert("Bitte mindestens eine Station eintragen.");build();idx=0;$("#board").classList.add("on");
+  try{document.documentElement.requestFullscreen&&document.documentElement.requestFullscreen().catch(()=>{});}catch(e){}
+  LW._wantWake=true;LW.wake(true);enter();tm=setInterval(tick,1000);};
+const say=(de,en)=>{if(st.voice==="off")return;st.voice==="en"?LW.say(en,"en-GB"):LW.say(de,"de-DE");};
+function enter(){const p=plan[idx],b=$("#board");left=p.d;b.className="board on "+p.k+(paused?" paused":"");b.classList.add("flash");setTimeout(()=>b.classList.remove("flash"),500);
+  if(p.k==="ready"){$("#bPhase").textContent=st.voice==="en"?"Get ready":"Gleich geht's los";$("#bNow").innerHTML=`<small>Erste Station</small>${esc(name(plan[1].s))}`;$("#bNext").textContent="";$("#bRound").textContent="";$("#bSt").textContent="";
+    say("Macht euch bereit. Erste Station: "+plan[1].s[0],"Get ready! First station: "+(plan[1].s[1]||plan[1].s[0]));}
+  if(p.k==="work"){$("#bPhase").textContent=st.voice==="en"?"Go!":"Los!";$("#bNow").innerHTML=`<small>Station ${p.i+1}</small>${esc(name(p.s))}`;
+    const nx=plan.slice(idx+1).find(x=>x.k==="work");$("#bNext").textContent=nx?"Danach: "+name(nx.s):"Letzte Station!";S.horn();}
+  if(p.k==="rest"){$("#bPhase").textContent=p.big?(st.voice==="en"?"Break":"Durchgangspause"):(st.voice==="en"?"Switch!":"Wechseln!");$("#bNow").innerHTML=`<small>Nächste Station ${p.i+1}</small>${esc(name(p.s))}`;$("#bNext").textContent=p.big?"Trinken, durchatmen 💧":"";
+    S.whistle();setTimeout(()=>say(p.big?"Pause. Danach geht es weiter mit "+p.s[0]:"Wechseln! Nächste Station: "+p.s[0],p.big?"Take a break. Next: "+(p.s[1]||p.s[0]):"Switch! Next station: "+(p.s[1]||p.s[0])),700);}
+  if(p.k==="done"){clearInterval(tm);$("#bPhase").textContent=st.voice==="en"?"Well done!":"Geschafft!";$("#bDig").textContent="🏆";$("#bNow").innerHTML="Super Training!";$("#bNext").textContent="";$("#bBar").style.width="100%";
+    S.horn();setTimeout(()=>{S.fanfare();S.applause();},600);say("Geschafft! Super gemacht!","Well done, everybody!");LW.wake(false);return;}
+  if(p.r){$("#bRound").textContent=`Durchgang ${p.r}/${st.rounds}`;$("#bSt").textContent=`Station ${p.i+1}/${p.n}`;}
+  draw();}
+function draw(){const p=plan[idx];$("#bDig").textContent=left;$("#bBar").style.width=(p.d?(1-left/p.d)*100:100)+"%";}
+function tick(){if(paused)return;left--;const p=plan[idx];
+  if(left<=3&&left>0)S.beep(left===1?1100:880);
+  if(left<=0){idx++;return enter();}
+  if(p.k==="work"&&left===Math.floor(p.d/2)&&p.d>=40&&st.voice!=="off")st.voice==="en"?LW.say("Halfway!","en-GB"):LW.say("Halbzeit!","de-DE");
+  draw();}
+$("#bPause").onclick=()=>{paused=!paused;$("#board").classList.toggle("paused",paused);$("#bPause").textContent=paused?"▶ Weiter":"⏸ Pause";S.tap();};
+$("#bSkip").onclick=()=>{if(plan[idx].k!=="done"){idx++;enter();}};
+$("#bStop").onclick=()=>{clearInterval(tm);paused=false;$("#bPause").textContent="⏸ Pause";$("#board").className="board ready";LW.wake(false);try{speechSynthesis.cancel();document.fullscreenElement&&document.exitFullscreen();}catch(e){}};
+}
+</script>
+</body>
+</html>

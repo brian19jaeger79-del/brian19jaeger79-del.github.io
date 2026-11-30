@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Würfel-Workout · Herr Jaegers Lernwelt</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Nunito:wght@600;800;900&display=swap" rel="stylesheet">
+<style>
+/* VOICE: Brettspiel trifft Turnhalle – laut, bunt, „Würfel entscheidet!“
+   IDEA: Zwei riesige 3D-Würfel: Übung × Wiederholungen, dann läuft der Countdown
+   COLOUR/TYPE: Sportplatz-Orange, Würfel-Weiß, Tafelgrün; Lilita One + Nunito */
+:root{--bg:#ff7a2f;--bg2:#ffb347;--ink:#2b1608;--green:#1f6b4f;--card:#fff8ee;--mut:#7a5a44}
+*{box-sizing:border-box;min-width:0}
+html{background:var(--bg)}
+body{margin:0;color:var(--ink);font:17px/1.5 Nunito,system-ui,sans-serif;min-height:100vh;background:radial-gradient(800px 400px at 50% -10%,rgba(255,255,255,.35),transparent 60%),linear-gradient(170deg,var(--bg2),var(--bg) 60%,#e8551b)}
+.wrap{max-width:1100px;margin:0 auto;padding:16px max(3vw,14px) 50px}
+a{color:var(--ink)}
+.top{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.back{font-weight:900;text-decoration:none}
+.pill{border:0;background:rgba(255,255,255,.55);border-radius:999px;padding:7px 14px;font:800 14px Nunito;color:var(--ink);cursor:pointer}
+h1{font:400 clamp(40px,7vw,80px)/1 "Lilita One";margin:20px 0 4px;color:#fff;text-shadow:0 5px 0 rgba(0,0,0,.18)}
+.lede{max-width:640px;font-weight:700}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0}
+.chips button{border:0;background:rgba(255,255,255,.55);border-radius:999px;padding:9px 14px;font:800 15px Nunito;cursor:pointer;color:var(--ink)}
+.chips button[aria-pressed=true]{background:var(--green);color:#fff}
+.table{position:relative;display:flex;justify-content:center;gap:clamp(30px,8vw,110px);padding:clamp(26px,5vw,50px) 10px}
+.dw{perspective:900px}
+.die{--s:clamp(130px,22vw,210px);width:var(--s);height:var(--s);position:relative;transform-style:preserve-3d;transition:transform 1.6s cubic-bezier(.2,.8,.25,1)}
+.face{position:absolute;inset:0;border-radius:22%;background:#fff;display:flex;align-items:center;justify-content:center;text-align:center;padding:8%;box-shadow:inset 0 0 0 4px rgba(0,0,0,.06),inset 0 -10px 20px rgba(0,0,0,.08);backface-visibility:hidden;font:900 clamp(15px,2.2vw,21px)/1.15 Nunito}
+.face .e{display:block;font-size:clamp(34px,6vw,58px);line-height:1.1;margin-bottom:4px}
+.die.n .face{font:400 clamp(44px,8vw,80px)/1 "Lilita One";color:var(--green)}
+.die.n .face small{display:block;font:800 clamp(13px,1.8vw,17px) Nunito;color:var(--mut)}
+.f1{transform:rotateY(0) translateZ(calc(var(--s)/2))}.f2{transform:rotateY(90deg) translateZ(calc(var(--s)/2))}.f3{transform:rotateY(180deg) translateZ(calc(var(--s)/2))}
+.f4{transform:rotateY(-90deg) translateZ(calc(var(--s)/2))}.f5{transform:rotateX(90deg) translateZ(calc(var(--s)/2))}.f6{transform:rotateX(-90deg) translateZ(calc(var(--s)/2))}
+.times{font:400 clamp(40px,7vw,70px) "Lilita One";color:#fff;align-self:center;text-shadow:0 4px 0 rgba(0,0,0,.18)}
+.result{background:var(--card);border-radius:24px;padding:18px;text-align:center;box-shadow:0 10px 30px rgba(0,0,0,.18);margin-top:10px}
+.result h2{font:400 clamp(28px,5vw,52px)/1.1 "Lilita One";margin:0;color:var(--green)}
+.result p{margin:6px 0 0;font-weight:800;color:var(--mut)}
+.count{font:400 clamp(70px,16vw,170px)/1 "Lilita One";color:var(--ink);font-variant-numeric:tabular-nums}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:60px;padding:0 30px;border-radius:20px;border:0;background:var(--green);color:#fff;font:400 26px "Lilita One";cursor:pointer;box-shadow:0 6px 0 #0f3e2d}
+.btn:active{transform:translateY(5px);box-shadow:0 1px 0 #0f3e2d}
+.btn.light{background:#fff;color:var(--ink);box-shadow:0 6px 0 rgba(0,0,0,.18);font-size:20px}
+.btns{display:flex;flex-wrap:wrap;gap:12px;justify-content:center;margin-top:16px}
+.log{background:rgba(255,255,255,.45);border-radius:16px;padding:10px 14px;margin-top:18px;font-weight:700;font-size:15px}
+details{background:rgba(255,255,255,.5);border-radius:16px;padding:10px 14px;margin-top:14px}
+details textarea{width:100%;min-height:110px;font:inherit;border-radius:12px;border:0;padding:10px}
+</style>
+</head>
+<body>
+<script src="/warp-in.js"></script>
+<div class="wrap">
+  <div class="top"><a class="back" href="/#sport">← Lernwelt</a><div style="display:flex;gap:8px"><button class="pill" id="lang"></button><button class="pill" id="sound"></button></div></div>
+  <h1>Würfel-Workout 🎲</h1>
+  <p class="lede">Der linke Würfel bestimmt die Übung, der rechte, wie viel. Würfeln – und los! Super als Aufwärmen, Pausenfüller oder Strafrunde mit Spaßfaktor.</p>
+  <div class="chips" id="sets"></div>
+  <div class="table"><div class="dw"><div class="die" id="d1"></div></div><div class="times">×</div><div class="dw"><div class="die n" id="d2"></div></div></div>
+  <div class="result" id="res"><h2>Bereit?</h2><p>Tippe auf „Würfeln“ – oder drück die Leertaste.</p></div>
+  <div class="btns"><button class="btn" id="roll">🎲 Würfeln</button><button class="btn light" id="timer" hidden>⏱ Timer starten</button></div>
+  <div class="log" id="log" hidden></div>
+  <details><summary style="cursor:pointer;font-weight:900">✏️ Eigene Übungen <small>(genau 6, eine pro Zeile – Emoji am Anfang erlaubt)</small></summary><textarea id="own"></textarea></details>
+</div>
+<script src="/lib/lw-kit.js"></script>
+<script>
+{
+const $=s=>document.querySelector(s),S=LW.sfx,esc=LW.esc;
+const SETS={
+ warm:{label:"🔥 Aufwärmen",ex:[["🤸","Hampelmann","Jumping jacks"],["🏃","Skippings","High knees"],["🦵","Anfersen","Butt kicks"],["🙆","Armkreisen","Arm circles"],["🐸","Froschsprünge","Frog jumps"],["⭐","Sternsprünge","Star jumps"]],num:"time"},
+ kraft:{label:"💪 Kraft",ex:[["💪","Liegestütze","Push-ups"],["🏋️","Kniebeugen","Squats"],["🧘","Sit-ups","Sit-ups"],["🪵","Unterarmstütz","Plank"],["🦿","Ausfallschritte","Lunges"],["🧱","Wandsitzen","Wall sit"]],num:"mix"},
+ cardio:{label:"🫀 Ausdauer",ex:[["🧗","Bergsteiger","Mountain climbers"],["💥","Burpees","Burpees"],["🦘","Hocksprünge","Squat jumps"],["🏃","Sprint auf der Stelle","Sprint on the spot"],["🪢","Seilspringen","Skipping"],["⛷️","Skispringer","Ski jumps"]],num:"time"},
+ fun:{label:"🤪 Spaß",ex:[["🦀","Krebsgang","Crab walk"],["🐻","Bärengang","Bear crawl"],["🦩","Flamingo-Stand","Flamingo stand"],["🐒","Affenhüpfer","Monkey hops"],["🕺","Freestyle tanzen","Freestyle dance"],["🐧","Pinguinlauf","Penguin walk"]],num:"time"},
+ partner:{label:"🤝 Partner",ex:[["🙌","Abklatsch-Liegestütz","High-five push-ups"],["🪞","Spiegelbild","Mirror game"],["🧱","Rücken-an-Rücken-Sitz","Back-to-back wall sit"],["🏐","Ball-Sit-ups","Ball pass sit-ups"],["🤼","Hand-Fangen","Hand tag"],["🏃","Schattenlaufen","Shadow running"]],num:"time"},
+};
+let st=LW.load("ww-st",{set:"kraft",lang:"de",own:""});const save=()=>LW.save("ww-st",st);
+$("#sets").innerHTML=Object.entries(SETS).map(([k,s])=>`<button data-s="${k}">${s.label}</button>`).join("")+`<button data-s="own">✏️ Eigene</button>`;
+const paintSets=()=>document.querySelectorAll("[data-s]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.s===st.set));
+document.querySelectorAll("[data-s]").forEach(b=>b.onclick=()=>{st.set=b.dataset.s;save();paintSets();build();S.pop();});
+$("#own").value=st.own;$("#own").oninput=()=>{st.own=$("#own").value;save();if(st.set==="own")build();};
+$("#lang").onclick=()=>{st.lang=st.lang==="de"?"en":"de";save();paintLang();build();};
+const paintLang=()=>$("#lang").textContent=st.lang==="de"?"🇩🇪 Deutsch":"🇬🇧 English";paintLang();
+$("#sound").onclick=()=>{LW.setSound(!LW.soundOn);ps();};const ps=()=>$("#sound").textContent=LW.soundOn?"🔊 Sound":"🔇 Sound";ps();
+const NUMS={reps:[["5","reps"],["8","reps"],["10","reps"],["12","reps"],["15","reps"],["20","reps"]],time:[["15","sec"],["20","sec"],["30","sec"],["40","sec"],["45","sec"],["60","sec"]]};
+NUMS.mix=[["10","reps"],["15","reps"],["20","reps"],["20","sec"],["30","sec"],["45","sec"]];
+const unit=u=>st.lang==="en"?(u==="reps"?"times":"seconds"):(u==="reps"?"Wiederholungen":"Sekunden");
+let ex=[],nums=[];
+function cur(){if(st.set==="own"){const l=st.own.split("\n").map(s=>s.trim()).filter(Boolean).slice(0,6);while(l.length<6)l.push("Joker: freie Wahl");
+  return {ex:l.map(x=>{const m=x.match(/^(\p{Extended_Pictographic}\S*)\s*(.*)$/u);return m?[m[1],m[2],m[2]]:["🏅",x,x];}),num:"mix"};}return SETS[st.set];}
+function build(){const c=cur();ex=c.ex;nums=NUMS[c.num];
+  $("#d1").innerHTML=ex.map((e,i)=>`<div class="face f${i+1}"><div><span class="e">${e[0]}</span>${esc(st.lang==="en"?e[2]:e[1])}</div></div>`).join("");
+  $("#d2").innerHTML=nums.map((n,i)=>`<div class="face f${i+1}"><div>${n[0]}<small>${unit(n[1])}</small></div></div>`).join("");}
+paintSets();build();
+const ROT=[[0,0],[0,-90],[0,180],[0,90],[-90,0],[90,0]];
+let spins=[0,0],result=null,hist=[];
+function rollDie(el,k,i){spins[k]+=2+Math.floor(Math.random()*2);const [x,y]=ROT[i];el.style.transform=`rotateX(${x+spins[k]*360}deg) rotateY(${y+spins[k]*360+(k?180:0)*0}deg) rotateZ(${(Math.random()*8-4).toFixed(1)}deg)`;}
+let timer=null;
+$("#roll").onclick=()=>{clearInterval(timer);$("#timer").hidden=true;
+  const i=Math.floor(Math.random()*6),j=Math.floor(Math.random()*6);result={e:ex[i],n:nums[j]};
+  rollDie($("#d1"),0,i);setTimeout(()=>rollDie($("#d2"),1,j),180);S.dice();setTimeout(S.dice,500);
+  $("#res").innerHTML=`<h2>…</h2><p>&nbsp;</p>`;$("#roll").disabled=true;
+  setTimeout(()=>{const name=st.lang==="en"?result.e[2]:result.e[1],u=unit(result.n[1]);
+    $("#res").innerHTML=`<h2>${result.e[0]} ${result.n[0]} ${u}<br>${esc(name)}</h2><p>${st.lang==="en"?"Ready, steady, go!":"Auf die Plätze, fertig, los!"}</p>`;
+    S.good();$("#roll").disabled=false;$("#timer").hidden=false;
+    st.lang==="en"?LW.say(result.n[0]+" "+(result.n[1]==="reps"?"":"seconds of ")+result.e[2],"en-GB"):LW.say(result.n[0]+" "+(result.n[1]==="reps"?"mal ":"Sekunden ")+result.e[1],"de-DE");
+    hist.unshift(result.e[0]+" "+result.n[0]+" "+(result.n[1]==="reps"?"×":"s")+" "+name);$("#log").hidden=false;$("#log").innerHTML="Heute gewürfelt: "+hist.slice(0,10).map(esc).join(" · ");
+  },1800);};
+$("#timer").onclick=()=>{if(!result)return;let left=result.n[1]==="sec"?+result.n[0]:Math.max(20,+result.n[0]*3);$("#timer").hidden=true;S.go();LW._wantWake=true;LW.wake(true);
+  const draw=()=>$("#res").innerHTML=`<div class="count">${left}</div><p>${esc(st.lang==="en"?result.e[2]:result.e[1])}${result.n[1]==="reps"?" · "+result.n[0]+" "+unit("reps"):""}</p>`;draw();
+  timer=setInterval(()=>{left--;if(left<=3&&left>0)S.beep(880);if(left<=0){clearInterval(timer);S.whistle();LW.wake(false);$("#res").innerHTML=`<h2>${st.lang==="en"?"Well done! 💪":"Stark! 💪"}</h2><p>${st.lang==="en"?"Roll again?":"Nochmal würfeln?"}</p>`;return;}draw();},1000);};
+addEventListener("keydown",e=>{if(e.code==="Space"&&!e.target.matches("textarea,input")){e.preventDefault();$("#roll").click();}});
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Turnierplaner · Herr Jaegers Lernwelt</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;700&family=Inter+Tight:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: Sportschau-Grafik im Schulformat – sachlich, schnell, mit großem Moment bei der Siegerehrung
+   IDEA: Spielplan + Live-Tabelle auf dem Beamer, Ergebnisse tippen am iPad
+   COLOUR/TYPE: Rasengrün, Kreideweiß, Pokalgold, Tabellen-Navy; Oswald + Inter Tight */
+:root{--bg:#0f2b1d;--bg2:#174530;--card:#fff;--ink:#14231b;--mut:#64756b;--line:#e3ebe5;--gold:#f2c230;--navy:#13294b;--win:#e6f6ec}
+*{box-sizing:border-box;min-width:0}
+html{background:var(--bg)}
+body{margin:0;color:var(--ink);font:16px/1.5 "Inter Tight",system-ui,sans-serif;min-height:100vh;
+  background:repeating-linear-gradient(90deg,var(--bg) 0 80px,#123322 80px 160px)}
+.wrap{max-width:1200px;margin:0 auto;padding:16px max(3vw,14px) 50px}
+a{color:var(--gold)}
+.top{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.back{font-weight:800;text-decoration:none}
+.pill{border:2px solid rgba(255,255,255,.25);background:rgba(0,0,0,.2);border-radius:999px;padding:6px 14px;font:700 14px "Inter Tight";color:#fff;cursor:pointer}
+h1{font:700 clamp(38px,6vw,70px)/1 Oswald;color:#fff;text-transform:uppercase;margin:22px 0 4px}
+h1 span{color:var(--gold)}
+.lede{color:#cfe3d6;max-width:640px}
+.card{background:var(--card);border-radius:18px;padding:16px 18px;margin:14px 0;box-shadow:0 10px 30px rgba(0,0,0,.25)}
+h2{font:700 24px Oswald;text-transform:uppercase;margin:0 0 10px;color:var(--navy)}
+label{display:block;font-weight:800;margin:8px 0 4px;font-size:15px}
+input,select,textarea{font:inherit;width:100%;background:#fff;color:var(--ink);border:2px solid var(--line);border-radius:12px;padding:9px 12px}
+textarea{min-height:130px}
+.row{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:0 20px;border-radius:12px;border:0;background:var(--gold);color:var(--ink);font:700 18px Oswald;text-transform:uppercase;cursor:pointer;box-shadow:0 4px 0 #a98515}
+.btn:active{transform:translateY(3px);box-shadow:0 1px 0 #a98515}
+.btn.ghost{background:#fff;border:2px solid var(--line);box-shadow:none;font:700 15px "Inter Tight";text-transform:none}
+.btns{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
+.teams{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:10px}
+.team{border:2px solid var(--line);border-radius:14px;padding:10px 12px}
+.team input{font-weight:800;border:0;padding:0;margin-bottom:4px}
+.team small{color:var(--mut)}
+.grid2{display:grid;grid-template-columns:1.25fr 1fr;gap:16px;align-items:start}
+.round{margin:10px 0}
+.round h3{font:700 15px Oswald;text-transform:uppercase;color:var(--mut);margin:12px 0 6px;letter-spacing:.06em}
+.m{display:grid;grid-template-columns:1fr 64px 18px 64px 1fr;gap:6px;align-items:center;padding:6px 8px;border-radius:12px;border:2px solid var(--line);margin:6px 0;background:#fff}
+.m .h{text-align:right;font-weight:800}.m .a{font-weight:800}
+.m input{text-align:center;font:700 22px Oswald;padding:4px}
+.m .f{grid-column:1/-1;font-size:12px;color:var(--mut);margin-top:-2px}
+.m.done{background:var(--win)}
+.m.bye{opacity:.6}
+table{width:100%;border-collapse:collapse;font-size:16px}
+th{font:700 13px Oswald;text-transform:uppercase;color:var(--mut);text-align:center;padding:6px 4px;border-bottom:2px solid var(--line)}
+td{text-align:center;padding:8px 4px;border-bottom:1px solid var(--line)}
+td.t{text-align:left;font-weight:800}
+tr.lead td{background:#fff8dc}
+.pos{font:700 18px Oswald;color:var(--navy)}
+.ko{display:flex;gap:18px;overflow-x:auto;padding-bottom:8px}
+.ko .col{display:flex;flex-direction:column;justify-content:space-around;gap:10px;min-width:220px}
+.ko .m{grid-template-columns:1fr 54px;gap:4px}
+.ko .m .row2{display:contents}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
+.tabs button{border:2px solid rgba(255,255,255,.3);background:rgba(0,0,0,.2);color:#fff;border-radius:999px;padding:8px 16px;font:700 15px "Inter Tight";cursor:pointer}
+.tabs button[aria-selected=true]{background:var(--gold);color:var(--ink);border-color:var(--gold)}
+.clock{font:700 clamp(50px,9vw,110px)/1 Oswald;text-align:center;color:var(--navy);font-variant-numeric:tabular-nums}
+.champ{position:fixed;inset:0;z-index:30;display:none;place-items:center;background:rgba(8,22,14,.9);text-align:center;color:#fff}
+.champ.on{display:grid}
+.champ .cup{font-size:clamp(90px,18vw,180px);animation:bob 1.2s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(-14px) rotate(4deg)}}
+.champ h2{color:var(--gold);font-size:clamp(34px,7vw,80px);margin:0}
+.conf{position:fixed;top:-20px;width:10px;height:16px;z-index:31;animation:fall linear forwards}
+@keyframes fall{to{transform:translateY(110vh) rotate(720deg)}}
+.beamer .setup{display:none}
+.beamer .m input{font-size:28px}
+@media (max-width:900px){.grid2{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<script src="/warp-in.js"></script>
+<div class="wrap" id="wrap">
+  <div class="top"><a class="back" href="/#sport">← Lernwelt</a><div style="display:flex;gap:8px"><button class="pill" id="sound"></button><button class="pill" id="bm">⛶ Beamer</button></div></div>
+  <h1>Turnier<span>planer</span></h1>
+  <main id="app"></main>
+</div>
+<div class="champ" id="champ"><div><div class="cup">🏆</div><h2 id="cName"></h2><p style="font:700 22px Oswald;text-transform:uppercase">Turniersieger!</p><button class="btn" id="cClose">Schließen</button></div></div>
+<script src="/lib/lw-kit.js"></script>
+<script>
+{
+const $=s=>document.querySelector(s),app=$("#app"),esc=LW.esc,S=LW.sfx,KEY="tp-st";
+let T=LW.load(KEY,null);const save=()=>LW.save(KEY,T);
+$("#sound").onclick=()=>{LW.setSound(!LW.soundOn);ps();};const ps=()=>$("#sound").textContent=LW.soundOn?"🔊 Sound":"🔇 Sound";ps();
+$("#bm").onclick=()=>{document.body.classList.toggle("beamer");try{!document.fullscreenElement?document.documentElement.requestFullscreen():document.exitFullscreen();}catch(e){}};
+const FUN=["Die Ballkünstler","Turbo-Turnschuhe","Team Flitzer","Die Netzroller","Ballerinas","Die Sprintpiraten","Kreidekönige","Die Abpraller","Team Seitenaus","Die Volltreffer","Hallenhelden","Die Wadenbeißer"];
+
+/* ---------- Einrichtung ---------- */
+function setup(){
+  const cls=LW.classes();
+  app.innerHTML=`<p class="lede">Teams anlegen (oder aus einer Klasse auslosen), Modus wählen – Spielplan und Tabelle entstehen automatisch. Ergebnisse einfach eintippen.</p>
+  <div class="card"><h2>1 · Teams</h2>
+  <div class="row"><div><label>Klasse auslosen</label><select id="cl"><option value="">– eigene Teams eintragen –</option>${cls.map((c,i)=>`<option value="${i}">${esc(c.name)} (${c.names.length})</option>`).join("")}</select></div>
+  <div><label>Anzahl Teams</label><select id="nt">${[2,3,4,5,6,7,8,10,12,16].map(n=>`<option ${n===4?"selected":""}>${n}</option>`).join("")}</select></div></div>
+  <label>Teamnamen <small style="color:var(--mut)">(einer pro Zeile – bei Klassenauswahl wird ausgelost)</small></label><textarea id="names">Team 1\nTeam 2\nTeam 3\nTeam 4</textarea>
+  <div class="btns"><button class="btn ghost" id="draw">🎲 Teams auslosen</button></div><div id="drawn"></div></div>
+  <div class="card"><h2>2 · Modus</h2><div class="row">
+   <div><label>Spielmodus</label><select id="mode"><option value="rr">Jeder gegen jeden</option><option value="rr2">Jeder gegen jeden (Hin & Rück)</option><option value="ko">K.-o.-System</option></select></div>
+   <div><label>Spielfelder gleichzeitig</label><select id="fields">${[1,2,3,4].map(n=>`<option>${n}</option>`).join("")}</select></div>
+   <div><label>Spielzeit (Minuten)</label><select id="mins">${[3,4,5,6,8,10,12,15].map(n=>`<option ${n===5?"selected":""}>${n}</option>`).join("")}</select></div>
+   <div><label>Punkte für Sieg / Unentschieden</label><select id="pts"><option value="3">3 / 1</option><option value="2">2 / 1</option></select></div>
+  </div><div class="btns"><button class="btn" id="go">🏁 Turnier erstellen</button></div><div id="msg"></div></div>`;
+  let drawn=null;
+  $("#cl").onchange=$("#nt").onchange=()=>{drawn=null;$("#drawn").innerHTML="";if($("#cl").value==="")$("#names").value=Array.from({length:+$("#nt").value},(_,i)=>"Team "+(i+1)).join("\n");};
+  $("#draw").onclick=()=>{const ci=$("#cl").value,n=+$("#nt").value;
+    if(ci===""){const l=LW.shuffle(FUN).slice(0,n);$("#names").value=l.join("\n");S.dice();return;}
+    const names=LW.shuffle(cls[+ci].names);if(names.length<n){$("#drawn").innerHTML='<p style="color:#b3261e;font-weight:800">Zu wenige Schüler für so viele Teams.</p>';return;}
+    const tn=LW.shuffle(FUN).slice(0,n);drawn=tn.map((t,i)=>({name:t,members:names.filter((_,k)=>k%n===i)}));
+    $("#names").value=tn.join("\n");$("#drawn").innerHTML=`<div class="teams" style="margin-top:12px">${drawn.map(t=>`<div class="team"><b>${esc(t.name)}</b><br><small>${t.members.map(esc).join(", ")}</small></div>`).join("")}</div>`;S.dice();};
+  $("#go").onclick=()=>{const names=$("#names").value.split("\n").map(s=>s.trim()).filter(Boolean);
+    if(names.length<2){$("#msg").innerHTML='<p style="color:#b3261e;font-weight:800">Mindestens 2 Teams.</p>';return;}
+    const teams=names.map((n,i)=>({name:n,members:drawn&&drawn[i]?drawn[i].members:[]}));
+    T={teams,mode:$("#mode").value,fields:+$("#fields").value,mins:+$("#mins").value,win:+$("#pts").value,games:[],created:Date.now()};
+    T.games=T.mode==="ko"?koFirst(teams.length):roundRobin(teams.length,T.mode==="rr2",T.fields);save();S.whistle();show();};
+}
+/* Jeder gegen jeden – Kreisverfahren */
+function roundRobin(n,twice,fields){
+  const ids=[...Array(n).keys()];if(n%2)ids.push(-1);const m=ids.length,rounds=[];
+  for(let r=0;r<m-1;r++){const pairs=[];for(let i=0;i<m/2;i++){const a=ids[i],b=ids[m-1-i];if(a>=0&&b>=0)pairs.push(r%2?[b,a]:[a,b]);}rounds.push(pairs);ids.splice(1,0,ids.pop());}
+  let all=rounds;if(twice)all=all.concat(rounds.map(p=>p.map(([a,b])=>[b,a])));
+  const g=[];let slot=0;all.forEach(pairs=>{for(let i=0;i<pairs.length;i+=fields){pairs.slice(i,i+fields).forEach((p,k)=>g.push({h:p[0],a:p[1],sh:null,sa:null,slot,field:k+1}));slot++;}});
+  return g;
+}
+/* K.-o.: erste Runde mit Freilosen */
+function koFirst(n){let size=2;while(size<n)size*=2;const o=LW.shuffle([...Array(n).keys()]),half=size/2,g=[];
+  for(let i=0;i<half;i++)g.push({h:o[i],a:o[half+i]??-1,sh:null,sa:null,r:0,slot:0,field:0});
+  return LW.shuffle(g);}
+function koAdvance(){
+  const maxR=Math.max(...T.games.map(g=>g.r));const cur=T.games.filter(g=>g.r===maxR);
+  cur.forEach(g=>{if(g.a===-1&&g.sh==null){g.sh=1;g.sa=0;g.bye=1;}if(g.h===-1&&g.sa==null){g.sh=0;g.sa=1;g.bye=1;}});
+  if(cur.length<2||cur.some(g=>winner(g)==null))return;
+  for(let i=0;i<cur.length;i+=2)T.games.push({h:winner(cur[i]),a:winner(cur[i+1]),sh:null,sa:null,r:maxR+1});
+}
+const winner=g=>g.sh==null||g.sa==null||g.sh===g.sa?null:(g.sh>g.sa?g.h:g.a);
+function table(){const t=T.teams.map((x,i)=>({i,name:x.name,sp:0,s:0,u:0,n:0,tf:0,ta:0,p:0}));
+  T.games.forEach(g=>{if(g.sh==null||g.sa==null||g.h<0||g.a<0)return;const h=t[g.h],a=t[g.a];h.sp++;a.sp++;h.tf+=g.sh;h.ta+=g.sa;a.tf+=g.sa;a.ta+=g.sh;
+    if(g.sh>g.sa){h.s++;a.n++;h.p+=T.win;}else if(g.sh<g.sa){a.s++;h.n++;a.p+=T.win;}else{h.u++;a.u++;h.p++;a.p++;}});
+  return t.sort((x,y)=>y.p-x.p||(y.tf-y.ta)-(x.tf-x.ta)||y.tf-x.tf||x.name.localeCompare(y.name));}
+
+/* ---------- Anzeige ---------- */
+let tab="plan";
+function show(){
+  const done=T.games.filter(g=>g.sh!=null&&g.sa!=null).length,total=T.games.length;
+  app.innerHTML=`<div class="tabs"><button data-t="plan">📋 Spielplan</button><button data-t="tab">${T.mode==="ko"?"🏆 Turnierbaum":"📊 Tabelle"}</button><button data-t="clock">⏱ Spieluhr</button><button data-t="teams">👥 Teams</button></div>
+  <div id="tb"></div><div class="btns setup"><button class="btn ghost" id="new">↺ Neues Turnier</button></div>`;
+  app.querySelectorAll("[data-t]").forEach(b=>{b.setAttribute("aria-selected",b.dataset.t===tab);b.onclick=()=>{tab=b.dataset.t;show();};});
+  $("#new").onclick=()=>{if(confirm("Aktuelles Turnier verwerfen?")){T=null;save();setup();}};
+  if(tab==="plan")plan();if(tab==="tab")(T.mode==="ko"?bracket():standings());if(tab==="clock")clock();if(tab==="teams")teamsView();
+}
+const nm=i=>i<0?"Freilos":esc(T.teams[i].name);
+function matchHtml(g,k,lbl){return `<div class="m ${g.sh!=null&&g.sa!=null?"done":""} ${g.bye?"bye":""}"><span class="h">${nm(g.h)}</span><input inputmode="numeric" data-g="${k}" data-s="sh" value="${g.sh??""}" ${g.bye?"disabled":""}><span style="text-align:center;font-weight:800">:</span><input inputmode="numeric" data-g="${k}" data-s="sa" value="${g.sa??""}" ${g.bye?"disabled":""}><span class="a">${nm(g.a)}</span>${lbl?`<span class="f">${lbl}</span>`:""}</div>`;}
+function bind(){app.querySelectorAll("[data-g]").forEach(x=>x.onchange=()=>{const g=T.games[+x.dataset.g],v=x.value.trim();g[x.dataset.s]=v===""?null:Math.max(0,parseInt(v)||0);
+  if(T.mode==="ko"){if(g.sh!=null&&g.sa!=null&&g.sh===g.sa){alert("Im K.-o.-System braucht jedes Spiel einen Sieger (z. B. Verlängerung/Elfmeter).");g[x.dataset.s]=null;x.value="";return;}
+    const r=g.r;T.games=T.games.filter(z=>z.r<=r);koAdvance();}
+  save();if(g.sh!=null&&g.sa!=null)S.whistle();checkChamp();if(T.mode==="ko")show();else{x.closest(".m").classList.toggle("done",g.sh!=null&&g.sa!=null);}});}
+function plan(){
+  if(T.mode==="ko"){koAdvance();save();const rs=[...new Set(T.games.map(g=>g.r))];
+    $("#tb").innerHTML=`<div class="card"><h2>Spiele</h2>${rs.map(r=>`<div class="round"><h3>${rname(r)}</h3>${T.games.map((g,k)=>g.r===r?matchHtml(g,k):"").join("")}</div>`).join("")}</div>`;bind();return;}
+  const slots=[...new Set(T.games.map(g=>g.slot))];
+  $("#tb").innerHTML=`<div class="grid2"><div class="card"><h2>Spielplan</h2>${slots.map(s=>`<div class="round"><h3>Runde ${s+1} · ca. ${s*(T.mins+2)} min nach Beginn</h3>${T.games.map((g,k)=>g.slot===s?matchHtml(g,k,T.fields>1?"Feld "+g.field:""):"").join("")}</div>`).join("")}</div>
+  <div class="card" id="side"></div></div>`;bind();sideTable();
+  app.querySelectorAll("[data-g]").forEach(x=>x.addEventListener("change",sideTable));
+}
+function rname(r){const n=T.games.filter(g=>g.r===0).length;const left=n/Math.pow(2,r);return left===1?"Finale":left===2?"Halbfinale":left===4?"Viertelfinale":"Runde "+(r+1);}
+function tableHtml(){const t=table();return `<table><tr><th>#</th><th style="text-align:left">Team</th><th>Sp</th><th>S</th><th>U</th><th>N</th><th>Tore</th><th>Diff</th><th>Pkt</th></tr>${t.map((x,i)=>`<tr class="${i===0&&x.sp?"lead":""}"><td class="pos">${i+1}</td><td class="t">${i===0&&x.sp?"👑 ":""}${esc(x.name)}</td><td>${x.sp}</td><td>${x.s}</td><td>${x.u}</td><td>${x.n}</td><td>${x.tf}:${x.ta}</td><td>${x.tf-x.ta>0?"+":""}${x.tf-x.ta}</td><td><b>${x.p}</b></td></tr>`).join("")}</table>`;}
+function sideTable(){const s=$("#side");if(s)s.innerHTML=`<h2>Tabelle</h2>${tableHtml()}`;}
+function standings(){$("#tb").innerHTML=`<div class="card"><h2>Tabelle</h2>${tableHtml()}</div>`;}
+function bracket(){koAdvance();const rs=[...new Set(T.games.map(g=>g.r))];
+  $("#tb").innerHTML=`<div class="card"><h2>Turnierbaum</h2><div class="ko">${rs.map(r=>`<div class="col"><h3 style="font:700 14px Oswald;text-transform:uppercase;color:var(--mut)">${rname(r)}</h3>${T.games.filter(g=>g.r===r).map(g=>{const w=winner(g);return `<div class="m ${w!=null?"done":""}" style="grid-template-columns:1fr auto"><span class="a" style="${w===g.h?"":"opacity:.6"}">${nm(g.h)}</span><b>${g.sh??""}</b><span class="a" style="${w===g.a?"":"opacity:.6"}">${nm(g.a)}</span><b>${g.sa??""}</b></div>`;}).join("")}</div>`).join("")}</div></div>`;}
+function teamsView(){$("#tb").innerHTML=`<div class="card"><h2>Teams</h2><div class="teams">${T.teams.map((t,i)=>`<div class="team"><input data-n="${i}" value="${esc(t.name)}"><small>${t.members.length?t.members.map(esc).join(", "):"–"}</small></div>`).join("")}</div><p style="color:var(--mut)">Teamnamen lassen sich hier noch ändern.</p></div>`;
+  app.querySelectorAll("[data-n]").forEach(x=>x.onchange=()=>{T.teams[+x.dataset.n].name=x.value.trim()||T.teams[+x.dataset.n].name;save();});}
+/* Spieluhr */
+let ck={left:0,run:false,t:null};
+function clock(){if(!ck.run&&!ck.left)ck.left=T.mins*60;
+  $("#tb").innerHTML=`<div class="card" style="text-align:center"><h2>Spieluhr</h2><div class="clock" id="ckD"></div><div class="btns" style="justify-content:center"><button class="btn" id="ckS"></button><button class="btn ghost" id="ckR">↺ ${T.mins}:00</button></div></div>`;
+  const draw=()=>{const d=$("#ckD");if(d)d.textContent=Math.floor(ck.left/60)+":"+String(ck.left%60).padStart(2,"0");const b=$("#ckS");if(b)b.textContent=ck.run?"⏸ Pause":"▶ Anpfiff";};
+  $("#ckS").onclick=()=>{ck.run=!ck.run;if(ck.run){S.whistle();LW._wantWake=true;LW.wake(true);clearInterval(ck.t);ck.t=setInterval(()=>{if(!ck.run)return;ck.left--;if(ck.left<=5&&ck.left>0)S.beep(880);if(ck.left<=0){ck.run=false;clearInterval(ck.t);S.horn();LW.wake(false);ck.left=0;}draw();},1000);}draw();};
+  $("#ckR").onclick=()=>{ck.run=false;clearInterval(ck.t);ck.left=T.mins*60;draw();};draw();}
+/* Sieger */
+let shown=false;
+function checkChamp(){let champ=null;
+  if(T.mode==="ko"){const f=T.games.filter(g=>g.r===Math.max(...T.games.map(x=>x.r)));if(f.length===1&&winner(f[0])!=null)champ=T.teams[winner(f[0])].name;}
+  else if(T.games.every(g=>g.sh!=null&&g.sa!=null))champ=table()[0].name;
+  if(champ&&!shown){shown=true;$("#cName").textContent=champ;$("#champ").classList.add("on");S.fanfare();setTimeout(()=>S.applause(),600);
+    for(let i=0;i<80;i++){const c=document.createElement("div");c.className="conf";c.style.left=Math.random()*100+"vw";c.style.background=LW.pick(["#f2c230","#fff","#2ee66b","#ff5d5d","#4cc9f0"]);c.style.animationDuration=(2+Math.random()*2.5)+"s";c.style.animationDelay=Math.random()*.8+"s";document.body.append(c);setTimeout(()=>c.remove(),5000);}}
+  if(!champ)shown=false;}
+$("#cClose").onclick=()=>$("#champ").classList.remove("on");
+T?show():setup();
+}
+</script>
+</body>
+</html>
