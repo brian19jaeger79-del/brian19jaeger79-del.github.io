@@ -40,6 +40,12 @@ select{font:600 16px Figtree,sans-serif;min-height:44px;padding:0 12px;border-ra
 input[type=text],textarea{flex:1;width:100%;font:16px/1.4 Figtree,sans-serif;padding:10px 14px;border-radius:12px;border:2px solid var(--line);background:#fff;color:var(--ink);min-height:44px}
 textarea{resize:vertical}
 :focus-visible{outline:3px solid var(--plum);outline-offset:3px}
+.right{display:flex;flex-wrap:wrap;align-items:center;gap:10px}
+.musbtn{display:inline-flex;align-items:center;gap:8px;min-height:56px;padding:0 18px;border:0;border-radius:18px;background:#fff;color:var(--mut);font:400 15px Bungee,Impact,sans-serif;cursor:pointer;box-shadow:0 6px 18px rgba(58,11,63,.18)}
+.musbtn .note{font-size:22px;line-height:1}
+.musbtn.on{background:linear-gradient(180deg,#fff0a0,var(--gold) 50%,var(--gold2));color:#5a1a00}
+.musbtn.on .note{animation:bop .47s ease-in-out infinite alternate}
+@keyframes bop{from{transform:translateY(2px) rotate(-8deg)}to{transform:translateY(-3px) rotate(8deg)}}
 .modes{display:flex;gap:6px;background:#fff;border-radius:18px;padding:5px;width:max-content;max-width:100%;margin:0;box-shadow:0 6px 18px rgba(58,11,63,.18)}
 .modes button{min-height:46px;padding:0 20px;border:0;border-radius:13px;background:transparent;color:var(--mut);font:400 16px Bungee,Impact,sans-serif;cursor:pointer}
 .modes button[aria-pressed=true]{background:var(--red);color:#fff;box-shadow:inset 0 -3px 0 var(--red2)}
@@ -227,9 +233,12 @@ ol li .jk{font-size:12px;background:#ffe0e8;color:var(--red2);border-radius:999p
     <button class="btn" type="button" id="gCancel">Abbrechen</button>
   </form>
 </div>
+<div class="right">
+<button class="musbtn" id="musBtn" aria-pressed="false" title="Partymusik an/aus"><span class="note" aria-hidden="true">♫</span><span id="musLabel">Musik aus</span></button>
 <div class="modes" role="group" aria-label="Modus">
   <button id="vDraw" aria-pressed="true">Freiwilligen-Automat</button>
   <button id="vTeams" aria-pressed="false">Gruppen bilden</button>
+</div>
 </div>
 </div>
 
@@ -377,8 +386,49 @@ const tasksOn=()=>X().tasks&&st.tasks.length>0;
 let spinning=false,dealing=false,gMode=null,delArmed=false,lastQuip=-1,lastResult=null;
 
 /* ---------- Sound ---------- */
+/* Walzenfolge ohne direkte Wiederholung */
+function pickNot(base,avoid){const ok=base.filter(n=>!avoid.includes(n));const from=ok.length?ok:base;return from[rnd(from.length)]}
+function noRepeat(base,len){const out=[];for(let i=0;i<len;i++)out.push(pickNot(base,i?[out[i-1]]:[]));return out}
+
 let ac=null;
-const actx=()=>{if(!st.sound)return null;try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();if(ac.state==="suspended")ac.resume()}catch(e){ac=null}return ac};
+const getAC=()=>{try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();if(ac.state==="suspended")ac.resume()}catch(e){ac=null}return ac};
+const actx=()=>st.sound?getAC():null;
+
+/* ---------- Partymusik (wird live erzeugt) ---------- */
+const mus={on:false,iv:null,next:0,step:0,g:null,noise:null};
+const S16=60/126/4;
+const mf=m=>440*2**((m-69)/12);
+const CHORDS=[[48,[60,64,67]],[43,[59,62,67]],[45,[60,64,69]],[41,[60,65,69]]];
+const MEL=[[72,0,76,0,79,0,76,0,72,0,74,76,0,74,72,0],[71,0,74,0,79,0,74,0,71,0,72,74,0,72,71,0],[72,0,76,0,81,0,76,0,72,0,74,76,0,79,76,0],[77,0,76,0,74,0,72,0,69,0,72,74,0,76,79,0]];
+const MEL2=[[84,0,0,79,0,0,76,0,79,0,0,76,0,74,72,0],[83,0,0,79,0,0,74,0,79,0,0,74,0,72,71,0],[84,0,0,81,0,0,76,0,81,0,0,79,0,76,74,0],[81,0,0,77,0,0,74,0,77,0,79,0,81,0,83,0]];
+function mNote(f,type,t,dur,vol){const o=ac.createOscillator(),g=ac.createGain();o.type=type;o.frequency.setValueAtTime(f,t);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+.008);g.gain.exponentialRampToValueAtTime(.001,t+dur);o.connect(g);g.connect(mus.g);o.start(t);o.stop(t+dur+.02)}
+function mNoise(t,dur,vol,ftype,freq){const n=ac.createBufferSource();n.buffer=mus.noise;const f=ac.createBiquadFilter();f.type=ftype;f.frequency.value=freq;const g=ac.createGain();g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.001,t+dur);n.connect(f);f.connect(g);g.connect(mus.g);n.start(t);n.stop(t+dur+.02)}
+function mKick(t){const o=ac.createOscillator(),g=ac.createGain();o.frequency.setValueAtTime(150,t);o.frequency.exponentialRampToValueAtTime(45,t+.12);g.gain.setValueAtTime(.55,t);g.gain.exponentialRampToValueAtTime(.001,t+.22);o.connect(g);g.connect(mus.g);o.start(t);o.stop(t+.25)}
+function mStep(step,t){
+  const bar=Math.floor(step/16)%4,s=step%16,loop=Math.floor(step/64);
+  const [b,ch]=CHORDS[bar];
+  if(s%4===0)mKick(t);
+  if(s===4||s===12)mNoise(t,.12,.22,"bandpass",1600);
+  if(s%2===1)mNoise(t,.035,s%4===3?.07:.035,"highpass",7500);
+  if(s%2===0)mNote(mf(b+(s%4===2?12:0)),"triangle",t,S16*1.7,.26);
+  if(s%4===2)ch.forEach(m=>mNote(mf(m),"square",t,S16*1.3,.028));
+  const mel=(loop%2?MEL2:MEL)[bar][s];
+  if(mel){mNote(mf(mel),"square",t,S16*1.6,.045);mNote(mf(mel+12),"sine",t,S16*1.4,.03)}
+}
+function musSched(){while(mus.next<ac.currentTime+.15){mStep(mus.step,mus.next);mus.next+=S16;mus.step++}}
+function musStart(){
+  if(mus.on||!getAC())return;
+  if(!mus.noise){const len=ac.sampleRate*.5,buf=ac.createBuffer(1,len,ac.sampleRate),d=buf.getChannelData(0);for(let i=0;i<len;i++)d[i]=Math.random()*2-1;mus.noise=buf}
+  mus.g=ac.createGain();mus.g.gain.setValueAtTime(0,ac.currentTime);mus.g.gain.linearRampToValueAtTime(.5,ac.currentTime+.6);mus.g.connect(ac.destination);
+  mus.next=ac.currentTime+.08;mus.step=0;mus.on=true;mus.iv=setInterval(musSched,25);musSched();musUI();
+}
+function musStop(){
+  if(!mus.on)return;const g=mus.g;mus.on=false;clearInterval(mus.iv);
+  try{g.gain.cancelScheduledValues(ac.currentTime);g.gain.setValueAtTime(g.gain.value,ac.currentTime);g.gain.linearRampToValueAtTime(0,ac.currentTime+.5)}catch(e){}
+  setTimeout(()=>{try{g.disconnect()}catch(e){}},700);musUI();
+}
+function musDuck(){if(!mus.on)return;const g=mus.g.gain,t=ac.currentTime;g.cancelScheduledValues(t);g.setValueAtTime(g.value,t);g.linearRampToValueAtTime(.12,t+.15);g.setValueAtTime(.12,t+2.6);g.linearRampToValueAtTime(.5,t+3.6)}
+function musUI(){const b=$("musBtn");b.setAttribute("aria-pressed",mus.on);b.classList.toggle("on",mus.on);$("musLabel").textContent=mus.on?"Musik an":"Musik aus"}
 function tone(f,type,start,dur,vol,f2){const o=ac.createOscillator(),g=ac.createGain();o.type=type;o.frequency.setValueAtTime(f,start);if(f2)o.frequency.exponentialRampToValueAtTime(f2,start+dur);g.gain.setValueAtTime(0,start);g.gain.linearRampToValueAtTime(vol,start+.01);g.gain.exponentialRampToValueAtTime(.001,start+dur);o.connect(g);g.connect(ac.destination);o.start(start);o.stop(start+dur+.05)}
 function tick(){if(!actx())return;tone(1500,"square",ac.currentTime,.045,.1,700)}
 function clunk(){if(!actx())return;const t=ac.currentTime;tone(160,"square",t,.12,.16,60);tone(900,"triangle",t+.05,.08,.08,400)}
@@ -430,15 +480,15 @@ function spin(){
   updateWindow();
   const winner=p[rnd(p.length)];
   const act=active();const base=act.length>1?act:[winner,winner];
-  const s1=[];for(let i=0;i<70;i++)s1.push(base[rnd(base.length)]);
-  s1.push(winner);s1.push(base[rnd(base.length)]);
+  const s1=noRepeat(base,69);
+  s1.push(pickNot(base,[winner,s1[s1.length-1]]));
+  s1.push(winner);s1.push(pickNot(base,[winner]));
   const W=s1.length-2;
   const others=act.filter(n=>n!==winner);
   const nudge=X().nudge&&!reduce&&others.length>0&&Math.random()<.5;
-  if(nudge)s1[W-1]=others[rnd(others.length)];
   fill(R1,s1,W);place(R1,0);
   let task=null,W2=0;
-  if(tasksOn()){task=st.tasks[rnd(st.tasks.length)];const s2=[];for(let i=0;i<60;i++)s2.push(st.tasks[rnd(st.tasks.length)]);s2.push(task);s2.push(st.tasks[rnd(st.tasks.length)]);W2=s2.length-2;fill(R2,s2,W2);place(R2,0)}
+  if(tasksOn()){task=st.tasks[rnd(st.tasks.length)];const s2=noRepeat(st.tasks,59);s2.push(pickNot(st.tasks,[task,s2[s2.length-1]]));s2.push(task);s2.push(pickNot(st.tasks,[task]));W2=s2.length-2;fill(R2,s2,W2);place(R2,0)}
   void R1.offsetHeight;
   const trk=[{el:R1,c0:cOf(R1,0),h:hOf(R1),last:0}];if(task)trk.push({el:R2,c0:cOf(R2,0),h:hOf(R2),last:0});
   const D=reduce?.3:7,D2=reduce?.3:8;
@@ -459,6 +509,7 @@ function spin(){
   },reduce?0:300);
 }
 function finish(g,winner,task){
+  musDuck();
   spinning=false;cab.classList.remove("spin");cab.classList.add("win");$("drawView").classList.add("win");
   if(st.noRepeat&&!g.out.includes(winner))g.out.push(winner);
   const t=new Date().toLocaleTimeString("de-DE",{hour:"2-digit",minute:"2-digit"});
@@ -639,6 +690,8 @@ $("addForm").addEventListener("submit",e=>{
   $("newName").value.split(/[,;]/).map(s=>s.trim()).filter(Boolean).forEach(v=>{if(!g.names.includes(v))g.names.push(v);g.off=g.off.filter(x=>x!==v)});
   $("newName").value="";render();$("newName").focus();
 });
+$("musBtn").addEventListener("click",()=>{if(mus.on){musStop();st.music=false}else{musStart();st.music=true}save()});
+if(st.music){const go1=()=>{if(st.music&&!mus.on)musStart()};document.addEventListener("pointerdown",go1,{once:true});document.addEventListener("keydown",go1,{once:true})}
 $("noRepeat").addEventListener("change",e=>{st.noRepeat=e.target.checked;render()});
 $("sound").addEventListener("change",e=>{st.sound=e.target.checked;render()});
 $("refill").addEventListener("click",()=>{G().out=[];render()});
