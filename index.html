@@ -4,36 +4,78 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Herr Jaegers Lernwelt</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bungee&family=Figtree:wght@400;600;700;800&display=swap" rel="stylesheet">
 <style>
-  body{margin:0;min-height:100vh;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;background:linear-gradient(160deg,#1a0b2e,#3b1f5e 60%,#ff5a8a) fixed;color:#fff}
-  main{max-width:680px;margin:0 auto;padding:40px 20px 60px}
-  h1{font-size:clamp(28px,6vw,44px);margin:0 0 6px}
-  .sub{opacity:.85;margin:0 0 22px}
-  .tabs{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 20px}
-  .tabs button{font:inherit;font-weight:700;border:2px solid #ffc93c;background:transparent;color:#fff;border-radius:999px;padding:9px 16px;cursor:pointer}
-  .tabs button[aria-selected=true]{background:#ffc93c;color:#1a0b2e}
-  .tabs button .n{opacity:.7;font-weight:500;margin-left:4px}
+  :root{--ink:#24103a;--mut:#6d5a80;--bg:#f6f1fb;--line:#e6dcf2;--hero1:#2b0f4c;--hero2:#6a1b9a;--hero3:#ff4f8b;--sun:#ffc93c}
+  *{box-sizing:border-box;min-width:0}
+  html{background:var(--bg)}
+  body{margin:0;color:var(--ink);font:16px/1.5 Figtree,system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip}
+  .wrap{max-width:1200px;margin:0 auto;padding:0 max(4vw,16px)}
+  header{position:relative;overflow:hidden;background:linear-gradient(120deg,var(--hero1) 0%,var(--hero2) 55%,var(--hero3) 100%);color:#fff;padding:44px 0 86px}
+  header::before,header::after{content:"";position:absolute;border-radius:50%;filter:blur(2px);opacity:.35;pointer-events:none}
+  header::before{width:420px;height:420px;right:-120px;top:-160px;background:radial-gradient(circle,var(--sun),transparent 70%)}
+  header::after{width:300px;height:300px;left:-100px;bottom:-170px;background:radial-gradient(circle,#4fd1ff,transparent 70%)}
+  .hero{position:relative;z-index:1;display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:20px}
+  h1{font:400 clamp(32px,5.4vw,56px)/1.05 Bungee,Impact,sans-serif;margin:0 0 8px;text-wrap:balance;text-shadow:0 4px 0 rgba(0,0,0,.18)}
+  h1 span{color:var(--sun)}
+  .sub{margin:0;font-size:18px;opacity:.9;font-weight:600}
+  .search{position:relative;width:min(100%,340px)}
+  .search input{width:100%;font:16px Figtree,sans-serif;padding:13px 16px 13px 44px;border-radius:14px;border:2px solid rgba(255,255,255,.35);background:rgba(255,255,255,.14);color:#fff;min-height:48px}
+  .search input::placeholder{color:rgba(255,255,255,.75)}
+  .search input:focus{background:#fff;color:var(--ink);outline:none;border-color:var(--sun)}
+  .search svg{position:absolute;left:14px;top:50%;transform:translateY(-50%);width:20px;height:20px;opacity:.85;pointer-events:none}
+  .search input:focus~svg{stroke:var(--ink)}
+  .tabbar{position:relative;z-index:2;margin-top:-50px}
+  .tabs{display:flex;gap:6px;background:#fff;border-radius:20px;padding:8px;box-shadow:0 14px 34px rgba(36,16,58,.16);overflow-x:auto;scrollbar-width:none}
+  .tabs::-webkit-scrollbar{display:none}
+  .tabs button{flex:1 0 auto;display:flex;align-items:center;justify-content:center;gap:8px;font:700 16px Figtree,sans-serif;border:0;background:transparent;color:var(--mut);border-radius:14px;padding:12px 18px;min-height:52px;cursor:pointer;white-space:nowrap;transition:background .15s,color .15s}
+  .tabs button:hover{background:#f4eefb;color:var(--ink)}
+  .tabs button[aria-selected=true]{background:var(--c);color:#fff;box-shadow:inset 0 -3px 0 rgba(0,0,0,.15)}
+  .tabs .n{font-size:13px;font-weight:800;background:rgba(0,0,0,.08);border-radius:999px;padding:1px 9px}
+  .tabs button[aria-selected=true] .n{background:rgba(255,255,255,.28)}
+  #panels{padding-top:34px;padding-bottom:50px}
   .panel[hidden]{display:none}
-  .intro{opacity:.8;margin:0 0 14px;font-size:15px}
-  a.card{display:block;background:#fff;color:#1a0b2e;text-decoration:none;border-radius:14px;padding:16px 20px;margin:0 0 12px;font-weight:700;box-shadow:4px 4px 0 #ffc93c;transition:transform .1s}
-  a.card:hover{transform:translate(-1px,-1px);box-shadow:5px 5px 0 #ffc93c}
-  a.card small{display:block;font-weight:500;opacity:.7;margin-top:4px}
-  footer{opacity:.6;font-size:13px;margin-top:30px}
+  .intro{color:var(--mut);margin:0 0 18px;font-size:17px}
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,270px),1fr));gap:18px}
+  a.card{position:relative;display:flex;flex-direction:column;gap:12px;background:#fff;color:var(--ink);text-decoration:none;border-radius:20px;padding:20px;border:1px solid var(--line);box-shadow:0 2px 0 var(--line);transition:transform .15s,box-shadow .15s,border-color .15s}
+  a.card:hover{transform:translateY(-4px);border-color:var(--c);box-shadow:0 16px 30px -12px rgba(36,16,58,.28)}
+  a.card:focus-visible{outline:3px solid var(--c);outline-offset:3px}
+  .top{display:flex;align-items:center;gap:14px}
+  .ico{flex:none;width:58px;height:58px;border-radius:16px;display:grid;place-items:center;font-size:30px;background:var(--t)}
+  .card h3{margin:0;font:800 18px/1.25 Figtree,sans-serif}
+  .card .sec{display:block;font:700 12px Figtree,sans-serif;color:var(--c);margin-bottom:2px}
+  .tags{display:flex;flex-wrap:wrap;gap:6px}
+  .tags span{font-size:13px;font-weight:600;background:#f4eefb;color:#4a3760;border-radius:999px;padding:3px 10px;line-height:1.4}
+  .tags span.ki{background:#e3f7ec;color:#137a45}
+  .go{margin-top:auto;font-weight:800;font-size:14px;color:var(--c)}
+  .empty{color:var(--mut);font-size:17px}
+  footer{color:var(--mut);font-size:14px;padding-bottom:40px}
+  footer p{margin:0;padding-top:20px;border-top:1px solid var(--line)}
+  @media(max-width:640px){header{padding:30px 0 80px}.hero{align-items:stretch}.search{width:100%}.tabs{display:grid;grid-template-columns:1fr 1fr;overflow:visible}.tabs button{padding:10px 8px;font-size:14px;white-space:normal;min-height:48px}}
+  @media(prefers-reduced-motion:reduce){a.card{transition:none}}
 </style>
 </head>
 <body>
-<main>
-  <h1>Herr Jaegers Lernwelt</h1>
-  <p class="sub">Englisch · Technische Schulen Steinfurt</p>
-  <div class="tabs" role="tablist" id="tabs"></div>
-  <div id="panels"></div>
-  <footer>Lehreransicht: im jeweiligen Raum oben auf „Lehrkraft“ tippen.</footer>
-</main>
+<header>
+  <div class="wrap hero">
+    <div>
+      <h1>Herr Jaegers <span>Lernwelt</span></h1>
+      <p class="sub">Englisch · Technische Schulen Steinfurt</p>
+    </div>
+    <label class="search"><input type="search" id="q" placeholder="Suchen, z. B. Simple Past" aria-label="Suchen" autocomplete="off"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></label>
+  </div>
+</header>
+<div class="wrap tabbar"><div class="tabs" role="tablist" id="tabs"></div></div>
+<main class="wrap" id="panels"></main>
+<footer class="wrap"><p>Lehreransicht: im jeweiligen Raum oben auf „Lehrkraft“ tippen.</p></footer>
 <script>
 /* ======================================================================
    INHALT – hier neue Reiter oder Seiten ergänzen.
    Neuer Reiter:  { id:"...", title:"...", intro:"...", items:[ ... ] }
    Neue Seite:    { icon:"🎯", title:"...", info:"...", href:"/ordner/" }
+   Die Seiten werden automatisch alphabetisch sortiert.
+   „info“: einzelne Angaben mit „ · “ trennen, sie werden als Schildchen angezeigt.
    ====================================================================== */
 const SECTIONS = [
   { id: "escape", title: "🔐 Escape Rooms", intro: "Spielbare Escape Rooms mit Teams, Live-Ranking und Lehreransicht.", items: [
@@ -63,23 +105,60 @@ const SECTIONS = [
 ];
 
 /* ---------- Darstellung (muss nicht angepasst werden) ---------- */
-const tabs = document.getElementById("tabs"), panels = document.getElementById("panels");
+const COLORS = ["#ff3d7f", "#2f7cf6", "#16a765", "#f08c00", "#8b5cf6", "#0fb5c9"];
+const TINTS  = ["#ffe3ee", "#e2edff", "#ddf6e8", "#ffefd6", "#ede5ff", "#d9f6f9"];
+const tabs = document.getElementById("tabs"), panels = document.getElementById("panels"), q = document.getElementById("q");
 const el = (tag, props = {}, kids = []) => { const e = Object.assign(document.createElement(tag), props); kids.forEach(k => e.append(k)); return e; };
-SECTIONS.forEach(s => {
-  tabs.append(el("button", { role: "tab", id: "tab-" + s.id, onclick: () => show(s.id) }, [s.title, el("span", { className: "n", textContent: "(" + s.items.length + ")" })]));
+const sortItems = items => items.slice().sort((a, b) => a.title.localeCompare(b.title, "de", { numeric: true, sensitivity: "base" }));
+const label = s => s.title.replace(/^\S+\s/, "");
+function card(i, s, k, showSec) {
+  const tags = (i.info || "").split(" · ").filter(Boolean).map(t => el("span", { className: /KI-Feedback/i.test(t) ? "ki" : "", textContent: t }));
+  const a = el("a", { className: "card", href: i.href }, [
+    el("div", { className: "top" }, [
+      el("div", { className: "ico", textContent: i.icon || "✨" }),
+      el("div", {}, [...(showSec ? [el("span", { className: "sec", textContent: label(s) })] : []), el("h3", { textContent: i.title })])
+    ]),
+    el("div", { className: "tags" }, tags),
+    el("span", { className: "go", textContent: "Öffnen →" })
+  ]);
+  a.style.setProperty("--c", COLORS[k % COLORS.length]); a.style.setProperty("--t", TINTS[k % TINTS.length]);
+  return a;
+}
+SECTIONS.forEach((s, k) => {
+  const b = el("button", { role: "tab", id: "tab-" + s.id, onclick: () => { q.value = ""; show(s.id); } }, [s.title, el("span", { className: "n", textContent: s.items.length })]);
+  b.style.setProperty("--c", COLORS[k % COLORS.length]);
+  tabs.append(b);
   panels.append(el("section", { className: "panel", id: "p-" + s.id, role: "tabpanel" }, [
     el("p", { className: "intro", textContent: s.intro || "" }),
-    ...s.items.map(i => el("a", { className: "card", href: i.href }, [(i.icon ? i.icon + " " : "") + i.title, el("small", { textContent: i.info || "" })]))
+    el("div", { className: "grid" }, sortItems(s.items).map(i => card(i, s, k, false)))
   ]));
 });
+const results = el("section", { className: "panel", id: "p-search", hidden: true });
+panels.append(results);
+let current = SECTIONS[0].id;
 function show(id) {
   if (!SECTIONS.some(s => s.id === id)) id = SECTIONS[0].id;
+  current = id; results.hidden = true;
   SECTIONS.forEach(s => {
     document.getElementById("tab-" + s.id).setAttribute("aria-selected", s.id === id);
     document.getElementById("p-" + s.id).hidden = s.id !== id;
   });
+  const tb = document.getElementById("tab-" + id); tabs.scrollTo({ left: Math.max(0, tb.offsetLeft - 16) });
   history.replaceState(null, "", "#" + id);
 }
+q.addEventListener("input", () => {
+  const t = q.value.trim().toLowerCase();
+  if (!t) { show(current); return; }
+  const hits = [];
+  SECTIONS.forEach((s, k) => s.items.forEach(i => { if ((i.title + " " + (i.info || "")).toLowerCase().includes(t)) hits.push([i, s, k]); }));
+  hits.sort((a, b) => a[0].title.localeCompare(b[0].title, "de", { numeric: true, sensitivity: "base" }));
+  SECTIONS.forEach(s => { document.getElementById("tab-" + s.id).setAttribute("aria-selected", false); document.getElementById("p-" + s.id).hidden = true; });
+  results.replaceChildren(
+    el("p", { className: "intro", textContent: hits.length + (hits.length === 1 ? " Treffer" : " Treffer") + " für „" + q.value.trim() + "“" }),
+    hits.length ? el("div", { className: "grid" }, hits.map(([i, s, k]) => card(i, s, k, true))) : el("p", { className: "empty", textContent: "Nichts gefunden. Anderes Stichwort probieren?" })
+  );
+  results.hidden = false;
+});
 show(location.hash.slice(1));
 </script>
 </body>
