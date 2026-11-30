@@ -5,63 +5,75 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Herr Jaegers Lernwelt</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Bungee&family=Figtree:wght@400;600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Barlow:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
-  :root{--ink:#24103a;--mut:#6d5a80;--bg:#f6f1fb;--line:#e6dcf2;--hero1:#2b0f4c;--hero2:#6a1b9a;--hero3:#ff4f8b;--sun:#ffc93c}
+  :root{--ink:#14202e;--mut:#5b6878;--bg:#eef1f4;--line:#d7dde4;--navy:#0b1a2b;--navy2:#13283f;--amber:#ff9f1c;--amber2:#ffbf47}
   *{box-sizing:border-box;min-width:0}
   html{background:var(--bg)}
-  body{margin:0;color:var(--ink);font:16px/1.5 Figtree,system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip}
+  body{margin:0;color:var(--ink);font:16px/1.5 Barlow,system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip}
   .wrap{max-width:1200px;margin:0 auto;padding:0 max(4vw,16px)}
-  header{position:relative;overflow:hidden;background:linear-gradient(120deg,var(--hero1) 0%,var(--hero2) 55%,var(--hero3) 100%);color:#fff;padding:44px 0 86px}
-  header::before,header::after{content:"";position:absolute;border-radius:50%;filter:blur(2px);opacity:.35;pointer-events:none}
-  header::before{width:420px;height:420px;right:-120px;top:-160px;background:radial-gradient(circle,var(--sun),transparent 70%)}
-  header::after{width:300px;height:300px;left:-100px;bottom:-170px;background:radial-gradient(circle,#4fd1ff,transparent 70%)}
-  .hero{position:relative;z-index:1;display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:20px}
-  h1{font:400 clamp(32px,5.4vw,56px)/1.05 Bungee,Impact,sans-serif;margin:0 0 8px;text-wrap:balance;text-shadow:0 4px 0 rgba(0,0,0,.18)}
-  h1 span{color:var(--sun)}
-  .sub{margin:0;font-size:18px;opacity:.9;font-weight:600}
+  header{position:relative;overflow:hidden;color:#fff;padding:46px 0 92px;
+    background:
+      linear-gradient(rgba(255,255,255,.045) 1px,transparent 1px) 0 0/32px 32px,
+      linear-gradient(90deg,rgba(255,255,255,.045) 1px,transparent 1px) 0 0/32px 32px,
+      radial-gradient(900px 420px at 85% -10%,rgba(255,159,28,.28),transparent 60%),
+      linear-gradient(160deg,var(--navy2),var(--navy) 70%)}
+  header::after{content:"";position:absolute;left:0;right:0;bottom:0;height:8px;background:repeating-linear-gradient(-45deg,var(--amber) 0 18px,var(--navy) 18px 36px);opacity:.9}
+  .hero{position:relative;z-index:1;display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:22px}
+  .kicker{display:inline-flex;align-items:center;gap:8px;font:700 14px/1 "Barlow Condensed",sans-serif;letter-spacing:.14em;text-transform:uppercase;color:var(--amber2);margin:0 0 12px}
+  .kicker::before{content:"";width:28px;height:3px;background:var(--amber)}
+  h1{font:800 clamp(40px,7vw,78px)/.92 "Barlow Condensed",Impact,sans-serif;text-transform:uppercase;letter-spacing:.01em;margin:0 0 14px;text-wrap:balance}
+  h1 span{color:var(--amber)}
+  .sub{margin:0;font-size:18px;color:#c9d4e0;font-weight:500}
+  .stats{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px}
+  .stats span{font:700 15px "Barlow Condensed",sans-serif;letter-spacing:.04em;text-transform:uppercase;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.16);border-radius:6px;padding:6px 12px}
+  .stats b{color:var(--amber2);font-size:18px;margin-right:4px}
   .search{position:relative;width:min(100%,340px)}
-  .search input{width:100%;font:16px Figtree,sans-serif;padding:13px 16px 13px 44px;border-radius:14px;border:2px solid rgba(255,255,255,.35);background:rgba(255,255,255,.14);color:#fff;min-height:48px}
-  .search input::placeholder{color:rgba(255,255,255,.75)}
-  .search input:focus{background:#fff;color:var(--ink);outline:none;border-color:var(--sun)}
+  .search input{width:100%;font:16px Barlow,sans-serif;padding:13px 16px 13px 44px;border-radius:8px;border:2px solid rgba(255,255,255,.22);background:rgba(255,255,255,.08);color:#fff;min-height:50px}
+  .search input::placeholder{color:rgba(255,255,255,.7)}
+  .search input:focus{background:#fff;color:var(--ink);outline:none;border-color:var(--amber)}
   .search svg{position:absolute;left:14px;top:50%;transform:translateY(-50%);width:20px;height:20px;opacity:.85;pointer-events:none}
   .search input:focus~svg{stroke:var(--ink)}
-  .tabbar{position:relative;z-index:2;margin-top:-50px}
-  .tabs{display:flex;gap:6px;background:#fff;border-radius:20px;padding:8px;box-shadow:0 14px 34px rgba(36,16,58,.16);overflow-x:auto;scrollbar-width:none}
+  .tabbar{position:relative;z-index:2;margin-top:-52px}
+  .tabs{display:flex;gap:6px;background:#fff;border-radius:12px;padding:8px;box-shadow:0 16px 36px rgba(11,26,43,.2);overflow-x:auto;scrollbar-width:none}
   .tabs::-webkit-scrollbar{display:none}
-  .tabs button{flex:1 0 auto;display:flex;align-items:center;justify-content:center;gap:8px;font:700 16px Figtree,sans-serif;border:0;background:transparent;color:var(--mut);border-radius:14px;padding:12px 18px;min-height:52px;cursor:pointer;white-space:nowrap;transition:background .15s,color .15s}
-  .tabs button:hover{background:#f4eefb;color:var(--ink)}
-  .tabs button[aria-selected=true]{background:var(--c);color:#fff;box-shadow:inset 0 -3px 0 rgba(0,0,0,.15)}
-  .tabs .n{font-size:13px;font-weight:800;background:rgba(0,0,0,.08);border-radius:999px;padding:1px 9px}
-  .tabs button[aria-selected=true] .n{background:rgba(255,255,255,.28)}
+  .tabs button{flex:1 0 auto;display:flex;align-items:center;justify-content:center;gap:8px;font:700 19px "Barlow Condensed",sans-serif;letter-spacing:.03em;text-transform:uppercase;border:0;background:transparent;color:var(--mut);border-radius:8px;padding:12px 18px;min-height:54px;cursor:pointer;white-space:nowrap;transition:background .15s,color .15s}
+  .tabs button:hover{background:#eef1f4;color:var(--ink)}
+  .tabs button[aria-selected=true]{background:var(--navy);color:#fff;box-shadow:inset 0 -4px 0 var(--c)}
+  .tabs .n{font:800 14px Barlow,sans-serif;background:rgba(0,0,0,.07);border-radius:5px;padding:1px 8px}
+  .tabs button[aria-selected=true] .n{background:var(--c);color:var(--navy)}
   #panels{padding-top:34px;padding-bottom:50px}
   .panel[hidden]{display:none}
-  .intro{color:var(--mut);margin:0 0 18px;font-size:17px}
+  .intro{color:var(--mut);margin:0 0 18px;font-size:18px;font-weight:500}
   .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,270px),1fr));gap:18px}
-  a.card{position:relative;display:flex;flex-direction:column;gap:12px;background:#fff;color:var(--ink);text-decoration:none;border-radius:20px;padding:20px;border:1px solid var(--line);box-shadow:0 2px 0 var(--line);transition:transform .15s,box-shadow .15s,border-color .15s}
-  a.card:hover{transform:translateY(-4px);border-color:var(--c);box-shadow:0 16px 30px -12px rgba(36,16,58,.28)}
+  a.card{position:relative;display:flex;flex-direction:column;gap:12px;background:#fff;color:var(--ink);text-decoration:none;border-radius:10px;padding:20px 20px 18px;border:1px solid var(--line);border-top:5px solid var(--c);box-shadow:0 2px 0 var(--line);transition:transform .15s,box-shadow .15s}
+  a.card:hover{transform:translateY(-4px);box-shadow:0 18px 32px -14px rgba(11,26,43,.4)}
   a.card:focus-visible{outline:3px solid var(--c);outline-offset:3px}
   .top{display:flex;align-items:center;gap:14px}
-  .ico{flex:none;width:58px;height:58px;border-radius:16px;display:grid;place-items:center;font-size:30px;background:var(--t)}
-  .card h3{margin:0;font:800 18px/1.25 Figtree,sans-serif}
-  .card .sec{display:block;font:700 12px Figtree,sans-serif;color:var(--c);margin-bottom:2px}
+  .ico{flex:none;width:56px;height:56px;border-radius:10px;display:grid;place-items:center;font-size:28px;background:var(--navy);box-shadow:inset 0 0 0 2px var(--c)}
+  .card h3{margin:0;font:700 23px/1.1 "Barlow Condensed",sans-serif;letter-spacing:.01em}
+  .card .sec{display:block;font:700 13px "Barlow Condensed",sans-serif;letter-spacing:.08em;text-transform:uppercase;color:var(--mut);margin-bottom:2px}
   .tags{display:flex;flex-wrap:wrap;gap:6px}
-  .tags span{font-size:13px;font-weight:600;background:#f4eefb;color:#4a3760;border-radius:999px;padding:3px 10px;line-height:1.4}
-  .tags span.ki{background:#e3f7ec;color:#137a45}
-  .go{margin-top:auto;font-weight:800;font-size:14px;color:var(--c)}
+  .tags span{font-size:13.5px;font-weight:600;background:#eef1f4;color:#33414f;border-radius:5px;padding:3px 9px;line-height:1.4}
+  .tags span.ki{background:#e2f5ec;color:#0f6b3e}
+  .go{margin-top:auto;display:inline-flex;align-items:center;gap:6px;font:700 16px "Barlow Condensed",sans-serif;letter-spacing:.06em;text-transform:uppercase;color:var(--ink)}
+  .go::after{content:"→";color:var(--c);font-size:18px;transition:transform .15s}
+  a.card:hover .go::after{transform:translateX(4px)}
   .empty{color:var(--mut);font-size:17px}
   footer{color:var(--mut);font-size:14px;padding-bottom:40px}
   footer p{margin:0;padding-top:20px;border-top:1px solid var(--line)}
-  @media(max-width:640px){header{padding:30px 0 80px}.hero{align-items:stretch}.search{width:100%}.tabs{display:grid;grid-template-columns:1fr 1fr;overflow:visible}.tabs button{padding:10px 8px;font-size:14px;white-space:normal;min-height:48px}}
-  @media(prefers-reduced-motion:reduce){a.card{transition:none}}
+  @media(max-width:640px){header{padding:32px 0 84px}.hero{align-items:stretch}.search{width:100%}.tabs{display:grid;grid-template-columns:1fr 1fr;overflow:visible}.tabs button{padding:10px 6px;font-size:15px;letter-spacing:.01em;white-space:normal;min-height:50px;flex-wrap:wrap;gap:4px 6px;overflow-wrap:anywhere}.stats{gap:6px}.stats span{font-size:13px;padding:4px 9px}.stats b{font-size:15px}}
+  @media(prefers-reduced-motion:reduce){a.card,.go::after{transition:none}}
 </style>
 </head>
 <body>
 <header>
   <div class="wrap hero">
     <div>
+      <p class="kicker">Englisch · Technische Schulen Steinfurt</p>
       <h1>Herr Jaegers <span>Lernwelt</span></h1>
-      <p class="sub">Englisch · Technische Schulen Steinfurt</p>
+      <p class="sub">Escape Rooms, Grammatik-Training und Werkzeuge für den Unterricht.</p>
+      <div class="stats" id="stats"></div>
     </div>
     <label class="search"><input type="search" id="q" placeholder="Suchen, z. B. Simple Past" aria-label="Suchen" autocomplete="off"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></label>
   </div>
@@ -106,7 +118,7 @@ const SECTIONS = [
 ];
 
 /* ---------- Darstellung (muss nicht angepasst werden) ---------- */
-const COLORS = ["#ff3d7f", "#2f7cf6", "#16a765", "#f08c00", "#8b5cf6", "#0fb5c9"];
+const COLORS = ["#ff9f1c", "#2ec4b6", "#4f9dff", "#e63946", "#a3e635", "#f4d35e"];
 const TINTS  = ["#ffe3ee", "#e2edff", "#ddf6e8", "#ffefd6", "#ede5ff", "#d9f6f9"];
 const tabs = document.getElementById("tabs"), panels = document.getElementById("panels"), q = document.getElementById("q");
 const el = (tag, props = {}, kids = []) => { const e = Object.assign(document.createElement(tag), props); kids.forEach(k => e.append(k)); return e; };
@@ -120,7 +132,7 @@ function card(i, s, k, showSec) {
       el("div", {}, [...(showSec ? [el("span", { className: "sec", textContent: label(s) })] : []), el("h3", { textContent: i.title })])
     ]),
     el("div", { className: "tags" }, tags),
-    el("span", { className: "go", textContent: "Öffnen →" })
+    el("span", { className: "go", textContent: "Öffnen" })
   ]);
   a.style.setProperty("--c", COLORS[k % COLORS.length]); a.style.setProperty("--t", TINTS[k % TINTS.length]);
   return a;
@@ -160,6 +172,7 @@ q.addEventListener("input", () => {
   );
   results.hidden = false;
 });
+document.getElementById("stats").replaceChildren(...SECTIONS.map(s => el("span", {}, [el("b", { textContent: s.items.length }), label(s)])));
 show(location.hash.slice(1));
 </script>
 </body>
