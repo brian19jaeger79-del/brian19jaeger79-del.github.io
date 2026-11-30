@@ -171,6 +171,12 @@ h3.sec{font:800 17px Figtree,sans-serif;margin:0 0 4px;color:var(--red2)}
 .chip .x{width:30px;height:30px;border:0;border-radius:50%;background:transparent;color:var(--mut);font-size:18px;cursor:pointer}
 .chip .x:hover{background:var(--line)}
 .add{display:flex;gap:8px}
+.mic{display:inline-flex;align-items:center;gap:6px;flex:none}
+.mic svg{width:20px;height:20px}
+.mic.on{background:var(--red);color:#fff;border-color:var(--red2);animation:micpulse 1s ease-in-out infinite}
+@keyframes micpulse{50%{box-shadow:0 0 0 8px rgba(255,46,85,.25)}}
+.micmsg{margin:8px 0 0;font-size:14px;font-weight:600;color:var(--red2)}
+@media(max-width:520px){.mic span{display:none}}
 .opt{display:flex;align-items:center;gap:10px;margin:14px 0 0;font-weight:700;cursor:pointer}
 .opt input{width:22px;height:22px;accent-color:var(--red)}
 .row{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
@@ -303,8 +309,10 @@ ol li .jk{font-size:12px;background:#ffe0e8;color:var(--red2);border-radius:999p
     <div class="chips" id="chips"></div>
     <form class="add" id="addForm">
       <input type="text" id="newName" placeholder="Name hinzufügen (mehrere mit Komma)" autocomplete="off" aria-label="Name hinzufügen">
+      <button class="btn mic" type="button" id="mic" title="Namen diktieren"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg><span id="micLabel">Diktieren</span></button>
       <button class="btn p" type="submit">Hinzufügen</button>
     </form>
+    <p class="micmsg" id="micMsg" aria-live="polite" hidden></p>
     <div class="row">
       <button class="btn" id="refill">Alle zurück in den Topf</button>
       <button class="btn" id="allOn">Alle aktivieren</button>
@@ -636,7 +644,23 @@ $("chips").addEventListener("click",e=>{
 $("addForm").addEventListener("submit",e=>{
   e.preventDefault();const g=G();
   $("newName").value.split(/[,;]/).map(s=>s.trim()).filter(Boolean).forEach(v=>{if(!g.names.includes(v))g.names.push(v);g.off=g.off.filter(x=>x!==v)});
-  $("newName").value="";render();$("newName").focus();
+  $("newName").value="";micMsg("");render();$("newName").focus();
+});
+/* ---------- Diktieren ---------- */
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+let rec=null,recOn=false,recBase="";
+const micMsg=t=>{$("micMsg").textContent=t;$("micMsg").hidden=!t};
+const fmtNames=t=>t.replace(/[,;.]/g," ").replace(/(^|\s)(und|komma|and)(?=\s|$)/gi," ").split(/\s+/).filter(Boolean).map(w=>w.charAt(0).toUpperCase()+w.slice(1)).join(", ");
+function micUI(on){recOn=on;$("mic").classList.toggle("on",on);$("micLabel").textContent=on?"Stopp":"Diktieren";$("mic").title=on?"Diktieren beenden":"Namen diktieren"}
+$("mic").addEventListener("click",()=>{
+  if(!SR){micMsg("Dieser Browser kann leider nicht diktieren (z. B. Firefox). Nimm Chrome, Edge oder Safari – oder das Mikrofon auf der Bildschirmtastatur.");return}
+  if(recOn){try{rec.stop()}catch(e){}return}
+  rec=new SR();rec.lang="de-DE";rec.continuous=true;rec.interimResults=true;
+  recBase=$("newName").value.trim();
+  rec.onresult=e=>{let t="";for(let i=0;i<e.results.length;i++)t+=e.results[i][0].transcript+" ";$("newName").value=[recBase,fmtNames(t)].filter(Boolean).join(", ")};
+  rec.onerror=e=>{micMsg(e.error==="not-allowed"||e.error==="service-not-allowed"?"Kein Zugriff aufs Mikrofon – bitte im Browser erlauben und nochmal versuchen.":e.error==="no-speech"?"Ich habe nichts gehört. Nochmal aufs Mikrofon tippen.":"Das hat nicht geklappt ("+e.error+"). Nochmal versuchen?")};
+  rec.onend=()=>{micUI(false);if($("newName").value.trim()&&$("newName").value.trim()!==recBase)micMsg("Passt alles? Dann auf „Hinzufügen“ klicken. Doppelnamen bei Bedarf kurz von Hand korrigieren.")};
+  try{rec.start();micUI(true);micMsg("Ich höre zu … Namen nacheinander sagen, z. B. „Lena, Tim, Ole“. Zum Beenden auf „Stopp“ tippen.")}catch(e){micMsg("Das Mikrofon ließ sich nicht starten.")}
 });
 $("noRepeat").addEventListener("change",e=>{st.noRepeat=e.target.checked;render()});
 $("sound").addEventListener("change",e=>{st.sound=e.target.checked;render()});
