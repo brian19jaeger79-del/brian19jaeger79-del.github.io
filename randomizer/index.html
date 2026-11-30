@@ -169,6 +169,9 @@ h3.sec{font:800 17px Figtree,sans-serif;margin:0 0 4px;color:var(--red2)}
 .chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}
 .chip{display:inline-flex;align-items:center;gap:4px;background:#fff5fa;border:2px solid var(--line);border-radius:999px;padding:4px 6px 4px 12px;font-weight:700}
 .chip.out{opacity:.45}
+.taskcard{grid-column:1/-1}
+.taskcard .chip{background:#ffe9f2;border-color:#ffb3cc}
+.taskcard .chip.off{background:#fff;border-color:var(--line)}
 .chip.off{border-style:dashed;opacity:.45}
 .chip.off .tg{text-decoration:line-through}
 .chip .tg{border:0;background:transparent;color:inherit;font:inherit;padding:0 2px;min-height:30px;cursor:pointer;border-radius:6px}
@@ -326,6 +329,20 @@ ol li .jk{font-size:12px;background:#ffe0e8;color:var(--red2);border-radius:999p
     <div id="hist"></div>
     <div class="row"><button class="btn" id="clearHist">Verlauf leeren</button></div>
   </section>
+  <section class="card taskcard" id="taskCard" hidden>
+    <h2>Aufgaben <small id="tcount"></small></h2>
+    <div class="chips" id="taskChips"></div>
+    <form class="add" id="taskForm">
+      <input type="text" id="newTask" placeholder="Eigene Aufgabe hinzufügen, z. B. „stellt eine Frage“" autocomplete="off" aria-label="Aufgabe hinzufügen">
+      <button class="btn p" type="submit">Hinzufügen</button>
+    </form>
+    <div class="row">
+      <button class="btn" id="taskAllOn">Alle auswählen</button>
+      <button class="btn" id="taskNone">Keine auswählen</button>
+      <button class="btn" id="taskReset">Standard-Aufgaben</button>
+    </div>
+    <p class="note">Nur die farbigen Aufgaben kommen in die Walze. Klick auf eine Aufgabe wählt sie ab oder wieder aus. Ist nur eine ausgewählt, bekommt jede gezogene Person genau diese Aufgabe. Das × löscht eine Aufgabe ganz.</p>
+  </section>
 </div>
 
 <details class="card extras" id="extrasBox">
@@ -340,7 +357,7 @@ ol li .jk{font-size:12px;background:#ffe0e8;color:var(--red2);border-radius:999p
       <label class="sw"><input type="checkbox" data-x="nudge"><span class="tog"></span><span class="swt"><b>Nudge-Effekt</b><small>Die Walze bleibt manchmal kurz vor dem Ziel stehen und ruckelt dann doch noch einen weiter.</small></span></label>
       <label class="sw"><input type="checkbox" data-x="joker"><span class="tog"></span><span class="swt"><b>Joker</b><small>Jede Person hat einen Joker: Die Walze dreht neu, der Name kommt zurück in den Topf.</small></span></label>
       <label class="sw"><input type="checkbox" data-x="tasks"><span class="tog"></span><span class="swt"><b>Aufgaben-Walze</b><small>Eine zweite Walze lost dazu eine Aufgabe aus.</small></span></label>
-      <div class="subopt" id="taskOpt"><label for="taskList">Aufgaben (eine pro Zeile)</label><textarea id="taskList" rows="6"></textarea></div>
+      <div class="subopt" id="taskOpt"><small class="note" style="margin:0">Aufgaben auswählen und eigene hinzufügen: in der Karte „Aufgaben“ unter den Namen.</small></div>
       <label class="sw"><input type="checkbox" data-x="timer"><span class="tog"></span><span class="swt"><b>Denkzeit-Timer</b><small>Nach dem Ziehen startet ein Countdown.</small></span></label>
       <div class="subopt" id="timerOpt"><label for="timerSec">Dauer</label>
         <select id="timerSec"><option value="15">15 Sekunden</option><option value="30">30 Sekunden</option><option value="45">45 Sekunden</option><option value="60">1 Minute</option><option value="90">1,5 Minuten</option><option value="120">2 Minuten</option></select></div>
@@ -368,6 +385,7 @@ const first=mk("GI24a",["Antonia","Justus","Arkan","Hannes","Lena","Ida","Johann
 let st={groups:[first],cur:first.id,noRepeat:true,sound:true,view:"draw",gmode:"size",gnum:3,extras:{...DEF_EX},tasks:DEF_TASKS.slice(),roles:DEF_ROLES.slice()};
 try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&Array.isArray(s.groups)&&s.groups.length){st=Object.assign(st,s);st.extras=Object.assign({},DEF_EX,s.extras||{})}}catch(e){}
 if(!Array.isArray(st.tasks))st.tasks=DEF_TASKS.slice();
+if(!Array.isArray(st.tasksOff))st.tasksOff=[];
 if(!Array.isArray(st.roles))st.roles=DEF_ROLES.slice();
 st.groups.forEach(g=>{["off","out","hist","jokers"].forEach(k=>{if(!Array.isArray(g[k]))g[k]=[]});if(Array.isArray(g.teams)&&g.teams.length&&Array.isArray(g.teams[0]))g.teams=g.teams.map(t=>({title:null,members:t.map(n=>({n,r:""}))}))});
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}};
@@ -381,7 +399,8 @@ const rnd=n=>{const a=new Uint32Array(1);crypto.getRandomValues(a);return a[0]%n
 const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=rnd(i+1);[a[i],a[j]]=[a[j],a[i]]}return a};
 const active=()=>G().names.filter(n=>!G().off.includes(n));
 const pool=()=>st.noRepeat?active().filter(n=>!G().out.includes(n)):active();
-const tasksOn=()=>X().tasks&&st.tasks.length>0;
+const activeTasks=()=>st.tasks.filter(t=>!st.tasksOff.includes(t));
+const tasksOn=()=>X().tasks&&activeTasks().length>0;
 let spinning=false,dealing=false,gMode=null,delArmed=false,lastQuip=-1,lastResult=null;
 
 /* ---------- Sound ---------- */
@@ -487,7 +506,7 @@ function spin(){
   const nudge=X().nudge&&!reduce&&others.length>0&&Math.random()<.5;
   fill(R1,s1,W);place(R1,0);
   let task=null,W2=0;
-  if(tasksOn()){task=st.tasks[rnd(st.tasks.length)];const s2=noRepeat(st.tasks,59);s2.push(pickNot(st.tasks,[task,s2[s2.length-1]]));s2.push(task);s2.push(pickNot(st.tasks,[task]));W2=s2.length-2;fill(R2,s2,W2);place(R2,0)}
+  if(tasksOn()){const AT=activeTasks();task=AT[rnd(AT.length)];const s2=noRepeat(AT,59);s2.push(pickNot(AT,[task,s2[s2.length-1]]));s2.push(task);s2.push(pickNot(AT,[task]));W2=s2.length-2;fill(R2,s2,W2);place(R2,0)}
   void R1.offsetHeight;
   const trk=[{el:R1,c0:cOf(R1,0),h:hOf(R1),last:0}];if(task)trk.push({el:R2,c0:cOf(R2,0),h:hOf(R2),last:0});
   const D=reduce?.3:7,D2=reduce?.3:8;
@@ -617,11 +636,16 @@ function renderHist(){
   const h=G().hist;
   $("hist").innerHTML=h.length?`<ol>${h.map(x=>`<li>${esc(x.n)}${x.task?" · "+esc(x.task):""}${x.joker?'<b class="jk">Joker</b>':""}<span>${esc(x.t)}</span></li>`).join("")}</ol>`:'<p class="empty">Noch niemand gezogen.</p>';
 }
+function renderTasks(){
+  const a=activeTasks().length;
+  $("taskChips").innerHTML=st.tasks.length?st.tasks.map((t,i)=>{const off=st.tasksOff.includes(t);return `<span class="chip${off?" off":""}"><button class="tg" data-tt="${i}" aria-pressed="${!off}" title="${off?"Auswählen":"Abwählen"}">${esc(t)}</button><button class="x" data-ti="${i}" aria-label="${esc(t)} löschen" title="Löschen">×</button></span>`}).join(""):'<p class="empty">Noch keine Aufgaben.</p>';
+  $("tcount").textContent=a===0?"keine ausgewählt – die Aufgaben-Walze ist aus":a===1?"1 ausgewählt – immer diese Aufgabe":`${a} von ${st.tasks.length} ausgewählt`;
+}
 function renderView(){
   const d=st.view==="draw";
   $("drawView").hidden=!d;$("teamsView").hidden=d;
   $("vDraw").setAttribute("aria-pressed",d);$("vTeams").setAttribute("aria-pressed",!d);
-  $("histCard").hidden=!d;$("grid").classList.toggle("one",!d);
+  $("histCard").hidden=!d;$("taskCard").hidden=!(d&&X().tasks);$("grid").classList.toggle("one",!d);
   $("optRepeat").hidden=!d;$("refill").hidden=!d;
   $("jokerReset").hidden=!(d&&X().joker);
 }
@@ -631,7 +655,7 @@ function renderExtras(){
   $("timerSec").value=String(X().timerSec);
   const n=["quips","nudge","joker","tasks","timer","roles","teamNames"].filter(k=>X()[k]).length;
   $("exCount").textContent=n+" Extras aktiv";
-  if(document.activeElement!==$("taskList"))$("taskList").value=st.tasks.join("\n");
+  renderTasks();
   if(document.activeElement!==$("roleList"))$("roleList").value=st.roles.join("\n");
 }
 function render(){renderGroups();renderView();renderChips();renderHist();renderCfg();renderExtras();renderResult();save()}
@@ -699,8 +723,21 @@ $("jokerReset").addEventListener("click",()=>{G().jokers=[];render()});
 $("clearHist").addEventListener("click",()=>{G().hist=[];render()});
 document.querySelectorAll("[data-x]").forEach(i=>i.addEventListener("change",()=>{if(spinning)return;X()[i.dataset.x]=i.checked;if(i.dataset.x==="tasks")showStatic();if(i.dataset.x==="timer"&&!i.checked)stopTimer();render()}));
 $("timerSec").addEventListener("change",e=>{X().timerSec=+e.target.value;save()});
-$("taskList").addEventListener("input",e=>{st.tasks=lines(e.target.value);save()});
-$("taskList").addEventListener("change",()=>{if(!spinning)showStatic();render()});
+$("taskChips").addEventListener("click",e=>{
+  if(spinning)return;
+  const t=e.target.closest("button[data-tt]");
+  if(t){const v=st.tasks[+t.dataset.tt];st.tasksOff=st.tasksOff.includes(v)?st.tasksOff.filter(x=>x!==v):[...st.tasksOff,v];showStatic();render();return}
+  const b=e.target.closest("button[data-ti]");if(!b)return;
+  const v=st.tasks[+b.dataset.ti];st.tasks.splice(+b.dataset.ti,1);st.tasksOff=st.tasksOff.filter(x=>x!==v);showStatic();render();
+});
+$("taskForm").addEventListener("submit",e=>{
+  e.preventDefault();if(spinning)return;const v=$("newTask").value.trim();if(!v)return;
+  if(!st.tasks.includes(v))st.tasks.push(v);st.tasksOff=st.tasksOff.filter(x=>x!==v);
+  $("newTask").value="";showStatic();render();$("newTask").focus();
+});
+$("taskAllOn").addEventListener("click",()=>{if(spinning)return;st.tasksOff=[];showStatic();render()});
+$("taskNone").addEventListener("click",()=>{if(spinning)return;st.tasksOff=st.tasks.slice();showStatic();render()});
+$("taskReset").addEventListener("click",()=>{if(spinning)return;st.tasks=DEF_TASKS.slice();st.tasksOff=[];showStatic();render()});
 $("roleList").addEventListener("input",e=>{st.roles=lines(e.target.value);save()});
 $("mSize").addEventListener("click",()=>{st.gmode="size";render()});
 $("mCount").addEventListener("click",()=>{st.gmode="count";render()});
