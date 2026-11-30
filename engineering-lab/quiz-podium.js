@@ -1,7 +1,7 @@
-(()=>{
+/*royale*/(()=>{
  const $=id=>document.getElementById(id);let timers=[],done=null;
- function groups(players){const sorted=[...players].sort((a,b)=>b.score-a.score),result=[];let previous=null,rank=0;
-  sorted.forEach((p,i)=>{if(p.score!==previous){rank=i+1;previous=p.score}if(rank<=3){let g=result.find(g=>g.rank===rank);if(!g){g={rank,players:[]};result.push(g)}g.players.push(p)}});return result.reverse();
+ function groups(players){const royale=players.some(p=>'lives' in p),sorted=royale?[...players]:[...players].sort((a,b)=>b.score-a.score),result=[];let previous=null,rank=0;
+  sorted.forEach((p,i)=>{if(royale||p.score!==previous){rank=i+1;previous=p.score}if(rank<=3){let g=result.find(g=>g.rank===rank);if(!g){g={rank,players:[]};result.push(g)}g.players.push(p)}});return result.reverse();
  }
  function cancel(){window.quizVoice?.stop();timers.forEach(clearTimeout);timers=[];done=null;$('ceremony').hidden=true;window.quizMusic?.setPhase('setup')}
  function finish(){timers.forEach(clearTimeout);timers=[];$('podiumTitle').textContent='🎉 A round of applause!';$('podiumStatus').textContent='All results are now below the podium.';$('podiumSkip').hidden=true;$('podiumParticles').replaceChildren();window.quizMusic?.setPhase('finished');const cb=done;done=null;cb?.()}

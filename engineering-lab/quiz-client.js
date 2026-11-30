@@ -1,5 +1,5 @@
 const QUIZ_API="https://jaegers-escaperooms.netlify.app/api/quiz/",QUIZ_LAB="engineering-lab";
-const $=id=>document.getElementById(id);
+/*royale*/const $=id=>document.getElementById(id);
 let session=null,current=null,pending=false,lastKey='',offset=0;
 try{session=JSON.parse(sessionStorage.getItem('grammarQuizSession.'+QUIZ_LAB));}catch{}
 let profile={name:'',avatar:'🦄'};
@@ -55,16 +55,16 @@ function paint(data){
  $('start').disabled=data.players.length<2;
  const labels={lobby:'Waiting for the others. The host starts the round.',countdown:'Get ready!',question:'Choose exactly one answer.',feedback:'Solution · The next question is coming.',finished:'Round complete!'};
  $('status').textContent=labels[data.phase];
- $('answeredCount').textContent=data.answerCount+' / '+data.players.length+' answers · When everyone has answered, the solution comes straight away.';
+ $('answeredCount').textContent=data.answerCount+' / '+(data.kind==='royale'?data.alive:data.players.length)+' answers · When everyone has answered, the solution comes straight away.'+(data.kind==='royale'&&data.phase!=='lobby'?' · ❤️ '+data.alive+' still in the game':'');
  const me=data.players.find(p=>p.id===session.player);$('identity').textContent=me?me.avatar+' '+me.name:'';
- if(data.phase==='finished')$('finalScore').textContent='Your result: '+me.score+' points · '+me.correct+' of '+data.total+' correct. Great that you played!';
+ if(data.phase==='finished')$('finalScore').textContent=data.kind==='royale'?(me.out?'You were knocked out – but you scored '+me.score+' points. Rematch?':'🏆 You survived with '+me.lives+' '+(me.lives===1?'life':'lives')+' and '+me.score+' points!'):'Your result: '+me.score+' points · '+me.correct+' of '+data.total+' correct. Great that you played!';let rn=$('royaleNote');if(!rn){rn=document.createElement('p');rn.id='royaleNote';rn.className='royaleNote';$('answerStatus').after(rn)}rn.hidden=!(data.kind==='royale'&&me?.out&&data.phase!=='finished'&&data.phase!=='lobby');rn.textContent='💀 You are out of lives. Stay and watch who wins the Battle Royale!';
  const suspense=data.phase!=='lobby'&&data.phase!=='countdown'&&data.index>=data.total-2;
  if(data.phase!=='finished'){$('rankTitle').hidden=$('ranking').hidden=suspense;}
  $('rankingSuspense').hidden=!suspense||data.phase==='finished';
  $('rankTitle').textContent=data.phase==='lobby'?'Players':'Ranking';
  $('ranking').replaceChildren();
  let rank=0,previous=null;
- data.players.forEach((p,i)=>{if(p.score!==previous)rank=i+1;previous=p.score;const row=document.createElement('div');row.className='rank';const name=document.createElement('span');name.textContent=(data.phase==='lobby'?'':rank+'. ')+p.avatar+' '+p.name+(p.id===session.player?' (you)':'');const score=document.createElement('strong');score.textContent=data.phase==='lobby'?'ready':p.score+' pts · '+p.correct+'/'+data.total;const actions=document.createElement('div');actions.className='rank-actions';actions.append(score);
+ data.players.forEach((p,i)=>{if(data.kind==='royale'||p.score!==previous)rank=i+1;previous=p.score;const row=document.createElement('div');row.className='rank';const name=document.createElement('span');name.textContent=(data.phase==='lobby'?'':rank+'. ')+p.avatar+' '+p.name+(p.id===session.player?' (you)':'');const score=document.createElement('strong');score.textContent=data.phase==='lobby'?'ready':data.kind==='royale'?(p.out?'💀 out':'❤️'.repeat(p.lives)+'🖤'.repeat(3-p.lives))+' · '+p.score+' pts':p.score+' pts · '+p.correct+'/'+data.total;if(data.kind==='royale'&&p.out)row.classList.add('out');const actions=document.createElement('div');actions.className='rank-actions';actions.append(score);
  if(session.host&&data.phase!=='finished'&&p.id!==session.player){const remove=document.createElement('button');remove.className='remove-player';remove.textContent='Remove';remove.setAttribute('aria-label','Remove '+p.name+' from the room');remove.disabled=pending;remove.onclick=()=>kickPlayer(p);actions.append(remove)}
  row.append(name,actions);$('ranking').append(row)});
  $('finished').hidden=data.phase!=='finished';$('play').hidden=!['question','feedback','countdown'].includes(data.phase);
@@ -81,7 +81,7 @@ function paint(data){
   }
   if(data.review){const div=$('review').querySelector('div');div.replaceChildren();data.review.forEach((q,i)=>{const p=document.createElement('p');p.textContent=(i+1)+'. '+(()=>{let i=0;return q.prompt.replace(/___/g,()=>q.parts?.[i++]??q.answer)})();div.append(p)})}
  }
- document.querySelectorAll('#choices button').forEach(b=>b.disabled=data.phase!=='question'||data.answered||pending);
+ document.querySelectorAll('#choices button').forEach(b=>b.disabled=data.phase!=='question'||data.answered||pending||(data.kind==='royale'&&!!data.players.find(p=>p.id===session.player)?.out));
  if(data.answered&&data.phase==='question')$('answerStatus').textContent='Answer saved. The solution is coming.';
  tick();
 }
