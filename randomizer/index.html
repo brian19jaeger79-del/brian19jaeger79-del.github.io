@@ -22,15 +22,15 @@ body{margin:0;color:var(--ink);font:16px/1.55 Figtree,system-ui,sans-serif;overf
 .band{padding:clamp(18px,3vw,40px) max(4vw,14px);max-width:1120px;margin:0 auto}
 a{color:var(--plum)}
 .back{font-weight:800;text-decoration:none;font-size:15px}
-.top{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;margin:14px 0 6px}
-.bar{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.top{display:flex;flex-direction:column;align-items:center;gap:14px;margin:18px 0 6px}
+.bar{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:8px}
 .more{position:relative}
 .more summary{list-style:none;display:inline-flex;align-items:center}
 .more summary::-webkit-details-marker{display:none}
 .menu{position:absolute;z-index:30;top:52px;left:0;background:#fff;border-radius:14px;padding:8px;box-shadow:0 12px 30px rgba(58,11,63,.25);display:flex;flex-direction:column;gap:6px;min-width:230px}
 .bar label{font-weight:800}
 select{font:600 16px Figtree,sans-serif;min-height:44px;padding:0 12px;border-radius:12px;border:2px solid var(--plum);background:#fff;color:var(--ink);min-width:150px}
-.gform{display:none;flex-wrap:wrap;gap:8px;width:100%}
+.gform{display:none;flex-wrap:wrap;justify-content:center;gap:8px;width:100%;max-width:560px}
 .gform.on{display:flex}
 .btn{min-height:44px;padding:0 16px;border-radius:12px;border:2px solid rgba(58,11,63,.15);background:#fff;color:var(--ink);font:700 15px Figtree,sans-serif;cursor:pointer;box-shadow:0 3px 0 rgba(58,11,63,.12)}
 .btn:hover{border-color:var(--plum)}
@@ -40,7 +40,7 @@ select{font:600 16px Figtree,sans-serif;min-height:44px;padding:0 12px;border-ra
 input[type=text],textarea{flex:1;width:100%;font:16px/1.4 Figtree,sans-serif;padding:10px 14px;border-radius:12px;border:2px solid var(--line);background:#fff;color:var(--ink);min-height:44px}
 textarea{resize:vertical}
 :focus-visible{outline:3px solid var(--plum);outline-offset:3px}
-.right{display:flex;flex-wrap:wrap;align-items:center;gap:10px}
+.right{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:10px}
 .musbtn{display:inline-flex;align-items:center;gap:8px;min-height:56px;padding:0 18px;border:0;border-radius:18px;background:#fff;color:var(--mut);font:400 15px Bungee,Impact,sans-serif;cursor:pointer;box-shadow:0 6px 18px rgba(58,11,63,.18)}
 .musbtn .note{font-size:22px;line-height:1}
 .musbtn.on{background:linear-gradient(180deg,#fff0a0,var(--gold) 50%,var(--gold2));color:#5a1a00}
@@ -64,7 +64,7 @@ textarea{resize:vertical}
 @keyframes tw{0%,100%{transform:scale(.3) rotate(0);opacity:.2}50%{transform:scale(1) rotate(45deg);opacity:1}}
 
 /* ---------- Automat ---------- */
-.cab{position:relative;max-width:800px;margin:0 auto;padding-right:70px}
+.cab{position:relative;max-width:892px;margin:0 auto;padding:0 92px}
 .shell{position:relative;background:linear-gradient(180deg,#ff5a78 0%,var(--red) 40%,var(--red2) 100%);border-radius:36px 36px 26px 26px;padding:20px 20px 24px;box-shadow:0 0 0 6px var(--gold),0 0 0 10px var(--gold2),0 0 40px 10px rgba(255,214,90,.6),0 40px 60px -24px rgba(58,11,63,.6),inset 0 3px 0 rgba(255,255,255,.45)}
 .marquee{position:relative;overflow:hidden;background:radial-gradient(ellipse at top,#4a1060,var(--plum));border:3px solid var(--gold);border-radius:20px;padding:12px 16px 14px;text-align:center;margin-bottom:18px}
 .marquee::after{content:"";position:absolute;top:0;bottom:0;left:-30%;width:22%;background:linear-gradient(90deg,rgba(255,255,255,0),rgba(255,255,255,.35),rgba(255,255,255,0));transform:skewX(-20deg);animation:shine 4.5s ease-in-out infinite;pointer-events:none}
@@ -102,7 +102,6 @@ textarea{resize:vertical}
 .spinbtn:active{transform:translateY(5px);box-shadow:0 2px 0 #9a5a00}
 .spinbtn:disabled{filter:grayscale(.5);opacity:.7;cursor:default;transform:none}
 .tray{height:24px;margin:18px 30px 0;border-radius:0 0 18px 18px;background:linear-gradient(180deg,#7a0a26,#c4123a);box-shadow:inset 0 6px 10px rgba(0,0,0,.4)}
-.cab{padding-right:92px}
 .lever{position:absolute;right:0;top:150px;width:84px;height:300px;border:0;background:none;padding:0;cursor:pointer;z-index:2}
 .lever:disabled{cursor:default}
 .lever:disabled .ball{filter:grayscale(.6)}
@@ -209,7 +208,7 @@ ol li .jk{font-size:12px;background:#ffe0e8;color:var(--red2);border-radius:999p
 .subopt select{min-width:0;border-width:2px}
 #fx{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:50}
 [hidden]{display:none!important}
-@media(max-width:760px){.cab{padding-right:62px}.lever{transform:scale(.72);transform-origin:100% 0;top:110px}.pullhint{top:62px;font-size:13px}.top{justify-content:center}.grid,.exgrid{grid-template-columns:minmax(0,1fr)}.modes button{padding:0 12px;font-size:14px}.subopt{padding-left:0}.timer{grid-template-columns:auto minmax(0,1fr)}}
+@media(max-width:760px){.cab{padding:0 62px 0 0}.lever{transform:scale(.72);transform-origin:100% 0;top:110px}.pullhint{top:62px;font-size:13px}.top{justify-content:center}.grid,.exgrid{grid-template-columns:minmax(0,1fr)}.modes button{padding:0 12px;font-size:14px}.subopt{padding-left:0}.timer{grid-template-columns:auto minmax(0,1fr)}}
 @media(prefers-reduced-motion:reduce){.lights i,.cab.spin .lights i,.cab.win .lights i,.rays,.spk,.marquee::after{animation:none}.lights i{opacity:.85}.cab.win .reel div.hit,.team li,.timer.urgent .tnum{animation:none}}
 </style>
 </head>
