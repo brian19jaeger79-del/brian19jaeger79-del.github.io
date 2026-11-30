@@ -268,7 +268,7 @@ function card(i, s, showSec) {
 }
 SECTIONS.forEach(s => s.items.sort(byTitle));
 SECTIONS.forEach(s => {
-  const b = el("button", { role: "tab", id: "tab-" + s.id, onclick: () => { q.value = ""; show(s.id); } }, [s.title, el("span", { className: "n", textContent: s.items.length })]);
+  const b = el("button", { role: "tab", id: "tab-" + s.id, onclick: () => { q.value = ""; show(s.id); glideToTabs(); } }, [s.title, el("span", { className: "n", textContent: s.items.length })]);
   tabs.append(b);
   panels.append(el("section", { className: "panel", id: "p-" + s.id, role: "tabpanel" }, [
     el("p", { className: "intro", textContent: s.intro || "" }),
@@ -287,6 +287,21 @@ function animateIn(p) { p.classList.remove("in"); p.querySelectorAll("a.card").f
 const results = el("section", { className: "panel", id: "p-search", hidden: true });
 panels.append(results);
 let current = SECTIONS[0].id;
+/* Beim Reiter-Klick sanft nach unten gleiten, damit die Kacheln sichtbar werden */
+let glideRAF = 0;
+function glideToTabs() {
+  const bar = document.querySelector(".tabbar"), from = scrollY;
+  const to = Math.max(0, Math.min(from + bar.getBoundingClientRect().top - 12, document.documentElement.scrollHeight - innerHeight));
+  if (Math.abs(to - from) < 8) return;
+  if (matchMedia("(prefers-reduced-motion: reduce)").matches) { scrollTo(0, to); return; }
+  cancelAnimationFrame(glideRAF);
+  const dur = Math.min(1100, 500 + Math.abs(to - from) * .8), t0 = performance.now();
+  const ease = p => p < .5 ? 4 * p * p * p : 1 - (-2 * p + 2) ** 3 / 2;
+  const stop = () => cancelAnimationFrame(glideRAF);
+  addEventListener("wheel", stop, { once: true, passive: true }); addEventListener("touchstart", stop, { once: true, passive: true });
+  const f = now => { const p = Math.min(1, (now - t0) / dur); scrollTo(0, from + (to - from) * ease(p)); if (p < 1) glideRAF = requestAnimationFrame(f); };
+  glideRAF = requestAnimationFrame(f);
+}
 function show(id) {
   if (!SECTIONS.some(s => s.id === id)) id = SECTIONS[0].id;
   current = id; results.hidden = true;
