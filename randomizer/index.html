@@ -691,7 +691,7 @@ $("addForm").addEventListener("submit",e=>{
   $("newName").value="";render();$("newName").focus();
 });
 $("musBtn").addEventListener("click",()=>{if(mus.on){musStop();st.music=false}else{musStart();st.music=true}save()});
-if(st.music){const go1=()=>{if(st.music&&!mus.on)musStart()};document.addEventListener("pointerdown",go1,{once:true});document.addEventListener("keydown",go1,{once:true})}
+if(st.music!==false){st.music=true;musStart();const go1=()=>{if(!st.music)return;if(!mus.on)musStart();else if(ac&&ac.state==="suspended")ac.resume()};["pointerdown","keydown","touchstart"].forEach(ev=>document.addEventListener(ev,go1,{once:true,capture:true}))}
 $("noRepeat").addEventListener("change",e=>{st.noRepeat=e.target.checked;render()});
 $("sound").addEventListener("change",e=>{st.sound=e.target.checked;render()});
 $("refill").addEventListener("click",()=>{G().out=[];render()});
