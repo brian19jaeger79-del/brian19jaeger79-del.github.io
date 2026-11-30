@@ -65,9 +65,10 @@ h1 em{font-style:italic;background:linear-gradient(100deg,var(--bronze) 0%,var(-
 .twinkle{animation:tw 3s ease-in-out infinite}.twinkle:nth-child(2n){animation-delay:1.4s}
 @keyframes tw{50%{opacity:.25}}
 .tabbar{position:relative;z-index:2;margin-top:-50px}
-.tabs{display:flex;gap:8px;background:var(--card);border:1px solid var(--line);border-radius:99px;padding:7px;box-shadow:0 18px 40px -16px rgba(15,29,51,.45);overflow-x:auto;scrollbar-width:none}
+.tabs{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;background:var(--card);border:1px solid var(--line);border-radius:30px;padding:7px;box-shadow:0 18px 40px -16px rgba(15,29,51,.45)}
+@media (max-width:1100px) and (min-width:601px){.tabs{grid-template-columns:repeat(3,1fr)}}
 .tabs::-webkit-scrollbar{display:none}
-.tabs button{flex:1 0 auto;display:flex;align-items:center;justify-content:center;gap:9px;font:700 16px "Nunito Sans",sans-serif;border:0;background:transparent;color:var(--mut);border-radius:99px;padding:10px 18px;min-height:50px;cursor:pointer;white-space:nowrap;transition:background .2s,color .2s}
+.tabs button{flex:1 1 auto;display:flex;align-items:center;justify-content:center;gap:8px;font:700 15px "Nunito Sans",sans-serif;border:0;background:transparent;color:var(--mut);border-radius:99px;padding:10px 8px;min-height:50px;cursor:pointer;white-space:nowrap;transition:background .2s,color .2s}
 .tabs button:hover{background:var(--chip);color:var(--ink)}
 .tabs button[aria-selected=true]{background:var(--navy);color:#fff;box-shadow:inset 0 0 0 1.5px var(--bronze)}
 .tabs .n{font-size:13px;font-weight:800;background:var(--chip);color:var(--mut);border-radius:99px;padding:1px 9px}
@@ -169,7 +170,6 @@ footer p{margin:0;padding-top:20px;border-top:1px solid var(--line);display:flex
   <div class="sound"><button type="button" id="bgm" aria-pressed="false"><span class="eq"><b></b><b></b><b></b></span>Sphärenklang</button><button type="button" id="sfx" aria-pressed="true">🔔 Effekte</button></div>
   <div class="wrap hero">
     <div>
-      <p class="hello"><i>👋</i> Willkommen · Englisch an den TSST</p>
       <h1>Herr Jaegers <em>Lernwelt</em></h1>
       <p class="sub">Escape Rooms, Grammatik-Training und kleine Werkzeuge für den Unterricht – einfach antippen und loslegen.</p>
       <label class="search"><input type="search" id="q" placeholder="Suchen, z. B. Simple Past" aria-label="Suchen" autocomplete="off"><svg viewBox="0 0 24 24" fill="none" stroke-width="2.4" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></label>
@@ -232,7 +232,7 @@ const SECTIONS = [
     { icon: "🥙", title: "Grand Theft Döner 5: Back to the Döner", info: "Finale · alle Zeiten gemischt · Klasse 10 · 45 Minuten", href: "/grand-theft-doener-5/" },
     { icon: "🥙", title: "Grand Theft Döner 6: Smooth Operators", info: "Adjektive & Adverbien · Klasse 10 · 45 Minuten", href: "/grand-theft-doener-6/" },
   ]},
-  { id: "grammatik", title: "📚 Grammatikseiten", intro: "Übungsseiten zum selbstständigen Lernen und für Live-Quizze in der Klasse.", items: [
+  { id: "grammatik", title: "📚 Grammatikübungen", intro: "Übungsseiten zum selbstständigen Lernen und für Live-Quizze in der Klasse.", items: [
     { icon: "📚", title: "Abitur Grammar Lab", info: "Grammatik-Übungen, Spickzettel & Live-Quiz · Oberstufe", href: "https://jaegers-escaperooms.netlify.app/abitur-lab/" },
     { icon: "⚙️", title: "Engineering Grammar Lab", info: "Alle Zeiten & Strukturen mit Technik-Themen · Spickzettel & Live-Quiz · Englisch GK Klasse 13 · Berufskolleg", href: "/engineering-lab/" },
     { icon: "⏳", title: "Tense Quest", info: "Alle Zeiten bis Klasse 10 – einzeln, als Zeitform-Paare und gemischt · Arcade mit Detektiv-Fällen & Boss-Kampf · Spickzettel & Live-Quiz · Klasse 10", href: "/tense-quest/" },
@@ -244,13 +244,6 @@ const SECTIONS = [
     { icon: "🥋", title: "Operator Dojo", info: "Abi-Operatoren trainieren · Lernkarten, AFB, Fehler finden · Gürtel-System · Oberstufe", href: "/operatoren-dojo/" },
     { icon: "🎟", title: "Exit Ticket", info: "Stundenabschluss per QR-Code · Selbsteinschätzung, Quizfrage, offene Fragen · Live-Auswertung", href: "/exit-ticket/" },
     { icon: "⭐", title: "Two Stars and a Wish", info: "Peer-Feedback per QR-Code · Checklisten (z. B. PEEL) · Schüler holen ihr Feedback selbst ab", href: "/peer-feedback/" },
-  ]},
-  { id: "sport", title: "🏃 Sport", intro: "Werkzeuge für die Halle – groß, laut und aus der Ferne lesbar.", items: [
-    { icon: "⏱️", title: "Zirkeltraining-Timer", info: "Stationen, Belastung & Wechsel · Hupe, Pfiff, Sprachansage · Stationskarten drucken", href: "/zirkeltraining/" },
-    { icon: "🏆", title: "Turnierplaner", info: "Jeder gegen jeden oder K.-o. · Teams aus der Klasse losen · Live-Tabelle & Spieluhr", href: "/turnierplaner/" },
-    { icon: "🎲", title: "Würfel-Workout", info: "Übung × Wiederholungen auswürfeln · Aufwärmen, Kraft, Ausdauer, Spaß · Deutsch/Englisch", href: "/wuerfel-workout/" },
-    { icon: "📋", title: "Fitness-Test-Auswertung", info: "Cooper, Shuttle-Run, Sprint & Co. · Noten sofort · anpassbare Tabellen · CSV-Export", href: "/fitness-test/" },
-    { icon: "🇬🇧", title: "Sports English", info: "Kommandos & Wörter mit Aussprache · „Coach says“-Spiel · Quiz · bilingualer Sportunterricht", href: "/sports-english/" },
   ]},
   { id: "kollegium", title: "🎄 Fürs Kollegium", intro: "Spiele und Aktionen für Kolleginnen und Kollegen.", items: [
     { icon: "🍷", title: "Grand Theft Glühwein", info: "Weihnachtsfeier des Kollegiums · Logikrätsel auf Deutsch · ca. 20 Minuten", href: "/grand-theft-gluehwein/" },
