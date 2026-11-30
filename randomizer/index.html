@@ -18,10 +18,16 @@ LAYOUT: Klassenleiste, Moduswahl, Automat groß, Ergebnis, darunter Namen, Verla
 *{box-sizing:border-box;min-width:0}
 html{min-height:100%;background:linear-gradient(170deg,#ffe066 0%,#ffb86b 35%,#ff86b5 72%,#c98bff 100%) no-repeat;background-size:100% 100%}
 body{margin:0;color:var(--ink);font:16px/1.55 Figtree,system-ui,sans-serif;overflow-x:clip;min-height:100vh}
+.page{overflow-x:clip;position:relative;min-height:100vh}
 .band{padding:clamp(18px,3vw,40px) max(4vw,14px);max-width:1120px;margin:0 auto}
 a{color:var(--plum)}
 .back{font-weight:800;text-decoration:none;font-size:15px}
-.bar{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:14px 0 16px}
+.top{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;margin:14px 0 6px}
+.bar{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.more{position:relative}
+.more summary{list-style:none;display:inline-flex;align-items:center}
+.more summary::-webkit-details-marker{display:none}
+.menu{position:absolute;z-index:30;top:52px;left:0;background:#fff;border-radius:14px;padding:8px;box-shadow:0 12px 30px rgba(58,11,63,.25);display:flex;flex-direction:column;gap:6px;min-width:230px}
 .bar label{font-weight:800}
 select{font:600 16px Figtree,sans-serif;min-height:44px;padding:0 12px;border-radius:12px;border:2px solid var(--plum);background:#fff;color:var(--ink);min-width:150px}
 .gform{display:none;flex-wrap:wrap;gap:8px;width:100%}
@@ -34,14 +40,18 @@ select{font:600 16px Figtree,sans-serif;min-height:44px;padding:0 12px;border-ra
 input[type=text],textarea{flex:1;width:100%;font:16px/1.4 Figtree,sans-serif;padding:10px 14px;border-radius:12px;border:2px solid var(--line);background:#fff;color:var(--ink);min-height:44px}
 textarea{resize:vertical}
 :focus-visible{outline:3px solid var(--plum);outline-offset:3px}
-.modes{display:flex;gap:6px;background:#fff;border-radius:18px;padding:5px;width:max-content;max-width:100%;margin:0 auto 22px;box-shadow:0 6px 18px rgba(58,11,63,.18)}
+.modes{display:flex;gap:6px;background:#fff;border-radius:18px;padding:5px;width:max-content;max-width:100%;margin:0;box-shadow:0 6px 18px rgba(58,11,63,.18)}
 .modes button{min-height:46px;padding:0 20px;border:0;border-radius:13px;background:transparent;color:var(--mut);font:400 16px Bungee,Impact,sans-serif;cursor:pointer}
 .modes button[aria-pressed=true]{background:var(--red);color:#fff;box-shadow:inset 0 -3px 0 var(--red2)}
 
 /* ---------- Bühne ---------- */
-.stage{position:relative;overflow:clip;padding:30px 0 10px}
-.rays{position:absolute;left:50%;top:46%;width:1100px;height:1100px;margin:-550px 0 0 -550px;background:repeating-conic-gradient(rgba(255,255,255,.55) 0 8deg,rgba(255,255,255,0) 8deg 16deg);-webkit-mask:radial-gradient(closest-side,#000 25%,transparent 100%);mask:radial-gradient(closest-side,#000 25%,transparent 100%);animation:rays 90s linear infinite;pointer-events:none}
-.stage.win .rays{animation-duration:8s}
+.stage{position:relative;padding:40px 0 16px;margin-top:6px}
+.stage>.rays,.stage>.halo{z-index:-1}
+.rays{position:absolute;left:50%;top:44%;width:1500px;height:1500px;margin:-750px 0 0 -750px;background:repeating-conic-gradient(rgba(255,255,255,.9) 0 7deg,rgba(255,240,170,.35) 7deg 9deg,rgba(255,255,255,0) 9deg 15deg);-webkit-mask:radial-gradient(closest-side,#000 40%,transparent 100%);mask:radial-gradient(closest-side,#000 40%,transparent 100%);animation:rays 60s linear infinite;pointer-events:none}
+.halo{position:absolute;left:50%;top:44%;width:900px;height:900px;margin:-450px 0 0 -450px;border-radius:50%;background:radial-gradient(closest-side,rgba(255,255,240,.95),rgba(255,230,120,.55) 45%,rgba(255,200,80,0));pointer-events:none;animation:halo 3s ease-in-out infinite alternate}
+@keyframes halo{to{transform:scale(1.08);opacity:.85}}
+.stage.win .halo{animation-duration:.6s}
+.stage.win .rays{animation-duration:6s}
 @keyframes rays{to{transform:rotate(360deg)}}
 .spk{position:absolute;color:#fff;font-size:26px;line-height:1;text-shadow:0 0 12px #fff,0 0 22px var(--gold);animation:tw 2.4s ease-in-out infinite;pointer-events:none;z-index:3}
 .spk.g{color:var(--gold)}
@@ -86,14 +96,22 @@ textarea{resize:vertical}
 .spinbtn:active{transform:translateY(5px);box-shadow:0 2px 0 #9a5a00}
 .spinbtn:disabled{filter:grayscale(.5);opacity:.7;cursor:default;transform:none}
 .tray{height:24px;margin:18px 30px 0;border-radius:0 0 18px 18px;background:linear-gradient(180deg,#7a0a26,#c4123a);box-shadow:inset 0 6px 10px rgba(0,0,0,.4)}
-.lever{position:absolute;right:0;top:190px;width:64px;height:250px;border:0;background:none;padding:0;cursor:pointer;z-index:2}
-.lever .base{position:absolute;left:14px;top:110px;width:36px;height:56px;border-radius:10px;background:linear-gradient(90deg,var(--gold2),#fff3b0 45%,var(--gold2))}
-.lever .rod{position:absolute;left:27px;top:28px;width:10px;height:110px;border-radius:5px;background:linear-gradient(90deg,#999,#fff 50%,#999);transform-origin:50% 100%}
-.lever .ball{position:absolute;left:8px;top:0;width:48px;height:48px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff,#ff7ab8 30%,#e0156b 70%,#8a0a40);box-shadow:0 6px 12px rgba(58,11,63,.4)}
+.cab{padding-right:92px}
+.lever{position:absolute;right:0;top:150px;width:84px;height:300px;border:0;background:none;padding:0;cursor:pointer;z-index:2}
+.lever:disabled{cursor:default}
+.lever:disabled .ball{filter:grayscale(.6)}
+.lever .base{position:absolute;left:20px;top:138px;width:44px;height:70px;border-radius:12px;background:linear-gradient(90deg,var(--gold2),#fff3b0 45%,var(--gold2));box-shadow:0 6px 12px rgba(58,11,63,.3)}
+.lever .rod{position:absolute;left:37px;top:36px;width:12px;height:132px;border-radius:6px;background:linear-gradient(90deg,#999,#fff 50%,#999);transform-origin:50% 100%}
+.lever .ball{position:absolute;left:10px;top:0;width:64px;height:64px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff,#ff7ab8 30%,#e0156b 70%,#8a0a40);box-shadow:0 6px 12px rgba(58,11,63,.4)}
 .lever.pull .rod{animation:rod .7s ease-in-out}
 .lever.pull .ball{animation:ball .7s ease-in-out}
 @keyframes rod{45%{transform:scaleY(-1)}}
-@keyframes ball{45%{transform:translateY(200px)}}
+@keyframes ball{45%{transform:translateY(250px)}}
+.pullhint{position:absolute;right:-4px;top:92px;z-index:4;background:#fff;color:var(--red2);font:400 15px Bungee,Impact,sans-serif;padding:6px 10px;border-radius:10px;box-shadow:0 4px 12px rgba(58,11,63,.3);white-space:nowrap;animation:hop 1s ease-in-out infinite;pointer-events:none}
+.pullhint::after{content:"";position:absolute;left:50%;bottom:-8px;margin-left:-8px;border:8px solid transparent;border-bottom:0;border-top-color:#fff}
+@keyframes hop{50%{transform:translateY(-6px)}}
+.cab.spin .pullhint{opacity:0}
+.window{cursor:pointer}
 
 /* ---------- Ergebnis & Timer ---------- */
 .result{position:relative;z-index:3;max-width:730px;margin:22px auto 0;background:#fff;border-radius:22px;padding:16px 22px;text-align:center;box-shadow:0 0 0 4px var(--gold),0 12px 28px rgba(58,11,63,.25)}
@@ -163,6 +181,13 @@ ol li .jk{font-size:12px;background:#ffe0e8;color:var(--red2);border-radius:999p
 .empty{color:var(--mut);margin:0}
 .note{color:var(--mut);font-size:14px;margin-top:12px}
 .extras{margin-top:22px}
+.extras summary{list-style:none;display:flex;align-items:center;gap:12px;cursor:pointer}
+.extras summary::-webkit-details-marker{display:none}
+.extras summary h2{margin:0}
+.extras summary::after{content:"▾";margin-left:auto;font-size:22px;color:var(--red2);transition:transform .2s}
+.extras[open] summary::after{transform:rotate(180deg)}
+.extras[open] summary{margin-bottom:12px}
+.exbadge{background:#ffe0e8;color:var(--red2);font-weight:800;font-size:14px;border-radius:999px;padding:3px 10px}
 .exgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px 36px}
 .sw{display:flex;gap:12px;align-items:flex-start;padding:12px 0;border-bottom:1px solid #f6e3ec;cursor:pointer;position:relative}
 .sw input{position:absolute;opacity:0;width:1px;height:1px}
@@ -178,36 +203,38 @@ ol li .jk{font-size:12px;background:#ffe0e8;color:var(--red2);border-radius:999p
 .subopt select{min-width:0;border-width:2px}
 #fx{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:50}
 [hidden]{display:none!important}
-@media(max-width:760px){.cab{padding-right:0}.lever{display:none}.grid,.exgrid{grid-template-columns:minmax(0,1fr)}.modes button{padding:0 12px;font-size:14px}.subopt{padding-left:0}.timer{grid-template-columns:auto minmax(0,1fr)}}
+@media(max-width:760px){.cab{padding-right:62px}.lever{transform:scale(.72);transform-origin:100% 0;top:110px}.pullhint{top:62px;font-size:13px}.top{justify-content:center}.grid,.exgrid{grid-template-columns:minmax(0,1fr)}.modes button{padding:0 12px;font-size:14px}.subopt{padding-left:0}.timer{grid-template-columns:auto minmax(0,1fr)}}
 @media(prefers-reduced-motion:reduce){.lights i,.cab.spin .lights i,.cab.win .lights i,.rays,.spk,.marquee::after{animation:none}.lights i{opacity:.85}.cab.win .reel div.hit,.team li,.timer.urgent .tnum{animation:none}}
 </style>
 </head>
 <body>
 <canvas id="fx" aria-hidden="true"></canvas>
-<main class="band">
+<div class="page"><main class="band">
 <a class="back" href="https://brian19jaeger79-del.github.io/#sonstiges">← Herr Jaegers Lernwelt</a>
 
+<div class="top">
 <div class="bar">
   <label for="gsel">Klasse</label>
   <select id="gsel"></select>
   <button class="btn" id="gNew">+ Neue Klasse</button>
-  <button class="btn" id="gRen">Umbenennen</button>
-  <button class="btn" id="gDel">Löschen</button>
+  <details class="more" id="more"><summary class="btn">Klasse bearbeiten ▾</summary>
+    <div class="menu"><button class="btn" id="gRen">Umbenennen</button><button class="btn" id="gDel">Löschen</button></div>
+  </details>
   <form class="gform" id="gForm">
     <input type="text" id="gInput" autocomplete="off" aria-label="Name der Klasse">
     <button class="btn p" type="submit" id="gOk">Anlegen</button>
     <button class="btn" type="button" id="gCancel">Abbrechen</button>
   </form>
 </div>
-
 <div class="modes" role="group" aria-label="Modus">
   <button id="vDraw" aria-pressed="true">Freiwilligen-Automat</button>
   <button id="vTeams" aria-pressed="false">Gruppen bilden</button>
 </div>
+</div>
 
 <!-- Modus 1: Freiwilligen-Automat -->
 <section id="drawView" class="stage">
-  <div class="rays" aria-hidden="true"></div>
+  <div class="halo" aria-hidden="true"></div><div class="rays" aria-hidden="true"></div>
   <div class="cab" id="cab">
     <span class="spk" style="left:-14px;top:30px">✦</span>
     <span class="spk g" style="left:3%;top:46%;animation-delay:.8s">✦</span>
@@ -231,9 +258,9 @@ ol li .jk{font-size:12px;background:#ffe0e8;color:var(--red2);border-radius:999p
           <div class="slot task" id="slotTask" hidden><div class="reel" id="reel2"></div></div>
         </div>
       </div>
-      <button class="spinbtn" id="go">Drehen!</button>
       <div class="tray" aria-hidden="true"></div>
     </div>
+    <span class="pullhint" id="pullhint">Ziehen!</span>
     <button class="lever" id="lever" aria-label="Hebel ziehen"><span class="base"></span><span class="rod"></span><span class="ball"></span></button>
   </div>
   <div class="result" id="result" aria-live="polite"></div>
@@ -241,7 +268,7 @@ ol li .jk{font-size:12px;background:#ffe0e8;color:var(--red2);border-radius:999p
 
 <!-- Modus 2: Gruppen -->
 <section id="teamsView" class="stage" hidden>
-  <div class="rays" aria-hidden="true"></div>
+  <div class="halo" aria-hidden="true"></div><div class="rays" aria-hidden="true"></div>
   <div class="gpanel">
     <div class="marquee">
       <div class="lights" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
@@ -278,8 +305,6 @@ ol li .jk{font-size:12px;background:#ffe0e8;color:var(--red2);border-radius:999p
       <input type="text" id="newName" placeholder="Name hinzufügen (mehrere mit Komma)" autocomplete="off" aria-label="Name hinzufügen">
       <button class="btn p" type="submit">Hinzufügen</button>
     </form>
-    <label class="opt" id="optRepeat"><input type="checkbox" id="noRepeat" checked> Gezogene Namen aus dem Topf nehmen</label>
-    <label class="opt"><input type="checkbox" id="sound" checked> Soundeffekte</label>
     <div class="row">
       <button class="btn" id="refill">Alle zurück in den Topf</button>
       <button class="btn" id="allOn">Alle aktivieren</button>
@@ -294,11 +319,14 @@ ol li .jk{font-size:12px;background:#ffe0e8;color:var(--red2);border-radius:999p
   </section>
 </div>
 
-<section class="card extras">
-  <h2>Extras</h2>
+<details class="card extras" id="extrasBox">
+  <summary><h2>Extras &amp; Einstellungen</h2><span class="exbadge" id="exCount"></span></summary>
   <div class="exgrid">
     <div>
-      <h3 class="sec">Freiwilligen-Automat</h3>
+      <h3 class="sec">Allgemein</h3>
+      <label class="sw"><input type="checkbox" id="sound"><span class="tog"></span><span class="swt"><b>Soundeffekte</b><small>Rattern, Fanfare, Münzen und Timer-Alarm.</small></span></label>
+      <label class="sw" id="optRepeat"><input type="checkbox" id="noRepeat"><span class="tog"></span><span class="swt"><b>Gezogene aus dem Topf nehmen</b><small>Niemand kommt doppelt dran, bis alle einmal dran waren.</small></span></label>
+      <h3 class="sec" style="margin-top:18px">Freiwilligen-Automat</h3>
       <label class="sw"><input type="checkbox" data-x="quips"><span class="tog"></span><span class="swt"><b>Ironische Sprüche</b><small>Wechselnde „Glückwünsche“ für die Gezogenen.</small></span></label>
       <label class="sw"><input type="checkbox" data-x="nudge"><span class="tog"></span><span class="swt"><b>Nudge-Effekt</b><small>Die Walze bleibt manchmal kurz vor dem Ziel stehen und ruckelt dann doch noch einen weiter.</small></span></label>
       <label class="sw"><input type="checkbox" data-x="joker"><span class="tog"></span><span class="swt"><b>Joker</b><small>Jede Person hat einen Joker: Die Walze dreht neu, der Name kommt zurück in den Topf.</small></span></label>
@@ -315,8 +343,8 @@ ol li .jk{font-size:12px;background:#ffe0e8;color:var(--red2);border-radius:999p
       <label class="sw"><input type="checkbox" data-x="teamNames"><span class="tog"></span><span class="swt"><b>Witzige Gruppennamen</b><small>Statt „Gruppe 1“ z. B. „Die Present-Perfect-Profis“.</small></span></label>
     </div>
   </div>
-</section>
-</main>
+</details>
+</main></div>
 
 <script>
 {
@@ -336,7 +364,7 @@ st.groups.forEach(g=>{["off","out","hist","jokers"].forEach(k=>{if(!Array.isArra
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}};
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const $=id=>document.getElementById(id);
-const R1=$("reel"),R2=$("reel2"),cab=$("cab"),go=$("go");
+const R1=$("reel"),R2=$("reel2"),cab=$("cab"),go=$("lever");
 const reduce=matchMedia("(prefers-reduced-motion: reduce)").matches;
 const X=()=>st.extras;
 const G=()=>st.groups.find(g=>g.id===st.cur)||st.groups[0];
@@ -443,7 +471,7 @@ function finish(g,winner,task){
 function renderResult(){
   const r=lastResult,el=$("result");
   if(spinning)return;
-  if(!r){el.innerHTML='<div class="idle">Hebel ziehen, Knopf drücken oder Leertaste.</div>';return}
+  if(!r){el.innerHTML=pool().length?'<div class="idle">Hebel ziehen, ins Walzenfenster klicken oder Leertaste drücken.</div>':'<div class="idle">Der Topf ist leer – unter den Namen auf „Alle zurück in den Topf“ klicken.</div>';return}
   const g=G();
   let h=`<div class="rname">${esc(r.n)}</div>`;
   if(r.task)h+=`<div class="rtask">${esc(r.task)}</div>`;
@@ -531,7 +559,7 @@ function renderChips(){
   const p=pool().length,a=active().length;
   $("count").textContent=`${a} von ${g.names.length} aktiv`;
   go.disabled=spinning||dealing||p===0;
-  go.textContent=a===0?"Erst Namen eintragen":p===0?"Topf leer":spinning?"Läuft …":"Drehen!";
+  $("pullhint").textContent=a===0?"Erst Namen eintragen":p===0?"Topf leer":"Ziehen!";
   $("noRepeat").checked=st.noRepeat;$("sound").checked=st.sound;
 }
 function renderHist(){
@@ -550,6 +578,8 @@ function renderExtras(){
   document.querySelectorAll("[data-x]").forEach(i=>{i.checked=!!X()[i.dataset.x]});
   $("taskOpt").hidden=!X().tasks;$("timerOpt").hidden=!X().timer;$("roleOpt").hidden=!X().roles;
   $("timerSec").value=String(X().timerSec);
+  const n=["quips","nudge","joker","tasks","timer","roles","teamNames"].filter(k=>X()[k]).length;
+  $("exCount").textContent=n+" Extras aktiv";
   if(document.activeElement!==$("taskList"))$("taskList").value=st.tasks.join("\n");
   if(document.activeElement!==$("roleList"))$("roleList").value=st.roles.join("\n");
 }
@@ -561,7 +591,7 @@ function switchTo(id){
   showStatic();render();showTeams();
 }
 function openForm(mode){
-  gMode=mode;delArmed=false;$("gForm").classList.add("on");
+  $("more").open=false;gMode=mode;delArmed=false;$("gForm").classList.add("on");
   $("gInput").value=mode==="ren"?G().name:"";
   $("gInput").placeholder=mode==="ren"?"Neuer Name der Klasse":"Name der neuen Klasse, z. B. GI24b";
   $("gOk").textContent=mode==="ren"?"Speichern":"Anlegen";
@@ -572,7 +602,7 @@ const lines=v=>v.split("\n").map(s=>s.trim()).filter(Boolean);
 
 /* ---------- Ereignisse ---------- */
 go.addEventListener("click",spin);
-$("lever").addEventListener("click",spin);
+$("win").addEventListener("click",spin);
 document.addEventListener("keydown",e=>{if(e.code==="Space"&&st.view==="draw"&&!e.target.closest("input,select,button,textarea")){e.preventDefault();spin()}});
 $("result").addEventListener("click",e=>{
   const b=e.target.closest("button");if(!b)return;
