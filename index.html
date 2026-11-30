@@ -153,6 +153,38 @@ footer p{margin:0;padding-top:20px;border-top:1px solid var(--line);display:flex
 @media(max-width:760px){.hero{grid-template-columns:1fr}.world{order:-1;max-width:210px;justify-self:start;margin:-10px 0 -6px}}
 @media(max-width:600px){header{padding:66px 0 88px}.sound{left:max(4vw,16px);right:auto}.sound button{font-size:13px;padding:7px 11px}.ufo{width:72px}.search{width:100%}.tabs{display:grid;grid-template-columns:1fr 1fr;border-radius:22px;overflow:visible}.tabs button{padding:8px 6px;font-size:14.5px;white-space:normal;min-height:48px;border-radius:16px;flex-wrap:wrap;gap:4px 6px}}
 @media(prefers-reduced-motion:reduce){.orbit,.orbit .up,.twinkle,.hello i,.sky i,.shoot,.rocket,.nebula,h1 em,.bands,.halo,.moon,.ringdash,.float,.panel.in .intro,.panel.in a.card,.ufo,.ufo svg,.astro,.sat,.peek,.peek .hand,.sound .eq b{animation:none!important}.shoot,.rocket,.ufo,.astro,.sat{display:none}a.card,.ico,.go,.go::after{transition:none}}
+
+/* ===== Weltall unter dem Kopf: Sterne, Nebel je Reiter, Planeten mit Parallax ===== */
+html,body{background:#0a1424}
+body{position:relative}
+.cosmos{position:absolute;left:0;right:0;bottom:0;top:0;z-index:0;pointer-events:none;overflow:hidden;
+  background:linear-gradient(180deg,#0f1d33 0,#0b1628 380px,#0a1424 60%,#0d1230 100%)}
+.cosmos .neb{position:absolute;inset:0;opacity:0;transition:opacity 1.2s ease}
+.cosmos .neb.on{opacity:1}
+.neb.escape{background:radial-gradient(700px 420px at 12% 18%,rgba(255,110,120,.16),transparent 65%),radial-gradient(600px 380px at 90% 60%,rgba(255,150,90,.10),transparent 65%)}
+.neb.grammatik{background:radial-gradient(700px 420px at 85% 15%,rgba(90,160,255,.18),transparent 65%),radial-gradient(600px 400px at 10% 70%,rgba(80,210,230,.10),transparent 65%)}
+.neb.englisch{background:radial-gradient(700px 420px at 15% 20%,rgba(170,110,255,.18),transparent 65%),radial-gradient(600px 400px at 88% 75%,rgba(255,120,200,.10),transparent 65%)}
+.neb.kollegium{background:radial-gradient(700px 420px at 80% 20%,rgba(255,200,110,.16),transparent 65%),radial-gradient(600px 400px at 12% 75%,rgba(216,173,116,.10),transparent 65%)}
+.neb.sonstiges{background:radial-gradient(700px 420px at 20% 20%,rgba(80,220,180,.15),transparent 65%),radial-gradient(600px 400px at 85% 70%,rgba(120,170,255,.10),transparent 65%)}
+.neb.search{background:radial-gradient(800px 460px at 50% 20%,rgba(216,173,116,.12),transparent 65%)}
+.cosmos i{position:absolute;border-radius:50%;background:#f6e7cc;opacity:.65;animation:tw var(--d,3s) ease-in-out infinite;animation-delay:var(--dl,0s)}
+.cosmos i.b{box-shadow:0 0 6px 1px rgba(241,217,176,.7)}
+.cosmos .pl{position:absolute;will-change:transform}
+.cosmos .pl svg{display:block;width:100%;height:auto;animation:plspin 120s linear infinite}
+.cosmos .pl.p2 svg{animation-duration:200s;animation-direction:reverse}
+@keyframes plspin{to{transform:rotate(360deg)}}
+.cosmos .pl.p1{width:min(520px,60vw);right:max(-230px,-22vw);top:180px;opacity:.85}
+.cosmos .pl.p2{width:min(260px,34vw);left:max(-110px,-12vw);top:48%;opacity:.7}
+.cosmos .pl.p3{width:min(180px,26vw);right:6%;top:78%;opacity:.75}
+.cosmos .pl.p4{width:min(340px,40vw);left:30%;top:94%;opacity:.35}
+.tabbar,main#panels,footer{position:relative;z-index:1}
+.intro{color:#c9d3e6}
+.empty{color:#c9d3e6}
+footer{color:#a9b4c4}
+footer p{border-top-color:rgba(255,255,255,.12)}
+a.card{box-shadow:0 0 0 1px rgba(216,173,116,.22),0 18px 40px -18px rgba(0,0,0,.65)}
+a.card:hover{box-shadow:0 0 0 1px rgba(216,173,116,.55),0 0 34px -6px rgba(216,173,116,.45),0 26px 44px -20px rgba(0,0,0,.7)}
+@media(prefers-reduced-motion:reduce){.cosmos i,.cosmos .pl svg{animation:none!important}.cosmos .neb{transition:none}}
 </style>
 </head>
 <body>
@@ -205,6 +237,31 @@ footer p{margin:0;padding-top:20px;border-top:1px solid var(--line);display:flex
     </div>
   </div>
 </header>
+<div class="cosmos" id="cosmos" aria-hidden="true">
+  <div class="neb escape"></div><div class="neb grammatik"></div><div class="neb englisch"></div><div class="neb kollegium"></div><div class="neb sonstiges"></div><div class="neb search"></div>
+  <div class="pl p1" data-k=".22"><svg viewBox="0 0 400 400"><defs>
+    <radialGradient id="cP1" cx="35%" cy="30%" r="75%"><stop offset="0" stop-color="#ffe2b8"/><stop offset=".45" stop-color="#d8955a"/><stop offset="1" stop-color="#5a2f3c"/></radialGradient>
+    <linearGradient id="cR1" x1="0" x2="1"><stop offset="0" stop-color="#f1d9b0" stop-opacity="0"/><stop offset=".5" stop-color="#f1d9b0" stop-opacity=".75"/><stop offset="1" stop-color="#f1d9b0" stop-opacity="0"/></linearGradient>
+    <clipPath id="cC1"><circle cx="200" cy="200" r="120"/></clipPath></defs>
+    <circle cx="200" cy="200" r="150" fill="#d8ad74" opacity=".08"/>
+    <circle cx="200" cy="200" r="120" fill="url(#cP1)"/>
+    <g clip-path="url(#cC1)" opacity=".35" fill="#7a3f3a"><path d="M60 150 Q200 120 340 160 L340 172 Q200 134 60 164Z"/><path d="M60 205 Q200 182 340 214 L340 230 Q200 198 60 222Z"/><path d="M60 258 Q200 240 340 262 L340 270 Q200 252 60 268Z"/><ellipse cx="250" cy="236" rx="22" ry="11" fill="#fff1dc" opacity=".6"/></g>
+    <circle cx="200" cy="200" r="120" fill="none" stroke="#fff3df" stroke-opacity=".35" stroke-width="2"/>
+    <ellipse cx="200" cy="205" rx="190" ry="42" fill="none" stroke="url(#cR1)" stroke-width="10" transform="rotate(-16 200 205)"/>
+    <ellipse cx="200" cy="205" rx="168" ry="34" fill="none" stroke="url(#cR1)" stroke-width="4" opacity=".7" transform="rotate(-16 200 205)"/></svg></div>
+  <div class="pl p2" data-k=".12"><svg viewBox="0 0 200 200"><defs><radialGradient id="cP2" cx="35%" cy="30%" r="80%"><stop offset="0" stop-color="#e8edf7"/><stop offset=".6" stop-color="#8c97b3"/><stop offset="1" stop-color="#2b3350"/></radialGradient></defs>
+    <circle cx="100" cy="100" r="80" fill="url(#cP2)"/>
+    <g fill="#4e5878" opacity=".45"><circle cx="70" cy="80" r="14"/><circle cx="120" cy="60" r="8"/><circle cx="125" cy="120" r="18"/><circle cx="80" cy="135" r="7"/><circle cx="148" cy="92" r="5"/></g>
+    <g fill="none" stroke="#f4f7ff" stroke-opacity=".35"><circle cx="70" cy="80" r="14"/><circle cx="125" cy="120" r="18"/></g></svg></div>
+  <div class="pl p3" data-k=".3"><svg viewBox="0 0 200 200"><defs><radialGradient id="cP3" cx="35%" cy="30%" r="80%"><stop offset="0" stop-color="#b8fff0"/><stop offset=".5" stop-color="#3fb6a8"/><stop offset="1" stop-color="#123a52"/></radialGradient><clipPath id="cC3"><circle cx="100" cy="100" r="70"/></clipPath></defs>
+    <circle cx="100" cy="100" r="88" fill="#7ff5e0" opacity=".08"/><circle cx="100" cy="100" r="70" fill="url(#cP3)"/>
+    <g clip-path="url(#cC3)" fill="#eafffb" opacity=".45"><path d="M20 80 Q60 66 100 84 T180 78 L180 90 Q140 98 100 94 T20 94Z"/><path d="M20 126 Q70 112 110 128 T180 120 L180 130 Q130 140 90 134 T20 138Z"/></g>
+    <circle cx="160" cy="46" r="9" fill="#dfe7ff" opacity=".8"/></svg></div>
+  <div class="pl p4" data-k=".08"><svg viewBox="0 0 300 300"><defs><radialGradient id="cG4"><stop offset="0" stop-color="#fff6e0"/><stop offset=".25" stop-color="#d9b2ff" stop-opacity=".8"/><stop offset="1" stop-color="#6a4fd0" stop-opacity="0"/></radialGradient></defs>
+    <ellipse cx="150" cy="150" rx="140" ry="60" fill="url(#cG4)" transform="rotate(-25 150 150)"/>
+    <g fill="none" stroke="#e9d9ff" stroke-opacity=".35" stroke-width="3" transform="rotate(-25 150 150)"><path d="M150 150 C 200 120, 250 140, 260 170"/><path d="M150 150 C 100 180, 50 160, 40 130"/></g><circle cx="150" cy="150" r="10" fill="#fff8e6"/></svg></div>
+</div>
+
 <div class="wrap tabbar"><div class="tabs" role="tablist" id="tabs"></div></div>
 <main class="wrap" id="panels"></main>
 <footer class="wrap"><p><span>Lehreransicht: im jeweiligen Raum oben auf „Lehrkraft“ tippen.</span><span>Viel Spaß beim Knobeln! ✨</span></p></footer>
@@ -311,9 +368,24 @@ function glideToTabs() {
   const f = now => { const p = Math.min(1, (now - t0) / dur); scrollTo(0, from + (to - from) * ease(p)); if (p < 1) glideRAF = requestAnimationFrame(f); };
   glideRAF = requestAnimationFrame(f);
 }
+
+/* ---------- Weltall unter dem Kopf ---------- */
+const cosmos = document.getElementById("cosmos"), headEl = document.querySelector("header");
+for (let j = 0; j < 160; j++) { const z = Math.random(); const st = el("i", { className: z > .9 ? "b" : "" }); const sz = (z * 2 + .6).toFixed(1);
+  Object.assign(st.style, { left: Math.random() * 100 + "%", top: Math.random() * 100 + "%", width: sz + "px", height: sz + "px" });
+  st.style.setProperty("--d", (2 + Math.random() * 5).toFixed(1) + "s"); st.style.setProperty("--dl", (-Math.random() * 6).toFixed(1) + "s"); cosmos.append(st); }
+const placeCosmos = () => { cosmos.style.top = headEl.offsetHeight + "px"; };
+placeCosmos(); addEventListener("resize", placeCosmos);
+const setSky = id => cosmos.querySelectorAll(".neb").forEach(n => n.classList.toggle("on", n.classList.contains(id)));
+const pls = [...cosmos.querySelectorAll(".pl")];
+if (!matchMedia("(prefers-reduced-motion: reduce)").matches) {
+  let ticking = false;
+  const para = () => { ticking = false; const y = scrollY; pls.forEach(p => p.style.transform = `translate3d(0,${(y * +p.dataset.k).toFixed(1)}px,0)`); };
+  addEventListener("scroll", () => { if (!ticking) { ticking = true; requestAnimationFrame(para); } }, { passive: true }); para();
+}
 function show(id) {
   if (!SECTIONS.some(s => s.id === id)) id = SECTIONS[0].id;
-  current = id; results.hidden = true;
+  current = id; results.hidden = true; setSky(id);
   SECTIONS.forEach(s => {
     document.getElementById("tab-" + s.id).setAttribute("aria-selected", s.id === id);
     document.getElementById("p-" + s.id).hidden = s.id !== id;
@@ -333,7 +405,7 @@ q.addEventListener("input", () => {
     el("p", { className: "intro", textContent: hits.length + " Treffer für „" + q.value.trim() + "“" }),
     hits.length ? el("div", { className: "grid" }, hits.map(([i, s]) => card(i, s, true))) : el("p", { className: "empty", textContent: "Nichts gefunden. Anderes Stichwort probieren?" })
   );
-  results.hidden = false; animateIn(results);
+  results.hidden = false; setSky("search"); animateIn(results);
 });
 show(location.hash.slice(1));
 
