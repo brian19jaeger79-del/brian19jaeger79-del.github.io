@@ -184,6 +184,12 @@ input:focus,textarea:focus{outline:none;border-color:var(--fire)}
 .tour .bb button{border:0;border-radius:10px;padding:8px 14px;font:800 14px "Nunito Sans";cursor:pointer}
 .tour .nx{background:linear-gradient(180deg,var(--fire2),var(--fire));color:#2a1204}.tour .skip{background:#f1ece2;color:var(--mut)}
 .demo-pick{border-color:var(--fire)!important;background:#fff1e3!important}
+.bigqr{position:fixed;inset:0;z-index:90;background:rgba(18,20,51,.96);display:grid;place-items:center;text-align:center;color:#fff}
+.bigqr[hidden]{display:none}
+.bigqr .qr{width:min(62vh,80vw);margin:0 auto 16px;border:0;padding:12px}
+.bigqr .bigcode{font-size:clamp(60px,12vh,130px)}
+.bigqr p{font-size:clamp(18px,2.6vh,28px)}
+.kick{border:0;background:#fde3e3;color:#8e2222;border-radius:8px;width:30px;height:30px;font-weight:800;cursor:pointer}
 /* Lehrkraft */
 .tgrid{width:100%;border-collapse:collapse;font-size:15px}
 .tgrid th{text-align:left;font-size:12px;text-transform:uppercase;color:var(--mut);padding:6px;border-bottom:2px solid var(--line)}
@@ -433,8 +439,11 @@ function rail(){
   return `<div class="rail">${STATIONS.map((s,i)=>{const lock=!allowed(i)||i>S0.max;return `<button data-go="${i}" class="${i===S0.st?"cur":""} ${i<S0.max?"done":""} ${lock?"lock":""}">${lock&&!allowed(i)?"🔒":s.ico} ${s.t}</button>${s.cp?'<span class="cpd" title="Checkpoint">🚩</span>':""}`;}).join("")}</div>`;}
 function head(i){const s=STATIONS[i];
   return `<div class="shead"><div><span class="badge ds">Lesson ${s.ds} · Station ${i+1}/${STATIONS.length}</span><h2 style="margin-top:8px">${s.ico} ${s.t}</h2><p class="mut" style="margin:0">${s.sub}</p></div><span class="time">⏱ about ${s.min} min</span></div>`;}
+function stopped(msg){nextbar.hidden=true;clearInterval(pollT);app.innerHTML=`<h1>Short Story Lab: <span>The Dragon</span></h1><div class="card cp"><div class="big">${msg[0]}</div><h2>${msg[1]}</h2><p>${msg[2]}</p></div>`;}
+function checkSession(){if(!S0||S0.preview)return;LW.tools("session",{code:S0.code}).then(j=>{CFG=j.config;if((CFG.kicked||[]).includes(S0.id)){LW.save(KEY(S0.code),null);LW.save("ssl-last","");S0=null;stopped(["👋","You have been removed from this round.","Please ask your teacher."]);}}).catch(e=>{if(/beendet/.test(e.message)){S0=null;stopped(["🏁","This round has ended.","Thank you for working so well! 🐉"]);}});}
 function show(i){
   if(!allowed(i)){i=Math.min(i,gateTo());}
+  setTimeout(checkSession,300);
   S0.st=i;S0.max=Math.max(S0.max,i);save();
   app.innerHTML=`${S0.preview?`<div class="prevbar">👀 <b>Vorschau für die Lehrkraft</b> – alles ist frei, nichts wird an die Klasse übertragen. <a href="#lehrer">← Zurück zur Lehreransicht</a></div>`:""}<h1 style="font-size:clamp(26px,4vw,38px)">Short Story Lab: <span>The Dragon</span></h1>${rail()}<div class="card" id="sc">${head(i)}<div id="body"></div></div>`;
   $$("[data-go]").forEach(b=>b.onclick=()=>{const k=+b.dataset.go;if(S0.preview){location.hash="vorschau/"+k;return;}if(allowed(k)&&k<=S0.max){S.tap();show(k);}else if(!allowed(k))toast("🔒 Your teacher will unlock this soon.");});
@@ -455,7 +464,7 @@ function checkpoint(i){
   <p class="mut" style="margin-top:14px">While you wait: look back at your answers – you can still open the earlier stations above.</p></div>`;
   $$("[data-go]").forEach(b=>b.onclick=()=>{const k=+b.dataset.go;if(allowed(k)&&k<=S0.max)show(k);});
   S.bell();clearInterval(pollT);
-  pollT=setInterval(async()=>{try{const j=await LW.tools("session",{code:S0.code});CFG=j.config;if(allowed(i+1)){clearInterval(pollT);S.fanfare();toast("🔓 Unlocked – let's go on!");show(i+1);}}catch(e){}},7000);
+  pollT=setInterval(async()=>{try{const j=await LW.tools("session",{code:S0.code});CFG=j.config;if((CFG.kicked||[]).includes(S0.id))return checkSession();if(allowed(i+1)){clearInterval(pollT);S.fanfare();toast("🔓 Unlocked – let's go on!");show(i+1);}}catch(e){}},7000);
 }
 
 /* ---------- 1 Warm-up ---------- */
@@ -710,14 +719,21 @@ function teacher(){
   const link=location.origin+location.pathname+"?code="+T.code;
   app.innerHTML=`<h1 style="font-size:clamp(28px,4vw,44px)">Short Story Lab · <span>Lehreransicht</span></h1>
   <div class="card"><div class="codebox"><div class="qr">${LW.qr(link)}</div><div><span class="badge">Code für die Klasse</span><div class="bigcode">${T.code}</div><p class="mut">Scannen oder Code eingeben auf <b>${location.host+location.pathname}</b></p>
-  <div class="btns"><button class="btn ghost" id="beam">🔍 Groß für Beamer</button><button class="btn ghost" id="newc">🆕 Neue Klasse</button></div></div></div></div>
+  <div class="btns"><button class="btn ghost" id="beam">🔍 Code groß für Beamer</button><button class="btn ghost" id="endr"></button><button class="btn ghost" id="newc" title="Startet einen neuen Code für eine andere Klasse – die bisherige Runde bleibt erhalten">🆕 Weitere Klasse starten</button></div></div></div></div>
+  <div class="bigqr" id="bigqr" hidden><div><div class="qr">${LW.qr(link)}</div><div class="bigcode">${T.code}</div><p>Scannen oder Code eingeben auf <b>${location.host+location.pathname}</b></p><button class="btn" id="bigx">✕ Verkleinern</button></div></div>
   <div class="card"><h2>🚦 Ablauf & Checkpoints</h2><p class="mut">So sieht die Stunde aus: Die Schüler arbeiten bis zum 🚩, dort warten sie. Du tippst auf <b>„📊 Besprechen“</b> (Auswertung erscheint unten, groß für den Beamer) und danach auf <b>„▶ Weiter freigeben“</b>.</p><div id="flow"></div></div>
-  <div class="card" id="evalcard"><div class="tabs" id="tabs">${[["prog","👥 Fortschritt"],["warm","🔥 Warm-up vs. Re-check"],["comp","📖 Verständnis & Story-Map"],["det","🔍 Kurve & Detektive"],["texts","✍️ Texte & Feedback"]].map(([k,t])=>`<button data-t="${k}" class="${k===tTab?"on":""}">${t}</button>`).join("")}</div><div id="prompts"></div><div id="tb"><p class="mut">Lade …</p></div></div>
+  <div class="card" id="evalcard"><div style="display:flex;justify-content:flex-end"><button class="btn ghost" id="ebeam" style="min-height:38px;font-size:14px">🔍 Auswertung groß</button></div><div class="tabs" id="tabs">${[["prog","👥 Fortschritt"],["warm","🔥 Warm-up vs. Re-check"],["comp","📖 Verständnis & Story-Map"],["det","🔍 Kurve & Detektive"],["texts","✍️ Texte & Feedback"]].map(([k,t])=>`<button data-t="${k}" class="${k===tTab?"on":""}">${t}</button>`).join("")}</div><div id="prompts"></div><div id="tb"><p class="mut">Lade …</p></div></div>
   ${preview}`;
   bindPv();
-  $("#beam").onclick=()=>document.body.classList.toggle("beam");
-  $("#newc").onclick=()=>{if(confirm("Neue Klasse starten? Der alte Code bleibt gültig, wird hier aber nicht mehr angezeigt.")){LW.save("ssl-host",null);teacher();}};
+  $("#beam").onclick=()=>{$("#bigqr").hidden=false;try{document.documentElement.requestFullscreen&&document.documentElement.requestFullscreen().catch(()=>{});}catch(e){}};
+  $("#bigx").onclick=()=>{$("#bigqr").hidden=true;try{document.fullscreenElement&&document.exitFullscreen();}catch(e){}};
+  addEventListener("keydown",e=>{if(e.key==="Escape")$("#bigqr").hidden=true;});
+  $("#newc").onclick=()=>{if(confirm("Einen neuen Code für eine andere Klasse starten? Die bisherige Runde wird hier dann nicht mehr angezeigt (sie läuft aber weiter, bis du sie beendest).")){LW.save("ssl-host",null);teacher();}};
+  const paintEnd=()=>{$("#endr").textContent=cfg&&cfg.closed?"▶ Runde wieder öffnen":"⏹ Runde beenden";};
+  $("#endr").onclick=async()=>{const close=!(cfg&&cfg.closed);if(close&&!confirm("Runde beenden? Die Schüler können dann nicht mehr weiterarbeiten und keine Texte mehr abgeben. Ergebnisse bleiben hier sichtbar."))return;
+    try{const j=await LW.tools("update",{code:T.code,secret:T.secret,config:{closed:close}});cfg=j.config||Object.assign({},cfg,{closed:close});paintEnd();toast(close?"Runde beendet":"Runde wieder offen");}catch(e){toast(e.message);}};
   let data=null,cfg=null,prm=null;
+  $("#ebeam").onclick=()=>{const on=document.body.classList.toggle("beam");$("#ebeam").textContent=on?"↩︎ Normale Größe":"🔍 Auswertung groß";};
   const setTab=(t,p)=>{tTab=t;prm=p||null;$$("#tabs button").forEach(x=>x.classList.toggle("on",x.dataset.t===t));draw();};
   $$("#tabs button").forEach(b=>b.onclick=()=>setTab(b.dataset.t));
   const flow=()=>{const g=cfg.free?BLOCKS.length-1:(cfg.gate||0),n=data?data.length:0;
@@ -728,14 +744,16 @@ function teacher(){
     $("#flow").innerHTML=h;
     $$("[data-g]").forEach(b=>b.onclick=async()=>{const k=+b.dataset.g;try{const j=await LW.tools("update",{code:T.code,secret:T.secret,config:{gate:k}});cfg=j.config||Object.assign({},cfg,{gate:k});S.fanfare();flow();toast("Block "+(k+1)+" freigegeben");}catch(e){toast(e.message);}});
     $$("[data-cp]").forEach(b=>b.onclick=()=>{const cp=CPS[+b.dataset.cp];setTab(cp.tab,cp);$("#evalcard").scrollIntoView({behavior:"smooth"});});};
-  const load=async()=>{try{const j=await LW.tools("list",{code:T.code,secret:T.secret});data=j.entries.filter(e=>e.data&&e.data.app==="ssl").sort((a,b)=>a.name.localeCompare(b.name,"de"));cfg=j.config;flow();draw();}catch(e){$("#tb").innerHTML='<p class="err">'+esc(e.message)+"</p>";}};
+  const load=async()=>{try{const j=await LW.tools("list",{code:T.code,secret:T.secret});cfg=j.config;const kick=cfg.kicked||[];data=j.entries.filter(e=>e.data&&e.data.app==="ssl"&&!kick.includes(e.id)).sort((a,b)=>a.name.localeCompare(b.name,"de"));paintEnd();flow();draw();}catch(e){$("#tb").innerHTML='<p class="err">'+esc(e.message)+"</p>";}};
   const pct=(a,b)=>b?Math.round(a/b*100):0;
   const qBars=(items,key,label)=>{const got=data.filter(e=>e.data[key]);return `<h3>${label} <small class="mut">(${got.length} Antworten)</small></h3><div class="bars">${items.map((q,k)=>{const ans=got.filter(e=>e.data[key][k]!==undefined),r=ans.filter(e=>e.data[key][k]===q.a).length;return `<div class="bar"><span>${esc(q.q)}</span><i class="post"><b style="width:${pct(r,ans.length)}%"></b></i><span>${r}/${ans.length} richtig</span></div>`;}).join("")}</div>`;};
   const draw=()=>{if(!data)return;const el=$("#tb"),n=data.length;
     $("#prompts").innerHTML=prm?`<div class="tip" style="margin-bottom:12px"><b>🗣️ ${esc(prm.t)} – Gesprächsimpulse</b><ul style="margin:6px 0 0">${prm.prompts.map(p=>`<li>${esc(p)}</li>`).join("")}</ul></div>`:"";
     if(!n){el.innerHTML='<p class="mut">Noch niemand dabei. Die Liste aktualisiert sich von selbst.</p>';return;}
-    if(tTab==="prog"){el.innerHTML=`<table class="tgrid"><tr><th>Name</th><th>Station</th><th>Warm-up → Re-check</th><th>Quiz</th><th>Verständnis</th><th>Kurve</th><th>Detektive</th><th>Text</th></tr>${data.map(e=>{const d=e.data;
-      return `<tr><td><b>${esc(e.name)}</b></td><td>${STATIONS[d.st]?STATIONS[d.st].ico+" "+STATIONS[d.st].t:""}</td><td>${d.preChk?nRight(d.pre||[]):"–"} → ${d.postChk?nRight(d.post||[]):"–"} /12</td><td>${d.quiz??"–"}/8</td><td>${d.comp??"–"}/8</td><td>${d.plot??"–"}/7</td><td>${d.detOk||0}/8</td><td>${d.words||0} W. ${d.feedback?(d.final?"✅ final":"📝 Entwurf"):""}</td></tr>`;}).join("")}</table>`;}
+    if(tTab==="prog"){el.innerHTML=`<table class="tgrid"><tr><th>Name</th><th>Station</th><th>Warm-up → Re-check</th><th>Quiz</th><th>Verständnis</th><th>Kurve</th><th>Detektive</th><th>Text</th><th></th></tr>${data.map(e=>{const d=e.data;
+      return `<tr><td><b>${esc(e.name)}</b></td><td>${STATIONS[d.st]?STATIONS[d.st].ico+" "+STATIONS[d.st].t:""}</td><td>${d.preChk?nRight(d.pre||[]):"–"} → ${d.postChk?nRight(d.post||[]):"–"} /12</td><td>${d.quiz??"–"}/8</td><td>${d.comp??"–"}/8</td><td>${d.plot??"–"}/7</td><td>${d.detOk||0}/8</td><td>${d.words||0} W. ${d.feedback?(d.final?"✅ final":"📝 Entwurf"):""}</td><td><button class="kick" data-kick="${esc(e.id)}" data-nm="${esc(e.name)}" title="Aus der Runde entfernen">✕</button></td></tr>`;}).join("")}</table><p class="mut" style="font-size:13px">✕ = Schüler aus der Runde entfernen (z. B. doppelt angemeldet oder Testeintrag). Das iPad zeigt dann „removed“ an.</p>`;
+      $$("[data-kick]").forEach(b=>b.onclick=async()=>{if(!confirm(b.dataset.nm+" aus der Runde entfernen?"))return;const kicked=(cfg.kicked||[]).concat(b.dataset.kick);
+        try{const j=await LW.tools("update",{code:T.code,secret:T.secret,config:{kicked}});cfg=j.config||Object.assign({},cfg,{kicked});LW.tools("remove",{code:T.code,secret:T.secret,id:b.dataset.kick}).catch(()=>{});data=data.filter(x=>x.id!==b.dataset.kick);draw();flow();toast(b.dataset.nm+" entfernt");}catch(e){toast(e.message);}});}
     if(tTab==="warm"){const P=data.filter(e=>e.data.preChk),Q=data.filter(e=>e.data.postChk);
       const pre=WARM.map((w,k)=>P.filter(e=>((e.data.pre||[])[k]===1)===w[1]).length),post=WARM.map((w,k)=>Q.filter(e=>((e.data.post||[])[k]===1)===w[1]).length);
       const conf=(L,k)=>{const v=L.map(e=>e.data[k]).filter(Boolean);return v.length?(v.reduce((a,b)=>a+b,0)/v.length).toFixed(1):"–";};
@@ -763,7 +781,7 @@ function route(){
   nextbar.hidden=true;
   const last=LW.load("ssl-last",""),qc=(new URLSearchParams(location.search).get("code")||"").toUpperCase();
   const s=last&&(!qc||qc===last)?LW.load(KEY(last),null):null;
-  if(s){S0=s;LW.tools("session",{code:s.code}).then(j=>{CFG=j.config;show(S0.st);}).catch(()=>studentStart());app.innerHTML='<p style="text-align:center;margin-top:60px">🐉 Loading …</p>';return;}
+  if(s){S0=s;LW.tools("session",{code:s.code}).then(j=>{CFG=j.config;show(S0.st);}).catch(e=>/beendet/.test(e.message)?stopped(["🏁","This round has ended.","Thank you for working so well! 🐉"]):studentStart());app.innerHTML='<p style="text-align:center;margin-top:60px">🐉 Loading …</p>';return;}
   studentStart();
 }
 route();
