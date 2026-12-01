@@ -472,6 +472,7 @@ const SECTIONS = [
   { id: "sonstiges", title: "🧰 Sonstiges", intro: "Kleine Werkzeuge für den Unterricht.", items: [
     { icon: "🖋️", title: "Schreibwerkstatt", info: "KI-Feedback zu Schülertexten · getippt oder handschriftlich (Foto) · Ampel-Kriterien, Fehler, nächste Schritte · Lehreransicht mit Notenvorschlag · mit KI-Feedback", href: "/demo/schreibwerkstatt/" },
     { icon: "📌", title: "Ideen-Board", info: "Pinnwand wie Padlet & TaskCards · Spalten, freie Pinnwand mit Verbindungen, Mindmap, Kachel-Wand · Schüler pinnen live per QR-Code mit · Bilder, Links, YouTube, Likes & Kommentare", href: "/demo/ideen-board/" },
+    { icon: "⏱️", title: "Timer", info: "Großer Beamer-Timer · Countdown, Stoppuhr & Abläufe wie Think-Pair-Share · Signale, Fokus-Klang, Vollbild · auch als Mini-Timer auf anderen Seiten einblendbar", href: "/demo/timer/" },
     { icon: "🎰", title: "Der Freiwilligen-Automat", info: "Schüler-Randomizer als Spielautomat & Gruppen-Generator · Klassen anlegen, Joker, Aufgaben-Walze, Timer, Rollen · mit Sound", href: "/demo/randomizer/" },
   ]},
 ];
@@ -574,6 +575,16 @@ q.addEventListener("input", () => {
     hits.length ? el("div", { className: "grid" }, hits.map(([i, s]) => card(i, s, true))) : el("p", { className: "empty", textContent: "Nichts gefunden. Anderes Stichwort probieren?" })
   );
   results.hidden = false; setSky("search"); animateIn(results);
+});
+q.addEventListener("keydown", e => {
+  if (e.key !== "Enter") return;
+  e.preventDefault();
+  if (!q.value.trim()) return;
+  q.dispatchEvent(new Event("input"));
+  q.blur();
+  const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const y = results.getBoundingClientRect().top + window.scrollY - 24;
+  window.scrollTo({ top: Math.max(0, y), behavior: reduce ? "auto" : "smooth" });
 });
 show(location.hash.slice(1));
 
@@ -734,5 +745,6 @@ const ufo = document.getElementById("ufo");
 ufo.addEventListener("click", () => { ufoSnd(); ufo.classList.add("zip"); setTimeout(() => { ufo.classList.remove("zip"); ufo.style.animation = "none"; void ufo.offsetWidth; ufo.style.animation = ""; ufo.style.animationDelay = "12s"; }, 1100); });
 }
 </script>
+<script src="/demo/timer-widget.js?v=20261201-6" defer></script>
 </body>
 </html>

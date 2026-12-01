@@ -12,6 +12,9 @@
  * 4. Die URL an Claude geben (oder selbst in /lib/tools-config.js eintragen).
  * Die Daten landen automatisch in einer Tabelle „Lernwelt-Werkzeuge – Daten“ in deinem Google Drive.
  * Nach Code-Änderungen: „Bereitstellen“ → „Bereitstellungen verwalten“ → Stift → Version „Neu“.
+ * Ideen-Board: Dateien (PDF, Word, Videos, Sprachaufnahmen …) landen im Drive-Ordner „Lerngalaxie – Ideen-Board Uploads“.
+ *   WICHTIG, EINMALIG: oben in der Funktionsauswahl „driveEinrichten“ wählen → „Ausführen“ → „Berechtigungen prüfen“
+ *   → dein Konto → „Erweitert“ → „Zu … wechseln (unsicher)“ → „Zulassen“. Erst danach dürfen Dateien hochgeladen werden.
  */
 
 var MODEL = "claude-sonnet-5-5";       // gutes Feedback + gute Handschrift-Erkennung
@@ -29,10 +32,15 @@ function doPost(e) {
     if (a === "submit") return out_(submit_(b));
     if (a === "list") return out_(list_(b));
     if (a === "get") return out_(get_(b));
+    if (a === "upload") return out_(upload_(b));
+    if (a === "linkinfo") return out_(linkinfo_(b));
     if (a === "remove") return out_(remove_(b));
     if (a === "update") return out_(update_(b));
     if (a === "transcribe") return out_(transcribe_(b));
     if (a === "feedback") return out_(feedback_(b));
+    if (a === "boardgen") return out_(boardgen_(b));
+    if (a === "langcheck") return out_(langcheck_(b));
+    if (a === "bulk") return out_(bulk_(b));
     if (a === "ping") return out_({ ok: true });
     return out_({ ok: false, error: "unknown action" });
   } catch (err) {
@@ -149,6 +157,64 @@ function get_(b) {
   }
   return { ok: false, error: "nicht gefunden" };
 }
+/* Ideen-Board: Datei in Google Drive ablegen (für alle mit Link sichtbar) */
+var MAX_UPLOAD_MB = 15;
+function boardFolder_() {
+  var p = PropertiesService.getScriptProperties(), id = p.getProperty("BOARD_FOLDER"), f = null;
+  if (id) { try { f = DriveApp.getFolderById(id); } catch (e) { f = null; } }
+  if (!f) { f = DriveApp.createFolder("Lerngalaxie – Ideen-Board Uploads"); p.setProperty("BOARD_FOLDER", f.getId()); }
+  return f;
+}
+function upload_(b) {
+  var code = clean_(b.code, 10).toUpperCase(), s = findSession_(code);
+  if (!s || s.kind !== "board") return { ok: false, error: "Kein Zugriff" };
+  var teacher = b.secret && b.secret === s.secret;
+  if (!teacher && (s.config.locked || s.config.allowPost === false)) return { ok: false, error: "Die Pinnwand ist gerade gesperrt." };
+  var bytes = Utilities.base64Decode(String(b.data || ""));
+  if (!bytes.length) return { ok: false, error: "Leere Datei" };
+  if (bytes.length > MAX_UPLOAD_MB * 1048576) return { ok: false, error: "Datei zu groß (max. " + MAX_UPLOAD_MB + " MB)." };
+  var name = clean_(b.name, 120) || "Datei", f;
+  try { f = boardFolder_().createFile(Utilities.newBlob(bytes, clean_(b.mime, 120) || "application/octet-stream", name)); }
+  catch (err) { if (/ermission|Berechtigung|authoriz|DriveApp/i.test(String(err))) return { ok: false, error: "Google Drive ist noch nicht freigegeben. Die Lehrkraft muss im Apps Script einmal die Funktion „driveEinrichten“ ausführen und „Zulassen“ klicken." }; throw err; }
+  f.setDescription("Ideen-Board " + code);
+  var shared = true; try { f.setSharing(DriveApp.Access.ANYONE_WITH_LINK, DriveApp.Permission.VIEW); } catch (e) { shared = false; }
+  return { ok: true, id: f.getId(), name: name, size: bytes.length, mime: f.getMimeType(), shared: shared };
+}
+/* EINMAL IM EDITOR AUSFÜHREN: erteilt die Google-Drive-Berechtigung für Datei-Uploads im Ideen-Board */
+function driveEinrichten() {
+  var f = boardFolder_(), t = f.createFile("test.txt", "Ideen-Board Test");
+  try { t.setSharing(DriveApp.Access.ANYONE_WITH_LINK, DriveApp.Permission.VIEW); } catch (e) { Logger.log("Hinweis: Freigabe per Link ist in deinem Konto gesperrt – Dateien werden trotzdem gespeichert."); }
+  t.setTrashed(true);
+  Logger.log("✅ Fertig! Uploads landen in: " + f.getName() + " (" + f.getUrl() + ")");
+}
+function trashFiles_(list) {
+  /* Datei nur löschen, wenn keine andere Karte (z. B. in einer Board-Kopie) sie noch benutzt */
+  var ids = list.filter(function (d) { return d && d.file && d.file.id; }).map(function (d) { return d.file.id; });
+  if (!ids.length) return;
+  var v = rows_("entries").v, used = {};
+  ids.forEach(function (id) { var n = 0; for (var i = 1; i < v.length; i++) if (String(v[i][3]).indexOf(id) >= 0) n++; used[id] = n; });
+  ids.forEach(function (id) { if (used[id] <= 1) { try { DriveApp.getFileById(id).setTrashed(true); } catch (e) {} } });
+}
+/* Link-Vorschau (Titel, Beschreibung, Bild einer Webseite) */
+function linkinfo_(b) {
+  var url = clean_(b.url, 1000); if (!/^https?:\/\//i.test(url)) return { ok: false, error: "Kein Link" };
+  var cache = CacheService.getScriptCache(), key = "li_" + Utilities.base64EncodeWebSafe(Utilities.computeDigest(Utilities.DigestAlgorithm.MD5, url)), hit = cache.get(key);
+  if (hit) return JSON.parse(hit);
+  var o = { ok: true, t: "", d: "", img: "", site: "" };
+  try {
+    var r = UrlFetchApp.fetch(url, { muteHttpExceptions: true, followRedirects: true, headers: { "User-Agent": "Mozilla/5.0 (Lerngalaxie Link-Vorschau)" } });
+    var h = r.getContentText().slice(0, 300000);
+    var meta = function (k) { var m = h.match(new RegExp('<meta[^>]+(?:property|name)=["\']' + k + '["\'][^>]*content=["\']([^"\']*)', "i")) || h.match(new RegExp('<meta[^>]+content=["\']([^"\']*)["\'][^>]*(?:property|name)=["\']' + k + '["\']', "i")); return m ? m[1] : ""; };
+    var dec = function (x) { return String(x || "").replace(/&amp;/g, "&").replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&lt;/g, "<").replace(/&gt;/g, ">").trim(); };
+    var tt = h.match(/<title[^>]*>([^<]*)<\/title>/i);
+    o.t = dec(meta("og:title") || (tt ? tt[1] : "")).slice(0, 200); o.d = dec(meta("og:description") || meta("description")).slice(0, 300);
+    o.img = dec(meta("og:image") || meta("twitter:image")); if (o.img && o.img.indexOf("//") === 0) o.img = "https:" + o.img;
+    if (o.img && !/^https?:/i.test(o.img)) { var base = url.match(/^https?:\/\/[^\/]+/i); o.img = base ? base[0] + (o.img.charAt(0) === "/" ? "" : "/") + o.img : ""; }
+    o.site = dec(meta("og:site_name")).slice(0, 80);
+  } catch (e) {}
+  try { cache.put(key, JSON.stringify(o), 21600); } catch (e) {}
+  return o;
+}
 function strip_(d) { var o = {}; for (var k in d) if (k !== "from") o[k] = d[k]; return o; }
 
 function remove_(b) {
@@ -163,12 +229,16 @@ function remove_(b) {
       for (var k = r.v.length - 1; k >= 1; k--) if (String(r.v[k][0]) === code && String(r.v[k][1]) === b.id) {
         var od = {}; try { od = JSON.parse(r.v[k][3] || "{}"); } catch (e) {}
         if (od.tok !== b.tok) return { ok: false, error: "Nur eigene Karten löschen." };
+        if (s.kind === "board") trashFiles_([od]);
         r.s.deleteRow(k + 1);
       }
       bust_(code); return { ok: true };
     }
     if (s.kind === "board") bust_(code);
-    for (var i = r.v.length - 1; i >= 1; i--) if (String(r.v[i][0]) === code && (!b.id || String(r.v[i][1]) === b.id)) r.s.deleteRow(i + 1);
+    for (var i = r.v.length - 1; i >= 1; i--) if (String(r.v[i][0]) === code && (!b.id || String(r.v[i][1]) === b.id)) {
+      if (s.kind === "board") { var dd = {}; try { dd = JSON.parse(r.v[i][3] || "{}"); } catch (e) {} trashFiles_([dd]); }
+      r.s.deleteRow(i + 1);
+    }
     if (!b.id && b.all) { sh_("sessions").deleteRow(s.row); }
     return { ok: true };
   } finally { lock.releaseLock(); }
@@ -256,4 +326,47 @@ function feedback_(b) {
   var j = json_(claude_(sys, [{ type: "text", text: "STUDENT TEXT:\n\n" + text }], 3500));
   j.words = text.split(/\s+/).filter(String).length;
   return { ok: true, feedback: j };
+}
+
+/* ===== Ideen-Board: KI-Karten, Sprachcheck, mehrere Karten auf einmal ===== */
+function boardTeacher_(b) {
+  var s = findSession_(clean_(b.code, 10).toUpperCase());
+  if (!s || s.kind !== "board" || !b.secret || b.secret !== s.secret) throw new Error("Kein Zugriff");
+  return s;
+}
+function boardgen_(b) {
+  boardTeacher_(b);
+  var n = Math.max(3, Math.min(24, Number(b.n) || 10)), lay = String(b.layout || "cols"), lang = b.lang === "de" ? "German" : "English";
+  var sys = "PINBOARD_GEN. You create starter content for a classroom pinboard (like Padlet) for a teacher at a German vocational school (Berufskolleg). " +
+    "Write card content in " + lang + " (simple, clear, fitting for students aged 16–20, level B1/B2 if English). Each card: a short title (max 8 words) and 1–3 sentences of text. " +
+    "Group the cards into 2–5 meaningful groups (group names max 3 words, same language)." +
+    (lay === "time" ? " Order the cards chronologically / as steps; start each title with the date, year or step number." : "") +
+    (lay === "map" ? " Every card is about a real place: add its latitude and longitude (decimal degrees)." : "") +
+    ' Answer ONLY with JSON: {"groups":["..."],"cards":[{"group":"...","title":"...","text":"..."' + (lay === "map" ? ',"lat":0,"lon":0' : "") + '}]}';
+  var j = json_(claude_(sys, [{ type: "text", text: "Topic / task: " + String(b.prompt || "").slice(0, 1500) + "\nNumber of cards: " + n }], 4000));
+  return { ok: true, groups: j.groups || [], cards: (j.cards || []).slice(0, n) };
+}
+function langcheck_(b) {
+  var s = findSession_(clean_(b.code, 10).toUpperCase());
+  if (!s || s.kind !== "board") return { ok: false, error: "Kein Zugriff" };
+  var teacher = b.secret && b.secret === s.secret;
+  if (!teacher && s.config.check === false) return { ok: false, error: "Der Sprachcheck ist ausgeschaltet." };
+  var text = String(b.text || "").slice(0, 2000);
+  if (text.replace(/\s/g, "").length < 3) return { ok: false, error: "Zu wenig Text." };
+  var sys = "LANGCHECK. You are a friendly English teacher checking a short text a German student (16–20) wrote on a class pinboard. " +
+    "The text is usually English; if it is German, check German instead. Find real spelling, grammar and word-choice mistakes only – never invent mistakes, ignore style preferences. " +
+    "Each error: the exact wrong words as they appear in the text (copy them exactly), the correction, and a very short rule in German (max 6 words). Max 10 errors. " +
+    'Also one short encouraging tip in German (max 15 words). Answer ONLY with JSON: {"errors":[{"wrong":"...","right":"...","rule":"..."}],"tip":"..."}';
+  var j = json_(claude_(sys, [{ type: "text", text: text }], 1500));
+  return { ok: true, errors: j.errors || [], tip: String(j.tip || "") };
+}
+function bulk_(b) {
+  boardTeacher_(b);
+  var code = clean_(b.code, 10).toUpperCase(), list = (b.entries || []).slice(0, 80), rows = [], now = new Date();
+  list.forEach(function (e) { var d = JSON.stringify(e.data || {}); if (d.length <= 49000) rows.push([code, clean_(e.id, 60) || Utilities.getUuid(), clean_(e.name, 80), d, now]); });
+  if (!rows.length) return { ok: true, n: 0 };
+  var lock = LockService.getScriptLock(); lock.waitLock(20000);
+  try { var sh = sh_("entries"); sh.getRange(sh.getLastRow() + 1, 1, rows.length, 5).setValues(rows); } finally { lock.releaseLock(); }
+  bust_(code);
+  return { ok: true, n: rows.length };
 }

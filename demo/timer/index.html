@@ -1,0 +1,349 @@
+<!DOCTYPE html>
+<html lang="de">
+<head><meta name="robots" content="noindex"><script src="/demo/demo-mode.js"></script>
+<meta charset="utf-8">
+<meta name="theme-color" content="#e8f3ff">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Timer · Herr Jaegers Lerngalaxie</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Nunito+Sans:opsz,wght@6..12,400;6..12,600;6..12,700;6..12,800&display=swap" rel="stylesheet">
+<style>
+/*
+VOICE: Ruhig, groß, am Beamer aus der letzten Reihe lesbar – im Nachthimmel-Look der Lerngalaxie.
+IDEA: Eine Sternenuhr: die Zeit läuft als Umlaufbahn ab, ein kleiner Planet wandert mit.
+PICTURE: Riesiger Ring mit Minutenstrichen und Planet am Ende des Bogens, Farbe wechselt Grün → Gelb → Rot.
+COLOUR and TYPE: Nachtblau, Bronze/Gold als Licht, Signalfarben nur für die Restzeit; Fraunces + Nunito Sans.
+LAYOUT: Timer groß links/oben, Abläufe und Signale als Karten rechts/unten; Präsentationsmodus zeigt nur den Timer.
+*/
+:root{color-scheme:light;--bg:#f6f2ea;--navy:#f4efe6;--navy2:#e9e1d3;--card:#ffffff;--ink:#14223a;--mut:#5c6676;--line:#e3d9c8;--bronze:#b9874f;--bronze2:#d8ad74;--bronze3:#8f6232;--ok:#3ddc97;--warn:#ffc93c;--bad:#ff5a5a}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html{background:radial-gradient(ellipse 70% 50% at 85% -5%,rgba(255,214,120,.55),transparent 70%) fixed,radial-gradient(ellipse 60% 50% at 5% 0%,rgba(150,205,255,.55),transparent 70%) fixed,linear-gradient(180deg,#e8f3ff 0%,#f8f4ec 55%,#f4ede0 100%) fixed}
+body{margin:0;color:var(--ink);font:16px/1.5 "Nunito Sans",system-ui,sans-serif;min-height:100vh;overflow-x:clip}
+body::before{content:none}
+.band{position:relative;max-width:1280px;margin:0 auto;padding:clamp(16px,2.5vw,32px) max(4vw,16px)}
+a{color:var(--bronze3)}
+.top{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px}
+.back{font-weight:800;text-decoration:none}
+h1{font:700 clamp(26px,3.4vw,40px)/1.1 Fraunces,Georgia,serif;margin:0;color:var(--bronze3)}
+.tools{display:flex;flex-wrap:wrap;gap:8px}
+.btn{min-height:44px;padding:0 16px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:700 15px "Nunito Sans",sans-serif;cursor:pointer}
+.btn:hover{border-color:var(--bronze2)}
+.btn.p{background:var(--bronze2);border-color:var(--bronze2);color:#14223a}
+.btn.sm{min-height:36px;padding:0 12px;font-size:14px}
+:focus-visible{outline:3px solid var(--warn);outline-offset:3px}
+.layout{display:grid;grid-template-columns:minmax(0,1fr) 380px;gap:28px;margin-top:18px;align-items:start}
+.stage{text-align:center;padding:10px 0 20px}
+.modes{display:inline-flex;gap:4px;background:var(--card);border:1px solid var(--line);border-radius:999px;padding:4px;margin-bottom:12px}
+.modes button{border:0;background:transparent;color:var(--mut);font:800 15px "Nunito Sans",sans-serif;padding:9px 18px;border-radius:999px;cursor:pointer;min-height:40px}
+.modes button[aria-pressed=true]{background:var(--bronze2);color:#14223a}
+.label{display:block;width:min(100%,760px);margin:0 auto;border:0;border-bottom:2px dashed rgba(185,135,79,.45);background:transparent;color:var(--ink);font:700 clamp(22px,3.2vw,40px)/1.2 Fraunces,Georgia,serif;text-align:center;padding:6px 8px;outline:none}
+.label::placeholder{color:rgba(20,34,58,.32)}
+.label:focus{border-bottom-color:var(--bronze2)}
+.ringw{position:relative;width:min(50vh,88vw,560px);aspect-ratio:1;margin:14px auto 6px}
+.ringw svg{position:absolute;inset:0;width:100%;height:100%}
+.ticks line{stroke:rgba(20,34,58,.2);stroke-width:1}
+.ticks line.q{stroke:rgba(185,135,79,.75);stroke-width:2}
+#arc{transition:stroke .4s}
+.planet{filter:drop-shadow(0 0 8px currentColor)}
+.readout{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;pointer-events:none}
+.num{font:800 clamp(52px,11vh,150px)/1 "Nunito Sans",sans-serif;font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+.sub{max-width:76%;text-align:center;line-height:1.25;margin-top:8px;font-size:clamp(15px,2.2vh,22px);color:var(--bronze3);font-weight:700;min-height:1.4em}
+.phasebar{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:10px auto 0;max-width:860px}
+.ph{position:relative;display:flex;flex-direction:column;align-items:center;gap:6px;padding:12px 10px 10px;border-radius:18px;box-shadow:0 6px 16px -10px rgba(20,34,58,.3);background:var(--card);border:2px solid var(--line);cursor:pointer;transition:border-color .2s,transform .2s}
+.ph:hover{border-color:rgba(216,173,116,.6)}
+.ph.now{border-color:var(--bronze2);background:#fff6e6;box-shadow:0 0 0 4px rgba(216,173,116,.25)}
+.ph.past{opacity:.5}
+.ph .k{font-size:12px;font-weight:800;color:var(--mut);letter-spacing:.04em}
+.ph.now .k{color:var(--bronze2)}
+.ph .nm{width:100%;border:0;background:transparent;color:var(--ink);font:800 15px "Nunito Sans",sans-serif;text-align:center;padding:2px;border-radius:8px}
+.ph .nm:focus{background:var(--navy);outline:2px solid var(--bronze2)}
+.ph .tm{display:flex;align-items:center;gap:6px}
+.ph .tm b{min-width:66px;font:800 24px "Nunito Sans",sans-serif;font-variant-numeric:tabular-nums;color:var(--bronze3)}
+.ph .tm button{width:40px;height:40px;border-radius:12px;border:1px solid var(--line);background:var(--navy);color:var(--ink);font:800 20px "Nunito Sans",sans-serif;cursor:pointer}
+.ph .tm button:hover{border-color:var(--bronze2)}
+.ph .go2{font-size:12px;font-weight:700;color:var(--mut)}
+.ph.now .go2{color:var(--bronze2)}
+.phhint{color:var(--mut);font-size:14px;margin:8px 0 0}
+.ctl{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;align-items:center;margin-top:14px}
+.ctl button{min-height:56px;min-width:64px;padding:0 18px;border-radius:16px;border:1px solid var(--line);box-shadow:0 3px 0 var(--line);background:var(--card);color:var(--ink);font:800 18px "Nunito Sans",sans-serif;cursor:pointer}
+.ctl .go{min-width:170px;font-size:22px;background:var(--ok);border-color:var(--ok);color:#0b2a1c}
+.ctl .go.pause{background:var(--warn);border-color:var(--warn);color:#3a2600}
+.pre{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:14px}
+.pre button{min-height:44px;min-width:58px;border-radius:12px;border:1px solid rgba(216,173,116,.45);background:transparent;color:var(--bronze3);font:800 16px "Nunito Sans",sans-serif;cursor:pointer}
+.pre button:hover{background:rgba(216,173,116,.18)}
+.custom{display:inline-flex;align-items:center;gap:6px;margin-top:12px;color:var(--mut);font-weight:700}
+.custom input{width:64px;min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:800 18px "Nunito Sans",sans-serif;text-align:center}
+.laps{list-style:none;padding:0;margin:14px auto 0;max-width:360px;text-align:left;font-variant-numeric:tabular-nums}
+.laps li{display:flex;justify-content:space-between;padding:6px 10px;border-bottom:1px solid var(--line);font-weight:700}
+.laps li span{color:var(--mut);font-weight:600}
+.side{display:grid;gap:16px}
+.card{background:#fff;border:1px solid var(--line);box-shadow:0 10px 30px -14px rgba(20,34,58,.25);border-radius:20px;padding:18px}
+h2{font:700 20px/1.2 Fraunces,Georgia,serif;margin:0 0 4px;color:var(--bronze3)}
+.hint{color:var(--mut);font-size:14px;margin:0 0 12px}
+.seqs{display:grid;gap:8px}
+.seqs button{display:flex;justify-content:space-between;align-items:center;gap:10px;text-align:left;min-height:52px;padding:8px 14px;border-radius:14px;border:1px solid var(--line);background:var(--navy);color:var(--ink);cursor:pointer;font:700 15px "Nunito Sans",sans-serif}
+.seqs button small{color:var(--mut);font-weight:600;font-size:13px;text-align:right}
+.seqs button:hover{border-color:var(--bronze2)}
+.seqs button.on{border-color:var(--bronze2);background:#fff6e6;box-shadow:0 0 0 3px rgba(216,173,116,.18)}
+.seqs button.simple{margin-bottom:6px}
+.rows{display:grid;gap:6px;margin:10px 0}
+.rw{display:grid;grid-template-columns:minmax(0,1fr) 58px 58px 36px;gap:6px;align-items:center}
+.rw input{min-height:40px;border-radius:10px;border:1px solid var(--line);background:var(--navy);color:var(--ink);font:600 15px "Nunito Sans",sans-serif;padding:0 10px}
+.rw input[type=number]{text-align:center;padding:0 4px}
+.rw button{height:36px;border:0;border-radius:10px;background:transparent;color:var(--mut);font-size:18px;cursor:pointer}
+.rhead{display:grid;grid-template-columns:minmax(0,1fr) 58px 58px 36px;gap:6px;font-size:12px;color:var(--mut);font-weight:700}
+.sw{display:flex;gap:12px;align-items:flex-start;padding:10px 0;border-bottom:1px solid var(--line);cursor:pointer;position:relative}
+.sw:last-child{border-bottom:0}
+.sw input{position:absolute;opacity:0;width:1px;height:1px}
+.tog{flex:none;width:48px;height:28px;border-radius:14px;background:#d8cebe;position:relative;transition:background .2s;margin-top:1px}
+.tog::after{content:"";position:absolute;left:3px;top:3px;width:22px;height:22px;border-radius:50%;background:#fff;transition:left .2s}
+.sw input:checked+.tog{background:var(--bronze)}
+.sw input:checked+.tog::after{left:23px}
+.sw input:focus-visible+.tog{outline:3px solid var(--warn);outline-offset:2px}
+.sw b{display:block;font-weight:800}
+.sw small{display:block;color:var(--mut);font-size:13px;line-height:1.4}
+.field{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:10px 0;border-bottom:1px solid var(--line)}
+.field label{font-weight:800;flex:1 1 120px}
+select{min-height:40px;border-radius:10px;border:1px solid var(--line);background:var(--navy);color:var(--ink);font:700 15px "Nunito Sans",sans-serif;padding:0 10px}
+input[type=range]{accent-color:var(--bronze2);width:140px}
+.keys{color:var(--mut);font-size:13px;margin-top:10px}
+kbd{background:var(--navy2);border-radius:6px;padding:1px 6px;font:700 12px "Nunito Sans",sans-serif;color:var(--ink)}
+.done{position:fixed;inset:0;z-index:50;display:none;flex-direction:column;align-items:center;justify-content:center;gap:18px;background:radial-gradient(circle,rgba(229,72,77,.94),rgba(120,16,26,.97));text-align:center;padding:24px}
+.done.on{display:flex}
+.done .big{font:700 clamp(56px,12vw,150px)/1 Fraunces,Georgia,serif;color:#fff;animation:beat .7s ease-in-out infinite alternate}
+.done .what{font-size:clamp(20px,3vw,34px);font-weight:800;color:#ffe2e2}
+.done .btn{font-size:20px;min-height:56px;padding:0 28px}
+@keyframes beat{to{transform:scale(1.06)}}
+body.present .side,body.present .top .tools .hidebtn,body.present .pre,body.present .custom,body.present .keys{display:none}
+body.present .layout{grid-template-columns:minmax(0,1fr)}
+body.present .ringw{width:min(62vh,92vw,820px)}
+body.present h1,body.present .modes{display:none}
+body.present .num{font-size:clamp(60px,15vh,190px)}
+body.present .label:placeholder-shown{display:none}
+body.present .ph .tm button,body.present .ph .go2,body.present .phhint,body.present #launch{display:none}
+@media(max-width:980px){.layout{grid-template-columns:minmax(0,1fr)}.side{grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr))}}
+@media(max-width:520px){.ctl button{min-width:54px;padding:0 12px}.ctl .go{min-width:120px}.modes button{padding:8px 12px;font-size:14px}}
+@media(prefers-reduced-motion:reduce){.done .big{animation:none}#arc{transition:none}}
+</style>
+</head>
+<body>
+<main class="band">
+  <div class="top">
+    <a class="back" href="/demo/#sonstiges">← Herr Jaegers Lerngalaxie</a>
+    <div class="tools">
+      <button class="btn" id="launch" aria-pressed="false" title="Kleinen Timer-Knopf auf anderen Seiten (Ideen-Board, Schreibwerkstatt, Freiwilligen-Automat …) auf diesem Gerät anzeigen">Mini-Timer auf anderen Seiten: aus</button>
+      <button class="btn" id="present" aria-pressed="false">Nur Timer zeigen</button>
+      <button class="btn" id="full">Vollbild</button>
+    </div>
+  </div>
+
+  <div class="layout">
+    <section class="stage" aria-label="Timer">
+      <h1 style="margin-bottom:12px">Timer</h1>
+      <div class="modes" role="group" aria-label="Art">
+        <button id="mDown" aria-pressed="true">Countdown</button>
+        <button id="mUp" aria-pressed="false">Stoppuhr</button>
+      </div>
+      <input class="label" id="label" placeholder="Aufgabe eintragen (optional)" maxlength="120" aria-label="Aufgabe">
+      <div class="ringw" id="ringw">
+        <svg viewBox="0 0 200 200" aria-hidden="true">
+          <g class="ticks" id="ticks"></g>
+          <circle cx="100" cy="100" r="84" fill="none" stroke="rgba(20,34,58,.07)" stroke-width="10"/>
+          <circle id="arc" cx="100" cy="100" r="84" fill="none" stroke="#3ddc97" stroke-width="10" stroke-linecap="round" transform="rotate(-90 100 100)" stroke-dasharray="527.8" stroke-dashoffset="0"/>
+          <circle id="planet" class="planet" cx="100" cy="16" r="7" fill="#3ddc97"/>
+        </svg>
+        <div class="readout"><div class="num" id="num" aria-live="off">05:00</div><div class="sub" id="sub"></div></div>
+      </div>
+      <div class="phasebar" id="phasebar"></div>
+      <p class="phhint" id="phhint" hidden>Zeiten mit − / + einstellen · Phase anklicken, um direkt dorthin zu springen · Namen lassen sich anklicken und ändern</p>
+      <div class="ctl" id="ctlDown">
+        <button id="minus" title="1 Minute weniger">−1 min</button>
+        <button class="go" id="go">Start</button>
+        <button id="plus" title="1 Minute mehr">+1 min</button>
+        <button id="rst" title="Zurücksetzen">↺</button>
+      </div>
+      <div class="ctl" id="ctlUp" hidden>
+        <button class="go" id="goUp">Start</button>
+        <button id="lap">Runde</button>
+        <button id="rstUp" title="Zurücksetzen">↺</button>
+      </div>
+      <div class="pre" id="pre"></div>
+      <form class="custom" id="customForm"><span>Eigene Zeit:</span><input type="number" id="cm" min="0" max="180" value="7" aria-label="Minuten"><span>min</span><input type="number" id="cs" min="0" max="59" value="30" aria-label="Sekunden"><span>s</span><button class="btn sm p" type="submit">Setzen</button></form>
+      <ol class="laps" id="laps"></ol>
+      <p class="keys">Tastatur: <kbd>Leertaste</kbd> Start/Pause · <kbd>R</kbd> zurücksetzen · <kbd>+</kbd>/<kbd>−</kbd> eine Minute · <kbd>F</kbd> Vollbild</p>
+    </section>
+
+    <aside class="side">
+      <section class="card">
+        <h2>Abläufe</h2>
+        <p class="hint">Einfacher Timer oder mehrere Phasen hintereinander – bei Phasen wechselt der Timer automatisch mit einem Signal.</p>
+        <div class="seqs" id="seqs"></div>
+        <details style="margin-top:12px">
+          <summary class="btn sm" style="display:inline-flex;align-items:center;list-style:none">Eigenen Ablauf bauen</summary>
+          <div class="rhead" style="margin-top:12px"><span>Phase</span><span>min</span><span>s</span><span></span></div>
+          <div class="rows" id="rows"></div>
+          <div style="display:flex;flex-wrap:wrap;gap:8px"><button class="btn sm" id="addRow">+ Phase</button><button class="btn sm p" id="useCustom">Diesen Ablauf laden</button></div>
+        </details>
+      </section>
+      <section class="card">
+        <h2>Signale</h2>
+        <label class="sw"><input type="checkbox" id="oWarn"><span class="tog"></span><span><b>1 Minute vorher</b><small>Leiser Hinweiston, wenn noch eine Minute übrig ist.</small></span></label>
+        <label class="sw"><input type="checkbox" id="oTick"><span class="tog"></span><span><b>Letzte 10 Sekunden ticken</b><small>Damit alle hören, dass es gleich so weit ist.</small></span></label>
+        <div class="field"><label for="oSound">Endsignal</label><select id="oSound"><option value="gong">Gong</option><option value="glocke">Glocke</option><option value="fanfare">Fanfare</option><option value="sanft">Sanftes Glockenspiel</option><option value="wecker">Wecker</option><option value="stumm">Kein Ton</option></select><button class="btn sm" id="hear">Anhören</button></div>
+        <div class="field"><label for="oVol">Lautstärke</label><input type="range" id="oVol" min="0" max="1" step="0.05"></div>
+      </section>
+      <section class="card">
+        <h2>Extras</h2>
+        <label class="sw"><input type="checkbox" id="oAmb"><span class="tog"></span><span><b>Fokus-Klang</b><small>Ruhiger Klangteppich für Stillarbeit, solange die Seite offen ist.</small></span></label>
+      </section>
+    </aside>
+  </div>
+</main>
+
+<div class="done" id="done" role="alertdialog" aria-labelledby="doneBig">
+  <div class="big" id="doneBig">Zeit ist um!</div>
+  <div class="what" id="doneWhat"></div>
+  <div style="display:flex;flex-wrap:wrap;gap:10px;justify-content:center">
+    <button class="btn" id="more1">+1 Minute</button>
+    <button class="btn p" id="doneOk">OK</button>
+  </div>
+</div>
+
+<script src="/demo/timer-widget.js?v=20261201-6" data-mode="core"></script>
+<script>
+{
+const T = window.LGTimer;
+if (!T.setPhaseSec && !sessionStorage.getItem("lg-timer-reloaded")) { try { sessionStorage.setItem("lg-timer-reloaded", "1"); } catch (e) {} location.reload(); }
+const $ = id => document.getElementById(id);
+const ls = { get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }, set(k, v) { try { localStorage.setItem(k, v); } catch (e) {} } };
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+if (ls.get("lg-timer-launcher") === null) T.launcher(true);
+
+/* Minutenstriche */
+$("ticks").innerHTML = Array.from({ length: 60 }, (_, i) => { const a = i * 6 * Math.PI / 180, q = i % 5 === 0, r1 = q ? 92 : 94, r2 = 98;
+  return `<line ${q ? 'class="q"' : ""} x1="${100 + r1 * Math.sin(a)}" y1="${100 - r1 * Math.cos(a)}" x2="${100 + r2 * Math.sin(a)}" y2="${100 - r2 * Math.cos(a)}"/>`; }).join("");
+
+const PRE = [1, 2, 3, 5, 10, 15, 20, 30, 45];
+$("pre").innerHTML = PRE.map(m => `<button data-m="${m}">${m} min</button>`).join("");
+
+const SEQS = [
+  { name: "Think – Pair – Share", seq: [["Think: allein nachdenken", 120], ["Pair: zu zweit austauschen", 180], ["Share: im Plenum teilen", 300]] },
+  { name: "Gruppenarbeit", seq: [["Lesen", 300], ["In der Gruppe erarbeiten", 900], ["Präsentation vorbereiten", 300]] },
+  { name: "Schreibphase", seq: [["Planen & Notizen", 300], ["Schreiben", 1500], ["Korrekturlesen", 300]] },
+  { name: "Pomodoro", seq: [["Konzentriert arbeiten", 1500], ["Pause", 300]] },
+  { name: "Stationenlernen (4 Stationen)", seq: [["Station 1", 480], ["Wechsel", 60], ["Station 2", 480], ["Wechsel", 60], ["Station 3", 480], ["Wechsel", 60], ["Station 4", 480]] },
+  { name: "Intervall Sport 45/15 × 6", seq: Array.from({ length: 12 }, (_, i) => i % 2 ? ["Pause", 15] : ["Belastung " + (i / 2 + 1), 45]).slice(0, 11) }
+];
+const dur = s => { const m = Math.floor(s / 60), x = s % 60; return m ? (x ? `${m}:${String(x).padStart(2, "0")} min` : `${m} min`) : `${x} s`; };
+$("seqs").innerHTML = `<button data-s="simple" class="simple"><span>⏱ Einfacher Timer</span><small>eine Zeit, ohne Phasen</small></button>` + SEQS.map((s, i) => `<button data-s="${i}"><span>${esc(s.name)}</span><small>${s.seq.length > 4 ? s.seq.length + " Phasen · " + dur(s.seq.reduce((a, p) => a + p[1], 0)) : s.seq.map(p => dur(p[1])).join(" · ")}</small></button>`).join("");
+function simpleTimer(ms) { T.clearSeq(); T.setLabel(""); T.set(ms || 300000); }
+$("seqs").addEventListener("click", e => { const b = e.target.closest("button[data-s]"); if (!b) return;
+  if (b.dataset.s === "simple") { if (T.state.seq || T.state.done) simpleTimer(); return; }
+  const s = SEQS[+b.dataset.s]; T.setSeq(s.seq.map(([name, sec]) => ({ name, sec }))); T.setLabel(s.name); });
+
+/* Eigener Ablauf */
+let rows = []; try { rows = JSON.parse(ls.get("lg-timer-custom")) || []; } catch (e) {}
+if (!rows.length) rows = [{ name: "Einstieg", sec: 300 }, { name: "Arbeitsphase", sec: 1200 }, { name: "Sicherung", sec: 600 }];
+function drawRows() {
+  $("rows").innerHTML = rows.map((r, i) => `<div class="rw"><input data-i="${i}" data-k="name" value="${esc(r.name)}" aria-label="Phase ${i + 1}"><input type="number" min="0" max="180" data-i="${i}" data-k="m" value="${Math.floor(r.sec / 60)}" aria-label="Minuten"><input type="number" min="0" max="59" data-i="${i}" data-k="s" value="${r.sec % 60}" aria-label="Sekunden"><button data-del="${i}" aria-label="Phase entfernen" title="Entfernen">×</button></div>`).join("");
+}
+function saveRows() { ls.set("lg-timer-custom", JSON.stringify(rows)); }
+$("rows").addEventListener("input", e => { const t = e.target, i = +t.dataset.i; if (!rows[i]) return;
+  if (t.dataset.k === "name") rows[i].name = t.value; else { const m = t.dataset.k === "m" ? +t.value || 0 : Math.floor(rows[i].sec / 60), s = t.dataset.k === "s" ? Math.min(59, +t.value || 0) : rows[i].sec % 60; rows[i].sec = m * 60 + s; }
+  saveRows(); });
+$("rows").addEventListener("click", e => { const b = e.target.closest("button[data-del]"); if (!b) return; rows.splice(+b.dataset.del, 1); saveRows(); drawRows(); });
+$("addRow").onclick = () => { rows.push({ name: "Phase " + (rows.length + 1), sec: 300 }); saveRows(); drawRows(); };
+$("useCustom").onclick = () => { const r = rows.filter(x => x.sec > 0); if (r.length) { T.setSeq(r); T.setLabel("Eigener Ablauf"); scrollTo({ top: 0, behavior: "smooth" }); } };
+drawRows();
+
+/* Bedienung */
+$("go").onclick = $("goUp").onclick = () => T.toggle();
+$("plus").onclick = () => T.add(60000);
+$("minus").onclick = () => T.add(-60000);
+$("rst").onclick = () => T.reset();
+$("rstUp").onclick = () => { T.reset(); laps = []; drawLaps(); };
+const step = s => s < 120 ? 15 : 60;
+const mmss = s => Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0");
+$("phasebar").addEventListener("click", e => {
+  const v = T.state; if (!v.seq) return;
+  const b = e.target.closest("button[data-d]");
+  if (b) { const i = +b.dataset.i, sec = v.seq[i].sec, d = +b.dataset.d; T.setPhaseSec(i, d > 0 ? sec + step(sec) : sec - step(sec - 1)); return; }
+  if (e.target.closest("input")) return;
+  const c = e.target.closest(".ph"); if (c) T.gotoPhase(+c.dataset.i);
+});
+$("phasebar").addEventListener("change", e => { const t = e.target.closest("input.nm"); if (t) T.setPhaseName(+t.dataset.i, t.value); });
+$("phasebar").addEventListener("keydown", e => { const t = e.target.closest("input.nm"); if (t && e.key === "Enter") t.blur(); else if (!t && e.key === "Enter") { const c = e.target.closest(".ph"); if (c) T.gotoPhase(+c.dataset.i); } });
+$("mDown").onclick = () => T.setMode("down");
+$("mUp").onclick = () => T.setMode("up");
+$("pre").onclick = e => { const b = e.target.closest("button[data-m]"); if (b) { T.set(+b.dataset.m * 60000); T.start(); } };
+$("customForm").onsubmit = e => { e.preventDefault(); const ms = ((+$("cm").value || 0) * 60 + Math.min(59, +$("cs").value || 0)) * 1000; if (ms > 0) T.set(ms); };
+$("label").addEventListener("input", e => T.setLabel(e.target.value));
+$("label").addEventListener("keydown", e => { if (e.key === "Enter") e.target.blur(); });
+let laps = []; try { laps = JSON.parse(sessionStorage.getItem("lg-timer-laps")) || []; } catch (e) {}
+function drawLaps() {
+  try { sessionStorage.setItem("lg-timer-laps", JSON.stringify(laps)); } catch (e) {}
+  $("laps").innerHTML = T.state.mode === "up" ? laps.map((l, i) => `<li>Runde ${i + 1}<span>${T.fmt(l - (laps[i - 1] || 0), true)}</span><b>${T.fmt(l, true)}</b></li>`).reverse().join("") : "";
+}
+$("lap").onclick = () => { const v = T.state; if (v.mode === "up" && v.elapsed > 0) { laps.push(v.elapsed); drawLaps(); } };
+$("doneOk").onclick = () => T.dismiss();
+$("more1").onclick = () => T.add(60000);
+function full() { try { document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen().catch(() => {}); } catch (e) {} }
+$("full").onclick = full;
+$("present").onclick = () => { const on = !document.body.classList.contains("present"); document.body.classList.toggle("present", on); $("present").setAttribute("aria-pressed", on); $("present").textContent = on ? "Einstellungen zeigen" : "Nur Timer zeigen"; };
+document.addEventListener("keydown", e => {
+  if (e.target.closest("input,select,textarea")) return;
+  if (e.code === "Space") { e.preventDefault(); if (T.state.done) T.dismiss(); else T.toggle(); }
+  else if (e.key === "r" || e.key === "R") T.reset();
+  else if (e.key === "+") T.add(60000);
+  else if (e.key === "-") T.add(-60000);
+  else if (e.key === "f" || e.key === "F") full();
+  else if (e.key === "Escape" && T.state.done) T.dismiss();
+});
+
+/* Signale & Extras */
+const st = T.state.opts;
+$("oWarn").checked = st.warn; $("oTick").checked = st.tick; $("oSound").value = st.sound; $("oVol").value = st.vol;
+$("oWarn").onchange = e => T.setOpt("warn", e.target.checked);
+$("oTick").onchange = e => T.setOpt("tick", e.target.checked);
+$("oSound").onchange = e => T.setOpt("sound", e.target.value);
+$("oVol").oninput = e => T.setOpt("vol", +e.target.value);
+$("hear").onclick = () => T.play($("oSound").value);
+$("oAmb").onchange = e => T.ambient(e.target.checked);
+function drawLaunch() { const on = T.launcherOn; $("launch").setAttribute("aria-pressed", on); $("launch").textContent = "Mini-Timer auf anderen Seiten: " + (on ? "an" : "aus"); $("launch").classList.toggle("p", on); }
+$("launch").onclick = () => { T.launcher(!T.launcherOn); drawLaunch(); };
+drawLaunch();
+
+/* Anzeige */
+const C = 2 * Math.PI * 84;
+let lastSeqKey = "";
+T.subscribe(v => {
+  const up = v.mode === "up", ms = up ? v.elapsed : v.remaining;
+  $("num").textContent = v.done ? "00:00" : T.fmt(ms, up);
+  const frac = up ? (ms % 60000) / 60000 : (v.total ? Math.min(1, ms / v.total) : 0);
+  const col = up ? "#6fc3ff" : frac > .5 ? "#3ddc97" : frac > .2 ? "#ffc93c" : "#ff5a5a";
+  $("arc").style.strokeDashoffset = String(C * (1 - frac)); $("arc").style.stroke = col;
+  const a = frac * 2 * Math.PI; $("planet").setAttribute("cx", 100 + 84 * Math.sin(a)); $("planet").setAttribute("cy", 100 - 84 * Math.cos(a)); $("planet").setAttribute("fill", col); $("planet").style.color = col;
+  $("sub").textContent = up ? (v.running ? "läuft" : v.elapsed ? "pausiert" : "") : v.seq ? `Phase ${v.phase + 1} von ${v.seq.length}: ${v.phaseName}` : v.endAt ? "endet um " + new Date(v.endAt).toLocaleTimeString("de-DE", { hour: "2-digit", minute: "2-digit" }) + " Uhr" : (v.remaining < v.total && v.remaining > 0 ? "pausiert" : "");
+  $("go").textContent = $("goUp").textContent = v.running ? "Pause" : (up ? (v.elapsed ? "Weiter" : "Start") : (v.remaining < v.total && v.remaining > 0 ? "Weiter" : "Start"));
+  $("go").classList.toggle("pause", v.running); $("goUp").classList.toggle("pause", v.running);
+  $("mDown").setAttribute("aria-pressed", !up); $("mUp").setAttribute("aria-pressed", up);
+  $("ctlDown").hidden = up; $("ctlUp").hidden = !up; $("pre").hidden = up; $("customForm").hidden = up;
+  $("phhint").hidden = !v.seq;
+  const curName = v.seq ? (SEQS.find(x => x.seq.length === v.seq.length && x.seq.every((p, i) => p[0] === v.seq[i].name)) || {}).name : null;
+  [...$("seqs").children].forEach(b => b.classList.toggle("on", b.dataset.s === "simple" ? !v.seq : SEQS[+b.dataset.s] && SEQS[+b.dataset.s].name === curName));
+  const key = v.seq ? v.seq.map(p => p.name + p.sec).join("|") + "#" + v.phase + (v.running ? "r" : "") : "";
+  if (key !== lastSeqKey && !(document.activeElement && document.activeElement.classList.contains("nm"))) { lastSeqKey = key; $("phasebar").innerHTML = v.seq ? v.seq.map((p, i) => `<div class="ph ${i === v.phase ? "now" : i < v.phase ? "past" : ""}" data-i="${i}" tabindex="0" role="button" aria-label="Zu Phase ${i + 1} springen"><span class="k">PHASE ${i + 1}</span><input class="nm" data-i="${i}" value="${esc(p.name)}" aria-label="Name von Phase ${i + 1}"><span class="tm"><button data-i="${i}" data-d="-1" aria-label="weniger Zeit">−</button><b>${mmss(p.sec)}</b><button data-i="${i}" data-d="1" aria-label="mehr Zeit">+</button></span><span class="go2">${i === v.phase ? (v.running ? "läuft gerade" : "aktuelle Phase") : "hier klicken = hierhin springen"}</span></div>`).join("") : ""; }
+  if (document.activeElement !== $("label")) $("label").value = v.label || "";
+  $("done").classList.toggle("on", v.done);
+  $("doneWhat").textContent = v.label || "";
+  document.title = (v.running ? T.fmt(ms, up) + " · " : "") + "Timer · Herr Jaegers Lerngalaxie";
+  if (!up && $("laps").innerHTML) $("laps").innerHTML = "";
+});
+drawLaps();
+{ const v = T.state; if (!v.running && (v.seq || v.done)) simpleTimer(); }
+}
+</script>
+<script src="/demo/warp-in.js"></script>
+</body>
+</html>
