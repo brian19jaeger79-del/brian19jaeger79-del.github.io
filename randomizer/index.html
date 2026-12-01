@@ -360,7 +360,7 @@ body.beamer .beamexit:hover{background:rgba(58,11,63,.95)}
   </section>
 </div>
 
-<details class="card extras" id="extrasBox">
+<details class="card extras" id="extrasBox" open>
   <summary><h2>Extras &amp; Einstellungen</h2><span class="exbadge" id="exCount"></span></summary>
   <div class="exgrid">
     <div>
@@ -403,6 +403,7 @@ if(!Array.isArray(st.tasks))st.tasks=DEF_TASKS.slice();
 if(!Array.isArray(st.tasksOff))st.tasksOff=[];
 if(!Array.isArray(st.roles))st.roles=DEF_ROLES.slice();
 st.groups.forEach(g=>{["off","out","hist","jokers"].forEach(k=>{if(!Array.isArray(g[k]))g[k]=[]});if(Array.isArray(g.teams)&&g.teams.length&&Array.isArray(g.teams[0]))g.teams=g.teams.map(t=>({title:null,members:t.map(n=>({n,r:""}))}))});
+{const eb=document.getElementById("extrasBox");if(st.exOpen===false)eb.open=false;eb.addEventListener("toggle",()=>{st.exOpen=eb.open;try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}});}
 const abc=a=>a.sort((x,y)=>x.localeCompare(y,"de",{sensitivity:"base"}));
 st.groups.forEach(g=>{if(Array.isArray(g.names))abc(g.names)});
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}};
@@ -715,8 +716,8 @@ $("gForm").addEventListener("submit",e=>{
 });
 $("gDel").addEventListener("click",()=>{
   if(st.groups.length<2||spinning||dealing)return;
-  if(!delArmed){delArmed=true;renderGroups();return}
-  const id=G().id;st.groups=st.groups.filter(g=>g.id!==id);delArmed=false;switchTo(st.groups[0].id);
+  const g0=G();if(!confirm(`Klasse „${g0.name}“ mit allen ${g0.names.length} Namen dauerhaft löschen?\n\nDas lässt sich nicht rückgängig machen.`)){$("more").open=false;return}
+  const id=g0.id;st.groups=st.groups.filter(g=>g.id!==id);delArmed=false;switchTo(st.groups[0].id);
 });
 $("chips").addEventListener("click",e=>{
   const g=G();
@@ -745,7 +746,7 @@ $("taskChips").addEventListener("click",e=>{
   const t=e.target.closest("button[data-tt]");
   if(t){const v=st.tasks[+t.dataset.tt];st.tasksOff=st.tasksOff.includes(v)?st.tasksOff.filter(x=>x!==v):[...st.tasksOff,v];showStatic();render();return}
   const b=e.target.closest("button[data-ti]");if(!b)return;
-  const v=st.tasks[+b.dataset.ti];st.tasks.splice(+b.dataset.ti,1);st.tasksOff=st.tasksOff.filter(x=>x!==v);showStatic();render();
+  const v=st.tasks[+b.dataset.ti];if(!confirm(`Aufgabe „${v}“ dauerhaft löschen?\n\nTipp: Nur heute nicht verwenden = auf die Aufgabe selbst tippen.`))return;st.tasks.splice(+b.dataset.ti,1);st.tasksOff=st.tasksOff.filter(x=>x!==v);showStatic();render();
 });
 $("taskForm").addEventListener("submit",e=>{
   e.preventDefault();if(spinning)return;const v=$("newTask").value.trim();if(!v)return;
