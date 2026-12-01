@@ -245,9 +245,11 @@ buildWheel();
 /* ---------- Drehen ---------- */
 let spinning=false;
 function canSpin(){return !spinning;}
-function spin(){
+let again=false;
+function spin(keep){
+  keep=keep===true&&!!topic;again=false;
   if(!canSpin())return;stopClock();spinning=true;$("#hub").disabled=true;["start","pause"].forEach(id=>$("#"+id).disabled=true);
-  const f=pool(),win=LW.pick(f);used.add(win.t);topic=win;
+  let win=topic;if(!keep){win=LW.pick(pool());used.add(win.t);topic=win;}
   const ns=names();let target;
   if(ns){let free=POCK.filter(p=>!spoken.has(p.l));if(!free.length){spoken.clear();free=POCK;}target=LW.pick(free);spoken.add(target.l);speaker=target.l;}
   else{const m=POCK.filter(p=>p.l===win.k);target=LW.pick(m.length?m:POCK);speaker="";}
@@ -333,7 +335,7 @@ document.querySelectorAll("[data-t]").forEach(b=>b.onclick=()=>{const t=T(),k=b.
 function resetClock(){stopClock();const m=T();phase=m.prep?"prep":"talk";left=total=m.prep||m.talk;paintTimes();draw();}
 function stopClock(){clearInterval(timer);timer=null;BGM.stop();paused=false;$("#pause").textContent="⏸ Pause";live(false);LW.wake(false);}
 function live(on){$("#onair").classList.toggle("live",on);}
-$("#start").onclick=()=>{if(!topic)return;resetClock();run();$("#start").disabled=true;$("#pause").disabled=false;};
+$("#start").onclick=()=>{if(!topic)return;if(again){spin(true);return;}resetClock();run();$("#start").disabled=true;$("#pause").disabled=false;};
 function run(){
   if(phase==="talk")goLive();else{S.beep(660);BGM.play("think");}
   LW._wantWake=true;LW.wake(true);
@@ -345,7 +347,7 @@ function run(){
 }
 function goLive(){S.go();BGM.stop(.3);setTimeout(()=>{if(timer&&!paused&&phase==="talk")BGM.play("talk");},700);live(true);$("#stage").classList.remove("flash");void $("#stage").offsetWidth;$("#stage").classList.add("flash");}
 function finish(){stopClock();left=0;phase="done";draw();$("#ph").textContent="time!";S.horn();setTimeout(()=>S.applause(),500);
-  $("#start").disabled=false;$("#start").textContent="↻ Same topic again";$("#hub").disabled=false;$("#pause").disabled=true;
+  $("#start").disabled=false;again=true;$("#start").textContent=names()?"🎰 Spin again with the same topic":"↻ Same topic, new round";$("#hub").disabled=false;$("#pause").disabled=true;
   $("#cat").textContent="⏱ Time's up! · "+topic.c;
   hist.unshift((speaker||"–")+" · "+topic.t);$("#hist").innerHTML=hist.slice(0,12).map(esc).join("<br>");}
 $("#pause").onclick=()=>{paused=!paused;if(paused)BGM.stop(.3);else BGM.play(phase==="prep"?"think":"talk");$("#pause").textContent=paused?"▶ Weiter":"⏸ Pause";live(!paused&&phase==="talk");};
