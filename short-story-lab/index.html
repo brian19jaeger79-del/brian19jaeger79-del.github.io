@@ -653,6 +653,7 @@ function plot(el){
 function detect(el){
   let cur=DETECT.findIndex((d,k)=>!(S0.det[k]&&S0.det[k].ok));if(cur<0)cur=0;
   const paint=()=>{const d=DETECT[cur],st=S0.det[cur]||(S0.det[cur]={lines:[],ex:null,ok:false,tries:0});
+    const _sy=scrollY,_os=$(".story",el),_st=_os?_os.scrollTop:0,_ho=$(".howto",el),_hoOpen=_ho?_ho.open:null;
     const nOk=Object.values(S0.det).filter(x=>x.ok).length,s1=st.lines.length>0,s2=st.ex!==null;
     el.innerHTML=`<p>Prove that “The Dragon” has the typical features of a short story. Solve <b>at least 4 of 8</b> features (more is great!). Everything you solve goes to your <b>📌 evidence board</b> – you'll need it for your text.</p>
     <details class="howto" ${nOk?"":"open"}><summary>🧭 How does it work? (example)</summary>
@@ -664,6 +665,7 @@ function detect(el){
     <div class="opts">${shuf(d.ex,cur*13+5).map(([t,i])=>`<button data-x="${i}" class="${st.ok&&i===0?"ok":(st.checked&&st.ex===i&&i!==0?"no":"")}" ${st.ok?"disabled":""} style="${st.ex===i&&!st.ok&&!st.checked?"border-color:var(--fire);background:#fff1e3":""}">${esc(t)}</button>`).join("")}</div>
     <div class="btns">${st.ok?`<p class="ok-box" style="margin:0">✅ Solved – on your evidence board!</p>`:`<button class="btn dark" id="dchk" ${s1&&s2?"":"disabled"}>③ Check</button>`}</div><div id="dm"></div>
     <h3>📌 Evidence board (${nOk})</h3><div class="board">${boardHtml()||'<p class="mut">Nothing yet.</p>'}</div></div></div>`;
+    {const ns=$(".story",el);if(ns)ns.scrollTop=_st;const nh=$(".howto",el);if(nh&&_hoOpen!==null)nh.open=_hoOpen;scrollTo(0,_sy);}
     $$("[data-f]",el).forEach(b=>b.onclick=()=>{cur=+b.dataset.f;S.tap();paint();});
     $("#tourB",el).onclick=()=>tour();
     if(!st.ok)$$(".story li",el).forEach(li=>li.onclick=()=>{const n=+li.dataset.l;st.lines=st.lines.includes(n)?st.lines.filter(x=>x!==n):st.lines.concat(n);st.checked=false;S.tap();save();paint();});
