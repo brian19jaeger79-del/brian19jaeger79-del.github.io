@@ -67,6 +67,23 @@ input:focus,textarea:focus{outline:none;border-color:var(--fire)}
 /* Info-Karten */
 .infoflex{display:grid;grid-template-columns:1fr 1fr;gap:16px;align-items:center}
 .arc{width:100%;height:auto;background:#fffdf7;border:2px solid var(--line);border-radius:14px}
+.storyfab{position:fixed;left:max(16px,env(safe-area-inset-left));bottom:max(16px,env(safe-area-inset-bottom));z-index:30;height:48px;padding:0 18px;border:0;border-radius:999px;background:var(--fire,#ff7a2f);color:#fff;font:800 16px "Nunito Sans",system-ui,sans-serif;box-shadow:0 10px 30px rgba(0,0,0,.35);cursor:pointer}
+.storyfab[hidden]{display:none}
+.storym{position:fixed;inset:0;z-index:95;background:rgba(18,20,51,.7);display:flex;align-items:center;justify-content:center;padding:14px}
+.storym .sbox{width:min(860px,100%);max-height:94vh;overflow:auto;background:#fff;border-radius:20px;padding:16px 18px;box-shadow:0 30px 80px rgba(0,0,0,.45);color:var(--ink)}
+.storym .shead{display:flex;flex-wrap:wrap;align-items:center;gap:10px;justify-content:space-between;position:sticky;top:-16px;background:#fff;padding:6px 0;z-index:2}
+.storym .shead b{font:800 22px "Bricolage Grotesque",system-ui}
+.storym .tgl{font-weight:800;display:flex;gap:6px;align-items:center;cursor:pointer}
+.storym .tgl input{width:20px;height:20px}
+.storym .shint{margin:4px 0 8px}
+.storym .sstory{max-height:none;font-size:19px}
+.vw{all:unset;cursor:pointer;border-bottom:2px dotted var(--fire,#ff7a2f);position:relative;-webkit-tap-highlight-color:transparent}
+.vw i{display:none;font:700 14px/1.3 "Nunito Sans",system-ui;font-style:normal;background:#2b2560;color:#fff;border-radius:8px;padding:4px 8px;position:absolute;left:0;bottom:calc(100% + 4px);white-space:nowrap;z-index:3;box-shadow:0 6px 16px rgba(0,0,0,.3)}
+.vw.on{background:#ffe0c2;border-radius:4px}
+.vw.on i{display:block}
+.storym.all .vw i{display:inline;position:static;background:#e8f4ff;color:#1c4f87;padding:1px 6px;margin-left:4px;box-shadow:none;font-size:13px;white-space:normal}
+.vw.demo{cursor:default}
+@media(max-width:600px){.storyfab span{display:none}}
 @media(max-width:860px){.infoflex{grid-template-columns:1fr}}
 .infonav{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
 .infonav button{border:2px solid var(--line);background:#fff;border-radius:999px;padding:6px 12px;font:800 14px "Nunito Sans";cursor:pointer;color:var(--ink)}
@@ -439,9 +456,10 @@ function rail(){
   return `<div class="rail">${STATIONS.map((s,i)=>{const lock=!allowed(i)||i>S0.max;return `<button data-go="${i}" class="${i===S0.st?"cur":""} ${i<S0.max?"done":""} ${lock?"lock":""}">${lock&&!allowed(i)?"🔒":s.ico} ${s.t}</button>${s.cp?'<span class="cpd" title="Checkpoint">🚩</span>':""}`;}).join("")}</div>`;}
 function head(i){const s=STATIONS[i];
   return `<div class="shead"><div><span class="badge ds">Lesson ${s.ds} · Station ${i+1}/${STATIONS.length}</span><h2 style="margin-top:8px">${s.ico} ${s.t}</h2><p class="mut" style="margin:0">${s.sub}</p></div><span class="time">⏱ about ${s.min} min</span></div>`;}
-function stopped(msg){nextbar.hidden=true;clearInterval(pollT);app.innerHTML=`<h1>Short Story Lab: <span>The Dragon</span></h1><div class="card cp"><div class="big">${msg[0]}</div><h2>${msg[1]}</h2><p>${msg[2]}</p></div>`;}
+function stopped(msg){storyFab(false);nextbar.hidden=true;clearInterval(pollT);app.innerHTML=`<h1>Short Story Lab: <span>The Dragon</span></h1><div class="card cp"><div class="big">${msg[0]}</div><h2>${msg[1]}</h2><p>${msg[2]}</p></div>`;}
 function checkSession(){if(!S0||S0.preview)return;LW.tools("session",{code:S0.code}).then(j=>{CFG=j.config;if((CFG.kicked||[]).includes(S0.id)){LW.save(KEY(S0.code),null);LW.save("ssl-last","");S0=null;stopped(["👋","You have been removed from this round.","Please ask your teacher."]);}}).catch(e=>{if(/beendet/.test(e.message)){S0=null;stopped(["🏁","This round has ended.","Thank you for working so well! 🐉"]);}});}
 function show(i){
+  storyFab(true);
   if(!allowed(i)){i=Math.min(i,gateTo());}
   setTimeout(checkSession,300);
   S0.st=i;S0.max=Math.max(S0.max,i);save();
@@ -457,6 +475,7 @@ function nextBtn(label,ready,why){
   const b=$("#nx");if(b)b.onclick=()=>{if(S0.preview){location.hash="vorschau/"+(i+1);return;}const s=STATIONS[i];if(s.cp&&!allowed(i+1))return checkpoint(i);if(!allowed(i+1))return checkpoint(i);S.whoosh();show(i+1);};
 }
 function checkpoint(i){
+  storyFab(true);
   nextbar.hidden=true;
   const s=STATIONS[i];
   app.innerHTML=`<h1 style="font-size:clamp(26px,4vw,38px)">Short Story Lab: <span>The Dragon</span></h1>${rail()}<div class="card cp"><div class="big">🚩</div><h2>${esc(s.cp||"Checkpoint")}</h2>
@@ -775,6 +794,7 @@ function preview(i){
   S0.preview=true;S0.max=8;show(i);
 }
 function route(){
+  storyFab(false);
   clearInterval(tPoll);clearInterval(pollT);$("#who").textContent=isT()?"🎒 Schüleransicht":"👩‍🏫 Lehrkraft";document.documentElement.lang=isT()?"de":"en";
   if(isT())return teacher();
   if(location.hash.startsWith("#vorschau")){return preview(+(location.hash.split("/")[1]||0));}
@@ -783,6 +803,35 @@ function route(){
   const s=last&&(!qc||qc===last)?LW.load(KEY(last),null):null;
   if(s){S0=s;LW.tools("session",{code:s.code}).then(j=>{CFG=j.config;show(S0.st);}).catch(e=>/beendet/.test(e.message)?stopped(["🏁","This round has ended.","Thank you for working so well! 🐉"]):studentStart());app.innerHTML='<p style="text-align:center;margin-top:60px">🐉 Loading …</p>';return;}
   studentStart();
+}
+/* ===== Geschichte jederzeit öffnen (mit Vokabelhilfe) ===== */
+const VMARK=(()=>{const m={};const L=STORY.story.length;
+  STORY.vocab.forEach((v,vi)=>{const ws=v[0].replace(/\(.*?\)/g,"").replace(/\b(to|sb|sth|a|an|the)\b/gi," ").split(/\s+/).filter(Boolean);
+    const a=ws.sort((x,y)=>y.length-x.length)[0];if(!a)return;const st=a.length>5?a.slice(0,a.length-2):a;
+    const re=new RegExp("\\b"+st.replace(/[.*+?^${}()|[\]\\']/g,"\\$&")+"[\\w']*","i");
+    for(const d of [0,-1,1,-2,2]){const ln=v[1]+d;if(ln<1||ln>L)continue;const t=STORY.story[ln-1],r=re.exec(t);
+      if(r&&!(m[ln]||[]).some(x=>r.index<x[1]&&x[0]<r.index+r[0].length)){(m[ln]=m[ln]||[]).push([r.index,r.index+r[0].length,vi]);break;}}});
+  return m;})();
+function vocLine(t,ln){const ms=(VMARK[ln]||[]).slice().sort((a,b)=>a[0]-b[0]);let o="",p=0;
+  ms.forEach(([a,b,vi])=>{o+=esc(t.slice(p,a))+`<button class="vw" data-v="${vi}">${esc(t.slice(a,b))}<i>${esc(STORY.vocab[vi][2])}</i></button>`;p=b;});return o+esc(t.slice(p));}
+function storyFab(on){
+  let b=$("#storyFab");
+  if(!b){b=document.createElement("button");b.id="storyFab";b.className="storyfab";b.innerHTML="📖 <span>The Dragon</span>";b.onclick=openStory;document.body.appendChild(b);}
+  b.hidden=!on;if(!on){const m=$("#storyM");if(m)m.remove();}
+}
+function openStory(){
+  S.tap&&S.tap();const ps=new Set(STORY.paras);
+  const m=document.createElement("div");m.id="storyM";m.className="storym";
+  m.innerHTML=`<div class="sbox"><div class="shead"><div><b>📖 The Dragon</b> <small class="mut">by Cynthia Forder</small></div>
+    <label class="tgl"><input type="checkbox" id="vAll"> 🇩🇪 Show all translations</label><button class="btn ghost" id="sClose">✕ Close</button></div>
+    <p class="mut shint">💡 Tap an <span class="vw demo">underlined word</span> to see the German meaning.</p>
+    <div class="story sstory"><ol>${STORY.story.map((l,k)=>`<li class="${ps.has(k+1)&&k?"para":""}"><span class="n">${k+1}</span><span>${vocLine(l,k+1)}</span></li>`).join("")}</ol></div>
+    <details class="vocbox"><summary>📘 Vocabulary list <small>(${STORY.vocab.length} words)</small></summary>${vocHtml()}</details></div>`;
+  document.body.appendChild(m);document.body.style.overflow="hidden";
+  const close=()=>{m.remove();document.body.style.overflow="";};
+  m.onclick=e=>{if(e.target===m)close();const w=e.target.closest(".vw:not(.demo)");if(w){const on=w.classList.contains("on");m.querySelectorAll(".vw.on").forEach(x=>x.classList.remove("on"));if(!on)w.classList.add("on");}};
+  $("#sClose").onclick=close;
+  $("#vAll").onchange=e=>m.classList.toggle("all",e.target.checked);
 }
 route();
 LW.help("Short Story Lab – so geht's","Lernpfad zur Kurzgeschichte „The Dragon“ (Klasse 11, B2) für 2 Doppelstunden.",LW.steps([["Lehreransicht","„👩‍🏫 Lehrkraft“ → „Klasse starten“ → QR-Code zeigen."],["Allein am iPad","Jeder Schüler gibt Code + Vornamen ein. Der Fortschritt wird gespeichert – auch über die Doppelstunden hinweg."],["Checkpoints 🚩","Nach Re-check, Story-Map und Detektiven warten alle. In der Lehreransicht: „📊 Besprechen“ (Auswertung + Gesprächsimpulse) → „▶ Weiter freigeben“."],["Schreiben","Text mit Evidence Board und Satzanfängen schreiben → KI-Feedback → überarbeiten → Endfassung."]])+`<h3>Ablauf & Zeiten</h3><ul><li><b>Doppelstunde 1:</b> Warm-up (10) · Info + Quiz (20) · Re-check (5) · 🚩 Plenum · Lesen + Fragen (25) · Story-Map (10) · 🚩 Plenum</li><li><b>Doppelstunde 2:</b> Spannungskurve (15) · Detektive (25) · 🚩 Plenum · Schreiben mit KI-Feedback (40) · Bonus</li></ul><h3>Für das Plenum</h3><ul><li>Unter <b>„Alle Stationen ansehen“</b> springst du in jede Station (Vorschau, nichts wird übertragen).</li><li><b>„Groß für Beamer“</b> vergrößert die Auswertung.</li><li>Die Schüler sehen nur ihren eigenen Fortschritt; Namen siehst nur du.</li></ul>`);
