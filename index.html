@@ -228,6 +228,23 @@ footer p{border-top:0!important;font-weight:700;background:rgba(15,29,51,.55);-w
 @keyframes bfly{from{transform:translateX(10vw)}to{transform:translateX(-110vw)}}
 .books .bk{transform-box:fill-box;transform-origin:center;animation:bflap .4s ease-in-out infinite alternate}
 @keyframes bflap{to{transform:scaleY(.6)}}
+
+.ground .nessie{transform-box:fill-box;animation:ness 5s ease-in-out infinite}
+@keyframes ness{0%,100%{transform:translate(0,0)}50%{transform:translate(-10px,4px)}}
+.ground .ship{transform-box:fill-box;transform-origin:center bottom;animation:ship 4s ease-in-out infinite}
+@keyframes ship{0%,100%{transform:rotate(-2deg)}50%{transform:rotate(2deg) translateY(2px)}}
+.ground .smoke{animation:smoke 3s ease-in-out infinite}
+@keyframes smoke{50%{opacity:.4;transform:translate(4px,-4px)}}
+.ground .sub{animation:sub 18s ease-in-out infinite}
+@keyframes sub{0%,100%{transform:translateX(0)}50%{transform:translateX(120px)}}
+.ground .bubbles{animation:bub 1.6s ease-in infinite}
+@keyframes bub{from{transform:translateY(8px);opacity:0}30%{opacity:1}to{transform:translateY(-14px);opacity:0}}
+.ground .spout{transform-box:fill-box;transform-origin:center bottom;animation:spout 3.5s ease-in-out infinite}
+@keyframes spout{0%,60%,100%{transform:scaleY(.2);opacity:0}70%,85%{transform:scaleY(1);opacity:1}}
+.ground .fishjump{animation:jump 4s ease-in-out infinite}
+.ground .fishjump.f2{animation-delay:-2s}
+@keyframes jump{0%,55%,100%{transform:translate(0,0) rotate(0);opacity:0}60%{opacity:1}70%{transform:translate(18px,-38px) rotate(-30deg)}82%{transform:translate(36px,-2px) rotate(40deg);opacity:1}88%{opacity:0}}
+.ground .fishjump{transform-box:fill-box;transform-origin:center}
 @media(prefers-reduced-motion:reduce){.ground *{animation:none!important}}
 
 .card .pair{align-self:flex-start;display:inline-flex;align-items:center;gap:6px;margin-top:2px;padding:6px 12px;border-radius:999px;background:rgba(216,173,116,.16);border:1px dashed rgba(166,120,60,.55);color:#8a5a1c;font-weight:800;font-size:13.5px;cursor:pointer}
@@ -397,6 +414,12 @@ footer p{border-top:0!important;font-weight:700;background:rgba(15,29,51,.55);-w
 <g class="" transform="translate(1287.4 294.6) rotate(17.8)"><rect x="-10.0" y="-16" width="20" height="20" fill="#ffe9c7" stroke="#5b4a6b" stroke-width="1.2"/><path d="M-13.0 -16 L0 -28 L13.0 -16Z" fill="#3aa0e8"/><rect class="win" x="-3" y="-10" width="6" height="6" fill="#ffd36b"/></g>
 <g class="" transform="translate(1315.7 315.0) rotate(18.9)"><rect x="-10.0" y="-22" width="20" height="26" fill="#fff6e5" stroke="#5b4a6b" stroke-width="1.2"/><path d="M-13.0 -22 L0 -34 L13.0 -22Z" fill="#e85d4a"/><rect class="win" x="-3" y="-16" width="6" height="6" fill="#ffd36b"/></g>
 <g class="" transform="translate(1352.8 337.2) rotate(20.2)"><rect x="-14" y="-34" width="28" height="38" fill="#fff6e5" stroke="#5b4a6b" stroke-width="1.2"/><rect x="-5" y="-58" width="10" height="24" fill="#fff6e5" stroke="#5b4a6b" stroke-width="1.2"/><path d="M-8 -58 L0 -72 L8 -58Z" fill="#7b6cf0"/><circle cy="-48" r="3.5" fill="#ffd36b"/><rect x="-4" y="-14" width="8" height="14" fill="#b9874f"/></g>
+<g class="nessie"><ellipse cx="600" cy="335" rx="30" ry="6.6" fill="none" stroke="#e3f6ff" stroke-opacity=".7" stroke-width="2"/><ellipse cx="560" cy="338" rx="18" ry="4.0" fill="none" stroke="#e3f6ff" stroke-opacity=".7" stroke-width="2"/><ellipse cx="522" cy="340" rx="14" ry="3.1" fill="none" stroke="#e3f6ff" stroke-opacity=".7" stroke-width="2"/><path d="M548 336 q12 -22 24 0Z" fill="#3fa66b"/><path d="M512 338 q9 -15 18 0Z" fill="#3fa66b"/><path d="M586 336 q2 -40 14 -52 q10 -10 22 -2 q6 6 -2 10 q-10 -2 -14 8 q-6 14 -4 36Z" fill="#4cbf7a"/><circle cx="611" cy="-1" r="0" fill="none"/><circle cx="612" cy="288" r="2.2" fill="#1b1b1b"/><path d="M618 296 q4 2 6 0" stroke="#1b1b1b" stroke-width="1.4" fill="none"/><path d="M596 300 l-4 -6 6 2 M600 292 l-3 -6 6 3" stroke="#2f8a55" stroke-width="2" fill="none"/></g>
+<g class="ship"><path d="M640 410 L736 410 L724 430 L652 430Z" fill="#e85d4a"/><rect x="656" y="396" width="56" height="14" rx="2" fill="#fff"/><circle cx="668" cy="403" r="3" fill="#74c0fc"/><circle cx="682" cy="403" r="3" fill="#74c0fc"/><circle cx="696" cy="403" r="3" fill="#74c0fc"/><rect x="700" y="380" width="10" height="16" fill="#3b3a6b"/><rect x="700" y="380" width="10" height="4" fill="#e85d4a"/><g class="smoke"><circle cx="706" cy="372" r="5" fill="#fff" opacity=".8"/><circle cx="714" cy="362" r="7" fill="#fff" opacity=".6"/><circle cx="724" cy="350" r="9" fill="#fff" opacity=".4"/></g><ellipse cx="688" cy="432" rx="52" ry="11.4" fill="none" stroke="#e3f6ff" stroke-opacity=".7" stroke-width="2"/></g>
+<g class="sub" opacity=".85"><ellipse cx="560" cy="480" rx="40" ry="14" fill="#ffd43b" stroke="#c99400" stroke-width="2"/><rect x="548" y="458" width="20" height="12" rx="4" fill="#ffd43b" stroke="#c99400" stroke-width="2"/><path d="M560 458 V444 h8" stroke="#c99400" stroke-width="3" fill="none"/><circle cx="545" cy="480" r="5" fill="#74c0fc" stroke="#c99400" stroke-width="2"/><circle cx="562" cy="480" r="5" fill="#74c0fc" stroke="#c99400" stroke-width="2"/><circle cx="579" cy="480" r="5" fill="#74c0fc" stroke="#c99400" stroke-width="2"/><path d="M520 480 l-10 -8 v16Z" fill="#c99400"/><g class="bubbles"><circle cx="508" cy="470" r="3" fill="#e3f6ff"/><circle cx="502" cy="460" r="2.2" fill="#e3f6ff"/><circle cx="498" cy="450" r="1.6" fill="#e3f6ff"/></g></g>
+<g class="whale"><path d="M1290 500 q40 -34 92 -6 q14 8 10 20 q-50 14 -102 -14Z" fill="#4d7cd6"/><path d="M1290 500 q-14 -8 -22 -22 q12 2 20 12 q2 -12 12 -18 q0 14 -10 28Z" fill="#4d7cd6"/><path d="M1318 510 q30 8 64 -2" stroke="#dbe7ff" stroke-width="5" fill="none" stroke-linecap="round"/><circle cx="1366" cy="494" r="2.6" fill="#1b1b1b"/><path d="M1372 502 q6 3 10 0" stroke="#1b1b1b" stroke-width="1.4" fill="none"/><g class="spout"><path d="M1344 486 q-2 -18 -12 -26 M1344 486 q0 -22 0 -30 M1344 486 q2 -18 12 -26" stroke="#e3f6ff" stroke-width="3" fill="none" stroke-linecap="round"/></g><ellipse cx="1336" cy="516" rx="58" ry="12.8" fill="none" stroke="#e3f6ff" stroke-opacity=".7" stroke-width="2"/></g>
+<g class="fishjump"><path d="M150 520 q8 -8 18 0 q-8 8 -18 0Z M150 520 l-7 -5 v10Z" fill="#ff922b"/></g>
+<g class="fishjump f2"><path d="M1180 530 q8 -8 18 0 q-8 8 -18 0Z M1180 530 l-7 -5 v10Z" fill="#f06595"/></g>
 </svg>
   </div>
 </div>
