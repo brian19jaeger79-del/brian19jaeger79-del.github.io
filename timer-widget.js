@@ -116,6 +116,24 @@
       S.mode = "down"; S.seq = seq; S.phase = 0; S.running = false; S.doneAt = 0; S.total = S.remaining = seq[0].sec * 1000; save("seq");
     },
     clearSeq() { S.seq = null; save("seq"); },
+    setPhaseSec(i, sec) {
+      if (!S.seq || !S.seq[i]) return;
+      sec = Math.max(10, Math.min(10800, Math.round(sec)));
+      const d = (sec - S.seq[i].sec) * 1000; S.seq[i].sec = sec;
+      if (i === S.phase && !S.doneAt) {
+        S.total = sec * 1000;
+        if (S.running) S.endAt = Math.max(Date.now() + 1000, S.endAt + d);
+        else S.remaining = Math.max(1000, Math.min(S.total, S.remaining + d));
+      }
+      save("seq");
+    },
+    setPhaseName(i, name) { if (S.seq && S.seq[i]) { S.seq[i].name = String(name || "").slice(0, 60); save("seq"); } },
+    gotoPhase(i) {
+      if (!S.seq || !S.seq[i]) return;
+      S.phase = i; S.doneAt = 0; S.total = S.remaining = S.seq[i].sec * 1000;
+      if (S.running) S.endAt = Date.now() + S.total;
+      save("phase");
+    },
     next() {
       if (!S.seq || S.phase >= S.seq.length - 1) { if (S.running) { S.running = false; S.remaining = 0; S.doneAt = Date.now(); S.firedAt = S.endAt; save("end"); } return; }
       S.phase++; S.total = S.remaining = S.seq[S.phase].sec * 1000; if (S.running) S.endAt = Date.now() + S.total; S.doneAt = 0; save("phase");

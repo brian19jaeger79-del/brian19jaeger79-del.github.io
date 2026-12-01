@@ -47,11 +47,23 @@ h1{font:700 clamp(26px,3.4vw,40px)/1.1 Fraunces,Georgia,serif;margin:0;color:var
 .planet{filter:drop-shadow(0 0 8px currentColor)}
 .readout{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;pointer-events:none}
 .num{font:800 clamp(52px,11vh,150px)/1 "Nunito Sans",sans-serif;font-variant-numeric:tabular-nums;letter-spacing:-.02em}
-.sub{margin-top:8px;font-size:clamp(15px,2.2vh,22px);color:var(--bronze3);font-weight:700;min-height:1.4em}
-.phasebar{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;margin:6px auto 0;max-width:760px}
-.phasebar span{font-size:13px;font-weight:700;padding:4px 10px;border-radius:999px;background:var(--card);border:1px solid var(--line);color:var(--mut)}
-.phasebar span.now{background:var(--bronze2);color:#14223a;border-color:var(--bronze2)}
-.phasebar span.past{opacity:.45;text-decoration:line-through}
+.sub{max-width:76%;text-align:center;line-height:1.25;margin-top:8px;font-size:clamp(15px,2.2vh,22px);color:var(--bronze3);font-weight:700;min-height:1.4em}
+.phasebar{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:10px auto 0;max-width:860px}
+.ph{position:relative;display:flex;flex-direction:column;align-items:center;gap:6px;padding:12px 10px 10px;border-radius:18px;background:var(--card);border:2px solid var(--line);cursor:pointer;transition:border-color .2s,transform .2s}
+.ph:hover{border-color:rgba(216,173,116,.6)}
+.ph.now{border-color:var(--bronze2);background:linear-gradient(180deg,#24395c,#1a2f4f);box-shadow:0 0 0 4px rgba(216,173,116,.18)}
+.ph.past{opacity:.5}
+.ph .k{font-size:12px;font-weight:800;color:var(--mut);letter-spacing:.04em}
+.ph.now .k{color:var(--bronze2)}
+.ph .nm{width:100%;border:0;background:transparent;color:#fff;font:800 15px "Nunito Sans",sans-serif;text-align:center;padding:2px;border-radius:8px}
+.ph .nm:focus{background:var(--navy);outline:2px solid var(--bronze2)}
+.ph .tm{display:flex;align-items:center;gap:6px}
+.ph .tm b{min-width:66px;font:800 24px "Nunito Sans",sans-serif;font-variant-numeric:tabular-nums;color:var(--bronze3)}
+.ph .tm button{width:40px;height:40px;border-radius:12px;border:1px solid var(--line);background:var(--navy);color:#fff;font:800 20px "Nunito Sans",sans-serif;cursor:pointer}
+.ph .tm button:hover{border-color:var(--bronze2)}
+.ph .go2{font-size:12px;font-weight:700;color:var(--mut)}
+.ph.now .go2{color:var(--bronze2)}
+.phhint{color:var(--mut);font-size:14px;margin:8px 0 0}
 .ctl{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;align-items:center;margin-top:14px}
 .ctl button{min-height:56px;min-width:64px;padding:0 18px;border-radius:16px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:800 18px "Nunito Sans",sans-serif;cursor:pointer}
 .ctl .go{min-width:170px;font-size:22px;background:var(--ok);border-color:var(--ok);color:#0b2a1c}
@@ -106,6 +118,7 @@ body.present .ringw{width:min(62vh,92vw,820px)}
 body.present h1,body.present .modes{display:none}
 body.present .num{font-size:clamp(60px,15vh,190px)}
 body.present .label:placeholder-shown{display:none}
+body.present .ph .tm button,body.present .ph .go2,body.present .phhint,body.present #launch{display:none}
 @media(max-width:980px){.layout{grid-template-columns:minmax(0,1fr)}.side{grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr))}}
 @media(max-width:520px){.ctl button{min-width:54px;padding:0 12px}.ctl .go{min-width:120px}.modes button{padding:8px 12px;font-size:14px}}
 @media(prefers-reduced-motion:reduce){.done .big{animation:none}#arc{transition:none}}
@@ -116,6 +129,7 @@ body.present .label:placeholder-shown{display:none}
   <div class="top">
     <a class="back" href="/#sonstiges">← Herr Jaegers Lerngalaxie</a>
     <div class="tools">
+      <button class="btn" id="launch" aria-pressed="false" title="Kleinen Timer-Knopf auf anderen Seiten (Ideen-Board, Schreibwerkstatt, Freiwilligen-Automat …) auf diesem Gerät anzeigen">Mini-Timer auf anderen Seiten: aus</button>
       <button class="btn" id="present" aria-pressed="false">Nur Timer zeigen</button>
       <button class="btn" id="full">Vollbild</button>
     </div>
@@ -139,11 +153,11 @@ body.present .label:placeholder-shown{display:none}
         <div class="readout"><div class="num" id="num" aria-live="off">05:00</div><div class="sub" id="sub"></div></div>
       </div>
       <div class="phasebar" id="phasebar"></div>
+      <p class="phhint" id="phhint" hidden>Zeiten mit − / + einstellen · Phase anklicken, um direkt dorthin zu springen · Namen lassen sich anklicken und ändern</p>
       <div class="ctl" id="ctlDown">
         <button id="minus" title="1 Minute weniger">−1 min</button>
         <button class="go" id="go">Start</button>
         <button id="plus" title="1 Minute mehr">+1 min</button>
-        <button id="skip" title="Nächste Phase" hidden>Weiter ›</button>
         <button id="rst" title="Zurücksetzen">↺</button>
       </div>
       <div class="ctl" id="ctlUp" hidden>
@@ -180,7 +194,6 @@ body.present .label:placeholder-shown{display:none}
       <section class="card">
         <h2>Extras</h2>
         <label class="sw"><input type="checkbox" id="oAmb"><span class="tog"></span><span><b>Fokus-Klang</b><small>Ruhiger Klangteppich für Stillarbeit, solange die Seite offen ist.</small></span></label>
-        <label class="sw"><input type="checkbox" id="oLaunch"><span class="tog"></span><span><b>Timer auf anderen Seiten einblenden</b><small>Kleiner Timer-Knopf z. B. im Ideen-Board, in der Schreibwerkstatt und im Freiwilligen-Automaten. Gilt für dieses Gerät.</small></span></label>
       </section>
     </aside>
   </div>
@@ -245,7 +258,17 @@ $("plus").onclick = () => T.add(60000);
 $("minus").onclick = () => T.add(-60000);
 $("rst").onclick = () => T.reset();
 $("rstUp").onclick = () => { T.reset(); laps = []; drawLaps(); };
-$("skip").onclick = () => T.next();
+const step = s => s < 120 ? 15 : 60;
+const mmss = s => Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0");
+$("phasebar").addEventListener("click", e => {
+  const v = T.state; if (!v.seq) return;
+  const b = e.target.closest("button[data-d]");
+  if (b) { const i = +b.dataset.i, sec = v.seq[i].sec, d = +b.dataset.d; T.setPhaseSec(i, d > 0 ? sec + step(sec) : sec - step(sec - 1)); return; }
+  if (e.target.closest("input")) return;
+  const c = e.target.closest(".ph"); if (c) T.gotoPhase(+c.dataset.i);
+});
+$("phasebar").addEventListener("change", e => { const t = e.target.closest("input.nm"); if (t) T.setPhaseName(+t.dataset.i, t.value); });
+$("phasebar").addEventListener("keydown", e => { const t = e.target.closest("input.nm"); if (t && e.key === "Enter") t.blur(); else if (!t && e.key === "Enter") { const c = e.target.closest(".ph"); if (c) T.gotoPhase(+c.dataset.i); } });
 $("mDown").onclick = () => T.setMode("down");
 $("mUp").onclick = () => T.setMode("up");
 $("pre").onclick = e => { const b = e.target.closest("button[data-m]"); if (b) { T.set(+b.dataset.m * 60000); T.start(); } };
@@ -282,8 +305,9 @@ $("oSound").onchange = e => T.setOpt("sound", e.target.value);
 $("oVol").oninput = e => T.setOpt("vol", +e.target.value);
 $("hear").onclick = () => T.play($("oSound").value);
 $("oAmb").onchange = e => T.ambient(e.target.checked);
-$("oLaunch").checked = T.launcherOn;
-$("oLaunch").onchange = e => T.launcher(e.target.checked);
+function drawLaunch() { const on = T.launcherOn; $("launch").setAttribute("aria-pressed", on); $("launch").textContent = "Mini-Timer auf anderen Seiten: " + (on ? "an" : "aus"); $("launch").classList.toggle("p", on); }
+$("launch").onclick = () => { T.launcher(!T.launcherOn); drawLaunch(); };
+drawLaunch();
 
 /* Anzeige */
 const C = 2 * Math.PI * 84;
@@ -300,9 +324,9 @@ T.subscribe(v => {
   $("go").classList.toggle("pause", v.running); $("goUp").classList.toggle("pause", v.running);
   $("mDown").setAttribute("aria-pressed", !up); $("mUp").setAttribute("aria-pressed", up);
   $("ctlDown").hidden = up; $("ctlUp").hidden = !up; $("pre").hidden = up; $("customForm").hidden = up;
-  $("skip").hidden = !v.seq; $("noSeq").hidden = !v.seq;
-  const key = v.seq ? v.seq.map(p => p.name + p.sec).join("|") + "#" + v.phase : "";
-  if (key !== lastSeqKey) { lastSeqKey = key; $("phasebar").innerHTML = v.seq ? v.seq.map((p, i) => `<span class="${i === v.phase ? "now" : i < v.phase ? "past" : ""}">${esc(p.name)} · ${dur(p.sec)}</span>`).join("") : ""; }
+  $("noSeq").hidden = !v.seq; $("phhint").hidden = !v.seq;
+  const key = v.seq ? v.seq.map(p => p.name + p.sec).join("|") + "#" + v.phase + (v.running ? "r" : "") : "";
+  if (key !== lastSeqKey && !(document.activeElement && document.activeElement.classList.contains("nm"))) { lastSeqKey = key; $("phasebar").innerHTML = v.seq ? v.seq.map((p, i) => `<div class="ph ${i === v.phase ? "now" : i < v.phase ? "past" : ""}" data-i="${i}" tabindex="0" role="button" aria-label="Zu Phase ${i + 1} springen"><span class="k">PHASE ${i + 1}</span><input class="nm" data-i="${i}" value="${esc(p.name)}" aria-label="Name von Phase ${i + 1}"><span class="tm"><button data-i="${i}" data-d="-1" aria-label="weniger Zeit">−</button><b>${mmss(p.sec)}</b><button data-i="${i}" data-d="1" aria-label="mehr Zeit">+</button></span><span class="go2">${i === v.phase ? (v.running ? "läuft gerade" : "aktuelle Phase") : "hier klicken = hierhin springen"}</span></div>`).join("") : ""; }
   if (document.activeElement !== $("label")) $("label").value = v.label || "";
   $("done").classList.toggle("on", v.done);
   $("doneWhat").textContent = v.label || "";
