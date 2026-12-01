@@ -51,7 +51,16 @@ h2{font:700 30px/1.2 Fraunces,serif;margin:34px 0 6px}
 .fb .size{font-size:13px;color:var(--mut)}
 .btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:auto;padding-top:10px}
 .btn{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 16px;border-radius:12px;font-weight:800;text-decoration:none;background:linear-gradient(90deg,var(--gold),var(--gold2));color:#2a1a08}
-.btn.ghost{background:transparent;color:var(--txt);border:1px solid var(--line)}
+.btn{position:relative;overflow:hidden;isolation:isolate;transition:transform .18s cubic-bezier(.2,1.4,.4,1),box-shadow .2s,filter .2s;box-shadow:0 6px 16px -8px rgba(255,211,107,.6)}
+.btn::after{content:"";position:absolute;top:-20%;bottom:-20%;left:-60%;width:40%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.75),transparent);transform:skewX(-20deg);z-index:-1;animation:shine 3.8s ease-in-out infinite}
+@keyframes shine{0%,62%{left:-60%}100%{left:130%}}
+.btn:hover,.btn:focus-visible{transform:translateY(-3px) scale(1.04);box-shadow:0 12px 26px -8px rgba(255,211,107,.85),0 0 0 3px rgba(255,211,107,.25);filter:brightness(1.07)}
+.btn:hover::after{animation-duration:1.1s}
+.btn:active{transform:translateY(0) scale(.97)}
+.btn.ghost{background:transparent;color:var(--txt);border:1px solid var(--line);box-shadow:none}
+.btn.ghost::after{background:linear-gradient(100deg,transparent,rgba(255,211,107,.25),transparent)}
+.btn.ghost:hover{border-color:var(--gold);color:var(--gold);box-shadow:0 10px 22px -10px rgba(255,211,107,.5)}
+@media (prefers-reduced-motion:reduce){.btn::after{animation:none}}
 .warn{background:rgba(255,211,107,.1);border:1px dashed rgba(255,211,107,.5);border-radius:12px;padding:8px 12px;font-size:14px;color:#ffe7b0}
 /* Ablauf */
 .steps{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
@@ -120,7 +129,7 @@ h2 small.opt{font:800 12px "Nunito Sans";letter-spacing:.15em;text-transform:upp
     </article>
   </div>
 
-  <h2>Die Unterlagen</h2>
+  <h2>🎓 In der Fortbildung: die Unterlagen</h2>
   <p class="lede">Alles, was ihr in der Fortbildung braucht – zum Ansehen und Herunterladen.</p>
   <div class="files">
     <article class="file">
@@ -145,15 +154,6 @@ h2 small.opt{font:800 12px "Nunito Sans";letter-spacing:.15em;text-transform:upp
         <span class="size">ZIP · 200 KB</span>
         <div class="btns"><a class="btn" href="/lernwelten-fortbildung/Vorlagen-Paket.zip" download>⬇ Herunterladen</a></div></div>
     </article>
-  </div>
-
-  <h2>So läuft's</h2>
-  <div class="steps five">
-    <div class="step"><b>1 · Vorab</b><span>Zu Hause Konten anlegen – und wer mag, die Demo ausprobieren.</span></div>
-    <div class="step"><b>2 · Start</b><span>Kurzer Blick in meine Lerngalaxie: Was ist alles möglich?</span></div>
-    <div class="step"><b>3 · Bauen</b><span>Zip in den Chat ziehen, Thema &amp; Klasse nennen – am besten per Mikrofon.</span></div>
-    <div class="step"><b>4 · Loslegen</b><span>Claude stellt die Seite online – QR-Code zeigen, die Klasse spielt.</span></div>
-    <div class="step gift"><b>5 · 🎁</b><span>Zum Schluss gibt's noch ein Geschenk …</span></div>
   </div>
 
   <h2 id="bonus">🎁 Zum Schluss: Eure eigene Lerngalaxie</h2>
