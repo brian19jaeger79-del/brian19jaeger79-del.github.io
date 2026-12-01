@@ -65,6 +65,9 @@ input:focus,textarea:focus{outline:none;border-color:var(--fire)}
 .cmp{display:grid;grid-template-columns:1fr 70px 70px;gap:4px 10px;align-items:center;font-size:15px}
 .cmp b{font-size:13px;color:var(--mut);text-transform:uppercase}
 /* Info-Karten */
+.infoflex{display:grid;grid-template-columns:1fr 1fr;gap:16px;align-items:center}
+.arc{width:100%;height:auto;background:#fffdf7;border:2px solid var(--line);border-radius:14px}
+@media(max-width:860px){.infoflex{grid-template-columns:1fr}}
 .infonav{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
 .infonav button{border:2px solid var(--line);background:#fff;border-radius:999px;padding:6px 12px;font:800 14px "Nunito Sans";cursor:pointer;color:var(--ink)}
 .infonav button.on{background:var(--ink);color:#fff;border-color:var(--ink)}
@@ -136,6 +139,33 @@ input:focus,textarea:focus{outline:none;border-color:var(--fire)}
 @keyframes bl{50%{opacity:.2}}
 .nextbar[hidden]{display:none}
 .nextbar{position:fixed;left:0;right:0;bottom:0;z-index:20;display:flex;justify-content:center;gap:10px;padding:12px;background:linear-gradient(transparent,rgba(18,20,51,.92) 35%)}
+/* Neu */
+.prevbar{background:#fff4d6;color:#3d2e00;border-radius:14px;padding:10px 14px;margin:10px 0;font-weight:700}
+.prevbar a{color:#1d5fd0}
+.vocbox{background:#fff;border:2px solid var(--line);border-radius:14px;padding:10px 14px;margin:12px 0}
+.vocbox summary{cursor:pointer;font-weight:800}
+.vocbox .voc{max-height:none;columns:2;column-gap:24px;margin-top:8px}
+.vocbox .voc div{break-inside:avoid}
+.bigstory .story{max-height:72vh;font-size:19px}
+.bigstory .story li{grid-template-columns:44px 1fr}
+.detgrid{display:grid;grid-template-columns:1.5fr 1fr;gap:16px;align-items:start}
+.detgrid .story{font-size:16px;line-height:1.6;max-height:70vh}
+.stick{position:sticky;top:10px}
+.howto{background:#eef2ff;border:2px solid #c9d3ff;border-radius:14px;padding:10px 14px;margin:12px 0}
+.howto summary{cursor:pointer;font-weight:800}
+.hsteps{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:8px;margin-top:10px}
+.hsteps div{background:#fff;border-radius:12px;padding:10px 12px;font-size:15px}
+.hsteps .hn{display:inline-grid;place-items:center;width:26px;height:26px;border-radius:50%;background:var(--ink);color:#fff;margin-right:4px;font-weight:800}
+.stepper{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 10px}
+.stepper span{border-radius:999px;padding:5px 12px;background:#f1ece2;color:var(--mut);font-weight:800;font-size:14px}
+.stepper span.on{background:#e4f5ea;color:#1d5e36}
+.frow{display:grid;grid-template-columns:36px 1fr auto;gap:10px;align-items:center;padding:10px 12px;border:2px solid var(--line);border-radius:14px;margin:8px 0;background:#fff}
+.frow.open{border-color:var(--ok);background:#effaf3}
+.frow.cp{border-style:dashed;border-color:var(--fire);background:#fff7ef;margin-left:24px}
+.fic{font-size:24px;text-align:center}
+.fbtns{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+.fbtns .btn{min-height:40px;font-size:14px;padding:0 14px}
+@media(max-width:860px){.detgrid{grid-template-columns:1fr}.vocbox .voc{columns:1}.frow{grid-template-columns:30px 1fr}.fbtns{grid-column:1/-1}.stick{position:static}}
 /* Lehrkraft */
 .tgrid{width:100%;border-collapse:collapse;font-size:15px}
 .tgrid th{text-align:left;font-size:12px;text-transform:uppercase;color:var(--mut);padding:6px;border-bottom:2px solid var(--line)}
@@ -223,9 +253,22 @@ const INFO=[
   <p class="tip">🗝️ Three broad areas of conflict: <b>man against nature</b>, <b>man against society</b>, <b>man against himself</b> (inner conflict).</p>`},
  {ico:"📏",t:"Length",html:`<ul><li>Classic definition (Edgar Allan Poe, 1846): you should be able to <b>read it in one sitting</b>.</li><li>Today: usually between <b>1,000 and 20,000 words</b> (other definitions: max. 7,500).</li><li>Under 1,000 words: often called a <b>short short story</b>.</li></ul>
   <p class="tip">💡 “The Dragon” has about 900 words – it is a short short story.</p>`},
- {ico:"📈",t:"Structure: the plot",html:`<p>Longer fiction often follows a dramatic structure:</p>
+ {ico:"📈",t:"Structure: the plot",html:`<div class="infoflex"><div><p>Longer fiction often follows a dramatic structure:</p>
   <ol class="steps"><li><b>Exposition</b> – introduction of setting, situation and main characters</li><li><b>Complication</b> – the event that introduces the conflict</li><li><b>Rising action</b> – the conflict develops, tension grows</li><li><b>Crisis / climax</b> – the decisive moment, the point of highest tension = <b>turning point</b></li><li><b>Resolution</b> – the conflict is resolved (or not!)</li><li><b>Moral</b> – a lesson (optional)</li></ol>
-  <p>Short stories <b>may or may not</b> follow this pattern.</p>`},
+  <p>Short stories <b>may or may not</b> follow this pattern: often there is <b>no exposition</b> (abrupt beginning) and <b>no resolution</b> (open ending).</p></div>
+  <svg class="arc" viewBox="0 0 420 260" role="img" aria-label="Plot diagram">
+   <defs><linearGradient id="arcg" x1="0" x2="1"><stop offset="0" stop-color="#3b5bdb"/><stop offset=".55" stop-color="#ff7a2f"/><stop offset="1" stop-color="#3b5bdb"/></linearGradient></defs>
+   <path d="M20 210 L90 210 L150 160 L215 110 L250 50 L300 120 L360 170 L400 170" fill="none" stroke="url(#arcg)" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/>
+   <g font-family="Nunito Sans,sans-serif" font-size="12" font-weight="800" fill="#1d1a2e">
+    <circle cx="55" cy="210" r="6" fill="#3b5bdb"/><text x="55" y="232" text-anchor="middle">Exposition</text>
+    <circle cx="120" cy="185" r="6" fill="#3b5bdb"/><text x="122" y="206" text-anchor="start">Complication</text>
+    <circle cx="183" cy="135" r="6" fill="#ff7a2f"/><text x="176" y="128" text-anchor="end">Rising action</text>
+    <circle cx="250" cy="50" r="9" fill="#ff7a2f"/><text x="250" y="30" text-anchor="middle">Climax / turning point</text>
+    <circle cx="300" cy="120" r="6" fill="#ff7a2f"/><text x="308" y="116">Falling action</text>
+    <circle cx="380" cy="170" r="6" fill="#3b5bdb"/><text x="380" y="194" text-anchor="middle">Resolution</text>
+   </g>
+   <g font-family="Nunito Sans,sans-serif" font-size="11" fill="#6c6880"><text x="210" y="255" text-anchor="middle">time →</text><text x="12" y="120" transform="rotate(-90 12 120)" text-anchor="middle">tension →</text></g>
+  </svg></div>`},
  {ico:"⚡",t:"Beginning & ending",html:`<ul><li>Modern short stories only occasionally have an exposition. More typical is an <b>abrupt beginning</b> – the story starts <b>in the middle of the action</b> (<i>in medias res</i>).</li>
   <li>Like longer stories they have a <b>climax, crisis or turning point</b>.</li><li>The <b>ending</b> is often <b>abrupt and open</b>: the reader has to think about what happens next. There may or may not be a moral.</li></ul>
   <p class="tip">💡 Ask yourself: What do we NOT learn at the beginning? Which questions stay open at the end?</p>`},
@@ -265,15 +308,24 @@ const MAP=[
  {k:"narr",q:"Narrator",o:["first-person narrator (Kay) – limited point of view","omniscient narrator – unlimited point of view","third-person narrator who only observes"],a:0},
  {k:"conf",q:"Main conflict",o:["man against himself: Kay's inner conflict between politeness and honesty (and her conflict with Bob)","man against nature: a fire at the refinery","man against society: Kay fights against the government"],a:0},
 ];
-const PLOT_STAGES=["Beginning","Rising action","Climax / turning point","Falling action","Ending"];
+const PLOT_STAGES=[
+ ["Abrupt beginning","the story starts in the middle of the action (in medias res) – no long introduction"],
+ ["Exposition","introduction of setting, situation and characters"],
+ ["Complication","the event that introduces the conflict"],
+ ["Rising action","the conflict develops, tension grows"],
+ ["Climax / turning point","the moment of highest tension – the situation changes"],
+ ["Falling action","what happens directly after the climax"],
+ ["Resolution","the conflict is solved"],
+ ["Open ending","the story stops abruptly – questions remain open"],
+];
 const PLOT=[
- {e:"Kay and Bob sit on the swing; Kay watches the refinery “dragons”.",l:"ll. 1–5",a:0},
- {e:"Kay finds Bob boring and turns down his invitation to the movies.",l:"ll. 6–19",a:1},
- {e:"Bob is worried about college; Kay hides what she really thinks.",l:"ll. 22–28",a:1},
- {e:"Bob asks: “You really don't like me, do you, Kay?”",l:"l. 29",a:1},
- {e:"Kay finally shouts the truth: “You are boring and dull.”",l:"ll. 42–43",a:2},
- {e:"Bob calls Kay a phony, says goodbye and drives away.",l:"ll. 45–52",a:3},
- {e:"Kay lies to her mother, cries and watches the flame melt.",l:"ll. 53–57",a:4},
+ {e:"Kay and Bob are already sitting on the swing; Kay watches the refinery “dragons”.",l:"ll. 1–5",a:0},
+ {e:"Bob invites Kay to the movies – she finds him boring and makes up an excuse.",l:"ll. 6–19",a:2},
+ {e:"Bob is worried about college; Kay hides what she really thinks.",l:"ll. 22–28",a:3},
+ {e:"Bob asks: “You really don't like me, do you, Kay?”",l:"l. 29",a:3},
+ {e:"Kay finally shouts the truth: “You are boring and dull.”",l:"ll. 42–43",a:4},
+ {e:"Bob calls Kay a phony, says goodbye and drives away.",l:"ll. 45–52",a:5},
+ {e:"Kay lies to her mother, cries and watches the flame melt.",l:"ll. 53–57",a:7},
 ];
 const DETECT=[
  {f:"Abrupt beginning",task:"Find the line(s) where the story starts directly – without a long introduction.",ok:[1,2],
@@ -327,11 +379,12 @@ const nextbar=$("#nextbar");
 /* ================= Schüler: Zustand & Sync ================= */
 let S0=null,CFG=null,pollT=null,syncT=null,lastSync=0;
 const KEY=c=>"ssl-"+c;
-const save=()=>{LW.save(KEY(S0.code),S0);sync();};
+const save=()=>{LW.save(S0.preview?"ssl-preview":KEY(S0.code),S0);sync();};
 function sync(now){
-  if(!S0)return;clearTimeout(syncT);
+  if(!S0||S0.preview)return;clearTimeout(syncT);
   const go=()=>{lastSync=Date.now();
-    const d={app:"ssl",st:S0.st,max:S0.max,pre:S0.pre,post:S0.post,preConf:S0.preConf,postConf:S0.postConf,quiz:S0.quiz.score,comp:S0.comp.score,map:S0.map.score,plot:S0.plot.score,
+    const d={app:"ssl",st:S0.st,max:S0.max,pre:S0.pre,post:S0.post,preConf:S0.preConf,postConf:S0.postConf,preChk:!!S0.preChk,postChk:!!S0.postChk,
+      quiz:S0.quiz.score,comp:S0.comp.score,map:S0.map.score,plot:S0.plot.score,quizA:S0.quiz.ans,compA:S0.comp.ans,mapA:S0.map.ans,plotA:S0.plot.score!=null?S0.plot.ans:null,
       det:Object.fromEntries(Object.entries(S0.det).map(([k,v])=>[k,v.ok?1:0])),detOk:Object.values(S0.det).filter(v=>v.ok).length,
       text:S0.text,words:words(S0.text||""),feedback:S0.last||null,attempts:S0.attempts,final:S0.final,bonus:S0.bonus||""};
     LW.tools("submit",{code:S0.code,id:S0.id,name:S0.name,data:d}).catch(()=>{});};
@@ -365,8 +418,8 @@ function head(i){const s=STATIONS[i];
 function show(i){
   if(!allowed(i)){i=Math.min(i,gateTo());}
   S0.st=i;S0.max=Math.max(S0.max,i);save();
-  app.innerHTML=`<h1 style="font-size:clamp(26px,4vw,38px)">Short Story Lab: <span>The Dragon</span></h1>${rail()}<div class="card" id="sc">${head(i)}<div id="body"></div></div>`;
-  $$("[data-go]").forEach(b=>b.onclick=()=>{const k=+b.dataset.go;if(allowed(k)&&k<=S0.max){S.tap();show(k);}else if(!allowed(k))toast("🔒 Your teacher will unlock this soon.");});
+  app.innerHTML=`${S0.preview?`<div class="prevbar">👀 <b>Vorschau für die Lehrkraft</b> – alles ist frei, nichts wird an die Klasse übertragen. <a href="#lehrer">← Zurück zur Lehreransicht</a></div>`:""}<h1 style="font-size:clamp(26px,4vw,38px)">Short Story Lab: <span>The Dragon</span></h1>${rail()}<div class="card" id="sc">${head(i)}<div id="body"></div></div>`;
+  $$("[data-go]").forEach(b=>b.onclick=()=>{const k=+b.dataset.go;if(S0.preview){location.hash="vorschau/"+k;return;}if(allowed(k)&&k<=S0.max){S.tap();show(k);}else if(!allowed(k))toast("🔒 Your teacher will unlock this soon.");});
   ({warm,info,recheck,read,map,plot,detect,write,bonus})[STATIONS[i].id]($("#body"));
   scrollTo({top:0,behavior:"smooth"});
 }
@@ -374,7 +427,7 @@ function nextBtn(label,ready,why){
   const i=S0.st,last=i===STATIONS.length-1;
   nextbar.hidden=false;
   nextbar.innerHTML=last?"":`<button class="btn" id="nx" ${ready?"":"disabled"}>${label||"Next station →"}</button>${!ready&&why?`<span style="align-self:center;color:#fff;font-weight:700">${why}</span>`:""}`;
-  const b=$("#nx");if(b)b.onclick=()=>{const s=STATIONS[i];if(s.cp&&!allowed(i+1))return checkpoint(i);if(!allowed(i+1))return checkpoint(i);S.whoosh();show(i+1);};
+  const b=$("#nx");if(b)b.onclick=()=>{if(S0.preview){location.hash="vorschau/"+(i+1);return;}const s=STATIONS[i];if(s.cp&&!allowed(i+1))return checkpoint(i);if(!allowed(i+1))return checkpoint(i);S.whoosh();show(i+1);};
 }
 function checkpoint(i){
   nextbar.hidden=true;
@@ -388,18 +441,26 @@ function checkpoint(i){
 }
 
 /* ---------- 1 Warm-up ---------- */
-function sortList(el,key,done){
-  const ans=S0[key];
-  el.innerHTML=WARM.map((w,k)=>`<div class="stmt" data-k="${k}"><span><b>${k+1}.</b> ${esc(w[0].replace(/^It /,"A short story "))}</span><div class="yn"><button data-v="1" aria-pressed="${ans[k]===1}">✅ typical</button><button data-v="0" aria-pressed="${ans[k]===0}">❌ not typical</button></div></div>`).join("");
-  $$(".stmt",el).forEach(r=>$$("button",r).forEach(b=>b.onclick=()=>{ans[+r.dataset.k]=+b.dataset.v;$$("button",r).forEach(x=>x.setAttribute("aria-pressed",x===b));S.tap();save();done();}));
+function sortList(el,key,done,seed,locked){
+  const ans=S0[key],order=shuf(WARM,seed+S0.id.length*31).map(x=>x[1]);
+  el.innerHTML=order.map((k,pos)=>{const w=WARM[k];return `<div class="stmt" data-k="${k}"><span><b>${pos+1}.</b> ${esc(w[0].replace(/^It /,"A short story "))}</span><div class="yn"><button data-v="1" aria-pressed="${ans[k]===1}" ${locked?"disabled":""}>✅ typical</button><button data-v="0" aria-pressed="${ans[k]===0}" ${locked?"disabled":""}>❌ not typical</button></div></div>`;}).join("");
+  if(!locked)$$(".stmt",el).forEach(r=>$$("button",r).forEach(b=>b.onclick=()=>{ans[+r.dataset.k]=+b.dataset.v;$$("button",r).forEach(x=>x.setAttribute("aria-pressed",x===b));S.tap();save();done();}));
 }
+const nRight=arr=>arr.filter((v,k)=>(v===1)===WARM[k][1]).length;
 const confHtml=(key)=>`<div class="conf" id="cf">${["😟","🙁","😐","🙂","😎"].map((f,k)=>`<button data-v="${k+1}" aria-pressed="${S0[key]===k+1}">${f}</button>`).join("")}</div>`;
 function bindConf(key,done){$$("#cf button").forEach(b=>b.onclick=()=>{S0[key]=+b.dataset.v;$$("#cf button").forEach(x=>x.setAttribute("aria-pressed",x===b));S.tap();save();done();});}
 function warm(el){
-  el.innerHTML=`<p>Before you learn anything new: what do you think? Decide for each statement whether it is <b>typical of a short story</b> or not. There is no grade – just guess if you are not sure!</p>
-  <div id="sl"></div><h3>How sure do you feel about what a short story is?</h3>${confHtml("preConf")}`;
-  const done=()=>{const n=S0.pre.filter(x=>x===0||x===1).length;nextBtn(null,n===WARM.length&&S0.preConf,`${n}/${WARM.length} answered`);};
-  sortList($("#sl",el),"pre",done);bindConf("preConf",done);done();
+  const paint=()=>{const chk=!!S0.preChk;
+    el.innerHTML=`<p>Before you learn anything new: what do you think? Decide for each statement whether it is <b>typical of a short story</b> or not. There is no grade – just guess if you are not sure!</p>
+    <div id="sl"></div><h3>How sure do you feel about what a short story is?</h3>${confHtml("preConf")}
+    <div class="btns">${chk?"":`<button class="btn dark" id="chk">Check my answers</button>`}</div><div id="res"></div>`;
+    const done=()=>{const n=S0.pre.filter(x=>x===0||x===1).length,all=n===WARM.length&&S0.preConf;const c=$("#chk",el);if(c)c.disabled=!all;
+      if(chk){const r=nRight(S0.pre);$("#res",el).innerHTML=`<div class="tip" style="margin-top:14px;font-size:18px">🎯 You got <b>${r} of ${WARM.length}</b> right. ${r===WARM.length?"Wow – all correct! Let's see if you can explain why.":r>=8?"Not bad – but a few are wrong. Which ones? You'll find out later!":"Hoppla – quite a few are wrong. Which ones? You'll find out later!"}</div>`;}
+      nextBtn(null,chk,all?"Check your answers first":`${n}/${WARM.length} answered`);};
+    sortList($("#sl",el),"pre",done,7,chk);if(!chk)bindConf("preConf",done);
+    const c=$("#chk",el);if(c)c.onclick=()=>{S0.preChk=true;save();sync(true);S.good();paint();};
+    done();};
+  paint();
 }
 /* ---------- 2 Info ---------- */
 function info(el){
@@ -434,24 +495,31 @@ function quizBox(el){
 }
 /* ---------- 3 Re-check ---------- */
 function recheck(el){
-  if(!S0.post.length)S0.post=[];
-  el.innerHTML=`<p>Now you know more. Sort the statements <b>again</b> – then compare with your first guesses.</p><div id="sl"></div><h3>How sure do you feel now?</h3>${confHtml("postConf")}<div id="res"></div>`;
-  const done=()=>{const n=S0.post.filter(x=>x===0||x===1).length,all=n===WARM.length&&S0.postConf;
-    if(all){const pre=S0.pre.filter((v,k)=>(v===1)===WARM[k][1]).length,post=S0.post.filter((v,k)=>(v===1)===WARM[k][1]).length;
-      $$(".stmt",el).forEach((r,k)=>{const ok=(S0.post[k]===1)===WARM[k][1];r.classList.toggle("right",ok);r.classList.toggle("wrong",!ok);if(!$(".why",r))r.insertAdjacentHTML("beforeend",`<div class="why">${ok?"✅":"❌"} ${esc(WARM_WHY[k])}</div>`);});
-      $("#res",el).innerHTML=`<div class="tip" style="margin-top:14px"><b>Before:</b> ${pre}/${WARM.length} correct ${["😟","🙁","😐","🙂","😎"][S0.preConf-1]||""} &nbsp;→&nbsp; <b>Now:</b> ${post}/${WARM.length} correct ${["😟","🙁","😐","🙂","😎"][S0.postConf-1]||""} ${post>pre?"🚀 You learned something!":""}</div>`;}
-    nextBtn(null,all,`${n}/${WARM.length} answered`);};
-  sortList($("#sl",el),"post",done);bindConf("postConf",done);done();
+  if(!S0.post)S0.post=[];
+  const paint=()=>{const chk=!!S0.postChk;
+    el.innerHTML=`<p>Now you know more. Sort the statements <b>again</b> (careful – the order is different!). Then check: this time you will see <b>which</b> ones were right or wrong – and why.</p><div id="sl"></div><h3>How sure do you feel now?</h3>${confHtml("postConf")}
+    <div class="btns">${chk?"":`<button class="btn dark" id="chk">Check my answers</button>`}</div><div id="res"></div>`;
+    const done=()=>{const n=S0.post.filter(x=>x===0||x===1).length,all=n===WARM.length&&S0.postConf;const c=$("#chk",el);if(c)c.disabled=!all;
+      if(chk){const pre=nRight(S0.pre),post=nRight(S0.post);
+        $$(".stmt",el).forEach(r=>{const k=+r.dataset.k,ok=(S0.post[k]===1)===WARM[k][1],wasOk=(S0.pre[k]===1)===WARM[k][1];r.classList.toggle("right",ok);r.classList.toggle("wrong",!ok);
+          r.insertAdjacentHTML("beforeend",`<div class="why">${ok?"✅":"❌"} <b>${WARM[k][1]?"Typical.":"Not typical."}</b> ${esc(WARM_WHY[k])} ${ok&&!wasOk?"<b style='color:var(--ok)'>· improved! 🚀</b>":""}</div>`);});
+        $("#res",el).innerHTML=`<div class="tip" style="margin-top:14px;font-size:18px"><b>Warm-up:</b> ${pre}/${WARM.length} ${["😟","🙁","😐","🙂","😎"][S0.preConf-1]||""} &nbsp;→&nbsp; <b>Now:</b> ${post}/${WARM.length} ${["😟","🙁","😐","🙂","😎"][S0.postConf-1]||""} ${post>pre?"🚀 You learned something!":""}</div>`;}
+      nextBtn(null,chk,all?"Check your answers first":`${n}/${WARM.length} answered`);};
+    sortList($("#sl",el),"post",done,53,chk);if(!chk)bindConf("postConf",done);
+    const c=$("#chk",el);if(c)c.onclick=()=>{S0.postChk=true;save();sync(true);S.fanfare();paint();};
+    done();};
+  paint();
 }
 /* ---------- Story-Baustein ---------- */
 function storyHtml(pick,sel,okSet){
   const ps=new Set(STORY.paras);
   return `<div class="story ${pick?"pick":""}"><div style="font:800 20px 'Bricolage Grotesque';margin:4px 8px 8px">The Dragon <small class="mut" style="font:600 14px 'Nunito Sans'">by Cynthia Forder</small></div><ol>${STORY.story.map((l,k)=>`<li data-l="${k+1}" class="${ps.has(k+1)&&k?"para":""} ${sel&&sel.includes(k+1)?(okSet&&okSet.includes(k+1)?"okl":"sel"):""}"><span class="n">${k+1}</span><span>${esc(l)}</span></li>`).join("")}</ol></div>`;}
-const vocHtml=()=>`<div class="voc"><h3 style="margin-top:0">📘 Vocabulary</h3>${STORY.vocab.map(v=>`<div><small>l. ${v[1]}</small><span><b>${esc(v[0])}</b> – ${esc(v[2])}</span></div>`).join("")}</div>`;
+const vocHtml=()=>`<div class="voc">${STORY.vocab.map(v=>`<div><small>l. ${v[1]}</small><span><b>${esc(v[0])}</b> – ${esc(v[2])}</span></div>`).join("")}</div>`;
 /* ---------- 4 Read ---------- */
 function read(el){
-  el.innerHTML=`<p><b>1.</b> Read the story carefully (about 8 min). Difficult words are explained on the right. <b>2.</b> Then answer the questions below – each answer shows you where to find it in the text.</p>
-  <div class="two">${storyHtml(false)}${vocHtml()}</div><h3>❓ Understanding the story</h3><div id="cq"></div><div id="cr"></div>`;
+  el.innerHTML=`<p><b>1.</b> Read the story carefully (about 8 min). Difficult words: open the vocabulary box. <b>2.</b> Then answer the questions below – each answer shows you where to find it in the text.</p>
+  <details class="vocbox"><summary>📘 Vocabulary <small>(${STORY.vocab.length} words with line numbers – tap to open)</small></summary>${vocHtml()}</details>
+  <div class="bigstory">${storyHtml(false)}</div><h3>❓ Understanding the story</h3><div id="cq"></div><div id="cr"></div>`;
   const done=()=>{const n=Object.keys(S0.comp.ans).length;if(n===COMP.length)$("#cr",el).innerHTML=`<p class="ok-box">${S0.comp.score} of ${COMP.length} correct.</p>`;nextBtn(null,n===COMP.length,`${n}/${COMP.length} answered`);};
   mcList($("#cq",el),COMP,S0.comp,23,done);done();
 }
@@ -464,45 +532,53 @@ function map(el){
 }
 /* ---------- 6 Plot ---------- */
 function curveSvg(ans){
-  const X=[60,190,330,470,600],Y=[210,150,40,120,160];
-  const pts=X.map((x,i)=>x+","+Y[i]).join(" ");
+  const X=[45,120,195,270,345,420,495,570],Y=[205,205,175,120,40,110,165,165];
+  const path="M"+X.map((x,i)=>x+" "+Y[i]).join(" L");
+  const used=new Set(Object.values(ans));
   const dots=PLOT.map((p,k)=>{const st=ans[k];if(st===undefined)return"";const sameBefore=PLOT.slice(0,k).filter((q,j)=>ans[j]===st).length;
-    return `<g><circle cx="${X[st]}" cy="${Y[st]-22-sameBefore*26}" r="12" fill="#ff7a2f"/><text x="${X[st]}" y="${Y[st]-17-sameBefore*26}" text-anchor="middle" font-size="14" font-weight="800" fill="#2a1204">${k+1}</text></g>`;}).join("");
-  return `<svg class="curve" viewBox="0 0 660 260"><polyline points="${pts}" fill="none" stroke="#3b5bdb" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/>${X.map((x,i)=>`<circle cx="${x}" cy="${Y[i]}" r="7" fill="#3b5bdb"/><text x="${x}" y="${Math.max(Y[i]+30,235)}" text-anchor="middle" font-size="13" font-weight="700" fill="#6c6880">${PLOT_STAGES[i]}</text>`).join("")}${dots}</svg>`;}
+    return `<g><circle cx="${X[st]}" cy="${Y[st]-24-sameBefore*26}" r="12" fill="#ff7a2f"/><text x="${X[st]}" y="${Y[st]-19-sameBefore*26}" text-anchor="middle" font-size="14" font-weight="800" fill="#2a1204">${k+1}</text></g>`;}).join("");
+  const lab=(i)=>{const t=PLOT_STAGES[i][0].replace(" / turning point","").split(" ");return t.map((w,j)=>`<tspan x="${X[i]}" dy="${j?14:0}">${w}</tspan>`).join("");};
+  return `<svg class="curve" viewBox="0 0 615 280"><path d="${path}" fill="none" stroke="#3b5bdb" stroke-width="5" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="${""}"/>
+  ${X.map((x,i)=>`<circle cx="${x}" cy="${Y[i]}" r="7" fill="${used.has(i)?"#ff7a2f":"#3b5bdb"}"/><text y="${Math.max(Y[i]+26,232)}" text-anchor="middle" font-size="11.5" font-weight="700" fill="#6c6880">${lab(i)}</text>`).join("")}${dots}
+  <text x="10" y="140" transform="rotate(-90 10 140)" font-size="11" fill="#6c6880" text-anchor="middle">tension →</text></svg>`;}
 function plot(el){
   const A=S0.plot.ans;
   const paint=()=>{const checked=S0.plot.score!=null;
-    el.innerHTML=`<p>Put the events on the plot curve: tap the stage for each event. When you're done, check your curve.</p>
-    <div class="two"><div>${PLOT.map((p,k)=>`<div class="pev ${checked?(A[k]===p.a?"right":"wrong"):""}"><b>${k+1}.</b> ${esc(p.e)} <span class="mut">(${p.l})</span><div class="pb">${PLOT_STAGES.map((s,i)=>`<button data-k="${k}" data-s="${i}" aria-pressed="${A[k]===i}">${s}</button>`).join("")}</div>${checked&&A[k]!==p.a?`<div class="lref">➡️ correct: <b>${PLOT_STAGES[p.a]}</b></div>`:""}</div>`).join("")}</div>
-    <div>${curveSvg(A)}<div class="tip" style="margin-top:10px">💡 Look at the beginning: is there a long exposition? And the ending: is the conflict really resolved?</div>
+    el.innerHTML=`<p>Where does each event belong on the plot curve? Tap a stage for every event – the numbers then appear on the curve. Not every stage has to be used! When you're done, check your curve.</p>
+    <details class="tip" style="margin:10px 0"><summary style="cursor:pointer;font-weight:800">📚 What do the terms mean?</summary><ul style="margin:8px 0 0">${PLOT_STAGES.map(s=>`<li><b>${s[0]}</b> – ${s[1]}</li>`).join("")}</ul></details>
+    <div class="two"><div>${PLOT.map((p,k)=>`<div class="pev ${checked?(A[k]===p.a?"right":"wrong"):""}"><b>${k+1}.</b> ${esc(p.e)} <span class="mut">(${p.l})</span><div class="pb">${PLOT_STAGES.map((s,i)=>`<button data-k="${k}" data-s="${i}" aria-pressed="${A[k]===i}" title="${esc(s[1])}">${s[0]}</button>`).join("")}</div>${checked&&A[k]!==p.a?`<div class="lref">➡️ correct: <b>${PLOT_STAGES[p.a][0]}</b></div>`:""}</div>`).join("")}</div>
+    <div class="stick">${curveSvg(A)}<div class="tip" style="margin-top:10px">💡 Think about it: does the story really have an <b>exposition</b>? Is the conflict <b>resolved</b> at the end?</div>
     <div class="btns"><button class="btn dark" id="chk" ${Object.keys(A).length<PLOT.length?"disabled":""}>Check my curve</button></div><div id="pr"></div></div></div>`;
     $$("[data-s]",el).forEach(b=>b.onclick=()=>{A[+b.dataset.k]=+b.dataset.s;S0.plot.score=null;S.tap();save();paint();});
-    $("#chk",el).onclick=()=>{S0.plot.score=PLOT.filter((p,k)=>A[k]===p.a).length;save();S0.plot.score>=6?S.fanfare():S.pop();paint();};
-    if(checked)$("#pr",el).innerHTML=`<p class="ok-box">${S0.plot.score} of ${PLOT.length} correct. Notice: the story has <b>no real exposition</b> (abrupt beginning) and <b>no resolution</b> – the ending is open.</p>`;
+    $("#chk",el).onclick=()=>{S0.plot.score=PLOT.filter((p,k)=>A[k]===p.a).length;save();sync(true);S0.plot.score>=6?S.fanfare():S.pop();paint();};
+    if(checked)$("#pr",el).innerHTML=`<p class="ok-box">${S0.plot.score} of ${PLOT.length} correct.</p><div class="tip">🐉 Did you notice? <b>No event fits “Exposition” or “Resolution”.</b> The story starts <b>abruptly</b> (we are already on the swing) and ends <b>openly</b> (we don't know what happens to Kay and Bob) – both typical of short stories!</div>`;
     nextBtn(null,checked,"Check your curve first");};
   paint();
 }
 /* ---------- 7 Detektive ---------- */
 function detect(el){
-  let cur=Object.keys(S0.det).length<DETECT.length?DETECT.findIndex((d,k)=>!(S0.det[k]&&S0.det[k].ok)):0;if(cur<0)cur=0;
+  let cur=DETECT.findIndex((d,k)=>!(S0.det[k]&&S0.det[k].ok));if(cur<0)cur=0;
   const paint=()=>{const d=DETECT[cur],st=S0.det[cur]||(S0.det[cur]={lines:[],ex:null,ok:false,tries:0});
-    const nOk=Object.values(S0.det).filter(x=>x.ok).length;
-    el.innerHTML=`<p>For each feature: <b>1.</b> tap the line(s) in the story that prove it, <b>2.</b> choose the best explanation, <b>3.</b> check. Solve <b>at least 6 of 8</b>. Everything you solve goes to your <b>evidence board</b> for the writing task.</p>
+    const nOk=Object.values(S0.det).filter(x=>x.ok).length,s1=st.lines.length>0,s2=st.ex!==null;
+    el.innerHTML=`<p>Prove that “The Dragon” has the typical features of a short story. Solve <b>at least 4 of 8</b> features (more is great!). Everything you solve goes to your <b>📌 evidence board</b> – you'll need it for your text.</p>
+    <details class="howto" ${nOk?"":"open"}><summary>🧭 How does it work? (example)</summary>
+      <div class="hsteps"><div><span class="hn">①</span> Choose a feature card – e.g. <i>“Abrupt beginning”</i>.</div><div><span class="hn">②</span> Tap the line(s) in the story that prove it – e.g. <b>line 1</b>: <i>“It was a porch-sitting night, so Bob and I moved out to the swing.”</i> The line turns orange.</div><div><span class="hn">③</span> Choose the explanation that fits – e.g. <i>“The story begins in medias res …”</i></div><div><span class="hn">④</span> Tap <b>Check</b>. ✅ = the evidence goes to your board. ❌ = try again (after 2 tries you get a hint).</div></div></details>
     <div class="feats">${DETECT.map((x,k)=>`<button class="feat ${k===cur?"cur":""} ${S0.det[k]&&S0.det[k].ok?"done":""}" data-f="${k}"><b>${S0.det[k]&&S0.det[k].ok?"✅":"🔍"} ${esc(x.f)}</b></button>`).join("")}</div>
-    <div class="two"><div>${storyHtml(!st.ok,st.lines,st.ok?d.ok:null)}</div>
-    <div><h3 style="margin-top:0">🔍 ${esc(d.f)}</h3><p>${esc(d.task)}</p><p class="mut">Selected lines: <b>${st.lines.length?st.lines.sort((a,b)=>a-b).join(", "):"–"}</b></p>
-    <h3>Which explanation fits?</h3><div class="opts">${shuf(d.ex,cur*13+5).map(([t,i])=>`<button data-x="${i}" class="${st.ex===i?(st.ok||st.checked?(i===0?"ok":"no"):""):""}" ${st.ok?"disabled":""} style="${st.ex===i&&!st.ok&&!st.checked?"border-color:var(--fire);background:#fff1e3":""}">${esc(t)}</button>`).join("")}</div>
-    <div class="btns">${st.ok?"":`<button class="btn dark" id="dchk" ${st.lines.length&&st.ex!==null?"":"disabled"}>Check</button>`}</div><div id="dm"></div>
+    <div class="detgrid"><div>${storyHtml(!st.ok,st.lines,st.ok?d.ok:null)}</div>
+    <div class="stick"><h3 style="margin-top:0">🔍 ${esc(d.f)}</h3><p>${esc(d.task)}</p>
+    <div class="stepper"><span class="${st.ok||s1?"on":""}">① Lines: ${st.lines.length?st.lines.sort((a,b)=>a-b).join(", "):"tap in the story"}</span><span class="${st.ok||s2?"on":""}">② Explanation</span><span class="${st.ok?"on":""}">③ Check</span></div>
+    <div class="opts">${shuf(d.ex,cur*13+5).map(([t,i])=>`<button data-x="${i}" class="${st.ok&&i===0?"ok":(st.checked&&st.ex===i&&i!==0?"no":"")}" ${st.ok?"disabled":""} style="${st.ex===i&&!st.ok&&!st.checked?"border-color:var(--fire);background:#fff1e3":""}">${esc(t)}</button>`).join("")}</div>
+    <div class="btns">${st.ok?`<p class="ok-box" style="margin:0">✅ Solved – on your evidence board!</p>`:`<button class="btn dark" id="dchk" ${s1&&s2?"":"disabled"}>③ Check</button>`}</div><div id="dm"></div>
     <h3>📌 Evidence board (${nOk})</h3><div class="board">${boardHtml()||'<p class="mut">Nothing yet.</p>'}</div></div></div>`;
     $$("[data-f]",el).forEach(b=>b.onclick=()=>{cur=+b.dataset.f;S.tap();paint();});
     if(!st.ok)$$(".story li",el).forEach(li=>li.onclick=()=>{const n=+li.dataset.l;st.lines=st.lines.includes(n)?st.lines.filter(x=>x!==n):st.lines.concat(n);st.checked=false;S.tap();save();paint();});
     $$("[data-x]",el).forEach(b=>b.onclick=()=>{st.ex=+b.dataset.x;st.checked=false;S.tap();save();paint();});
     const c=$("#dchk",el);if(c)c.onclick=()=>{st.tries++;st.checked=true;const lineOk=st.lines.some(n=>d.ok.includes(n)),wrongLines=st.lines.filter(n=>!d.ok.includes(n)),exOk=st.ex===0;
-      if(lineOk&&exOk){st.ok=true;st.lines=st.lines.filter(n=>d.ok.includes(n));S.fanfare();save();toast("✅ Evidence added to your board!");
+      if(lineOk&&exOk){st.ok=true;st.lines=st.lines.filter(n=>d.ok.includes(n));S.fanfare();save();sync(true);toast("✅ Evidence added to your board!");
         const nx=DETECT.findIndex((x,k)=>!(S0.det[k]&&S0.det[k].ok));if(nx>=0){cur=nx;}paint();return;}
       S.bad();save();paint();
       $("#dm",el).innerHTML=`<p class="err">${!lineOk?"🔎 The lines don't prove it yet – look again. "+(st.tries>1?"Hint: look at lines "+d.ok.slice(0,2).join(" and ")+" … ":""):wrongLines.length?"Some lines fit – but not all. Deselect the ones that don't prove it. ":""}${!exOk?"🤔 The explanation doesn't fit yet.":""}</p>`;};
-    nextBtn(null,nOk>=6,`${nOk}/8 solved – solve at least 6`);};
+    nextBtn(null,nOk>=4,`${nOk}/8 solved – solve at least 4`);};
   paint();
 }
 function boardHtml(){return DETECT.map((d,k)=>{const s=S0.det[k];if(!s||!s.ok)return"";const ls=s.lines.slice().sort((a,b)=>a-b);
@@ -529,7 +605,7 @@ function write(el){
   $$("[data-ins]",el).forEach(b=>b.onclick=()=>{if(S0.final)return;const s=b.dataset.ins.replace(" …"," ").replace("…","");const p=tx.selectionStart??tx.value.length;tx.value=tx.value.slice(0,p)+s+tx.value.slice(p);tx.focus();tx.selectionStart=tx.selectionEnd=p+s.length;tx.oninput();});
   const fb=$("#fbB",el);if(fb)fb.onclick=async()=>{const text=tx.value.trim();if(words(text)<60){$("#wm",el).innerHTML='<p class="err">Write at least 60 words before you ask for feedback.</p>';return;}
     fb.disabled=true;$("#wm",el).innerHTML=`<div class="working"><div class="flame">🔥</div><p><b>The dragon is reading your text …</b><br><span class="mut">about 20–40 seconds</span></p></div>`;
-    try{const j=await LW.tools("feedback",{code:S0.code,text},120000);S0.text=text;S0.last=j.feedback;S0.attempts.push({at:Date.now(),words:j.feedback.words});
+    try{const H=LW.load("ssl-host",null);if(S0.preview&&!H)throw new Error("Für die Vorschau zuerst in der Lehreransicht eine Klasse starten.");const j=await LW.tools("feedback",S0.preview?{code:H.code,secret:H.secret,text}:{code:S0.code,text},120000);S0.text=text;S0.last=j.feedback;S0.attempts.push({at:Date.now(),words:j.feedback.words});
       if(S0.attempts.length>=tries)S0.final=true;save();sync(true);S.fanfare();write(el);el.scrollIntoView({behavior:"smooth"});}
     catch(e){$("#wm",el).innerHTML='<p class="err">'+esc(e.message)+"</p>";fb.disabled=false;}};
   nextBtn("Bonus station ⭐",S0.attempts.length>0,"Get feedback first");
@@ -546,50 +622,77 @@ function bonus(el){
 
 /* ================= Lehrkraft ================= */
 let tPoll=null,tTab="prog";
+const CPS=[
+ {after:2,unlock:1,t:"Checkpoint 1 · Warm-up vs. Re-check",tab:"warm",prompts:["Which statements changed most from the warm-up to the re-check? (long green bars)","Which ones are still often wrong? Let students explain the right answer.","Collect on the board: What makes a short story typical? (one incident, abrupt beginning, open ending …)"]},
+ {after:4,unlock:2,t:"Checkpoint 2 · Story & Story-Map",tab:"comp",prompts:["Clarify the questions with the lowest scores – read the lines together.","Discussion: Is Kay a reliable narrator? Why do we only see Bob through her eyes?","What is the real conflict – Kay vs. Bob or Kay vs. herself?"]},
+ {after:6,unlock:3,t:"Checkpoint 3 · Plot curve & Evidence",tab:"det",prompts:["Which stages are missing on the curve – and why is that typical? (no exposition, no resolution)","Which features were hardest to prove? Compare the evidence for the turning point and the open ending.","Symbol: What could the dragon / the flame stand for at the beginning and at the end?"]},
+];
 function teacher(){
   nextbar.hidden=true;clearInterval(pollT);
   const T=LW.load("ssl-host",null);
+  const preview=`<div class="card"><h2>👀 Alle Stationen ansehen</h2><p class="mut">Spring in jede Station und sieh sie mit den Augen der Schüler – alles ist frei, nichts wird an die Klasse übertragen.</p>
+    <div class="chips" style="margin-top:8px">${STATIONS.map((s,i)=>`<button data-pv="${i}">${s.ico} ${s.t}</button>`).join("")}</div></div>`;
   if(!T){app.innerHTML=`<h1>Short Story Lab: <span>The Dragon</span> 🐉</h1>
     <p class="lede"><b>Lehreransicht.</b> Ein Lernpfad für 2 Doppelstunden (Klasse 11, B2): Warm-up → Info → Re-check → Lesen → Story-Map | Spannungskurve → Merkmal-Detektive → Schreiben mit KI-Feedback → Bonus.</p>
     ${LW.toolsReady()?"":LW.setupHint}
-    <div class="card"><h2>So läuft's</h2>${LW.steps([["Durchgang starten","Tippe unten auf „Klasse starten“ – es erscheinen Code und QR-Code."],["Schüler starten","Alle scannen den QR-Code, geben ihren Vornamen ein und arbeiten allein am iPad."],["Checkpoints","Nach jeder Phase stoppen alle bei 🚩. Du besprichst die Ergebnisse (Auswertung am Beamer) und gibst den nächsten Block frei."],["Schreiben & Feedback","Am Ende schreiben alle ihren Text, bekommen KI-Feedback, überarbeiten und geben ab. Du siehst alle Texte mit Notenvorschlag."]])}
-    <div class="btns"><button class="btn" id="mk">🐉 Klasse starten</button></div><div id="mm"></div></div>`;
+    <div class="card"><h2>So läuft's</h2>${LW.steps([["Durchgang starten","Tippe unten auf „Klasse starten“ – es erscheinen Code und QR-Code."],["Schüler starten","Alle scannen den QR-Code, geben ihren Vornamen ein und arbeiten allein am iPad."],["Checkpoints","An jedem 🚩 stoppen alle. Hier in der Lehreransicht tippst du auf „📊 Besprechen“ – die passende Auswertung erscheint groß für den Beamer, mit Gesprächsimpulsen. Danach gibst du den nächsten Block frei."],["Schreiben & Feedback","Am Ende schreiben alle ihren Text, bekommen KI-Feedback, überarbeiten und geben ab. Du siehst alle Texte mit Notenvorschlag."]])}
+    <div class="btns"><button class="btn" id="mk">🐉 Klasse starten</button></div><div id="mm"></div></div>${preview}`;
     $("#mk").onclick=async()=>{$("#mk").disabled=true;try{const j=await LW.tools("create",{kind:"write",config:Object.assign({},WRITE_CFG,{app:"ssl",gate:0,free:false})});
       LW.save("ssl-host",{code:j.code,secret:j.secret,at:Date.now()});S.jingle();teacher();}catch(e){$("#mm").innerHTML='<p class="err">'+esc(e.message==="setup"?"Das Lerngalaxie-Script ist noch nicht eingerichtet.":e.message)+"</p>";$("#mk").disabled=false;}};
-    return;}
+    bindPv();return;}
   const link=location.origin+location.pathname+"?code="+T.code;
   app.innerHTML=`<h1 style="font-size:clamp(28px,4vw,44px)">Short Story Lab · <span>Lehreransicht</span></h1>
   <div class="card"><div class="codebox"><div class="qr">${LW.qr(link)}</div><div><span class="badge">Code für die Klasse</span><div class="bigcode">${T.code}</div><p class="mut">Scannen oder Code eingeben auf <b>${location.host+location.pathname}</b></p>
   <div class="btns"><button class="btn ghost" id="beam">🔍 Groß für Beamer</button><button class="btn ghost" id="newc">🆕 Neue Klasse</button></div></div></div></div>
-  <div class="card"><h2>🚦 Phasen freigeben</h2><p class="mut">Die Schüler stoppen an jedem 🚩-Checkpoint, bis du den nächsten Block freigibst.</p><div class="blocks" id="blk"></div></div>
-  <div class="card"><div class="tabs" id="tabs">${[["prog","👥 Fortschritt"],["warm","🔥 Warm-up vorher/nachher"],["comp","📖 Verständnis & Story-Map"],["det","🔍 Detektive & Kurve"],["texts","✍️ Texte & Feedback"]].map(([k,t])=>`<button data-t="${k}" class="${k===tTab?"on":""}">${t}</button>`).join("")}</div><div id="tb"><p class="mut">Lade …</p></div></div>`;
+  <div class="card"><h2>🚦 Ablauf & Checkpoints</h2><p class="mut">So sieht die Stunde aus: Die Schüler arbeiten bis zum 🚩, dort warten sie. Du tippst auf <b>„📊 Besprechen“</b> (Auswertung erscheint unten, groß für den Beamer) und danach auf <b>„▶ Weiter freigeben“</b>.</p><div id="flow"></div></div>
+  <div class="card" id="evalcard"><div class="tabs" id="tabs">${[["prog","👥 Fortschritt"],["warm","🔥 Warm-up vs. Re-check"],["comp","📖 Verständnis & Story-Map"],["det","🔍 Kurve & Detektive"],["texts","✍️ Texte & Feedback"]].map(([k,t])=>`<button data-t="${k}" class="${k===tTab?"on":""}">${t}</button>`).join("")}</div><div id="prompts"></div><div id="tb"><p class="mut">Lade …</p></div></div>
+  ${preview}`;
+  bindPv();
   $("#beam").onclick=()=>document.body.classList.toggle("beam");
   $("#newc").onclick=()=>{if(confirm("Neue Klasse starten? Der alte Code bleibt gültig, wird hier aber nicht mehr angezeigt.")){LW.save("ssl-host",null);teacher();}};
-  $$("#tabs button").forEach(b=>b.onclick=()=>{tTab=b.dataset.t;$$("#tabs button").forEach(x=>x.classList.toggle("on",x===b));draw();});
-  let data=null,cfg=null;
-  const blk=()=>{const g=cfg.free?BLOCKS.length-1:(cfg.gate||0);
-    $("#blk").innerHTML=BLOCKS.map((b,k)=>`<div class="blk ${k<=g?"open":""}"><b>${k<=g?"🔓":"🔒"} Block ${k+1}</b><br><span class="mut">${b.t}</span><br>${k<=g?'<small style="color:var(--ok);font-weight:800">freigegeben</small>':`<button class="btn dark" style="min-height:38px;margin-top:8px;font-size:14px" data-g="${k}">▶ Freigeben</button>`}</div>`).join("");
-    $$("[data-g]").forEach(b=>b.onclick=async()=>{const k=+b.dataset.g;try{const j=await LW.tools("update",{code:T.code,secret:T.secret,config:{gate:k}});cfg=j.config||Object.assign({},cfg,{gate:k});S.fanfare();blk();toast("Block "+(k+1)+" freigegeben");}catch(e){toast(e.message);}});};
-  const load=async()=>{try{const j=await LW.tools("list",{code:T.code,secret:T.secret});data=j.entries.filter(e=>e.data&&e.data.app==="ssl").sort((a,b)=>a.name.localeCompare(b.name,"de"));cfg=j.config;blk();draw();}catch(e){$("#tb").innerHTML='<p class="err">'+esc(e.message)+"</p>";}};
+  let data=null,cfg=null,prm=null;
+  const setTab=(t,p)=>{tTab=t;prm=p||null;$$("#tabs button").forEach(x=>x.classList.toggle("on",x.dataset.t===t));draw();};
+  $$("#tabs button").forEach(b=>b.onclick=()=>setTab(b.dataset.t));
+  const flow=()=>{const g=cfg.free?BLOCKS.length-1:(cfg.gate||0),n=data?data.length:0;
+    const blockRow=k=>`<div class="frow ${k<=g?"open":""}"><span class="fic">${k<=g?"🔓":"🔒"}</span><div><b>Block ${k+1}: ${BLOCKS[k].t}</b><br><span class="mut">${STATIONS.slice(k?BLOCKS[k-1].to+1:0,BLOCKS[k].to+1).map(s=>s.ico+" "+s.t+" ("+s.min+" min)").join(" · ")}</span></div><span>${k<=g?'<small style="color:var(--ok);font-weight:800">freigegeben</small>':""}</span></div>`;
+    let h="";BLOCKS.forEach((b,k)=>{h+=blockRow(k);const cp=CPS.find(c=>c.unlock===k+1);
+      if(cp){const at=data?data.filter(e=>e.data.max>cp.after||(e.data.st===cp.after&&(cp.after!==2||e.data.postChk))).length:0;
+        h+=`<div class="frow cp"><span class="fic">🚩</span><div><b>${cp.t}</b><br><span class="mut">${at}/${n} angekommen</span></div><span class="fbtns"><button class="btn ghost" data-cp="${CPS.indexOf(cp)}">📊 Besprechen</button>${g>=cp.unlock?"":`<button class="btn dark" data-g="${cp.unlock}">▶ Weiter freigeben</button>`}</span></div>`;}});
+    $("#flow").innerHTML=h;
+    $$("[data-g]").forEach(b=>b.onclick=async()=>{const k=+b.dataset.g;try{const j=await LW.tools("update",{code:T.code,secret:T.secret,config:{gate:k}});cfg=j.config||Object.assign({},cfg,{gate:k});S.fanfare();flow();toast("Block "+(k+1)+" freigegeben");}catch(e){toast(e.message);}});
+    $$("[data-cp]").forEach(b=>b.onclick=()=>{const cp=CPS[+b.dataset.cp];setTab(cp.tab,cp);$("#evalcard").scrollIntoView({behavior:"smooth"});});};
+  const load=async()=>{try{const j=await LW.tools("list",{code:T.code,secret:T.secret});data=j.entries.filter(e=>e.data&&e.data.app==="ssl").sort((a,b)=>a.name.localeCompare(b.name,"de"));cfg=j.config;flow();draw();}catch(e){$("#tb").innerHTML='<p class="err">'+esc(e.message)+"</p>";}};
+  const pct=(a,b)=>b?Math.round(a/b*100):0;
+  const qBars=(items,key,label)=>{const got=data.filter(e=>e.data[key]);return `<h3>${label} <small class="mut">(${got.length} Antworten)</small></h3><div class="bars">${items.map((q,k)=>{const ans=got.filter(e=>e.data[key][k]!==undefined),r=ans.filter(e=>e.data[key][k]===q.a).length;return `<div class="bar"><span>${esc(q.q)}</span><i class="post"><b style="width:${pct(r,ans.length)}%"></b></i><span>${r}/${ans.length} richtig</span></div>`;}).join("")}</div>`;};
   const draw=()=>{if(!data)return;const el=$("#tb"),n=data.length;
+    $("#prompts").innerHTML=prm?`<div class="tip" style="margin-bottom:12px"><b>🗣️ ${esc(prm.t)} – Gesprächsimpulse</b><ul style="margin:6px 0 0">${prm.prompts.map(p=>`<li>${esc(p)}</li>`).join("")}</ul></div>`:"";
     if(!n){el.innerHTML='<p class="mut">Noch niemand dabei. Die Liste aktualisiert sich von selbst.</p>';return;}
-    const pct=(a,b)=>b?Math.round(a/b*100):0;
-    if(tTab==="prog"){el.innerHTML=`<table class="tgrid"><tr><th>Name</th><th>Station</th><th>Warm-up vorher→nachher</th><th>Quiz</th><th>Verständnis</th><th>Kurve</th><th>Detektive</th><th>Text</th></tr>${data.map(e=>{const d=e.data,pre=(d.pre||[]).filter((v,k)=>(v===1)===WARM[k][1]).length,post=(d.post||[]).filter((v,k)=>(v===1)===WARM[k][1]).length;
-      return `<tr><td><b>${esc(e.name)}</b></td><td>${STATIONS[d.st]?STATIONS[d.st].ico+" "+STATIONS[d.st].t:""}</td><td>${(d.pre||[]).length?pre:"–"} → ${(d.post||[]).length?post:"–"} /12</td><td>${d.quiz??"–"}/8</td><td>${d.comp??"–"}/8</td><td>${d.plot??"–"}/7</td><td>${d.detOk||0}/8</td><td>${d.words||0} W. ${d.feedback?(d.final?"✅ final":"📝 Entwurf"):""}</td></tr>`;}).join("")}</table>`;}
-    if(tTab==="warm"){const pre=WARM.map((w,k)=>data.filter(e=>(e.data.pre||[])[k]!==undefined&&((e.data.pre[k]===1)===w[1])).length),post=WARM.map((w,k)=>data.filter(e=>(e.data.post||[])[k]!==undefined&&((e.data.post[k]===1)===w[1])).length),npre=data.filter(e=>(e.data.pre||[]).length).length,npost=data.filter(e=>(e.data.post||[]).length).length;
-      const conf=k=>{const v=data.map(e=>e.data[k]).filter(Boolean);return v.length?(v.reduce((a,b)=>a+b,0)/v.length).toFixed(1):"–";};
-      el.innerHTML=`<p>Anteil richtiger Einschätzungen – <span style="color:#7d64c9;font-weight:800">vorher</span> (${npre}) und <span style="color:var(--ok);font-weight:800">nachher</span> (${npost}). Selbsteinschätzung: ${conf("preConf")} → ${conf("postConf")} (von 5).</p><div class="bars">${WARM.map((w,k)=>`<div class="bar"><span>${w[1]?"✅":"❌"} ${esc(w[0])}</span><i class="pre"><b style="width:${pct(pre[k],npre)}%"></b></i><i class="post"><b style="width:${pct(post[k],npost)}%"></b></i></div>`).join("")}</div>`;}
-    if(tTab==="comp"){el.innerHTML=`<p class="mut">Die Einzelantworten werden auf den Schüler-iPads gespeichert – hier die Ergebnisse im Überblick.</p><div class="bars">${[["Mini-Quiz (Info)","quiz",8],["Verständnisfragen","comp",8],["Story-Map","map",5]].map(([t,k,m])=>{const v=data.map(e=>e.data[k]).filter(x=>x!=null);const avg=v.length?v.reduce((a,b)=>a+b,0)/v.length:0;return `<div class="bar"><span><b>${t}</b> · Ø ${avg.toFixed(1)}/${m} (${v.length} fertig)</span><i class="post"><b style="width:${pct(avg,m)}%"></b></i><span></span></div>`;}).join("")}</div>`;}
-    if(tTab==="det"){el.innerHTML=`<p>Wie viele haben das Merkmal schon mit Beleg gelöst?</p><div class="bars">${DETECT.map((d,k)=>{const c=data.filter(e=>e.data.det&&e.data.det[k]).length;return `<div class="bar"><span>🔍 ${esc(d.f)}</span><i class="post"><b style="width:${pct(c,n)}%"></b></i><span>${c}/${n}</span></div>`;}).join("")}
-      <div class="bar"><span>📈 Spannungskurve (Ø richtig)</span><i class="post"><b style="width:${pct(data.map(e=>e.data.plot).filter(x=>x!=null).reduce((a,b)=>a+b,0)/(data.filter(e=>e.data.plot!=null).length||1),7)}%"></b></i><span></span></div></div>`;}
+    if(tTab==="prog"){el.innerHTML=`<table class="tgrid"><tr><th>Name</th><th>Station</th><th>Warm-up → Re-check</th><th>Quiz</th><th>Verständnis</th><th>Kurve</th><th>Detektive</th><th>Text</th></tr>${data.map(e=>{const d=e.data;
+      return `<tr><td><b>${esc(e.name)}</b></td><td>${STATIONS[d.st]?STATIONS[d.st].ico+" "+STATIONS[d.st].t:""}</td><td>${d.preChk?nRight(d.pre||[]):"–"} → ${d.postChk?nRight(d.post||[]):"–"} /12</td><td>${d.quiz??"–"}/8</td><td>${d.comp??"–"}/8</td><td>${d.plot??"–"}/7</td><td>${d.detOk||0}/8</td><td>${d.words||0} W. ${d.feedback?(d.final?"✅ final":"📝 Entwurf"):""}</td></tr>`;}).join("")}</table>`;}
+    if(tTab==="warm"){const P=data.filter(e=>e.data.preChk),Q=data.filter(e=>e.data.postChk);
+      const pre=WARM.map((w,k)=>P.filter(e=>((e.data.pre||[])[k]===1)===w[1]).length),post=WARM.map((w,k)=>Q.filter(e=>((e.data.post||[])[k]===1)===w[1]).length);
+      const conf=(L,k)=>{const v=L.map(e=>e.data[k]).filter(Boolean);return v.length?(v.reduce((a,b)=>a+b,0)/v.length).toFixed(1):"–";};
+      el.innerHTML=`<p>Anteil richtiger Einschätzungen – <span style="color:#7d64c9;font-weight:800">■ Warm-up</span> (${P.length}) und <span style="color:var(--ok);font-weight:800">■ Re-check</span> (${Q.length}). Selbsteinschätzung: ${conf(P,"preConf")} → ${conf(Q,"postConf")} (von 5).</p>
+      <div class="bars">${WARM.map((w,k)=>`<div class="bar"><span><b>${w[1]?"✅ typical":"❌ not typical"}:</b> ${esc(w[0].replace(/^It /,"A short story "))}</span><i class="pre"><b style="width:${pct(pre[k],P.length)}%"></b></i><i class="post"><b style="width:${pct(post[k],Q.length)}%"></b></i></div>`).join("")}</div>`;}
+    if(tTab==="comp"){el.innerHTML=qBars(QUIZ.map(q=>({q:q[0],a:q[2]})),"quizA","🧠 Mini-Quiz (Info)")+qBars(COMP,"compA","📖 Verständnisfragen")+qBars(MAP,"mapA","🗺️ Story-Map");}
+    if(tTab==="det"){const pl=data.filter(e=>e.data.plotA);
+      el.innerHTML=`<h3>📈 Spannungskurve <small class="mut">(${pl.length} geprüft)</small></h3><div class="bars">${PLOT.map((p,k)=>{const r=pl.filter(e=>e.data.plotA[k]===p.a).length;return `<div class="bar"><span>${k+1}. ${esc(p.e)} → <b>${PLOT_STAGES[p.a][0]}</b></span><i class="post"><b style="width:${pct(r,pl.length)}%"></b></i><span>${r}/${pl.length}</span></div>`;}).join("")}</div>
+      <h3>🔍 Merkmal-Detektive <small class="mut">(gelöst mit Beleg)</small></h3><div class="bars">${DETECT.map((d,k)=>{const c=data.filter(e=>e.data.det&&e.data.det[k]).length;return `<div class="bar"><span>${esc(d.f)} <small class="mut">(Zeilen ${d.ok.join(", ")})</small></span><i class="post"><b style="width:${pct(c,n)}%"></b></i><span>${c}/${n}</span></div>`;}).join("")}</div>`;}
     if(tTab==="texts"){const open=new Set($$("#tb details[open]").map(d=>d.dataset.id));el.innerHTML=data.filter(e=>e.data.text).map(e=>{const d=e.data,f=d.feedback;return `<details class="fbbox" style="margin:8px 0" data-id="${esc(e.id)}" ${open.has(e.id)?"open":""}><summary style="cursor:pointer;font-weight:800">${esc(e.name)} · ${d.words} Wörter · ${d.final?"✅ Endfassung":f?"📝 Entwurf mit Feedback":"✏️ schreibt noch"} ${f&&f.grade?`· <span class="badge">Notenvorschlag ${esc(f.grade.value)} ${f.grade.scale==="NP"?"NP":""}</span>`:""} ${f?`<span style="display:inline-flex;gap:3px;vertical-align:middle">${(f.criteria||[]).map(c=>`<i class="dot ${c.status}" style="width:12px;height:12px;display:inline-block"></i>`).join("")}</span>`:""}</summary>
       <div style="white-space:pre-wrap;background:#fffdf7;border-radius:10px;padding:10px;margin:10px 0;font-size:15px">${esc(d.text)}</div>${f&&f.grade?`<p><b>Notenvorschlag (KI, nur Orientierung):</b> ${esc(f.grade.value)} – ${esc(f.grade.reason||"")}</p>`:""}${fbHtml(f)}${d.bonus?`<h3>⭐ Bonus</h3><div style="white-space:pre-wrap">${esc(d.bonus)}</div>`:""}</details>`;}).join("")||'<p class="mut">Noch keine Texte.</p>';}
   };
-  clearInterval(tPoll);load();tPoll=setInterval(()=>{if(!document.hidden&&!$("#tb details[open] textarea"))load();},8000);
+  clearInterval(tPoll);load();tPoll=setInterval(()=>{if(!document.hidden)load();},8000);
+}
+function bindPv(){$$("[data-pv]").forEach(b=>b.onclick=()=>{location.hash="vorschau/"+b.dataset.pv;});}
+function preview(i){
+  CFG={free:true};
+  S0=LW.load("ssl-preview",null)||{code:"PREVIEW",preview:true,name:"Vorschau",id:"preview",st:0,max:8,pre:[],post:[],preConf:0,postConf:0,quiz:{ans:{},score:null},comp:{ans:{},score:null},map:{ans:{},score:null},plot:{ans:{},score:null},det:{},text:"",attempts:[],last:null,final:false,bonus:"",seen:[]};
+  S0.preview=true;S0.max=8;show(i);
 }
 function route(){
   clearInterval(tPoll);clearInterval(pollT);$("#who").textContent=isT()?"🎒 Schüleransicht":"👩‍🏫 Lehrkraft";document.documentElement.lang=isT()?"de":"en";
   if(isT())return teacher();
+  if(location.hash.startsWith("#vorschau")){return preview(+(location.hash.split("/")[1]||0));}
   nextbar.hidden=true;
   const last=LW.load("ssl-last",""),qc=(new URLSearchParams(location.search).get("code")||"").toUpperCase();
   const s=last&&(!qc||qc===last)?LW.load(KEY(last),null):null;
@@ -597,7 +700,7 @@ function route(){
   studentStart();
 }
 route();
-LW.help("Short Story Lab – so geht's","Lernpfad zur Kurzgeschichte „The Dragon“ (Klasse 11, B2) für 2 Doppelstunden.",LW.steps([["Lehreransicht","„👩‍🏫 Lehrkraft“ → „Klasse starten“ → QR-Code zeigen."],["Allein am iPad","Jeder Schüler gibt Code + Vornamen ein. Der Fortschritt wird gespeichert – auch über die Doppelstunden hinweg."],["Checkpoints 🚩","Nach Re-check, Story-Map und Detektiven warten alle. Du zeigst die Auswertung am Beamer und gibst den nächsten Block frei."],["Schreiben","Text mit Evidence Board und Satzanfängen schreiben → KI-Feedback → überarbeiten → Endfassung."]])+`<h3>Ablauf & Zeiten</h3><ul><li><b>Doppelstunde 1:</b> Warm-up (10) · Info + Quiz (20) · Re-check (5) · 🚩 Plenum · Lesen + Fragen (25) · Story-Map (10) · 🚩 Plenum</li><li><b>Doppelstunde 2:</b> Spannungskurve (15) · Detektive (25) · 🚩 Plenum · Schreiben mit KI-Feedback (40) · Bonus</li></ul><h3>Für das Plenum</h3><ul><li>Reiter <b>„Warm-up vorher/nachher“</b>: zeigt, welche Vorstellungen sich verändert haben – ideal für Checkpoint 1.</li><li><b>„Groß für Beamer“</b> vergrößert die Auswertung.</li><li>Die Schüler sehen nur ihren eigenen Fortschritt; Namen siehst nur du.</li></ul>`);
+LW.help("Short Story Lab – so geht's","Lernpfad zur Kurzgeschichte „The Dragon“ (Klasse 11, B2) für 2 Doppelstunden.",LW.steps([["Lehreransicht","„👩‍🏫 Lehrkraft“ → „Klasse starten“ → QR-Code zeigen."],["Allein am iPad","Jeder Schüler gibt Code + Vornamen ein. Der Fortschritt wird gespeichert – auch über die Doppelstunden hinweg."],["Checkpoints 🚩","Nach Re-check, Story-Map und Detektiven warten alle. In der Lehreransicht: „📊 Besprechen“ (Auswertung + Gesprächsimpulse) → „▶ Weiter freigeben“."],["Schreiben","Text mit Evidence Board und Satzanfängen schreiben → KI-Feedback → überarbeiten → Endfassung."]])+`<h3>Ablauf & Zeiten</h3><ul><li><b>Doppelstunde 1:</b> Warm-up (10) · Info + Quiz (20) · Re-check (5) · 🚩 Plenum · Lesen + Fragen (25) · Story-Map (10) · 🚩 Plenum</li><li><b>Doppelstunde 2:</b> Spannungskurve (15) · Detektive (25) · 🚩 Plenum · Schreiben mit KI-Feedback (40) · Bonus</li></ul><h3>Für das Plenum</h3><ul><li>Unter <b>„Alle Stationen ansehen“</b> springst du in jede Station (Vorschau, nichts wird übertragen).</li><li><b>„Groß für Beamer“</b> vergrößert die Auswertung.</li><li>Die Schüler sehen nur ihren eigenen Fortschritt; Namen siehst nur du.</li></ul>`);
 }
 </script>
 </body>
