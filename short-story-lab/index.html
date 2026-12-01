@@ -892,11 +892,11 @@ function gMem(a,back){
     else{lock=true;S.bad&&S.bad();setTimeout(()=>{open.forEach(o=>o.classList.remove("up"));open=[];lock=false;},900);}});
 }
 function gRush(a,back){
-  const pool=GPOOL();let pts=0,streak=0,left=60,cur;
+  const pool=GPOOL().filter((p,i,all)=>all.findIndex(q=>q[0].toLowerCase()===p[0].toLowerCase())===i);const deck=LW.shuffle(pool);let pts=0,streak=0,left=60,cur;
   const body=gHead(a,"⚡ Word Rush",`<span id="gp">0 pts</span> · <span id="gs">🔥 0</span> · <span id="gt">60 s</span>`);
   const tm=setInterval(()=>{left--;const e=$("#gt",a);if(!e)return clearInterval(tm);e.textContent=left+" s";if(left<=5)S.tick&&S.tick();if(left<=0){clearInterval(tm);const rec=gBest("rush",pts);gEnd(a,back,pts>=25?"🏆":pts>=15?"🌟":"👍",`You scored <b>${pts} points</b>.${rec?" <b>New personal best!</b>":""}`,()=>gRush(a,back));}},1000);
   $(".gback",a).onclick=()=>{clearInterval(tm);back();};
-  const next=()=>{cur=pool[Math.floor(Math.random()*pool.length)];const opts=LW.shuffle([cur[1]].concat(LW.shuffle(pool.filter(p=>p[1]!==cur[1])).slice(0,3).map(p=>p[1])));
+  const next=()=>{if(left<=0)return;if(!deck.length){left=1;return;}cur=deck.pop();const opts=LW.shuffle([cur[1]].concat(LW.shuffle(pool.filter(p=>p[1]!==cur[1])).slice(0,3).map(p=>p[1])));
     body.innerHTML=`<div class="rq">${esc(cur[0])}</div><div class="ropts">${opts.map(o=>`<button class="ro">${esc(o)}</button>`).join("")}</div>`;
     $$(".ro",body).forEach(b=>b.onclick=()=>{if(left<=0)return;if(b.textContent===cur[1]){streak++;pts+=1+(streak>=3?1:0);b.classList.add("ok");S.good&&S.good();}else{streak=0;b.classList.add("no");S.bad&&S.bad();$$(".ro",body).find(x=>x.textContent===cur[1]).classList.add("ok");}
       $("#gp",a).textContent=pts+" pts";$("#gs",a).textContent="🔥 "+streak;setTimeout(next,b.classList.contains("ok")?350:900);});};
