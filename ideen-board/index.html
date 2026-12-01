@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Ideen-Board · Herr Jaegers Lerngalaxie</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&family=Playfair+Display:wght@700&family=Fredoka:wght@500;600;700&family=Nunito+Sans:opsz,wght@6..12,400;6..12,600;6..12,800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&family=Playfair+Display:wght@700&family=Permanent+Marker&family=Pacifico&family=Bungee&family=Press+Start+2P&family=Fredoka:wght@500;600;700&family=Nunito+Sans:opsz,wght@6..12,400;6..12,600;6..12,800&display=swap" rel="stylesheet">
 <style>
 /* VOICE: bunte Ideenwerkstatt – alle pinnen mit, nichts geht verloren
    IDEA: Pinnwand wie Padlet/TaskCards: Spalten, freie Wand mit Verbindungen, Mindmap, Kachel-Wand – live für die ganze Klasse
@@ -77,6 +77,63 @@ body.th-bonbon .bhead h1,body.th-bonbon .col .ch h2{text-shadow:none}
 #bgfx .bub.iri{background:radial-gradient(circle at 30% 28%,rgba(255,255,255,.95),rgba(255,255,255,0) 30%),conic-gradient(from 0deg,rgba(255,150,200,.35),rgba(150,200,255,.35),rgba(150,255,200,.35),rgba(255,230,150,.35),rgba(255,150,200,.35));box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.8)}
 body.th-regenbogen{background:linear-gradient(120deg,#ff6b6b,#ffb347,#ffd36e,#5ce1a8,#5fd0ff,#8e7bff,#ff6bd6,#ff6b6b) fixed;background-size:400% 400%;animation:flow 30s linear infinite}
 @keyframes flow{0%{background-position:0% 50%}50%{background-position:100% 50%}100%{background-position:0% 50%}}
+/* --- Themenwelten --- */
+#bgfx .floatup{position:absolute;bottom:-60px;opacity:.5;animation:floatup linear infinite;filter:drop-shadow(0 0 8px rgba(255,255,255,.35))}
+@keyframes floatup{0%{transform:translateY(0) rotate(-10deg)}50%{transform:translateY(-60vh) translateX(20px) rotate(10deg)}100%{transform:translateY(-120vh) rotate(-10deg)}}
+#bgfx .fall{position:absolute;top:-70px;opacity:.8;filter:drop-shadow(0 4px 6px rgba(120,30,0,.3));animation:fallrot linear infinite}
+@keyframes fallrot{to{transform:translateY(125vh) rotate(360deg)}}
+body.th-gaming{background:linear-gradient(180deg,#12032b 0%,#2a0750 45%,#5b0f7a 70%,#b0207f 100%) fixed}
+#bgfx .gsun{position:absolute;left:50%;bottom:30vh;width:38vh;height:38vh;margin-left:-19vh;border-radius:50%;background:linear-gradient(180deg,#ffe66d,#ff7ab6 60%,#c13bff);-webkit-mask:repeating-linear-gradient(180deg,#000 0 14px,transparent 14px 18px);mask:repeating-linear-gradient(180deg,#000 0 14px,transparent 14px 18px);box-shadow:0 0 80px rgba(255,90,180,.6);opacity:.85;animation:sunpulse 6s ease-in-out infinite alternate}
+#bgfx .ggrid{position:absolute;left:-50%;right:-50%;bottom:-10vh;height:42vh;background:linear-gradient(transparent 0 94%,rgba(255,80,220,.9) 94%) 0 0/100% 40px,linear-gradient(90deg,transparent 0 96%,rgba(80,220,255,.8) 96%) 0 0/60px 100%;transform:perspective(300px) rotateX(62deg);transform-origin:50% 0;animation:gridrun 1.2s linear infinite;box-shadow:inset 0 30px 40px #2a0750}
+@keyframes gridrun{to{background-position:0 40px,0 0}}
+body.th-autos{background:linear-gradient(180deg,#0f1219 0%,#1c212c 55%,#2b3140 100%) fixed}
+#bgfx .flagrow{position:absolute;left:0;right:0;top:0;height:18px;background:conic-gradient(#fff 0 25%,#111 0 50%,#fff 0 75%,#111 0) 0 0/18px 18px;opacity:.35;animation:flagmove 3s linear infinite}
+@keyframes flagmove{to{background-position:36px 0}}
+#bgfx .road{position:absolute;left:0;right:0;bottom:0;height:17vh;background:linear-gradient(180deg,#e53935 0 6px,#fff 6px 10px,#3a3f4b 10px,#2a2e37);overflow:hidden}
+#bgfx .road b{position:absolute;left:0;width:200%;top:50%;height:6px;background:repeating-linear-gradient(90deg,#ffd54f 0 50px,transparent 50px 100px);animation:lane .5s linear infinite}
+@keyframes lane{to{transform:translateX(-100px)}}
+#bgfx .speed{position:absolute;right:-300px;height:2px;border-radius:2px;background:linear-gradient(90deg,transparent,rgba(255,255,255,.55));animation:speed linear infinite}
+@keyframes speed{to{transform:translateX(-130vw)}}
+#bgfx .car{position:absolute;left:-90px;font-size:54px;animation:drive linear infinite;transform:scaleX(-1)}
+@keyframes drive{to{left:110vw}}
+body.th-sport{background:linear-gradient(180deg,#071a33 0%,#0e2f52 40%,#16602e 41%,#1f7a3a 100%) fixed}
+#bgfx .pitch{position:absolute;left:0;right:0;top:41vh;bottom:0;background:repeating-linear-gradient(90deg,rgba(255,255,255,.06) 0 9vw,transparent 9vw 18vw)}
+#bgfx .pitch::before{content:"";position:absolute;left:50%;top:18vh;width:26vh;height:26vh;margin-left:-13vh;border:3px solid rgba(255,255,255,.3);border-radius:50%}
+#bgfx .pitch::after{content:"";position:absolute;left:50%;top:0;bottom:0;border-left:3px solid rgba(255,255,255,.3)}
+#bgfx .flood{position:absolute;top:-10vh;width:40vw;height:70vh;background:radial-gradient(ellipse at 50% 0,rgba(255,255,230,.35),transparent 65%);animation:beam 8s ease-in-out infinite alternate}
+#bgfx .f1{left:-5vw}#bgfx .f2{right:-5vw;animation-delay:-4s}
+#bgfx .flash{position:absolute;width:4px;height:4px;border-radius:50%;background:#fff;opacity:0;animation:camflash ease-in-out infinite}
+@keyframes camflash{0%,92%,100%{opacity:0;box-shadow:none}95%{opacity:1;box-shadow:0 0 12px 5px #fff}}
+#bgfx .ball{position:absolute;left:-60px;animation:roll linear infinite,bounce ease-in infinite alternate}
+@keyframes roll{to{left:110vw;rotate:720deg}}@keyframes bounce{from{translate:0 0}to{translate:0 -16vh}}
+body.th-essen{background:linear-gradient(135deg,#ff7a45 0%,#ff9f43 45%,#ff5e62 100%) fixed}
+#bgfx .checks{position:absolute;inset:0;background:conic-gradient(rgba(255,255,255,.14) 0 25%,transparent 0 50%,rgba(255,255,255,.14) 0 75%,transparent 0) 0 0/90px 90px}
+body.th-musik{background:linear-gradient(180deg,#0a0718 0%,#24093f 55%,#3a1060 100%) fixed}
+#bgfx .spot{position:absolute;top:-10vh;width:24vw;height:110vh;transform-origin:50% 0;mix-blend-mode:screen;filter:blur(6px);animation:spot 6s ease-in-out infinite alternate}
+#bgfx .s1{left:8%;background:linear-gradient(180deg,rgba(255,46,136,.45),transparent 80%);clip-path:polygon(45% 0,55% 0,100% 100%,0 100%)}
+#bgfx .s2{left:40%;background:linear-gradient(180deg,rgba(80,200,255,.4),transparent 80%);clip-path:polygon(45% 0,55% 0,100% 100%,0 100%);animation-delay:-2s}
+#bgfx .s3{left:70%;background:linear-gradient(180deg,rgba(255,220,90,.35),transparent 80%);clip-path:polygon(45% 0,55% 0,100% 100%,0 100%);animation-delay:-4s}
+@keyframes spot{from{transform:rotate(-18deg)}to{transform:rotate(18deg)}}
+#bgfx .eq{position:absolute;left:0;right:0;bottom:0;height:22vh;display:flex;align-items:flex-end;gap:.6%;padding:0 1%;opacity:.55}
+#bgfx .eq i{flex:1;height:100%;background:linear-gradient(0deg,#ff2e88,#ffb86b 60%,#7cf6ff);border-radius:4px 4px 0 0;transform-origin:bottom;animation:eq ease-in-out infinite alternate}
+@keyframes eq{from{transform:scaleY(.12)}to{transform:scaleY(1)}}
+body.th-stadt{background:linear-gradient(180deg,#070b24 0%,#1b2257 50%,#3d3a7a 75%,#ff9e5e 100%) fixed}
+#bgfx .moon{position:absolute;right:12%;top:8%;width:70px;height:70px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#fffbe6,#f3e7b5);box-shadow:0 0 40px rgba(255,250,210,.6)}
+#bgfx .sky{position:absolute;left:0;right:0;bottom:0;height:45vh}
+#bgfx .bld{position:absolute;bottom:0;background:linear-gradient(180deg,#151a3d,#0b0e24);border-radius:3px 3px 0 0;box-shadow:inset 1px 0 0 rgba(255,255,255,.06)}
+#bgfx .bld em{position:absolute;width:5px;height:7px;background:#ffd76e;box-shadow:0 0 6px rgba(255,215,110,.7);animation:winlight steps(1) infinite}
+@keyframes winlight{0%,70%{opacity:1}71%,100%{opacity:.08}}
+body.th-strand{background:linear-gradient(180deg,#5cc8ff 0%,#a6e6ff 50%,#d8f6ff 62%) fixed;--hdr:#0d3b5c;--hdrmut:#2c5d7d}
+body.th-strand .bhead h1,body.th-strand .col .ch h2{text-shadow:none}
+#bgfx .sun2{position:absolute;right:10%;top:7%;width:110px;height:110px;border-radius:50%;background:radial-gradient(circle,#fff7c2,#ffd54f 60%,rgba(255,213,79,0) 72%);animation:sunpulse 5s ease-in-out infinite alternate}
+#bgfx .sea{position:absolute;left:0;right:0;bottom:12vh;height:24vh;background:linear-gradient(180deg,#2bb3e8,#1690c9);overflow:hidden}
+#bgfx .sea b{position:absolute;left:-50%;width:200%;height:30px;background:radial-gradient(30px 14px at 30px 0,transparent 98%,rgba(255,255,255,.55) 100%) 0 0/60px 30px;animation:wave 6s linear infinite}
+#bgfx .sea .w1{top:20%}#bgfx .sea .w2{top:60%;animation-duration:9s;opacity:.6}
+@keyframes wave{to{transform:translateX(60px)}}
+#bgfx .sand{position:absolute;left:-5%;right:-5%;bottom:0;height:15vh;background:radial-gradient(120% 100% at 50% 100%,#ffe3a3 60%,#f6cf7c);border-radius:50% 50% 0 0/30% 30% 0 0}
+#bgfx .beach{position:absolute}#bgfx .crab{left:30%;font-size:30px;animation:crab 18s ease-in-out infinite alternate}
+@keyframes crab{to{left:65%}}
+#bgfx .gull{position:absolute;left:-60px;font-size:28px;animation:birdfly linear infinite}
 @media(prefers-reduced-motion:reduce){#bgfx{display:none}body{animation:none!important}}
 @media(prefers-reduced-motion:reduce){body.th-galaxie::before,body.th-galaxie::after,body.th-ozean::before,body.th-ozean::after{animation:none}}
 
@@ -92,6 +149,29 @@ body.th-ozean{background:linear-gradient(180deg,#5fd0ff 0%,#2f8fe0 45%,#2753b8 1
 .pill[aria-pressed=true]{background:var(--acc2);color:#fff}
 .bhead{padding:4px max(2vw,12px) 10px;color:var(--hdr)}
 .bhead h1{margin:0;font:700 clamp(28px,4.4vw,52px)/1.05 Fredoka,sans-serif;text-shadow:0 3px 14px rgba(0,0,0,.25)}
+.bhead h1[contenteditable]{cursor:text;border-radius:14px;outline:none;padding:2px 8px;margin-left:-8px;transition:background .15s;display:inline-block;max-width:100%}
+.bhead h1[contenteditable]:hover{background:rgba(255,255,255,.12)}.bhead h1[contenteditable]:focus{background:rgba(255,255,255,.18);box-shadow:0 0 0 2px rgba(255,255,255,.6)}
+.bhead h1:empty::before{content:attr(data-ph);opacity:.5}
+.bhead.al-c{text-align:center}.bhead.al-c h1[contenteditable]{margin-left:0}.bhead.al-c .ttb{margin-left:auto;margin-right:auto}
+.bhead h1.tf-serif{font-family:"Playfair Display",Georgia,serif}.bhead h1.tf-hand{font-family:Caveat,cursive;font-size:clamp(38px,6vw,70px)}
+.bhead h1.tf-marker{font-family:"Permanent Marker",cursive;font-weight:400}.bhead h1.tf-schwung{font-family:Pacifico,cursive;font-weight:400;line-height:1.35}
+.bhead h1.tf-plakat{font-family:Bungee,sans-serif;font-weight:400}.bhead h1.tf-pixel{font-family:"Press Start 2P",monospace;font-weight:400;font-size:clamp(18px,2.8vw,34px);line-height:1.4}
+.bhead h1.tf-mono{font-family:ui-monospace,Consolas,monospace}
+.bhead h1.ts-s{font-size:clamp(22px,3vw,34px)}.bhead h1.ts-l{font-size:clamp(36px,6vw,72px)}.bhead h1.ts-xl{font-size:clamp(44px,8vw,100px)}
+.bhead h1.tf-pixel.ts-s{font-size:clamp(14px,2vw,22px)}.bhead h1.tf-pixel.ts-l{font-size:clamp(22px,3.8vw,46px)}.bhead h1.tf-pixel.ts-xl{font-size:clamp(26px,5vw,60px)}
+.bhead h1.tgrad>span{background:var(--tg);-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent}
+.bhead h1.tgrad,.bhead h1[class*="tx-"]{text-shadow:none}
+.bhead h1.tx-schatten{filter:drop-shadow(0 5px 6px rgba(0,0,0,.45))}
+.bhead h1.tx-leuchten{filter:drop-shadow(0 0 8px currentColor) drop-shadow(0 0 22px rgba(255,255,255,.45))}
+.bhead h1.tgrad.tx-leuchten{filter:drop-shadow(0 0 10px rgba(255,255,255,.55)) drop-shadow(0 0 24px rgba(255,200,255,.4))}
+.bhead h1.tx-umriss>span{-webkit-text-stroke:2px rgba(36,32,58,.85);paint-order:stroke fill}
+.bhead h1.tx-d3{filter:drop-shadow(2px 2px 0 rgba(36,32,58,.85)) drop-shadow(2px 2px 0 rgba(36,32,58,.6)) drop-shadow(3px 4px 6px rgba(0,0,0,.35))}
+.bhead h1.tx-wellen>span{display:inline-block;animation:twave 3.2s ease-in-out infinite}
+@keyframes twave{0%,100%{transform:translateY(0) rotate(-1deg)}50%{transform:translateY(-6px) rotate(1deg)}}
+@media(prefers-reduced-motion:reduce){.bhead h1.tx-wellen>span{animation:none}}
+.ttb{max-width:640px;margin:10px 0 4px;font:600 13px "Nunito Sans",sans-serif;text-align:left}.ttb .il{width:70px}.ttb .dot.gr{border-radius:7px;width:30px}
+.ttb .t[aria-pressed=true]{background:var(--acc2);color:#fff}
+
 body.th-papier .bhead h1{text-shadow:none}
 .bhead p{margin:4px 0 0;color:var(--hdrmut);font-weight:600;max-width:900px;white-space:pre-wrap}
 .codechip{display:inline-flex;align-items:center;gap:8px;background:rgba(255,255,255,.92);color:var(--ink);border-radius:12px;padding:4px 10px;font:700 15px Fredoka;cursor:pointer}
@@ -288,11 +368,12 @@ body.th-farbe.light .bhead h1,body.th-farbe.light .col .ch h2{text-shadow:none}
 .fold:hover{transform:translateY(-3px)}
 .fold span{font-size:34px;line-height:1}.fold b{font:600 20px Fredoka}.fold small{color:var(--mut);font-weight:700}
 .fold.add{background:rgba(255,255,255,.15);color:#fff;border:2px dashed rgba(255,255,255,.6);box-shadow:none}.fold.add small{color:rgba(255,255,255,.8)}
-.bitem .mv{font:14px "Nunito Sans";padding:5px 6px;border-radius:9px;border:2px solid var(--line);background:#fff;max-width:150px}
+.bitem .mv{font:700 13px "Nunito Sans";padding:5px 6px;cursor:pointer;border-radius:9px;border:2px solid var(--line);background:#fff;max-width:150px}
 .blist{display:grid;gap:8px}
 .bitem{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:14px;background:#f6f3ff}
 .bitem a{flex:1;font-weight:800;text-decoration:none;color:var(--ink)}
 .bitem small{color:var(--mut)}
+.bitem .cpb{border:2px solid var(--line);background:#fff;border-radius:9px;padding:5px 9px;font:700 13px "Nunito Sans";cursor:pointer;white-space:nowrap}.bitem .cpb:hover{border-color:var(--acc2);color:var(--acc2)}
 .bitem .del{border:0;background:none;cursor:pointer;font-size:16px;opacity:.7}
 .roles{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:20px}
 .roles .panel{margin:0}
@@ -324,7 +405,9 @@ const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelecto
 const COLORS=[["#ffffff","Weiß"],["#fff3a8","Gelb"],["#ffd6e0","Rosa"],["#cdf5df","Mint"],["#cfe8ff","Himmel"],["#e4dbff","Lavendel"],["#ffe0c2","Orange"],["#ffc9c2","Rot"]];
 const THEMES=[["galaxie","🌌 Galaxie","linear-gradient(135deg,#120d2e,#3b2a8a)"],["kork","📌 Kork","linear-gradient(135deg,#d6a46a,#b97f45)"],["tafel","🧑‍🏫 Tafel","linear-gradient(135deg,#3a6d53,#2f5d46)"],["sunset","🌅 Sonnenuntergang","linear-gradient(135deg,#ffd36e,#ff6b8b,#a764ff)"],["ozean","🌊 Ozean","linear-gradient(180deg,#5fd0ff,#2753b8)"],["papier","📄 Karopapier","linear-gradient(135deg,#fbfaf6,#e9e4ff)"],
  ["nordlicht","🌌 Nordlicht","linear-gradient(160deg,#020617,#0d5f5a 55%,#3b2a8a)"],["winter","❄️ Winterzauber","linear-gradient(180deg,#0b1d3a,#5b86c5)"],["kirsche","🌸 Kirschblüte","linear-gradient(160deg,#ffe4ef,#f9a8c9)"],
- ["wald","✨ Zauberwald","linear-gradient(160deg,#0b2a1c,#1f5a3a)"],["bonbon","🫧 Seifenblasen","linear-gradient(135deg,#ffd6f0,#d6e8ff,#d9ffe9)"],["regenbogen","🌈 Regenbogen","linear-gradient(90deg,#ff6b6b,#ffd36e,#5ce1a8,#5fd0ff,#b9a2ff)"]];
+ ["wald","✨ Zauberwald","linear-gradient(160deg,#0b2a1c,#1f5a3a)"],["bonbon","🫧 Seifenblasen","linear-gradient(135deg,#ffd6f0,#d6e8ff,#d9ffe9)"],["regenbogen","🌈 Regenbogen","linear-gradient(90deg,#ff6b6b,#ffd36e,#5ce1a8,#5fd0ff,#b9a2ff)"],
+ ["gaming","🎮 Videospiele","linear-gradient(180deg,#1a0638,#5b0f7a 60%,#ff3fa4)"],["autos","🏎️ Autos & Rennen","linear-gradient(180deg,#141821,#2b3140 60%,#e53935)"],["sport","⚽ Sport & Stadion","linear-gradient(180deg,#0c2440,#1f7a3a 55%,#2e9d4a)"],
+ ["essen","🍕 Essen & Snacks","linear-gradient(135deg,#ff7a45,#ffb347,#ff5e62)"],["musik","🎵 Musik & Bühne","linear-gradient(180deg,#0d0a1f,#3a1060 60%,#ff2e88)"],["stadt","🏙️ Großstadt bei Nacht","linear-gradient(180deg,#0b1030,#27306b 60%,#ff9e5e)"],["strand","🏖️ Strand & Sommer","linear-gradient(180deg,#7fd8ff,#bff0ff 55%,#ffe3a3)"]];
 const LAYOUTS=[["cols","🗂️ Spalten","wie TaskCards – Karten in Reitern/Spalten"],["free","📌 Pinnwand frei","Karten frei verschieben & verbinden"],["mind","🧠 Mindmap","Thema in der Mitte, Äste nach außen"],["grid","🧱 Kachel-Wand","alle Karten als Kacheln (Brainstorming)"]];
 const MINE="pw-mine",TOK=(()=>{let t=LW.load("pw-tok",null);if(!t){t="t"+Date.now().toString(36)+Math.random().toString(36).slice(2,10);LW.save("pw-tok",t);}return t;})();
 const rid=p=>p+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
@@ -344,6 +427,20 @@ const setTheme=t=>{t=t||"galaxie";document.body.className=document.body.classNam
   if(t==="bonbon"){for(let i=0;i<20;i++){const z=R(20,70);h+=`<i class="bub iri" style="left:${R(0,100)}%;width:${z}px;height:${z}px;animation-duration:${R(14,30)}s;animation-delay:${-R(0,30)}s"></i>`;}}
   if(t==="ozean"){for(let i=0;i<26;i++){const z=R(5,18);h+=`<i class="bub" style="left:${R(0,100)}%;width:${z}px;height:${z}px;animation-duration:${R(9,20)}s;animation-delay:${-R(0,20)}s"></i>`;}
     for(let i=0;i<3;i++)h+=`<span class="fish" style="top:${R(55,90)}%;animation-duration:${R(28,45)}s;animation-delay:${-R(0,40)}s">${["🐠","🐟","🐡"][i]}</span>`;}
+  const EM=(list,n,cls,a,b)=>{let o="";for(let i=0;i<n;i++)o+=`<span class="${cls}" style="left:${R(0,96)}%;font-size:${R(a,b)}px;animation-duration:${R(14,30)}s;animation-delay:${-R(0,30)}s">${list[i%list.length]}</span>`;return o;};
+  if(t==="gaming"){h+=`<i class="gsun"></i><i class="ggrid"></i>`+EM(["👾","🕹️","🎮","💎","⭐","❤️","🪙","🏆"],16,"floatup",22,40);
+    for(let i=0;i<40;i++){const z=R(1,2.5);h+=`<i class="st" style="left:${R(0,100)}%;top:${R(0,45)}%;width:${z}px;height:${z}px;animation-duration:${R(1.5,4)}s;animation-delay:${-R(0,4)}s"></i>`;}}
+  if(t==="autos"){h+=`<i class="flagrow"></i><i class="road"><b></b></i>`;for(let i=0;i<14;i++)h+=`<i class="speed" style="top:${R(5,70)}%;width:${R(80,260)}px;animation-duration:${R(.8,2.2)}s;animation-delay:${-R(0,2)}s"></i>`;
+    ["🏎️","🚗","🚙","🏎️","🚓"].forEach((c,i)=>h+=`<span class="car" style="bottom:${[3,9,3,9,6][i]}vh;animation-duration:${R(6,11)}s;animation-delay:${-R(0,11)}s">${c}</span>`);}
+  if(t==="sport"){h+=`<i class="pitch"></i><i class="flood f1"></i><i class="flood f2"></i>`;["⚽","🏀","🎾","🏐","🏈","⚽"].forEach((b,i)=>h+=`<span class="ball" style="animation-duration:${R(7,13)}s,${R(1,1.6)}s;animation-delay:${-R(0,13)}s,0s;bottom:${R(6,30)}vh;font-size:${R(30,50)}px">${b}</span>`);
+    for(let i=0;i<24;i++)h+=`<i class="flash" style="left:${R(0,100)}%;top:${R(0,22)}%;animation-delay:${-R(0,6)}s;animation-duration:${R(3,7)}s"></i>`;}
+  if(t==="essen"){h+=`<i class="checks"></i>`+EM(["🍕","🍔","🌮","🍩","🍓","🥨","🍦","🍉","🧁","🍟","🥐","🍪"],24,"fall",26,46);}
+  if(t==="musik"){h+=`<i class="spot s1"></i><i class="spot s2"></i><i class="spot s3"></i><div class="eq">${Array.from({length:32},()=>`<i style="animation-duration:${R(.5,1.3)}s;animation-delay:${-R(0,1)}s"></i>`).join("")}</div>`+EM(["🎵","🎶","🎸","🎤","🎧","🥁","🎹","🎷"],16,"floatup",20,36);}
+  if(t==="stadt"){for(let i=0;i<50;i++){const z=R(1,2.2);h+=`<i class="st" style="left:${R(0,100)}%;top:${R(0,40)}%;width:${z}px;height:${z}px;animation-duration:${R(1.5,4)}s;animation-delay:${-R(0,4)}s"></i>`;}h+=`<i class="moon"></i>`;
+    let x=0,b="";while(x<100){const w=R(4,9),hh=R(14,42);let win="";for(let k=0;k<Math.floor(hh/3);k++)for(let j=0;j<Math.floor(w/1.8);j++)if(Math.random()<.45)win+=`<em style="left:${j*1.8/w*100+8}%;bottom:${k*3/hh*100+4}%;animation-delay:${-R(0,20)}s;animation-duration:${R(8,25)}s"></em>`;
+      b+=`<i class="bld" style="left:${x}%;width:${w}%;height:${hh}vh">${win}</i>`;x+=w+R(0,1);}h+=`<div class="sky">${b}</div>`;}
+  if(t==="strand"){h+=`<i class="sun2"></i><i class="sea"><b class="w1"></b><b class="w2"></b></i><i class="sand"></i>`;for(let i=0;i<4;i++)h+=`<i class="cloud" style="top:${R(4,30)}%;width:${R(120,260)}px;animation-duration:${R(70,140)}s;animation-delay:${-R(0,140)}s;opacity:.9"></i>`;
+    h+=`<span class="beach" style="left:6%;bottom:2vh;font-size:64px">🌴</span><span class="beach" style="right:5%;bottom:3vh;font-size:52px">⛱️</span><span class="beach crab" style="bottom:2vh">🦀</span><span class="gull" style="top:14%;animation-duration:26s">🕊️</span>`;}
   fx.innerHTML=h;};
 const FT=(name,mime)=>{const n=String(name||"").toLowerCase(),m=String(mime||"");if(/pdf/.test(m)||n.endsWith(".pdf"))return["📕","PDF"];if(/word|opendocument\.text|msword/.test(m)||/\.(docx?|odt|rtf)$/.test(n))return["📘","Word"];if(/sheet|excel|csv/.test(m)||/\.(xlsx?|ods|csv)$/.test(n))return["📗","Tabelle"];if(/presentation|powerpoint/.test(m)||/\.(pptx?|odp|key)$/.test(n))return["📙","Präsentation"];if(m.startsWith("video/"))return["🎬","Video"];if(m.startsWith("audio/"))return["🎵","Audio"];if(m.startsWith("image/"))return["🖼️","Bild"];if(/zip|rar|7z/.test(m+n))return["📦","Archiv"];if(m.startsWith("text/"))return["📄","Text"];return["📎","Datei"];};
 const fsize=b=>b>1048576?(b/1048576).toFixed(1).replace(".",",")+" MB":Math.max(1,Math.round(b/1024))+" KB";
@@ -404,7 +501,7 @@ function teacherHome(folder){
   ${folder?"":`<div class="folders">${fs.map(f=>`<a class="fold" href="#lehrer/f/${encodeURIComponent(f)}"><span>📁</span><b>${esc(f)}</b><small>${cnt(f)} Board${cnt(f)===1?"":"s"}</small></a>`).join("")}<button class="fold add" id="nf"><span>＋</span><b>Neuer Ordner</b><small>z. B. eine Klasse</small></button></div>`}
   ${folder?`<div class="row" style="gap:8px;margin-top:6px"><button class="pill" id="rnf">✏️ Ordner umbenennen</button><button class="pill" id="dlf">🗑 Ordner löschen</button></div>`:""}
   <div class="panel"><h2>📚 ${folder?"Boards in "+esc(folder):"Boards ohne Ordner"}</h2>${inF.length?`<div class="blist">${inF.map(m=>`<div class="bitem"><a href="#board/${m.code}">📌 ${esc(m.title)}</a><small>${m.code} · ${new Date(m.at).toLocaleDateString("de-DE")}</small>
-     <select class="mv" data-mv="${m.code}" title="In Ordner verschieben"><option value="">📂 ohne Ordner</option>${fs.map(f=>`<option value="${esc(f)}" ${m.folder===f?"selected":""}>📁 ${esc(f)}</option>`).join("")}</select><button class="del" data-cp="${m.code}" title="Board kopieren">⧉</button><button class="del" data-del="${m.code}" title="Board löschen">🗑</button></div>`).join("")}</div>`:`<p style="color:var(--mut)">${folder?"Noch keine Boards in diesem Ordner – leg unten eins an.":"Keine Boards ohne Ordner."}</p>`}</div>
+     <select class="mv" data-mv="${m.code}" title="In anderen Ordner verschieben"><option value="__" selected disabled hidden>↪ Verschieben</option>${m.folder?`<option value="">📂 ohne Ordner</option>`:""}${fs.filter(f=>f!==m.folder).map(f=>`<option value="${esc(f)}">📁 ${esc(f)}</option>`).join("")}</select><button class="cpb" data-cp="${m.code}" title="Board kopieren – z. B. in eine andere Klasse">⧉ Kopieren</button><button class="del" data-del="${m.code}" title="Board löschen">🗑</button></div>`).join("")}</div>`:`<p style="color:var(--mut)">${folder?"Noch keine Boards in diesem Ordner – leg unten eins an.":"Keine Boards ohne Ordner."}</p>`}</div>
   <div class="panel"><h2>✨ Neues Board${folder?" in "+esc(folder):""}</h2>
    <label style="font-weight:800">Titel</label><input id="nt" type="text" placeholder="z. B. Brainstorming: Social Media" style="width:100%;font:18px Nunito Sans;padding:10px 12px;border:2px solid var(--line);border-radius:12px">
    ${folder?"":`<label style="font-weight:800;display:block;margin-top:12px">Ordner</label><select id="nfo" style="font:16px Nunito Sans;padding:8px 10px;border-radius:10px;border:2px solid var(--line)"><option value="">📂 ohne Ordner</option>${fs.map(f=>`<option>${esc(f)}</option>`).join("")}</select>`}
@@ -432,14 +529,15 @@ function teacherHome(folder){
 
 /* Board kopieren (Karten, Spalten, Verbindungen, Gestaltung – ohne Likes & Kommentare) */
 function copyBoard(code,folder){
-  const src=LW.load(MINE,[]).find(x=>x.code===code);if(!src)return;const fs=folders();
+  const src=LW.load(MINE,[]).find(x=>x.code===code);if(!src)return;const fs=folders();let tgt=fs.find(f=>f!==(src.folder||""))||(src.folder||"");
   const m=modal(`<h2>⧉ Board kopieren</h2><p style="color:var(--mut)">Alle Karten, Spalten, Verbindungen und die Gestaltung werden kopiert – Likes und Kommentare nicht. Die Kopie bekommt einen neuen Code.</p>
-   <label>Titel der Kopie</label><input type="text" id="ct2" value="${esc(src.title)} (Kopie)">
-   <label>In welchen Ordner?</label><select id="cf"><option value="">📂 ohne Ordner</option>${fs.map(f=>`<option ${f===(folder||src.folder)?"selected":""}>${esc(f)}</option>`).join("")}</select>
+   <label>In welchen Ordner?</label><div class="chooser" id="cfc">${["",...fs].map(f=>`<button data-f="${esc(f)}" aria-pressed="${f===tgt}">${f?"📁 "+esc(f):"📂 ohne Ordner"}${f===(src.folder||"")?" <small>(hier)</small>":""}</button>`).join("")}</div>
+   <label>Titel der Kopie</label><input type="text" id="ct2" value="${esc(src.title)}${tgt===(src.folder||"")?" (Kopie)":""}">
    <div id="cpst" style="margin-top:10px;font-weight:700;color:var(--acc2)"></div>
    <div class="btns"><button class="btn ghost" id="cx">Abbrechen</button><button class="btn acc" id="go">⧉ Kopieren</button></div>`);
   $("#cx").onclick=m.close;
-  $("#go").onclick=async()=>{const title=$("#ct2").value.trim()||src.title,fo=$("#cf").value,st=$("#cpst");$("#go").disabled=true;$("#cx").disabled=true;
+  $$("#cfc [data-f]").forEach(b=>b.onclick=()=>{tgt=b.dataset.f;$$("#cfc [data-f]").forEach(x=>x.setAttribute("aria-pressed",x===b));const t=$("#ct2"),base=t.value.replace(/ \(Kopie\)$/,"");t.value=base+(tgt===(src.folder||"")?" (Kopie)":"");});
+  $("#go").onclick=async()=>{const title=$("#ct2").value.trim()||src.title,fo=tgt,st=$("#cpst");$("#go").disabled=true;$("#cx").disabled=true;
     try{st.textContent="⏳ Lese das Original …";const j=await LW.tools("list",{code:src.code,secret:src.secret});
       const cfg=Object.assign({},j.config,{title,locked:false});delete cfg.rx;delete cfg.ry;
       const nb=await LW.tools("create",{kind:"board",config:cfg});
@@ -511,7 +609,7 @@ function render(first){
    <button class="codechip" id="share" title="QR-Code groß zeigen">📲 Code <b>${B.code}</b></button>
    ${B.teacher?`<button class="pill" id="lay">${LAYOUTS.find(l=>l[0]===c.layout)[1]} ▾</button><button class="pill" id="set">⚙️ Einstellungen</button>`:""}
    <button class="pill dark" id="full">⛶ Beamer</button></div>
-  <div class="bhead"><h1>${esc(c.title)}</h1>${c.desc?`<p>${linkify(c.desc)}</p>`:""}</div>
+  <div class="bhead ${c.tst&&c.tst.al==="c"?"al-c":""}"><h1 ${titleAttr(c.tst)} ${B.teacher?`contenteditable="true" spellcheck="false" id="btitle" data-ph="Titel des Boards …" title="Anklicken: Titel ändern und gestalten"`:""}><span>${esc(c.title)}</span></h1>${c.desc?`<p>${linkify(c.desc)}</p>`:""}</div>
   <div class="stage" id="stage"></div>${canPost()&&c.layout!=="cols"&&c.layout!=="mind"?'<button class="fab" id="fab" title="Neue Karte">+</button>':""}`;
   if(B._lay!==c.layout)B._centered=false;
   ({cols:rCols,grid:rGrid,free:rFree,mind:rMind})[c.layout||"cols"]($("#stage"));
@@ -519,7 +617,7 @@ function render(first){
   if(!first)scrollTo(0,keepY);
   $("#share").onclick=shareBig;$("#full").onclick=()=>{document.body.classList.add("full");try{document.documentElement.requestFullscreen&&document.documentElement.requestFullscreen().catch(()=>{});}catch(e){}};
   if($("#fab"))$("#fab").onclick=()=>quickAdd({});
-  if(B.teacher){$("#lay").onclick=layMenu;$("#set").onclick=settings;}
+  if(B.teacher){$("#lay").onclick=layMenu;$("#set").onclick=settings;boardTitleEdit($("#btitle"),c);}
   loadImgs();
 }
 $("#xfull").onclick=()=>{document.body.classList.remove("full");try{document.fullscreenElement&&document.exitFullscreen();}catch(e){}};
@@ -765,6 +863,39 @@ function rCols(st){
       const rest=c.cols.filter(x=>x.id!==col.id);updCfg({cols:rest});cs.filter(x=>x.data.col===col.id).forEach(x=>save({id:x.id,name:x.name,data:Object.assign({},x.data,{col:rest[0].id})},{quiet:true}));});
     colDrag(st,c);colResize(st,c);}
   dragCols(st);
+}
+/* Board-Titel: direkt umbenennen + gestalten */
+const TFONTS=[["","Rund","Fredoka"],["serif","Elegant","Playfair Display"],["hand","Hand","Caveat"],["marker","Marker","Permanent Marker"],["schwung","Schwung","Pacifico"],["plakat","Plakat","Bungee"],["pixel","Pixel","Press Start 2P"],["mono","Mono","ui-monospace"]];
+const TCOLS=[["","Standard","#fff"],["#ffffff","Weiß","#fff"],["#24203a","Dunkel","#24203a"],["#ffd36e","Gelb","#ffd36e"],["#ff6b8b","Rosa","#ff6b8b"],["#5ee0c8","Türkis","#5ee0c8"],["#a78bff","Lila","#a78bff"],["#e0322b","Rot","#e0322b"],
+  ["g-regenbogen","Regenbogen","linear-gradient(90deg,#ff5f6d,#ffc371,#5ee07a,#4fc3ff,#a78bff)"],["g-sunset","Sonnenuntergang","linear-gradient(90deg,#ffd36e,#ff8a65,#ff6b8b)"],["g-ozean","Ozean","linear-gradient(90deg,#4fc3ff,#5ee0c8,#2f6bff)"],["g-gold","Gold","linear-gradient(180deg,#fff3b0,#e6b422 55%,#a8730f)"],["g-neon","Neon","linear-gradient(90deg,#00f5ff,#ff00e5)"],["g-wald","Wald","linear-gradient(90deg,#c6f68d,#2e9d5b)"]];
+const TFX=[["","Normal"],["schatten","Schatten"],["leuchten","Leuchten"],["umriss","Umriss"],["d3","3D"],["wellen","Welle"]];
+function titleAttr(t){t=t||{};const tc=t.tc||"",g=TCOLS.find(x=>x[0]===tc);
+  const cls=[t.ff?"tf-"+t.ff:"",t.sz?"ts-"+t.sz:"",t.fx?"tx-"+t.fx:"",tc.startsWith("g-")?"tgrad":""].filter(Boolean).join(" ");
+  const st=tc.startsWith("g-")&&g?`--tg:${g[2]};`:tc?`color:${tc};`:"";
+  return `class="${cls}" style="${st}"`;}
+function boardTitleEdit(h,c){if(!h)return;let tb=null,t0=null,cur=null;
+  const apply=()=>{const tmp=document.createElement("div");tmp.innerHTML=`<h1 ${titleAttr(cur)}></h1>`;const n=tmp.firstChild;h.className=n.className;h.setAttribute("style",n.getAttribute("style"));h.parentElement.classList.toggle("al-c",cur.al==="c");
+    $$("[data-tff]",tb).forEach(x=>x.setAttribute("aria-pressed",x.dataset.tff===(cur.ff||"")));$$("[data-ttc]",tb).forEach(x=>x.setAttribute("aria-pressed",x.dataset.ttc===(cur.tc||"")));
+    $$("[data-tfx]",tb).forEach(x=>x.setAttribute("aria-pressed",x.dataset.tfx===(cur.fx||"")));$$("[data-tal]",tb).forEach(x=>x.setAttribute("aria-pressed",x.dataset.tal===(cur.al||"")));};
+  h.addEventListener("focus",()=>{EDITING=true;t0=Object.assign({},c.tst||{});cur=Object.assign({},t0);if(tb)return;
+    tb=document.createElement("div");tb.className="ctb ttb";
+    tb.innerHTML=`<div class="irow"><span class="il">Schrift</span>${TFONTS.map(([k,n,f])=>`<button class="t fnt" data-tff="${k}" style="font-family:'${f}'">${n}</button>`).join("")}</div>
+      <div class="irow"><span class="il">Größe</span><button class="t" data-tsz="-">A−</button><button class="t" data-tsz="+">A+</button><span class="il" style="width:auto;margin-left:10px">Ausrichtung</span><button class="t fnt" data-tal="">⟸ links</button><button class="t fnt" data-tal="c">⟺ Mitte</button></div>
+      <div class="irow"><span class="il">Farbe</span>${TCOLS.map(([k,n,b])=>`<button class="dot ${k.startsWith("g-")?"gr":""}" data-ttc="${k}" title="${n}" style="background:${k?b:"conic-gradient(#24203a 0 50%,#fff 0)"}"></button>`).join("")}</div>
+      <div class="irow"><span class="il">Effekt</span>${TFX.map(([k,n])=>`<button class="t fnt" data-tfx="${k}">${n}</button>`).join("")}<span class="sp"></span><button class="t" data-tx="undo" title="Alles zurücksetzen">↺</button><button class="t ok" data-tx="ok">✓ Fertig</button></div>`;
+    h.after(tb);apply();
+    tb.addEventListener("pointerdown",ev=>ev.preventDefault());
+    tb.onclick=ev=>{const b=ev.target.closest("button");if(!b)return;const d=b.dataset,SZ=["s","","l","xl"];
+      if(d.tff!=null)cur.ff=d.tff;if(d.ttc!=null)cur.tc=d.ttc;if(d.tfx!=null)cur.fx=d.tfx;if(d.tal!=null)cur.al=d.tal;
+      if(d.tsz)cur.sz=SZ[Math.max(0,Math.min(3,SZ.indexOf(cur.sz||"")+(d.tsz==="+"?1:-1)))];
+      if(d.tx==="undo")cur={};if(d.tx==="ok"){h.blur();return;}apply();};});
+  h.addEventListener("keydown",ev=>{if(ev.key==="Enter"){ev.preventDefault();h.blur();}if(ev.key==="Escape"){h.innerHTML=`<span>${esc(c.title)}</span>`;cur=t0;h.blur();}});
+  h.addEventListener("paste",ev=>{ev.preventDefault();ev.stopPropagation();document.execCommand("insertText",false,(ev.clipboardData.getData("text/plain")||"").replace(/\s+/g," "));});
+  h.addEventListener("blur",()=>{EDITING=false;if(tb){tb.remove();tb=null;}const v=h.innerText.replace(/\s+/g," ").trim().slice(0,90)||c.title;
+    const nt={};for(const k of["ff","sz","tc","fx","al"])if(cur&&cur[k])nt[k]=cur[k];
+    if(v===c.title&&JSON.stringify(nt)===JSON.stringify(c.tst||{})){render();return;}
+    const l=LW.load(MINE,[]);const it=l.find(x=>x.code===B.code);if(it&&it.title!==v){it.title=v;LW.save(MINE,l);}
+    updCfg({title:v,tst:nt});});
 }
 /* Spaltenüberschrift: umbenennen + Schrift/Größe/Farbe/Spaltenfarbe */
 const CBG=["","rgba(255,255,255,.75)","rgba(255,243,168,.8)","rgba(255,214,224,.8)","rgba(205,245,223,.8)","rgba(207,232,255,.8)","rgba(228,219,255,.8)","rgba(36,32,58,.55)"];
@@ -1061,7 +1192,7 @@ document.addEventListener("paste",e=>{if(!B||!B.cfg||document.querySelector(".ov
   if(/^https?:\/\/\S+$/.test(t))edit(null,{link:t});else edit(null,{text:t.slice(0,3000)});});
 
 route();
-LW.help("Ideen-Board – so geht's","Eine Pinnwand wie Padlet oder TaskCards – für Brainstorming, Ergebnissicherung, Linksammlungen und Mindmaps.",LW.steps([["Board anlegen","Ordner (z. B. Klasse) öffnen → Titel, Ansicht und Hintergrund wählen → „Board erstellen“. Boards lassen sich später per Auswahlfeld in andere Ordner verschieben."],["Klasse einladen","Oben auf „📲 Code“ tippen: QR-Code und Code erscheinen groß für den Beamer."],["Mitmachen","Schüler scannen den QR-Code, geben ihren Vornamen ein und pinnen Karten: Text, Farbe, Link/YouTube, Bild."],["Gestalten","Über „Ansicht ▾“ jederzeit zwischen Spalten, freier Pinnwand, Mindmap und Kachel-Wand wechseln – die Karten bleiben erhalten."]])+`<h3>Ansichten</h3><ul><li><b>🗂️ Spalten:</b> wie TaskCards. Neue Boards starten mit leeren Spalten. Überschrift anklicken → Text tippen, darunter Schriftart, A−/A+, Schriftfarbe und Spaltenfarbe wählen. Spalten am Griff ⠿ ziehen = umsortieren; am rechten Rand ⇔ ziehen = breiter/schmaler. Karten per Ziehen umsortieren.</li><li><b>📌 Pinnwand frei:</b> Karten frei verschieben; als Lehrkraft mit „🔗 Verbinden“ zwei Karten antippen = Pfeil. Pfeil antippen → Richtung, gestrichelt, animiert, Farbe, Dicke, Beschriftung.</li><li><b>🧠 Mindmap:</b> Karten frei ziehen – auf eine andere Karte fallen lassen = dort anhängen. ＋ = neuer Ast. Ast antippen → gestalten wie Pfeile. „✨ Ordnen“ sortiert alles wieder automatisch.</li><li><b>🧱 Kachel-Wand:</b> alle Karten als Kacheln, neueste oder älteste zuerst.</li></ul><h3>Tipps</h3><ul><li><b>⚙️ Einstellungen:</b> Arbeitsauftrag, Hintergrund, Likes/Kommentare, Namen, Board sperren.</li><li>Schüler können nur ihre <b>eigenen</b> Karten bearbeiten, verschieben und löschen – du alle.</li><li>„⛶ Beamer“ blendet die Menüleiste aus.</li><li><b>Direkt bearbeiten:</b> In eine eigene Karte klicken und lostippen – unten erscheinen Kartenfarbe, Schriftart/-größe/-farbe der Überschrift, 📎 Bild/Datei, 🔗 Link, ➰ Verbinden, ⤢ großer Editor und ✓ Fertig. Daneben klicken speichert, Esc bricht ab.</li><li><b>Größe ändern:</b> Auf der freien Pinnwand und in der Mindmap an der Ecke unten rechts ziehen.</li><li><b>Zoomen & Verschieben:</b> zwei Finger auseinander/zusammen (iPad, Trackpad) oder Strg + Mausrad; leere Fläche ziehen = Ansicht verschieben.</li><li><b>Linien:</b> mit der Maus drüberfahren → „Bearbeiten“; anklicken → Richtung, gestrichelt, animiert, Farbe, Dicke, Text. 💾 schließt und speichert.</li><li><b>Hineinziehen:</b> Bilder, PDFs, Word-/PowerPoint-Dateien, Videos, Links oder Text einfach aufs Board ziehen (oder mit Strg+V einfügen) – an der Stelle, wo du loslässt. Dateien landen in deinem Google Drive (Ordner „Lerngalaxie – Ideen-Board Uploads“) und bekommen eine Vorschau.</li><li>Bilder werden automatisch verkleinert.</li></ul>`);
+LW.help("Ideen-Board – so geht's","Eine Pinnwand wie Padlet oder TaskCards – für Brainstorming, Ergebnissicherung, Linksammlungen und Mindmaps.",LW.steps([["Board anlegen","Ordner (z. B. Klasse) öffnen → Titel, Ansicht und Hintergrund wählen → „Board erstellen“. In der Board-Liste: „↪ Verschieben“ in einen anderen Ordner oder „⧉ Kopieren“ – z. B. dasselbe Board zusätzlich für eine andere Klasse."],["Klasse einladen","Oben auf „📲 Code“ tippen: QR-Code und Code erscheinen groß für den Beamer."],["Mitmachen","Schüler scannen den QR-Code, geben ihren Vornamen ein und pinnen Karten: Text, Farbe, Link/YouTube, Bild."],["Gestalten","Über „Ansicht ▾“ jederzeit zwischen Spalten, freier Pinnwand, Mindmap und Kachel-Wand wechseln – die Karten bleiben erhalten."]])+`<h3>Ansichten</h3><ul><li><b>🗂️ Spalten:</b> wie TaskCards. Neue Boards starten mit leeren Spalten. Überschrift anklicken → Text tippen, darunter Schriftart, A−/A+, Schriftfarbe und Spaltenfarbe wählen. Spalten am Griff ⠿ ziehen = umsortieren; am rechten Rand ⇔ ziehen = breiter/schmaler. Karten per Ziehen umsortieren.</li><li><b>📌 Pinnwand frei:</b> Karten frei verschieben; als Lehrkraft mit „🔗 Verbinden“ zwei Karten antippen = Pfeil. Pfeil antippen → Richtung, gestrichelt, animiert, Farbe, Dicke, Beschriftung.</li><li><b>🧠 Mindmap:</b> Karten frei ziehen – auf eine andere Karte fallen lassen = dort anhängen. ＋ = neuer Ast. Ast antippen → gestalten wie Pfeile. „✨ Ordnen“ sortiert alles wieder automatisch.</li><li><b>🧱 Kachel-Wand:</b> alle Karten als Kacheln, neueste oder älteste zuerst.</li></ul><h3>Tipps</h3><ul><li><b>Board-Titel:</b> einfach oben auf den Titel klicken – umbenennen und Schriftart, Größe, Farbe (auch Farbverläufe), Effekt und Ausrichtung wählen.</li><li><b>Hintergründe:</b> unter ⚙️ Einstellungen – u. a. Galaxie, Sonnenuntergang, Videospiele, Autos, Sport, Essen, Musik, Großstadt, Strand (alle animiert).</li><li><b>⚙️ Einstellungen:</b> Arbeitsauftrag, Hintergrund, Likes/Kommentare, Namen, Board sperren.</li><li>Schüler können nur ihre <b>eigenen</b> Karten bearbeiten, verschieben und löschen – du alle.</li><li>„⛶ Beamer“ blendet die Menüleiste aus.</li><li><b>Direkt bearbeiten:</b> In eine eigene Karte klicken und lostippen – unten erscheinen Kartenfarbe, Schriftart/-größe/-farbe der Überschrift, 📎 Bild/Datei, 🔗 Link, ➰ Verbinden, ⤢ großer Editor und ✓ Fertig. Daneben klicken speichert, Esc bricht ab.</li><li><b>Größe ändern:</b> Auf der freien Pinnwand und in der Mindmap an der Ecke unten rechts ziehen.</li><li><b>Zoomen & Verschieben:</b> zwei Finger auseinander/zusammen (iPad, Trackpad) oder Strg + Mausrad; leere Fläche ziehen = Ansicht verschieben.</li><li><b>Linien:</b> mit der Maus drüberfahren → „Bearbeiten“; anklicken → Richtung, gestrichelt, animiert, Farbe, Dicke, Text. 💾 schließt und speichert.</li><li><b>Hineinziehen:</b> Bilder, PDFs, Word-/PowerPoint-Dateien, Videos, Links oder Text einfach aufs Board ziehen (oder mit Strg+V einfügen) – an der Stelle, wo du loslässt. Dateien landen in deinem Google Drive (Ordner „Lerngalaxie – Ideen-Board Uploads“) und bekommen eine Vorschau.</li><li>Bilder werden automatisch verkleinert.</li></ul>`);
 }
 </script>
 </body>
