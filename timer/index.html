@@ -208,10 +208,11 @@ body.present .ph .tm button,body.present .ph .go2,body.present .phhint,body.pres
   </div>
 </div>
 
-<script src="/timer-widget.js" data-mode="core"></script>
+<script src="/timer-widget.js?v=20261201-3" data-mode="core"></script>
 <script>
 {
 const T = window.LGTimer;
+if (!T.setPhaseSec && !sessionStorage.getItem("lg-timer-reloaded")) { try { sessionStorage.setItem("lg-timer-reloaded", "1"); } catch (e) {} location.reload(); }
 const $ = id => document.getElementById(id);
 const ls = { get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }, set(k, v) { try { localStorage.setItem(k, v); } catch (e) {} } };
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
