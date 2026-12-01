@@ -36,6 +36,7 @@ textarea{min-height:110px;font-size:15px}
 .chips{display:flex;flex-wrap:wrap;gap:8px}
 .chips button{border:3px solid #4a3586;background:#1a0f38;color:#fff;border-radius:12px;padding:8px 12px;font:700 15px Rubik;cursor:pointer}
 .chips button[aria-pressed=true]{background:var(--gold);color:#1a0f38;border-color:var(--gold)}
+.chips button[aria-pressed=true] small{color:#1a0f38;opacity:.75}
 .go{display:block;margin:20px auto 0;font:400 clamp(16px,3vw,24px) "Press Start 2P";padding:20px 34px;border:0;border-radius:16px;background:var(--gold);color:#1a0f38;cursor:pointer;box-shadow:0 6px 0 #a7830f;animation:pulse 1.4s infinite}
 .go:active{transform:translateY(4px);box-shadow:0 2px 0 #a7830f}
 small,.muted{color:var(--mut)}
@@ -104,7 +105,7 @@ small,.muted{color:var(--mut)}
 
 <div class="arena" id="arena">
   <section class="half p1" id="h1"><div class="hud"><span class="nm" id="a1"></span><div class="hp"><i id="hp1"></i></div><span class="sc" id="s1">0</span></div><div class="q" id="q1"></div><div class="opts" id="o1"></div><div class="hitfx" id="f1"></div></section>
-  <div class="mid"><span class="round" id="rd"></span><button id="skip">⏭ Weiter</button><button id="quit">✖ Ende</button></div>
+  <div class="mid"><span class="round" id="rd"></span><button id="mus">🎵 Musik an</button><button id="skip">⏭ Weiter</button><button id="quit">✖ Ende</button></div>
   <section class="half p2" id="h2"><div class="hud"><span class="nm" id="a2"></span><div class="hp"><i id="hp2"></i></div><span class="sc" id="s2">0</span></div><div class="q" id="q2"></div><div class="opts" id="o2"></div><div class="hitfx" id="f2"></div></section>
 </div>
 <div class="ko" id="ko"><div><h2>K.O.!</h2><p id="win"></p><div class="list" id="review"></div><button class="go" id="again">REMATCH</button><p><a href="#" id="menu" style="font-size:13px">← Menü</a></p></div></div>
@@ -144,7 +145,86 @@ dangerous;gefährlich
 to save money;Geld sparen
 to spend money;Geld ausgeben
 loud;laut
-quiet;leise`)},
+quiet;leise
+to buy;kaufen
+to sell;verkaufen
+to pay;bezahlen
+to change;(sich) verändern
+to clean;putzen
+to cook;kochen
+to wash;waschen
+to carry;tragen
+to throw;werfen
+to catch;fangen
+to answer;antworten
+to ask;fragen
+to hope;hoffen
+to believe;glauben
+to agree;zustimmen
+to promise;versprechen
+to invite;einladen
+to visit;besuchen
+to meet;treffen
+to fall asleep;einschlafen
+to wake up;aufwachen
+to get up;aufstehen
+to hurry;sich beeilen
+to be late;zu spät sein
+to miss the bus;den Bus verpassen
+to look for;suchen
+to find;finden
+to hide;verstecken
+to laugh;lachen
+to cry;weinen
+to shout;schreien
+to whisper;flüstern
+kitchen;Küche
+bedroom;Schlafzimmer
+bathroom;Badezimmer
+stairs;Treppe
+ceiling;Zimmerdecke
+floor;Fußboden
+key;Schlüssel
+wallet;Geldbörse
+umbrella;Regenschirm
+bottle;Flasche
+knife;Messer
+fork;Gabel
+spoon;Löffel
+plate;Teller
+cup;Tasse
+towel;Handtuch
+pillow;Kopfkissen
+blanket;Decke
+clothes;Kleidung
+shoes;Schuhe
+jacket;Jacke
+gloves;Handschuhe
+scarf;Schal
+hungry;hungrig
+thirsty;durstig
+tired;müde
+angry;wütend
+bored;gelangweilt
+busy;beschäftigt
+empty;leer
+full;voll
+early;früh
+outside;draußen
+inside;drinnen
+tomorrow;morgen
+yesterday;gestern
+always;immer
+never;nie
+sometimes;manchmal
+already;schon
+still;immer noch
+almost;fast
+enough;genug
+together;zusammen
+alone;allein
+probably;wahrscheinlich
+suddenly;plötzlich`)},
  tech:{label:"⚙️ Technik & Beruf",w:P(`tool;Werkzeug
 screw;Schraube
 nail;Nagel
@@ -162,7 +242,6 @@ to repair;reparieren
 to measure;messen
 to assemble;zusammenbauen
 safety goggles;Schutzbrille
-gloves;Handschuhe
 workshop;Werkstatt
 apprentice;Auszubildender
 apprenticeship;Ausbildung
@@ -171,7 +250,6 @@ employee;Arbeitnehmer
 wage;Lohn
 application;Bewerbung
 to apply for;sich bewerben um
-software;Software
 device;Gerät
 battery;Akku
 to charge;aufladen
@@ -179,7 +257,88 @@ reliable;zuverlässig
 efficient;effizient
 to invent;erfinden
 circuit;Stromkreis
-wire;Kabel / Draht`)},
+wire;Kabel / Draht
+screwdriver;Schraubendreher
+spanner;Schraubenschlüssel
+pliers;Zange
+tape measure;Maßband
+spirit level;Wasserwaage
+glue;Klebstoff
+sandpaper;Schleifpapier
+plank;Brett
+beam;Balken
+roof;Dach
+wall;Wand / Mauer
+window frame;Fensterrahmen
+ladder;Leiter
+scaffolding;Gerüst
+construction site;Baustelle
+blueprint;Bauplan
+to build;bauen
+to cut;schneiden
+to weld;schweißen
+to drill a hole;ein Loch bohren
+to tighten;festziehen
+to loosen;lösen / lockern
+to replace;ersetzen
+to install;einbauen / installieren
+to check;überprüfen
+to measure the length;die Länge messen
+gearbox;Getriebe
+exhaust;Auspuff
+windscreen;Windschutzscheibe
+bonnet;Motorhaube
+boot;Kofferraum
+steering wheel;Lenkrad
+headlight;Scheinwerfer
+oil change;Ölwechsel
+fuel;Kraftstoff
+engine failure;Motorschaden
+power supply;Stromversorgung
+voltage;Spannung
+switch;Schalter
+plug;Stecker
+socket;Steckdose
+fuse;Sicherung
+sensor;Sensor
+keyboard;Tastatur
+screen;Bildschirm
+password;Passwort
+to save a file;eine Datei speichern
+to delete;löschen
+to download;herunterladen
+to update;aktualisieren
+network;Netzwerk
+data;Daten
+storage;Speicher
+to program;programmieren
+malfunction;Störung
+maintenance;Wartung
+quality control;Qualitätskontrolle
+machine;Maschine
+to operate a machine;eine Maschine bedienen
+manual;Bedienungsanleitung
+warranty;Garantie
+supplier;Lieferant
+order;Auftrag / Bestellung
+delivery;Lieferung
+invoice;Rechnung
+deadline;Frist
+colleague;Kollege
+supervisor;Vorgesetzter
+shift;Schicht
+working hours;Arbeitszeit
+overtime;Überstunden
+job interview;Vorstellungsgespräch
+CV;Lebenslauf
+skills;Fähigkeiten
+experience;Erfahrung
+responsibility;Verantwortung
+to be responsible for;verantwortlich sein für
+health and safety;Arbeitsschutz
+protective clothing;Schutzkleidung
+injury;Verletzung
+first aid;Erste Hilfe`)},
  abi:{label:"🎓 Abi-Wortschatz (B2)",w:P(`to emphasise;betonen
 to convince;überzeugen
 to persuade;überreden
@@ -214,7 +373,91 @@ to illustrate;veranschaulichen
 to highlight;hervorheben
 immigrant;Einwanderer
 society;Gesellschaft
-government;Regierung`)},
+government;Regierung
+alliteration;Alliteration
+metaphor;Metapher
+simile;Vergleich (Stilmittel)
+exaggeration;Übertreibung
+anecdote;Anekdote
+juxtaposition;Gegenüberstellung
+emotive language;emotional aufgeladene Sprache
+sarcasm;Sarkasmus
+tension;Spannung
+climax;Höhepunkt
+setting;Schauplatz
+protagonist;Hauptfigur
+plot;Handlung
+first-person narrator;Ich-Erzähler
+omniscient narrator;allwissender Erzähler
+point of view;Erzählperspektive
+stanza;Strophe
+headline;Schlagzeile
+to argue;argumentieren
+to assume;annehmen
+to conclude;folgern
+to contradict;widersprechen
+to support a claim;eine Behauptung stützen
+to question;infrage stellen
+to point out;hervorheben / aufzeigen
+to refer to;sich beziehen auf
+to state;feststellen
+to warn;warnen
+to blame;die Schuld geben
+to benefit from;profitieren von
+to cope with;bewältigen
+to depend on;abhängen von
+to deal with;sich befassen mit
+to contribute to;beitragen zu
+to prevent;verhindern
+to affect;beeinflussen
+to increase;steigen / erhöhen
+to decrease;sinken / verringern
+advantage;Vorteil
+disadvantage;Nachteil
+solution;Lösung
+challenge;Herausforderung
+opportunity;Gelegenheit / Chance
+threat;Bedrohung
+environment;Umwelt
+climate change;Klimawandel
+pollution;Verschmutzung
+renewable energy;erneuerbare Energie
+globalisation;Globalisierung
+poverty;Armut
+wealth;Reichtum
+education;Bildung
+equality;Gleichheit
+discrimination;Diskriminierung
+prejudice;Vorurteil
+human rights;Menschenrechte
+freedom of speech;Meinungsfreiheit
+democracy;Demokratie
+election;Wahl
+to vote;wählen / abstimmen
+citizen;Bürger
+law;Gesetz
+crime;Verbrechen
+privacy;Privatsphäre
+surveillance;Überwachung
+social media;soziale Medien
+artificial intelligence;künstliche Intelligenz
+identity;Identität
+heritage;Erbe
+minority;Minderheit
+majority;Mehrheit
+diverse;vielfältig
+controversial;umstritten
+convincing;überzeugend
+biased;voreingenommen
+objective;sachlich / objektiv
+crucial;entscheidend
+significant;bedeutend
+nevertheless;dennoch
+furthermore;außerdem
+whereas;wohingegen
+therefore;deshalb
+consequently;folglich
+in contrast;im Gegensatz dazu`)},
  false:{label:"🪤 False Friends",w:P(`to become;werden
 gift;Geschenk
 handy;praktisch
@@ -239,7 +482,52 @@ irritated;verärgert
 publicity;Werbung
 public;öffentlich
 to control;kontrollieren / steuern
-to check;überprüfen`).filter((x,i,a)=>a.findIndex(y=>y[0]===x[0])===i)},
+to check;überprüfen
+brief;kurz
+briefcase;Aktentasche
+letter;Brief
+city;Großstadt
+chips;Pommes frites
+crisps;Kartoffelchips
+dome;Kuppel
+cathedral;Dom
+to fast;fasten
+almost;fast
+gymnasium;Turnhalle
+grammar school;Gymnasium
+hose;Schlauch
+trousers;Hose
+kind;freundlich
+child;Kind
+lack;Mangel
+varnish;Lack
+mist;Nebel
+rubbish;Mist / Müll
+note;Notiz / Geldschein
+mark;Note (Schulnote)
+oversight;Versehen
+overview;Übersicht
+to overhear;zufällig mitbekommen
+to oversee;beaufsichtigen
+photographer;Fotograf
+photograph;Foto
+rent;Miete
+pension;Rente
+sympathetic;mitfühlend
+likeable;sympathisch
+to wander;umherstreifen
+to hike;wandern
+warehouse;Lager / Lagerhalle
+department store;Kaufhaus
+will;Wille
+to want;wollen
+spare;übrig / Ersatz-
+to save;sparen / retten
+consequent;daraus folgend
+consistent;konsequent
+curious;neugierig
+strange;kurios / seltsam
+fat;dick`)},
  irr:{label:"⏳ Irregular Verbs",w:P(`go – went;gehen
 buy – bought;kaufen
 catch – caught;fangen
@@ -253,7 +541,7 @@ leave – left;verlassen
 lose – lost;verlieren
 meet – met;treffen
 pay – paid;bezahlen
-ride – rode;reiten / fahren
+ride – rode;reiten / Rad fahren
 run – ran;rennen
 sell – sold;verkaufen
 send – sent;schicken
@@ -269,14 +557,246 @@ drive – drove;fahren (Auto)
 build – built;bauen
 break – broke;brechen
 begin – began;beginnen
-find – found;finden`)},
+find – found;finden
+be – was/were;sein
+become – became;werden
+bite – bit;beißen
+blow – blew;blasen / wehen
+come – came;kommen
+cost – cost;kosten
+cut – cut;schneiden
+dig – dug;graben
+do – did;tun / machen
+draw – drew;zeichnen
+dream – dreamt;träumen
+drink – drank;trinken
+eat – ate;essen
+fight – fought;kämpfen
+fly – flew;fliegen
+forbid – forbade;verbieten
+forget – forgot;vergessen
+forgive – forgave;vergeben
+freeze – froze;frieren
+get – got;bekommen
+give – gave;geben
+grow – grew;wachsen
+hang – hung;hängen
+have – had;haben
+hear – heard;hören
+hide – hid;verstecken
+hit – hit;schlagen / treffen
+hold – held;halten
+hurt – hurt;verletzen
+keep – kept;behalten
+know – knew;wissen / kennen
+lay – laid;legen
+lead – led;führen
+lend – lent;verleihen
+let – let;lassen
+lie – lay;liegen
+light – lit;anzünden
+make – made;machen / herstellen
+mean – meant;bedeuten / meinen
+put – put;stellen / legen
+read – read;lesen
+ring – rang;klingeln
+rise – rose;steigen / aufgehen
+say – said;sagen
+see – saw;sehen
+seek – sought;suchen
+shake – shook;schütteln
+shine – shone;scheinen
+shoot – shot;schießen
+shut – shut;schließen
+sit – sat;sitzen
+speak – spoke;sprechen
+spend – spent;ausgeben / verbringen
+stand – stood;stehen
+stick – stuck;kleben / stecken
+sting – stung;stechen
+strike – struck;schlagen / streiken
+swear – swore;schwören / fluchen
+take – took;nehmen
+tear – tore;zerreißen
+tell – told;erzählen
+wake – woke;aufwachen
+win – won;gewinnen`)},
+ travel:{label:"✈️ Travel & Holidays",w:P(`luggage;Gepäck
+suitcase;Koffer
+passport;Reisepass
+ticket;Fahrkarte
+departure;Abfahrt / Abflug
+arrival;Ankunft
+delay;Verspätung
+to book;buchen
+booking;Buchung
+accommodation;Unterkunft
+youth hostel;Jugendherberge
+campsite;Campingplatz
+tent;Zelt
+single room;Einzelzimmer
+double room;Doppelzimmer
+reception;Empfang / Rezeption
+to check in;einchecken
+to check out;auschecken
+boarding pass;Bordkarte
+gate;Flugsteig
+flight;Flug
+to take off;abheben (Flugzeug)
+to land;landen
+platform;Bahnsteig
+return ticket;Rückfahrkarte
+single ticket;einfache Fahrkarte
+timetable;Fahrplan
+to change trains;umsteigen
+underground;U-Bahn
+ferry;Fähre
+coach;Reisebus
+sightseeing;Besichtigung
+tourist information;Touristeninformation
+guided tour;Führung
+landmark;Wahrzeichen
+souvenir;Andenken
+abroad;im Ausland
+foreign;fremd / ausländisch
+currency;Währung
+to exchange money;Geld wechseln
+border;Grenze
+customs;Zoll
+sunscreen;Sonnencreme
+beach;Strand
+coast;Küste
+island;Insel
+mountains;Gebirge / Berge
+lake;See
+valley;Tal
+countryside;Land (ländliche Gegend)
+sunburn;Sonnenbrand
+to get lost;sich verirren
+directions;Wegbeschreibung
+crossroads;Kreuzung
+traffic lights;Ampel
+straight on;geradeaus
+to turn left;links abbiegen
+opposite;gegenüber
+next to;neben
+round the corner;um die Ecke`)},
+ feel:{label:"💬 Character & Feelings",w:P(`shy;schüchtern
+brave;mutig
+lazy;faul
+hard-working;fleißig
+honest;ehrlich
+reliable;zuverlässig
+selfish;egoistisch
+generous;großzügig
+jealous;eifersüchtig
+proud;stolz
+ashamed;beschämt
+confident;selbstbewusst
+stubborn;stur
+patient;geduldig
+impatient;ungeduldig
+rude;unhöflich
+polite;höflich
+cheerful;fröhlich
+moody;launisch
+grumpy;mürrisch
+curious;neugierig
+ambitious;ehrgeizig
+caring;fürsorglich
+sensitive;empfindlich / einfühlsam
+arrogant;arrogant
+modest;bescheiden
+funny;lustig
+serious;ernst
+calm;ruhig / gelassen
+nervous;nervös
+worried;besorgt
+scared;verängstigt
+lonely;einsam
+disappointed;enttäuscht
+embarrassed;verlegen / peinlich berührt
+relieved;erleichtert
+excited;aufgeregt / begeistert
+annoyed;genervt
+furious;wütend
+grateful;dankbar
+hopeful;hoffnungsvoll
+desperate;verzweifelt
+confused;verwirrt
+surprised;überrascht
+satisfied;zufrieden
+upset;aufgebracht / traurig
+homesick;heimwehkrank
+in love;verliebt
+heartbroken;todunglücklich
+to feel sorry for;Mitleid haben mit
+to get on well with;sich gut verstehen mit
+to fall out with;sich zerstreiten mit
+to trust;vertrauen
+to admire;bewundern
+to envy;beneiden
+to apologise;sich entschuldigen
+to forgive;verzeihen
+to comfort;trösten
+to encourage;ermutigen`)},
+ phrasal:{label:"🧩 Phrasal Verbs",w:P(`to give up;aufgeben
+to look after;sich kümmern um
+to look up;nachschlagen
+to find out;herausfinden
+to turn on;einschalten
+to turn off;ausschalten
+to turn down;ablehnen / leiser stellen
+to put on;anziehen (Kleidung)
+to take off;ausziehen (Kleidung)
+to pick up;abholen / aufheben
+to set up;einrichten / aufbauen
+to break down;kaputtgehen / zusammenbrechen
+to carry on;weitermachen
+to come up with;sich ausdenken
+to run out of;ausgehen (Vorrat)
+to put off;verschieben
+to call off;absagen
+to fill in;ausfüllen
+to hand in;abgeben
+to get over;über etwas hinwegkommen
+to grow up;aufwachsen
+to look forward to;sich freuen auf
+to make up;erfinden / sich versöhnen
+to point out;hinweisen auf
+to put up with;sich abfinden mit / ertragen
+to show off;angeben
+to sort out;klären / regeln
+to take part in;teilnehmen an
+to throw away;wegwerfen
+to try on;anprobieren
+to work out;trainieren / herausfinden
+to get along;miteinander auskommen
+to go on;weitergehen / passieren
+to hang out;abhängen / Zeit verbringen
+to calm down;sich beruhigen
+to cheer up;aufmuntern
+to look out;aufpassen
+to bring up;ansprechen / großziehen
+to come across;zufällig finden
+to fall behind;in Rückstand geraten
+to keep up with;mithalten mit
+to let down;enttäuschen
+to log in;sich anmelden
+to log out;sich abmelden
+to slow down;langsamer werden
+to speed up;beschleunigen
+to stand out;herausstechen
+to turn up;auftauchen / lauter stellen
+to wake up;aufwachen
+to write down;aufschreiben`)},
 };
-let st=LW.load("vd-st",{packs:["basic"],dir:"de",hp:7,lay:"face",n1:"",n2:"",own:"",cls:""});
+let st=LW.load("vd-st",{packs:["basic"],dir:"de",hp:7,lay:"face",n1:"",n2:"",own:"",cls:""});if(st.music===undefined)st.music=true;
 const save=()=>LW.save("vd-st",st);
 $("#packs").innerHTML=Object.entries(PACKS).map(([k,p])=>`<button data-p="${k}">${p.label} <small>(${p.w.length})</small></button>`).join("")+`<button data-p="own">✏️ Eigene</button>`;
 const tog=(sel,key,multi)=>document.querySelectorAll(sel).forEach(b=>{const v=b.dataset[Object.keys(b.dataset)[0]];b.setAttribute("aria-pressed",multi?st[key].includes(v):String(st[key])===v);});
 const paint=()=>{tog("[data-p]","packs",1);tog("[data-d]","dir");tog("[data-h]","hp");tog("[data-l]","lay");};
-document.querySelectorAll("[data-p]").forEach(b=>b.onclick=()=>{const v=b.dataset.p;st.packs=st.packs.includes(v)?st.packs.filter(x=>x!==v):st.packs.concat(v);if(!st.packs.length)st.packs=[v];save();paint();S.tap();});
+document.querySelectorAll("[data-p]").forEach(b=>b.onclick=()=>{const v=b.dataset.p;st.packs=st.packs.includes(v)?st.packs.filter(x=>x!==v):st.packs.concat(v);if(!st.packs.length)st.packs=[v];save();paint();ARC.blip();});
 document.querySelectorAll("[data-d]").forEach(b=>b.onclick=()=>{st.dir=b.dataset.d;save();paint();S.tap();});
 document.querySelectorAll("[data-h]").forEach(b=>b.onclick=()=>{st.hp=+b.dataset.h;save();paint();S.tap();});
 document.querySelectorAll("[data-l]").forEach(b=>b.onclick=()=>{st.lay=b.dataset.l;save();paint();S.tap();});
@@ -286,6 +806,40 @@ const cls=LW.classes();$("#cls").innerHTML=cls.length?cls.map((c,i)=>`<option va
 $("#rnd").onclick=()=>{const c=cls[+$("#cls").value];if(!c||c.names.length<2)return;const [a,b]=LW.shuffle(c.names);$("#n1").value=st.n1=a;$("#n2").value=st.n2=b;save();S.dice();};
 $("#sound").onclick=()=>{LW.setSound(!LW.soundOn);ps();};const ps=()=>$("#sound").textContent=LW.soundOn?"🔊 Sound":"🔇 Sound";ps();
 
+
+/* ---------- Arcade-Sounds & Chiptune-Musik (alles live erzeugt, keine Dateien) ---------- */
+const T=LW.tone,N=LW.noise;
+const ARC={
+  blip:()=>T(1320,.05,{type:"square",vol:.06}),
+  coin:()=>{T(988,.08,{type:"square",vol:.08});T(1319,.35,{type:"square",vol:.08,at:.08});},
+  round:()=>[523,659,784,1047].forEach((f,i)=>T(f,.12,{type:"square",vol:.07,at:i*.07})),
+  fight:()=>{T(196,.5,{type:"sawtooth",vol:.09});T(392,.5,{type:"square",vol:.06});N(.3,{f:600,vol:.1});},
+  hit:()=>{T(900,.16,{type:"square",vol:.1,to:120});N(.12,{f:1800,q:.7,vol:.18});T(70,.2,{type:"square",vol:.12,to:40,at:.02});},
+  wrong:()=>{T(220,.14,{type:"square",vol:.08});T(165,.28,{type:"square",vol:.08,at:.14});},
+  ko:()=>[784,659,523,392,262].forEach((f,i)=>T(f,.18,{type:"square",vol:.09,at:i*.12})),
+  win:()=>{const m=[523,523,523,659,784,0,659,784,1047];m.forEach((f,i)=>f&&T(f,.2,{type:"square",vol:.08,at:.7+i*.13}));[262,330,392,523].forEach((f,i)=>T(f,.6,{type:"triangle",vol:.08,at:.7+i*.26}));},
+};
+const Music=(()=>{
+  const BPM=148,S16=60/BPM/4;let timer=null,bar=0;
+  const CH=[[220,262,330],[175,220,262],[262,330,392],[196,247,294]]; // Am F C G
+  const LEAD=[
+    [880,0,1047,880,0,784,880,0,659,0,784,880,0,1047,1175,0],
+    [698,0,880,698,0,659,698,0,523,0,659,698,0,880,1047,0],
+    [784,0,1047,784,0,659,784,0,523,0,659,784,0,1047,1319,0],
+    [784,0,988,784,0,587,784,0,494,0,587,784,988,1175,988,784]];
+  function playBar(){
+    if(!st.music||!LW.soundOn)return;
+    const c=bar%4,ch=CH[c],lead=LEAD[(bar>>2)%2?c:c];
+    for(let i=0;i<16;i++){const at=i*S16;
+      if(lead[i])T(lead[i]*((bar>>3)%2?1:1),S16*.9,{type:"square",vol:.032,at,atk:.005});
+      if(i%2===0)T(ch[0]/2*(i%4===0?1:2),S16*1.6,{type:"triangle",vol:.09,at});
+      if(i%4===0)T(140,.12,{type:"square",vol:.07,to:45,at});
+      if(i%8===4)N(.09,{f:2400,q:.6,vol:.07,at});
+      if(i%2===1)N(.03,{f:7000,q:1,vol:.025,at});
+      if(i%4===2)T(ch[1+(i>>3)%2]*2,S16*.6,{type:"square",vol:.018,at});}
+    bar++;}
+  return{start(){if(timer)return;bar=0;playBar();timer=setInterval(playBar,S16*16*1000);},stop(){clearInterval(timer);timer=null;},get on(){return !!timer;}};
+})();
 /* ---------- Spiel ---------- */
 let words=[],deck=[],sc=[0,0],cur=null,round=0,locked=[false,false],busy=false,log=[];
 function build(){let w=[];st.packs.forEach(p=>{if(p==="own")w=w.concat(P(st.own));else w=w.concat(PACKS[p].w);});
@@ -295,14 +849,18 @@ $("#go").onclick=()=>{words=build();if(words.length<6){alert("Bitte mindestens 6
   const a=$("#arena");a.className="arena on "+st.lay;$("#setup").style.display="none";
   $("#a1").textContent=st.n1||"Team Rot";$("#a2").textContent=st.n2||"Team Blau";
   try{document.documentElement.requestFullscreen&&document.documentElement.requestFullscreen().catch(()=>{});}catch(e){}
-  LW._wantWake=true;LW.wake(true);hud();S.bell();setTimeout(next,600);};
+  LW._wantWake=true;LW.wake(true);hud();ARC.coin();introFight();};
+function introFight(){busy=true;[1,2].forEach(p=>{$("#q"+p).innerHTML="";$("#o"+p).innerHTML="";});
+  const show=(t,snd,d)=>setTimeout(()=>{fx(0,t);fx(1,t);snd();},d);
+  show("READY?",ARC.round,350);show("FIGHT!",ARC.fight,1350);
+  setTimeout(()=>{if(st.music)Music.start();next();},2000);}
 function hud(){[0,1].forEach(i=>{$("#s"+(i+1)).textContent=sc[i];$("#hp"+(2-i)).style.width=(100-sc[i]/st.hp*100)+"%";});}
 function next(){
   if(!deck.length)deck=LW.shuffle(words);
   const w=deck.pop(),dir=st.dir==="mix"?LW.pick(["de","en"]):st.dir,qi=dir==="de"?1:0,ai=1-qi;
-  const others=LW.shuffle(words.filter(x=>x!==w&&x[ai]!==w[ai])).slice(0,3).map(x=>x[ai]);
+  const others=LW.shuffle(words.filter(x=>x!==w&&x[ai]!==w[ai]&&x[qi]!==w[qi])).slice(0,3).map(x=>x[ai]);
   cur={w,q:w[qi],a:w[ai],opts:[w[ai],...others],dir};round++;locked=[false,false];busy=false;
-  $("#rd").textContent="ROUND "+round;
+  $("#rd").textContent="ROUND "+round;if(round>1)ARC.blip();
   [1,2].forEach(p=>{$("#h"+p).classList.remove("locked");$("#q"+p).innerHTML=`<small>${dir==="de"?"Say it in English":"Auf Deutsch?"}</small>${esc(cur.q)}`;
     $("#o"+p).innerHTML=LW.shuffle(cur.opts).map(o=>`<button>${esc(o)}</button>`).join("");
     $("#o"+p).querySelectorAll("button").forEach(b=>b.onpointerdown=e=>{e.preventDefault();answer(p-1,b);});});
@@ -310,23 +868,25 @@ function next(){
 function fx(p,t){const f=$("#f"+(p+1));f.textContent=t;f.classList.remove("show");void f.offsetWidth;f.classList.add("show");}
 function answer(p,b){
   if(busy||locked[p])return;
-  if(b.textContent===cur.a){busy=true;b.classList.add("ok");sc[p]++;hud();S.punch();fx(p,LW.pick(["HIT!","POW!","WHAM!","NICE!"]));
+  if(b.textContent===cur.a){busy=true;b.classList.add("ok");sc[p]++;hud();ARC.hit();fx(p,LW.pick(["HIT!","POW!","WHAM!","NICE!"]));
     const o=$("#h"+(2-p));o.classList.remove("shake");void o.offsetWidth;o.classList.add("shake");
     log.push([cur.q,cur.a,p]);
     document.querySelectorAll(`#o${2-p} button`).forEach(x=>{if(x.textContent===cur.a)x.classList.add("ok");});
     if(sc[p]>=st.hp)return setTimeout(()=>ko(p),700);
     setTimeout(next,1100);}
-  else{b.classList.add("no");locked[p]=true;$("#h"+(p+1)).classList.add("locked");S.buzz();
+  else{b.classList.add("no");locked[p]=true;$("#h"+(p+1)).classList.add("locked");ARC.wrong();
     if(locked[0]&&locked[1]){busy=true;log.push([cur.q,cur.a,-1]);document.querySelectorAll(".opts button").forEach(x=>{if(x.textContent===cur.a)x.classList.add("ok");});setTimeout(next,1500);}}
 }
 function ko(p){$("#win").innerHTML=esc(p?($("#a2").textContent):($("#a1").textContent))+"<br>WINS!";
   $("#review").innerHTML="<b>Die Wörter dieser Runde:</b><br>"+log.map(l=>`${l[2]<0?"❔":l[2]?"🔵":"🔴"} ${esc(l[0])} → <b>${esc(l[1])}</b>`).join("<br>");
-  $("#ko").classList.add("on");S.fanfare();setTimeout(()=>S.applause(),700);}
+  $("#ko").classList.add("on");Music.stop();ARC.ko();ARC.win();}
 $("#skip").onclick=()=>{if(!busy){log.push([cur.q,cur.a,-1]);next();}};
 $("#quit").onclick=()=>{if(confirm("Spiel beenden?"))menu();};
 $("#again").onclick=()=>{$("#ko").classList.remove("on");$("#go").click();};
+$("#mus").onclick=()=>{st.music=!st.music;save();pm();if(st.music&&$("#arena").classList.contains("on"))Music.start();else Music.stop();};
+const pm=()=>$("#mus").textContent=st.music?"🎵 Musik an":"🔇 Musik aus";pm();
 $("#menu").onclick=e=>{e.preventDefault();menu();};
-function menu(){$("#ko").classList.remove("on");$("#arena").className="arena";$("#setup").style.display="";LW.wake(false);try{document.fullscreenElement&&document.exitFullscreen();}catch(e){}}
+function menu(){Music.stop();$("#ko").classList.remove("on");$("#arena").className="arena";$("#setup").style.display="";LW.wake(false);try{document.fullscreenElement&&document.exitFullscreen();}catch(e){}}
 LW.help("Word Fighters – so geht's","Vokabel-Duell für zwei Spieler oder zwei Teams an EINEM Gerät.",LW.steps([["Spieler eintragen","Zwei Namen oder Teams – oder per 🎲 aus deiner Klasse losen."],["Wortpaket wählen","z. B. Technik & Beruf, Abi-Wortschatz – oder eigene Liste (englisch ; deutsch)."],["Aufstellung wählen","„iPad liegt“: Spieler sitzen sich gegenüber, die obere Hälfte steht auf dem Kopf. „Nebeneinander“: für Laptop/Beamer."],["Kämpfen!","Wer zuerst die richtige Übersetzung tippt, trifft. Falsch getippt = diese Runde gesperrt. Wer zuerst die eingestellten Treffer hat, gewinnt (K.O.)."]])+`<h3>Ideen für den Unterricht</h3><ul><li><b>Turnier:</b> Gewinner bleibt sitzen, der Nächste fordert heraus.</li><li><b>Team-Modus am Beamer:</b> zwei Teamkapitäne an Laptop/Tablet, die Teams rufen rein.</li><li><b>Wiederholung:</b> Nach dem K.O. zeigt eine Liste alle Wörter der Runde.</li></ul>`,true);
 }
 </script>
