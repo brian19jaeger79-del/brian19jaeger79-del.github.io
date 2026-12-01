@@ -112,6 +112,39 @@ h1 .k{color:transparent}
 @keyframes fx{0%{opacity:1;transform:translate(120%,-50%) scale(1)}100%{opacity:0;transform:translate(120%,-50%) scale(12)}}
 .mat.shake{animation:shake .35s .42s}
 @keyframes shake{25%{transform:translate(-6px,3px)}50%{transform:translate(5px,-3px)}75%{transform:translate(-3px,2px)}}
+
+/* Varianten der Kampf-Animation */
+.kick.spin .fighter{animation:kspin .62s cubic-bezier(.25,.8,.3,1) forwards,kout .35s ease-in 1s forwards}
+@keyframes kspin{0%{transform:translate(-170%,-50%) rotate(0)}100%{transform:translate(-78%,-50%) rotate(720deg)}}
+.kick.salto .fighter{animation:ksalto .66s cubic-bezier(.3,.7,.4,1) forwards,kout .35s ease-in 1s forwards}
+@keyframes ksalto{0%{transform:translate(-170%,10%) rotate(0)}45%{transform:translate(-125%,-130%) rotate(-200deg)}100%{transform:translate(-78%,-50%) rotate(-360deg)}}
+.kick.punch .fighter{animation:kpunch .45s cubic-bezier(.2,1.4,.4,1) forwards,kout .35s ease-in .95s forwards}
+@keyframes kpunch{0%{transform:translate(-150%,-50%) scale(.9)}100%{transform:translate(-72%,-50%) scale(1)}}
+.kick .board i:nth-child(n+3){display:none}
+.kick.c5 .board{width:min(20vw,160px)}
+.kick.c5 .board i{width:45%}.kick.c5 .board i:nth-child(n+3){display:block}
+.kick.c5 .board i:nth-child(1),.kick.c5 .board i:nth-child(2){left:0;right:auto}
+.kick.c5 .board i:nth-child(3),.kick.c5 .board i:nth-child(4){right:0;left:auto}
+.kick.c5 .board i:nth-child(3){top:0;animation:bt .7s .46s cubic-bezier(.3,.7,.4,1) forwards}
+.kick.c5 .board i:nth-child(4){bottom:0;animation:bb .7s .46s cubic-bezier(.3,.7,.4,1) forwards}
+.kick.c3 .boom{font-size:clamp(44px,8.5vw,96px)}
+.kick.c5 .boom{font-size:clamp(52px,10vw,120px);color:#fff3b0;-webkit-text-stroke:4px #e0322b}
+.kick.c5 .flashx{animation-duration:.7s}
+.kick .spark{position:absolute;left:50%;top:46%;font-size:28px;color:#ffd36e;opacity:0;animation:spark .8s .42s ease-out forwards}
+@keyframes spark{0%{opacity:1;transform:translate(60%,-50%)}100%{opacity:0;transform:translate(calc(60% + var(--dx)),calc(-50% + var(--dy))) rotate(200deg)}}
+.mat.shake2{animation:shake2 .5s .42s}
+@keyframes shake2{20%{transform:translate(-12px,6px) rotate(-1deg)}40%{transform:translate(10px,-6px) rotate(1deg)}60%{transform:translate(-8px,4px)}80%{transform:translate(5px,-2px)}}
+/* Falsche Antwort: selbst getroffen */
+.ouch{position:fixed;inset:0;z-index:50;pointer-events:none;overflow:hidden}
+.ouch .fighter{position:absolute;left:50%;top:44%;width:min(30vw,240px);transform:translate(-50%,-50%);animation:hit .9s cubic-bezier(.3,.6,.4,1) forwards,kout2 .4s ease-in 1.15s forwards}
+@keyframes hit{0%{transform:translate(-150%,-50%)}30%{transform:translate(-50%,-50%) rotate(0)}42%{transform:translate(-40%,-55%) rotate(18deg)}100%{transform:translate(-10%,10%) rotate(96deg)}}
+@keyframes kout2{to{opacity:0}}
+.ouch .fist{position:absolute;right:-60px;top:36%;font-size:clamp(60px,10vw,110px);animation:fist .45s .12s cubic-bezier(.2,1.3,.4,1) forwards}
+@keyframes fist{0%{transform:translateX(0)}60%{transform:translateX(-46vw)}100%{transform:translateX(-30vw);opacity:0}}
+.ouch .stars{position:absolute;left:52%;top:38%;font-size:40px;opacity:0;animation:stars 1s .5s ease-out forwards}
+@keyframes stars{0%{opacity:0;transform:scale(.4)}30%{opacity:1;transform:scale(1) rotate(-20deg)}100%{opacity:0;transform:scale(1.2) rotate(40deg) translateY(-30px)}}
+.ouch .boom{position:absolute;left:50%;top:30%;transform:translate(-50%,-50%) scale(0);font:900 clamp(34px,6vw,70px) "Zen Kaku Gothic New";color:#fff;-webkit-text-stroke:3px #5a1f8a;text-shadow:0 5px 0 #1a0b2e;animation:boom2 .9s .35s cubic-bezier(.2,1.6,.4,1) forwards;white-space:nowrap}
+@keyframes boom2{40%{transform:translate(-50%,-50%) scale(1.1) rotate(5deg)}80%{opacity:1}100%{opacity:0;transform:translate(-50%,-60%) scale(1) rotate(5deg)}}
 @media(prefers-reduced-motion:reduce){.crane,.wing,.petal{animation:none}.petal{display:none}}
 </style>
 </head>
@@ -175,14 +208,48 @@ const FIGHTER=`<svg class="fighter" viewBox="0 0 400 260"><g fill="#120818" stro
  <path d="M124 160 L106 210 L86 250" stroke-width="28" fill="none"/>
  <path d="M64 244 h46 v14 h-50Z" stroke="none"/>
 </g><g stroke="#ffd36e" stroke-width="5" stroke-linecap="round" opacity=".85"><path d="M220 112 h-70"/><path d="M234 152 h-96"/><path d="M210 178 h-56"/></g></svg>`;
+
+const PUNCH=`<svg class="fighter" viewBox="0 0 400 260"><g fill="#120818" stroke="#120818" stroke-linecap="round" stroke-linejoin="round">
+ <circle cx="170" cy="58" r="25" stroke="none"/><path d="M152 52 h38 v10 h-38Z" fill="#e0322b" stroke="none"/><path d="M153 57 q-28 -6 -46 6 q20 -1 32 5 q-22 4 -34 16 q24 -8 48 -19Z" fill="#e0322b" stroke="none"/>
+ <path d="M156 84 L200 96 L196 156 L150 160 L140 120Z" stroke-width="6"/><path d="M146 150 L200 148 L200 162 L148 166Z" fill="#e0322b" stroke="none"/>
+ <path d="M192 104 L270 104 L338 100" stroke-width="20" fill="none"/><circle cx="350" cy="100" r="15" stroke="none"/>
+ <path d="M160 102 L128 130 L150 140" stroke-width="18" fill="none"/><circle cx="154" cy="140" r="11" stroke="none"/>
+ <path d="M190 160 L236 200 L262 248" stroke-width="28" fill="none"/><path d="M150 162 L110 206 L70 246" stroke-width="28" fill="none"/>
+ <path d="M248 244 h48 v14 h-52Z M48 240 h44 v14 h-48Z" stroke="none"/>
+</g><g stroke="#ffd36e" stroke-width="5" stroke-linecap="round" opacity=".85"><path d="M260 82 h-60"/><path d="M280 122 h-80"/></g></svg>`;
+const STAND=`<svg class="fighter" viewBox="0 0 200 260"><g fill="#120818" stroke="#120818" stroke-linecap="round" stroke-linejoin="round">
+ <circle cx="100" cy="40" r="22" stroke="none"/><path d="M84 34 h34 v9 h-34Z" fill="#e0322b" stroke="none"/>
+ <path d="M80 66 L120 66 L124 140 L76 140Z" stroke-width="6"/><path d="M74 132 h52 v12 h-52Z" fill="#e0322b" stroke="none"/>
+ <path d="M84 76 L62 104 L80 70" stroke-width="16" fill="none"/><path d="M116 76 L140 100 L128 66" stroke-width="16" fill="none"/>
+ <path d="M90 144 L76 198 L66 250" stroke-width="24" fill="none"/><path d="M112 144 L126 198 L138 250" stroke-width="24" fill="none"/>
+ <path d="M44 244 h36 v12 h-38Z M126 244 h36 v12 h-38Z" stroke="none"/></g></svg>`;
+const drum=(t,v)=>{LW.tone(120,.32,{type:"sine",vol:v||.32,to:48,at:t});LW.noise&&LW.noise(.06,{vol:.12,at:t});};
+let lastMove="";
 const KIAI=["HAI-YAH!","KIAI!","OSU!","HI-YAH!","ICHIBAN!"];
 function kick(streak){
   if(matchMedia("(prefers-reduced-motion: reduce)").matches){wood();return;}
-  const k=document.createElement("div");k.className="kick";
-  k.innerHTML=FIGHTER+`<div class="board"><i></i><i></i></div><div class="flashx"></div><div class="boom">${streak>=3?"COMBO ×"+streak+"!":LW.pick(KIAI)}</div>`;
-  document.body.appendChild(k);S.whoosh&&S.whoosh();setTimeout(()=>{wood();LW.tone(140,.25,{type:"square",vol:.12,to:60});LW.noise&&LW.noise(.18,{vol:.25});},420);
-  const m=document.querySelector(".mat");if(m){m.classList.remove("shake");void m.offsetWidth;m.classList.add("shake");}
-  setTimeout(()=>k.remove(),1500);
+  const moves=["side","spin","salto","punch"].filter(m=>m!==lastMove),mv=LW.pick(moves);lastMove=mv;
+  const lvl=streak>=5?"c5 c3":streak>=3?"c3":"";
+  const k=document.createElement("div");k.className="kick "+(mv==="side"?"":mv)+" "+lvl;
+  const txt=streak>=7?"DRAGON COMBO ×"+streak+"!":streak>=5?"MEGA COMBO ×"+streak+"!":streak>=3?"COMBO ×"+streak+"!":LW.pick(KIAI);
+  const nsp=streak>=5?12:streak>=3?6:0;let sp="";for(let i=0;i<nsp;i++){const a=i/nsp*Math.PI*2,d=120+Math.random()*120;sp+=`<span class="spark" style="--dx:${Math.cos(a)*d}px;--dy:${Math.sin(a)*d}px">✦</span>`;}
+  k.innerHTML=(mv==="punch"?PUNCH:FIGHTER)+`<div class="board"><i></i><i></i><i></i><i></i></div><div class="flashx"></div>${sp}<div class="boom">${txt}</div>`;
+  document.body.appendChild(k);S.whoosh&&S.whoosh();if(mv==="spin"||mv==="salto")setTimeout(()=>S.whoosh&&S.whoosh(),220);
+  const hitT=mv==="punch"?330:420;
+  setTimeout(()=>{wood();LW.tone(140,.25,{type:"square",vol:.1,to:60});LW.noise&&LW.noise(.18,{vol:.22});
+    const n=Math.min(5,Math.max(1,streak-1));for(let i=0;i<n;i++)drum(.08+i*.11,.22+i*.03);if(streak>=5)setTimeout(gong,120+n*110);},hitT);
+  const m=document.querySelector(".mat");if(m){m.classList.remove("shake","shake2");void m.offsetWidth;m.classList.add(streak>=5?"shake2":"shake");}
+  setTimeout(()=>k.remove(),1600);
+}
+function ouch(){
+  S.bad();
+  if(matchMedia("(prefers-reduced-motion: reduce)").matches)return;
+  const o=document.createElement("div");o.className="ouch";
+  o.innerHTML=STAND+`<div class="fist">👊</div><div class="stars">💫</div><div class="boom">${LW.pick(["OUCH!","ITAI!","OOF!","AUTSCH!"])}</div>`;
+  document.body.appendChild(o);setTimeout(()=>{LW.tone(90,.3,{type:"sine",vol:.35,to:40});LW.noise&&LW.noise(.12,{vol:.18});},380);
+  setTimeout(()=>{LW.tone(70,.25,{type:"triangle",vol:.25,to:35});},800);
+  const m=document.querySelector(".mat");if(m){m.classList.remove("shake","shake2");void m.offsetWidth;m.classList.add("shake");}
+  setTimeout(()=>o.remove(),1700);
 }
 $("#sound").onclick=()=>{LW.setSound(!LW.soundOn);ps();};const ps=()=>$("#sound").textContent=LW.soundOn?"🔊 Sound":"🔇 Sound";ps();
 
@@ -272,7 +339,7 @@ function quiz(belt){
     $("#bk").onclick=e=>{e.preventDefault();home();};
     app.querySelectorAll("[data-v]").forEach(b=>b.onclick=()=>{
       const ok=b.dataset.v===q.a;app.querySelectorAll("[data-v]").forEach(x=>{x.disabled=true;if(x.dataset.v===q.a)x.classList.add("ok");});
-      if(ok){right++;streak++;kick(streak);}else{b.classList.add("no");streak=0;S.bad();}
+      if(ok){right++;streak++;kick(streak);}else{b.classList.add("no");streak=0;ouch();}
       $("#why").innerHTML=(ok?"✅ ":"❌ ")+q.why;$("#why").classList.add("on");$("#nx").hidden=false;
       $("#nx button").onclick=()=>{i++;next();};$("#nx button").focus();
     });
