@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><meta name="robots" content="noindex"><script src="/demo/demo-mode.js"></script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Exit Ticket · Herr Jaegers Lernwelt</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Space+Mono:wght@400;700&family=Figtree:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: Kino-/Konzertkarte am Ausgang – schnell, freundlich, ein bisschen Retro
+   IDEA: Jeder gibt beim Rausgehen ein Ticket ab; die Lehrkraft sieht den Stapel live
+   COLOUR/TYPE: Notausgang-Grün, Ticket-Creme, Stempelrot; Archivo Black + Space Mono + Figtree */
+:root{--bg:#0f3d2e;--bg2:#145c43;--green:#18b36b;--cream:#fff7e3;--ink:#1f2421;--red:#e0473c;--mut:#6c7a72;--gold:#ffc94a}
+*{box-sizing:border-box;min-width:0}
+html{background:var(--bg)}
+body{margin:0;color:var(--cream);font:17px/1.55 Figtree,system-ui,sans-serif;min-height:100vh;
+  background:radial-gradient(700px 360px at 85% 0%,rgba(24,179,107,.35),transparent 60%),linear-gradient(170deg,var(--bg2),var(--bg) 70%)}
+.wrap{max-width:1000px;margin:0 auto;padding:18px max(4vw,16px) 60px}
+a{color:var(--gold)}
+.top{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.back{font-weight:800;text-decoration:none}
+.pill{border:2px solid rgba(255,255,255,.25);background:rgba(255,255,255,.08);border-radius:999px;padding:6px 14px;font:700 14px Figtree;color:#fff;cursor:pointer}
+.sign{display:inline-flex;align-items:center;gap:14px;background:var(--green);color:#fff;border-radius:10px;padding:10px 20px;margin:28px 0 8px;box-shadow:0 0 40px rgba(24,179,107,.6),inset 0 0 0 4px rgba(255,255,255,.85)}
+.sign h1{font:400 clamp(30px,5vw,52px)/1 "Archivo Black";margin:0;letter-spacing:.04em}
+.run{font-size:clamp(30px,5vw,48px);animation:run .6s steps(2) infinite}
+@keyframes run{50%{transform:translateX(4px) scaleX(-1)}}
+.lede{opacity:.85;max-width:620px}
+.ticket{position:relative;background:var(--cream);color:var(--ink);border-radius:16px;padding:clamp(18px,3vw,28px);margin:18px 0;
+  -webkit-mask:radial-gradient(circle 14px at 0 50%,#0000 98%,#000) left/51% 100% no-repeat,radial-gradient(circle 14px at 100% 50%,#0000 98%,#000) right/51% 100% no-repeat;
+          mask:radial-gradient(circle 14px at 0 50%,#0000 98%,#000) left/51% 100% no-repeat,radial-gradient(circle 14px at 100% 50%,#0000 98%,#000) right/51% 100% no-repeat}
+.ticket .stub{font:700 13px "Space Mono";letter-spacing:.15em;color:var(--mut);text-transform:uppercase;border-bottom:2px dashed #e3d7b8;padding-bottom:8px;margin-bottom:12px;display:flex;justify-content:space-between;gap:10px}
+h2{font:400 24px/1.2 "Archivo Black";margin:0 0 10px}
+h3{font:800 18px Figtree;margin:16px 0 6px}
+label{font-weight:800;display:block;margin:12px 0 4px}
+input,select,textarea{font:inherit;color:var(--ink);background:#fff;border:2px solid #e3d7b8;border-radius:12px;padding:10px 12px;width:100%}
+textarea{min-height:90px;resize:vertical}
+input:focus,textarea:focus,select:focus{outline:none;border-color:var(--green)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:50px;padding:0 22px;border-radius:14px;border:0;background:var(--green);color:#fff;font:800 18px Figtree;cursor:pointer;box-shadow:0 4px 0 #0c6a3f}
+.btn:active{transform:translateY(3px);box-shadow:0 1px 0 #0c6a3f}
+.btn.ghost{background:#fff;color:var(--ink);border:2px solid #e3d7b8;box-shadow:none}
+.btn[disabled]{opacity:.5;pointer-events:none}
+.btns{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
+.q{border:2px solid #efe4c7;border-radius:14px;padding:12px 14px;margin:10px 0;background:#fffdf6}
+.q .qh{display:flex;justify-content:space-between;gap:10px;align-items:center}
+.q .qh b{font-size:15px;color:var(--mut);text-transform:uppercase;letter-spacing:.06em}
+.x{border:0;background:none;font-size:20px;cursor:pointer;color:var(--mut)}
+.add{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.add button{border:2px dashed #cdbf98;background:#fff;border-radius:999px;padding:8px 14px;font:700 15px Figtree;cursor:pointer;color:var(--ink)}
+.scale{display:flex;gap:8px;flex-wrap:wrap}
+.scale button{flex:1;min-width:58px;font-size:34px;padding:10px 0;border-radius:14px;border:3px solid #efe4c7;background:#fff;cursor:pointer;transition:transform .1s}
+.scale button[aria-pressed=true]{border-color:var(--green);background:#e2f7ec;transform:scale(1.08)}
+.mc{display:grid;gap:8px}
+.mc button{text-align:left;padding:12px 14px;border-radius:12px;border:3px solid #efe4c7;background:#fff;font:600 17px Figtree;cursor:pointer;color:var(--ink)}
+.mc button[aria-pressed=true]{border-color:var(--green);background:#e2f7ec}
+.codebox{display:grid;grid-template-columns:auto 1fr;gap:22px;align-items:center}
+.qr{width:210px;background:#fff;border-radius:12px;padding:6px}
+.qr svg{display:block;width:100%}
+.bigcode{font:400 clamp(44px,8vw,72px)/1 "Archivo Black";letter-spacing:.1em;color:var(--green)}
+.err{background:#fde8e8;color:#8e2222;border-radius:12px;padding:10px 14px;margin:12px 0;font-weight:700}
+.lw-setup{background:#fff4d6;color:var(--ink);border:2px dashed #e0a106;border-radius:14px;padding:14px 16px;margin:16px 0}
+.lw-setup a{color:#1d5fd0}
+.res{display:grid;gap:14px}
+.bars{display:grid;gap:6px}
+.bar{display:grid;grid-template-columns:44px 1fr 40px;gap:10px;align-items:center;font-weight:800}
+.bar span{font-size:26px}
+.bar i{display:block;height:26px;border-radius:8px;background:var(--green);transition:width .6s}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:10px}
+.card{background:#fff;border-radius:12px;padding:10px 12px;border:2px solid #efe4c7;font-size:16px}
+.card small{display:block;color:var(--mut);font-weight:700}
+.cloud{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:baseline;justify-content:center;padding:10px}
+.cloud span{font-weight:800;color:var(--bg2)}
+.avg{font:400 40px "Archivo Black";color:var(--green)}
+.stamp{position:relative;display:inline-block;font:400 34px "Archivo Black";color:var(--red);border:5px solid var(--red);border-radius:10px;padding:4px 18px;transform:rotate(-8deg);animation:stamp .45s cubic-bezier(.2,1.6,.4,1)}
+@keyframes stamp{from{transform:rotate(-8deg) scale(2.6);opacity:0}}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#fff;color:var(--ink);padding:10px 18px;border-radius:999px;font-weight:800;z-index:50}
+.big .card{font-size:20px}
+@media (max-width:640px){.codebox{grid-template-columns:1fr}}
+.delt{border:0;background:transparent;cursor:pointer;font-size:16px;padding:2px 6px;border-radius:8px;opacity:.7}.delt:hover{opacity:1;background:rgba(255,80,80,.15)}.delt.all{font:700 14px inherit;opacity:.8;border:1px solid rgba(200,60,60,.4)}
+</style>
+</head>
+<body>
+<script src="/demo/warp-in.js"></script>
+<div class="wrap">
+  <div class="top"><a class="back" href="/demo/#englisch">← Lerngalaxie</a>
+    <div style="display:flex;gap:8px"><button class="pill" id="sound"></button><button class="pill" id="who"></button></div></div>
+  <main id="app"></main>
+</div>
+<script src="/demo/lib/tools-config.js"></script>
+<script src="/demo/lib/qr.js"></script>
+<script src="/demo/lib/lw-kit.js"></script>
+<script>
+{
+const $=(s,r=document)=>r.querySelector(s),app=$("#app"),esc=LW.esc,S=LW.sfx,MINE="et-mine";
+app.addEventListener("click",async e=>{const b=e.target.closest("[data-delt]");if(!b)return;e.preventDefault();
+  const all=b.dataset.delt==="*",l=LW.load(MINE,[]),hit=all?l:l.filter(x=>x.code===b.dataset.delt);
+  if(!hit.length||!confirm(all?"Alle "+hit.length+" früheren Tickets samt Antworten löschen?":"„"+hit[0].title+"“ (Ticket "+hit[0].code+") samt allen Antworten löschen?"))return;
+  b.disabled=true;for(const m of hit){try{await LW.tools("remove",{code:m.code,secret:m.secret,all:true});}catch(err){}}
+  LW.save(MINE,all?[]:l.filter(x=>x.code!==b.dataset.delt));S.pop&&S.pop();tHome();});
+const toast=t=>{const d=document.createElement("div");d.className="toast";d.textContent=t;document.body.append(d);setTimeout(()=>d.remove(),2400);};
+$("#sound").onclick=()=>{LW.setSound(!LW.soundOn);ps();if(LW.soundOn)S.pop();};const ps=()=>$("#sound").textContent=LW.soundOn?"🔊 Sound":"🔇 Sound";ps();
+const isT=()=>location.hash.startsWith("#lehrer");
+$("#who").onclick=()=>{location.hash=isT()?"":"lehrer";};addEventListener("hashchange",route);
+const FACES=["😣","😕","😐","🙂","🤩"];
+const PRESETS={
+  scale:{type:"scale",text:"How confident do you feel about today's topic?"},
+  learned:{type:"open",text:"One thing I learned today:"},
+  question:{type:"open",text:"One question I still have:"},
+  mc:{type:"mc",text:"",options:["","",""],correct:0},
+  open:{type:"open",text:""}
+};
+const STEPS=[["Ticket anlegen","Du wählst 1–6 kurze Fragen (z. B. Selbsteinschätzung, Quizfrage) – Vorlagen sind schon drin."],["QR-Code zeigen","In den letzten 5 Minuten der Stunde den QR-Code an den Beamer werfen."],["Schüler antworten","Jeder scannt mit dem iPad und beantwortet die Fragen – dauert ca. 1–2 Minuten."],["Auswerten","Du siehst live, wie sicher sich die Klasse fühlt, wer die Quizfrage falsch hatte und welche Fragen noch offen sind."]];
+function chooser(){
+  app.innerHTML=`${sign}<p class="lede">Das digitale „Ticket zum Rausgehen“: Am Ende der Stunde beantworten die Schüler 2–3 kurze Fragen per QR-Code – du weißt sofort, was angekommen ist und wo du in der nächsten Stunde ansetzen solltest.</p>
+  ${LW.steps(STEPS)}
+  ${LW.chooser({t:"Ich bin Lehrkraft",ts:"Ticket erstellen, QR-Code zeigen und Antworten live auswerten.",s:"Ich bin Schüler/in",ss:"Ich habe einen Code oder QR-Code bekommen."})}`;
+  $("#lwT").onclick=()=>{location.hash="lehrer";};$("#lwS").onclick=()=>{location.hash="schueler";};
+}
+const sign=`<div class="sign"><span class="run">🏃</span><h1>EXIT TICKET</h1></div>`;
+
+/* ============ Lehrkraft ============ */
+let qs=null,poll=null;
+function tHome(){
+  const list=LW.load(MINE,[]);
+  qs=LW.load("et-last",[PRESETS.scale,PRESETS.learned,PRESETS.question].map(o=>JSON.parse(JSON.stringify(o))));
+  app.innerHTML=`${sign}<p class="lede"><b>Lehreransicht.</b> Stell unten dein Ticket zusammen (die drei Standardfragen sind schon drin – einfach anpassen oder weitere hinzufügen) und tippe auf „Ticket-QR erstellen“. Danach siehst du QR-Code und Live-Auswertung.</p>
+  ${LW.toolsReady()?"":LW.setupHint}
+  <div class="ticket"><div class="stub"><span>Neues Ticket</span><span>Admit one</span></div>
+  <label>Titel / Thema der Stunde</label><input id="tt" placeholder="z. B. Present Perfect vs. Simple Past" value="${esc(LW.load("et-title",""))}">
+  <div id="qs"></div>
+  <div class="add"><button data-a="scale">😐 Selbsteinschätzung</button><button data-a="learned">💡 Das habe ich gelernt</button><button data-a="question">❓ Offene Frage</button><button data-a="mc">✅ Quizfrage (Multiple Choice)</button><button data-a="open">✍️ Eigene offene Frage</button></div>
+  <label style="display:flex;gap:10px;align-items:center;font-weight:600"><input type="checkbox" id="anon" style="width:auto"> Anonym (Schüler geben keinen Namen ein)</label>
+  <div class="btns"><button class="btn" id="go">🎟 Ticket-QR erstellen</button></div><div id="msg"></div></div>
+  ${list.length?`<div class="ticket"><div class="stub"><span>Frühere Tickets</span></div>${list.map((m,i)=>`<p><a style="color:#127a4a;font-weight:700" href="#lehrer/${m.code}">🎟 ${esc(m.title)} · ${m.code}</a> <small class="muted">${new Date(m.at).toLocaleDateString("de-DE")}</small> <button class="delt" data-delt="${m.code}" title="Ticket löschen">🗑</button></p>`).join("")}<p style="margin-top:10px"><button class="delt all" data-delt="*">🗑 Alle löschen</button></p></div>`:""}`;
+  const paint=()=>{$("#qs").innerHTML=qs.map((q,i)=>`<div class="q"><div class="qh"><b>${{scale:"Selbsteinschätzung 1–5",open:"Offene Frage",mc:"Quizfrage"}[q.type]}</b><button class="x" data-x="${i}" aria-label="entfernen">✕</button></div>
+    <input data-t="${i}" value="${esc(q.text)}" placeholder="Frage (Englisch)">
+    ${q.type==="mc"?q.options.map((o,k)=>`<div style="display:flex;gap:8px;margin-top:6px;align-items:center"><input type="radio" name="c${i}" data-c="${i}:${k}" ${q.correct===k?"checked":""} style="width:auto" title="richtige Antwort"><input data-o="${i}:${k}" value="${esc(o)}" placeholder="Antwort ${k+1}${k===0?" (Kreis = richtig)":""}"></div>`).join("")+`<button class="x" data-more="${i}" style="font-size:15px;margin-top:6px">+ Antwort</button>`:""}</div>`).join("")||'<p class="muted">Füge unten mindestens eine Frage hinzu.</p>';
+    $("#qs").querySelectorAll("[data-x]").forEach(b=>b.onclick=()=>{qs.splice(+b.dataset.x,1);paint();});
+    $("#qs").querySelectorAll("[data-t]").forEach(b=>b.oninput=()=>qs[+b.dataset.t].text=b.value);
+    $("#qs").querySelectorAll("[data-o]").forEach(b=>b.oninput=()=>{const[i,k]=b.dataset.o.split(":");qs[i].options[k]=b.value;});
+    $("#qs").querySelectorAll("[data-c]").forEach(b=>b.onchange=()=>{const[i,k]=b.dataset.c.split(":");qs[i].correct=+k;});
+    $("#qs").querySelectorAll("[data-more]").forEach(b=>b.onclick=()=>{const q=qs[+b.dataset.more];if(q.options.length<6){q.options.push("");paint();}});};
+  paint();
+  app.querySelectorAll("[data-a]").forEach(b=>b.onclick=()=>{if(qs.length>=6)return toast("Maximal 6 Fragen");qs.push(JSON.parse(JSON.stringify(PRESETS[b.dataset.a])));S.tap();paint();});
+  $("#go").onclick=async()=>{
+    const clean=qs.map(q=>q.type==="mc"?{...q,options:q.options.map(s=>s.trim()).filter(Boolean)}:q).filter(q=>q.text.trim()&&(q.type!=="mc"||q.options.length>=2));
+    if(!clean.length){$("#msg").innerHTML='<p class="err">Bitte mindestens eine vollständige Frage anlegen.</p>';return;}
+    const title=$("#tt").value.trim()||"Exit Ticket";LW.save("et-last",qs);LW.save("et-title",title);
+    $("#go").disabled=true;
+    try{const j=await LW.tools("create",{kind:"exit",config:{title,questions:clean,anon:$("#anon").checked}});
+      const l=LW.load(MINE,[]);l.unshift({code:j.code,secret:j.secret,title,at:Date.now()});LW.save(MINE,l.slice(0,40));S.punch();location.hash="lehrer/"+j.code;
+    }catch(e){$("#msg").innerHTML='<p class="err">'+esc(e.message==="setup"?"Das Apps Script ist noch nicht eingerichtet (siehe Hinweis oben).":e.message)+"</p>";$("#go").disabled=false;}};
+}
+async function tSession(code){
+  const m=LW.load(MINE,[]).find(x=>x.code===code);if(!m){app.innerHTML='<p class="err">Ticket nicht auf diesem Gerät gespeichert.</p>';return;}
+  const link=location.origin+location.pathname+"?code="+code;let hide=false,big=false,known=0;
+  app.innerHTML=`<p><a href="#lehrer">← Neues Ticket</a></p>
+  <div class="ticket"><div class="codebox"><div class="qr">${LW.qr(link)}</div><div><div class="stub"><span>${esc(m.title)}</span></div><div class="bigcode">${code}</div><p>Scannen oder Code eingeben auf<br><b>${location.host+location.pathname}</b></p>
+  <div class="btns"><button class="btn ghost" id="hide">🙈 Namen ausblenden</button><button class="btn ghost" id="big">🔍 Groß für Beamer</button><button class="btn ghost" id="del">🗑 Löschen</button></div></div></div></div>
+  <div class="ticket"><div class="stub"><span>Antworten <b id="n">0</b></span><span id="upd"></span></div><div id="res" class="res"><p>Warte auf die ersten Tickets …</p></div></div>`;
+  $("#hide").onclick=()=>{hide=!hide;$("#hide").textContent=hide?"👀 Namen zeigen":"🙈 Namen ausblenden";load();};
+  $("#big").onclick=()=>{big=!big;$("#res").classList.toggle("big",big);};
+  $("#del").onclick=async()=>{if(!confirm("Ticket und alle Antworten löschen?"))return;try{await LW.tools("remove",{code,secret:m.secret,all:true});}catch(e){}LW.save(MINE,LW.load(MINE,[]).filter(x=>x.code!==code));location.hash="lehrer";};
+  const load=async()=>{try{
+    const j=await LW.tools("list",{code,secret:m.secret}),es=j.entries,Q=j.config.questions;
+    if(es.length>known&&known)S.punch();known=es.length;$("#n").textContent=es.length;$("#upd").textContent=new Date().toLocaleTimeString("de-DE",{hour:"2-digit",minute:"2-digit"});
+    if(!es.length)return;
+    $("#res").innerHTML=Q.map((q,i)=>{const ans=es.map(e=>({a:(e.data.answers||[])[i],n:e.name})).filter(x=>x.a!==undefined&&x.a!==""&&x.a!==null);
+      if(q.type==="scale"){const c=[0,0,0,0,0];ans.forEach(x=>c[x.a-1]++);const avg=ans.length?(ans.reduce((s,x)=>s+ +x.a,0)/ans.length):0,mx=Math.max(1,...c);
+        return `<div><h3>${esc(q.text)}</h3><div style="display:flex;gap:20px;align-items:center;flex-wrap:wrap"><div class="avg">${avg.toFixed(1)} ${FACES[Math.round(avg)-1]||""}</div><div class="bars" style="flex:1;min-width:240px">${c.map((v,k)=>`<div class="bar"><span>${FACES[k]}</span><i style="width:${v/mx*100}%"></i>${v}</div>`).reverse().join("")}</div></div>
+        ${!hide&&c[0]+c[1]?`<p><small>Brauchen Unterstützung: ${ans.filter(x=>x.a<=2).map(x=>esc(x.n)).join(", ")}</small></p>`:""}</div>`;}
+      if(q.type==="mc"){const c=q.options.map(()=>0);ans.forEach(x=>c[x.a]++);const right=ans.length?Math.round(c[q.correct]/ans.length*100):0,mx=Math.max(1,...c);
+        return `<div><h3>${esc(q.text)} <small style="color:var(--green)">${right}% richtig</small></h3><div class="bars">${q.options.map((o,k)=>`<div class="bar" style="grid-template-columns:minmax(120px,40%) 1fr 40px"><small style="font-size:15px">${k===q.correct?"✅ ":""}${esc(o)}</small><i style="width:${c[k]/mx*100}%;background:${k===q.correct?"var(--green)":"#d9cfae"}"></i>${c[k]}</div>`).join("")}</div>
+        ${!hide&&ans.some(x=>x.a!==q.correct)?`<p><small>Falsch: ${ans.filter(x=>x.a!==q.correct).map(x=>esc(x.n)).join(", ")}</small></p>`:""}</div>`;}
+      return `<div><h3>${esc(q.text)}</h3>${cloud(ans.map(x=>x.a))}<div class="cards">${ans.map(x=>`<div class="card">${hide||j.config.anon?"":`<small>${esc(x.n)}</small>`}${esc(x.a)}</div>`).join("")}</div></div>`;}).join("");
+  }catch(e){$("#res").innerHTML='<p class="err">'+esc(e.message)+"</p>";}};
+  clearInterval(poll);load();poll=setInterval(()=>{if(!document.hidden)load();},6000);
+}
+const STOP=new Set("i me my the a an and or to of in on at is are was were be been it that this today what how we you they he she can will would i'm don't do did for with about not but so learned learn have has had there".split(" "));
+function cloud(list){const c={};list.join(" ").toLowerCase().replace(/[^a-zäöüß' -]/g," ").split(/\s+/).filter(w=>w.length>2&&!STOP.has(w)).forEach(w=>c[w]=(c[w]||0)+1);
+  const top=Object.entries(c).filter(x=>x[1]>1).sort((a,b)=>b[1]-a[1]).slice(0,18);if(!top.length)return "";const mx=top[0][1];
+  return `<div class="cloud">${LW.shuffle(top).map(([w,n])=>`<span style="font-size:${16+n/mx*26}px;opacity:${.55+n/mx*.45}">${esc(w)}</span>`).join("")}</div>`;}
+
+/* ============ Schüler ============ */
+function sStart(msg){
+  const pre=new URLSearchParams(location.search).get("code")||"";
+  app.innerHTML=`${sign}<p class="lede">Before you leave: answer a few quick questions. Your teacher reads every ticket! 🎟</p>
+  <div class="lw-tnote" style="margin:14px 0;padding:12px 16px;border-radius:14px;background:rgba(255,255,255,.92);color:#1b2638;font:15px/1.5 system-ui,-apple-system,sans-serif;display:flex;gap:12px;align-items:center;flex-wrap:wrap"><span style="font-size:26px">👩‍🏫</span><span style="flex:1;min-width:220px"><b>Sie sind Lehrkraft?</b> Den Code bekommen die Schüler von Ihnen: Sie legen in der <b>Lehreransicht</b> eine Aufgabe an – dann erscheinen Code und QR-Code zum Zeigen am Beamer.</span><a href="#lehrer" style="background:#1b2638;color:#fff;text-decoration:none;font-weight:800;padding:10px 16px;border-radius:12px">Zur Lehreransicht →</a></div><div class="ticket"><div class="stub"><span>Your ticket</span><span>Admit one</span></div>${msg?`<p class="err">${esc(msg)}</p>`:""}
+  <label>Code</label><input id="c" value="${esc(pre)}" maxlength="6" style="text-transform:uppercase;font:400 30px 'Archivo Black';letter-spacing:.15em" autocomplete="off">
+  <div class="btns"><button class="btn" id="go">Get my ticket →</button></div><div id="msg"></div></div>`;
+  $("#go").onclick=async()=>{const code=$("#c").value.trim().toUpperCase();if(!code)return;$("#go").disabled=true;
+    try{const j=await LW.tools("session",{code});if(j.kind!=="exit")throw new Error("x");sForm(code,j.config);}
+    catch(e){$("#msg").innerHTML='<p class="err">'+(e.message==="setup"?"Not set up yet – tell your teacher.":e.message==="Diese Sitzung ist beendet."?"This ticket is closed.":"Code not found – please check it.")+"</p>";$("#go").disabled=false;}};
+}
+function sForm(code,cfg){
+  const done=LW.load("et-done-"+code,null);if(done)return sDone(cfg,true);
+  const ans=cfg.questions.map(()=>null);
+  app.innerHTML=`${sign}<div class="ticket"><div class="stub"><span>${esc(cfg.title)}</span><span>#${code}</span></div>
+  ${cfg.anon?"":`<label>Your first name</label><input id="nm" maxlength="40" value="${esc(LW.load("et-name",""))}" autocomplete="off">`}
+  ${cfg.questions.map((q,i)=>`<h3>${i+1}. ${esc(q.text)}</h3>${q.type==="scale"?`<div class="scale" data-q="${i}">${FACES.map((f,k)=>`<button data-v="${k+1}" aria-pressed="false" aria-label="${k+1}">${f}</button>`).join("")}</div>`
+    :q.type==="mc"?`<div class="mc" data-q="${i}">${q.options.map((o,k)=>`<button data-v="${k}" aria-pressed="false">${esc(o)}</button>`).join("")}</div>`
+    :`<textarea data-o="${i}" maxlength="400" placeholder="Write in English if you can 🙂"></textarea>`}`).join("")}
+  <div class="btns"><button class="btn" id="send">🎟 Hand in ticket</button></div><div id="msg"></div></div>`;
+  app.querySelectorAll("[data-q]").forEach(g=>g.querySelectorAll("button").forEach(b=>b.onclick=()=>{g.querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",x===b));ans[+g.dataset.q]=+b.dataset.v;S.tap();}));
+  app.querySelectorAll("[data-o]").forEach(t=>t.oninput=()=>ans[+t.dataset.o]=t.value.trim());
+  $("#send").onclick=async()=>{
+    const name=cfg.anon?"anonym":($("#nm").value.trim());if(!cfg.anon&&!name){$("#msg").innerHTML='<p class="err">Please enter your name.</p>';return;}
+    if(ans.some(a=>a===null||a===""||a===undefined)){$("#msg").innerHTML='<p class="err">Please answer all questions.</p>';return;}
+    if(!cfg.anon)LW.save("et-name",name);$("#send").disabled=true;
+    try{await LW.tools("submit",{code,id:"e-"+Date.now().toString(36)+Math.random().toString(36).slice(2,6),name,data:{answers:ans}});LW.save("et-done-"+code,1);S.punch();sDone(cfg);}
+    catch(e){$("#msg").innerHTML='<p class="err">'+esc(e.message)+"</p>";$("#send").disabled=false;}};
+}
+function sDone(cfg,again){
+  app.innerHTML=`${sign}<div class="ticket" style="text-align:center;padding:40px 20px"><div class="stub"><span>${esc(cfg.title)}</span></div><div class="stamp">CHECKED ✓</div>
+  <h2 style="margin-top:24px">${again?"You've already handed in your ticket.":"Thanks – see you next time!"}</h2><p>👋 You may now leave the building.</p></div>`;
+  if(!again)setTimeout(()=>S.applause(),300);
+}
+function route(){clearInterval(poll);$("#who").textContent=isT()?"🎒 Schüleransicht":"👩‍🏫 Lehrkraft";document.documentElement.lang=isT()?"de":"en";
+  if(isT()){const c=location.hash.split("/")[1];return c?tSession(c):tHome();}
+  if(location.hash==="#schueler"||new URLSearchParams(location.search).get("code"))return sStart();chooser();}
+route();
+LW.help("Exit Ticket – so geht's","Kurze Rückmeldung am Stundenende, in 2 Minuten erledigt.",LW.steps(STEPS)+`<h3>Was die Fragetypen bringen</h3><ul><li><b>😐 Selbsteinschätzung:</b> Schüler tippen ein Gesicht (1–5). Du siehst den Klassenschnitt und wer sich unsicher fühlt.</li><li><b>✅ Quizfrage:</b> Eine Multiple-Choice-Frage zum Stundenthema. Du siehst, wie viel Prozent richtig lagen – und wer nicht.</li><li><b>💡/❓ Offene Fragen:</b> „Das habe ich gelernt“ und „Das ist noch unklar“ – die häufigsten Wörter erscheinen als Wortwolke.</li></ul>
+<h3>Tipps</h3><ul><li><b>„Namen ausblenden“</b>, bevor du die Auswertung am Beamer zeigst.</li><li><b>„Groß für Beamer“</b> vergrößert die Antworten.</li><li>Frühere Tickets findest du unten in der Lehreransicht wieder (auf diesem Gerät gespeichert).</li><li>„Anonym“ anhaken, wenn ehrliche Einschätzungen wichtiger sind als Namen.</li></ul>`);
+}
+</script>
+</body>
+</html>

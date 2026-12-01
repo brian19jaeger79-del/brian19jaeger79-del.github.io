@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="de">
+<head><meta name="robots" content="noindex"><script src="/demo/demo-mode.js"></script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Fitness-Test-Auswertung · Herr Jaegers Lernwelt</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;900&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: Leistungsdiagnostik-Labor – nüchtern, präzise, ein bisschen Profisport
+   IDEA: Klemmbrett digital: Werte rein, Note raus, Klassenübersicht und Export
+   COLOUR/TYPE: Labor-Weiß, Tartanbahn-Rot, Messwert-Blau; Archivo + JetBrains Mono */
+:root{--bg:#eef1f4;--card:#fff;--ink:#16202a;--mut:#667381;--line:#dfe5eb;--red:#d9472b;--blue:#1f6feb;--g1:#1a9b55;--g2:#62b544;--g3:#e3b520;--g4:#ec8a1f;--g5:#e0542c;--g6:#a3222a}
+*{box-sizing:border-box;min-width:0}
+html{background:var(--bg)}
+body{margin:0;color:var(--ink);font:16px/1.5 Archivo,system-ui,sans-serif;background:linear-gradient(180deg,#c73b22 0 190px,var(--bg) 190px)}
+.wrap{max-width:1150px;margin:0 auto;padding:16px max(3vw,14px) 50px}
+a{color:#fff}
+.top{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.back{font-weight:800;text-decoration:none}
+.pill{border:2px solid rgba(255,255,255,.4);background:rgba(255,255,255,.12);border-radius:999px;padding:6px 14px;font:700 14px Archivo;color:#fff;cursor:pointer}
+h1{font:900 clamp(34px,5.5vw,60px)/1 Archivo;color:#fff;margin:22px 0 6px;letter-spacing:-.02em}
+.lede{color:#ffe1d9;max-width:700px;margin:0 0 18px}
+.card{background:var(--card);border-radius:16px;padding:16px 18px;margin:14px 0;box-shadow:0 6px 20px rgba(22,32,42,.08)}
+h2{font:900 22px Archivo;margin:0 0 10px}
+label{display:block;font-weight:700;margin:8px 0 4px;font-size:14px;color:var(--mut)}
+input,select,textarea{font:inherit;width:100%;background:#fff;color:var(--ink);border:2px solid var(--line);border-radius:10px;padding:8px 10px}
+input:focus,select:focus{outline:none;border-color:var(--blue)}
+.row{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 18px;border-radius:10px;border:0;background:var(--ink);color:#fff;font:700 15px Archivo;cursor:pointer}
+.btn.red{background:var(--red)}.btn.ghost{background:#fff;color:var(--ink);border:2px solid var(--line)}
+.btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips button{border:2px solid var(--line);background:#fff;border-radius:999px;padding:7px 12px;font:700 14px Archivo;cursor:pointer;color:var(--ink)}
+.chips button[aria-pressed=true]{background:var(--ink);color:#fff;border-color:var(--ink)}
+.tw{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th{font:700 12px Archivo;text-transform:uppercase;letter-spacing:.06em;color:var(--mut);text-align:left;padding:8px 6px;border-bottom:2px solid var(--line);white-space:nowrap}
+td{padding:6px;border-bottom:1px solid var(--line);vertical-align:middle}
+td input{font:600 16px "JetBrains Mono";padding:6px 8px;max-width:120px}
+td select{padding:6px;max-width:80px}
+.gr{display:inline-grid;place-items:center;min-width:42px;height:34px;border-radius:8px;color:#fff;font:700 18px "JetBrains Mono"}
+.g1{background:var(--g1)}.g2{background:var(--g2)}.g3{background:var(--g3)}.g4{background:var(--g4)}.g5{background:var(--g5)}.g6{background:var(--g6)}
+.thr{display:grid;grid-template-columns:120px repeat(5,1fr);gap:6px;align-items:center;margin:4px 0}
+.thr input{font:600 15px "JetBrains Mono";padding:6px}
+.thr b{font-size:14px}
+.note{background:#fff7e0;border-left:4px solid var(--g3);padding:10px 12px;border-radius:8px;font-size:14px;margin:10px 0}
+.dist{display:flex;align-items:flex-end;gap:8px;height:120px;margin-top:8px}
+.dist div{flex:1;text-align:center;font:700 13px "JetBrains Mono";color:var(--mut)}
+.dist i{display:block;border-radius:6px 6px 0 0;margin-bottom:4px;transition:height .4s}
+.stats{display:flex;gap:18px;flex-wrap:wrap;font-weight:700}
+.stats b{font:700 26px "JetBrains Mono";display:block}
+@media print{body{background:#fff}.top,.btns,.noprint,h1,.lede{display:none!important}.card{box-shadow:none}}
+</style>
+</head>
+<body>
+<script src="/demo/warp-in.js"></script>
+<div class="wrap">
+  <div class="top"><a class="back" href="/demo/#sport">← Lerngalaxie</a><button class="pill" id="sound"></button></div>
+  <h1>Fitness-Test-Auswertung</h1>
+  <p class="lede">Messwerte eintragen – die Note erscheint sofort. Bewertungstabellen sind anpassbar. Alles bleibt nur auf diesem Gerät gespeichert.</p>
+  <main id="app"></main>
+</div>
+<script src="/demo/lib/lw-kit.js"></script>
+<script>
+{
+const $=s=>document.querySelector(s),app=$("#app"),esc=LW.esc,S=LW.sfx,KEY="ft-st";
+/* Beispielwerte (Oberstufe) – an die Vorgaben der Fachschaft anpassen. Schwellen = Mindestwert für Note 1…5 (bei „kleiner ist besser“: Höchstwert). */
+const DEF_TESTS={
+ cooper:{name:"Cooper-Test (12 min)",unit:"m",low:false,A:[2900,2600,2300,2000,1700],B:[2500,2250,2000,1750,1500]},
+ shuttle:{name:"Shuttle-Run (Stufe)",unit:"Stufe",low:false,A:[11,9.5,8,6.5,5],B:[9,7.5,6,4.5,3]},
+ weit:{name:"Standweitsprung",unit:"cm",low:false,A:[240,220,200,180,160],B:[200,180,165,150,135]},
+ sprint:{name:"30-m-Sprint",unit:"s",low:true,A:[4.3,4.6,4.9,5.2,5.6],B:[4.9,5.2,5.5,5.9,6.3]},
+ situps:{name:"Sit-ups (60 s)",unit:"Wdh.",low:false,A:[50,44,38,32,26],B:[45,39,33,27,21]},
+ plank:{name:"Unterarmstütz",unit:"s",low:false,A:[180,140,105,75,45],B:[160,125,95,65,40]},
+};
+let st=LW.load(KEY,null);
+if(!st)st={tests:JSON.parse(JSON.stringify(DEF_TESTS)),groups:[],cur:null,test:"cooper",scale:"note"};
+const save=()=>LW.save(KEY,st);
+$("#sound").onclick=()=>{LW.setSound(!LW.soundOn);ps();};const ps=()=>$("#sound").textContent=LW.soundOn?"🔊 Sound":"🔇 Sound";ps();
+function grade(t,v,tab){if(v===""||v==null||isNaN(v))return null;const th=t[tab||"A"];for(let g=0;g<5;g++){if(t.low?v<=th[g]:v>=th[g])return g+1;}return 6;}
+const NP={1:14,2:11,3:8,4:5,5:2,6:0};
+const show=g=>g==null?"":st.scale==="np"?NP[g]+" NP":String(g);
+function main(){
+  const g=st.groups.find(x=>x.id===st.cur),cls=LW.classes();
+  app.innerHTML=`<div class="card noprint"><div class="row">
+   <div><label>Gruppe</label><select id="grp">${st.groups.map(x=>`<option value="${x.id}" ${x.id===st.cur?"selected":""}>${esc(x.name)}</option>`).join("")}<option value="">+ neue Gruppe …</option></select></div>
+   <div><label>Test</label><select id="tst">${Object.entries(st.tests).map(([k,t])=>`<option value="${k}" ${k===st.test?"selected":""}>${esc(t.name)}</option>`).join("")}</select></div>
+   <div><label>Notenskala</label><select id="sc"><option value="note">Note 1–6</option><option value="np" ${st.scale==="np"?"selected":""}>Notenpunkte (grob)</option></select></div></div></div>
+  <div id="new"></div><div id="body"></div>`;
+  $("#grp").onchange=()=>{if($("#grp").value===""){newGroup(cls);}else{st.cur=$("#grp").value;save();main();}};
+  $("#tst").onchange=()=>{st.test=$("#tst").value;save();main();};
+  $("#sc").onchange=()=>{st.scale=$("#sc").value;save();main();};
+  if(!g){newGroup(cls);return;}
+  body(g);
+}
+function newGroup(cls){
+  $("#new").innerHTML=`<div class="card"><h2>Neue Gruppe</h2><div class="row"><div><label>Aus Klasse übernehmen (Freiwilligen-Automat)</label><select id="ng">${cls.map((c,i)=>`<option value="${i}">${esc(c.name)} (${c.names.length})</option>`).join("")}<option value="">– Namen selbst eintragen –</option></select></div><div><label>Name der Gruppe</label><input id="nn" placeholder="z. B. GI24a Sport"></div></div>
+  <label>Namen (einer pro Zeile)</label><textarea id="nl" style="min-height:120px"></textarea><div class="btns"><button class="btn red" id="ok">Gruppe anlegen</button></div></div>`;
+  const fill=()=>{const c=cls[+$("#ng").value];if($("#ng").value!==""&&c){$("#nl").value=c.names.join("\n");$("#nn").value=c.name;}};$("#ng").onchange=fill;fill();
+  $("#ok").onclick=()=>{const names=$("#nl").value.split("\n").map(s=>s.trim()).filter(Boolean);if(!names.length)return;
+    const g={id:"g"+Date.now(),name:$("#nn").value.trim()||"Gruppe",kids:names.map(n=>({n,tab:"A",v:{}}))};st.groups.push(g);st.cur=g.id;save();S.pop();main();};
+}
+function body(g){
+  const t=st.tests[st.test];
+  $("#body").innerHTML=`<div class="card"><h2>${esc(g.name)} · ${esc(t.name)}</h2>
+  <div class="tw"><table><tr><th>Name</th><th>Tabelle</th><th>Wert (${esc(t.unit)})</th><th>Note</th><th class="noprint">Alle Tests</th></tr>
+  ${g.kids.map((k,i)=>{const v=k.v[st.test],gr=grade(t,v,k.tab);return `<tr><td><b>${esc(k.n)}</b></td><td><select data-tab="${i}"><option value="A" ${k.tab==="A"?"selected":""}>A</option><option value="B" ${k.tab==="B"?"selected":""}>B</option></select></td>
+    <td><input data-v="${i}" inputmode="decimal" value="${v??""}"></td><td><span class="gr ${gr?"g"+gr:""}" id="g${i}">${show(gr)}</span></td>
+    <td class="noprint" style="font:500 13px 'JetBrains Mono';color:var(--mut)">${Object.entries(st.tests).filter(([key])=>k.v[key]!=null&&k.v[key]!=="").map(([key,x])=>`${esc(x.name.split(" ")[0])}: ${show(grade(x,k.v[key],k.tab))}`).join(" · ")}</td></tr>`;}).join("")}</table></div>
+  <p style="font-size:13px;color:var(--mut)">Tabelle A / B = zwei Wertungstabellen (z. B. männlich / weiblich). Pro Schüler einstellbar.</p>
+  <div class="stats" id="stats"></div><div class="dist" id="dist"></div>
+  <div class="btns noprint"><button class="btn ghost" id="csv">⬇ CSV (Excel)</button><button class="btn ghost" id="pr">🖨 Drucken</button><button class="btn ghost" id="thr">⚙️ Bewertungstabelle</button><button class="btn ghost" id="add">+ Schüler</button><button class="btn ghost" id="delg">🗑 Gruppe löschen</button></div></div>
+  <div id="cfg"></div>`;
+  document.querySelectorAll("[data-v]").forEach(x=>x.oninput=()=>{const i=+x.dataset.v,raw=x.value.replace(",",".").trim(),k=g.kids[i];k.v[st.test]=raw===""?null:+raw;save();
+    const gr=grade(t,k.v[st.test],k.tab),el=$("#g"+i);el.className="gr "+(gr?"g"+gr:"");el.textContent=show(gr);stats(g);});
+  document.querySelectorAll("[data-v]").forEach(x=>x.onkeydown=e=>{if(e.key==="Enter"){const n=document.querySelector(`[data-v="${+x.dataset.v+1}"]`);n?n.focus():x.blur();if(x.value)S.tick();}});
+  document.querySelectorAll("[data-tab]").forEach(x=>x.onchange=()=>{g.kids[+x.dataset.tab].tab=x.value;save();body(g);});
+  $("#csv").onclick=()=>csv(g);$("#pr").onclick=()=>print();
+  $("#thr").onclick=()=>thresholds();
+  $("#add").onclick=()=>{const n=prompt("Name:");if(n&&n.trim()){g.kids.push({n:n.trim(),tab:"A",v:{}});save();body(g);}};
+  $("#delg").onclick=()=>{if(!confirm("Gruppe „"+g.name+"“ mit allen Werten löschen?"))return;st.groups=st.groups.filter(x=>x!==g);st.cur=st.groups[0]?.id||null;save();main();};
+  stats(g);
+}
+function stats(g){const t=st.tests[st.test],gs=g.kids.map(k=>grade(t,k.v[st.test],k.tab)).filter(x=>x!=null);
+  const c=[1,2,3,4,5,6].map(n=>gs.filter(x=>x===n).length),mx=Math.max(1,...c),avg=gs.length?(gs.reduce((a,b)=>a+b,0)/gs.length):0;
+  $("#stats").innerHTML=`<div>Gemessen<b>${gs.length}/${g.kids.length}</b></div><div>Schnitt<b>${gs.length?avg.toFixed(2):"–"}</b></div>`;
+  $("#dist").innerHTML=c.map((v,i)=>`<div><i class="g${i+1}" style="height:${v/mx*80}px"></i>${show(i+1)}<br>${v}×</div>`).join("");}
+function csv(g){const T=Object.entries(st.tests);const rows=[["Name","Tabelle",...T.flatMap(([k,t])=>[t.name+" ("+t.unit+")","Note"])]];
+  g.kids.forEach(k=>rows.push([k.n,k.tab,...T.flatMap(([key,t])=>{const v=k.v[key];return [v==null?"":String(v).replace(".",","),v==null?"":show(grade(t,v,k.tab))];})]));
+  const txt="﻿"+rows.map(r=>r.map(c=>'"'+String(c).replace(/"/g,'""')+'"').join(";")).join("\r\n");
+  const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([txt],{type:"text/csv"}));a.download=g.name.replace(/\W+/g,"_")+"_Fitness.csv";a.click();}
+function thresholds(){const t=st.tests[st.test];
+  $("#cfg").innerHTML=`<div class="card"><h2>⚙️ Bewertungstabelle: ${esc(t.name)}</h2>
+  <div class="note"><b>Beispielwerte</b> – bitte an eure Fachschaftsvorgaben bzw. Altersstufe anpassen. Eingetragen wird jeweils der ${t.low?"<b>Höchstwert</b> (kleiner ist besser)":"<b>Mindestwert</b>"} für die Note. Darunter gibt es Note 6.</div>
+  <div class="row"><div><label>Name des Tests</label><input id="tn" value="${esc(t.name)}"></div><div><label>Einheit</label><input id="tu" value="${esc(t.unit)}"></div>
+  <div><label>Wertung</label><select id="tl"><option value="0">größer ist besser</option><option value="1" ${t.low?"selected":""}>kleiner ist besser (Zeit)</option></select></div></div>
+  <div style="margin-top:10px"><div class="thr"><span></span>${[1,2,3,4,5].map(n=>`<b>Note ${n}</b>`).join("")}</div>
+  ${["A","B"].map(tab=>`<div class="thr"><b>Tabelle ${tab}</b>${t[tab].map((v,i)=>`<input data-th="${tab}${i}" value="${v}" inputmode="decimal">`).join("")}</div>`).join("")}</div>
+  <div class="btns"><button class="btn red" id="ts">Speichern</button><button class="btn ghost" id="tnew">+ Eigener Test</button><button class="btn ghost" id="treset">Beispielwerte wiederherstellen</button></div></div>`;
+  $("#ts").onclick=()=>{t.name=$("#tn").value.trim()||t.name;t.unit=$("#tu").value.trim();t.low=$("#tl").value==="1";
+    ["A","B"].forEach(tab=>t[tab]=t[tab].map((_,i)=>+String(document.querySelector(`[data-th="${tab}${i}"]`).value).replace(",",".")||0));save();S.good();main();};
+  $("#tnew").onclick=()=>{const id="c"+Date.now();st.tests[id]={name:"Eigener Test",unit:"",low:false,A:[50,40,30,20,10],B:[50,40,30,20,10]};st.test=id;save();main();thresholds();};
+  $("#treset").onclick=()=>{if(DEF_TESTS[st.test]){st.tests[st.test]=JSON.parse(JSON.stringify(DEF_TESTS[st.test]));save();main();thresholds();}};
+  $("#cfg").scrollIntoView({behavior:"smooth"});}
+main();
+}
+</script>
+</body>
+</html>

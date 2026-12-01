@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><meta name="robots" content="noindex"><script src="/demo/demo-mode.js"></script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Two Stars and a Wish · Peer-Feedback</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito:wght@400;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: freundlich, wertschätzend, ein bisschen Sternenhimmel – Feedback als Geschenk
+   IDEA: „Two stars and a wish“ – zwei Sterne (Stärken) und ein Wunsch (Tipp)
+   COLOUR/TYPE: Mitternachtsviolett, Sternengold, Wunsch-Türkis; Baloo 2 + Nunito */
+:root{--bg:#231942;--bg2:#3b2a6b;--card:#fffdf7;--ink:#241d3b;--gold:#ffc83d;--teal:#2ec4b6;--mut:#6f6888;--line:#ebe4f7;--green:#2f9e5b;--amber:#e8a100;--red:#e05561}
+*{box-sizing:border-box;min-width:0}
+html{background:var(--bg)}
+body{margin:0;color:#fff;font:17px/1.55 Nunito,system-ui,sans-serif;min-height:100vh;background:radial-gradient(800px 420px at 80% -10%,rgba(255,200,61,.18),transparent 60%),linear-gradient(170deg,var(--bg2),var(--bg) 70%)}
+.sky{position:fixed;inset:0;pointer-events:none;z-index:0}
+.sky i{position:absolute;color:var(--gold);opacity:.5;animation:tw 3s ease-in-out infinite}
+@keyframes tw{50%{opacity:.1;transform:scale(.6)}}
+.wrap{position:relative;z-index:1;max-width:1000px;margin:0 auto;padding:18px max(4vw,16px) 60px}
+a{color:var(--gold)}
+.top{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.back{font-weight:800;text-decoration:none}
+.pill{border:2px solid rgba(255,255,255,.25);background:rgba(255,255,255,.08);border-radius:999px;padding:6px 14px;font:800 14px Nunito;color:#fff;cursor:pointer}
+h1{font:800 clamp(34px,6vw,60px)/1 "Baloo 2";margin:28px 0 6px}
+h1 .s{color:var(--gold)}h1 .w{color:var(--teal)}
+h2{font:800 26px/1.15 "Baloo 2";margin:0 0 8px}
+h3{font:800 19px/1.3 "Baloo 2";margin:14px 0 6px}
+.lede{opacity:.85;max-width:640px}
+.card{background:var(--card);color:var(--ink);border-radius:20px;padding:clamp(18px,3vw,28px);margin:18px 0;box-shadow:0 14px 40px rgba(0,0,0,.25)}
+label{font-weight:800;display:block;margin:12px 0 4px}
+input,select,textarea{font:inherit;color:var(--ink);background:#fff;border:2px solid var(--line);border-radius:12px;padding:10px 12px;width:100%}
+textarea{min-height:80px;resize:vertical}
+input:focus,select:focus,textarea:focus{outline:none;border-color:var(--teal)}
+.row{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:50px;padding:0 22px;border-radius:999px;border:0;background:var(--gold);color:var(--ink);font:800 18px Nunito;cursor:pointer;box-shadow:0 4px 0 #b88a10}
+.btn:active{transform:translateY(3px);box-shadow:0 1px 0 #b88a10}
+.btn.teal{background:var(--teal);box-shadow:0 4px 0 #1a8379;color:#fff}
+.btn.ghost{background:#fff;border:2px solid var(--line);box-shadow:none}
+.btn[disabled]{opacity:.5;pointer-events:none}
+.btns{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
+.choice{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.choice button{border:0;border-radius:20px;padding:26px 16px;font:800 22px "Baloo 2";cursor:pointer;color:var(--ink);background:#fff;box-shadow:0 6px 0 rgba(0,0,0,.15)}
+.choice button span{display:block;font-size:46px}
+.crit{display:grid;grid-template-columns:1fr auto;gap:10px;align-items:center;padding:10px 12px;border-radius:14px;border:2px solid var(--line);margin:8px 0;background:#fff}
+.rate{display:flex;gap:6px}
+.rate button{width:52px;height:46px;border-radius:12px;border:2px solid var(--line);background:#fff;font-size:22px;cursor:pointer}
+.rate button[aria-pressed=true][data-v="2"]{background:#dff5e8;border-color:var(--green)}
+.rate button[aria-pressed=true][data-v="1"]{background:#fff2c9;border-color:var(--amber)}
+.rate button[aria-pressed=true][data-v="0"]{background:#fde3e6;border-color:var(--red)}
+.star{display:flex;gap:10px;align-items:flex-start}
+.star .ic{font-size:34px;line-height:1;margin-top:8px}
+.codebox{display:grid;grid-template-columns:auto 1fr;gap:22px;align-items:center}
+.qr{width:200px;background:#fff;border-radius:12px;padding:6px}.qr svg{display:block;width:100%}
+.bigcode{font:800 clamp(44px,8vw,70px)/1 "Baloo 2";letter-spacing:.1em;color:var(--bg2)}
+.err{background:#fde8e8;color:#8e2222;border-radius:12px;padding:10px 14px;margin:12px 0;font-weight:800}
+.lw-setup{background:#fff4d6;color:var(--ink);border:2px dashed #e0a106;border-radius:14px;padding:14px 16px;margin:16px 0}
+.lw-setup a{color:#1d5fd0}
+.muted{color:var(--mut)}
+.fbk{border:2px solid var(--line);border-radius:16px;padding:12px 14px;margin:10px 0;background:#fff}
+.fbk .st{color:#b88a10;font-weight:800}.fbk .wi{color:#1a8379;font-weight:800}
+.mini{display:flex;gap:4px;flex-wrap:wrap;margin:6px 0}
+.mini i{font-style:normal;font-size:13px;font-weight:800;border-radius:999px;padding:2px 10px}
+.mini .v2{background:#dff5e8;color:#1d6b3d}.mini .v1{background:#fff2c9;color:#7a5a00}.mini .v0{background:#fde3e6;color:#8e2222}
+.authors{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:10px}
+.author{background:#fff;border:2px solid var(--line);border-radius:14px;padding:10px 12px}
+.author.none{border-style:dashed;opacity:.75}
+.author b{font-size:18px}
+.pairs{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:8px}
+.pairs div{background:#f6f1ff;border-radius:12px;padding:8px 12px;font-weight:800}
+.big .pairs div{font-size:24px}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#fff;color:var(--ink);padding:10px 18px;border-radius:999px;font-weight:800;z-index:50}
+.burst{position:fixed;pointer-events:none;font-size:28px;z-index:60;animation:fly 1.3s ease-out forwards}
+@keyframes fly{to{transform:translate(var(--x),var(--y)) rotate(320deg);opacity:0}}
+@media (max-width:640px){.codebox,.choice{grid-template-columns:1fr}.crit{grid-template-columns:1fr}}
+.delt{border:0;background:transparent;cursor:pointer;font-size:16px;padding:2px 6px;border-radius:8px;opacity:.7}.delt:hover{opacity:1;background:rgba(255,80,80,.15)}.delt.all{font:700 14px inherit;opacity:.8;border:1px solid rgba(200,60,60,.4)}
+</style>
+</head>
+<body>
+<div class="sky" id="sky"></div>
+<script src="/demo/warp-in.js"></script>
+<div class="wrap">
+  <div class="top"><a class="back" href="/demo/#englisch">← Lerngalaxie</a>
+    <div style="display:flex;gap:8px"><button class="pill" id="sound"></button><button class="pill" id="who"></button></div></div>
+  <main id="app"></main>
+</div>
+<script src="/demo/lib/tools-config.js"></script>
+<script src="/demo/lib/qr.js"></script>
+<script src="/demo/lib/lw-kit.js"></script>
+<script>
+{
+const $=(s,r=document)=>r.querySelector(s),app=$("#app"),esc=LW.esc,S=LW.sfx,MINE="pf-mine";
+app.addEventListener("click",async e=>{const b=e.target.closest("[data-delt]");if(!b)return;e.preventDefault();
+  const all=b.dataset.delt==="*",l=LW.load(MINE,[]),hit=all?l:l.filter(x=>x.code===b.dataset.delt);
+  if(!hit.length||!confirm(all?"Alle "+hit.length+" früheren Rundes samt Antworten löschen?":"„"+hit[0].title+"“ (Runde "+hit[0].code+") samt allen Antworten löschen?"))return;
+  b.disabled=true;for(const m of hit){try{await LW.tools("remove",{code:m.code,secret:m.secret,all:true});}catch(err){}}
+  LW.save(MINE,all?[]:l.filter(x=>x.code!==b.dataset.delt));S.pop&&S.pop();tHome();});
+for(let i=0;i<40;i++){const s=document.createElement("i");s.textContent=Math.random()<.2?"✦":"·";Object.assign(s.style,{left:Math.random()*100+"%",top:Math.random()*100+"%",fontSize:(8+Math.random()*14)+"px",animationDelay:-Math.random()*3+"s"});$("#sky").append(s);}
+const toast=t=>{const d=document.createElement("div");d.className="toast";d.textContent=t;document.body.append(d);setTimeout(()=>d.remove(),2400);};
+const burst=()=>{for(let i=0;i<16;i++){const d=document.createElement("div");d.className="burst";d.textContent=LW.pick(["⭐","✨","🌟"]);d.style.left="50%";d.style.top="55%";d.style.setProperty("--x",(Math.random()*600-300)+"px");d.style.setProperty("--y",(Math.random()*-400-50)+"px");document.body.append(d);setTimeout(()=>d.remove(),1400);}};
+$("#sound").onclick=()=>{LW.setSound(!LW.soundOn);ps();if(LW.soundOn)S.pop();};const ps=()=>$("#sound").textContent=LW.soundOn?"🔊 Sound":"🔇 Sound";ps();
+const isT=()=>location.hash.startsWith("#lehrer");
+$("#who").onclick=()=>{location.hash=isT()?"":"lehrer";};addEventListener("hashchange",route);
+const RATE=[["2","✅","yes"],["1","〰️","partly"],["0","❌","not yet"]];
+const TPL={
+  peel:{label:"Analysis-Absatz (PEEL)",crit:["Point: The paragraph starts with a clear point about the author's intention.","Evidence: A fitting quotation with line reference supports the point.","Explanation: The effect of the language/structure on the reader is explained.","Link: The paragraph links back to the thesis.","Style: no 'I', 'we' or 'you' – analytical language."]},
+  intro:{label:"Analysis-Einleitung (These)",crit:["Starts directly with the thesis – no title, author or year.","The thesis says WHAT the author thinks.","The thesis says HOW this becomes visible (language/structure).","Clear and precise wording."]},
+  comment:{label:"Comment / Discussion",crit:["Clear introduction to the topic","Convincing arguments with examples","Counter-argument considered","Clear opinion in the conclusion","Linking words used well"]},
+  summary:{label:"Summary",crit:["Topic sentence with text type, title, author and main idea","Only main points, no details or quotes","Own words","Simple present, no own opinion"]},
+  presentation:{label:"Präsentation / Vortrag",crit:["Speaks freely and clearly","Eye contact with the audience","Good structure (intro – main part – end)","Slides/visuals support the talk","Correct and varied English"]},
+  free:{label:"Nur Sterne & Wunsch",crit:[]}
+};
+
+const STEPS=[["Runde anlegen","Du wählst eine Checkliste (z. B. PEEL-Absatz) und auf Wunsch deine Klasse – dann kann das Tool Partner auslosen."],["QR-Code zeigen","Die Schüler scannen ihn, wählen ihren Namen und „Give feedback“."],["Feedback geben","Jeder liest den Text eines Mitschülers (auf Papier oder iPad), hakt die Checkliste ab und schreibt zwei Stärken ⭐⭐ und einen Tipp 🪄."],["Feedback abholen","Unter „My feedback“ sieht jeder, was er bekommen hat. Du siehst alles gesammelt – auch, wer noch nichts bekommen hat."]];
+function chooser(){
+  app.innerHTML=`<h1><span class="s">Two Stars</span> & <span class="w">a Wish</span></h1>
+  <p class="lede">Peer-Feedback zu Schülertexten: Die Schüler bewerten gegenseitig ihre Texte mit einer Checkliste und schreiben zwei Stärken und einen Verbesserungstipp. Die Texte selbst bleiben auf Papier oder im Heft – das Tool sammelt nur die Rückmeldungen.</p>
+  ${LW.steps(STEPS)}
+  ${LW.chooser({t:"Ich bin Lehrkraft",ts:"Feedback-Runde anlegen, QR-Code zeigen und Rückmeldungen einsehen.",s:"Ich bin Schüler/in",ss:"Feedback geben oder mein Feedback abholen."})}`;
+  $("#lwT").onclick=()=>{location.hash="lehrer";};$("#lwS").onclick=()=>{location.hash="schueler";};
+}
+/* ============ Lehrkraft ============ */
+let poll=null;
+function tHome(){
+  const cls=LW.classes(),list=LW.load(MINE,[]);
+  app.innerHTML=`<h1><span class="s">Two Stars</span> & <span class="w">a Wish</span></h1>
+  <p class="lede"><b>Lehreransicht.</b> Titel eingeben, Checkliste wählen (die Kriterien kannst du anpassen), optional Klasse und Partner-Zuteilung – dann „Runde starten“. Danach siehst du QR-Code und alle Rückmeldungen.</p>
+  ${LW.toolsReady()?"":LW.setupHint}
+  <div class="card"><h2>Neue Feedback-Runde</h2>
+  <div class="row"><div><label>Titel</label><input id="ti" placeholder="z. B. PEEL paragraph – The Dragon"></div>
+  <div><label>Checkliste</label><select id="tp">${Object.entries(TPL).map(([k,v])=>`<option value="${k}">${v.label}</option>`).join("")}</select></div></div>
+  <label>Kriterien <small class="muted">(eins pro Zeile, Englisch)</small></label><textarea id="cr" style="min-height:130px"></textarea>
+  <div class="row"><div><label>Klasse <small class="muted">(aus dem Freiwilligen-Automaten)</small></label><select id="cl"><option value="">– freie Namenseingabe –</option>${cls.map((c,i)=>`<option value="${i}">${esc(c.name)} (${c.names.length})</option>`).join("")}</select></div>
+  <div><label>Partner zuteilen</label><select id="pa"><option value="0">Schüler wählen selbst</option><option value="1">Zufällig: jeder bekommt 1 Text</option><option value="2">Zufällig: jeder bekommt 2 Texte</option></select></div></div>
+  <div class="btns"><button class="btn" id="go">⭐ Runde starten</button></div><div id="msg"></div></div>
+  ${list.length?`<div class="card"><h3>Frühere Runden</h3>${list.map(m=>`<p><a style="color:var(--bg2)" href="#lehrer/${m.code}">⭐ ${esc(m.title)} · ${m.code}</a> <small class="muted">${new Date(m.at).toLocaleDateString("de-DE")}</small> <button class="delt" data-delt="${m.code}" title="Runde löschen">🗑</button></p>`).join("")}<p style="margin-top:10px"><button class="delt all" data-delt="*">🗑 Alle löschen</button></p></div>`:""}`;
+  const fill=()=>$("#cr").value=TPL[$("#tp").value].crit.join("\n");$("#tp").onchange=fill;fill();
+  $("#go").onclick=async()=>{
+    const ci=$("#cl").value,names=ci===""?[]:cls[+ci].names,k=+$("#pa").value;
+    if(k&&names.length<3){$("#msg").innerHTML='<p class="err">Für die Zufallszuteilung bitte eine Klasse wählen.</p>';return;}
+    let pairs=null;if(k){const sh=LW.shuffle(names);pairs={};sh.forEach((n,i)=>{pairs[n]=[];for(let j=1;j<=k;j++)pairs[n].push(sh[(i+j)%sh.length]);});}
+    const config={title:$("#ti").value.trim()||"Peer feedback",crit:$("#cr").value.split("\n").map(s=>s.trim()).filter(Boolean),names,pairs,publicFor:"to"};
+    $("#go").disabled=true;
+    try{const j=await LW.tools("create",{kind:"peer",config});const l=LW.load(MINE,[]);l.unshift({code:j.code,secret:j.secret,title:config.title,at:Date.now()});LW.save(MINE,l.slice(0,40));S.jingle();location.hash="lehrer/"+j.code;}
+    catch(e){$("#msg").innerHTML='<p class="err">'+esc(e.message==="setup"?"Das Apps Script ist noch nicht eingerichtet (siehe Hinweis oben).":e.message)+"</p>";$("#go").disabled=false;}};
+}
+async function tSession(code){
+  const m=LW.load(MINE,[]).find(x=>x.code===code);if(!m){app.innerHTML='<p class="err">Runde nicht auf diesem Gerät gespeichert.</p>';return;}
+  const link=location.origin+location.pathname+"?code="+code;let known=0;
+  app.innerHTML=`<p><a href="#lehrer">← Neue Runde</a></p>
+  <div class="card"><div class="codebox"><div class="qr">${LW.qr(link)}</div><div><h2>${esc(m.title)}</h2><div class="bigcode">${code}</div><p class="muted">Scannen oder Code eingeben auf <b>${location.host+location.pathname}</b></p>
+  <div class="btns"><button class="btn ghost" id="big">🔍 Zuteilung groß</button><button class="btn ghost" id="del">🗑 Löschen</button></div></div></div><div id="pairs"></div></div>
+  <div class="card"><h2>Rückmeldungen <span id="n"></span></h2><div id="res"><p class="muted">Lade …</p></div></div>`;
+  $("#big").onclick=()=>$("#pairs").classList.toggle("big");
+  $("#del").onclick=async()=>{if(!confirm("Runde und alle Rückmeldungen löschen?"))return;try{await LW.tools("remove",{code,secret:m.secret,all:true});}catch(e){}LW.save(MINE,LW.load(MINE,[]).filter(x=>x.code!==code));location.hash="lehrer";};
+  const load=async()=>{try{
+    const j=await LW.tools("list",{code,secret:m.secret}),es=j.entries,c=j.config;
+    if(c.pairs&&!$("#pairs").innerHTML)$("#pairs").innerHTML=`<h3>Wer gibt wem Feedback?</h3><div class="pairs">${Object.entries(c.pairs).map(([a,b])=>`<div>${esc(a)} → ${b.map(esc).join(" & ")}</div>`).join("")}</div>`;
+    if(es.length>known&&known)S.pop();known=es.length;$("#n").textContent="("+es.length+")";
+    const by={};(c.names||[]).forEach(n=>by[n]=[]);es.forEach(e=>{(by[e.data.to]=by[e.data.to]||[]).push(e);});
+    $("#res").innerHTML=`<div class="authors">${Object.entries(by).sort((a,b)=>a[0].localeCompare(b[0],"de")).map(([n,l])=>`<div class="author ${l.length?"":"none"}"><b>${esc(n)}</b> <small class="muted">· ${l.length} Rückmeldung${l.length===1?"":"en"}</small>
+      ${l.length?`<div class="mini">${c.crit.map((k,i)=>{const v=l.map(e=>e.data.rate[i]).filter(x=>x!=null);if(!v.length)return"";const a=v.reduce((s,x)=>s+x,0)/v.length;return `<i class="v${a>=1.5?2:a>=.75?1:0}" title="${esc(k)}">${i+1}</i>`;}).join("")}</div>
+      <details><summary style="cursor:pointer;font-weight:800">Ansehen</summary>${l.map(e=>fbHtml(e.data,true)).join("")}</details>`:""}</div>`).join("")||'<p class="muted">Noch nichts da.</p>'}</div>
+      <p class="muted" style="margin-top:12px">Zahlen = Kriterien (grün erfüllt · gelb teilweise · rot noch nicht), Durchschnitt aller Rückmeldungen.</p>`;
+  }catch(e){$("#res").innerHTML='<p class="err">'+esc(e.message)+"</p>";}};
+  clearInterval(poll);load();poll=setInterval(()=>{if(!document.hidden)load();},8000);
+}
+function fbHtml(d,teacher){return `<div class="fbk">${teacher?`<small class="muted">von ${esc(d.from)}</small>`:""}
+  ${(d.crit||[]).length?`<div>${d.crit.map((k,i)=>`<div style="font-size:15px">${RATE.find(r=>+r[0]===d.rate[i])?.[1]||"·"} ${esc(k)}</div>`).join("")}</div>`:""}
+  <p><span class="st">⭐ ${esc(d.star1)}</span><br><span class="st">⭐ ${esc(d.star2)}</span><br><span class="wi">🪄 ${esc(d.wish)}</span></p></div>`;}
+
+/* ============ Schüler ============ */
+function sStart(){
+  const pre=new URLSearchParams(location.search).get("code")||"";
+  app.innerHTML=`<h1><span class="s">Two Stars</span> & <span class="w">a Wish</span></h1><p class="lede">Give kind, helpful feedback – and collect the feedback others gave you.</p>
+  <div class="lw-tnote" style="margin:14px 0;padding:12px 16px;border-radius:14px;background:rgba(255,255,255,.92);color:#1b2638;font:15px/1.5 system-ui,-apple-system,sans-serif;display:flex;gap:12px;align-items:center;flex-wrap:wrap"><span style="font-size:26px">👩‍🏫</span><span style="flex:1;min-width:220px"><b>Sie sind Lehrkraft?</b> Den Code bekommen die Schüler von Ihnen: Sie legen in der <b>Lehreransicht</b> eine Aufgabe an – dann erscheinen Code und QR-Code zum Zeigen am Beamer.</span><a href="#lehrer" style="background:#1b2638;color:#fff;text-decoration:none;font-weight:800;padding:10px 16px;border-radius:12px">Zur Lehreransicht →</a></div><div class="card"><label>Code from your teacher</label><input id="c" value="${esc(pre||LW.load("pf-code",""))}" maxlength="6" style="text-transform:uppercase;font:800 30px 'Baloo 2';letter-spacing:.15em" autocomplete="off">
+  <div class="btns"><button class="btn" id="go">Continue →</button></div><div id="msg"></div></div>`;
+  $("#go").onclick=async()=>{const code=$("#c").value.trim().toUpperCase();if(!code)return;$("#go").disabled=true;
+    try{const j=await LW.tools("session",{code});if(j.kind!=="peer")throw new Error("x");LW.save("pf-code",code);sMenu(code,j.config);}
+    catch(e){$("#msg").innerHTML='<p class="err">'+(e.message==="setup"?"Not set up yet – tell your teacher.":"Code not found – please check it.")+"</p>";$("#go").disabled=false;}};
+}
+const nameField=(id,cfg,val,ph)=>cfg.names&&cfg.names.length?`<select id="${id}"><option value="">– choose –</option>${cfg.names.map(n=>`<option ${n===val?"selected":""}>${esc(n)}</option>`).join("")}</select>`:`<input id="${id}" value="${esc(val||"")}" maxlength="40" placeholder="${ph}" autocomplete="off">`;
+function sMenu(code,cfg){
+  app.innerHTML=`<h1>${esc(cfg.title)}</h1><div class="card"><label>Your name</label>${nameField("me",cfg,LW.load("pf-me",""),"Your first name")}
+  <div class="choice" style="margin-top:16px"><button id="give"><span>⭐</span>Give feedback</button><button id="get"><span>📬</span>My feedback</button></div><div id="msg"></div></div>`;
+  const me=()=>{const v=$("#me").value.trim();if(!v){$("#msg").innerHTML='<p class="err">Please choose your name first.</p>';return null;}LW.save("pf-me",v);return v;};
+  $("#give").onclick=()=>{const n=me();if(n){S.tap();sGive(code,cfg,n);}};
+  $("#get").onclick=()=>{const n=me();if(n){S.tap();sGet(code,cfg,n);}};
+}
+function sGive(code,cfg,me){
+  const mine=cfg.pairs&&cfg.pairs[me],rate=cfg.crit.map(()=>null);
+  app.innerHTML=`<h1>⭐ Give feedback</h1><div class="card">
+  ${mine?`<p class="muted">Your teacher wants you to give feedback to: <b>${mine.map(esc).join(" & ")}</b></p>`:""}
+  <label>Whose text are you giving feedback on?</label>${mine?`<select id="to">${mine.map(n=>`<option>${esc(n)}</option>`).join("")}</select>`:nameField("to",cfg,"","Name of your partner")}
+  ${cfg.crit.length?`<h3>Checklist</h3>${cfg.crit.map((k,i)=>`<div class="crit"><span>${esc(k)}</span><div class="rate" data-i="${i}">${RATE.map(r=>`<button data-v="${r[0]}" aria-pressed="false" title="${r[2]}">${r[1]}</button>`).join("")}</div></div>`).join("")}<p class="muted" style="font-size:14px">✅ yes · 〰️ partly · ❌ not yet</p>`:""}
+  <h3>Two stars ⭐⭐ – what is good?</h3>
+  <div class="star"><span class="ic">⭐</span><textarea id="s1" maxlength="300" placeholder="I really like how you …"></textarea></div>
+  <div class="star"><span class="ic">⭐</span><textarea id="s2" maxlength="300" placeholder="Another strength is …"></textarea></div>
+  <h3>A wish 🪄 – one tip to make it even better</h3>
+  <div class="star"><span class="ic">🪄</span><textarea id="wi" maxlength="300" placeholder="Next time you could …"></textarea></div>
+  <div class="btns"><button class="btn" id="send">Send feedback ✨</button><button class="btn ghost" id="bk">← Back</button></div><div id="msg"></div></div>`;
+  app.querySelectorAll(".rate").forEach(g=>g.querySelectorAll("button").forEach(b=>b.onclick=()=>{g.querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",x===b));rate[+g.dataset.i]=+b.dataset.v;S.tap();}));
+  $("#bk").onclick=()=>sMenu(code,cfg);
+  $("#send").onclick=async()=>{const to=$("#to").value.trim(),s1=$("#s1").value.trim(),s2=$("#s2").value.trim(),wi=$("#wi").value.trim();
+    const err=!to?"Please choose whose text you checked.":to.toLowerCase()===me.toLowerCase()?"You can't give feedback to yourself 😉":rate.some(r=>r===null)?"Please rate every point of the checklist.":(!s1||!s2||!wi)?"Please write two stars and a wish.":"";
+    if(err){$("#msg").innerHTML='<p class="err">'+err+"</p>";S.bad();return;}
+    $("#send").disabled=true;
+    try{await LW.tools("submit",{code,id:("f-"+me+"-"+to).toLowerCase().replace(/\s+/g,"_"),name:me,data:{from:me,to,rate,crit:cfg.crit,star1:s1,star2:s2,wish:wi}});
+      S.fanfare();burst();app.innerHTML=`<h1>✨ Thank you!</h1><div class="card"><h2>Your feedback for ${esc(to)} has been sent.</h2><p>Kind and helpful – that's how we learn. 🌟</p><div class="btns"><button class="btn" id="more">⭐ Give more feedback</button><button class="btn teal" id="get">📬 My feedback</button></div></div>`;
+      $("#more").onclick=()=>sGive(code,cfg,me);$("#get").onclick=()=>sGet(code,cfg,me);
+    }catch(e){$("#msg").innerHTML='<p class="err">'+esc(e.message)+"</p>";$("#send").disabled=false;}};
+}
+async function sGet(code,cfg,me){
+  app.innerHTML=`<h1>📬 My feedback</h1><div class="card" id="box"><p class="muted">Opening your mailbox …</p></div>`;
+  try{const j=await LW.tools("list",{code,who:me});const l=j.entries;
+    $("#box").innerHTML=(l.length?`<h2>${l.length} ${l.length===1?"classmate has":"classmates have"} sent you feedback 🎁</h2>${l.map(e=>fbHtml(e.data,false)).join("")}`:`<h2>Nothing here yet.</h2><p class="muted">Check again in a few minutes.</p>`)
+      +`<div class="btns"><button class="btn ghost" id="re">🔄 Refresh</button><button class="btn ghost" id="bk">← Back</button></div>`;
+    if(l.length){S.bell();burst();}
+    $("#re").onclick=()=>sGet(code,cfg,me);$("#bk").onclick=()=>sMenu(code,cfg);
+  }catch(e){$("#box").innerHTML='<p class="err">'+esc(e.message)+'</p><button class="btn ghost" id="bk">← Back</button>';$("#bk").onclick=()=>sMenu(code,cfg);}
+}
+function route(){clearInterval(poll);$("#who").textContent=isT()?"🎒 Schüleransicht":"👩‍🏫 Lehrkraft";document.documentElement.lang=isT()?"de":"en";
+  if(isT()){const c=location.hash.split("/")[1];return c?tSession(c):tHome();}
+  if(location.hash==="#schueler"||new URLSearchParams(location.search).get("code"))return sStart();chooser();}
+route();
+LW.help("Two Stars and a Wish – so geht's","Gegenseitiges Feedback zu Schülertexten, z. B. nach dem Schreiben eines Analyse-Absatzes.",LW.steps(STEPS)+`<h3>Ablauf in der Stunde</h3><ul><li>Schüler schreiben ihren Text (Heft, Blatt oder Dokument).</li><li>Texte werden getauscht – entweder frei oder nach der ausgelosten Zuteilung (am Beamer zeigen mit „Zuteilung groß“).</li><li>Jeder gibt über das iPad Feedback und holt danach unter <b>„My feedback“</b> seine eigenen Rückmeldungen ab – dann überarbeiten.</li></ul>
+<h3>Gut zu wissen</h3><ul><li>Die Schüler sehen <b>nicht</b>, von wem das Feedback kommt – du schon.</li><li>Mit einer Klasse aus dem <b>Freiwilligen-Automaten</b> wählen die Schüler ihren Namen aus einer Liste (keine Tippfehler).</li><li>In deiner Ansicht zeigen die farbigen Zahlen, welche Kriterien die Klasse schon gut erfüllt (grün) und wo es hakt (rot).</li></ul>`);
+}
+</script>
+</body>
+</html>

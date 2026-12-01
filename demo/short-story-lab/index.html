@@ -1,0 +1,978 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><meta name="robots" content="noindex"><script src="/demo/demo-mode.js"></script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Short Story Lab · The Dragon</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Literata:opsz,wght@7..72,400;7..72,600&family=Nunito+Sans:opsz,wght@6..12,400;6..12,700;6..12,800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: warmer Abend auf der Veranda – ruhig, literarisch, mit glühendem Drachen am Horizont
+   IDEA: Lernpfad in Stationen wie Lichter der Raffinerie; der Drache (die Flamme) begleitet durch die Stunde
+   COLOUR/TYPE: Nachtblau-Violett, Raffinerie-Orange, Papierweiß; Bricolage Grotesque + Literata (Lesetext) + Nunito Sans */
+:root{--bg:#121433;--bg2:#24184a;--card:#fffaf2;--ink:#1d1a2e;--mut:#6c6880;--line:#eadfce;--fire:#ff7a2f;--fire2:#ffb347;--ok:#2f9e5b;--no:#d64545;--blue:#3b5bdb}
+*{box-sizing:border-box;min-width:0}
+html{background:var(--bg)}
+body{margin:0;color:#f6f1ff;font:17px/1.55 "Nunito Sans",system-ui,sans-serif;min-height:100vh;
+  background:radial-gradient(1100px 420px at 50% 115%,rgba(255,122,47,.35),transparent 60%),radial-gradient(800px 400px at 85% -10%,rgba(140,110,255,.18),transparent 60%),linear-gradient(175deg,var(--bg2),var(--bg) 70%);background-attachment:fixed}
+.wrap{max-width:1060px;margin:0 auto;padding:14px max(3vw,14px) 90px}
+a{color:var(--fire2)}
+.top{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.back{font-weight:800;text-decoration:none}
+.pill{border:2px solid rgba(255,255,255,.22);background:rgba(255,255,255,.07);border-radius:999px;padding:6px 14px;font:800 14px "Nunito Sans";color:#fff;cursor:pointer}
+h1{font:800 clamp(34px,5.5vw,58px)/1 "Bricolage Grotesque",sans-serif;margin:20px 0 6px;letter-spacing:-.01em}
+h1 span{background:linear-gradient(90deg,var(--fire2),var(--fire));-webkit-background-clip:text;background-clip:text;color:transparent}
+h2{font:800 28px/1.15 "Bricolage Grotesque",sans-serif;margin:0 0 6px}
+h3{font:800 19px/1.3 "Bricolage Grotesque",sans-serif;margin:16px 0 6px}
+.lede{opacity:.85;max-width:700px}
+.card{background:var(--card);color:var(--ink);border-radius:22px;padding:clamp(18px,3vw,28px);margin:16px 0;box-shadow:0 20px 50px -20px rgba(0,0,0,.6)}
+.card .mut,.mut{color:var(--mut)}
+.badge{display:inline-flex;align-items:center;gap:6px;font:800 13px "Nunito Sans";border-radius:999px;padding:4px 12px;background:#fff1e3;color:#a04a12}
+.badge.ds{background:#ece8ff;color:#4b3aa8}
+label{font-weight:800;display:block;margin:12px 0 4px}
+input,textarea,select{font:inherit;color:var(--ink);background:#fff;border:2px solid var(--line);border-radius:12px;padding:10px 12px;width:100%}
+textarea{min-height:120px;resize:vertical}
+input:focus,textarea:focus{outline:none;border-color:var(--fire)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:50px;padding:0 22px;border-radius:14px;border:0;background:linear-gradient(180deg,var(--fire2),var(--fire));color:#2a1204;font:800 17px "Nunito Sans";cursor:pointer;box-shadow:0 4px 0 #b24a10}
+.btn:active{transform:translateY(3px);box-shadow:0 1px 0 #b24a10}
+.btn.ghost{background:#fff;color:var(--ink);border:2px solid var(--line);box-shadow:none}
+.btn.dark{background:var(--ink);color:#fff;box-shadow:0 4px 0 #000}
+.btn[disabled]{opacity:.45;pointer-events:none}
+.btns{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
+.err{background:#fde8e8;color:#8e2222;border-radius:12px;padding:10px 14px;margin:12px 0;font-weight:700}
+.ok-box{background:#e4f5ea;color:#1d5e36;border-radius:12px;padding:10px 14px;margin:12px 0;font-weight:700}
+.tip{background:#fff1e3;border-radius:12px;padding:10px 14px}
+/* Stationsleiste */
+.rail{display:flex;gap:6px;overflow-x:auto;padding:10px 2px;margin-top:8px;scrollbar-width:none}
+.rail button{flex:0 0 auto;display:flex;align-items:center;gap:6px;border:2px solid rgba(255,255,255,.18);background:rgba(255,255,255,.06);color:#fff;border-radius:999px;padding:7px 12px;font:800 14px "Nunito Sans";cursor:pointer;white-space:nowrap}
+.rail button.cur{background:var(--fire);border-color:var(--fire);color:#2a1204}
+.rail button.done{border-color:rgba(255,179,71,.6)}
+.rail button.lock{opacity:.4;cursor:not-allowed}
+.rail .cpd{flex:0 0 auto;align-self:center;font-size:14px;opacity:.7}
+.shead{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;flex-wrap:wrap}
+.time{font:800 14px "Nunito Sans";color:#a04a12;background:#fff1e3;border-radius:999px;padding:6px 12px;white-space:nowrap}
+/* Warm-up */
+.stmt{display:grid;grid-template-columns:1fr auto;gap:10px;align-items:center;padding:10px 12px;border:2px solid var(--line);border-radius:14px;margin:8px 0;background:#fff}
+.yn{display:flex;gap:6px}
+.yn button{min-width:96px;min-height:44px;border-radius:12px;border:2px solid var(--line);background:#fff;font:800 14px "Nunito Sans";cursor:pointer;color:var(--ink)}
+.yn button[aria-pressed=true][data-v="1"]{background:#e4f5ea;border-color:var(--ok)}
+.yn button[aria-pressed=true][data-v="0"]{background:#fde3e3;border-color:var(--no)}
+.stmt.right{border-color:var(--ok)}.stmt.wrong{border-color:var(--no)}
+.stmt .why{grid-column:1/-1;font-size:14.5px;color:var(--mut)}
+.conf{display:flex;gap:8px;flex-wrap:wrap}
+.conf button{font-size:28px;min-width:58px;min-height:52px;border-radius:14px;border:2px solid var(--line);background:#fff;cursor:pointer}
+.conf button[aria-pressed=true]{border-color:var(--fire);background:#fff1e3}
+.cmp{display:grid;grid-template-columns:1fr 70px 70px;gap:4px 10px;align-items:center;font-size:15px}
+.cmp b{font-size:13px;color:var(--mut);text-transform:uppercase}
+/* Info-Karten */
+.infoflex{display:grid;grid-template-columns:1fr 1fr;gap:16px;align-items:center}
+.arc{width:100%;height:auto;background:#fffdf7;border:2px solid var(--line);border-radius:14px}
+.storyfabs{position:fixed;left:max(16px,env(safe-area-inset-left));bottom:max(16px,env(safe-area-inset-bottom));z-index:30;display:flex;gap:8px}
+.storyfabs[hidden]{display:none}
+.storyfab.info{background:#5b4bd6}
+.infodoc{font:18px/1.7 Literata,Georgia,serif;background:#fffdf7;border:2px solid var(--line);border-radius:16px;padding:14px 20px}
+.infodoc h3{font:800 20px "Bricolage Grotesque",system-ui;margin:14px 0 6px}
+.infodoc h3:first-child{margin-top:4px}
+.infodoc p{margin:0 0 10px}
+.infodoc .ili{padding-left:22px}
+.infodoc .isrc{font:italic 13px "Nunito Sans",system-ui;color:#8a8170}
+.storyfab{height:48px;padding:0 18px;border:0;border-radius:999px;background:var(--fire,#ff7a2f);color:#fff;font:800 16px "Nunito Sans",system-ui,sans-serif;box-shadow:0 10px 30px rgba(0,0,0,.35);cursor:pointer}
+.storym{position:fixed;inset:0;z-index:95;background:rgba(18,20,51,.7);display:flex;align-items:center;justify-content:center;padding:14px}
+.storym .sbox{width:min(860px,100%);max-height:94vh;overflow:auto;background:#fff;border-radius:20px;padding:16px 18px;box-shadow:0 30px 80px rgba(0,0,0,.45);color:var(--ink)}
+.storym .shead{display:flex;flex-wrap:wrap;align-items:center;gap:10px;justify-content:space-between;position:sticky;top:-16px;background:#fff;padding:6px 0;z-index:2}
+.storym .shead b{font:800 22px "Bricolage Grotesque",system-ui}
+.tgl{font-weight:800;display:flex;gap:6px;align-items:center;cursor:pointer}
+.tgl input{width:20px;height:20px}
+.storym .shint{margin:4px 0 8px}
+.storym .sstory{max-height:none;font-size:19px}
+.vw{all:unset;cursor:pointer;border-bottom:2px dotted var(--fire,#ff7a2f);position:relative;-webkit-tap-highlight-color:transparent}
+.vw i{display:none;font:700 14px/1.3 "Nunito Sans",system-ui;font-style:normal;background:#2b2560;color:#fff;border-radius:8px;padding:4px 8px;position:absolute;left:0;bottom:calc(100% + 4px);white-space:nowrap;z-index:3;box-shadow:0 6px 16px rgba(0,0,0,.3)}
+.vw.on{background:#ffe0c2;border-radius:4px}
+.vw.on i{display:block}
+.all .vw i{display:inline;position:static;background:#e8f4ff;color:#1c4f87;padding:1px 6px;margin-left:4px;box-shadow:none;font-size:13px;white-space:normal}
+.vw.demo{cursor:default}
+.rtgl{margin:6px 0 8px}
+@media(hover:hover){.vw:not(.demo):hover i{display:block}.all .vw:hover i{display:inline}}
+@media(max-width:1100px){.storyfabs{bottom:calc(max(16px,env(safe-area-inset-bottom)) + 70px)}}
+@media(max-width:700px){.storyfab span{display:none}}
+#gHub,.ghub{scroll-margin-top:12px}
+#app{padding-bottom:110px}
+.tgrid.rank .rk{font-size:22px;text-align:center;font-weight:800;width:56px}
+.tgrid.rank .pts{font:800 20px "Bricolage Grotesque",system-ui;color:#5b4bd6;text-align:center}
+.tgrid.rank tr.rk1{background:#fff4c7}.tgrid.rank tr.rk2{background:#f1f3f7}.tgrid.rank tr.rk3{background:#fbe8db}
+.ghub h3{margin:0 0 4px;font:800 24px "Bricolage Grotesque",system-ui}
+.gtiles{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:12px}
+.gtiles[hidden]{display:none}
+.gt{border:2px solid var(--line);background:#fff;border-radius:18px;padding:16px 10px;cursor:pointer;display:grid;gap:4px;justify-items:center;font:inherit;color:var(--ink);transition:transform .15s}
+.gt:hover{transform:translateY(-3px);border-color:var(--fire,#ff7a2f)}
+.gt span{font-size:40px}.gt b{font:800 18px "Bricolage Grotesque",system-ui}.gt small{color:#7b7390;font-weight:700}
+.ghead{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin:12px 0}
+.ghead b{font:800 22px "Bricolage Grotesque",system-ui}.gstat{font-weight:800;color:#5b4bd6}
+.mgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;perspective:800px}
+.mc{height:92px;border:0;border-radius:14px;cursor:pointer;font:800 15px/1.2 "Nunito Sans",system-ui;color:#fff;background:repeating-linear-gradient(45deg,#2b2560,#2b2560 10px,#352e75 10px,#352e75 20px);transition:transform .35s,background .2s;padding:6px}
+.mc span{visibility:hidden}.mc::before{content:"🐉";font-size:28px}
+.mc.up{transform:rotateY(180deg) scaleX(-1)}.mc.up::before{content:none}.mc.up span{visibility:visible}
+.mc.up.en{background:#ff7a2f}.mc.up.de{background:#5b4bd6}
+.mc.ok{background:#2f9e5b!important;animation:pop .4s}
+@keyframes pop{50%{transform:scale(1.08)}}
+.rq{font:800 clamp(28px,5vw,44px) "Bricolage Grotesque",system-ui;text-align:center;margin:18px 0}
+.ropts{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.ro{border:2px solid var(--line);background:#fff;border-radius:14px;padding:16px 10px;font:800 17px "Nunito Sans",system-ui;cursor:pointer;color:var(--ink)}
+.ro.ok{background:#d9f2e2;border-color:#2f9e5b}.ro.no{background:#ffd9d9;border-color:#e03131}
+.shint2{font-size:18px;text-align:center;font-weight:700}
+.slots{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;margin:14px 0}
+.sl{width:40px;height:48px;border-bottom:4px solid #5b4bd6;display:grid;place-items:center;font:800 26px "Bricolage Grotesque",system-ui}
+.slots .gap{width:18px}.slots.win .sl{color:#2f9e5b;border-color:#2f9e5b}.slots.shake{animation:shk .5s}
+@keyframes shk{25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
+.tiles{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin-bottom:14px}
+.tl{width:48px;height:52px;border:0;border-radius:12px;background:#ff7a2f;color:#fff;font:800 24px "Bricolage Grotesque",system-ui;cursor:pointer;box-shadow:0 4px 0 #c4561a}
+.tl:disabled{opacity:.25;box-shadow:none}
+.gend{text-align:center;padding:10px}.gbig{font-size:64px}.gend p{font-size:19px}
+@media(max-width:700px){.gtiles{grid-template-columns:1fr}.mgrid{grid-template-columns:repeat(3,1fr)}.ropts{grid-template-columns:1fr}}
+@media(max-width:860px){.infoflex{grid-template-columns:1fr}}
+.infonav{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
+.infonav button{border:2px solid var(--line);background:#fff;border-radius:999px;padding:6px 12px;font:800 14px "Nunito Sans";cursor:pointer;color:var(--ink)}
+.infonav button.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+.infonav button.seen::after{content:" ✓";color:var(--ok)}
+.infocard{font-size:17.5px}
+.infocard ul,.infocard ol{padding-left:22px}.infocard li{margin:4px 0}
+/* Quiz / MC */
+.q{margin:14px 0}
+.q .qq{font-weight:800;margin-bottom:6px}
+.opts{display:grid;gap:8px}
+.opts button{text-align:left;padding:12px 14px;border-radius:12px;border:2px solid var(--line);background:#fff;font:600 16px "Nunito Sans";cursor:pointer;color:var(--ink)}
+.opts button.ok{border-color:var(--ok);background:#e4f5ea}.opts button.no{border-color:var(--no);background:#fde3e3}
+.opts button[disabled]{cursor:default}
+.lref{font-size:13px;color:var(--mut);margin-top:4px}
+/* Story */
+.story{font:18px/1.75 Literata,Georgia,serif;background:#fffdf7;border-radius:16px;padding:14px 10px;border:2px solid var(--line);max-height:62vh;overflow:auto}
+.story ol{list-style:none;margin:0;padding:0}
+.story li{display:grid;grid-template-columns:38px 1fr;gap:6px;padding:1px 6px;border-radius:8px}
+.story li .n{font:700 12px "Nunito Sans";color:#b3a99a;text-align:right;padding-top:6px}
+.story li.para{margin-top:8px}
+.story.pick li{cursor:pointer}
+.story.pick li:hover{background:#fff1e3}
+.story li.sel{background:#ffe0c2}
+.story li.okl{background:#d9f2e2}
+.story li.flash{animation:fl 1.6s}
+@keyframes fl{0%,60%{background:#ffd8a8}100%{background:transparent}}
+.two{display:grid;grid-template-columns:1.25fr 1fr;gap:16px;align-items:start}
+.two .story{font-size:16px;line-height:1.65}
+.voc{font-size:15px;max-height:62vh;overflow:auto}
+.voc div{display:grid;grid-template-columns:40px 1fr;gap:6px;padding:5px 0;border-bottom:1px dashed var(--line)}
+.voc small{color:var(--mut);font-weight:700}
+/* Plot */
+.pev{border:2px solid var(--line);border-radius:14px;padding:10px 12px;margin:8px 0;background:#fff}
+.pev .pb{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.pev .pb button{border:2px solid var(--line);background:#fff;border-radius:999px;padding:6px 10px;font:800 13px "Nunito Sans";cursor:pointer;color:var(--ink)}
+.pev .pb button[aria-pressed=true]{background:var(--ink);color:#fff;border-color:var(--ink)}
+.pev.right{border-color:var(--ok)}.pev.wrong{border-color:var(--no)}
+.curve{width:100%;height:auto;background:#fffdf7;border-radius:16px;border:2px solid var(--line)}
+/* Detektive */
+.feats{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:10px;margin:10px 0}
+.feat{text-align:left;border:2px solid var(--line);border-radius:14px;padding:12px;background:#fff;cursor:pointer;font:inherit;color:var(--ink)}
+.feat b{display:block;font-size:16px}
+.feat.done{border-color:var(--ok);background:#effaf3}
+.feat.cur{border-color:var(--fire);box-shadow:0 0 0 3px rgba(255,122,47,.25)}
+.board{display:grid;gap:8px}
+.ev{border-left:4px solid var(--fire);background:#fff;border-radius:10px;padding:8px 12px;font-size:15px}
+.ev b{display:block;font-size:13px;color:#a04a12;text-transform:uppercase;letter-spacing:.04em}
+.ev q{font-family:Literata,Georgia,serif;font-style:italic}
+/* Schreiben */
+.essay{min-height:380px;font:17px/1.7 "Nunito Sans";background:#fff}
+.count{text-align:right;font:800 14px "Nunito Sans";color:var(--mut)}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chips button{border:2px solid var(--line);background:#fff;border-radius:999px;padding:6px 12px;font:700 14px "Nunito Sans";cursor:pointer;color:var(--ink);text-align:left}
+.fb .crit{display:grid;grid-template-columns:30px 1fr;gap:10px;padding:10px 12px;border-radius:12px;background:#fff;border:2px solid var(--line);margin:8px 0}
+.dot{width:22px;height:22px;border-radius:50%;margin-top:3px}
+.dot.green{background:var(--ok)}.dot.yellow{background:#e0a106}.dot.red{background:var(--no)}
+.fbcols{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:12px;margin-top:10px}
+.fbbox{background:#fff;border:2px solid var(--line);border-radius:14px;padding:12px 14px}
+.fbbox ul{margin:4px 0 0;padding-left:20px}
+.errs{list-style:none;padding:0!important}.errs li{padding:5px 0;border-bottom:1px dashed var(--line)}
+.errs s{color:var(--no)}.errs b{color:var(--ok)}
+.working{text-align:center;padding:26px}
+.flame{font-size:56px;display:inline-block;animation:fl2 1s ease-in-out infinite alternate}
+@keyframes fl2{from{transform:scale(1) rotate(-4deg)}to{transform:scale(1.15) rotate(4deg)}}
+/* Checkpoint */
+.cp{text-align:center;padding:36px 20px}
+.cp .big{font-size:64px}
+.wait{display:inline-flex;gap:6px;margin-top:10px}.wait i{width:10px;height:10px;border-radius:50%;background:var(--fire);animation:bl 1.2s infinite}.wait i:nth-child(2){animation-delay:.2s}.wait i:nth-child(3){animation-delay:.4s}
+@keyframes bl{50%{opacity:.2}}
+.nextbar[hidden]{display:none}
+.nextbar{position:fixed;left:0;right:0;bottom:0;z-index:20;display:flex;justify-content:center;gap:10px;padding:12px;background:linear-gradient(transparent,rgba(18,20,51,.92) 35%)}
+/* Neu */
+.prevbar{background:#fff4d6;color:#3d2e00;border-radius:14px;padding:10px 14px;margin:10px 0;font-weight:700}
+.prevbar a{color:#1d5fd0}
+.vocbox{background:#fff;border:2px solid var(--line);border-radius:14px;padding:10px 14px;margin:12px 0}
+.vocbox summary{cursor:pointer;font-weight:800}
+.vocbox .voc{max-height:none;columns:2;column-gap:24px;margin-top:8px}
+.vocbox .voc div{break-inside:avoid}
+.bigstory .story{max-height:72vh;font-size:19px}
+.bigstory .story li{grid-template-columns:44px 1fr}
+.detgrid{display:grid;grid-template-columns:1.5fr 1fr;gap:16px;align-items:start}
+.detgrid .story{font-size:16px;line-height:1.6;max-height:70vh}
+.stick{position:sticky;top:10px}
+.howto{background:#eef2ff;border:2px solid #c9d3ff;border-radius:14px;padding:10px 14px;margin:12px 0}
+.howto summary{cursor:pointer;font-weight:800}
+.hsteps{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:8px;margin-top:10px}
+.hsteps div{background:#fff;border-radius:12px;padding:10px 12px;font-size:15px}
+.hsteps .hn{display:inline-grid;place-items:center;width:26px;height:26px;border-radius:50%;background:var(--ink);color:#fff;margin-right:4px;font-weight:800}
+.stepper{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 10px}
+.stepper span{border-radius:999px;padding:5px 12px;background:#f1ece2;color:var(--mut);font-weight:800;font-size:14px}
+.stepper span.on{background:#e4f5ea;color:#1d5e36}
+.frow{display:grid;grid-template-columns:36px 1fr auto;gap:10px;align-items:center;padding:10px 12px;border:2px solid var(--line);border-radius:14px;margin:8px 0;background:#fff}
+.frow.open{border-color:var(--ok);background:#effaf3}
+.frow.cp{border-style:dashed;border-color:var(--fire);background:#fff7ef;margin-left:24px}
+.fic{font-size:24px;text-align:center}
+.fbtns{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+.fbtns .btn{min-height:40px;font-size:14px;padding:0 14px}
+@media(max-width:860px){.detgrid{grid-template-columns:1fr}.vocbox .voc{columns:1}.frow{grid-template-columns:30px 1fr}.fbtns{grid-column:1/-1}.stick{position:static}}
+.drop{border:2px dashed #e0b48c;background:#fff8f0;border-radius:14px;padding:12px 14px;margin:0 0 10px;font-size:15px}
+.drop.over{background:#ffe9d2;border-color:var(--fire)}
+.drop .pick{display:inline;font-weight:800;color:#a04a12;text-decoration:underline;cursor:pointer;margin:0}
+.thumbs{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+.thumbs figure{position:relative;margin:0;width:80px;height:104px;border-radius:10px;overflow:hidden;box-shadow:0 4px 12px rgba(0,0,0,.15)}
+.thumbs img{width:100%;height:100%;object-fit:cover}
+.thumbs figure button{position:absolute;top:3px;right:3px;width:24px;height:24px;border:0;border-radius:50%;background:rgba(0,0,0,.6);color:#fff;cursor:pointer}
+.tour{position:fixed;inset:0;z-index:100}
+.tour .spot{position:fixed;border-radius:14px;box-shadow:0 0 0 9999px rgba(10,8,30,.62),0 0 0 4px var(--fire);transition:all .4s ease;pointer-events:none}
+.tour .hand{position:fixed;font-size:44px;transition:all .45s ease;pointer-events:none;filter:drop-shadow(0 4px 6px rgba(0,0,0,.4))}
+.tour .hand.tap{animation:tap 1s ease-in-out 2}
+@keyframes tap{50%{transform:translateY(10px) scale(.9)}}
+.tour .bub{position:fixed;width:min(360px,calc(100vw - 24px));background:#fff;color:var(--ink);border-radius:16px;padding:14px 16px;box-shadow:0 20px 50px rgba(0,0,0,.4);transition:all .4s ease;font-size:16px}
+.tour .bb{display:flex;align-items:center;gap:8px;margin-top:10px}
+.tour .bn{flex:1;color:var(--mut);font-weight:800;font-size:13px}
+.tour .bb button{border:0;border-radius:10px;padding:8px 14px;font:800 14px "Nunito Sans";cursor:pointer}
+.tour .nx{background:linear-gradient(180deg,var(--fire2),var(--fire));color:#2a1204}.tour .skip{background:#f1ece2;color:var(--mut)}
+.demo-pick{border-color:var(--fire)!important;background:#fff1e3!important}
+.bigqr{position:fixed;inset:0;z-index:90;background:rgba(18,20,51,.96);display:grid;place-items:center;text-align:center;color:#fff}
+.bigqr[hidden]{display:none}
+.bigqr .qr{width:min(62vh,80vw);margin:0 auto 16px;border:0;padding:12px}
+.bigqr .bigcode{font-size:clamp(60px,12vh,130px)}
+.bigqr p{font-size:clamp(18px,2.6vh,28px)}
+.kick{border:0;background:#fde3e3;color:#8e2222;border-radius:8px;width:30px;height:30px;font-weight:800;cursor:pointer}
+/* Lehrkraft */
+.tgrid{width:100%;border-collapse:collapse;font-size:15px}
+.tgrid th{text-align:left;font-size:12px;text-transform:uppercase;color:var(--mut);padding:6px;border-bottom:2px solid var(--line)}
+.tgrid td{padding:7px 6px;border-bottom:1px solid var(--line);vertical-align:top}
+.blocks{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px}
+.blk{border:2px solid var(--line);border-radius:14px;padding:12px;background:#fff}
+.blk.open{border-color:var(--ok);background:#effaf3}
+.bars{display:grid;gap:6px}
+.bar{display:grid;grid-template-columns:minmax(160px,1.6fr) 1fr 1fr;gap:8px;align-items:center;font-size:14.5px}
+.bar i{display:block;height:16px;border-radius:6px;background:#eee6d6;overflow:hidden}
+.bar i b{display:block;height:100%}
+.bar .pre b{background:#c9b8f0}.bar .post b{background:var(--ok)}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0 12px}
+.tabs button{border:2px solid var(--line);background:#fff;border-radius:999px;padding:7px 14px;font:800 14px "Nunito Sans";cursor:pointer;color:var(--ink)}
+.tabs button.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+.codebox{display:grid;grid-template-columns:auto 1fr;gap:20px;align-items:center}
+.qr{width:180px;background:#fff;border-radius:12px;padding:6px;border:2px solid var(--line)}.qr svg{display:block;width:100%}
+.bigcode{font:800 clamp(40px,7vw,64px)/1 "Bricolage Grotesque";letter-spacing:.12em;color:var(--fire)}
+.beam .card{font-size:21px}.beam .bar{font-size:19px}
+.toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:#fff;color:var(--ink);padding:10px 18px;border-radius:999px;font-weight:800;z-index:60;box-shadow:0 10px 30px rgba(0,0,0,.3)}
+@media(max-width:860px){.two{grid-template-columns:1fr}.codebox{grid-template-columns:1fr}.stmt{grid-template-columns:1fr}.bar{grid-template-columns:1fr}}
+@media print{body{background:#fff;color:#000}.top,.rail,.nextbar,.btns,.lw-help-btn{display:none!important}.card{box-shadow:none}}
+</style>
+</head>
+<body>
+<script src="/demo/warp-in.js"></script>
+<div class="wrap">
+  <div class="top"><a class="back" href="/demo/#englisch">← Lerngalaxie</a><div style="display:flex;gap:8px"><button class="pill" id="sound"></button><button class="pill" id="who"></button></div></div>
+  <main id="app"></main>
+</div>
+<div class="nextbar" id="nextbar" hidden></div>
+<script src="/demo/lib/tools-config.js"></script>
+<script src="/demo/lib/qr.js"></script>
+<script src="/demo/lib/lw-kit.js"></script>
+<script>
+{
+const STORY={"story": ["It was a porch-sitting night, so Bob and I moved out to the swing. Bob", "liked the swing, and sometimes he rocked it so hard that I felt seasick.", "We could see the city from the porch. At night, the lights made it look", "beautiful. The oil refineries looked like castles from a children's", "book. Some even breathed fire, as if dragons were inside.", "Bob wasn't looking at the view. Things like that didn't interest him. He", "was talking about his relatives. He could be so boring. I didn't really", "hate him. He couldn't help it if he was boring and stupid.", "My mother and Bob's mother were friends. That gave Bob a reason to come", "to see me every night. My mother liked Bob a lot. So I had to sit on the", "swing getting seasick. I watched the dragon in the refinery breathing", "fire. Bob was talking about his cousin Jimmy, who played bridge. Bob had", "a habit of repeating himself. I was glad when he came to the end. \"Do", "you play bridge, Kay?\"", "\"No,\" I said. I tried to make sure we had very little in common.", "\"How about going to the movies Saturday night?\" he asked.", "\"I'm going to be busy then. Sorry.\"", "\"What are you doing?\"", "\"I have some important poetry to write.\"", "\"You've been busy a lot lately, Kay.\"", "I almost said, \"Did you ever wonder why?\" But I didn't.", "Bob sighed. \"I'm worried. It's April, and I haven't heard from a single", "college.\"", "\"Everything will work out,\" I said.", "\"You can say that because you're smart. College will be a breeze for", "you. But I want to be a lawyer, and it will be tough.\"", "\"You worry too much.\" I felt strange saying this. I felt law school", "would be tough for Bob. But I didn't want to be cruel.", "He touched my shoulder. \"You really don't like me, do you, Kay?\"", "\"Bob, that's not a nice thing to say!\" Suddenly, I felt guilty.", "\"But it's true. I'm not as stupid as you think.\"", "\"Have I ever said I didn't like you?\" It bothered me that Bob might see", "through me.", "\"You didn't have to say. I know.\"", "\"Bob, you know I think you're a great guy.\"", "\"I'm not a great guy. We both know I'm not. You think I'm stupid because", "you're smart. You think you're too good for me. I used to be happy here.", "Now I come because my mother makes me. You think I come here because I", "love you or something. Well, it isn't that. Not at all.\"", "I felt wounded. I never thought Bob would see the truth.", "\"Kay, I'm going and I'm not coming back.\"", "Suddenly, I was speaking. \"Well, leave then! You are boring and dull. I", "only sit here because our mothers are friends.\"", "I expected his eyes to look hurt. But they flashed with excitement.", "\"I think that is the first time you've told me the truth. You're a", "phony, Kay. And that's worse than being stupid.\" He touched my shoulder", "again, gently. \"I could like you, Kay. I really could. But the truth", "isn't important to you.\"", "He smiled. To my horror, my eyes were filling with tears. The orange", "flame of the refinery blurred.", "\"Well, I'd better be going,\" Bob said. \"I'm going to miss the swing.\"", "I heard his car drive away. I got up and wiped my eyes on my sleeve. I", "went inside. My parents were watching TV.", "\"Where did Bob go?\" my mother asked.", "\"He... he had some poetry to write.\"", "I stumbled into my room. From the bed, I watched the dragon's orange-", "and-red flame - until the colors melted and were washed away."], "paras": [1, 6, 9, 15, 16, 17, 18, 19, 20, 21, 22, 24, 25, 27, 29, 30, 31, 32, 34, 35, 36, 40, 41, 42, 44, 45, 49, 51, 52, 54, 55, 56], "vocab": [["porch", 1, "Veranda"], ["swing", 1, "Hollywoodschaukel"], ["to rock", 2, "schaukeln"], ["seasick", 2, "seekrank"], ["oil refinery", 4, "Ölraffinerie"], ["to breathe fire", 5, "Feuer speien"], ["relatives", 7, "Verwandte"], ["he couldn't help it", 8, "er konnte nichts dafür"], ["bridge", 12, "Bridge (Kartenspiel)"], ["to have a habit of", 12, "die Angewohnheit haben, …"], ["to have sth in common", 15, "etw. gemeinsam haben"], ["lately", 20, "in letzter Zeit"], ["to wonder", 21, "sich fragen"], ["to sigh", 22, "seufzen"], ["to work out", 24, "gut ausgehen, klappen"], ["a breeze", 25, "ein Kinderspiel"], ["lawyer", 26, "Anwalt / Anwältin"], ["tough", 26, "schwierig, hart"], ["law school", 27, "Jurastudium"], ["cruel", 28, "grausam"], ["guilty", 30, "schuldig"], ["to bother sb", 32, "jdn. beunruhigen, stören"], ["to see through sb", 32, "jdn. durchschauen"], ["wounded", 40, "verletzt, gekränkt"], ["dull", 42, "langweilig, öde"], ["to flash with excitement", 44, "vor Aufregung aufblitzen"], ["phony (AE)", 46, "Heuchler/in, Blender/in"], ["gently", 47, "sanft, behutsam"], ["to my horror", 49, "zu meinem Entsetzen"], ["to blur", 50, "verschwimmen"], ["I'd better be going", 51, "ich gehe jetzt besser"], ["to wipe", 52, "(ab)wischen"], ["sleeve", 52, "Ärmel"], ["to stumble", 56, "stolpern, wanken"], ["to melt", 57, "schmelzen, zerfließen"], ["to be washed away", 57, "weggespült werden"]]};/* ================= Inhalte ================= */
+const STATIONS=[
+ {id:"warm",ico:"🔥",t:"Warm-up",sub:"What do you already know?",min:10,ds:1},
+ {id:"info",ico:"📘",t:"Info Station",sub:"What is a short story?",min:20,ds:1},
+ {id:"recheck",ico:"🔁",t:"Re-check",sub:"Was I right?",min:5,ds:1,cp:"Checkpoint 1 · Compare your results with the class"},
+ {id:"read",ico:"📖",t:"Read & Understand",sub:"The Dragon by Cynthia Forder",min:25,ds:1},
+ {id:"map",ico:"🗺️",t:"Story Map",sub:"Setting, characters, narrator, conflict",min:10,ds:1,cp:"Checkpoint 2 · End of lesson 1 – let's talk about the story"},
+ {id:"plot",ico:"📈",t:"Plot Curve",sub:"How is the story built?",min:15,ds:2},
+ {id:"detect",ico:"🔍",t:"Feature Detectives",sub:"Find the evidence in the text",min:25,ds:2,cp:"Checkpoint 3 · Compare your evidence"},
+ {id:"write",ico:"✍️",t:"Writing Workshop",sub:"Why is The Dragon a typical short story?",min:40,ds:2},
+ {id:"bonus",ico:"⭐",t:"Bonus",sub:"Creative writing: the next morning",min:10,ds:2},
+];
+/* Freigabe-Blöcke: bis zu welcher Station (Index) ein Block reicht */
+const BLOCKS=[{to:2,t:"Warm-up · Info · Re-check"},{to:4,t:"Lesen · Story-Map"},{to:6,t:"Spannungskurve · Detektive"},{to:8,t:"Schreiben · Bonus"}];
+
+const WARM=[
+ ["It usually focuses on one single incident.",true],
+ ["It has many main characters and several subplots.",false],
+ ["It often starts in the middle of the action.",true],
+ ["It covers a long period of time – often many years.",false],
+ ["The ending is often open or abrupt.",true],
+ ["It always ends with a clear moral lesson.",false],
+ ["It usually has only one setting or very few settings.",true],
+ ["The characters develop a lot in the course of the story.",false],
+ ["It can usually be read in one sitting.",true],
+ ["It always begins with a long introduction of the setting and the characters.",false],
+ ["It often has a turning point.",true],
+ ["It gives a “snapshot of life”.",true],
+];
+const WARM_WHY=[
+ "Short stories focus on one incident – a single moment or event.",
+ "There is only a single plot and a limited number of characters.",
+ "Modern short stories often have an abrupt beginning – right in the middle of the action.",
+ "A short story usually covers a short period of time.",
+ "Many short stories end abruptly and leave questions open.",
+ "There may or may not be a moral – it is not a rule.",
+ "Typically there is a single setting.",
+ "There is hardly any character development – we only get a snapshot.",
+ "A classic definition (Edgar Allan Poe): it can be read in one sitting.",
+ "Modern short stories only occasionally have an exposition.",
+ "Short stories have a climax, crisis or turning point.",
+ "We get a snapshot of life instead of a whole life story.",
+];
+
+const INFO=[
+ {ico:"🧭",t:"What is a short story?",html:`<p>Short stories tend to be <b>less complex than novels</b>. Usually a short story</p>
+  <ul><li>focuses on <b>only one incident</b> and has a <b>single plot</b>,</li><li>has a <b>single setting</b> and a <b>limited number of characters</b>,</li><li>covers a <b>short period of time</b>.</li></ul>
+  <p>There is often <b>little action</b> and <b>hardly any character development</b> – but we get a <b>snapshot of life</b>.</p>
+  <p class="tip">🗝️ Three broad areas of conflict: <b>man against nature</b>, <b>man against society</b>, <b>man against himself</b> (inner conflict).</p>`},
+ {ico:"📏",t:"Length",html:`<ul><li>Classic definition (Edgar Allan Poe, 1846): you should be able to <b>read it in one sitting</b>.</li><li>Today: usually between <b>1,000 and 20,000 words</b> (other definitions: max. 7,500).</li><li>Under 1,000 words: often called a <b>short short story</b>.</li></ul>
+  <p class="tip">💡 “The Dragon” has about 900 words – it is a short short story.</p>`},
+ {ico:"📈",t:"Structure: the plot",html:`<div class="infoflex"><div><p>Longer fiction often follows a dramatic structure:</p>
+  <ol class="steps"><li><b>Exposition</b> – introduction of setting, situation and main characters</li><li><b>Complication</b> – the event that introduces the conflict</li><li><b>Rising action</b> – the conflict develops, tension grows</li><li><b>Crisis / climax</b> – the decisive moment, the point of highest tension = <b>turning point</b></li><li><b>Resolution</b> – the conflict is resolved (or not!)</li><li><b>Moral</b> – a lesson (optional)</li></ol>
+  <p>Short stories <b>may or may not</b> follow this pattern: often there is <b>no exposition</b> (abrupt beginning) and <b>no resolution</b> (open ending).</p></div>
+  <svg class="arc" viewBox="0 0 420 260" role="img" aria-label="Plot diagram">
+   <defs><linearGradient id="arcg" x1="0" x2="1"><stop offset="0" stop-color="#3b5bdb"/><stop offset=".55" stop-color="#ff7a2f"/><stop offset="1" stop-color="#3b5bdb"/></linearGradient></defs>
+   <path d="M20 210 L90 210 L150 160 L215 110 L250 50 L300 120 L360 170 L400 170" fill="none" stroke="url(#arcg)" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/>
+   <g font-family="Nunito Sans,sans-serif" font-size="12" font-weight="800" fill="#1d1a2e">
+    <circle cx="55" cy="210" r="6" fill="#3b5bdb"/><text x="55" y="232" text-anchor="middle">Exposition</text>
+    <circle cx="120" cy="185" r="6" fill="#3b5bdb"/><text x="122" y="206" text-anchor="start">Complication</text>
+    <circle cx="183" cy="135" r="6" fill="#ff7a2f"/><text x="176" y="128" text-anchor="end">Rising action</text>
+    <circle cx="250" cy="50" r="9" fill="#ff7a2f"/><text x="250" y="30" text-anchor="middle">Climax / turning point</text>
+    <circle cx="300" cy="120" r="6" fill="#ff7a2f"/><text x="308" y="116">Falling action</text>
+    <circle cx="380" cy="170" r="6" fill="#3b5bdb"/><text x="380" y="194" text-anchor="middle">Resolution</text>
+   </g>
+   <g font-family="Nunito Sans,sans-serif" font-size="11" fill="#6c6880"><text x="210" y="255" text-anchor="middle">time →</text><text x="12" y="120" transform="rotate(-90 12 120)" text-anchor="middle">tension →</text></g>
+  </svg></div>`},
+ {ico:"⚡",t:"Beginning & ending",html:`<ul><li>Modern short stories only occasionally have an exposition. More typical is an <b>abrupt beginning</b> – the story starts <b>in the middle of the action</b> (<i>in medias res</i>).</li>
+  <li>Like longer stories they have a <b>climax, crisis or turning point</b>.</li><li>The <b>ending</b> is often <b>abrupt and open</b>: the reader has to think about what happens next. There may or may not be a moral.</li></ul>
+  <p class="tip">💡 Ask yourself: What do we NOT learn at the beginning? Which questions stay open at the end?</p>`},
+ {ico:"🗣️",t:"Narration (point of view)",html:`<ul><li><b>First-person narrator</b>: a character tells his or her own story (“I walked down the street …”) → <b>limited point of view</b>: we only know what the narrator knows, thinks and feels.</li>
+  <li><b>Third-person narrator (limited)</b>: the story is told through the eyes of one character (“Bill … seemed scared”).</li>
+  <li><b>Third-person narrator (objective)</b>: tells what can be observed, without opinions.</li>
+  <li><b>Omniscient narrator</b>: knows everything about all characters and comments on them → <b>unlimited point of view</b>.</li></ul>`},
+ {ico:"🐉",t:"Extra: title, symbols & characters",html:`<ul><li>The <b>title</b> is often a key to the meaning of a short story – ask: why this title?</li>
+  <li>A <b>symbol</b> is an object that stands for something bigger (an idea or a feeling). It often <b>comes back</b> several times (a <b>motif</b>).</li>
+  <li>Characters are often revealed <b>indirectly</b> – through what they say and do, especially in <b>dialogue</b>.</li></ul>
+  <p class="tip">💡 Useful terms: in medias res · open ending · turning point · inner conflict · first-person narrator · symbol · snapshot of life</p>`},
+];
+const QUIZ=[
+ ["A short story usually focuses on …",["one incident","the whole life of a hero","several parallel plots"],0],
+ ["Starting “in the middle of the action” is called …",["an abrupt beginning (in medias res)","an exposition","a resolution"],0],
+ ["The point of highest tension is the …",["climax / turning point","exposition","moral"],0],
+ ["An open ending means …",["the reader has to think about what happens next","everything is explained","the story ends with a happy end"],0],
+ ["“I felt wounded. I never thought Bob would see the truth.” – This narrator is a …",["first-person narrator","omniscient narrator","third-person objective narrator"],0],
+ ["A first-person narrator has a …",["limited point of view","unlimited point of view","neutral point of view"],0],
+ ["Kay struggles with her own dishonesty. Which type of conflict is that?",["man against himself","man against nature","man against society"],0],
+ ["An object that stands for an idea or a feeling is a …",["symbol","setting","climax"],0],
+];
+const COMP=[
+ {q:"Where are Kay and Bob?",o:["on the porch swing at Kay's house","in a café in the city","at an oil refinery"],a:0,l:"l. 1"},
+ {q:"Why does Bob come to Kay's house every evening?",o:["because their mothers are friends and his mother makes him","because he is in love with Kay","because he wants help with his homework"],a:0,l:"ll. 9–10, 37–38"},
+ {q:"What does Kay think of Bob at the beginning?",o:["that he is boring and stupid","that he is clever and funny","that he is dangerous"],a:0,l:"ll. 7–8"},
+ {q:"How does Kay react to Bob's invitation to the movies?",o:["she makes up an excuse","she says yes","she asks her mother"],a:0,l:"ll. 16–19"},
+ {q:"What is Bob worried about?",o:["he hasn't heard from any college","he has lost his job","his cousin Jimmy is ill"],a:0,l:"ll. 22–23"},
+ {q:"How does Bob react when Kay finally tells him the truth?",o:["his eyes flash with excitement","he starts to cry","he gets angry and shouts"],a:0,l:"l. 44"},
+ {q:"What does Bob call Kay?",o:["a phony","a genius","a liar and a thief"],a:0,l:"l. 46"},
+ {q:"Why is Kay's answer to her mother in line 55 important?",o:["she uses her own excuse – she still does not tell the truth","she tells her mother everything","she says Bob will come back"],a:0,l:"l. 55"},
+];
+const MAP=[
+ {k:"place",q:"Setting – place",o:["on the porch swing outside Kay's house, with a view of the city","at Bob's college","in different places all over the city"],a:0},
+ {k:"time",q:"Setting – time",o:["one evening in April – a short period of time","several years","one whole summer"],a:0},
+ {k:"chars",q:"Characters",o:["mainly two: Kay and Bob (Kay's mother only briefly)","a big family with many relatives","Kay, Bob, Jimmy and their classmates"],a:0},
+ {k:"narr",q:"Narrator",o:["first-person narrator (Kay) – limited point of view","omniscient narrator – unlimited point of view","third-person narrator who only observes"],a:0},
+ {k:"conf",q:"Main conflict",o:["man against himself: Kay's inner conflict between politeness and honesty (and her conflict with Bob)","man against nature: a fire at the refinery","man against society: Kay fights against the government"],a:0},
+];
+const PLOT_STAGES=[
+ ["Abrupt beginning","the story starts in the middle of the action (in medias res) – no long introduction"],
+ ["Exposition","introduction of setting, situation and characters"],
+ ["Complication","the event that introduces the conflict"],
+ ["Rising action","the conflict develops, tension grows"],
+ ["Climax / turning point","the moment of highest tension – the situation changes"],
+ ["Falling action","what happens directly after the climax"],
+ ["Resolution","the conflict is solved"],
+ ["Open ending","the story stops abruptly – questions remain open"],
+];
+const PLOT=[
+ {e:"Kay and Bob are already sitting on the swing; Kay watches the refinery “dragons”.",l:"ll. 1–5",a:0},
+ {e:"Bob invites Kay to the movies – she finds him boring and makes up an excuse.",l:"ll. 6–19",a:2},
+ {e:"Bob is worried about college; Kay hides what she really thinks.",l:"ll. 22–28",a:3},
+ {e:"Bob asks: “You really don't like me, do you, Kay?”",l:"l. 29",a:3},
+ {e:"Kay finally shouts the truth: “You are boring and dull.”",l:"ll. 42–43",a:4},
+ {e:"Bob calls Kay a phony, says goodbye and drives away.",l:"ll. 45–52",a:5},
+ {e:"Kay lies to her mother, cries and watches the flame melt.",l:"ll. 53–57",a:7},
+];
+const DETECT=[
+ {f:"Abrupt beginning",task:"Find the line(s) where the story starts directly – without a long introduction.",ok:[1,2],
+   ex:["The story begins in medias res: the reader is not told who Kay and Bob are – they are simply already on the swing.","The story begins with a long description of Kay's family history.","The first lines explain the whole plot in advance."]},
+ {f:"Single setting & short time",task:"Find evidence that the story takes place in one place and within a short time.",ok:[1,3,11,22],
+   ex:["Everything happens on one porch on one evening in April – the story is a snapshot.","The story moves from the porch to the college and then to the city.","The story covers Kay's whole teenage years."]},
+ {f:"Limited number of characters",task:"Find a line that shows that the story focuses on only two main characters.",ok:[1,9,29,41],
+   ex:["Only Kay and Bob really act; the mothers and Jimmy are just mentioned – the focus stays on their relationship.","Many characters take part in the conversation.","Jimmy is the most important character."]},
+ {f:"First-person narrator",task:"Find a line that shows we only know Kay's thoughts and feelings.",ok:[7,8,15,21,27,28,30,40,49],
+   ex:["Kay tells the story herself – the reader only sees Bob through her (unfair) eyes, which makes her judgement questionable.","An omniscient narrator tells us what everybody thinks.","The narrator is a neutral observer who never comments."]},
+ {f:"Inner conflict (man against himself)",task:"Find a line that shows Kay's inner conflict between being polite and being honest.",ok:[15,21,27,28,30,32,33],
+   ex:["Kay hides her real feelings to be polite – she is torn between honesty and politeness.","Kay is fighting against nature.","Kay has no problems with her own behaviour."]},
+ {f:"Climax / turning point",task:"Find the moment of highest tension where everything changes.",ok:[41,42,43,44,45],
+   ex:["When Kay finally tells the truth, the situation turns: Bob is excited instead of hurt and Kay becomes the one who is hurt.","The turning point is when Bob talks about his cousin Jimmy.","There is no change in the story."]},
+ {f:"Open ending",task:"Find the line(s) that leave questions open at the end.",ok:[52,53,55,56,57],
+   ex:["The story ends abruptly: we do not know if Kay changes or if Bob will ever come back.","At the end everything is explained and Kay and Bob are friends again.","The ending tells us exactly what Kay learned."]},
+ {f:"Title & symbol: the dragon",task:"Find lines where the dragon (the refinery flame) appears.",ok:[4,5,11,49,50,56,57],
+   ex:["The fire-breathing dragon mirrors Kay's hidden anger and – when the flame melts – her tears and broken self-image.","The dragon is a real animal that attacks the city.","The dragon is only decoration and has no meaning."]},
+];
+const STARTERS={
+ thesis:["“The Dragon” is a typical short story because …","The story shows many typical features of a short story, such as …","Above all, the abrupt beginning, the turning point and the open ending make the story a typical short story."],
+ body:["First of all, the story begins abruptly: …","Another typical feature is …","This becomes clear in line … where …","This shows that … / This underlines that …","Moreover, … / Furthermore, … / In addition, …","The reader … (effect)"],
+ end:["All in all, …","To sum up, “The Dragon” is a typical short story because …","Consequently, the reader is left …"],
+};
+const WRITE_CFG={
+ title:"The Dragon – a typical short story?",
+ task:"Explain why “The Dragon” by Cynthia Forder is a typical short story. Refer to at least four features of a short story and support your ideas with evidence (quotations with line numbers).",
+ type:"Analysis (explaining text features of a short story)",level:"Klasse 11 (B2)",words:"300–400 words",fbLang:"en",tries:2,showGrade:false,
+ criteria:[
+  "Introduction: starts directly with a clear thesis (why the story is a typical short story); no title/author/year summary needed",
+  "At least four typical features of a short story are named with the correct terms (e.g. abrupt beginning, single setting, limited characters, first-person narrator, turning point, open ending, symbol)",
+  "Each feature is supported with evidence from the text (quotation or reference with line numbers)",
+  "The effect of each feature on the story/reader is explained (PEEL: Point – Evidence – Explanation – Link)",
+  "Conclusion sums up the main points without new arguments",
+  "Objective, analytical style in the present tense; no 'I', 'we' or 'you'",
+  "Language: accuracy, range of vocabulary and linking words (B2)"],
+ teacherNotes:"Short story text: 'The Dragon' by Cynthia Forder (57 lines). Facts to check against: Kay (first-person narrator) and Bob sit on a porch swing on an April evening; Kay finds Bob boring, makes excuses; Bob is worried about college; Bob says Kay does not like him; Kay shouts 'You are boring and dull' (ll. 42-43); Bob's eyes flash with excitement, he calls her a phony (l. 46) and leaves; Kay cries, lies to her mother 'He had some poetry to write' (l. 55); the refinery flame looks like a dragon (ll. 4-5, 11, 49-50, 56-57). Do not demand a TATT intro – the class rule is that the analysis starts with a thesis. Be encouraging; grade 11, B2."
+};
+
+/* ================= Grundgerüst ================= */
+const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)],app=$("#app"),esc=LW.esc,S=LW.sfx;
+const toast=t=>{const d=document.createElement("div");d.className="toast";d.textContent=t;document.body.append(d);setTimeout(()=>d.remove(),2400);};
+const words=t=>(t.trim().match(/\S+/g)||[]).length;
+const shuf=(arr,seed)=>{const a=arr.map((x,i)=>[x,i]);let s=seed||1;for(let i=a.length-1;i>0;i--){s=(s*9301+49297)%233280;const j=Math.floor(s/233280*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;};
+$("#sound").onclick=()=>{LW.setSound(!LW.soundOn);ps();};const ps=()=>$("#sound").textContent=LW.soundOn?"🔊 Sound":"🔇 Sound";ps();
+const isT=()=>location.hash.startsWith("#lehrer");
+$("#who").onclick=()=>{location.hash=isT()?"":"lehrer";};
+addEventListener("hashchange",route);
+const nextbar=$("#nextbar");
+
+/* ================= Schüler: Zustand & Sync ================= */
+let S0=null,CFG=null,pollT=null,syncT=null,lastSync=0;
+const KEY=c=>"ssl-"+c;
+const save=()=>{LW.save(S0.preview?"ssl-preview":KEY(S0.code),S0);sync();};
+function sync(now){
+  if(!S0||S0.preview)return;clearTimeout(syncT);
+  const go=()=>{lastSync=Date.now();
+    const d={app:"ssl",st:S0.st,max:S0.max,pre:S0.pre,post:S0.post,preConf:S0.preConf,postConf:S0.postConf,preChk:!!S0.preChk,postChk:!!S0.postChk,
+      quiz:S0.quiz.score,comp:S0.comp.score,map:S0.map.score,plot:S0.plot.score,quizA:S0.quiz.ans,compA:S0.comp.ans,mapA:S0.map.ans,plotA:S0.plot.score!=null?S0.plot.ans:null,
+      det:Object.fromEntries(Object.entries(S0.det).map(([k,v])=>[k,v.ok?1:0])),detOk:Object.values(S0.det).filter(v=>v.ok).length,
+      text:S0.text,words:words(S0.text||""),feedback:S0.last||null,attempts:S0.attempts,final:S0.final,bonus:S0.bonus||""};
+    LW.tools("submit",{code:S0.code,id:S0.id,name:S0.name,data:d}).catch(()=>{});};
+  if(now||Date.now()-lastSync>4000)go();else syncT=setTimeout(go,4000);}
+const gateTo=()=>CFG&&CFG.free?STATIONS.length-1:BLOCKS[Math.min(BLOCKS.length-1,(CFG&&CFG.gate)||0)].to;
+const allowed=i=>i<=gateTo();
+
+function studentStart(msg){
+  const pre=(new URLSearchParams(location.search).get("code")||LW.load("ssl-last","")).toUpperCase();
+  app.innerHTML=`<h1>Short Story Lab: <span>The Dragon</span> 🐉</h1>
+  <p class="lede">Find out what makes a short story – and prove that “The Dragon” by Cynthia Forder is a typical one. Step by step, station by station.</p>
+  <div class="lw-tnote" style="margin:14px 0;padding:12px 16px;border-radius:14px;background:rgba(255,255,255,.92);color:#1b2638;font:15px/1.5 system-ui,-apple-system,sans-serif;display:flex;gap:12px;align-items:center;flex-wrap:wrap"><span style="font-size:26px">👩‍🏫</span><span style="flex:1;min-width:220px"><b>Sie sind Lehrkraft?</b> Den Code erzeugen Sie in der <b>Lehreransicht</b> – dort sehen Sie auch den Fortschritt der Klasse und geben die Phasen frei.</span><a href="#lehrer" style="background:#1b2638;color:#fff;text-decoration:none;font-weight:800;padding:10px 16px;border-radius:12px">Zur Lehreransicht →</a></div>
+  <div class="card"><h2>Let's start</h2>${msg?`<p class="err">${esc(msg)}</p>`:""}
+  <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px"><div><label>Code from your teacher</label><input id="c" value="${esc(pre)}" maxlength="6" style="text-transform:uppercase;font-size:24px;letter-spacing:.15em;font-weight:800" autocomplete="off"></div>
+  <div><label>Your first name</label><input id="n" maxlength="30" value="${esc(LW.load("ssl-name",""))}" autocomplete="off"></div></div>
+  <div class="btns"><button class="btn" id="go">Start the lab 🐉</button></div><div id="m"></div></div>`;
+  $("#go").onclick=async()=>{const code=$("#c").value.trim().toUpperCase(),name=$("#n").value.trim();
+    if(!code||!name){$("#m").innerHTML='<p class="err">Please enter the code and your name.</p>';return;}
+    $("#go").disabled=true;$("#go").textContent="Checking …";
+    try{const j=await LW.tools("session",{code});if(!j.config||j.config.app!=="ssl")throw new Error("x");CFG=j.config;
+      LW.save("ssl-last",code);LW.save("ssl-name",name);
+      let s=LW.load(KEY(code),null);
+      if(!s||s.name.toLowerCase()!==name.toLowerCase())s={code,name,id:"s-"+Date.now().toString(36)+Math.random().toString(36).slice(2,6),st:0,max:0,pre:[],post:[],preConf:0,postConf:0,quiz:{ans:{},score:null},comp:{ans:{},score:null},map:{ans:{},score:null},plot:{ans:{},score:null},det:{},text:"",attempts:[],last:null,final:false,bonus:"",seen:[]};
+      S0=s;save();sync(true);S.jingle();show(S0.st);
+    }catch(e){$("#m").innerHTML='<p class="err">'+(e.message==="setup"?"This page is not set up yet – please tell your teacher.":"Code not found – please check it.")+"</p>";$("#go").disabled=false;$("#go").textContent="Start the lab 🐉";}};
+}
+function rail(){
+  return `<div class="rail">${STATIONS.map((s,i)=>{const lock=!allowed(i)||i>S0.max;return `<button data-go="${i}" class="${i===S0.st?"cur":""} ${i<S0.max?"done":""} ${lock?"lock":""}">${lock&&!allowed(i)?"🔒":s.ico} ${s.t}</button>${s.cp?'<span class="cpd" title="Checkpoint">🚩</span>':""}`;}).join("")}</div>`;}
+function head(i){const s=STATIONS[i];
+  return `<div class="shead"><div><span class="badge ds">Lesson ${s.ds} · Station ${i+1}/${STATIONS.length}</span><h2 style="margin-top:8px">${s.ico} ${s.t}</h2><p class="mut" style="margin:0">${s.sub}</p></div><span class="time">⏱ about ${s.min} min</span></div>`;}
+function stopped(msg){storyFab(false);nextbar.hidden=true;clearInterval(pollT);app.innerHTML=`<h1>Short Story Lab: <span>The Dragon</span></h1><div class="card cp"><div class="big">${msg[0]}</div><h2>${msg[1]}</h2><p>${msg[2]}</p></div>`;}
+function checkSession(){if(!S0||S0.preview)return;LW.tools("session",{code:S0.code}).then(j=>{CFG=j.config;if((CFG.kicked||[]).includes(S0.id)){LW.save(KEY(S0.code),null);LW.save("ssl-last","");S0=null;stopped(["👋","You have been removed from this round.","Please ask your teacher."]);}}).catch(e=>{if(/beendet/.test(e.message)){S0=null;stopped(["🏁","This round has ended.","Thank you for working so well! 🐉"]);}});}
+function show(i){
+  storyFab(true);
+  if(!allowed(i)){i=Math.min(i,gateTo());}
+  setTimeout(checkSession,300);
+  S0.st=i;S0.max=Math.max(S0.max,i);save();
+  app.innerHTML=`${S0.preview?`<div class="prevbar">👀 <b>Vorschau für die Lehrkraft</b> – alles ist frei, nichts wird an die Klasse übertragen. <a href="#lehrer">← Zurück zur Lehreransicht</a></div>`:""}<h1 style="font-size:clamp(26px,4vw,38px)">Short Story Lab: <span>The Dragon</span></h1>${rail()}<div class="card" id="sc">${head(i)}<div id="body"></div></div>`;
+  $$("[data-go]").forEach(b=>b.onclick=()=>{const k=+b.dataset.go;if(S0.preview){location.hash="vorschau/"+k;return;}if(allowed(k)&&k<=S0.max){S.tap();show(k);}else if(!allowed(k))toast("🔒 Your teacher will unlock this soon.");});
+  ({warm,info,recheck,read,map,plot,detect,write,bonus})[STATIONS[i].id]($("#body"));
+  scrollTo({top:0,behavior:"smooth"});
+}
+function nextBtn(label,ready,why){
+  const i=S0.st,last=i===STATIONS.length-1;
+  nextbar.hidden=false;
+  nextbar.innerHTML=last?"":`<button class="btn" id="nx" ${ready?"":"disabled"}>${label||"Next station →"}</button>${!ready&&why?`<span style="align-self:center;color:#fff;font-weight:700">${why}</span>`:""}`;
+  const b=$("#nx");if(b)b.onclick=()=>{if(S0.preview){location.hash="vorschau/"+(i+1);return;}const s=STATIONS[i];if(s.cp&&!allowed(i+1))return checkpoint(i);if(!allowed(i+1))return checkpoint(i);S.whoosh();show(i+1);};
+}
+function checkpoint(i){
+  storyFab(true);
+  nextbar.hidden=true;
+  const s=STATIONS[i];
+  app.innerHTML=`<h1 style="font-size:clamp(26px,4vw,38px)">Short Story Lab: <span>The Dragon</span></h1>${rail()}<div class="card cp"><div class="big">🚩</div><h2>${esc(s.cp||"Checkpoint")}</h2>
+  <p>Great work! Please wait – your teacher will discuss the results with the whole class and then unlock the next part.</p><div class="wait"><i></i><i></i><i></i></div>
+  <p class="mut" style="margin-top:14px">While you wait: look back at your answers – you can still open the earlier stations above.</p></div><div class="card" id="gHub"></div>`;
+  gameHub($("#gHub"));
+  $$("[data-go]").forEach(b=>b.onclick=()=>{const k=+b.dataset.go;if(allowed(k)&&k<=S0.max)show(k);});
+  S.bell();clearInterval(pollT);
+  pollT=setInterval(async()=>{try{const j=await LW.tools("session",{code:S0.code});CFG=j.config;if((CFG.kicked||[]).includes(S0.id))return checkSession();if(allowed(i+1)){clearInterval(pollT);S.fanfare();if(GAMEON){unlockBar(i+1);return;}toast("🔓 Unlocked – let's go on!");show(i+1);}}catch(e){}},7000);
+}
+
+/* ---------- 1 Warm-up ---------- */
+function sortList(el,key,done,seed,locked){
+  const ans=S0[key],order=shuf(WARM,seed+S0.id.length*31).map(x=>x[1]);
+  el.innerHTML=order.map((k,pos)=>{const w=WARM[k];return `<div class="stmt" data-k="${k}"><span><b>${pos+1}.</b> ${esc(w[0].replace(/^It /,"A short story "))}</span><div class="yn"><button data-v="1" aria-pressed="${ans[k]===1}" ${locked?"disabled":""}>✅ typical</button><button data-v="0" aria-pressed="${ans[k]===0}" ${locked?"disabled":""}>❌ not typical</button></div></div>`;}).join("");
+  if(!locked)$$(".stmt",el).forEach(r=>$$("button",r).forEach(b=>b.onclick=()=>{ans[+r.dataset.k]=+b.dataset.v;$$("button",r).forEach(x=>x.setAttribute("aria-pressed",x===b));S.tap();save();done();}));
+}
+const sslPts=d=>(d.postChk?nRight(d.post||[]):0)+(d.quiz||0)+(d.comp||0)+(d.map||0)+(d.plot||0)+2*(d.detOk||0)+(d.feedback?5:0)+(d.final?10:0)+2*(d.max||d.st||0);
+const nRight=arr=>arr.filter((v,k)=>(v===1)===WARM[k][1]).length;
+const confHtml=(key)=>`<div class="conf" id="cf">${["😟","🙁","😐","🙂","😎"].map((f,k)=>`<button data-v="${k+1}" aria-pressed="${S0[key]===k+1}">${f}</button>`).join("")}</div>`;
+function bindConf(key,done){$$("#cf button").forEach(b=>b.onclick=()=>{S0[key]=+b.dataset.v;$$("#cf button").forEach(x=>x.setAttribute("aria-pressed",x===b));S.tap();save();done();});}
+function warm(el){
+  const paint=()=>{const chk=!!S0.preChk;
+    el.innerHTML=`<p>Before you learn anything new: what do you think? Decide for each statement whether it is <b>typical of a short story</b> or not. There is no grade – just guess if you are not sure!</p>
+    <div id="sl"></div><h3>How sure do you feel about what a short story is?</h3>${confHtml("preConf")}
+    <div class="btns">${chk?"":`<button class="btn dark" id="chk">Check my answers</button>`}</div><div id="res"></div>`;
+    const done=()=>{const n=S0.pre.filter(x=>x===0||x===1).length,all=n===WARM.length&&S0.preConf;const c=$("#chk",el);if(c)c.disabled=!all;
+      if(chk){const r=nRight(S0.pre);$("#res",el).innerHTML=`<div class="tip" style="margin-top:14px;font-size:18px">🎯 You got <b>${r} of ${WARM.length}</b> right. ${r===WARM.length?"Wow – all correct! Let's see if you can explain why.":r>=8?"Not bad – but a few are wrong. Which ones? You'll find out later!":"Hoppla – quite a few are wrong. Which ones? You'll find out later!"}</div>`;}
+      nextBtn(null,chk,all?"Check your answers first":`${n}/${WARM.length} answered`);};
+    sortList($("#sl",el),"pre",done,7,chk);if(!chk)bindConf("preConf",done);
+    const c=$("#chk",el);if(c)c.onclick=()=>{S0.preChk=true;save();sync(true);S.good();paint();};
+    done();};
+  paint();
+}
+/* ---------- 2 Info ---------- */
+function info(el){
+  S0.seen=S0.seen||[];let cur=0;
+  const paint=()=>{const c=INFO[cur];if(!S0.seen.includes(cur)){S0.seen.push(cur);save();}
+    el.innerHTML=`<p>Read the info cards (they are based on your info sheet). Then test yourself in the mini quiz below.</p>
+    <div class="infonav">${INFO.map((x,k)=>`<button data-k="${k}" class="${k===cur?"on":""} ${S0.seen.includes(k)?"seen":""}">${x.ico} ${x.t}</button>`).join("")}</div>
+    <div class="card infocard" style="background:#fff;margin:0;box-shadow:none;border:2px solid var(--line)"><h3 style="margin-top:0">${INFO[cur].ico} ${c.t}</h3>${c.html}
+    <div class="btns">${cur>0?'<button class="btn ghost" id="pv">← Back</button>':""}${cur<INFO.length-1?'<button class="btn dark" id="nx2">Next card →</button>':""}</div></div>
+    <div id="qz"></div>`;
+    $$(".infonav button",el).forEach(b=>b.onclick=()=>{cur=+b.dataset.k;S.tap();paint();});
+    if($("#pv",el))$("#pv",el).onclick=()=>{cur--;paint();};if($("#nx2",el))$("#nx2",el).onclick=()=>{cur++;S.whoosh();paint();};
+    quizBox($("#qz",el));};
+  paint();
+}
+function mcList(el,items,store,seedBase,onDone){
+  el.innerHTML=items.map((q,k)=>{const sh=shuf(q.o,seedBase+k*7+S0.id.length);const a=store.ans[k];
+    return `<div class="q" data-k="${k}"><div class="qq">${k+1}. ${esc(q.q)}</div><div class="opts">${sh.map(([o,oi])=>`<button data-oi="${oi}" ${a!==undefined?"disabled":""} class="${a!==undefined?(oi===q.a?"ok":(oi===a?"no":"")):""}">${esc(o)}</button>`).join("")}</div>${a!==undefined&&q.l?`<div class="lref">📍 ${q.l}</div>`:""}</div>`;}).join("");
+  $$(".q",el).forEach(qd=>$$("button",qd).forEach(b=>b.onclick=()=>{const k=+qd.dataset.k,oi=+b.dataset.oi;if(store.ans[k]!==undefined)return;store.ans[k]=oi;
+    const right=oi===items[k].a;right?S.good():S.bad();
+    $$("button",qd).forEach(x=>{x.disabled=true;if(+x.dataset.oi===items[k].a)x.classList.add("ok");});if(!right)b.classList.add("no");
+    if(items[k].l)qd.insertAdjacentHTML("beforeend",`<div class="lref">📍 ${items[k].l}</div>`);
+    const n=Object.keys(store.ans).length;if(n===items.length){store.score=items.filter((q,i)=>store.ans[i]===q.a).length;}
+    save();onDone&&onDone();}));
+}
+function quizBox(el){
+  const items=QUIZ.map(q=>({q:q[0],o:q[1],a:q[2]}));
+  el.innerHTML=`<h3>🧠 Mini quiz</h3><div id="ql"></div><div id="qr"></div>`;
+  const done=()=>{const n=Object.keys(S0.quiz.ans).length;if(n===items.length)$("#qr",el).innerHTML=`<p class="ok-box">You got ${S0.quiz.score} of ${items.length} right. ${S0.quiz.score>=6?"🔥 Great!":"Have another look at the info cards."}</p>`;
+    nextBtn(null,n===items.length,`Quiz: ${n}/${items.length}`);};
+  mcList($("#ql",el),items,S0.quiz,11,done);done();
+}
+/* ---------- 3 Re-check ---------- */
+function recheck(el){
+  if(!S0.post)S0.post=[];
+  const paint=()=>{const chk=!!S0.postChk;
+    el.innerHTML=`<p>Now you know more. Sort the statements <b>again</b> (careful – the order is different!). Then check: this time you will see <b>which</b> ones were right or wrong – and why.</p><div id="sl"></div><h3>How sure do you feel now?</h3>${confHtml("postConf")}
+    <div class="btns">${chk?"":`<button class="btn dark" id="chk">Check my answers</button>`}</div><div id="res"></div>`;
+    const done=()=>{const n=S0.post.filter(x=>x===0||x===1).length,all=n===WARM.length&&S0.postConf;const c=$("#chk",el);if(c)c.disabled=!all;
+      if(chk){const pre=nRight(S0.pre),post=nRight(S0.post);
+        $$(".stmt",el).forEach(r=>{const k=+r.dataset.k,ok=(S0.post[k]===1)===WARM[k][1],wasOk=(S0.pre[k]===1)===WARM[k][1];r.classList.toggle("right",ok);r.classList.toggle("wrong",!ok);
+          r.insertAdjacentHTML("beforeend",`<div class="why">${ok?"✅":"❌"} <b>${WARM[k][1]?"Typical.":"Not typical."}</b> ${esc(WARM_WHY[k])} ${ok&&!wasOk?"<b style='color:var(--ok)'>· improved! 🚀</b>":""}</div>`);});
+        $("#res",el).innerHTML=`<div class="tip" style="margin-top:14px;font-size:18px"><b>Warm-up:</b> ${pre}/${WARM.length} ${["😟","🙁","😐","🙂","😎"][S0.preConf-1]||""} &nbsp;→&nbsp; <b>Now:</b> ${post}/${WARM.length} ${["😟","🙁","😐","🙂","😎"][S0.postConf-1]||""} ${post>pre?"🚀 You learned something!":""}</div>`;}
+      nextBtn(null,chk,all?"Check your answers first":`${n}/${WARM.length} answered`);};
+    sortList($("#sl",el),"post",done,53,chk);if(!chk)bindConf("postConf",done);
+    const c=$("#chk",el);if(c)c.onclick=()=>{S0.postChk=true;save();sync(true);S.fanfare();paint();};
+    done();};
+  paint();
+}
+/* ---------- Story-Baustein ---------- */
+function storyHtml(pick,sel,okSet,voc){
+  const ps=new Set(STORY.paras);
+  return `<div class="story ${pick?"pick":""}"><div style="font:800 20px 'Bricolage Grotesque';margin:4px 8px 8px">The Dragon <small class="mut" style="font:600 14px 'Nunito Sans'">by Cynthia Forder</small></div><ol>${STORY.story.map((l,k)=>`<li data-l="${k+1}" class="${ps.has(k+1)&&k?"para":""} ${sel&&sel.includes(k+1)?(okSet&&okSet.includes(k+1)?"okl":"sel"):""}"><span class="n">${k+1}</span><span>${voc?vocLine(l,k+1):esc(l)}</span></li>`).join("")}</ol></div>`;}
+const vocHtml=()=>`<div class="voc">${STORY.vocab.map(v=>`<div><small>l. ${v[1]}</small><span><b>${esc(v[0])}</b> – ${esc(v[2])}</span></div>`).join("")}</div>`;
+/* ---------- 4 Read ---------- */
+function read(el){
+  el.innerHTML=`<p><b>1.</b> Read the story carefully (about 8 min). Difficult words are <span class="vw demo">underlined</span>: tap them (or move the mouse over them) to see the German meaning. <b>2.</b> Then answer the questions below – each answer shows you where to find it in the text.</p>
+  <details class="vocbox"><summary>📘 Vocabulary <small>(${STORY.vocab.length} words with line numbers – tap to open)</small></summary>${vocHtml()}</details>
+  <label class="tgl rtgl"><input type="checkbox" id="rAll"> 🇩🇪 Show all translations</label><div class="bigstory" id="rStory">${storyHtml(false,null,null,true)}</div><h3>❓ Understanding the story</h3><div id="cq"></div><div id="cr"></div>`;
+  $("#rAll",el).onchange=e=>$("#rStory",el).classList.toggle("all",e.target.checked);
+  const done=()=>{const n=Object.keys(S0.comp.ans).length;if(n===COMP.length)$("#cr",el).innerHTML=`<p class="ok-box">${S0.comp.score} of ${COMP.length} correct.</p>`;nextBtn(null,n===COMP.length,`${n}/${COMP.length} answered`);};
+  mcList($("#cq",el),COMP,S0.comp,23,done);done();
+}
+/* ---------- 5 Map ---------- */
+function map(el){
+  el.innerHTML=`<p>Fill in the story map. Choose the best answer – you can look at the text again.</p>
+  <details style="margin:10px 0"><summary style="cursor:pointer;font-weight:800">📖 Show the story</summary>${storyHtml(false)}</details><div id="mq"></div><div id="mr"></div>`;
+  const done=()=>{const n=Object.keys(S0.map.ans).length;if(n===MAP.length)$("#mr",el).innerHTML=`<div class="tip">🗺️ <b>Your story map:</b> one place · one evening · two main characters · a first-person narrator · an inner conflict – sounds like a short story, doesn't it?</div>`;nextBtn(null,n===MAP.length,`${n}/${MAP.length}`);};
+  mcList($("#mq",el),MAP,S0.map,37,done);done();
+}
+/* ---------- 6 Plot ---------- */
+function curveSvg(ans){
+  const X=[45,120,195,270,345,420,495,570],Y=[205,205,175,120,40,110,165,165];
+  const path="M"+X.map((x,i)=>x+" "+Y[i]).join(" L");
+  const used=new Set(Object.values(ans));
+  const dots=PLOT.map((p,k)=>{const st=ans[k];if(st===undefined)return"";const sameBefore=PLOT.slice(0,k).filter((q,j)=>ans[j]===st).length;
+    return `<g><circle cx="${X[st]}" cy="${Y[st]-24-sameBefore*26}" r="12" fill="#ff7a2f"/><text x="${X[st]}" y="${Y[st]-19-sameBefore*26}" text-anchor="middle" font-size="14" font-weight="800" fill="#2a1204">${k+1}</text></g>`;}).join("");
+  const lab=(i)=>{const t=PLOT_STAGES[i][0].replace(" / turning point","").split(" ");return t.map((w,j)=>`<tspan x="${X[i]}" dy="${j?14:0}">${w}</tspan>`).join("");};
+  return `<svg class="curve" viewBox="0 0 615 280"><path d="${path}" fill="none" stroke="#3b5bdb" stroke-width="5" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="${""}"/>
+  ${X.map((x,i)=>`<circle cx="${x}" cy="${Y[i]}" r="7" fill="${used.has(i)?"#ff7a2f":"#3b5bdb"}"/><text y="${Math.max(Y[i]+26,232)}" text-anchor="middle" font-size="11.5" font-weight="700" fill="#6c6880">${lab(i)}</text>`).join("")}${dots}
+  <text x="10" y="140" transform="rotate(-90 10 140)" font-size="11" fill="#6c6880" text-anchor="middle">tension →</text></svg>`;}
+function plot(el){
+  const A=S0.plot.ans;
+  const paint=()=>{const checked=S0.plot.score!=null;
+    el.innerHTML=`<p>Where does each event belong on the plot curve? Tap a stage for every event – the numbers then appear on the curve. Not every stage has to be used! When you're done, check your curve.</p>
+    <details class="tip" style="margin:10px 0"><summary style="cursor:pointer;font-weight:800">📚 What do the terms mean?</summary><ul style="margin:8px 0 0">${PLOT_STAGES.map(s=>`<li><b>${s[0]}</b> – ${s[1]}</li>`).join("")}</ul></details>
+    <div class="two"><div>${PLOT.map((p,k)=>`<div class="pev ${checked?(A[k]===p.a?"right":"wrong"):""}"><b>${k+1}.</b> ${esc(p.e)} <span class="mut">(${p.l})</span><div class="pb">${PLOT_STAGES.map((s,i)=>`<button data-k="${k}" data-s="${i}" aria-pressed="${A[k]===i}" title="${esc(s[1])}">${s[0]}</button>`).join("")}</div>${checked&&A[k]!==p.a?`<div class="lref">➡️ correct: <b>${PLOT_STAGES[p.a][0]}</b></div>`:""}</div>`).join("")}</div>
+    <div class="stick">${curveSvg(A)}<div class="tip" style="margin-top:10px">💡 Think about it: does the story really have an <b>exposition</b>? Is the conflict <b>resolved</b> at the end?</div>
+    <div class="btns"><button class="btn dark" id="chk" ${Object.keys(A).length<PLOT.length?"disabled":""}>Check my curve</button></div><div id="pr"></div></div></div>`;
+    $$("[data-s]",el).forEach(b=>b.onclick=()=>{A[+b.dataset.k]=+b.dataset.s;S0.plot.score=null;S.tap();save();paint();});
+    $("#chk",el).onclick=()=>{S0.plot.score=PLOT.filter((p,k)=>A[k]===p.a).length;save();sync(true);S0.plot.score>=6?S.fanfare():S.pop();paint();};
+    if(checked)$("#pr",el).innerHTML=`<p class="ok-box">${S0.plot.score} of ${PLOT.length} correct.</p><div class="tip">🐉 Did you notice? <b>No event fits “Exposition” or “Resolution”.</b> The story starts <b>abruptly</b> (we are already on the swing) and ends <b>openly</b> (we don't know what happens to Kay and Bob) – both typical of short stories!</div>`;
+    nextBtn(null,checked,"Check your curve first");};
+  paint();
+}
+/* ---------- 7 Detektive ---------- */
+function detect(el){
+  let cur=DETECT.findIndex((d,k)=>!(S0.det[k]&&S0.det[k].ok));if(cur<0)cur=0;
+  const paint=()=>{const d=DETECT[cur],st=S0.det[cur]||(S0.det[cur]={lines:[],ex:null,ok:false,tries:0});
+    const _sy=scrollY,_os=$(".story",el),_st=_os?_os.scrollTop:0,_ho=$(".howto",el),_hoOpen=_ho?_ho.open:null;
+    const nOk=Object.values(S0.det).filter(x=>x.ok).length,s1=st.lines.length>0,s2=st.ex!==null;
+    el.innerHTML=`<p>Prove that “The Dragon” has the typical features of a short story. Solve <b>at least 4 of 8</b> features (more is great!). Everything you solve goes to your <b>📌 evidence board</b> – you'll need it for your text.</p>
+    <details class="howto" ${nOk?"":"open"}><summary>🧭 How does it work? (example)</summary>
+      <div class="hsteps"><div><span class="hn">①</span> Choose a feature card – e.g. <i>“Abrupt beginning”</i>.</div><div><span class="hn">②</span> Tap the line(s) in the story that prove it – e.g. <b>line 1</b>: <i>“It was a porch-sitting night, so Bob and I moved out to the swing.”</i> The line turns orange.</div><div><span class="hn">③</span> Choose the explanation that fits – e.g. <i>“The story begins in medias res …”</i></div><div><span class="hn">④</span> Tap <b>Check</b>. ✅ = the evidence goes to your board. ❌ = try again (after 2 tries you get a hint).</div></div><div class="btns" style="margin-top:10px"><button class="btn" id="tourB">▶ Show me how it works</button></div></details>
+    <div class="feats">${DETECT.map((x,k)=>`<button class="feat ${k===cur?"cur":""} ${S0.det[k]&&S0.det[k].ok?"done":""}" data-f="${k}"><b>${S0.det[k]&&S0.det[k].ok?"✅":"🔍"} ${esc(x.f)}</b></button>`).join("")}</div>
+    <div class="detgrid"><div>${storyHtml(!st.ok,st.lines,st.ok?d.ok:null)}</div>
+    <div class="stick"><h3 style="margin-top:0">🔍 ${esc(d.f)}</h3><p>${esc(d.task)}</p>
+    <div class="stepper"><span class="${st.ok||s1?"on":""}">① Lines: ${st.lines.length?st.lines.sort((a,b)=>a-b).join(", "):"tap in the story"}</span><span class="${st.ok||s2?"on":""}">② Explanation</span><span class="${st.ok?"on":""}">③ Check</span></div>
+    <div class="opts">${shuf(d.ex,cur*13+5).map(([t,i])=>`<button data-x="${i}" class="${st.ok&&i===0?"ok":(st.checked&&st.ex===i&&i!==0?"no":"")}" ${st.ok?"disabled":""} style="${st.ex===i&&!st.ok&&!st.checked?"border-color:var(--fire);background:#fff1e3":""}">${esc(t)}</button>`).join("")}</div>
+    <div class="btns">${st.ok?`<p class="ok-box" style="margin:0">✅ Solved – on your evidence board!</p>`:`<button class="btn dark" id="dchk" ${s1&&s2?"":"disabled"}>③ Check</button>`}</div><div id="dm"></div>
+    <h3>📌 Evidence board (${nOk})</h3><div class="board">${boardHtml()||'<p class="mut">Nothing yet.</p>'}</div></div></div>`;
+    {const ns=$(".story",el);if(ns)ns.scrollTop=_st;const nh=$(".howto",el);if(nh&&_hoOpen!==null)nh.open=_hoOpen;scrollTo(0,_sy);}
+    $$("[data-f]",el).forEach(b=>b.onclick=()=>{cur=+b.dataset.f;S.tap();paint();});
+    $("#tourB",el).onclick=()=>tour();
+    if(!st.ok)$$(".story li",el).forEach(li=>li.onclick=()=>{const n=+li.dataset.l;st.lines=st.lines.includes(n)?st.lines.filter(x=>x!==n):st.lines.concat(n);st.checked=false;S.tap();save();paint();});
+    $$("[data-x]",el).forEach(b=>b.onclick=()=>{st.ex=+b.dataset.x;st.checked=false;S.tap();save();paint();});
+    const c=$("#dchk",el);if(c)c.onclick=()=>{st.tries++;st.checked=true;const lineOk=st.lines.some(n=>d.ok.includes(n)),wrongLines=st.lines.filter(n=>!d.ok.includes(n)),exOk=st.ex===0;
+      if(lineOk&&exOk){st.ok=true;st.lines=st.lines.filter(n=>d.ok.includes(n));S.fanfare();save();sync(true);toast("✅ Evidence added to your board!");
+        const nx=DETECT.findIndex((x,k)=>!(S0.det[k]&&S0.det[k].ok));if(nx>=0){cur=nx;}paint();return;}
+      S.bad();save();paint();
+      $("#dm",el).innerHTML=`<p class="err">${!lineOk?"🔎 The lines don't prove it yet – look again. "+(st.tries>1?"Hint: look at lines "+d.ok.slice(0,2).join(" and ")+" … ":""):wrongLines.length?"Some lines fit – but not all. Deselect the ones that don't prove it. ":""}${!exOk?"🤔 The explanation doesn't fit yet.":""}</p>`;};
+    nextBtn(null,nOk>=4,`${nOk}/8 solved – solve at least 4`);};
+  /* ---------- animierte Anleitung ---------- */
+  function tour(){
+    if(Object.values(S0.det).filter(x=>x.ok).length>=DETECT.length)return;
+    if(S0.det[cur]&&S0.det[cur].ok){cur=DETECT.findIndex((x,k)=>!(S0.det[k]&&S0.det[k].ok));paint();}
+    const d=DETECT[cur],line=d.ok[0];
+    const steps=[
+      {sel:`[data-f="${cur}"]`,t:`<b>Step 1:</b> Choose a feature card. We take <b>“${esc(d.f)}”</b>.`},
+      {sel:`.story li[data-l="${line}"]`,t:`<b>Step 2:</b> Read the task and tap the line in the story that proves it – here <b>line ${line}</b>. It turns orange.`,act:e=>e.classList.add("sel","demo")},
+      {sel:`.stepper`,t:`<b>Look!</b> This bar shows your steps: ① lines → ② explanation → ③ check. Each step turns <b>green</b> when it is done.`},
+      {sel:`[data-x="0"]`,t:`<b>Step 3:</b> Choose the explanation that fits best.`,act:e=>e.classList.add("demo-pick")},
+      {sel:`#dchk`,t:`<b>Step 4:</b> When you think it's right, tap <b>Check</b>.`,act:e=>e.classList.add("demo-pick")},
+      {sel:`.board`,t:`✅ <b>Correct?</b> Then your evidence goes to your <b>evidence board</b> – you'll use it for your text. ❌ Wrong? Try again – after 2 tries you get a hint.`},
+      {sel:`.feats`,t:`<b>Now it's your turn!</b> Solve at least <b>4 features</b>. 🐉`},
+    ];
+    let k=0;const ov=document.createElement("div");ov.className="tour";ov.innerHTML=`<div class="spot"></div><div class="hand">👆</div><div class="bub"><div class="bt"></div><div class="bb"><span class="bn"></span><button class="skip">Skip</button><button class="nx">Next ▶</button></div></div>`;
+    document.body.append(ov);nextbar.style.visibility="hidden";
+    const end=()=>{ov.remove();nextbar.style.visibility="";S0.detTour=true;save();paint();};
+    const go=()=>{if(k>=steps.length)return end();const s=steps[k],e=$(s.sel,el);if(!e){k++;return go();}
+      e.scrollIntoView({block:"center",behavior:"smooth"});
+      setTimeout(()=>{if(s.act)s.act(e);const r=e.getBoundingClientRect(),pad=8,sp=$(".spot",ov),hd=$(".hand",ov),bb=$(".bub",ov);
+        Object.assign(sp.style,{left:r.left-pad+"px",top:r.top-pad+"px",width:r.width+pad*2+"px",height:r.height+pad*2+"px"});
+        Object.assign(hd.style,{left:Math.min(innerWidth-60,r.left+Math.min(r.width*.5,140))+"px",top:r.top+Math.min(r.height*.5,40)+"px"});
+        hd.classList.remove("tap");void hd.offsetWidth;hd.classList.add("tap");
+        $(".bt",ov).innerHTML=s.t;$(".bn",ov).textContent=(k+1)+"/"+steps.length;$(".nx",ov).textContent=k===steps.length-1?"Let's go! 🚀":"Next ▶";
+        const below=r.bottom+180<innerHeight;Object.assign(bb.style,{left:Math.max(12,Math.min(innerWidth-372,r.left))+"px",top:(below?r.bottom+18:Math.max(12,r.top-170))+"px"});
+        S.tap();},420);};
+    $(".nx",ov).onclick=()=>{k++;go();};$(".skip",ov).onclick=end;
+    go();
+  }
+  if(!S0.detTour)setTimeout(tour,600);
+  paint();
+}
+function boardHtml(){return DETECT.map((d,k)=>{const s=S0.det[k];if(!s||!s.ok)return"";const ls=s.lines.slice().sort((a,b)=>a-b);
+  const q=ls.map(n=>STORY.story[n-1]).join(" ").trim();return `<div class="ev"><b>${esc(d.f)}</b><q>${esc(q.length>140?q.slice(0,140)+" …":q)}</q> <span class="mut">(${ls.length>1?"ll. "+ls[0]+"–"+ls[ls.length-1]:"l. "+ls[0]})</span></div>`;}).join("");}
+/* ---------- 8 Schreiben ---------- */
+function fbHtml(f){if(!f)return"";
+  return `<div class="fb"><p>${esc(f.summary||"")}</p>${(f.criteria||[]).map(c=>`<div class="crit"><span class="dot ${c.status}"></span><div><b>${esc(c.label)}</b><br>${esc(c.comment)}</div></div>`).join("")}
+  <div class="fbcols"><div class="fbbox"><b>💪 What works well</b><ul>${(f.strengths||[]).map(s=>`<li>${esc(s)}</li>`).join("")}</ul></div><div class="fbbox"><b>➡️ Your next steps</b><ul>${(f.next_steps||[]).map(s=>`<li>${esc(s)}</li>`).join("")}</ul></div></div>
+  <div class="fbcols"><div class="fbbox"><b>✏️ Language</b>${(f.errors||[]).length?`<ul class="errs">${f.errors.map(e=>`<li><s>${esc(e.wrong)}</s> → <b>${esc(e.right)}</b> <small class="mut">${esc(e.rule||"")}</small></li>`).join("")}</ul>`:"<p>No mistakes found – excellent!</p>"}</div>
+  <div class="fbbox"><b>🖋️ Model sentence</b><p style="font-family:Literata,Georgia,serif;font-style:italic">${esc(f.model_sentence||"")}</p></div></div></div>`;}
+function write(el){
+  const tries=WRITE_CFG.tries,left=tries-S0.attempts.length;
+  el.innerHTML=`<p><b>Your task:</b> ${esc(WRITE_CFG.task)} <span class="mut">(${WRITE_CFG.words})</span></p>
+  <details class="tip" style="margin:10px 0"><summary style="cursor:pointer;font-weight:800">🧭 How to structure your text</summary><ol style="margin:8px 0 0"><li><b>Introduction:</b> start directly with your thesis – which features make the story typical? (no summary of title/author/year needed)</li><li><b>Main part:</b> one paragraph per feature – PEEL: <b>P</b>oint (feature) · <b>E</b>vidence (quote + line) · <b>E</b>xplanation (effect) · <b>L</b>ink (back to your thesis)</li><li><b>Conclusion:</b> sum up – no new arguments.</li><li>Present tense · no “I/we/you” · quote like this: “...” (l. 42)</li></ol></details>
+  <div class="two"><div>${S0.last?`<div class="card" style="margin:0 0 14px;box-shadow:none;border:2px solid var(--line);background:#fff"><h3 style="margin-top:0">🐉 Feedback ${S0.final?"on your final text":"on your draft"}</h3>${fbHtml(S0.last)}</div>`:""}
+  ${S0.final?`<p class="ok-box">🎉 Your final text has been handed in. Well done!</p>`:""}
+  ${S0.final?"":`<div class="drop" id="drop"><b>📷 Handwritten text or screenshot?</b> Drag photos here or <label class="pick">choose / take a photo<input type="file" id="fi" accept="image/*" multiple hidden></label> <small class="mut">(max. 4 pages – the text appears in the box below, please check it)</small><div class="thumbs" id="th"></div><div id="ocr"></div></div>`}
+  <textarea class="essay" id="tx" ${S0.final?"readonly":""} placeholder="“The Dragon” is a typical short story because …">${esc(S0.text||"")}</textarea><div class="count" id="wc"></div>
+  ${S0.final?"":`<div class="btns"><button class="btn" id="fbB">${S0.attempts.length?"Hand in final text & get feedback":"Get feedback on my draft"} (${left} left)</button></div><div id="wm"></div>`}</div>
+  <div><h3 style="margin-top:0">📌 Your evidence board</h3><div class="board">${boardHtml()||'<p class="mut">Solve the detective tasks first.</p>'}</div>
+  <h3>🧩 Sentence starters <small class="mut">(tap to insert)</small></h3>${Object.entries({Introduction:STARTERS.thesis,"Main part":STARTERS.body,Conclusion:STARTERS.end}).map(([h,l])=>`<p style="margin:8px 0 4px;font-weight:800">${h}</p><div class="chips">${l.map(s=>`<button data-ins="${esc(s)}">${esc(s)}</button>`).join("")}</div>`).join("")}
+  <details style="margin-top:12px"><summary style="cursor:pointer;font-weight:800">📖 Show the story</summary>${storyHtml(false)}</details></div></div>`;
+  const tx=$("#tx",el),wc=()=>{const n=words(tx.value);$("#wc",el).textContent=n+" words";};let tt;
+  tx.oninput=()=>{wc();clearTimeout(tt);tt=setTimeout(()=>{S0.text=tx.value;save();},600);};wc();
+  $$("[data-ins]",el).forEach(b=>b.onclick=()=>{if(S0.final)return;const s=b.dataset.ins.replace(" …"," ").replace("…","");const p=tx.selectionStart??tx.value.length;tx.value=tx.value.slice(0,p)+s+tx.value.slice(p);tx.focus();tx.selectionStart=tx.selectionEnd=p+s.length;tx.oninput();});
+  /* Fotos / Screenshots: Handschrift erkennen lassen */
+  let imgs=[];const drop=$("#drop",el);
+  if(drop){
+    const paintTh=()=>{$("#th",el).innerHTML=imgs.map((s,k)=>`<figure><img src="${s}" alt=""><button data-rm="${k}" aria-label="remove">×</button></figure>`).join("")+(imgs.length?`<button class="btn dark" id="rd" style="align-self:center;min-height:44px">✨ Read my text</button>`:"");
+      $$("[data-rm]",el).forEach(b=>b.onclick=()=>{imgs.splice(+b.dataset.rm,1);paintTh();});const r=$("#rd",el);if(r)r.onclick=readImgs;};
+    const addFiles=async fl=>{for(const f of [...fl]){if(imgs.length>=4)break;if(!/^image\//.test(f.type)){toast("Only photos/screenshots (JPG, PNG …)");continue;}try{imgs.push(await LW.shrink(f));}catch(e){toast(e.message);}}paintTh();};
+    $("#fi",el).onchange=e=>{addFiles(e.target.files);e.target.value="";};
+    ["dragenter","dragover"].forEach(ev=>drop.addEventListener(ev,e=>{e.preventDefault();drop.classList.add("over");}));
+    ["dragleave","drop"].forEach(ev=>drop.addEventListener(ev,e=>{e.preventDefault();drop.classList.remove("over");}));
+    drop.addEventListener("drop",e=>{if(e.dataTransfer&&e.dataTransfer.files.length)addFiles(e.dataTransfer.files);});
+    const readImgs=async()=>{const H=LW.load("ssl-host",null);$("#ocr",el).innerHTML=`<div class="working" style="padding:12px"><div class="flame">🔥</div><p><b>Reading your handwriting …</b></p></div>`;
+      try{if(S0.preview&&!H)throw new Error("Für die Vorschau zuerst in der Lehreransicht eine Klasse starten.");
+        const j=await LW.tools("transcribe",S0.preview?{code:H.code,secret:H.secret,images:imgs}:{code:S0.code,images:imgs},120000);
+        tx.value=tx.value.trim()?tx.value.trim()+"\n\n"+j.text:j.text;tx.oninput();imgs=[];paintTh();S.pop();
+        $("#ocr",el).innerHTML=`<p class="ok-box">✍️ Done! Please <b>read the text in the box carefully</b> and correct reading mistakes (not your own mistakes 😉).${j.unreadable?" "+j.unreadable+" word(s) could not be read – marked [?].":""}</p>`;}
+      catch(e){$("#ocr",el).innerHTML='<p class="err">'+esc(e.message)+"</p>";}};
+  }
+  const fb=$("#fbB",el);if(fb)fb.onclick=async()=>{const text=tx.value.trim();if(words(text)<60){$("#wm",el).innerHTML='<p class="err">Write at least 60 words before you ask for feedback.</p>';return;}
+    fb.disabled=true;$("#wm",el).innerHTML=`<div class="working"><div class="flame">🔥</div><p><b>The dragon is reading your text …</b><br><span class="mut">about 20–40 seconds</span></p></div>`;
+    try{const H=LW.load("ssl-host",null);if(S0.preview&&!H)throw new Error("Für die Vorschau zuerst in der Lehreransicht eine Klasse starten.");const j=await LW.tools("feedback",S0.preview?{code:H.code,secret:H.secret,text}:{code:S0.code,text},120000);S0.text=text;S0.last=j.feedback;S0.attempts.push({at:Date.now(),words:j.feedback.words});
+      if(S0.attempts.length>=tries)S0.final=true;save();sync(true);S.fanfare();write(el);el.scrollIntoView({behavior:"smooth"});}
+    catch(e){$("#wm",el).innerHTML='<p class="err">'+esc(e.message)+"</p>";fb.disabled=false;}};
+  nextBtn("Bonus station ⭐",S0.attempts.length>0,"Get feedback first");
+}
+/* ---------- 9 Bonus ---------- */
+function bonus(el){
+  setTimeout(()=>{const d=document.createElement("div");d.className="card";d.style.marginTop="16px";$("#sc").after(d);gameHub(d);},0);
+  el.innerHTML=`<p>The ending is open – so what happens next? Write the beginning of the <b>next morning</b> (about 100–150 words). Choose one:</p>
+  <ul><li>Kay writes a text message to Bob – what does she say?</li><li>Bob tells his mother why he won't go to Kay's house again.</li><li>Kay looks at the refinery in daylight – what does the “dragon” look like now?</li></ul>
+  <textarea class="essay" id="bx" style="min-height:220px" placeholder="The next morning …">${esc(S0.bonus||"")}</textarea><div class="count" id="bc"></div>
+  <p class="mut">Tip: use the first-person narrator like Cynthia Forder – and maybe the dragon as a symbol again.</p>`;
+  const bx=$("#bx",el);let tt;const c=()=>$("#bc",el).textContent=words(bx.value)+" words";bx.oninput=()=>{c();clearTimeout(tt);tt=setTimeout(()=>{S0.bonus=bx.value;save();},600);};c();
+  nextbar.hidden=true;
+}
+
+/* ================= Lehrkraft ================= */
+let tPoll=null,tTab="prog";
+const CPS=[
+ {after:2,unlock:1,t:"Checkpoint 1 · Warm-up vs. Re-check",tab:"warm",prompts:["Which statements changed most from the warm-up to the re-check? (long green bars)","Which ones are still often wrong? Let students explain the right answer.","Collect on the board: What makes a short story typical? (one incident, abrupt beginning, open ending …)"]},
+ {after:4,unlock:2,t:"Checkpoint 2 · Story & Story-Map",tab:"comp",prompts:["Clarify the questions with the lowest scores – read the lines together.","Discussion: Is Kay a reliable narrator? Why do we only see Bob through her eyes?","What is the real conflict – Kay vs. Bob or Kay vs. herself?"]},
+ {after:6,unlock:3,t:"Checkpoint 3 · Plot curve & Evidence",tab:"det",prompts:["Which stages are missing on the curve – and why is that typical? (no exposition, no resolution)","Which features were hardest to prove? Compare the evidence for the turning point and the open ending.","Symbol: What could the dragon / the flame stand for at the beginning and at the end?"]},
+];
+function teacher(){
+  nextbar.hidden=true;clearInterval(pollT);
+  const T=LW.load("ssl-host",null);
+  const preview=`<div class="card"><h2>👀 Alle Stationen ansehen</h2><p class="mut">Spring in jede Station und sieh sie mit den Augen der Schüler – alles ist frei, nichts wird an die Klasse übertragen.</p>
+    <div class="chips" style="margin-top:8px">${STATIONS.map((s,i)=>`<button data-pv="${i}">${s.ico} ${s.t}</button>`).join("")}</div></div>`;
+  if(!T){app.innerHTML=`<h1>Short Story Lab: <span>The Dragon</span> 🐉</h1>
+    <p class="lede"><b>Lehreransicht.</b> Ein Lernpfad für 2 Doppelstunden (Klasse 11, B2): Warm-up → Info → Re-check → Lesen → Story-Map | Spannungskurve → Merkmal-Detektive → Schreiben mit KI-Feedback → Bonus.</p>
+    ${LW.toolsReady()?"":LW.setupHint}
+    <div class="card"><h2>So läuft's</h2>${LW.steps([["Durchgang starten","Tippe unten auf „Klasse starten“ – es erscheinen Code und QR-Code."],["Schüler starten","Alle scannen den QR-Code, geben ihren Vornamen ein und arbeiten allein am iPad."],["Checkpoints","An jedem 🚩 stoppen alle. Hier in der Lehreransicht tippst du auf „📊 Besprechen“ – die passende Auswertung erscheint groß für den Beamer, mit Gesprächsimpulsen. Danach gibst du den nächsten Block frei."],["Schreiben & Feedback","Am Ende schreiben alle ihren Text, bekommen KI-Feedback, überarbeiten und geben ab. Du siehst alle Texte mit Notenvorschlag."]])}
+    <div class="btns"><button class="btn" id="mk">🐉 Klasse starten</button></div><div id="mm"></div></div>${preview}`;
+    $("#mk").onclick=async()=>{$("#mk").disabled=true;try{const j=await LW.tools("create",{kind:"write",config:Object.assign({},WRITE_CFG,{app:"ssl",gate:0,free:false})});
+      LW.save("ssl-host",{code:j.code,secret:j.secret,at:Date.now()});S.jingle();teacher();}catch(e){$("#mm").innerHTML='<p class="err">'+esc(e.message==="setup"?"Das Lerngalaxie-Script ist noch nicht eingerichtet.":e.message)+"</p>";$("#mk").disabled=false;}};
+    bindPv();return;}
+  const link=location.origin+location.pathname+"?code="+T.code;
+  app.innerHTML=`<h1 style="font-size:clamp(28px,4vw,44px)">Short Story Lab · <span>Lehreransicht</span></h1>
+  <div class="card"><div class="codebox"><div class="qr">${LW.qr(link)}</div><div><span class="badge">Code für die Klasse</span><div class="bigcode">${T.code}</div><p class="mut">Scannen oder Code eingeben auf <b>${location.host+location.pathname}</b></p>
+  <div class="btns"><button class="btn ghost" id="beam">🔍 Code groß für Beamer</button><button class="btn ghost" id="endr"></button><button class="btn ghost" id="newc" title="Startet einen neuen Code für eine andere Klasse – die bisherige Runde bleibt erhalten">🆕 Weitere Klasse starten</button></div></div></div></div>
+  <div class="bigqr" id="bigqr" hidden><div><div class="qr">${LW.qr(link)}</div><div class="bigcode">${T.code}</div><p>Scannen oder Code eingeben auf <b>${location.host+location.pathname}</b></p><button class="btn" id="bigx">✕ Verkleinern</button></div></div>
+  <div class="card"><h2>🚦 Ablauf & Checkpoints</h2><p class="mut">So sieht die Stunde aus: Die Schüler arbeiten bis zum 🚩, dort warten sie. Du tippst auf <b>„📊 Besprechen“</b> (Auswertung erscheint unten, groß für den Beamer) und danach auf <b>„▶ Weiter freigeben“</b>.</p><div id="flow"></div></div>
+  <div class="card" id="evalcard"><div style="display:flex;justify-content:flex-end"><button class="btn ghost" id="ebeam" style="min-height:38px;font-size:14px">🔍 Auswertung groß</button></div><div class="tabs" id="tabs">${[["prog","👥 Fortschritt"],["warm","🔥 Warm-up vs. Re-check"],["comp","📖 Verständnis & Story-Map"],["det","🔍 Kurve & Detektive"],["texts","✍️ Texte & Feedback"]].map(([k,t])=>`<button data-t="${k}" class="${k===tTab?"on":""}">${t}</button>`).join("")}</div><div id="prompts"></div><div id="tb"><p class="mut">Lade …</p></div></div>
+  ${preview}`;
+  bindPv();
+  $("#beam").onclick=()=>{$("#bigqr").hidden=false;try{document.documentElement.requestFullscreen&&document.documentElement.requestFullscreen().catch(()=>{});}catch(e){}};
+  $("#bigx").onclick=()=>{$("#bigqr").hidden=true;try{document.fullscreenElement&&document.exitFullscreen();}catch(e){}};
+  addEventListener("keydown",e=>{if(e.key==="Escape")$("#bigqr").hidden=true;});
+  $("#newc").onclick=()=>{if(confirm("Einen neuen Code für eine andere Klasse starten? Die bisherige Runde wird hier dann nicht mehr angezeigt (sie läuft aber weiter, bis du sie beendest).")){LW.save("ssl-host",null);teacher();}};
+  const paintEnd=()=>{$("#endr").textContent=cfg&&cfg.closed?"▶ Runde wieder öffnen":"⏹ Runde beenden";};
+  $("#endr").onclick=async()=>{const close=!(cfg&&cfg.closed);if(close&&!confirm("Runde beenden? Die Schüler können dann nicht mehr weiterarbeiten und keine Texte mehr abgeben. Ergebnisse bleiben hier sichtbar."))return;
+    try{const j=await LW.tools("update",{code:T.code,secret:T.secret,config:{closed:close}});cfg=j.config||Object.assign({},cfg,{closed:close});paintEnd();toast(close?"Runde beendet":"Runde wieder offen");}catch(e){toast(e.message);}};
+  let data=null,cfg=null,prm=null;
+  $("#ebeam").onclick=()=>{const on=document.body.classList.toggle("beam");$("#ebeam").textContent=on?"↩︎ Normale Größe":"🔍 Auswertung groß";};
+  const setTab=(t,p)=>{tTab=t;prm=p||null;$$("#tabs button").forEach(x=>x.classList.toggle("on",x.dataset.t===t));draw();};
+  $$("#tabs button").forEach(b=>b.onclick=()=>setTab(b.dataset.t));
+  const flow=()=>{const g=cfg.free?BLOCKS.length-1:(cfg.gate||0),n=data?data.length:0;
+    const blockRow=k=>`<div class="frow ${k<=g?"open":""}"><span class="fic">${k<=g?"🔓":"🔒"}</span><div><b>Block ${k+1}: ${BLOCKS[k].t}</b><br><span class="mut">${STATIONS.slice(k?BLOCKS[k-1].to+1:0,BLOCKS[k].to+1).map(s=>s.ico+" "+s.t+" ("+s.min+" min)").join(" · ")}</span></div><span>${k<=g?'<small style="color:var(--ok);font-weight:800">freigegeben</small>':""}</span></div>`;
+    let h="";BLOCKS.forEach((b,k)=>{h+=blockRow(k);const cp=CPS.find(c=>c.unlock===k+1);
+      if(cp){const at=data?data.filter(e=>e.data.max>cp.after||(e.data.st===cp.after&&(cp.after!==2||e.data.postChk))).length:0;
+        h+=`<div class="frow cp"><span class="fic">🚩</span><div><b>${cp.t}</b><br><span class="mut">${at}/${n} angekommen</span></div><span class="fbtns"><button class="btn ghost" data-cp="${CPS.indexOf(cp)}">📊 Besprechen</button>${g>=cp.unlock?"":`<button class="btn dark" data-g="${cp.unlock}">▶ Weiter freigeben</button>`}</span></div>`;}});
+    $("#flow").innerHTML=h;
+    $$("[data-g]").forEach(b=>b.onclick=async()=>{const k=+b.dataset.g;try{const j=await LW.tools("update",{code:T.code,secret:T.secret,config:{gate:k}});cfg=j.config||Object.assign({},cfg,{gate:k});S.fanfare();flow();toast("Block "+(k+1)+" freigegeben");}catch(e){toast(e.message);}});
+    $$("[data-cp]").forEach(b=>b.onclick=()=>{const cp=CPS[+b.dataset.cp];setTab(cp.tab,cp);$("#evalcard").scrollIntoView({behavior:"smooth"});});};
+  const load=async()=>{try{const j=await LW.tools("list",{code:T.code,secret:T.secret});cfg=j.config;const kick=cfg.kicked||[];data=j.entries.filter(e=>e.data&&e.data.app==="ssl"&&!kick.includes(e.id)).sort((a,b)=>a.name.localeCompare(b.name,"de"));paintEnd();flow();draw();}catch(e){$("#tb").innerHTML='<p class="err">'+esc(e.message)+"</p>";}};
+  const pct=(a,b)=>b?Math.round(a/b*100):0;
+  const qBars=(items,key,label)=>{const got=data.filter(e=>e.data[key]);return `<h3>${label} <small class="mut">(${got.length} Antworten)</small></h3><div class="bars">${items.map((q,k)=>{const ans=got.filter(e=>e.data[key][k]!==undefined),r=ans.filter(e=>e.data[key][k]===q.a).length;return `<div class="bar"><span>${esc(q.q)}</span><i class="post"><b style="width:${pct(r,ans.length)}%"></b></i><span>${r}/${ans.length} richtig</span></div>`;}).join("")}</div>`;};
+  const draw=()=>{if(!data)return;const el=$("#tb"),n=data.length;
+    $("#prompts").innerHTML=prm?`<div class="tip" style="margin-bottom:12px"><b>🗣️ ${esc(prm.t)} – Gesprächsimpulse</b><ul style="margin:6px 0 0">${prm.prompts.map(p=>`<li>${esc(p)}</li>`).join("")}</ul></div>`:"";
+    if(!n){el.innerHTML='<p class="mut">Noch niemand dabei. Die Liste aktualisiert sich von selbst.</p>';return;}
+    if(tTab==="prog"){const ranked=data.map(e=>({e,p:sslPts(e.data)})).sort((a,b)=>b.p-a.p||(b.e.data.max||0)-(a.e.data.max||0)||a.e.name.localeCompare(b.e.name,"de"));let rk=0,lastP=null;ranked.forEach((r,k)=>{if(r.p!==lastP){rk=k+1;lastP=r.p;}r.rk=rk;});
+      el.innerHTML=`<table class="tgrid rank"><tr><th>Rang</th><th>Name</th><th>Punkte</th><th>Station</th><th>Warm-up → Re-check</th><th>Quiz</th><th>Verständnis</th><th>Kurve</th><th>Detektive</th><th>Text</th><th></th></tr>${ranked.map(({e,p,rk})=>{const d=e.data;
+      return `<tr class="${rk<=3?"rk"+rk:""}"><td class="rk">${["🥇","🥈","🥉"][rk-1]||rk+"."}</td><td><b>${esc(e.name)}</b></td><td class="pts">${p}</td><td>${STATIONS[d.st]?STATIONS[d.st].ico+" "+STATIONS[d.st].t:""}</td><td>${d.preChk?nRight(d.pre||[]):"–"} → ${d.postChk?nRight(d.post||[]):"–"} /12</td><td>${d.quiz??"–"}/8</td><td>${d.comp??"–"}/8</td><td>${d.plot??"–"}/7</td><td>${d.detOk||0}/8</td><td>${d.words||0} W. ${d.feedback?(d.final?"✅ final":"📝 Entwurf"):""}</td><td><button class="kick" data-kick="${esc(e.id)}" data-nm="${esc(e.name)}" title="Aus der Runde entfernen">✕</button></td></tr>`;}).join("")}</table><p class="mut" style="font-size:13px">🏆 <b>Punkte:</b> je richtige Antwort 1 Punkt (Re-check, Quiz, Verständnis, Story-Map, Kurve) · je gelöster Detektiv-Fall 2 · erstes KI-Feedback 5, Endfassung +10 · je erreichte Station 2. Bei Gleichstand zählt, wer weiter ist.<br>✕ = Schüler aus der Runde entfernen (z. B. doppelt angemeldet oder Testeintrag). Das iPad zeigt dann „removed“ an.</p>`;
+      $$("[data-kick]").forEach(b=>b.onclick=async()=>{if(!confirm(b.dataset.nm+" aus der Runde entfernen?"))return;const kicked=(cfg.kicked||[]).concat(b.dataset.kick);
+        try{const j=await LW.tools("update",{code:T.code,secret:T.secret,config:{kicked}});cfg=j.config||Object.assign({},cfg,{kicked});LW.tools("remove",{code:T.code,secret:T.secret,id:b.dataset.kick}).catch(()=>{});data=data.filter(x=>x.id!==b.dataset.kick);draw();flow();toast(b.dataset.nm+" entfernt");}catch(e){toast(e.message);}});}
+    if(tTab==="warm"){const P=data.filter(e=>e.data.preChk),Q=data.filter(e=>e.data.postChk);
+      const pre=WARM.map((w,k)=>P.filter(e=>((e.data.pre||[])[k]===1)===w[1]).length),post=WARM.map((w,k)=>Q.filter(e=>((e.data.post||[])[k]===1)===w[1]).length);
+      const conf=(L,k)=>{const v=L.map(e=>e.data[k]).filter(Boolean);return v.length?(v.reduce((a,b)=>a+b,0)/v.length).toFixed(1):"–";};
+      el.innerHTML=`<p>Anteil richtiger Einschätzungen – <span style="color:#7d64c9;font-weight:800">■ Warm-up</span> (${P.length}) und <span style="color:var(--ok);font-weight:800">■ Re-check</span> (${Q.length}). Selbsteinschätzung: ${conf(P,"preConf")} → ${conf(Q,"postConf")} (von 5).</p>
+      <div class="bars">${WARM.map((w,k)=>`<div class="bar"><span><b>${w[1]?"✅ typical":"❌ not typical"}:</b> ${esc(w[0].replace(/^It /,"A short story "))}</span><i class="pre"><b style="width:${pct(pre[k],P.length)}%"></b></i><i class="post"><b style="width:${pct(post[k],Q.length)}%"></b></i></div>`).join("")}</div>`;}
+    if(tTab==="comp"){el.innerHTML=qBars(QUIZ.map(q=>({q:q[0],a:q[2]})),"quizA","🧠 Mini-Quiz (Info)")+qBars(COMP,"compA","📖 Verständnisfragen")+qBars(MAP,"mapA","🗺️ Story-Map");}
+    if(tTab==="det"){const pl=data.filter(e=>e.data.plotA);
+      el.innerHTML=`<h3>📈 Spannungskurve <small class="mut">(${pl.length} geprüft)</small></h3><div class="bars">${PLOT.map((p,k)=>{const r=pl.filter(e=>e.data.plotA[k]===p.a).length;return `<div class="bar"><span>${k+1}. ${esc(p.e)} → <b>${PLOT_STAGES[p.a][0]}</b></span><i class="post"><b style="width:${pct(r,pl.length)}%"></b></i><span>${r}/${pl.length}</span></div>`;}).join("")}</div>
+      <h3>🔍 Merkmal-Detektive <small class="mut">(gelöst mit Beleg)</small></h3><div class="bars">${DETECT.map((d,k)=>{const c=data.filter(e=>e.data.det&&e.data.det[k]).length;return `<div class="bar"><span>${esc(d.f)} <small class="mut">(Zeilen ${d.ok.join(", ")})</small></span><i class="post"><b style="width:${pct(c,n)}%"></b></i><span>${c}/${n}</span></div>`;}).join("")}</div>`;}
+    if(tTab==="texts"){const open=new Set($$("#tb details[open]").map(d=>d.dataset.id));el.innerHTML=data.filter(e=>e.data.text).map(e=>{const d=e.data,f=d.feedback;return `<details class="fbbox" style="margin:8px 0" data-id="${esc(e.id)}" ${open.has(e.id)?"open":""}><summary style="cursor:pointer;font-weight:800">${esc(e.name)} · ${d.words} Wörter · ${d.final?"✅ Endfassung":f?"📝 Entwurf mit Feedback":"✏️ schreibt noch"} ${f&&f.grade?`· <span class="badge">Notenvorschlag ${esc(f.grade.value)} ${f.grade.scale==="NP"?"NP":""}</span>`:""} ${f?`<span style="display:inline-flex;gap:3px;vertical-align:middle">${(f.criteria||[]).map(c=>`<i class="dot ${c.status}" style="width:12px;height:12px;display:inline-block"></i>`).join("")}</span>`:""}</summary>
+      <div style="white-space:pre-wrap;background:#fffdf7;border-radius:10px;padding:10px;margin:10px 0;font-size:15px">${esc(d.text)}</div>${f&&f.grade?`<p><b>Notenvorschlag (KI, nur Orientierung):</b> ${esc(f.grade.value)} – ${esc(f.grade.reason||"")}</p>`:""}${fbHtml(f)}${d.bonus?`<h3>⭐ Bonus</h3><div style="white-space:pre-wrap">${esc(d.bonus)}</div>`:""}</details>`;}).join("")||'<p class="mut">Noch keine Texte.</p>';}
+  };
+  clearInterval(tPoll);load();tPoll=setInterval(()=>{if(!document.hidden)load();},8000);
+}
+function bindPv(){$$("[data-pv]").forEach(b=>b.onclick=()=>{location.hash="vorschau/"+b.dataset.pv;});}
+function preview(i){
+  CFG={free:true};
+  S0=LW.load("ssl-preview",null)||{code:"PREVIEW",preview:true,name:"Vorschau",id:"preview",st:0,max:8,pre:[],post:[],preConf:0,postConf:0,quiz:{ans:{},score:null},comp:{ans:{},score:null},map:{ans:{},score:null},plot:{ans:{},score:null},det:{},text:"",attempts:[],last:null,final:false,bonus:"",seen:[]};
+  S0.preview=true;S0.max=8;show(i);
+}
+function route(){
+  storyFab(false);
+  clearInterval(tPoll);clearInterval(pollT);$("#who").textContent=isT()?"🎒 Schüleransicht":"👩‍🏫 Lehrkraft";document.documentElement.lang=isT()?"de":"en";
+  if(isT())return teacher();
+  if(location.hash.startsWith("#vorschau")){return preview(+(location.hash.split("/")[1]||0));}
+  nextbar.hidden=true;
+  const last=LW.load("ssl-last",""),qc=(new URLSearchParams(location.search).get("code")||"").toUpperCase();
+  const s=last&&(!qc||qc===last)?LW.load(KEY(last),null):null;
+  if(s){S0=s;LW.tools("session",{code:s.code}).then(j=>{CFG=j.config;show(S0.st);}).catch(e=>/beendet/.test(e.message)?stopped(["🏁","This round has ended.","Thank you for working so well! 🐉"]):studentStart());app.innerHTML='<p style="text-align:center;margin-top:60px">🐉 Loading …</p>';return;}
+  studentStart();
+}
+/* ===== Geschichte jederzeit öffnen (mit Vokabelhilfe) ===== */
+const VMARK=(()=>{const m={};const L=STORY.story.length;
+  STORY.vocab.forEach((v,vi)=>{const ws=v[0].replace(/\(.*?\)/g,"").replace(/\b(to|sb|sth|a|an|the)\b/gi," ").split(/\s+/).filter(Boolean);
+    const a=ws.sort((x,y)=>y.length-x.length)[0];if(!a)return;const st=a.length>5?a.slice(0,a.length-2):a;
+    const re=new RegExp("\\b"+st.replace(/[.*+?^${}()|[\]\\']/g,"\\$&")+"[\\w']*","i");
+    for(const d of [0,-1,1,-2,2]){const ln=v[1]+d;if(ln<1||ln>L)continue;const t=STORY.story[ln-1],r=re.exec(t);
+      if(r&&!(m[ln]||[]).some(x=>r.index<x[1]&&x[0]<r.index+r[0].length)){(m[ln]=m[ln]||[]).push([r.index,r.index+r[0].length,vi]);break;}}});
+  return m;})();
+function vocLine(t,ln){const ms=(VMARK[ln]||[]).slice().sort((a,b)=>a[0]-b[0]);let o="",p=0;
+  ms.forEach(([a,b,vi])=>{o+=esc(t.slice(p,a))+`<button class="vw" data-v="${vi}">${esc(t.slice(a,b))}<i>${esc(STORY.vocab[vi][2])}</i></button>`;p=b;});return o+esc(t.slice(p));}
+document.addEventListener("click",e=>{const w=e.target.closest(".vw:not(.demo)");const on=w&&w.classList.contains("on");document.querySelectorAll(".vw.on").forEach(x=>x.classList.remove("on"));if(w&&!on)w.classList.add("on");});
+/* ===== Wartespiele für Schnelle ===== */
+const GPOOL=()=>STORY.vocab.map(v=>[v[0].replace(/\s*\(AE\)/,""),v[2]]).concat(INFO_VOC.map(v=>[v[0].toLowerCase(),v[1]]));
+const TERMS=[["CLIMAX","the point of highest tension"],["PLOT","what happens in the story"],["SETTING","where and when the story takes place"],["NARRATOR","the voice that tells the story"],["CONFLICT","the problem between characters or forces"],["SYMBOL","an object that stands for an idea (like the dragon!)"],["EXPOSITION","introduction of setting and characters"],["RESOLUTION","the point when the conflict is solved"],["PROTAGONIST","the main character"],["INCIDENT","a single event"],["OMNISCIENT","knows everything (narrator)"],["TURNING POINT","the moment when things change"],["OPEN ENDING","the reader decides what happens next"],["CHARACTER","a person in the story"],["DIALOGUE","what the characters say to each other"]];
+let GAMEON=false;
+function gBest(k,v,low){S0.games=S0.games||{};const o=S0.games[k];if(v!==undefined&&(o===undefined||(low?v<o:v>o))){S0.games[k]=v;save();return true;}return false;}
+function gameHub(box){
+  GAMEON=false;S0.games=S0.games||{};const g=S0.games;
+  box.innerHTML=`<div class="ghub"><h3>🎮 Waiting? Play a game!</h3><p class="mut">Practise the words from the story and the info text. Can you beat your best score?</p>
+  <div class="gtiles"><button class="gt" data-g="mem"><span>🧠</span><b>Vocab Memory</b><small>Find the pairs${g.mem!==undefined?` · best: ${g.mem} moves`:""}</small></button>
+  <button class="gt" data-g="rush"><span>⚡</span><b>Word Rush</b><small>60 seconds${g.rush!==undefined?` · best: ${g.rush} pts`:""}</small></button>
+  <button class="gt" data-g="scr"><span>🔤</span><b>Term Scramble</b><small>Short story words${g.scr!==undefined?` · best: ${g.scr} pts`:""}</small></button></div><div id="gArea"></div></div>`;
+  $$(".gt",box).forEach(b=>b.onclick=()=>{S.tap&&S.tap();GAMEON=true;$(".gtiles",box).hidden=true;({mem:gMem,rush:gRush,scr:gScr})[b.dataset.g]($("#gArea",box),()=>gameHub(box));box.scrollIntoView({behavior:"smooth",block:"start"});});
+}
+function gHead(a,title,stats){a.innerHTML=`<div class="ghead"><b>${title}</b><span class="gstat">${stats}</span><button class="btn ghost gback">← Games</button></div><div class="gbody"></div>`;return $(".gbody",a);}
+function gEnd(a,back,big,msg,again){const b=$(".gbody",a);b.innerHTML=`<div class="gend"><div class="gbig">${big}</div><p>${msg}</p><button class="btn" id="gAgain">🔁 Play again</button> <button class="btn ghost" id="gHome">← Other games</button></div>`;S.fanfare&&S.fanfare();$("#gAgain",a).onclick=again;$("#gHome",a).onclick=back;}
+function gMem(a,back){
+  const pairs=LW.shuffle(GPOOL()).slice(0,6);let cards=LW.shuffle(pairs.flatMap((p,k)=>[{k,t:p[0],en:1},{k,t:p[1]}])),open=[],moves=0,found=0,lock=false,t0=Date.now();
+  const body=gHead(a,"🧠 Vocab Memory",`<span id="gm">0 moves</span>`);$(".gback",a).onclick=back;
+  body.innerHTML=`<div class="mgrid">${cards.map((c,i)=>`<button class="mc ${c.en?"en":"de"}" data-i="${i}"><span>${esc(c.t)}</span></button>`).join("")}</div><p class="mut" style="text-align:center">Match each English word with its German meaning. 🇬🇧 = orange, 🇩🇪 = purple.</p>`;
+  $$(".mc",body).forEach(b=>b.onclick=()=>{if(lock||b.classList.contains("up"))return;b.classList.add("up");S.pop&&S.pop();open.push(b);
+    if(open.length<2)return;moves++;$("#gm",a).textContent=moves+(moves===1?" move":" moves");const[x,y]=open.map(o=>cards[+o.dataset.i]);
+    if(x.k===y.k&&x.en!==y.en){open.forEach(o=>o.classList.add("ok"));open=[];S.good&&S.good();if(++found===6){const s=Math.round((Date.now()-t0)/1000),rec=gBest("mem",moves,true);setTimeout(()=>gEnd(a,back,moves<=9?"🏆":moves<=13?"🌟":"👍",`All pairs in <b>${moves} moves</b> (${s} s).${rec?" <b>New personal best!</b>":""}`,()=>gMem(a,back)),500);}}
+    else{lock=true;S.bad&&S.bad();setTimeout(()=>{open.forEach(o=>o.classList.remove("up"));open=[];lock=false;},900);}});
+}
+function gRush(a,back){
+  const pool=GPOOL().filter((p,i,all)=>all.findIndex(q=>q[0].toLowerCase()===p[0].toLowerCase())===i);const deck=LW.shuffle(pool);let pts=0,streak=0,left=60,cur;
+  const body=gHead(a,"⚡ Word Rush",`<span id="gp">0 pts</span> · <span id="gs">🔥 0</span> · <span id="gt">60 s</span>`);
+  const tm=setInterval(()=>{left--;const e=$("#gt",a);if(!e)return clearInterval(tm);e.textContent=left+" s";if(left<=5)S.tick&&S.tick();if(left<=0){clearInterval(tm);const rec=gBest("rush",pts);gEnd(a,back,pts>=25?"🏆":pts>=15?"🌟":"👍",`You scored <b>${pts} points</b>.${rec?" <b>New personal best!</b>":""}`,()=>gRush(a,back));}},1000);
+  $(".gback",a).onclick=()=>{clearInterval(tm);back();};
+  const next=()=>{if(left<=0)return;if(!deck.length){left=1;return;}cur=deck.pop();const opts=LW.shuffle([cur[1]].concat(LW.shuffle(pool.filter(p=>p[1]!==cur[1])).slice(0,3).map(p=>p[1])));
+    body.innerHTML=`<div class="rq">${esc(cur[0])}</div><div class="ropts">${opts.map(o=>`<button class="ro">${esc(o)}</button>`).join("")}</div>`;
+    $$(".ro",body).forEach(b=>b.onclick=()=>{if(left<=0)return;if(b.textContent===cur[1]){streak++;pts+=1+(streak>=3?1:0);b.classList.add("ok");S.good&&S.good();}else{streak=0;b.classList.add("no");S.bad&&S.bad();$$(".ro",body).find(x=>x.textContent===cur[1]).classList.add("ok");}
+      $("#gp",a).textContent=pts+" pts";$("#gs",a).textContent="🔥 "+streak;setTimeout(next,b.classList.contains("ok")?350:900);});};
+  next();
+}
+function gScr(a,back){
+  const list=LW.shuffle(TERMS).slice(0,6);let n=0,pts=0;
+  const body=gHead(a,"🔤 Term Scramble",`<span id="gn">1/6</span> · <span id="gp">0 pts</span>`);$(".gback",a).onclick=back;
+  const round=()=>{if(n>=list.length){const rec=gBest("scr",pts);return gEnd(a,back,pts>=15?"🏆":pts>=10?"🌟":"👍",`You scored <b>${pts} of 18 points</b>.${rec?" <b>New personal best!</b>":""}`,()=>gScr(a,back));}
+    const[w,hint]=list[n],letters=w.replace(/ /g,"").split("");let mix;do{mix=LW.shuffle(letters.map((c,i)=>({c,i})));}while(mix.map(x=>x.c).join("")===letters.join("")&&letters.length>1);
+    let typed=[],miss=0,hinted=false;
+    $("#gn",a).textContent=(n+1)+"/"+list.length;
+    body.innerHTML=`<p class="shint2">💡 ${esc(hint)}</p><div class="slots">${w.split("").map(c=>c===" "?`<i class="gap"></i>`:`<span class="sl"></span>`).join("")}</div><div class="tiles">${mix.map((x,k)=>`<button class="tl" data-k="${k}">${x.c}</button>`).join("")}</div><div style="text-align:center"><button class="btn ghost" id="sUndo">↶ Undo</button> <button class="btn ghost" id="sHint">🪄 First letter (−1)</button> <button class="btn ghost" id="sSkip">Skip</button></div>`;
+    const paint=()=>{$$(".sl",body).forEach((s,k)=>s.textContent=typed[k]?typed[k].c:"");};
+    const check=()=>{if(typed.length<letters.length)return;if(typed.map(x=>x.c).join("")===letters.join("")){const p=Math.max(1,3-miss-(hinted?1:0));pts+=p;$("#gp",a).textContent=pts+" pts";S.good&&S.good();$(".slots",body).classList.add("win");toast(`✅ ${w} (+${p})`);n++;setTimeout(round,1100);}else{miss++;S.bad&&S.bad();$(".slots",body).classList.add("shake");setTimeout(()=>{$(".slots",body).classList.remove("shake");typed=[];$$(".tl",body).forEach(t=>t.disabled=false);paint();},600);}};
+    $$(".tl",body).forEach(t=>t.onclick=()=>{t.disabled=true;typed.push({c:t.textContent,t});S.tap&&S.tap();paint();check();});
+    $("#sUndo",body).onclick=()=>{const x=typed.pop();if(x)x.t.disabled=false;paint();};
+    $("#sHint",body).onclick=()=>{if(hinted)return;hinted=true;typed.forEach(x=>x.t.disabled=false);typed=[];const t=$$(".tl",body).find(t=>t.textContent===letters[0]);t.disabled=true;typed.push({c:t.textContent,t});paint();};
+    $("#sSkip",body).onclick=()=>{toast("➡ "+w);n++;round();};
+  };
+  round();
+}
+function unlockBar(n){nextbar.hidden=false;nextbar.innerHTML=`<span style="align-self:center;color:#fff;font-weight:800">🔓 Your teacher unlocked the next part!</span><button class="btn" id="nx">Let's go on →</button>`;$("#nx").onclick=()=>{GAMEON=false;S.whoosh();show(n);};}
+function storyFab(on){
+  let b=$("#storyFabs");
+  if(!b){b=document.createElement("div");b.id="storyFabs";b.className="storyfabs";b.innerHTML=`<button class="storyfab" id="storyFab">📖 <span>The Dragon</span></button><button class="storyfab info" id="infoFab">📄 <span>Info text</span></button>`;document.body.appendChild(b);$("#storyFab").onclick=openStory;$("#infoFab").onclick=openInfo;}
+  b.hidden=!on;if(!on){const m=$("#storyM");if(m)m.remove();document.body.style.overflow="";}
+}
+function readerModal(title,body,list,n){
+  const old=$("#storyM");if(old)old.remove();
+  const m=document.createElement("div");m.id="storyM";m.className="storym";
+  m.innerHTML=`<div class="sbox"><div class="shead"><div><b>${title}</b></div>
+    <label class="tgl"><input type="checkbox" id="vAll"> 🇩🇪 Show all translations</label><button class="btn ghost" id="sClose">✕ Close</button></div>
+    <p class="mut shint">💡 Tap an <span class="vw demo">underlined word</span> to see the German meaning.</p>
+    ${body}<details class="vocbox"><summary>📘 Vocabulary list <small>(${n} words)</small></summary>${list}</details></div>`;
+  document.body.appendChild(m);document.body.style.overflow="hidden";
+  const close=()=>{m.remove();document.body.style.overflow="";};
+  m.onclick=e=>{if(e.target===m)close();};
+  $("#sClose").onclick=close;
+  $("#vAll").onchange=e=>m.classList.toggle("all",e.target.checked);
+}
+function openStory(){
+  S.tap&&S.tap();const ps=new Set(STORY.paras);
+  readerModal('📖 The Dragon <small class="mut" style="font:600 14px \'Nunito Sans\'">by Cynthia Forder</small>',`<div class="story sstory"><ol>${STORY.story.map((l,k)=>`<li class="${ps.has(k+1)&&k?"para":""}"><span class="n">${k+1}</span><span>${vocLine(l,k+1)}</span></li>`).join("")}</ol></div>`,vocHtml(),STORY.vocab.length);
+}
+/* ===== Info-Text „Definition of short stories“ (mit Vokabelhilfe) ===== */
+const INFO_DOC=[
+ ["h","Definition of short stories"],
+ ["p","Short stories tend to be less complex than novels. Usually, a short story will focus on only one incident, has a single plot, a single setting, a limited number of characters, and covers a short period of time. There is often little action, hardly any character development, but we get a snapshot of life. There are basically three broad areas of short stories: man against nature, man against society or man against himself."],
+ ["p","In longer forms of fiction, stories tend to contain certain core elements of dramatic structure: exposition (the introduction of setting, situation and main characters); complication (the event of the story that introduces the conflict); rising action, crisis (the decisive moment for the protagonist and their commitment to a course of action); climax (the point of highest interest in terms of the conflict and the point of the story with the most action); resolution (the point of the story when the conflict is resolved); and moral."],
+ ["p","Because of their short length, short stories may or may not follow this pattern. Some do not follow patterns at all. For example, modern short stories only occasionally have an exposition. More typical, though, is an abrupt beginning, with the story starting in the middle of the action. As with longer stories, plots of short stories also have a climax, crisis, or turning-point. However, the endings of many short stories are abrupt and open and may or may not have a moral or practical lesson."],
+ ["p","Of course, as with any art form, the exact characteristics of a short story will vary by author."],
+ ["h","Length"],
+ ["p","Determining what exactly separates a short story from longer fictional formats is problematic. A classic definition of a short story is that one should be able to be read it in one sitting, a point most notably made in Edgar Allan Poe's essay \"The Philosophy of Composition\" (1846). Other definitions place the maximum word length at 7,500 words. In contemporary usage, the term short story most often refers to a work of fiction no longer than 20,000 words and no shorter than 1,000. Short stories with less than 1,000 words are also often called short, short stories."],
+ ["s","source: www.en.wikipedia.org"],
+ ["h","Narration (point of view)"],
+ ["d","first-person narrator","means a character may tell his own story in the first person (he can be a main- or minor character) – limited point of view (example: I walked down the street and I saw somebody. I thought.... I was scared when ...)"],
+ ["d","third-person narrator",""],
+ ["l","a) the narrator tells the story through the eyes of a main character – limited point of view (example: Bill walked down the street and he saw somebody. It seemed like he thought... and he seemed scared when ...)"],
+ ["l","b) the narrator tells the story he has observed, without any opinion – unlimited point of view (example: Bill walked down the street and he saw somebody. He thought... and he was scared when ...)"],
+ ["l","c) the omniscient narrator tells what happens with full information about the characters and gives his own comments – unlimited point of view"],
+ ["s","source: Lessons that Change Writers, Nancie Atwell, 2002"]];
+const INFO_VOC=[["tend to","neigen dazu, meistens"],["incident","Vorfall, Ereignis"],["plot","Handlung"],["setting","Schauplatz (Ort & Zeit)"],["limited","begrenzt"],["hardly any","kaum"],["character development","Figurenentwicklung"],["snapshot","Momentaufnahme"],["broad","weit gefasst"],["society","Gesellschaft"],["fiction","Erzählliteratur (erfundene Texte)"],["core elements","Kernelemente"],["exposition","Exposition, Einführung"],["complication","Verwicklung"],["rising action","steigende Handlung"],["decisive","entscheidend"],["commitment to a course of action","Entscheidung für einen Weg"],["climax","Höhepunkt"],["in terms of","hinsichtlich"],["resolution","Auflösung"],["resolved","gelöst"],["pattern","Muster"],["occasionally","gelegentlich"],["abrupt beginning","plötzlicher Anfang"],["turning-point","Wendepunkt"],["practical lesson","praktische Lehre"],["characteristics","Merkmale"],["vary","sich unterscheiden"],["Determining","bestimmen, festlegen"],["separates","unterscheidet, trennt"],["in one sitting","in einem Rutsch"],["most notably","vor allem"],["contemporary usage","heutiger Sprachgebrauch"],["refers to","bezieht sich auf"],["narrator","Erzähler/in"],["point of view","Erzählperspektive"],["minor character","Nebenfigur"],["observed","beobachtet"],["omniscient","allwissend"]];
+function infoMark(t,used){
+  const hits=[];INFO_VOC.forEach((v,vi)=>{if(used.has(vi))return;const r=new RegExp("\\b"+v[0].replace(/[.*+?^${}()|[\]\\-]/g,"\\$&")+"\\b","i").exec(t);
+    if(r&&!hits.some(h=>r.index<h[1]&&h[0]<r.index+r[0].length)){hits.push([r.index,r.index+r[0].length,vi]);used.add(vi);}});
+  hits.sort((a,b)=>a[0]-b[0]);let o="",p=0;
+  hits.forEach(([a,b,vi])=>{o+=esc(t.slice(p,a))+`<button class="vw" data-v="${vi}">${esc(t.slice(a,b))}<i>${esc(INFO_VOC[vi][1])}</i></button>`;p=b;});return o+esc(t.slice(p));}
+function openInfo(){
+  S.tap&&S.tap();const used=new Set();
+  const body=INFO_DOC.map(x=>x[0]==="h"?`<h3>${infoMark(x[1],used)}</h3>`:x[0]==="s"?`<p class="isrc">${esc(x[1])}</p>`:x[0]==="d"?`<p><b>${infoMark(x[1],used)}</b>${x[2]?": "+infoMark(x[2],used):""}</p>`:x[0]==="l"?`<p class="ili">${infoMark(x[1],used)}</p>`:`<p>${infoMark(x[1],used)}</p>`).join("");
+  readerModal("📄 Short stories – the info text",`<div class="infodoc">${body}</div>`,`<div class="voc">${INFO_VOC.map(v=>`<div><span><b>${esc(v[0])}</b> – ${esc(v[1])}</span></div>`).join("")}</div>`,INFO_VOC.length);
+}
+route();
+LW.help("Short Story Lab – so geht's","Lernpfad zur Kurzgeschichte „The Dragon“ (Klasse 11, B2) für 2 Doppelstunden.",LW.steps([["Lehreransicht","„👩‍🏫 Lehrkraft“ → „Klasse starten“ → QR-Code zeigen."],["Allein am iPad","Jeder Schüler gibt Code + Vornamen ein. Der Fortschritt wird gespeichert – auch über die Doppelstunden hinweg."],["Checkpoints 🚩","Nach Re-check, Story-Map und Detektiven warten alle. In der Lehreransicht: „📊 Besprechen“ (Auswertung + Gesprächsimpulse) → „▶ Weiter freigeben“."],["Schreiben","Text mit Evidence Board und Satzanfängen schreiben → KI-Feedback → überarbeiten → Endfassung."]])+`<h3>Ablauf & Zeiten</h3><ul><li><b>Doppelstunde 1:</b> Warm-up (10) · Info + Quiz (20) · Re-check (5) · 🚩 Plenum · Lesen + Fragen (25) · Story-Map (10) · 🚩 Plenum</li><li><b>Doppelstunde 2:</b> Spannungskurve (15) · Detektive (25) · 🚩 Plenum · Schreiben mit KI-Feedback (40) · Bonus</li></ul><h3>Für das Plenum</h3><ul><li>Unter <b>„Alle Stationen ansehen“</b> springst du in jede Station (Vorschau, nichts wird übertragen).</li><li><b>„Groß für Beamer“</b> vergrößert die Auswertung.</li><li>Die Schüler sehen nur ihren eigenen Fortschritt; Namen siehst nur du.</li></ul>`);
+}
+</script>
+</body>
+</html>

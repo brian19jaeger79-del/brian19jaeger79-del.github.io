@@ -1,0 +1,384 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><meta name="robots" content="noindex"><script src="/demo/demo-mode.js"></script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>The Writing Workshop · Herr Jaegers Schreibwerkstatt</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,700&family=Caveat:wght@600;700&family=Nunito+Sans:opsz,wght@6..12,400;6..12,600;6..12,800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: ruhige Schreibwerkstatt – warmes Papier, Tinte, Rotstift mit Herz
+   IDEA: Abgeben wie auf ein Blatt, zurück kommt eine Randkorrektur mit Ampel
+   COLOUR/TYPE: Papier #fbf6ec, Tintenblau, Korrekturrot, Ampelfarben; Fraunces + Nunito Sans + Caveat für „Handschrift“ */
+:root{--paper:#fbf6ec;--sheet:#fffdf8;--ink:#1c2a4a;--blue:#2747a8;--blue2:#e7ecfb;--red:#d23c3c;--mut:#6b7387;--line:#e8dfcd;
+  --green:#2f9e5b;--yellow:#e0a106;--rd:#d64545;--sh:0 10px 30px rgba(28,42,74,.10)}
+*{box-sizing:border-box;min-width:0}
+html{background:var(--paper)}
+body{margin:0;color:var(--ink);font:17px/1.6 "Nunito Sans",system-ui,sans-serif;
+  background:radial-gradient(900px 400px at 90% -10%,rgba(39,71,168,.08),transparent 60%),var(--paper)}
+.wrap{max-width:980px;margin:0 auto;padding:18px max(4vw,16px) 60px}
+a{color:var(--blue)}
+.top{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.back{font-weight:800;text-decoration:none}
+.pill{border:2px solid var(--line);background:var(--sheet);border-radius:999px;padding:6px 14px;font:700 14px "Nunito Sans";color:var(--ink);cursor:pointer}
+h1{font:700 clamp(32px,5vw,52px)/1.05 Fraunces,serif;margin:26px 0 6px;letter-spacing:-.01em}
+h1 .hand{font-family:Caveat,cursive;color:var(--red);font-size:.8em;display:inline-block;transform:rotate(-4deg);margin-left:6px}
+h2{font:700 26px/1.2 Fraunces,serif;margin:0 0 10px}
+h3{font:700 19px/1.3 Fraunces,serif;margin:0 0 6px}
+.lede{color:var(--mut);max-width:640px;margin:0 0 20px}
+.sheet{background:var(--sheet);border-radius:18px;box-shadow:var(--sh);padding:clamp(18px,3vw,30px);margin:18px 0;position:relative;
+  background-image:linear-gradient(transparent 31px,rgba(39,71,168,.06) 32px);background-size:100% 32px}
+.sheet.plain{background-image:none}
+.sheet::before{content:"";position:absolute;left:46px;top:0;bottom:0;width:2px;background:rgba(210,60,60,.15);border-radius:2px}
+.sheet.plain::before{display:none}
+label{font-weight:800;display:block;margin:12px 0 4px}
+small,.muted{color:var(--mut)}
+input,select,textarea{font:inherit;color:var(--ink);background:#fff;border:2px solid var(--line);border-radius:12px;padding:10px 12px;width:100%}
+input:focus,select:focus,textarea:focus{outline:none;border-color:var(--blue)}
+textarea{resize:vertical;min-height:140px;line-height:1.6}
+textarea.essay{min-height:340px;font-size:18px;background:#fff linear-gradient(transparent 28px,#eef1f8 29px);background-size:100% 29.8px;line-height:29.8px;padding-top:4px}
+.row{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:0 20px;border-radius:14px;border:0;background:var(--blue);color:#fff;font:800 17px "Nunito Sans";cursor:pointer;box-shadow:0 4px 0 #18307a;transition:transform .08s}
+.btn:active{transform:translateY(3px);box-shadow:0 1px 0 #18307a}
+.btn.ghost{background:#fff;color:var(--ink);border:2px solid var(--line);box-shadow:none}
+.btn.red{background:var(--red);box-shadow:0 4px 0 #8e2222}
+.btn[disabled]{opacity:.5;pointer-events:none}
+.btns{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
+.codebox{display:grid;grid-template-columns:auto 1fr;gap:22px;align-items:center}
+.qr{width:200px;background:#fff;border-radius:12px;padding:6px;box-shadow:var(--sh)}
+.qr svg{display:block;width:100%}
+.bigcode{font:700 clamp(40px,7vw,64px)/1 Fraunces,serif;letter-spacing:.12em;color:var(--blue)}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}
+.tabs button{border:2px solid var(--line);background:#fff;border-radius:999px;padding:8px 16px;font:800 15px "Nunito Sans";cursor:pointer;color:var(--ink)}
+.tabs button[aria-selected=true]{background:var(--ink);color:#fff;border-color:var(--ink)}
+.crits{display:grid;gap:6px}
+.crits label{display:flex;gap:10px;align-items:flex-start;font-weight:600;margin:0;padding:8px 10px;border-radius:10px;background:#fff;border:2px solid var(--line)}
+.crits input{width:auto;margin-top:5px}
+.count{font:700 14px "Nunito Sans";color:var(--mut);text-align:right;margin-top:4px}
+.count.ok{color:var(--green)}
+.photos{display:flex;gap:10px;flex-wrap:wrap;margin-top:10px}
+.photos figure{margin:0;position:relative;width:90px;height:120px;border-radius:10px;overflow:hidden;box-shadow:var(--sh)}
+.photos img{width:100%;height:100%;object-fit:cover}
+.photos button{position:absolute;top:4px;right:4px;border:0;border-radius:50%;width:26px;height:26px;background:rgba(0,0,0,.6);color:#fff;cursor:pointer}
+.hint{background:var(--blue2);border-radius:12px;padding:10px 14px;margin:12px 0;font-size:15px}
+.err{background:#fde8e8;color:#8e2222;border-radius:12px;padding:10px 14px;margin:12px 0;font-weight:700}
+.lw-setup{background:#fff4d6;border:2px dashed var(--yellow);border-radius:14px;padding:14px 16px;margin:16px 0}
+/* Ladeanimation: Stift schreibt */
+.working{text-align:center;padding:30px 10px}
+.pen{font-size:54px;display:inline-block;animation:write 1.2s ease-in-out infinite}
+@keyframes write{0%,100%{transform:translate(-30px,0) rotate(-10deg)}50%{transform:translate(30px,4px) rotate(8deg)}}
+.scribble{height:6px;width:180px;margin:6px auto 0;border-radius:6px;background:linear-gradient(90deg,var(--blue) 0 40%,transparent 40%);background-size:200% 100%;animation:scr 1.2s linear infinite}
+@keyframes scr{to{background-position:-200% 0}}
+/* Feedback */
+.fb-head{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:baseline}
+.stamp{font-family:Caveat,cursive;font-size:30px;color:var(--red);transform:rotate(-3deg)}
+.crit{display:grid;grid-template-columns:34px 1fr;gap:10px;padding:12px;border-radius:12px;background:#fff;border:2px solid var(--line);margin:8px 0}
+.dot{width:26px;height:26px;border-radius:50%;margin-top:2px;box-shadow:inset 0 -3px 0 rgba(0,0,0,.15)}
+.dot.green{background:var(--green)}.dot.yellow{background:var(--yellow)}.dot.red{background:var(--rd)}
+.crit b{display:block}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px;margin-top:10px}
+.box{background:#fff;border-radius:14px;border:2px solid var(--line);padding:14px}
+.box ul{margin:6px 0 0;padding-left:20px}
+.errs{list-style:none;padding:0!important}
+.errs li{padding:6px 0;border-bottom:1px dashed var(--line)}
+.errs s{color:var(--rd);text-decoration-thickness:2px}
+.errs b{color:var(--green)}
+.errs small{display:block}
+.model{font-family:Caveat,cursive;font-size:24px;line-height:1.3;color:var(--blue)}
+.grade{display:inline-block;background:var(--ink);color:#fff;border-radius:10px;padding:4px 12px;font-weight:800}
+/* Lehreransicht */
+.subs{display:grid;gap:10px}
+.sub{background:#fff;border:2px solid var(--line);border-radius:14px;padding:12px 14px}
+.sub summary{display:flex;justify-content:space-between;gap:10px;align-items:center;cursor:pointer;list-style:none;font-weight:800}
+.sub summary::-webkit-details-marker{display:none}
+.lights{display:flex;gap:4px}
+.lights i{width:14px;height:14px;border-radius:50%}
+.lights .green{background:var(--green)}.lights .yellow{background:var(--yellow)}.lights .red{background:var(--rd)}
+.stu-text{white-space:pre-wrap;background:#fbfaf6;border-radius:10px;padding:12px;font-size:15px;max-height:340px;overflow:auto}
+.mine{display:grid;gap:8px}
+.mine button{text-align:left}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 18px;border-radius:999px;font-weight:800;z-index:50}
+@media (max-width:640px){.codebox{grid-template-columns:1fr}.qr{width:170px}}
+@media print{.top,.btns,.tabs,.noprint{display:none!important}.sheet{box-shadow:none;background-image:none}.sheet::before{display:none}body{background:#fff}details{display:block}details>*{display:block}}
+</style>
+</head>
+<body>
+<script src="/demo/warp-in.js"></script>
+<div class="wrap">
+  <div class="top">
+    <a class="back" href="/demo/#sonstiges">← Lerngalaxie</a>
+    <div style="display:flex;gap:8px">
+      <button class="pill" id="sound"></button>
+      <button class="pill" id="who"></button>
+    </div>
+  </div>
+  <main id="app"></main>
+</div>
+<script src="/demo/lib/tools-config.js"></script>
+<script src="/demo/lib/qr.js"></script>
+<script src="/demo/lib/lw-kit.js"></script>
+<script>
+{
+const $=(s,r=document)=>r.querySelector(s), app=$("#app"), esc=LW.esc, S=LW.sfx;
+const MINE="sw-mine", DRAFT="sw-draft";
+const toast=t=>{const d=document.createElement("div");d.className="toast";d.textContent=t;document.body.append(d);setTimeout(()=>d.remove(),2600);};
+const words=t=>(t.trim().match(/\S+/g)||[]).length;
+$("#sound").onclick=()=>{LW.setSound(!LW.soundOn);paintSound();if(LW.soundOn)S.pop();};
+const paintSound=()=>$("#sound").textContent=LW.soundOn?"🔊 Sound":"🔇 Sound";paintSound();
+const isTeacher=()=>location.hash.startsWith("#lehrer");
+const paintWho=()=>{$("#who").textContent=isTeacher()?"🎒 Schüleransicht":"👩‍🏫 Lehrkraft";};
+$("#who").onclick=()=>{location.hash=isTeacher()?"":"lehrer";};
+addEventListener("hashchange",route);
+
+/* ================= Vorlagen ================= */
+const TYPES={
+  analysis:{label:"Analysis (Textanalyse)",crit:[
+    "Introduction: starts directly with a thesis – WHAT the author thinks and HOW this becomes visible (no title/author/year – that belongs to the reading comprehension)",
+    "Body paragraphs follow PEEL: Point – Evidence (quotation with line reference) – Explanation of the effect – Link back to the thesis",
+    "Analyses language AND structure and explains their effect on the reader instead of only naming devices",
+    "Objective, analytical style: no 'I', 'we/our' or 'you' – instead e.g. 'the reader', 'people'",
+    "Conclusion sums up how the author's intention is achieved (no new arguments)",
+    "Language: accuracy, analytical vocabulary, linking words"]},
+  comment:{label:"Comment / Discussion",crit:[
+    "Introduction leads to the topic and states the issue or a clear position",
+    "Well-structured arguments, each supported by examples or evidence",
+    "Counter-arguments are considered and refuted",
+    "Conclusion with a clear, well-founded opinion",
+    "Linking words and a convincing, varied style",
+    "Language: accuracy and range of vocabulary"]},
+  summary:{label:"Summary / Outline",crit:[
+    "Topic sentence with text type, title, author and main idea",
+    "Only the main points – no details, examples or quotations",
+    "Own words instead of copying sentences from the text",
+    "Simple present, neutral and objective, no own opinion",
+    "Logical order and linking words",
+    "Language: accuracy"]},
+  characterisation:{label:"Characterisation",crit:[
+    "Introduction: who is the character and what is their role",
+    "Outward appearance and situation (if relevant)",
+    "Character traits, each supported by evidence (quotations)",
+    "Direct and indirect characterisation explained",
+    "Conclusion: overall impression or development of the character",
+    "Language: accuracy and descriptive adjectives"]},
+  letter:{label:"Formal letter / E-mail",crit:[
+    "Correct form: greeting, subject line (e-mail), closing formula",
+    "All points of the task are covered",
+    "Appropriate formal register (no short forms, polite phrases)",
+    "Clear paragraphs with one idea each",
+    "Language: accuracy"]},
+  mediation:{label:"Mediation (Sprachmittlung)",crit:[
+    "Addressee and purpose of the task are taken into account",
+    "Only the relevant information from the German text is passed on",
+    "Culture-specific terms are explained where needed",
+    "Correct text type with typical features",
+    "Language: accuracy and paraphrasing skills"]},
+  creative:{label:"Creative writing / Blog / Story",crit:[
+    "Fits the task, the text type and the addressee",
+    "Interesting beginning and convincing ending",
+    "Vivid language: descriptive vocabulary, direct speech or rhetorical devices",
+    "Clear structure with paragraphs",
+    "Language: accuracy"]},
+  free:{label:"Freier Text",crit:["Task fulfilment","Structure and coherence","Range of vocabulary","Grammar and spelling"]}
+};
+const LEVELS=["Klasse 9/10 (A2/B1)","Klasse 11 (B1/B2)","Oberstufe GK (B2)","Oberstufe LK (B2/C1)","Berufsschule (A2/B1)","Berufsschule (B1/B2)"];
+
+const STEPS=[["Aufgabe anlegen","Titel, Aufgabenstellung und Textsorte eingeben – passende Bewertungskriterien sind schon vorausgewählt."],["QR-Code zeigen","Die Schüler scannen ihn und geben ihren Vornamen ein."],["Schreiben oder fotografieren","Text direkt am iPad tippen oder den handschriftlichen Text fotografieren – die KI liest die Schrift."],["Rückmeldung & Überarbeitung","Jeder bekommt Ampel-Feedback, Fehlerliste und nächste Schritte – und kann (je nach Einstellung) überarbeiten und neu abgeben. Du siehst alles mit Notenvorschlag."]];
+function chooser(){
+  app.innerHTML=`<h1>Schreibwerkstatt <span class="hand">mit KI-Feedback</span></h1>
+  <p class="lede">Schüler schreiben einen Text (getippt oder handschriftlich fotografiert) und bekommen in ca. 30 Sekunden eine persönliche Rückmeldung nach deinen Kriterien. Du siehst alle Abgaben gesammelt – inklusive Notenvorschlag nur für dich.</p>
+  ${LW.steps(STEPS)}
+  ${LW.chooser({t:"Ich bin Lehrkraft",ts:"Schreibaufgabe anlegen, Abgaben ansehen oder Papier-Texte selbst fotografieren.",s:"Ich bin Schüler/in",ss:"I have a code from my teacher."})}`;
+  $("#lwT").onclick=()=>{location.hash="lehrer";};$("#lwS").onclick=()=>{location.hash="schueler";};
+}
+/* ================= Lehrkraft ================= */
+const mine=()=>LW.load(MINE,[]);
+function teacherHome(){
+  const list=mine();
+  app.innerHTML=`<h1>Schreibwerkstatt <span class="hand">mit KI-Feedback</span></h1>
+  <p class="lede"><b>Lehreransicht.</b> Unter „Neue Aufgabe“ legst du eine Schreibaufgabe an, unter „Meine Aufgaben“ findest du frühere Aufgaben mit allen Abgaben. Handschriftliche Texte, die auf Papier abgegeben wurden, kannst du in einer Aufgabe über „Selbst korrigieren lassen“ abfotografieren.</p>
+  ${LW.toolsReady()?"":LW.setupHint}
+  <div class="tabs" role="tablist"><button aria-selected="true" id="tNew">✍️ Neue Aufgabe</button><button aria-selected="false" id="tMine">📂 Meine Aufgaben (${list.length})</button></div>
+  <div id="tbody"></div>`;
+  $("#tNew").onclick=()=>{setTab("tNew");newForm();};
+  $("#tMine").onclick=()=>{setTab("tMine");mineList();};
+  if(list.length){setTab("tMine");mineList();}else newForm();
+}
+function setTab(id){document.querySelectorAll(".tabs button").forEach(b=>b.setAttribute("aria-selected",b.id===id));}
+function mineList(){
+  const list=mine();
+  $("#tbody").innerHTML=list.length?`<div class="sheet plain"><div class="mine">${list.map((m,i)=>`<button class="btn ghost" data-i="${i}">📝 ${esc(m.title)} <small>· Code ${m.code} · ${new Date(m.at).toLocaleDateString("de-DE")}</small></button>`).join("")}</div></div>`:`<p class="muted">Noch keine Aufgaben angelegt.</p>`;
+  $("#tbody").querySelectorAll("[data-i]").forEach(b=>b.onclick=()=>{location.hash="lehrer/"+list[b.dataset.i].code;});
+}
+function newForm(){
+  const opt=Object.entries(TYPES).map(([k,v])=>`<option value="${k}">${v.label}</option>`).join("");
+  $("#tbody").innerHTML=`<div class="sheet plain">
+  <h2>Neue Schreibaufgabe</h2>
+  <div class="row"><div><label>Titel (sehen die Schüler)</label><input id="fTitle" placeholder="z. B. Analysis: The climate doom loop"></div>
+  <div><label>Textsorte</label><select id="fType">${opt}</select></div></div>
+  <label>Aufgabenstellung</label><textarea id="fTask" placeholder="z. B. Analyse how the author tries to convince the reader that … Focus on language and structure."></textarea>
+  <div class="row">
+   <div><label>Niveau</label><select id="fLevel">${LEVELS.map(l=>`<option>${l}</option>`).join("")}</select></div>
+   <div><label>Zielumfang</label><input id="fWords" placeholder="z. B. 250–300 words"></div>
+   <div><label>Sprache der Rückmeldung</label><select id="fLang"><option value="en">Englisch</option><option value="de">Deutsch</option></select></div>
+   <div><label>Abgaben pro Schüler</label><select id="fTries"><option value="1">1 (nur Endabgabe)</option><option value="2" selected>2 (Entwurf + Überarbeitung)</option><option value="3">3</option></select></div>
+  </div>
+  <label>Kriterien <small>(an-/abwählen oder unten eigene ergänzen)</small></label><div class="crits" id="fCrit"></div>
+  <label>Eigene Kriterien <small>(eins pro Zeile)</small></label><textarea id="fOwn" style="min-height:70px" placeholder="z. B. Uses at least three phrases from our word bank"></textarea>
+  <label>Zusätzliche Hinweise an die KI <small>(sehen die Schüler nicht)</small></label><textarea id="fNotes" style="min-height:70px" placeholder="z. B. Wir haben gerade Konditionalsätze geübt – darauf besonders achten."></textarea>
+  <label style="display:flex;gap:10px;align-items:center;font-weight:600"><input type="checkbox" id="fGrade" style="width:auto"> Notenvorschlag auch den Schülern zeigen <small>(sonst nur in deiner Ansicht)</small></label>
+  <div class="btns"><button class="btn" id="fGo">QR-Code erstellen</button></div><div id="fMsg"></div></div>`;
+  const paintCrit=()=>{$("#fCrit").innerHTML=TYPES[$("#fType").value].crit.map(c=>`<label><input type="checkbox" checked value="${esc(c)}"><span>${esc(c)}</span></label>`).join("");};
+  $("#fType").onchange=paintCrit;paintCrit();
+  $("#fGo").onclick=async()=>{
+    const crit=[...$("#fCrit").querySelectorAll("input:checked")].map(i=>i.value).concat($("#fOwn").value.split("\n").map(s=>s.trim()).filter(Boolean));
+    const config={title:$("#fTitle").value.trim()||"Writing task",task:$("#fTask").value.trim(),type:TYPES[$("#fType").value].label,level:$("#fLevel").value,words:$("#fWords").value.trim(),
+      fbLang:$("#fLang").value,tries:+$("#fTries").value,criteria:crit,teacherNotes:$("#fNotes").value.trim(),showGrade:$("#fGrade").checked};
+    if(!config.task){$("#fMsg").innerHTML='<p class="err">Bitte eine Aufgabenstellung eintragen.</p>';return;}
+    $("#fGo").disabled=true;$("#fGo").textContent="Wird erstellt …";
+    try{const j=await LW.tools("create",{kind:"write",config});
+      const list=mine();list.unshift({code:j.code,secret:j.secret,title:config.title,at:Date.now()});LW.save(MINE,list.slice(0,60));
+      S.jingle();location.hash="lehrer/"+j.code;
+    }catch(e){$("#fMsg").innerHTML='<p class="err">'+esc(e.message==="setup"?"Das Apps Script ist noch nicht eingerichtet (siehe Hinweis oben).":e.message)+"</p>";$("#fGo").disabled=false;$("#fGo").textContent="QR-Code erstellen";}
+  };
+}
+let poll=null;
+async function teacherSession(code){
+  const m=mine().find(x=>x.code===code);
+  if(!m){app.innerHTML=`<p class="err">Diese Aufgabe ist auf diesem Gerät nicht gespeichert.</p><a href="#lehrer">← zurück</a>`;return;}
+  const link=location.origin+location.pathname+"?code="+code;
+  app.innerHTML=`<p><a href="#lehrer">← Meine Aufgaben</a></p>
+  <div class="sheet plain"><div class="codebox"><div class="qr">${LW.qr(link)}</div>
+  <div><h2>${esc(m.title)}</h2><div class="bigcode">${code}</div><p class="muted">Code auf <b>${location.host+location.pathname}</b> eingeben oder QR-Code scannen.</p>
+  <div class="btns noprint"><button class="btn ghost" id="cp">🔗 Link kopieren</button><button class="btn ghost" id="selfB">📷 Selbst korrigieren lassen</button><button class="btn ghost" id="pr">🖨 Drucken</button><button class="btn ghost" id="cls"></button><button class="btn ghost" id="del">🗑 Löschen</button></div></div></div></div>
+  <div id="self"></div>
+  <div class="sheet plain"><div class="fb-head"><h2>Abgaben <span id="cnt"></span></h2><small id="upd" class="muted"></small></div><div class="subs" id="subs"><p class="muted">Lade …</p></div></div>`;
+  $("#cp").onclick=()=>{navigator.clipboard&&navigator.clipboard.writeText(link).then(()=>toast("Link kopiert"));};
+  $("#pr").onclick=()=>{document.querySelectorAll("details").forEach(d=>d.open=true);print();};
+  $("#selfB").onclick=()=>selfCorrect(m);
+  $("#del").onclick=async()=>{if(!confirm("Aufgabe und alle Abgaben endgültig löschen?"))return;try{await LW.tools("remove",{code,secret:m.secret,all:true});}catch(e){}
+    LW.save(MINE,mine().filter(x=>x.code!==code));location.hash="lehrer";};
+  let closed=false;const paintCls=()=>$("#cls").textContent=closed?"🔓 Wieder öffnen":"🔒 Abgabe beenden";paintCls();
+  $("#cls").onclick=async()=>{closed=!closed;paintCls();try{await LW.tools("update",{code,secret:m.secret,config:{closed}});toast(closed?"Keine neuen Abgaben mehr":"Abgabe wieder offen");}catch(e){toast(e.message);}};
+  let known=0;
+  const load=async()=>{
+    try{const j=await LW.tools("list",{code,secret:m.secret});closed=!!j.config.closed;paintCls();
+      const es=j.entries.sort((a,b)=>a.name.localeCompare(b.name,"de"));
+      if(es.length>known&&known)S.pop();known=es.length;
+      $("#cnt").textContent="("+es.length+")";$("#upd").textContent="aktualisiert "+new Date().toLocaleTimeString("de-DE",{hour:"2-digit",minute:"2-digit"});
+      const open=new Set([...document.querySelectorAll("#subs details[open]")].map(d=>d.dataset.id));
+      $("#subs").innerHTML=es.length?es.map(e=>subCard(e,open.has(e.id))).join(""):'<p class="muted">Noch keine Abgaben. Die Liste aktualisiert sich von selbst.</p>';
+    }catch(e){$("#subs").innerHTML='<p class="err">'+esc(e.message==="setup"?"Apps Script noch nicht eingerichtet.":e.message)+"</p>";}
+  };
+  clearInterval(poll);load();poll=setInterval(()=>{if(!document.hidden)load();},12000);
+}
+function subCard(e,open){
+  const d=e.data||{},f=d.feedback||{},tries=d.attempts?d.attempts.length:0;
+  const lights=(f.criteria||[]).map(c=>`<i class="${c.status}"></i>`).join("");
+  const g=f.grade?`<span class="grade">${esc(f.grade.value)} ${f.grade.scale==="NP"?"NP":""}</span>`:"";
+  return `<details class="sub" data-id="${esc(e.id)}" ${open?"open":""}><summary><span>${esc(e.name)} <small class="muted">· ${d.words||0} Wörter · ${tries} Abgabe${tries===1?"":"n"}${d.handwritten?" · ✍️ Foto":""}</small></span><span style="display:flex;gap:10px;align-items:center"><span class="lights">${lights}</span>${g}</span></summary>
+  ${f.grade?`<p><b>Notenvorschlag (KI, nur Orientierung):</b> ${esc(f.grade.value)} ${f.grade.scale==="NP"?"Notenpunkte":""} – ${esc(f.grade.reason||"")}</p>`:""}
+  <h3>Text</h3><div class="stu-text">${esc(d.text||"")}</div>${f.summary?feedbackHtml(f,true):""}</details>`;
+}
+/* Lehrkraft fotografiert selbst handschriftliche Texte */
+function selfCorrect(m){
+  let imgs=[];
+  $("#self").innerHTML=`<div class="sheet plain"><h2>📷 Handschriftlichen Text korrigieren lassen</h2><p class="muted">Für Texte, die auf Papier abgegeben wurden. Foto(s) machen, Text prüfen, Rückmeldung erzeugen – landet bei den Abgaben.</p>
+  <label>Name</label><input id="sName" placeholder="z. B. Lena">
+  <div class="btns"><label class="btn ghost" style="margin:0">📷 Foto hinzufügen<input type="file" accept="image/*" capture="environment" multiple hidden id="sFile"></label><button class="btn ghost" id="sRead" disabled>Text erkennen</button></div>
+  <div class="photos" id="sPh"></div><textarea class="essay" id="sText" placeholder="Hier erscheint der erkannte Text – bitte kurz gegenlesen."></textarea>
+  <div class="btns"><button class="btn" id="sGo">Rückmeldung erzeugen</button></div><div id="sMsg"></div></div>`;
+  const paint=()=>{$("#sPh").innerHTML=imgs.map((s,i)=>`<figure><img src="${s}"><button data-i="${i}">×</button></figure>`).join("");$("#sRead").disabled=!imgs.length;
+    $("#sPh").querySelectorAll("button").forEach(b=>b.onclick=()=>{imgs.splice(+b.dataset.i,1);paint();});};
+  $("#sFile").onchange=async e=>{for(const f of [...e.target.files].slice(0,4-imgs.length))imgs.push(await LW.shrink(f));e.target.value="";paint();};
+  $("#sRead").onclick=async()=>{$("#sMsg").innerHTML=working("Lese die Handschrift …");try{const j=await LW.tools("transcribe",{code:m.code,secret:m.secret,images:imgs},120000);$("#sText").value=j.text;$("#sMsg").innerHTML=j.unreadable?`<p class="hint">${j.unreadable} Stelle(n) unleserlich – mit [?] markiert.</p>`:"";}catch(e){$("#sMsg").innerHTML='<p class="err">'+esc(e.message)+"</p>";}};
+  $("#sGo").onclick=async()=>{const text=$("#sText").value,name=$("#sName").value.trim()||"Ohne Namen";if(words(text)<15){$("#sMsg").innerHTML='<p class="err">Text zu kurz.</p>';return;}
+    $("#sMsg").innerHTML=working("Die KI liest und korrigiert …");$("#sGo").disabled=true;
+    try{const j=await LW.tools("feedback",{code:m.code,secret:m.secret,text},120000);
+      await LW.tools("submit",{code:m.code,id:"t-"+Date.now(),name,data:{text,words:words(text),feedback:j.feedback,handwritten:true,attempts:[{at:Date.now(),words:words(text)}]}});
+      S.good();$("#self").innerHTML="";toast("Gespeichert – siehe Abgaben");teacherSession(m.code);
+    }catch(e){$("#sMsg").innerHTML='<p class="err">'+esc(e.message)+"</p>";$("#sGo").disabled=false;}};
+}
+
+/* ================= Rückmeldung anzeigen ================= */
+function working(t){return `<div class="working"><div class="pen">🖋️</div><div class="scribble"></div><p><b>${esc(t)}</b><br><small class="muted">Das dauert meist 20–40 Sekunden.</small></p></div>`;}
+function feedbackHtml(f,teacher,showGrade){
+  const de=(cfgNow&&cfgNow.fbLang==="de")&&!teacher;
+  const L=de?{crit:"Kriterien",good:"Das gelingt dir schon",next:"Deine nächsten Schritte",err:"Sprachliche Fehler",none:"Keine Fehler gefunden – stark!",model:"Mustersatz",level:"Sprachniveau"}
+           :{crit:"Criteria",good:"What works well",next:"Your next steps",err:"Language mistakes",none:"No mistakes found – excellent!",model:"Model sentence",level:"Language level"};
+  return `<p style="margin-top:14px">${esc(f.summary||"")}</p>
+  <h3>${L.crit}</h3>${(f.criteria||[]).map(c=>`<div class="crit"><span class="dot ${c.status}"></span><div><b>${esc(c.label)}</b><span>${esc(c.comment)}</span></div></div>`).join("")}
+  <div class="cols"><div class="box"><h3>💪 ${L.good}</h3><ul>${(f.strengths||[]).map(s=>`<li>${esc(s)}</li>`).join("")}</ul></div>
+  <div class="box"><h3>➡️ ${L.next}</h3><ul>${(f.next_steps||[]).map(s=>`<li>${esc(s)}</li>`).join("")}</ul></div></div>
+  <div class="cols"><div class="box"><h3>✏️ ${L.err}</h3>${(f.errors||[]).length?`<ul class="errs">${f.errors.map(e=>`<li><s>${esc(e.wrong)}</s> → <b>${esc(e.right)}</b><small class="muted">${esc(e.rule||"")}</small></li>`).join("")}</ul>`:`<p>${L.none}</p>`}</div>
+  <div class="box"><h3>🖋️ ${L.model}</h3><p class="model">${esc(f.model_sentence||"")}</p>${f.language_level?`<p class="muted">${L.level}: <b>${esc(f.language_level)}</b></p>`:""}${showGrade&&f.grade?`<p><span class="grade">${esc(f.grade.value)} ${f.grade.scale==="NP"?"NP":""}</span></p>`:""}</div></div>`;
+}
+
+/* ================= Schüler ================= */
+let cfgNow=null;
+function studentStart(msg){
+  const pre=new URLSearchParams(location.search).get("code")||"";
+  const d=LW.load(DRAFT,null);
+  app.innerHTML=`<h1>The Writing Workshop <span class="hand">get feedback!</span></h1>
+  <p class="lede">Type your text or take a photo of your handwritten text – you'll get personal feedback in a few seconds.</p>
+  ${msg?`<p class="err">${esc(msg)}</p>`:""}
+  <div class="lw-tnote" style="margin:14px 0;padding:12px 16px;border-radius:14px;background:rgba(255,255,255,.92);color:#1b2638;font:15px/1.5 system-ui,-apple-system,sans-serif;display:flex;gap:12px;align-items:center;flex-wrap:wrap"><span style="font-size:26px">👩‍🏫</span><span style="flex:1;min-width:220px"><b>Sie sind Lehrkraft?</b> Den Code bekommen die Schüler von Ihnen: Sie legen in der <b>Lehreransicht</b> eine Aufgabe an – dann erscheinen Code und QR-Code zum Zeigen am Beamer.</span><a href="#lehrer" style="background:#1b2638;color:#fff;text-decoration:none;font-weight:800;padding:10px 16px;border-radius:12px">Zur Lehreransicht →</a></div><div class="sheet"><div class="row"><div><label>Code from your teacher</label><input id="cCode" value="${esc(pre||(d&&d.code)||"")}" maxlength="6" style="text-transform:uppercase;font-size:24px;letter-spacing:.15em;font-weight:800" autocomplete="off"></div>
+  <div><label>Your first name</label><input id="cName" value="${esc((d&&d.name)||"")}" maxlength="40" autocomplete="off"></div></div>
+  <div class="btns"><button class="btn" id="cGo">Let's write ✍️</button></div><div id="cMsg"></div></div>`;
+  $("#cGo").onclick=async()=>{const code=$("#cCode").value.trim().toUpperCase(),name=$("#cName").value.trim();
+    if(!code||!name){$("#cMsg").innerHTML='<p class="err">Please enter the code and your name.</p>';return;}
+    $("#cGo").disabled=true;$("#cGo").textContent="Checking …";
+    try{const j=await LW.tools("session",{code});if(j.kind!=="write")throw new Error("Code nicht gefunden");cfgNow=j.config;
+      const old=LW.load(DRAFT,null);const keep=old&&old.code===code&&old.name===name;
+      LW.save(DRAFT,keep?old:{code,name,id:"s-"+Date.now().toString(36)+Math.random().toString(36).slice(2,6),text:"",attempts:[],last:null});
+      S.jingle();writeView();
+    }catch(e){$("#cMsg").innerHTML='<p class="err">'+esc(e.message==="setup"?"This page is not set up yet – please tell your teacher.":e.message==="Code nicht gefunden"?"Code not found – please check it.":e.message)+"</p>";$("#cGo").disabled=false;$("#cGo").textContent="Let's write ✍️";}};
+}
+function writeView(){
+  const d=LW.load(DRAFT,null),c=cfgNow,left=c.tries-d.attempts.length;let imgs=[];
+  app.innerHTML=`<div class="sheet plain"><div class="fb-head"><h2>${esc(c.title)}</h2><small class="muted">${esc(d.name)} · Code ${esc(d.code)}</small></div>
+  <p><b>Task:</b> ${esc(c.task)}</p><p class="muted">${esc(c.type)}${c.words?" · "+esc(c.words):""} · ${esc(c.level)}</p>
+  <details><summary style="cursor:pointer;font-weight:800">✅ What your text is checked for</summary><ul>${c.criteria.map(x=>`<li>${esc(x)}</li>`).join("")}</ul></details></div>
+  <div id="fbArea">${d.last?`<div class="sheet plain"><div class="fb-head"><h2>Your feedback</h2><span class="stamp">${d.attempts.length===c.tries?"final check ✔":"check "+d.attempts.length+" of "+c.tries}</span></div>${feedbackHtml(d.last,false,c.showGrade)}</div>`:""}</div>
+  ${left>0?`<div class="sheet"><h2>${d.attempts.length?"Improve your text":"Your text"}</h2>
+  <div class="btns" style="margin-top:0"><label class="btn ghost" style="margin:0">📷 Photo of handwritten text<input type="file" accept="image/*" capture="environment" multiple hidden id="wFile"></label></div>
+  <div class="photos" id="wPh"></div><div id="wRead"></div>
+  <textarea class="essay" id="wText" placeholder="Write here …">${esc(d.text)}</textarea><div class="count" id="wCnt"></div>
+  <div class="btns"><button class="btn" id="wGo">Get feedback (${left} ${left===1?"try":"tries"} left)</button></div><div id="wMsg"></div></div>`
+  :`<div class="sheet plain"><p><b>All done!</b> Your teacher can see your final text and your feedback. 🎉</p></div>`}`;
+  if(left<=0)return;
+  const ta=$("#wText"),cnt=()=>{const n=words(ta.value);$("#wCnt").textContent=n+" words";$("#wCnt").classList.toggle("ok",n>=60);};
+  let tt;ta.oninput=()=>{cnt();clearTimeout(tt);tt=setTimeout(()=>{const x=LW.load(DRAFT,{});x.text=ta.value;LW.save(DRAFT,x);},400);};cnt();
+  const paint=()=>{$("#wPh").innerHTML=imgs.map((s,i)=>`<figure><img src="${s}"><button data-i="${i}">×</button></figure>`).join("")+(imgs.length?`<button class="btn" id="wOcr" style="align-self:center">Read my handwriting</button>`:"");
+    $("#wPh").querySelectorAll("figure button").forEach(b=>b.onclick=()=>{imgs.splice(+b.dataset.i,1);paint();});
+    const o=$("#wOcr");if(o)o.onclick=ocr;};
+  $("#wFile").onchange=async e=>{try{for(const f of [...e.target.files].slice(0,4-imgs.length))imgs.push(await LW.shrink(f));}catch(err){toast(err.message);}e.target.value="";paint();
+    if(imgs.length)$("#wRead").innerHTML='<p class="hint">Got all pages? Then tap <b>Read my handwriting</b>. (max. 4 photos)</p>';};
+  const ocr=async()=>{$("#wRead").innerHTML=working("Reading your handwriting …");S.whoosh();
+    try{const j=await LW.tools("transcribe",{code:d.code,images:imgs},120000);
+      ta.value=ta.value.trim()?ta.value.trim()+"\n\n"+j.text:j.text;ta.oninput();imgs=[];paint();S.pop();
+      $("#wRead").innerHTML=`<p class="hint">✍️ Done! Please <b>read the text in the box carefully</b> and correct reading mistakes (not your own mistakes 😉).${j.unreadable?" <b>"+j.unreadable+" word(s)</b> could not be read – they are marked [?].":""}</p>`;
+    }catch(e){$("#wRead").innerHTML='<p class="err">'+esc(e.message)+"</p>";}};
+  $("#wGo").onclick=async()=>{const text=ta.value.trim();if(words(text)<15){$("#wMsg").innerHTML='<p class="err">Your text is too short for feedback.</p>';return;}
+    $("#wGo").disabled=true;$("#wMsg").innerHTML=working("Your teacher's assistant is reading …");$("#wMsg").scrollIntoView({behavior:"smooth",block:"center"});
+    try{const j=await LW.tools("feedback",{code:d.code,text},120000);
+      const x=LW.load(DRAFT,{});x.text=text;x.last=j.feedback;x.attempts.push({at:Date.now(),words:j.feedback.words});LW.save(DRAFT,x);
+      await LW.tools("submit",{code:d.code,id:x.id,name:x.name,data:{text,words:j.feedback.words,feedback:j.feedback,attempts:x.attempts,handwritten:!!imgs.length||undefined}}).catch(()=>{});
+      const reds=(j.feedback.criteria||[]).filter(c=>c.status==="red").length;reds?S.pop():S.fanfare();
+      writeView();$("#fbArea").scrollIntoView({behavior:"smooth"});
+    }catch(e){$("#wMsg").innerHTML='<p class="err">'+esc(e.message)+"</p>";$("#wGo").disabled=false;}};
+}
+
+function route(){
+  clearInterval(poll);paintWho();
+  if(isTeacher()){document.documentElement.lang="de";const code=location.hash.split("/")[1];return code?teacherSession(code):teacherHome();}
+  document.documentElement.lang="en";
+  if(location.hash==="#schueler"||new URLSearchParams(location.search).get("code")||LW.load(DRAFT,null))return studentStart();
+  document.documentElement.lang="de";chooser();
+}
+route();
+LW.help("Schreibwerkstatt – so geht's","KI-Rückmeldung zu Schülertexten – wie FelloFish, nur in deiner Lerngalaxie.",LW.steps(STEPS)+`<h3>Einstellungen beim Anlegen</h3><ul><li><b>Textsorte:</b> wählt passende Kriterien vor (bei „Analysis“ z. B. These ohne Titel/Autor/Jahr, PEEL, kein I/we/you).</li><li><b>Abgaben pro Schüler:</b> „2“ = Entwurf mit Feedback + überarbeitete Endfassung.</li><li><b>Hinweise an die KI:</b> z. B. „Achte besonders auf if-clauses“ – sehen die Schüler nicht.</li><li><b>Notenvorschlag:</b> sieht standardmäßig nur du (grobe Orientierung, keine Note!).</li></ul>
+<h3>Gut zu wissen</h3><ul><li>Eine Rückmeldung kostet grob 2–4 Cent über deinen Claude-Schlüssel.</li><li>Datenschutz: nur Vornamen verwenden, keine persönlichen Inhalte.</li><li>„🔒 Abgabe beenden“ schließt die Aufgabe für neue Abgaben.</li><li>„🖨 Drucken“ druckt alle Texte mit Feedback.</li></ul>`);
+}
+</script>
+</body>
+</html>

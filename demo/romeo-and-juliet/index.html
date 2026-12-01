@@ -1,0 +1,1706 @@
+<!doctype html>
+<html lang="en">
+<head><meta name="robots" content="noindex"><script src="/demo/demo-mode.js"></script><script src="/demo/romeo-and-juliet/demo-gs.js"></script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>The Letter Must Arrive</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=IM+Fell+English:ital@0;1&family=Space+Grotesk:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --night:#0b0913; --night2:#16111f; --ink:#2a1c10; --ink-soft:#5a4532;
+  --parch:#efe1bf; --parch2:#e3cf9f; --parch-edge:#c9ad72;
+  --pink:#ff2d87; --cyan:#22e4ff; --gold:#f6c55f; --green:#4dff9a; --red:#ff4b4b;
+  --text:#f4ecdf; --muted:#b9adc7;
+  --radius:14px;
+  --f-head:'Bebas Neue',Impact,sans-serif;
+  --f-old:'IM Fell English',Georgia,serif;
+  --f-ui:'Space Grotesk',system-ui,sans-serif;
+}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%}
+body{
+  background:var(--night);color:var(--text);font-family:var(--f-ui);font-size:16px;line-height:1.5;
+  background-image:
+    radial-gradient(1200px 600px at 10% -10%,rgba(255,45,135,.22),transparent 60%),
+    radial-gradient(900px 500px at 110% 10%,rgba(34,228,255,.16),transparent 60%),
+    radial-gradient(800px 600px at 50% 120%,rgba(246,197,95,.12),transparent 60%);
+  background-attachment:fixed;overflow-x:hidden;
+}
+body::after{ /* film grain */
+  content:"";position:fixed;inset:0;pointer-events:none;z-index:100;opacity:.08;mix-blend-mode:overlay;
+  background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+}
+button{font:inherit;cursor:pointer}
+.wrap{max-width:1040px;margin:0 auto;padding:16px 16px 80px}
+.hidden{display:none!important}
+
+/* ---------- neon & type ---------- */
+.neon-title{font-family:var(--f-head);letter-spacing:.04em;line-height:.9;margin:0;color:#fff;
+  text-shadow:0 0 6px #fff,0 0 18px var(--pink),0 0 42px var(--pink),0 0 80px rgba(255,45,135,.6)}
+.neon-cyan{color:#eaffff;text-shadow:0 0 6px #fff,0 0 16px var(--cyan),0 0 40px var(--cyan)}
+.flicker{animation:flicker 6s infinite}
+@keyframes flicker{0%,18%,22%,25%,53%,57%,100%{opacity:1}20%,24%,55%{opacity:.45}}
+.kicker{font-family:var(--f-head);letter-spacing:.18em;color:var(--gold);font-size:18px}
+.old{font-family:var(--f-old)}
+
+/* ---------- buttons ---------- */
+.btn{border:2px solid var(--pink);background:rgba(255,45,135,.1);color:#fff;padding:10px 18px;border-radius:999px;
+  font-family:var(--f-head);font-size:20px;letter-spacing:.08em;box-shadow:0 0 12px rgba(255,45,135,.45),inset 0 0 10px rgba(255,45,135,.25);
+  transition:transform .12s, box-shadow .2s, background .2s}
+.btn:hover{background:rgba(255,45,135,.25);box-shadow:0 0 22px rgba(255,45,135,.7),inset 0 0 12px rgba(255,45,135,.35)}
+.btn:active{transform:scale(.97)}
+.btn:disabled{opacity:.4;cursor:not-allowed;box-shadow:none}
+.btn.cyan{border-color:var(--cyan);background:rgba(34,228,255,.08);box-shadow:0 0 12px rgba(34,228,255,.4),inset 0 0 10px rgba(34,228,255,.2)}
+.btn.cyan:hover{background:rgba(34,228,255,.2)}
+.btn.gold{border-color:var(--gold);background:rgba(246,197,95,.1);box-shadow:0 0 12px rgba(246,197,95,.4),inset 0 0 10px rgba(246,197,95,.2)}
+.btn.small{font-size:16px;padding:6px 12px}
+.iconbtn{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.18);color:var(--text);border-radius:10px;padding:6px 10px;font-size:15px}
+.iconbtn[aria-pressed="true"]{border-color:var(--cyan);box-shadow:0 0 10px rgba(34,228,255,.5)}
+
+/* ---------- parchment panel ---------- */
+.parch{background:
+   radial-gradient(circle at 20% 10%,rgba(255,255,255,.35),transparent 40%),
+   radial-gradient(circle at 80% 90%,rgba(140,95,40,.18),transparent 45%),
+   linear-gradient(160deg,var(--parch),var(--parch2));
+  color:var(--ink);border-radius:6px;padding:22px;position:relative;
+  box-shadow:0 0 0 1px var(--parch-edge),0 18px 40px rgba(0,0,0,.55),inset 0 0 50px rgba(120,80,30,.25)}
+.parch h2,.parch h3{font-family:var(--f-old);font-weight:400;margin:0 0 8px}
+.parch .story{font-family:var(--f-old);font-size:19px;line-height:1.45}
+.seal{position:absolute;right:-12px;top:-14px;width:54px;height:54px;border-radius:50%;
+  background:radial-gradient(circle at 35% 30%,#ff6a8a,#b3123c 55%,#6d0a22);box-shadow:0 4px 10px rgba(0,0,0,.5);
+  display:grid;place-items:center;color:#ffd7e0;font-family:var(--f-old);font-size:26px}
+
+/* ---------- top bar ---------- */
+.topbar{position:sticky;top:0;z-index:50;background:rgba(11,9,19,.82);backdrop-filter:blur(8px);border-bottom:1px solid rgba(255,45,135,.35)}
+.topbar .in{max-width:1260px;margin:0 auto;padding:8px 16px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.tb-team{font-family:var(--f-head);font-size:22px;letter-spacing:.05em;color:var(--gold);flex:1;min-width:120px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pill{display:flex;align-items:center;gap:6px;font-family:var(--f-head);font-size:22px;letter-spacing:.06em;padding:2px 12px;border-radius:999px;border:1px solid rgba(255,255,255,.18)}
+.pill small{font-family:var(--f-ui);font-size:11px;letter-spacing:.08em;color:var(--muted);text-transform:uppercase}
+#timerPill{border-color:var(--cyan);color:#eaffff;text-shadow:0 0 10px var(--cyan)}
+#timerPill.warn{border-color:var(--red);color:#ffe0e0;text-shadow:0 0 10px var(--red);animation:pulse 1s infinite}
+@keyframes pulse{50%{opacity:.6}}
+#netDot{width:10px;height:10px;border-radius:50%;background:#666}
+#netDot.ok{background:var(--green);box-shadow:0 0 8px var(--green)}
+#netDot.err{background:var(--red)}
+
+/* ---------- intro ---------- */
+.intro{min-height:100vh;display:grid;place-items:center;padding:24px 16px}
+.intro-box{max-width:760px;width:100%;text-align:center}
+.intro h1{font-size:clamp(56px,13vw,120px)}
+.intro .sub{font-family:var(--f-head);font-size:clamp(22px,5vw,34px);letter-spacing:.2em;margin:6px 0 26px}
+.cross{display:inline-block;width:34px;height:52px;position:relative;margin:0 6px;vertical-align:middle}
+.cross::before,.cross::after{content:"";position:absolute;background:var(--cyan);box-shadow:0 0 8px var(--cyan),0 0 22px var(--cyan);border-radius:3px}
+.cross::before{left:14px;top:0;width:6px;height:52px}.cross::after{left:2px;top:13px;width:30px;height:6px}
+.form-row{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+.form-row label{flex:1;min-width:200px;text-align:left;font-family:var(--f-ui);font-size:14px;color:var(--ink-soft)}
+.input{width:100%;padding:12px 14px;border-radius:10px;border:2px solid var(--parch-edge);background:#fff9ea;color:var(--ink);font:500 18px var(--f-ui)}
+.input:focus{outline:none;border-color:var(--pink);box-shadow:0 0 0 3px rgba(255,45,135,.25)}
+
+/* ---------- hub ---------- */
+.hub-head{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;flex-wrap:wrap;margin:18px 0 14px}
+.hub-head h2{font-size:clamp(40px,7vw,64px)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:16px}
+.loc{position:relative;border-radius:var(--radius);padding:16px;min-height:170px;text-align:left;color:var(--text);
+  background:linear-gradient(165deg,rgba(255,255,255,.07),rgba(255,255,255,.02));border:1px solid rgba(255,255,255,.14);
+  display:flex;flex-direction:column;gap:6px;transition:transform .15s, box-shadow .2s;overflow:hidden}
+.loc .num{font-family:var(--f-head);font-size:16px;letter-spacing:.15em;color:var(--muted)}
+.loc .ico{font-size:40px;line-height:1;filter:drop-shadow(0 0 10px rgba(255,255,255,.35))}
+.loc .place{font-family:var(--f-head);font-size:28px;letter-spacing:.04em;line-height:1}
+.loc .ttl{font-family:var(--f-old);font-style:italic;color:var(--muted);font-size:17px}
+.loc.open{border-color:var(--pink);box-shadow:0 0 18px rgba(255,45,135,.45),inset 0 0 26px rgba(255,45,135,.12);animation:breathe 2.4s infinite}
+.loc.open:hover{transform:translateY(-3px)}
+@keyframes breathe{50%{box-shadow:0 0 30px rgba(255,45,135,.75),inset 0 0 30px rgba(255,45,135,.2)}}
+.loc.done{border-color:rgba(77,255,154,.55);box-shadow:0 0 12px rgba(77,255,154,.25)}
+.loc.done::after{content:"SOLVED";position:absolute;right:-30px;top:18px;transform:rotate(35deg);background:var(--green);color:#03240f;font-family:var(--f-head);letter-spacing:.15em;padding:2px 36px;font-size:15px}
+.loc.locked{opacity:.45;cursor:not-allowed;filter:grayscale(.6)}
+.loc.locked .ico{filter:none}
+.lock{position:absolute;right:14px;top:12px;font-size:22px}
+.loc.final{grid-column:1/-1;min-height:120px;border-color:var(--gold)}
+.loc.final.open{border-color:var(--gold);box-shadow:0 0 22px rgba(246,197,95,.6),inset 0 0 26px rgba(246,197,95,.15);animation:none}
+
+.satchel{margin-top:26px}
+.frag-row{display:flex;flex-wrap:wrap;gap:10px;margin-top:10px}
+.frag-mini{width:58px;height:44px;border-radius:4px;background:linear-gradient(160deg,var(--parch),var(--parch2));
+  color:var(--ink);display:grid;place-items:center;font-family:var(--f-old);font-size:20px;box-shadow:0 4px 10px rgba(0,0,0,.5)}
+.frag-mini.empty{background:transparent;border:2px dashed rgba(255,255,255,.2);color:rgba(255,255,255,.25);box-shadow:none}
+.frag-mini:nth-child(odd){transform:rotate(-3deg)}.frag-mini:nth-child(even){transform:rotate(2.5deg)}
+
+/* ---------- station ---------- */
+.st-head{display:flex;align-items:center;gap:14px;margin:18px 0 12px;flex-wrap:wrap}
+.st-head .ico{font-size:52px;filter:drop-shadow(0 0 14px rgba(255,45,135,.6))}
+.st-head h2{font-size:clamp(34px,6vw,54px)}
+.st-head .place{font-family:var(--f-head);letter-spacing:.18em;color:var(--cyan);font-size:18px}
+.task{margin-top:18px}
+.task-title{font-family:var(--f-head);font-size:32px;letter-spacing:.05em;color:var(--gold);margin:26px 0 8px;text-shadow:0 0 12px rgba(246,197,95,.35)}
+.task-help{position:relative;color:#fff8ea;margin:0 0 16px;font-size:19px;line-height:1.55;font-weight:500;
+  background:linear-gradient(90deg,rgba(246,197,95,.16),rgba(246,197,95,.05));border:1px solid rgba(246,197,95,.45);border-left:6px solid var(--gold);
+  border-radius:10px;padding:12px 16px 12px 16px}
+.task-help::before{content:"📋 YOUR TASK";display:block;font:700 12px/1 var(--f-ui);letter-spacing:.18em;color:var(--gold);margin-bottom:6px}
+.task-help b{color:var(--gold)}
+@media (max-width:600px){.task-help{font-size:17px}.task-title{font-size:27px}}
+.actions{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:18px}
+.feedback{font-weight:500;min-height:1.5em;margin-top:10px}
+.feedback.ok{color:var(--green)}.feedback.bad{color:#ff8f8f}
+.shake{animation:shake .4s}
+@keyframes shake{20%,60%{transform:translateX(-6px)}40%,80%{transform:translateX(6px)}}
+
+/* chips & gaps */
+.chip{display:inline-flex;align-items:center;padding:6px 12px;margin:4px;border-radius:999px;background:#1d1529;border:1px solid var(--cyan);
+  color:#eaffff;font-family:var(--f-old);font-size:18px;touch-action:none;user-select:none;cursor:grab;box-shadow:0 0 8px rgba(34,228,255,.35)}
+.chip.sel{background:var(--cyan);color:#06222a;box-shadow:0 0 16px var(--cyan)}
+.chip.ghost{position:fixed;pointer-events:none;z-index:999;opacity:.92;transform:rotate(-3deg) scale(1.08)}
+.chip.dragging{opacity:.3}
+@media (min-width:700px){#bank{position:sticky;top:62px;z-index:20;background:rgba(14,10,22,.94)!important}}
+.bank{background:rgba(0,0,0,.25);border:1px dashed rgba(255,255,255,.2);border-radius:12px;padding:8px;min-height:60px}
+.sonnet{font-family:var(--f-old);font-size:19px;line-height:1.9}
+.sonnet .ln{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;border-radius:6px;padding:0 6px}
+.sonnet .no{font-family:var(--f-ui);font-size:12px;color:var(--ink-soft);width:18px;flex:none}
+.gap{display:inline-flex;align-items:center;justify-content:center;min-width:110px;min-height:34px;border-bottom:2px solid var(--ink);padding:0 6px;
+  border-radius:4px 4px 0 0;background:rgba(255,255,255,.35);font-family:var(--f-old);color:#7a1131;cursor:pointer}
+.gap.hover,.zone.hover{background:rgba(255,45,135,.22)}
+.gap.wrong{background:rgba(255,75,75,.35)}.gap.right{background:rgba(77,255,154,.35)}
+.pickline{cursor:pointer}
+.pickline:hover{background:rgba(255,45,135,.12)}
+.pickline.chosen{background:rgba(255,45,135,.25)}
+.pickline.right{background:rgba(77,255,154,.35)}
+
+/* MC */
+.mc{display:grid;gap:8px}
+.mc button{text-align:left;background:rgba(255,255,255,.5);border:2px solid var(--parch-edge);border-radius:10px;padding:10px 14px;color:var(--ink);font:500 16px var(--f-ui)}
+.mc button:hover{border-color:var(--pink)}
+.mc button.right{background:rgba(77,255,154,.45);border-color:#1e8c4f}
+.mc button.wrong{background:rgba(255,75,75,.3);border-color:#a01d1d}
+
+/* zones (households) */
+.cards{display:flex;flex-wrap:wrap;gap:8px}
+.ccard{touch-action:none;user-select:none;cursor:grab;background:#1d1529;border:1px solid rgba(255,255,255,.25);color:var(--text);
+  border-radius:10px;padding:8px 10px;width:150px;font-size:13px;line-height:1.3;box-shadow:0 4px 10px rgba(0,0,0,.4)}
+.ccard b{display:block;font-family:var(--f-head);font-size:20px;letter-spacing:.04em;font-weight:400;color:#fff}
+.ccard.sel{border-color:var(--cyan);box-shadow:0 0 14px var(--cyan)}
+.ccard.wrong{border-color:var(--red);box-shadow:0 0 12px var(--red)}
+.ccard.ghost{position:fixed;pointer-events:none;z-index:999;transform:rotate(-3deg) scale(1.05)}
+.ccard.dragging{opacity:.3}
+.zones{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:14px}
+@media (max-width:720px){.zones{grid-template-columns:1fr}}
+.zone{border-radius:12px;min-height:150px;padding:10px;border:2px dashed;display:flex;flex-direction:column;gap:6px;transition:background .15s}
+.zone h4{margin:0;font-family:var(--f-head);font-size:24px;letter-spacing:.06em;font-weight:400}
+.zone .cards{min-height:60px}
+.zone.mont{border-color:#ffb547;background:rgba(255,181,71,.07)}.zone.mont h4{color:#ffcf7d}
+.zone.cap{border-color:#b18cff;background:rgba(177,140,255,.07)}.zone.cap h4{color:#cdb6ff}
+.zone.none{border-color:#7f8a99;background:rgba(127,138,153,.07)}.zone.none h4{color:#d5dbe3}
+.zone .cap-note{font-size:12px;color:var(--muted)}
+
+/* speaker toggles */
+.spk-row{display:flex;gap:10px;align-items:center;padding:4px 6px;border-radius:6px}
+.spk{flex:none;width:96px;padding:4px 0;border-radius:999px;border:2px solid var(--ink-soft);background:rgba(255,255,255,.4);color:var(--ink);font:700 13px var(--f-ui);letter-spacing:.06em}
+.spk.R{background:#1d3f8a;border-color:#1d3f8a;color:#fff}
+.spk.J{background:#a3124a;border-color:#a3124a;color:#fff}
+.spk-row.wrong{background:rgba(255,75,75,.25)}.spk-row.right{background:rgba(77,255,154,.25)}
+.spk-row .t{font-family:var(--f-old);font-size:18px}
+
+/* matching */
+.match{position:relative;display:grid;grid-template-columns:1fr 1fr;gap:12px 48px}
+.match svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible}
+.mcol{display:flex;flex-direction:column;gap:10px;position:relative;z-index:1}
+.mitem{text-align:left;border-radius:10px;padding:10px 12px;border:2px solid rgba(255,255,255,.2);background:#1a1324;color:var(--text);font-size:15px;line-height:1.3;min-height:56px}
+.mitem.l{font-family:var(--f-old);font-size:18px;background:linear-gradient(160deg,var(--parch),var(--parch2));color:var(--ink);border-color:var(--parch-edge)}
+.mitem.sel{box-shadow:0 0 0 3px var(--pink),0 0 16px var(--pink)}
+.mitem.wrong{box-shadow:0 0 0 3px var(--red)}
+.mtag{display:inline-block;min-width:22px;height:22px;border-radius:50%;margin-right:6px;vertical-align:middle;font:700 12px/22px var(--f-ui);text-align:center;color:#111}
+@media (max-width:560px){.match{gap:10px 22px}.mitem{font-size:13px;padding:8px}.mitem.l{font-size:15px}}
+
+/* sortable */
+.sort{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
+.sort li{display:flex;align-items:center;gap:10px;background:#1a1324;border:1px solid rgba(255,255,255,.2);border-radius:10px;padding:8px 10px;touch-action:none;user-select:none}
+.sort li .grip{cursor:grab;font-size:20px;color:var(--muted);padding:0 4px}
+.sort li .day{font-family:var(--f-head);font-size:18px;color:var(--cyan);min-width:26px}
+.sort li .txt{flex:1}
+.sort li .arr{display:flex;flex-direction:column;gap:2px}
+.sort li .arr button{background:none;border:1px solid rgba(255,255,255,.2);color:var(--text);border-radius:6px;font-size:11px;padding:0 6px;line-height:16px}
+.sort li.drag{opacity:.85;box-shadow:0 0 18px var(--pink);border-color:var(--pink);position:relative;z-index:5}
+.sort li.right{border-color:var(--green);box-shadow:0 0 10px rgba(77,255,154,.4)}
+.sort li.wrong{border-color:var(--red)}
+.sort.letter li{background:linear-gradient(160deg,var(--parch),var(--parch2));color:var(--ink);font-family:var(--f-old);font-size:19px;border-color:var(--parch-edge)}
+.sort.letter li .grip{color:var(--ink-soft)}
+.sort.letter li .arr button{color:var(--ink);border-color:var(--parch-edge)}
+.sort.letter li .day{color:#7a1131}
+
+/* scanner */
+.scanner{background:#05140f;border:2px solid #1d6b4d;border-radius:14px;padding:16px;box-shadow:inset 0 0 40px rgba(77,255,154,.12),0 0 18px rgba(77,255,154,.2);color:#b9ffd8}
+.scan-top{display:flex;justify-content:space-between;font-family:var(--f-head);letter-spacing:.15em;color:var(--green)}
+.wave{height:34px;display:flex;align-items:center;gap:3px;margin:8px 0}
+.wave i{display:block;width:4px;background:var(--green);border-radius:2px;box-shadow:0 0 6px var(--green);animation:wv 1s infinite ease-in-out}
+@keyframes wv{0%,100%{height:4px}50%{height:30px}}
+.quote{font-family:var(--f-old);font-size:clamp(20px,3.6vw,28px);color:#eafff3;line-height:1.35;min-height:80px;margin:8px 0 14px}
+.suspects{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px}
+.suspects button{background:rgba(77,255,154,.06);border:1px solid #2f8f66;color:#dfffee;border-radius:10px;padding:10px;font-family:var(--f-head);font-size:20px;letter-spacing:.05em}
+.suspects button:hover{background:rgba(77,255,154,.18)}
+.suspects button.wrong{border-color:var(--red);color:#ffb3b3}
+.suspects button.right{background:var(--green);color:#03240f}
+.dots{display:flex;gap:6px}.dots i{width:12px;height:12px;border-radius:50%;border:1px solid var(--green)}.dots i.on{background:var(--green);box-shadow:0 0 8px var(--green)}
+
+/* iambic */
+.iamb{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 4px}
+.syl{min-width:48px;padding:10px 8px;border-radius:10px;border:2px solid var(--parch-edge);background:rgba(255,255,255,.45);color:var(--ink);font-family:var(--f-old);font-size:20px;text-transform:lowercase}
+.syl.on{background:#7a1131;border-color:#7a1131;color:#fff;text-transform:uppercase;box-shadow:0 0 10px rgba(255,45,135,.6)}
+.syl.beat{transform:translateY(-6px);transition:transform .08s}
+.iamb-line{padding:10px;border-radius:10px;margin-bottom:10px}
+.iamb-line.right{background:rgba(77,255,154,.25)}.iamb-line.wrong{background:rgba(255,75,75,.2)}
+
+/* writing */
+.ta{width:100%;min-height:180px;padding:14px;border-radius:10px;border:2px solid var(--parch-edge);background:#fff9ea;color:var(--ink);font:18px/1.5 var(--f-old);resize:vertical}
+.ta:focus{outline:none;border-color:var(--pink)}
+.counters{display:flex;gap:10px;flex-wrap:wrap;margin-top:10px}
+.counter{padding:4px 12px;border-radius:999px;border:1px solid var(--ink-soft);font-size:14px}
+.counter.ok{background:#1e8c4f;color:#fff;border-color:#1e8c4f}
+.wordbank{font-family:var(--f-old);font-size:18px;color:#7a1131}
+
+/* modal */
+.modal{position:fixed;inset:0;z-index:200;display:grid;place-items:center;background:rgba(5,3,10,.78);backdrop-filter:blur(4px);padding:16px}
+.modal-box{max-width:560px;width:100%;max-height:90vh;overflow:auto;animation:pop .35s cubic-bezier(.2,1.4,.4,1)}
+@keyframes pop{from{transform:scale(.7);opacity:0}}
+.hint-opt{display:block;width:100%;text-align:left;margin-top:10px;background:rgba(255,255,255,.5);border:2px solid var(--parch-edge);border-radius:10px;padding:12px;color:var(--ink);font:500 15px var(--f-ui)}
+.hint-opt:hover:not(:disabled){border-color:var(--pink)}
+.hint-opt b{color:#7a1131}
+.hint-text{font-family:var(--f-old);font-size:18px;background:rgba(255,255,255,.55);border-left:4px solid #7a1131;padding:10px 12px;margin-top:10px;border-radius:4px}
+.frag-big{font-family:var(--f-old);font-size:22px;line-height:1.4;padding:18px;margin:14px 0;background:#fff8e6;border-radius:4px;transform:rotate(-1.5deg);box-shadow:0 6px 16px rgba(0,0,0,.35);
+  clip-path:polygon(0 4%,6% 0,15% 3%,27% 0,40% 2%,52% 0,64% 3%,77% 0,88% 2%,100% 0,98% 30%,100% 55%,98% 80%,100% 100%,85% 97%,70% 100%,55% 97%,40% 100%,25% 98%,10% 100%,0 97%,2% 70%,0 45%,2% 20%)}
+.pts{font-family:var(--f-head);font-size:44px;color:#1e8c4f;letter-spacing:.04em}
+
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:300;background:#1d1529;border:1px solid var(--pink);color:#fff;padding:10px 18px;border-radius:999px;box-shadow:0 0 18px rgba(255,45,135,.5);font-weight:500;animation:pop .25s}
+
+/* ending */
+.ending{text-align:center}
+.truck{font-size:64px;display:inline-block;animation:drive 2.8s ease-in-out forwards}
+@keyframes drive{0%{transform:translateX(-60vw)}70%{transform:translateX(4vw)}100%{transform:translateX(0)}}
+.confetti{position:fixed;top:-20px;width:10px;height:16px;z-index:150;pointer-events:none;animation:fall linear forwards}
+@keyframes fall{to{transform:translateY(110vh) rotate(720deg)}}
+.reflect{text-align:left}
+.reflect li{margin-bottom:8px}
+
+
+/* cipher wheel */
+.cipher-wrap{display:grid;grid-template-columns:minmax(240px,320px) 1fr;gap:18px;align-items:center}
+@media (max-width:720px){.cipher-wrap{grid-template-columns:1fr}}
+.wheel{width:100%;max-width:320px;aspect-ratio:1;margin:0 auto;display:block}
+.wheel text{font-family:var(--f-head);dominant-baseline:middle;text-anchor:middle}
+.wheel .inner{transition:transform .35s cubic-bezier(.2,1.2,.4,1)}
+.wheel-ctl{display:flex;gap:10px;align-items:center;justify-content:center;margin-top:8px}
+.wheel-ctl .key{font-family:var(--f-head);font-size:30px;min-width:70px;text-align:center;color:var(--gold);text-shadow:0 0 10px var(--gold)}
+.code{display:flex;flex-wrap:wrap;gap:4px 10px;font-family:var(--f-head);font-size:28px;letter-spacing:.12em;color:#eaffff;text-shadow:0 0 8px var(--cyan)}
+.code span{white-space:nowrap}
+.inp-line{width:100%;padding:12px 14px;border-radius:10px;border:2px solid var(--parch-edge);background:#fff9ea;color:var(--ink);font:500 20px var(--f-ui);letter-spacing:.06em;text-transform:uppercase}
+.inp-line:focus{outline:none;border-color:var(--pink)}
+.oxy{display:flex;flex-wrap:wrap;gap:8px}
+.oxy button{border-radius:999px;padding:8px 14px;border:2px solid var(--parch-edge);background:rgba(255,255,255,.5);color:var(--ink);font:18px var(--f-old)}
+.oxy button.on{background:#7a1131;border-color:#7a1131;color:#fff;box-shadow:0 0 10px rgba(255,45,135,.6)}
+.oxy button.right{background:#1e8c4f;border-color:#1e8c4f;color:#fff}
+.oxy button.wrong{background:#a01d1d;border-color:#a01d1d;color:#fff}
+.oxy button.miss{border-color:#a01d1d;border-style:dashed}
+
+/* memory */
+.memory{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;max-width:640px;margin:0 auto}
+.mcard{perspective:700px;aspect-ratio:4/3;cursor:pointer;background:none;border:none;padding:0}
+.mcard .in{position:relative;width:100%;height:100%;transition:transform .45s;transform-style:preserve-3d}
+.mcard.flip .in,.mcard.found .in{transform:rotateY(180deg)}
+.mcard .f,.mcard .b{position:absolute;inset:0;border-radius:10px;display:grid;place-items:center;backface-visibility:hidden;-webkit-backface-visibility:hidden;padding:6px;text-align:center}
+.mcard .f{background:repeating-linear-gradient(45deg,#2a1640 0 10px,#22122f 10px 20px);border:2px solid var(--pink);box-shadow:0 0 10px rgba(255,45,135,.4);font-size:28px}
+.mcard .b{transform:rotateY(180deg);background:linear-gradient(160deg,var(--parch),var(--parch2));color:var(--ink);border:2px solid var(--parch-edge);font:clamp(14px,2.6vw,20px)/1.15 var(--f-old)}
+.mcard .b.mod{font-family:var(--f-ui);font-weight:500;font-size:clamp(12px,2.2vw,16px);background:#e8f8ff;border-color:#7fc7d9}
+.mcard.found .b{box-shadow:0 0 0 3px var(--green),0 0 14px var(--green)}
+.mem-stats{display:flex;justify-content:center;gap:16px;margin-top:10px;font-family:var(--f-head);font-size:20px;letter-spacing:.06em;color:var(--muted)}
+
+/* court */
+.ev{touch-action:none;user-select:none;cursor:grab;background:#f6eed8;color:var(--ink);border-radius:4px;padding:8px 10px;width:200px;font-size:13px;line-height:1.3;
+  box-shadow:0 4px 10px rgba(0,0,0,.45);position:relative;border-top:14px solid #c9ad72}
+.ev::before{content:"EVIDENCE";position:absolute;top:-13px;left:8px;font:700 9px/12px var(--f-ui);letter-spacing:.15em;color:#5a4532}
+.ev.sel{box-shadow:0 0 0 3px var(--cyan),0 0 14px var(--cyan)}
+.ev.wrong{box-shadow:0 0 0 3px var(--red)}
+.ev.ghost{position:fixed;pointer-events:none;z-index:999;transform:rotate(-3deg) scale(1.05)}
+.ev.dragging{opacity:.3}
+.suspects-board{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:14px}
+@media (max-width:820px){.suspects-board{grid-template-columns:repeat(2,1fr)}}
+@media (max-width:520px){.suspects-board{grid-template-columns:1fr}}
+.sus{border-radius:12px;min-height:140px;padding:10px;border:2px dashed rgba(255,255,255,.3);background:rgba(255,255,255,.04);display:flex;flex-direction:column;gap:6px}
+.sus h4{margin:0;font-family:var(--f-head);font-weight:400;font-size:24px;letter-spacing:.05em;display:flex;align-items:center;gap:8px}
+.sus h4 i{font-style:normal;font-size:26px}
+.sus .cards{display:flex;flex-direction:column;gap:6px;min-height:40px}
+.sus .ev{width:100%}
+.sus.hover{background:rgba(255,45,135,.15);border-color:var(--pink)}
+.verdict{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px}
+.verdict button{border-radius:10px;padding:10px;border:2px solid var(--parch-edge);background:rgba(255,255,255,.5);color:var(--ink);font:500 15px var(--f-ui)}
+.verdict button.on{background:#7a1131;border-color:#7a1131;color:#fff;box-shadow:0 0 12px rgba(255,45,135,.6)}
+
+/* vault: sliding puzzle + cryptex + door */
+.vault{display:grid;grid-template-columns:minmax(260px,330px) 1fr;gap:20px;align-items:start}
+@media (max-width:760px){.vault{grid-template-columns:1fr}}
+.slide{position:relative;width:100%;max-width:330px;aspect-ratio:1;margin:0 auto;background:#0d0a14;border:3px solid #6b5a3a;border-radius:10px;box-shadow:0 0 0 4px #2a2116,0 10px 24px rgba(0,0,0,.6),inset 0 0 20px #000;touch-action:none}
+.tile{position:absolute;width:33.333%;height:33.333%;padding:2px;transition:left .16s ease,top .16s ease;cursor:pointer}
+.tile .g{width:100%;height:100%;border-radius:4px;background-size:300% 300%;box-shadow:inset 0 0 0 2px rgba(0,0,0,.6),inset 0 0 8px rgba(255,255,255,.25)}
+.tile .nb{position:absolute;left:6px;top:4px;font:700 11px var(--f-ui);color:#fff;background:rgba(0,0,0,.55);border-radius:6px;padding:0 5px}
+.slide.done .tile .nb{display:none}
+.slide.done{box-shadow:0 0 0 4px #c9ad72,0 0 30px rgba(246,197,95,.7)}
+.slide.done .tile .g{box-shadow:none;border-radius:0}
+.slide.done .tile{padding:0}
+.slide-info{display:flex;justify-content:space-between;font-family:var(--f-head);letter-spacing:.06em;color:var(--muted);margin-top:8px;max-width:330px;margin-left:auto;margin-right:auto}
+.lockbox{background:linear-gradient(160deg,#3b3f47,#1d2026);border:3px solid #5d636e;border-radius:16px;padding:16px;box-shadow:inset 0 2px 0 rgba(255,255,255,.15),0 12px 26px rgba(0,0,0,.6)}
+.rings{display:flex;gap:10px;justify-content:center;margin:6px 0 10px}
+.ring{width:64px;display:flex;flex-direction:column;align-items:center;gap:4px}
+.ring button{width:100%;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.2);color:#dfe6ee;border-radius:8px;font-size:14px;padding:2px 0}
+.ring .win{width:64px;height:110px;overflow:hidden;position:relative;border-radius:10px;background:linear-gradient(#11141a,#2b313b 30%,#3a414c 50%,#2b313b 70%,#11141a);border:2px solid #7d8590;touch-action:none;cursor:ns-resize}
+.ring .win::after{content:"";position:absolute;left:0;right:0;top:36px;height:38px;border-top:2px solid var(--gold);border-bottom:2px solid var(--gold);box-shadow:0 0 10px rgba(246,197,95,.5);pointer-events:none}
+.ring .strip{position:absolute;left:0;right:0;top:0;transition:transform .15s}
+.ring .strip span{display:block;height:36px;line-height:36px;text-align:center;font-family:var(--f-head);font-size:30px;color:#c9d1db}
+.ring .strip span.c{color:#fff;text-shadow:0 0 10px var(--gold)}
+.doorwrap{position:relative;height:260px;max-width:420px;margin:16px auto 0;perspective:900px;border-radius:12px 12px 0 0;overflow:hidden;
+  background:radial-gradient(circle at 50% 55%,#fff3c4,#f6c55f 30%,#7a4a10 70%,#1a1006)}
+.doorwrap .glow{position:absolute;inset:0;display:grid;place-items:center;font-size:58px;filter:drop-shadow(0 0 20px #fff)}
+.door{position:absolute;top:0;bottom:0;width:50%;background:repeating-linear-gradient(90deg,#4a3420 0 18px,#3c2a19 18px 36px);border:4px solid #2a1c10;transition:transform 2.2s cubic-bezier(.6,.05,.3,1);box-shadow:inset 0 0 30px rgba(0,0,0,.6)}
+.door.l{left:0;transform-origin:left center}.door.r{right:0;transform-origin:right center}
+.door::before{content:"";position:absolute;top:18%;bottom:18%;left:12%;right:12%;border:6px solid #1c140c;border-radius:6px;opacity:.6}
+.door.l::after,.door.r::after{content:"";position:absolute;top:46%;width:22px;height:22px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#ffe9a8,#a8781e);box-shadow:0 2px 6px rgba(0,0,0,.6)}
+.door.l::after{right:10px}.door.r::after{left:10px}
+.doorwrap.open .door.l{transform:rotateY(-105deg)}.doorwrap.open .door.r{transform:rotateY(105deg)}
+/* teacher button + test mode */
+.tbtn{border:2px solid var(--gold);background:rgba(246,197,95,.12);color:#ffe7a8;border-radius:10px;padding:5px 12px;font:600 15px var(--f-ui);box-shadow:0 0 10px rgba(246,197,95,.35);white-space:nowrap}
+.tbtn:hover{background:rgba(246,197,95,.25)}
+.intro-teacher{position:fixed;top:12px;right:12px;z-index:60}
+.testbar{position:sticky;top:0;z-index:55;background:repeating-linear-gradient(45deg,#3a2a05 0 14px,#2b1f04 14px 28px);border-bottom:2px solid var(--gold);color:#ffe7a8}
+.testbar .in{max-width:1040px;margin:0 auto;padding:6px 16px;display:flex;gap:10px;align-items:center;flex-wrap:wrap;font-weight:600;font-size:14px}
+.testbar .in span{flex:1;min-width:200px}
+.testbar button{background:rgba(0,0,0,.35);border:1px solid var(--gold);color:#ffe7a8;border-radius:8px;padding:4px 10px;font:600 13px var(--f-ui)}
+body.test .topbar{top:38px}
+#rankPill{border-color:var(--pink);color:#fff;text-shadow:0 0 10px var(--pink)}
+#rankPill.up{animation:rankUp 1.6s}#rankPill.down{animation:rankDown 1.6s}
+@keyframes rankUp{0%,40%{box-shadow:0 0 22px var(--green);border-color:var(--green);transform:scale(1.12)}}
+@keyframes rankDown{0%,40%{box-shadow:0 0 18px var(--red);border-color:var(--red)}}
+#rankPill .arr{font-size:14px;margin-left:2px}
+.endbtn{border-color:rgba(255,75,75,.6)!important;color:#ffc9c9!important}
+.endbtn:hover{background:rgba(255,75,75,.2)!important}
+
+/* ===== phones & rotation ===== */
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}          /* iOS must not blow up text when the phone is turned */
+body{padding-left:env(safe-area-inset-left);padding-right:env(safe-area-inset-right)}   /* keep content away from the notch */
+.intro-teacher{right:calc(12px + env(safe-area-inset-right))}
+/* phone turned sideways: wide but very low screen */
+@media (orientation:landscape) and (max-height:500px){
+  .topbar .in{flex-wrap:nowrap;gap:6px;padding:4px 10px;overflow-x:auto;scrollbar-width:none}
+  .topbar .in::-webkit-scrollbar{display:none}
+  .tb-team{font-size:18px;min-width:70px;max-width:150px;flex:1 1 auto}
+  .pill{font-size:18px;padding:1px 9px;flex:none;gap:4px}
+  .pill small{display:none}
+  #timerPill::before{content:"⏱";font-size:14px}
+  #ptsPill::before{content:"★";font-size:14px}
+  #rankPill::before{content:"🏆";font-size:13px}
+  .iconbtn,.tbtn{font-size:13px;padding:4px 8px;flex:none}
+  .testbar{position:static}
+  body.test .topbar{top:0}
+  .testbar .in{padding:4px 10px;font-size:12px}
+  /* start screen */
+  .intro{min-height:auto;padding:14px 14px 24px}
+  .intro-box{max-width:900px}
+  .intro h1{font-size:min(12vw,19vh)}
+  .intro .sub{font-size:20px;margin:4px 0 12px}
+  .kicker{font-size:15px}
+  .cross{transform:scale(.6)}
+  .intro-teacher{top:8px;font-size:13px;padding:4px 9px}
+  /* text panels */
+  .parch{padding:14px 16px}
+  .parch .story{font-size:16.5px;line-height:1.4}
+  .wrap{padding:10px 14px 40px}
+  /* map */
+  .hub-head{margin:8px 0 10px}
+  .hub-head h2{font-size:40px}
+  .hub-head p{font-size:14px}
+  .grid{grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:10px}
+  .loc{min-height:112px;padding:10px 12px;gap:3px}
+  .loc .ico{font-size:28px}.loc .place{font-size:22px}.loc .ttl{font-size:15px}
+  .loc.final{min-height:80px}
+  .satchel{margin-top:14px}
+  /* station header + task box */
+  .st-head{margin:8px 0 8px;gap:10px}
+  .st-head .ico{font-size:34px}
+  .st-head h2{font-size:34px}
+  .st-head .place{font-size:15px}
+  .task-title{font-size:24px;margin:16px 0 6px}
+  .task-help{font-size:16px;padding:8px 12px;margin-bottom:12px}
+  .actions{margin-top:12px}
+  /* memory: two long rows instead of four */
+  .memory{grid-template-columns:repeat(8,1fr);max-width:none;gap:6px}
+  .mcard .b{font-size:13px}
+  .mcard .b.mod{font-size:12px}
+  .mcard .f{font-size:22px}
+  /* cipher wheel + sliding puzzle: never taller than the screen */
+  .cipher-wrap{grid-template-columns:min(300px,72vh) 1fr;gap:14px}
+  .wheel{max-width:min(300px,72vh)}
+  .vault{grid-template-columns:min(300px,72vh) 1fr;gap:14px}
+  .slide,.slide-info{max-width:min(300px,72vh)}
+  .ring .win{height:96px}.ring .win::after{top:31px;height:35px}.ring .strip span{height:32px;line-height:32px;font-size:26px}
+  .lockbox{padding:10px 12px}.rings{margin:4px 0 6px}
+  .doorwrap{height:110px;margin-top:8px}
+  .doorwrap .glow{font-size:40px}
+  /* other stations */
+  .quote{font-size:20px;min-height:0}
+  .zones,.suspects-board{gap:8px}
+  .zone,.sus{min-height:110px}
+  .ta{min-height:110px;font-size:16px}
+  .code{font-size:22px}
+  /* pop-ups */
+  .modal{padding:8px;align-items:center}
+  .modal-box{max-height:94vh;padding:14px 18px}
+  .modal-box h2{font-size:22px!important;margin-bottom:4px}
+  .frag-big{font-size:17px;padding:12px 14px;margin:8px 0}
+  .pts{font-size:32px}
+  .seal{width:42px;height:42px;font-size:20px;right:-6px;top:-8px}
+  /* ending */
+  .ending .neon-title{font-size:min(9vw,17vh)!important}
+  .truck{font-size:44px}
+  .ending .pill{font-size:22px!important}
+}
+.tonly-row{display:flex;justify-content:flex-end;margin-top:30px;padding-top:12px;border-top:1px dashed rgba(255,255,255,.12)}
+.tonly{background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.22);color:var(--muted);border-radius:8px;padding:5px 12px;font:600 13px var(--f-ui);letter-spacing:.04em}
+.tonly:hover{border-color:var(--gold);color:#ffe7a8}
+.foot{text-align:center;color:var(--muted);font-size:12px;margin-top:40px}
+.foot button{background:none;border:none;color:var(--muted);text-decoration:underline;font-size:12px}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<script src="/demo/warp-in.js"></script><script src="/demo/lib/ipad-guard.js"></script>
+
+<!-- ============ TOP BAR ============ -->
+<div class="testbar hidden" id="testbar"><div class="in">
+  <span>🧪 TEST MODE – every room is open. Nothing is saved or sent to the leaderboard.</span>
+  <button id="testReset">↺ Reset all rooms</button><button id="testBack">← Teacher dashboard</button></div></div>
+<button class="tbtn toTeacher intro-teacher" id="introTeacher">🔒 Teacher view</button>
+<header class="topbar hidden" id="topbar"><div class="in">
+  <div class="tb-team" id="tbTeam">Team</div>
+  <div class="pill" id="timerPill" title="Time until Romeo reaches the church"><small>Romeo arrives in</small><span id="timer">60:00</span></div>
+  <div class="pill" id="ptsPill" style="border-color:var(--gold);color:var(--gold)"><small>Points</small><span id="score">0</span></div>
+  <div class="pill hidden" id="rankPill" title="Your place on the live leaderboard"><small>Place</small><span id="rank">–</span></div>
+  <button class="iconbtn" id="musicBtn" aria-pressed="false" title="Music on/off">♫ Music</button>
+  <button class="iconbtn" id="sfxBtn" aria-pressed="true" title="Sound effects on/off">🔊 SFX</button>
+  <span id="netDot" title="Connection to the teacher's leaderboard"></span>
+  <button class="iconbtn endbtn" id="endBtn" title="End the game for your team">⏹ End game</button>
+  <button class="tbtn toTeacher" title="Teacher view (password)">🔒 Teacher</button>
+</div></header>
+
+<!-- ============ INTRO ============ -->
+<section class="intro" id="intro">
+  <div class="intro-box">
+    <div class="kicker flicker">Verona Beach · Post Haste Dispatch</div>
+    <h1 class="neon-title flicker">THE LETTER<br>MUST <span class="cross"></span> ARRIVE</h1>
+    <div class="sub neon-cyan">An Escape Room in Verona Beach</div>
+    <div class="parch" style="text-align:left">
+      <div class="seal">L</div>
+      <p class="story">
+        Juliet lies in the church, cold as stone. But she is <em>not dead</em> – Friar Laurence gave her a sleeping potion.
+        He wrote a letter to Romeo in Mantua to explain everything… and the Post Haste courier never delivered it.
+      </p>
+      <p class="story">
+        This time, <strong>you</strong> are the couriers. The letter has been torn into twelve pieces and scattered across Verona Beach.
+        Solve the twelve challenges, recover every piece, put the letter back together – and deliver it
+        <strong>before Romeo reaches the church</strong>.
+      </p>
+      <p class="story" style="font-size:16px;color:var(--ink-soft)">
+        You have 60 minutes. Hints are available – but every hint costs points. Wrong answers cost a few points, too. Think before you click!
+      </p>
+      <div class="form-row">
+        <label>Team name<input class="input" id="teamName" maxlength="28" placeholder="e.g. The Star-Cross'd Couriers" autocomplete="off"></label>
+        <label style="max-width:180px;min-width:140px">Number of players
+          <select class="input" id="teamSize"><option>2</option><option selected>3</option><option>4</option><option>5</option></select></label>
+      </div>
+      <div class="actions" style="justify-content:space-between">
+        <span style="font-size:13px;color:var(--ink-soft)" id="netInfo"></span>
+        <button class="btn" id="startBtn">Accept the mission</button>
+      </div>
+    </div>
+    <div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ HUB ============ -->
+<main class="wrap hidden" id="hub">
+  <div class="hub-head">
+    <div>
+      <div class="kicker">Map of Verona Beach</div>
+      <h2 class="neon-title">Recover the letter</h2>
+    </div>
+    <p style="max-width:380px;color:var(--muted);margin:0">Each solved challenge gives you one torn piece of Friar Laurence's letter. The next location unlocks when you solve the current one.</p>
+  </div>
+  <div class="grid" id="grid"></div>
+  <div class="satchel">
+    <div class="kicker">Your courier bag</div>
+    <div class="frag-row" id="fragRow"></div>
+  </div>
+  <div class="foot">The Letter Must Arrive · an escape room for <em>Romeo + Juliet</em> (dir. Baz Luhrmann, 1996)<br>
+    <button id="resetDev">Reset this device (teacher)</button> · <button class="toTeacher">🔒 Teacher view</button></div>
+</main>
+
+<!-- ============ STATION ============ -->
+<main class="wrap hidden" id="station"></main>
+
+<!-- ============ ENDING ============ -->
+<main class="wrap hidden" id="ending"></main>
+
+<div id="modalRoot"></div>
+
+<script>
+/* =====================================================================
+   CONFIG
+   ===================================================================== */
+const DEFAULT_CODE_HASH = 'etf5q6ig15';   // standard teacher code "VERONA" (only as a hash) – changeable in the teacher's control room
+const RESET_CODE   = 'MANTUA';      // resets the game on this device
+const GAME_MINUTES = 60;
+const BASE = 100, HINT_COST = [15, 35], WRONG_COST = 5, MIN_STATION = 30;
+const FINAL_BASE = 150, TIME_BONUS_PER_MIN = 3;
+const TEST_ID = new URLSearchParams(location.search).get('test');   // ?test=s12  or ?test=all  (teacher test mode)
+const TEST_MODE = TEST_ID!==null;
+const STORE = TEST_MODE ? 'verona-escape-test' : 'verona-escape-v3';
+const API_STORE = 'verona-escape-v1-api';
+
+/* The letter – 12 fragments in the correct order */
+const LETTER = [
+  "Romeo, my son – read this with patient eyes, and read it to the end.",
+  "Fair Juliet is not dead, though all Verona Beach doth weep for her.",
+  "I gave her a potion, a sleeping draught that makes her seem cold and lifeless.",
+  "Her breath shall stop, her lips grow pale, and no pulse shall be found.",
+  "All this I did so that she need not marry Dave Paris.",
+  "Now her family lays her in the church, as is the custom with the dead.",
+  "For two-and-forty hours she shall sleep there as one dead.",
+  "When she wakes, I shall be there – and thou must be there too.",
+  "Come back to Verona Beach in secret, and take her with thee to Mantua.",
+  "There you may live in secret until I can tell your families the truth.",
+  "If any man tells thee she is dead, believe him not – believe this letter.",
+  "Do nothing rash, and trust this plan. – Friar Laurence"
+];
+
+/* =====================================================================
+   STATIONS (content)
+   ===================================================================== */
+const STATIONS = [
+ { id:'s1', icon:'📺', place:'Channel 4 Newsroom', title:"The Anchor's Sonnet", frag:2,
+   story:"In Luhrmann's film, the Prologue is read by a TV news anchor. Tonight the teleprompter has crashed: the rhyme words at the end of each line have been scrambled. The anchor goes live in five minutes!",
+   hints:["The Prologue is a Shakespearean sonnet: ABAB CDCD EFEF GG. Find the rhyming pairs first – e.g. 'dignity' rhymes with 'mutiny'.",
+          "Pairs: dignity/mutiny · scene/unclean · foes/overthrows · life/strife · love/remove · rage/stage · attend/mend. Lines 1–4 end: dignity, scene, mutiny, unclean."] },
+ { id:'s2', icon:'⛽', place:'The Gas Station', title:'Two Households', frag:7,
+   story:"It all starts with a shoot-out at a gas station. Captain Prince needs a clear list for his police files: who belongs to which house? Careful – not everybody is on a side.",
+   hints:["Montague boys wear Hawaiian shirts, Capulets wear dark suits. Mercutio is Romeo's best friend – but he is related to the Prince, not to Montague.",
+          "Neither house: Mercutio, Friar Laurence, Captain Prince, Dave Paris. Capulet: Juliet, Tybalt, the Nurse, Fulgencio & Gloria Capulet."] },
+ { id:'s9', icon:'🌙', place:'Capulet Mansion Gates', title:"Queen Mab's Cipher", frag:3,
+   story:"Outside the Capulet mansion, Mercutio tells Romeo about Queen Mab, the fairy who brings people their dreams. Mab has left a line from the play in secret code. Turn the cipher wheel, decode it – and then hunt down Romeo's strange word pairs.",
+   hints:["The key is Juliet's age: she is not yet fourteen. Turn the inner wheel to that number, then read each code letter on the OUTER ring and write down the letter UNDER it.",
+          "Key = 13. The line starts: MY ONLY LOVE … – it is something Juliet says about Romeo. Oxymorons are two opposite words joined: e.g. 'cold fire'."] },
+ { id:'s3', icon:'🐠', place:'The Fish Tank', title:'The Shared Sonnet', frag:0,
+   story:"At the Capulets' costume party, Romeo (the knight) and Juliet (the angel) see each other through a fish tank. Their very first conversation is a perfect sonnet – spoken by two people. But who says which line?",
+   hints:["Romeo starts. In the first two quatrains each speaker keeps the floor for four whole lines. After that, they speak faster and faster.",
+          "Lines 1–4 Romeo, 5–8 Juliet. Line 9 Romeo, 10 Juliet, 11–12 Romeo, 13 Juliet, 14 Romeo."] },
+ { id:'s10', icon:'🎡', place:'The Boardwalk', title:"Mercutio's Mind Games", frag:5,
+   story:"Mercutio is the king of jokes and wordplay. On the boardwalk he has set up a memory game for you: match each Shakespearean word with its modern meaning. Then show him that you understand his puns.",
+   hints:["Memory tip: work as a team – one person remembers the left half of the board, one the right half.",
+          "Pairs: thou–you · wherefore–why · anon–soon · ere–before · hie–hurry · 'tis–it is · morrow–morning · hath–has. 'Grave' = serious AND a place where the dead lie."] },
+ { id:'s4', icon:'🎬', place:"Director's Cut Studio", title:'Then & Now', frag:11,
+   story:"Baz Luhrmann kept Shakespeare's words but moved the story to a modern city. The studio's continuity notes got mixed up. Reconnect each element of Shakespeare's play with Luhrmann's version.",
+   hints:["Think about what the film shows on screen: weapons, police, TV, water, delivery services, magazines, the desert…",
+          "Swords → guns · Prince → police captain · Chorus → TV anchor · balcony → swimming pool · Friar John's letter → Post Haste · Count Paris → governor's son · Mantua → trailer park · Romeo's mask → knight's armour."] },
+ { id:'s5', icon:'⛪', place:"Friar Laurence's Church", title:'Four Days to Disaster', frag:1,
+   story:"The whole tragedy happens in only four days. Friar Laurence wants to write down what happened – but his notes have fallen off the altar. Put the events in the right order.",
+   hints:["The wedding happens BEFORE the fight on the beach. The potion comes AFTER Juliet is told she must marry Paris.",
+          "Order: gas station → party → pool → wedding → Mercutio dies → Tybalt dies → Capulet announces the wedding to Paris → potion → letter missed → Balthasar's news."] },
+ { id:'s6', icon:'🚨', place:"Captain Prince's HQ", title:'Police Scanner', frag:6,
+   story:"The police radio is picking up strange messages from all over Verona Beach. Captain Prince needs to know who said what. Identify each speaker – and solve one last question about a famous word.",
+   hints:["Hot-headed threats are often Tybalt; wise warnings come from the Friar; bitter jokes while dying – Mercutio.",
+          "Answers: Mercutio · Juliet · Tybalt · Friar Laurence · Lord Capulet · Romeo. 'Wherefore' means 'why'."] },
+ { id:'s7', icon:'🎭', place:'Sycamore Grove Stage', title:'Feel the Beat', frag:8,
+   story:"On the beach stands the ruin of an old theatre stage. Shakespeare's verse has a heartbeat: the iambic pentameter – da-DUM da-DUM da-DUM da-DUM da-DUM. Tap the stressed syllables to make the stage come alive.",
+   hints:["An iamb is unstressed + STRESSED. In a perfect iambic pentameter the stresses fall on syllables 2, 4, 6, 8 and 10.",
+          "Mark every second syllable: SOFT, LIGHT, YON, WIN, BREAKS – and do the same for the other lines."] },
+ { id:'s11', icon:'⚖️', place:'Verona Beach Courthouse', title:"Who's to Blame?", frag:10,
+   story:"Captain Prince has called a special hearing. Before the letter can travel on, the court wants to know: who made this tragedy possible? Pin every piece of evidence to the right person – then give your team's verdict.",
+   hints:["Read each card carefully: who DID this in the film? The Friar has two cards, so does Tybalt.",
+          "Friar: secret wedding + potion · Nurse: messages, then 'marry Paris' · Fulgencio Capulet: threatens to throw Juliet out · Tybalt: wants to kill Romeo at the party + kills Mercutio · Romeo: kills Tybalt · Mercutio: provokes Tybalt."] },
+ { id:'s12', icon:'🗝️', place:"Friar Laurence's Vault", title:'Crack the Vault', frag:9,
+   story:"Friar Laurence keeps his potions behind a heavy iron door deep in the church. One piece of the letter is locked inside. The Friar hid the code in a stained-glass window – but someone has smashed it and the pieces are mixed up. Slide the glass back into place, read the window, then turn the rings of the lock.",
+   hints:["Sliding puzzle: tap a tile next to the empty space to push it in. Solve the TOP row first, then the left column – the rest is easy. The small numbers show the correct order (1–8).",
+          "The window shows what Romeo cries after he has killed Tybalt: “O, I am fortune's …!” – the code is F-O-O-L."] },
+ { id:'s8', icon:'🏜️', place:'Mantua Trailer Park', title:'The Backup Message', frag:4,
+   story:"Romeo is hiding in a trailer in the desert outside Mantua. What if the letter gets lost again? Write a backup message from Friar Laurence to Romeo – just in case.",
+   hints:["Explain three things: Juliet is not dead, it was a potion, and Romeo must come back and wait for her to wake up.",
+          "Example start: 'Romeo, thou must not despair! Juliet is not dead – 'tis only a sleeping potion…' Now continue in your own words."] }
+];
+
+/* =====================================================================
+   STATE
+   ===================================================================== */
+let S = TEST_MODE ? null : (load() || null);
+function blank(team,size){
+  return {id:'t'+Date.now().toString(36)+Math.random().toString(36).slice(2,7), team, size,
+    startedAt:Date.now(), done:{}, pts:{}, hints:{}, wrong:{}, skipped:{}, finalDone:false, finalPts:0,
+    finishedAt:null, onTime:null, message:'', verdict:null, bonus:0, v2:true};
+}
+function save(){ try{localStorage.setItem(STORE,JSON.stringify(S))}catch(e){} }
+function load(){ try{return JSON.parse(localStorage.getItem(STORE))}catch(e){return null} }
+function doneCount(){ return STATIONS.filter(s=>S.done[s.id]).length }
+function totalPts(){ return Object.values(S.pts).reduce((a,b)=>a+b,0) + (S.finalPts||0) + (S.bonus||0) }
+function hintsUsed(){ return Object.values(S.hints).reduce((a,b)=>a+b,0) }
+function stationValue(id){
+  if(S.skipped[id]) return 0;
+  const h=S.hints[id]||0, w=S.wrong[id]||0;
+  let cost=0; for(let i=0;i<h;i++) cost+=HINT_COST[i];
+  return Math.max(MIN_STATION, BASE - cost - w*WRONG_COST);
+}
+function remainingMs(){ return GAME_MINUTES*60000 - ((S.finishedAt||Date.now()) - S.startedAt) }
+
+/* =====================================================================
+   SYNC with teacher dashboard (Google Apps Script)
+   ===================================================================== */
+const params = new URLSearchParams(location.search);
+let API = '', CFG_API = '';
+(function(){
+  let k = params.get('k') || params.get('api');
+  try{ if(k) localStorage.setItem(API_STORE,k); else k=localStorage.getItem(API_STORE) }catch(e){}
+  if(!k) k='AKfycbxQYbzt53sbsbsWbzAhqiY-kD-Z7xpQKessPbSE0J55G1i-VK2IBq9AXZUsx71OLMs7hQ';   // Standard: Herr Jaegers Rangliste (Google-Script „Letter Must Arrive“)
+  if(k) API = k.startsWith('http') ? k : 'https://script.google.com/macros/s/'+k+'/exec';
+  CFG_API=API;
+  if(TEST_MODE) API='';   // test runs never reach the leaderboard
+})();
+let syncTimer=null, kickedShown=false;
+function setNet(c){ const d=document.getElementById('netDot'); d.className=c||''; d.title = c==='ok'?'Connected to the leaderboard':c==='err'?'Leaderboard not reachable – your progress is still saved on this device':'Offline mode (no leaderboard)'; }
+/* Asks the teacher's sheet whether this team's round is still running.
+   true = all good · false = round ended / team removed · null = no connection */
+async function checkStatus(){
+  if(!API||!S) return null;
+  try{
+    const r=await fetch(API+'?action=status&id='+encodeURIComponent(S.id),{cache:'no-store'}); const j=await r.json();
+    if(!j.ok) return null;
+    if(!S.round){ if(!S.v2){ endedByTeacher(false); return false } S.round=String(j.round); save(); }
+    if(String(j.round)!==String(S.round) || j.kicked){ endedByTeacher(!!j.kicked); return false }
+    setNet('ok'); return true;
+  }catch(e){ setNet('err'); return null }
+}
+function endedByTeacher(kicked){
+  if(kickedShown) return; kickedShown=true;
+  try{ localStorage.removeItem(STORE) }catch(e){}
+  S=null; SND.stopMusic();
+  const m=modal(`<div class="seal">✝</div><h2 style="font-size:30px">${kicked?'Your team has been removed':'A new round has started'}</h2>
+    <p class="story">${kicked?'Your teacher removed this team from the leaderboard.':'Your teacher has ended the last round.'} This device goes back to the start screen.</p>
+    <div class="actions"><button class="btn" id="restart">OK</button></div>`);
+  $('#restart',m).onclick=()=>location.reload();
+}
+function sync(){
+  if(!API||!S){ setNet(''); return }
+  clearTimeout(syncTimer);
+  syncTimer=setTimeout(async()=>{
+    const st=await checkStatus();
+    if(st===false||!S||!S.round) return;
+    const cur = STATIONS.find(x=>!S.done[x.id]);
+    const payload={id:S.id,round:S.round,team:S.team,size:S.size,done:doneCount()+(S.finalDone?1:0),points:totalPts(),hints:hintsUsed(),
+      startedAt:S.startedAt,finishedAt:S.finishedAt||'',onTime:S.onTime===null?'':S.onTime,message:(S.message||S.verdict)?JSON.stringify({b:S.message||'',v:S.verdict?S.verdict.who:'',w:S.verdict?S.verdict.why:''}):'',
+      current:S.finalDone?'Finished':S.ended?'Ended':(cur?cur.place:'Post Haste Dispatch')};
+    try{ await fetch(API,{method:'POST',mode:'no-cors',body:JSON.stringify(payload)}); setNet('ok'); setTimeout(fetchRank,2500) }catch(e){ setNet('err') }
+  },300);
+}
+setInterval(()=>{ if(S) checkStatus() },20000);
+
+/* ---------- live place on the leaderboard (same order as the teacher's ranking) ---------- */
+let lastRankNo=null, rankBusy=false;
+async function fetchRank(){
+  const pill=$('#rankPill');
+  if(!API||!S||TEST_MODE){ pill.classList.add('hidden'); return }
+  if(rankBusy) return; rankBusy=true;
+  try{
+    const j=await (await fetch(API+'?action=list',{cache:'no-store'})).json();
+    if(!j.ok||!S) return;
+    const list=(j.rows||[]).map(r=>({id:String(r.id),points:+r.points||0,done:+r.done||0,fin:+r.finishedAt||Infinity,start:+r.startedAt||0}))
+      .sort((a,b)=>b.points-a.points||b.done-a.done||a.fin-b.fin||a.start-b.start);
+    const i=list.findIndex(x=>x.id===S.id); if(i<0) return;
+    const no=i+1; pill.classList.remove('hidden');
+    $('#rank').innerHTML=`${no}<span style="font-size:15px;opacity:.7">/${list.length}</span>`+(lastRankNo&&no<lastRankNo?'<span class="arr" style="color:var(--green)">▲</span>':lastRankNo&&no>lastRankNo?'<span class="arr" style="color:#ff8f8f">▼</span>':'');
+    if(lastRankNo&&no!==lastRankNo){ pill.classList.remove('up','down'); void pill.offsetWidth; pill.classList.add(no<lastRankNo?'up':'down');
+      if(no<lastRankNo){ toast(no===1?'👑 You are in the lead!':`▲ You moved up to place ${no}!`); SND.play('select') } }
+    lastRankNo=no; const er=$('#endRank'); if(er) er.textContent=`${no} / ${list.length}`;
+  }catch(e){} finally{ rankBusy=false }
+}
+setInterval(fetchRank,15000);
+setInterval(()=>{ if(S && !S.finalDone) sync() },60000);
+
+/* =====================================================================
+   AUDIO – everything is synthesised live (no files needed)
+   ===================================================================== */
+const SND = {
+  ctx:null, master:null, music:null, sfx:null, musicOn:false, sfxOn:true, timer:null, step:0, nextT:0, noiseBuf:null, unlocked:false, silentEl:null,
+  init(){
+    if(this.ctx) return;
+    const C=window.AudioContext||window.webkitAudioContext; if(!C) return;
+    // iPad/iPhone: play through the silent switch (Safari 17+)
+    try{ if(navigator.audioSession) navigator.audioSession.type='playback' }catch(e){}
+    try{ this.ctx=new C({latencyHint:'playback'}) }catch(e){ this.ctx=new C() }
+    // one shared noise buffer instead of a new one for every hi-hat (much lighter for iPads)
+    const len=Math.ceil(this.ctx.sampleRate*1.0); this.noiseBuf=this.ctx.createBuffer(1,len,this.ctx.sampleRate);
+    const nd=this.noiseBuf.getChannelData(0); for(let i=0;i<len;i++) nd[i]=Math.random()*2-1;
+    this.master=this.ctx.createGain(); this.master.gain.value=.8; this.master.connect(this.ctx.destination);
+    this.music=this.ctx.createGain(); this.music.gain.value=.0; this.music.connect(this.master);
+    this.sfx=this.ctx.createGain(); this.sfx.gain.value=.55; this.sfx.connect(this.master);
+    // a little reverb-ish echo for the music
+    const d=this.ctx.createDelay(); d.delayTime.value=.27; const fb=this.ctx.createGain(); fb.gain.value=.28;
+    const wet=this.ctx.createGain(); wet.gain.value=.22; this.music.connect(d); d.connect(fb); fb.connect(d); d.connect(wet); wet.connect(this.master);
+  },
+  /* Safari: the context starts "suspended" and can become "interrupted" (lock screen, app switch, phone call).
+     It may only be resumed inside a tap – so we try on every tap. */
+  resume(){
+    this.init(); if(!this.ctx) return;
+    if(this.ctx.state!=='running'){ try{ const p=this.ctx.resume(); if(p&&p.catch) p.catch(()=>{}) }catch(e){} }
+  },
+  unlock(){
+    this.resume(); if(!this.ctx) return;
+    if(!this.unlocked){
+      // play one silent sample inside the gesture – required by older iOS versions
+      try{ const b=this.ctx.createBuffer(1,1,22050), s=this.ctx.createBufferSource(); s.buffer=b; s.connect(this.ctx.destination); s.start(0) }catch(e){}
+      // a silent <audio> element switches older iPads to "playback" mode, so sound works even with the mute switch on
+      if(!navigator.audioSession){ try{
+        if(!this.silentEl){ this.silentEl=document.createElement('audio'); this.silentEl.setAttribute('playsinline',''); this.silentEl.setAttribute('x-webkit-airplay','deny'); this.silentEl.loop=true; this.silentEl.src=silentWav(); }
+        const pr=this.silentEl.play(); if(pr&&pr.catch) pr.catch(()=>{});
+      }catch(e){} }
+      if(this.ctx.state==='running') this.unlocked=true;
+    }
+  },
+  osc(type,f,t,dur,g,dest,attack=.005,filt){
+    const c=this.ctx, o=c.createOscillator(), a=c.createGain(); o.type=type; o.frequency.setValueAtTime(f,t);
+    a.gain.setValueAtTime(0,t); a.gain.linearRampToValueAtTime(g,t+attack); a.gain.exponentialRampToValueAtTime(.0001,t+dur);
+    let n=o; if(filt){const fl=c.createBiquadFilter(); fl.type='lowpass'; fl.frequency.setValueAtTime(filt,t); fl.frequency.exponentialRampToValueAtTime(Math.max(200,filt/6),t+dur); o.connect(fl); n=fl}
+    n.connect(a); a.connect(dest); o.start(t); o.stop(t+dur+.05); return o;
+  },
+  pluck(f,t,dur=.5,g=.18,dest){ // harpsichord-ish
+    this.osc('sawtooth',f,t,dur,g,dest,.002,f*8); this.osc('square',f*2.002,t,dur*.6,g*.25,dest,.002,f*10);
+  },
+  noise(t,dur,g,dest,hp=6000){
+    const c=this.ctx, s=c.createBufferSource(); s.buffer=this.noiseBuf; const f=c.createBiquadFilter(); f.type='highpass'; f.frequency.value=hp; const a=c.createGain();
+    a.gain.setValueAtTime(g,t); a.gain.exponentialRampToValueAtTime(.0001,t+dur); s.connect(f); f.connect(a); a.connect(dest);
+    s.start(t, Math.random()*0.4, Math.min(dur+.02,0.6));
+  },
+  play(name){
+    if(!this.sfxOn) return; this.resume(); if(!this.ctx||this.ctx.state!=='running') return;
+    const t=this.ctx.currentTime+0.01, o=this.sfx, n=(m)=>440*Math.pow(2,(m-69)/12);
+    switch(name){
+      case 'click': this.osc('triangle',900,t,.06,.15,o); break;
+      case 'place': this.pluck(n(74),t,.25,.16,o); break;
+      case 'select': this.osc('sine',1200,t,.08,.12,o); break;
+      case 'ok': [72,76,79,84].forEach((m,i)=>this.pluck(n(m),t+i*.07,.5,.18,o)); break;
+      case 'bad': this.osc('sawtooth',160,t,.18,.18,o,.005,900); this.osc('sawtooth',120,t+.16,.3,.18,o,.005,700); break;
+      case 'hint': this.noise(t,.5,.25,o,1800); this.osc('sine',600,t,.5,.08,o); break;
+      case 'unlock':
+        this.noise(t,.12,.4,o,1500); this.osc('square',220,t,.08,.12,o,.002,1500);
+        [67,71,74,79,83,86].forEach((m,i)=>this.pluck(n(m),t+.15+i*.06,.7,.15,o));
+        this.osc('sine',n(91),t+.55,1.6,.12,o,.01); break;
+      case 'fanfare':
+        [[62,66,69],[67,71,74],[69,73,76],[74,78,81]].forEach((ch,i)=>ch.forEach(m=>{this.pluck(n(m),t+i*.28,1,.13,o); this.osc('sawtooth',n(m-12),t+i*.28,1.1,.05,o,.05,2000)}));
+        break;
+      case 'beat': this.osc('sine',90,t,.25,.6,o,.002); this.osc('triangle',n(81),t,.08,.12,o); break;
+      case 'soft': this.osc('sine',70,t,.18,.35,o,.002); break;
+      case 'heart': this.osc('sine',60,t,.18,.6,o,.002); this.osc('sine',55,t+.22,.2,.45,o,.002); break;
+      case 'type': this.noise(t,.03,.12,o,3000); break;
+      case 'tile': this.osc('triangle',320+Math.random()*60,t,.09,.14,o,.002,1200); this.noise(t,.05,.06,o,1200); break;
+      case 'tick': this.osc('square',1400,t,.025,.05,o,.001,3000); break;
+      case 'door': this.osc('sawtooth',62,t,1.6,.16,o,.2,300); this.osc('sawtooth',58,t+.2,1.4,.12,o,.3,260); this.noise(t,.9,.18,o,300);
+        [62,69,74,78,81].forEach((m,i)=>this.pluck(n(m),t+.9+i*.1,1,.12,o)); break;
+    }
+  },
+  /* background music: medieval meets modern thriller – lute, recorder, drone + pulse, heartbeat drum and a ticking clock (original composition) */
+  startMusic(){
+    this.unlock(); if(!this.ctx) return; this.musicOn=true;
+    this.music.gain.cancelScheduledValues(this.ctx.currentTime);
+    this.music.gain.setValueAtTime(this.music.gain.value,this.ctx.currentTime);
+    this.music.gain.linearRampToValueAtTime(.30,this.ctx.currentTime+2.5);
+    if(this.timer) return; this.nextT=this.ctx.currentTime+.15; this.step=0;
+    this.timer=setInterval(()=>this.schedule(),80);
+  },
+  stopMusic(){
+    this.musicOn=false; if(!this.ctx) return;
+    this.music.gain.cancelScheduledValues(this.ctx.currentTime);
+    this.music.gain.setValueAtTime(this.music.gain.value,this.ctx.currentTime);
+    this.music.gain.linearRampToValueAtTime(0,this.ctx.currentTime+.8);
+    setTimeout(()=>{ if(!this.musicOn){clearInterval(this.timer);this.timer=null} },900);
+  },
+  lute(f,t,g){ // soft plucked string
+    this.osc('triangle',f,t,1.1,g,this.music,.004);
+    this.osc('sawtooth',f,t,.45,g*.22,this.music,.003,f*3.5);
+  },
+  recorder(f,t,dur,g){ // breathy flute with gentle vibrato
+    const c=this.ctx,o=c.createOscillator(),a=c.createGain(),lfo=c.createOscillator(),lg=c.createGain();
+    o.type='sine'; o.frequency.setValueAtTime(f,t); lfo.frequency.value=5.2; lg.gain.value=f*.006; lfo.connect(lg); lg.connect(o.frequency);
+    a.gain.setValueAtTime(0,t); a.gain.linearRampToValueAtTime(g,t+.08); a.gain.setValueAtTime(g,t+Math.max(.1,dur-.12)); a.gain.linearRampToValueAtTime(0,t+dur);
+    o.connect(a); a.connect(this.music); o.start(t); o.stop(t+dur+.05); lfo.start(t); lfo.stop(t+dur+.05);
+    this.noise(t,.06,g*.25,this.music,4000);
+  },
+  schedule(){
+    const c=this.ctx, n=(m)=>440*Math.pow(2,(m-69)/12), spb=60/80/2;   // eighth notes at 80 bpm
+    // D minor with a sharp A-major chord for tension:  Dm Dm B♭ A | Dm Gm B♭ A
+    const bars=[[50,57,62,65],[50,57,62,65],[46,53,58,62],[45,52,57,61],[50,57,62,65],[43,50,55,58],[46,53,58,62],[45,52,57,61]];
+    // haunting recorder line: [bar, step, midi, length in steps] – every second time round
+    const tune=[[0,0,74,3],[0,3,76,1],[0,4,77,4],[1,0,76,2],[1,2,74,2],[1,4,73,4],[2,0,74,2],[2,2,77,2],[2,4,81,4],
+                [3,0,79,2],[3,2,77,2],[3,4,76,4],[4,4,74,2],[4,6,77,2],[5,0,79,4],[5,4,77,2],[5,6,74,2],[6,0,77,3],[6,3,74,1],[6,4,70,4],[7,0,69,4],[7,4,73,4]];
+    if(c.state!=='running') return;
+    if(this.nextT < c.currentTime-0.05) this.nextT=c.currentTime+0.05;   // woke up after a pause: skip missed notes
+    while(this.nextT < c.currentTime+.3){
+      const st=this.step, cyc=Math.floor(st/64), bar=Math.floor(st/8)%8, pos=st%8, ch=bars[bar], t=this.nextT;
+      // driving low pulse on every eighth (modern thriller feel)
+      this.osc('sawtooth',n(ch[0]-12),t,spb*.9,pos%2?.035:.05,this.music,.004,380);
+      // lute: rising broken chord
+      const pat=[0,1,2,3,2,1,3,2]; this.lute(n(ch[pat[pos]]+12),t+(Math.random()*.01),pos===0?.09:.055);
+      // dark drone D + A with a slow swell
+      if(pos===0){ this.osc('sawtooth',n(38),t,spb*8.2,.014,this.music,1.2,420); this.osc('sawtooth',n(45),t,spb*8.2,.010,this.music,1.2,500) }
+      // string-like swell into the tense A-major bars
+      if(pos===0&&(bar===3||bar===7)){ ch.slice(1).forEach(m=>this.osc('sawtooth',n(m),t,spb*8,.016,this.music,spb*6,1400)) }
+      // heartbeat drum: DUM ... dum-DUM
+      if(pos===0) this.osc('sine',72,t,.32,.20,this.music,.002); if(pos===5) this.osc('sine',66,t,.2,.09,this.music,.002); if(pos===6) this.osc('sine',72,t,.28,.15,this.music,.002);
+      // ticking clock on every beat – time is running out
+      if(pos%2===0) this.osc('square',pos%4===0?2100:1700,t,.018,.018,this.music,.001,5000);
+      // recorder melody every second round
+      if(cyc%2===1) tune.forEach(x=>{ if(x[0]===bar&&x[1]===pos) this.recorder(n(x[2]),t,x[3]*spb*.95,.045) });
+      this.nextT+=spb; this.step++;
+    }
+  }
+
+};
+
+function silentWav(){ // 0.5 s of silence as a tiny WAV (no file needed)
+  const sr=8000,n=4000,b=new ArrayBuffer(44+n),v=new DataView(b),w=(o,t)=>{for(let i=0;i<t.length;i++)v.setUint8(o+i,t.charCodeAt(i))};
+  w(0,'RIFF');v.setUint32(4,36+n,true);w(8,'WAVE');w(12,'fmt ');v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);
+  v.setUint32(24,sr,true);v.setUint32(28,sr,true);v.setUint16(32,1,true);v.setUint16(34,8,true);w(36,'data');v.setUint32(40,n,true);
+  for(let i=0;i<n;i++)v.setUint8(44+i,128);
+  let s='';const u=new Uint8Array(b);for(let i=0;i<u.length;i++)s+=String.fromCharCode(u[i]);return 'data:audio/wav;base64,'+btoa(s);
+}
+// every tap/click/key may (re)activate the sound – Safari only allows this inside a user gesture
+['touchend','click','keydown'].forEach(ev=>document.addEventListener(ev,()=>{ if(SND.musicOn||SND.sfxOn) SND.unlock() },{capture:true,passive:true}));
+document.addEventListener('visibilitychange',()=>{
+  if(!SND.ctx) return;
+  if(document.hidden){ if(SND.silentEl) SND.silentEl.pause() }
+  else { SND.resume(); if(SND.silentEl&&SND.unlocked&&!navigator.audioSession){ const p=SND.silentEl.play(); if(p&&p.catch)p.catch(()=>{}) } }
+});
+
+/* =====================================================================
+   HELPERS
+   ===================================================================== */
+const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)];
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const shuffle=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+function toast(msg){ const t=document.createElement('div'); t.className='toast'; t.textContent=msg; document.body.appendChild(t); setTimeout(()=>t.remove(),2600) }
+function show(id){ ['intro','hub','station','ending'].forEach(x=>$('#'+x).classList.toggle('hidden',x!==id)); $('#topbar').classList.toggle('hidden',id==='intro'); $('#introTeacher').classList.toggle('hidden',id!=='intro'||TEST_MODE); window.scrollTo(0,0) }
+function modal(html){ const r=$('#modalRoot'); r.innerHTML=`<div class="modal"><div class="modal-box parch">${html}</div></div>`; return r.firstChild }
+function closeModal(){ $('#modalRoot').innerHTML='' }
+function wrong(id,el,msg){
+  S.wrong[id]=(S.wrong[id]||0)+1; save(); updateBar(); SND.play('bad');
+  if(el){el.classList.remove('shake'); void el.offsetWidth; el.classList.add('shake')}
+  return msg;
+}
+function fb(el,ok,msg){ el.className='feedback '+(ok?'ok':'bad'); el.textContent=msg }
+
+/* Drag & drop that also works with touch and with tap-tap (select, then tap target) */
+let selected=null;
+function dnd(root,{item,drop,onDrop}){
+  root.addEventListener('pointerdown',e=>{
+    const it=e.target.closest(item); if(!it||!root.contains(it)) return;
+    e.preventDefault();
+    const sx=e.clientX, sy=e.clientY; let ghost=null, over=null;
+    const move=ev=>{
+      if(!ghost && Math.hypot(ev.clientX-sx,ev.clientY-sy)>6){
+        ghost=it.cloneNode(true); ghost.classList.add('ghost'); ghost.classList.remove('sel'); ghost.style.width=it.offsetWidth+'px';
+        document.body.appendChild(ghost); it.classList.add('dragging');
+      }
+      if(ghost){
+        ghost.style.left=(ev.clientX-it.offsetWidth/2)+'px'; ghost.style.top=(ev.clientY-20)+'px';
+        const el=document.elementFromPoint(ev.clientX,ev.clientY); const d=el&&el.closest(drop);
+        if(over&&over!==d) over.classList.remove('hover'); if(d) d.classList.add('hover'); over=d;
+      }
+    };
+    const up=ev=>{
+      window.removeEventListener('pointermove',move); window.removeEventListener('pointerup',up);
+      if(ghost){ ghost.remove(); it.classList.remove('dragging'); if(over) over.classList.remove('hover');
+        const el=document.elementFromPoint(ev.clientX,ev.clientY); const d=el&&el.closest(drop);
+        if(d&&root.contains(d)){ onDrop(it,d); SND.play('place') } clearSel(); }
+      else { // tap
+        if(selected===it){ clearSel(); return }
+        clearSel(); selected=it; it.classList.add('sel'); SND.play('select');
+      }
+    };
+    window.addEventListener('pointermove',move); window.addEventListener('pointerup',up);
+  });
+  root.addEventListener('click',e=>{
+    if(!selected||!root.contains(selected)) return;
+    const d=e.target.closest(drop); if(!d||e.target.closest(item)) return;
+    onDrop(selected,d); SND.play('place'); clearSel();
+  });
+}
+function clearSel(){ if(selected) selected.classList.remove('sel'); selected=null }
+
+/* Sortable list (drag with pointer + arrow buttons) */
+function sortable(ul,onChange){
+  ul.addEventListener('click',e=>{
+    const b=e.target.closest('button[data-mv]'); if(!b) return; const li=b.closest('li');
+    if(b.dataset.mv==='up'&&li.previousElementSibling) ul.insertBefore(li,li.previousElementSibling);
+    if(b.dataset.mv==='down'&&li.nextElementSibling) ul.insertBefore(li.nextElementSibling,li);
+    SND.play('click'); onChange&&onChange();
+  });
+  ul.addEventListener('pointerdown',e=>{
+    if(e.target.closest('button')) return; const li=e.target.closest('li'); if(!li) return;
+    e.preventDefault(); li.classList.add('drag'); let lastY=e.clientY;
+    const move=ev=>{
+      const sibs=[...ul.children].filter(x=>x!==li);
+      let target=null; for(const s of sibs){ const r=s.getBoundingClientRect(); if(ev.clientY < r.top+r.height/2){ target=s; break } }
+      if(target!==li.nextElementSibling){ if(target) ul.insertBefore(li,target); else ul.appendChild(li); SND.play('click') }
+      lastY=ev.clientY;
+    };
+    const up=()=>{ li.classList.remove('drag'); window.removeEventListener('pointermove',move); window.removeEventListener('pointerup',up); onChange&&onChange() };
+    window.addEventListener('pointermove',move); window.addEventListener('pointerup',up);
+  });
+}
+function renumber(ul){ [...ul.children].forEach((li,i)=>{ const d=li.querySelector('.day'); if(d) d.textContent=i+1; li.classList.remove('right','wrong') }) }
+
+/* =====================================================================
+   TOP BAR / TIMER
+   ===================================================================== */
+let lastHeart=0;
+function updateBar(){
+  if(!S) return;
+  $('#tbTeam').textContent=S.team; $('#score').textContent=totalPts();
+  const ms=remainingMs(), neg=ms<0, a=Math.abs(ms), m=Math.floor(a/60000), s=Math.floor(a%60000/1000);
+  $('#timer').textContent=(neg?'+':'')+String(m).padStart(2,'0')+':'+String(s).padStart(2,'0');
+  $('#timerPill').classList.toggle('warn',ms<5*60000&&!S.finalDone&&!S.ended);
+  $('#endBtn').classList.toggle('hidden',!!(S.finalDone||S.ended||TEST_MODE));
+  $('#timerPill small').textContent = (S.finalDone||S.ended) ? 'Your time' : neg ? 'Overtime' : 'Romeo arrives in';
+  if(S.finalDone||S.ended){ const used=(S.finishedAt-S.startedAt), mm=Math.floor(used/60000), ss=Math.floor(used%60000/1000); $('#timer').textContent=String(mm).padStart(2,'0')+':'+String(ss).padStart(2,'0'); }
+  if(!S.finalDone && !S.ended && ms<5*60000 && ms>0 && SND.musicOn && Date.now()-lastHeart>1600){ lastHeart=Date.now(); SND.play('heart') }
+}
+setInterval(updateBar,1000);
+$('#endBtn').onclick=()=>{
+  SND.play('click');
+  const m=modal(`<div class="seal">⏹</div><h2 style="font-size:28px">End the game?</h2>
+    <p class="story" style="font-size:17px">Your team stops here. Your <b>${totalPts()} points</b> stay on the leaderboard, but you cannot continue this game afterwards.</p>
+    <div class="actions" style="justify-content:flex-end"><button class="btn cyan small" id="eNo">Keep playing</button><button class="btn small" id="eYes" style="border-color:var(--red)">End game</button></div>`);
+  $('#eNo',m).onclick=()=>{ SND.play('click'); closeModal() };
+  $('#eYes',m).onclick=()=>{ closeModal(); S.ended=true; S.finishedAt=Date.now(); save(); sync(); updateBar(); SND.stopMusic(); renderEnding(true) };
+};
+$('#musicBtn').onclick=()=>{ SND.unlock(); if(SND.musicOn){SND.stopMusic()} else {SND.startMusic()} $('#musicBtn').setAttribute('aria-pressed',SND.musicOn);
+  setTimeout(()=>{ if(SND.ctx&&SND.ctx.state!=='running') toast('No sound? Tap once more – and check the volume of your device.') },600) };
+$('#sfxBtn').onclick=()=>{ SND.unlock(); SND.sfxOn=!SND.sfxOn; $('#sfxBtn').setAttribute('aria-pressed',SND.sfxOn); $('#sfxBtn').textContent=SND.sfxOn?'🔊 SFX':'🔇 SFX'; SND.play('click') };
+
+/* =====================================================================
+   INTRO
+   ===================================================================== */
+$('#netInfo').textContent = API ? '● Connected to your teacher\'s leaderboard' : '○ Offline mode – no leaderboard';
+$('#startBtn').onclick=()=>{
+  const name=$('#teamName').value.trim();
+  if(name.length<2){ $('#teamName').focus(); $('#teamName').classList.add('shake'); setTimeout(()=>$('#teamName').classList.remove('shake'),400); return }
+  SND.unlock(); SND.play('unlock'); SND.startMusic(); $('#musicBtn').setAttribute('aria-pressed',true);
+  S=blank(name,+$('#teamSize').value); save(); sync(); renderHub(); show('hub');
+};
+const cyrb53=(str,seed=7)=>{let h1=0xdeadbeef^seed,h2=0x41c6ce57^seed;for(let i=0,ch;i<str.length;i++){ch=str.charCodeAt(i);h1=Math.imul(h1^ch,2654435761);h2=Math.imul(h2^ch,1597334677)}h1=Math.imul(h1^(h1>>>16),2246822507);h1^=Math.imul(h2^(h2>>>13),3266489909);h2=Math.imul(h2^(h2>>>16),2246822507);h2^=Math.imul(h1^(h1>>>13),3266489909);return (4294967296*(2097151&h2)+(h1>>>0)).toString(36)};
+const DEFAULT_HASH='ezlayr4grt';   // standard teacher password "Sonnet 18" (only as a hash)
+const PW_KEY='verona-teacher-pw';
+const normPw=v=>String(v||'').toUpperCase().replace(/\s+/g,'');
+/* the teacher password lives in the teacher's Google sheet (script v3); without it the standard password applies */
+async function verifyPw(pw){
+  const n=normPw(pw); if(!n) return false;
+  if(CFG_API){ try{ const j=await (await fetch(CFG_API+'?action=tcheck&pw='+encodeURIComponent(n),{cache:'no-store'})).json();
+    if(j&&j.v>=3) return !!j.ok }catch(e){} }
+  return cyrb53(n)===DEFAULT_HASH;
+}
+function storedPw(){ try{ return sessionStorage.getItem(PW_KEY)||localStorage.getItem(PW_KEY)||'' }catch(e){ return '' } }
+async function teacherOk(){ const pw=storedPw(); return !!pw && await verifyPw(pw) }
+function pwModal(title,text,btn,onOk){
+  const m=modal(`<div class="seal">🔒</div><h2 style="font-size:28px">${title}</h2>
+    <p style="margin:0 0 10px;color:var(--ink-soft);font-size:15px">${text}</p>
+    <input class="input" type="password" id="tpw" placeholder="Password" autocomplete="off" style="text-align:center">
+    <p class="feedback bad" id="tpwErr" style="font-size:14px"></p>
+    <div class="actions" style="justify-content:flex-end"><button class="btn cyan small" id="tNo">Cancel</button><button class="btn small" id="tGo">${btn}</button></div>`);
+  const inp=$('#tpw',m); setTimeout(()=>inp.focus(),50);
+  $('#tNo',m).onclick=()=>{ SND.play('click'); closeModal(); if(TEST_MODE&&!S) location.href='index.html' };
+  const go=async()=>{ const n=normPw(inp.value); if(!n) return;
+    $('#tGo',m).disabled=true; $('#tpwErr',m).textContent='Checking…';
+    const ok=await verifyPw(n); $('#tGo',m).disabled=false;
+    if(!ok){ $('#tpwErr',m).textContent='Wrong password.'; SND.play('bad'); m.firstChild.classList.remove('shake'); void m.firstChild.offsetWidth; m.firstChild.classList.add('shake'); return }
+    try{ sessionStorage.setItem(PW_KEY,n) }catch(e){}
+    closeModal(); onOk() };
+  $('#tGo',m).onclick=go; inp.onkeydown=e=>{ if(e.key==='Enter') go() };
+}
+function openTeacher(){ SND.play('click'); pwModal('Teacher view','Enter the teacher password to open the dashboard.','Open',()=>{ SND.stopMusic(); location.href='lehrer.html' }) }
+$$('.toTeacher').forEach(b=>b.onclick=async()=>{ if(TEST_MODE&&await teacherOk()){ SND.stopMusic(); location.href='lehrer.html' } else openTeacher() });
+$('#resetDev').onclick=()=>{
+  const c=prompt('Teacher code to reset this device:'); if(c&&c.trim().toUpperCase()===RESET_CODE){ localStorage.removeItem(STORE); location.reload() }
+};
+
+/* =====================================================================
+   HUB
+   ===================================================================== */
+function renderHub(){
+  updateBar();
+  const next=STATIONS.findIndex(s=>!S.done[s.id]);
+  $('#grid').innerHTML = STATIONS.map((s,i)=>{
+    const st=S.done[s.id]?'done':((i===next||TEST_MODE)?'open':'locked');
+    return `<button class="loc ${st}" data-i="${i}" ${st==='locked'?'aria-disabled="true"':''}>
+      ${st==='locked'?'<span class="lock">🔒</span>':''}
+      <span class="num">Location ${i+1}</span><span class="ico">${s.icon}</span>
+      <span class="place">${s.place}</span><span class="ttl">${st==='locked'?'???':s.title}</span></button>`;
+  }).join('') + (()=>{
+    const open=next===-1||TEST_MODE, st=S.finalDone?'done':open?'open':'locked';
+    return `<button class="loc final ${st}" data-final="1">${st==='locked'?'<span class="lock">🔒</span>':''}
+      <span class="num">Final destination</span><span class="place" style="font-size:34px">✉️ Post Haste Dispatch</span>
+      <span class="ttl">${open?'Put the letter together and deliver it!':'Collect all twelve pieces of the letter first.'}</span></button>`;
+  })();
+  $$('#grid .loc').forEach(b=>b.onclick=()=>{
+    if(b.classList.contains('locked')){ SND.play('bad'); toast('Locked! Solve the glowing location first.'); return }
+    SND.play('click');
+    if(b.dataset.final){ if(S.finalDone) renderEnding(); else openFinal() } else openStation(+b.dataset.i);
+  });
+  const have=STATIONS.filter(s=>S.done[s.id]).map(s=>s.frag);
+  $('#fragRow').innerHTML = LETTER.map((_,i)=>`<div class="frag-mini ${have.includes(i)?'':'empty'}">${have.includes(i)?'✉':'?'}</div>`).join('');
+}
+
+/* =====================================================================
+   STATION FRAME
+   ===================================================================== */
+function openStation(i){
+  const s=STATIONS[i], el=$('#station');
+  el.innerHTML=`
+    <div class="st-head"><span class="ico">${s.icon}</span><div><div class="place">Location ${i+1} · ${s.place}</div><h2 class="neon-title">${s.title}</h2></div></div>
+    <div class="parch"><p class="story" style="margin:0">${s.story}</p></div>
+    <div class="actions" style="margin-top:14px">
+      <button class="btn cyan small" id="backBtn">← Map</button>
+      <button class="btn gold small" id="hintBtn">💡 Hint</button>
+      <span style="color:var(--muted);font-size:14px">This location is worth <b id="worth" style="color:var(--gold)">${stationValue(s.id)}</b> points right now.</span>
+    </div>
+    <div id="task" class="task"></div>
+    <div class="tonly-row"><button class="tonly" id="tOnlyBtn">🔒 Teacher only</button></div>`;
+  $('#backBtn').onclick=()=>{SND.play('click');renderHub();show('hub')};
+  $('#tOnlyBtn').onclick=()=>openSkip(s);
+  $('#hintBtn').onclick=()=>openHint(s);
+  show('station');
+  RENDER[s.id](s,$('#task'));
+}
+function refreshWorth(id){ const w=$('#worth'); if(w) w.textContent=stationValue(id) }
+const _updateBar=updateBar; updateBar=function(){ _updateBar(); const s=STATIONS.find(x=>$('#station h2')&&$('#station h2').textContent===x.title); if(s) refreshWorth(s.id) };
+
+function openHint(s){
+  SND.play('click');
+  const h=S.hints[s.id]||0;
+  const shown=s.hints.slice(0,h).map((t,i)=>`<div class="hint-text"><b>Hint ${i+1}:</b> ${t}</div>`).join('');
+  const m=modal(`<h2>💡 Hints for ${s.place}</h2>
+    <p style="margin:0;font-size:14px;color:var(--ink-soft)">Every hint costs points. Use them wisely!</p>
+    ${shown}
+    ${h<2?`<button class="hint-opt" id="takeHint"><b>Open hint ${h+1}</b> – costs <b>${HINT_COST[h]} points</b>${h===1?' (this one almost gives away the solution)':''}</button>`:''}
+    <div class="actions"><button class="btn cyan small" id="closeH">Close</button></div>`);
+  $('#closeH',m).onclick=()=>{SND.play('click');closeModal()};
+  const t=$('#takeHint',m); if(t) t.onclick=()=>{ S.hints[s.id]=h+1; save(); sync(); updateBar(); SND.play('hint'); openHint(s) };
+}
+
+/* Teacher only: skip a room with the teacher code – the team gets the letter piece but 0 points */
+async function verifyCode(code){
+  const n=normPw(code); if(!n) return false;
+  if(CFG_API){ try{ const j=await (await fetch(CFG_API+'?action=skipcheck&code='+encodeURIComponent(n),{cache:'no-store'})).json();
+    if(j&&j.v>=4) return !!j.ok }catch(e){} }
+  return cyrb53(n)===DEFAULT_CODE_HASH;
+}
+function openSkip(s){
+  SND.play('click');
+  const m=modal(`<div class="seal">🔒</div><h2 style="font-size:28px">Teacher only</h2>
+    <p style="margin:0 0 6px;color:var(--ink-soft);font-size:15px">Stuck? Ask your teacher. With the teacher code this room is skipped:</p>
+    <p style="margin:0 0 12px;font-size:15px">✉️ You get the letter piece – but <b>0 points</b> for this room.</p>
+    <input class="input" type="password" id="scode" placeholder="Teacher code" autocomplete="off" style="text-align:center">
+    <p class="feedback bad" id="scodeErr" style="font-size:14px"></p>
+    <div class="actions" style="justify-content:flex-end"><button class="btn cyan small" id="sNo">Cancel</button><button class="btn small" id="sGo">Skip room</button></div>`);
+  const inp=$('#scode',m); setTimeout(()=>inp.focus(),50);
+  $('#sNo',m).onclick=()=>{ SND.play('click'); closeModal() };
+  const go=async()=>{ if(!inp.value.trim()) return;
+    $('#sGo',m).disabled=true; $('#scodeErr',m).textContent='Checking…';
+    const ok=await verifyCode(inp.value); $('#sGo',m).disabled=false;
+    if(!ok){ $('#scodeErr',m).textContent='Wrong code.'; SND.play('bad'); m.firstChild.classList.remove('shake'); void m.firstChild.offsetWidth; m.firstChild.classList.add('shake'); return }
+    S.skipped[s.id]=true; closeModal(); complete(s) };
+  $('#sGo',m).onclick=go; inp.onkeydown=e=>{ if(e.key==='Enter') go() };
+}
+
+function complete(s){
+  S.done[s.id]=true; S.pts[s.id]=stationValue(s.id); save(); sync(); updateBar(); SND.play('unlock');
+  const m=modal(`<div class="seal">✉</div><div class="kicker" style="color:#7a1131">Location solved!</div>
+    <h2 style="font-size:30px">You found a piece of the letter</h2>
+    <div class="frag-big">“${LETTER[s.frag]}”</div>
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap">
+      <div><div class="pts">+${S.pts[s.id]}</div><div style="font-size:13px;color:var(--ink-soft)">${S.skipped[s.id]?'skipped with teacher code':'points for your team'}</div></div>
+      <button class="btn" id="goOn">${doneCount()===STATIONS.length?'To the Post Haste office →':'Back to the map →'}</button></div>`);
+  $('#goOn',m).onclick=()=>{ closeModal(); renderHub(); show('hub') };
+}
+
+/* =====================================================================
+   STATION RENDERERS
+   ===================================================================== */
+const RENDER={};
+
+/* ---------- 1  Prologue cloze + spoiler line ---------- */
+RENDER.s1=(s,el)=>{
+  const L=[["Two households, both alike in","dignity,"],["In fair Verona, where we lay our","scene,"],["From ancient grudge break to new","mutiny,"],["Where civil blood makes civil hands","unclean."],
+    ["From forth the fatal loins of these two","foes"],["A pair of star-cross'd lovers take their","life;"],["Whose misadventured piteous","overthrows"],["Do with their death bury their parents'","strife."],
+    ["The fearful passage of their death-mark'd","love,"],["And the continuance of their parents'","rage,"],["Which, but their children's end, nought could","remove,"],["Is now the two hours' traffic of our","stage;"],
+    ["The which if you with patient ears","attend,"],["What here shall miss, our toil shall strive to","mend."]];
+  const words=shuffle(L.map(x=>x[1]));
+  el.innerHTML=`<div class="task-title">Part 1 · Fix the teleprompter</div>
+    <p class="task-help">Drag each rhyme word into the right gap (or tap a word, then tap a gap). Use the rhyme scheme of a sonnet to help you.</p>
+    <div class="bank" id="bank">${words.map(w=>`<span class="chip" data-w="${esc(w)}">${esc(w)}</span>`).join('')}</div>
+    <div class="parch sonnet" style="margin-top:14px" id="son">${L.map((x,i)=>`<div class="ln"><span class="no">${i+1}</span><span>${x[0]}</span><span class="gap" data-i="${i}"></span></div>`).join('')}</div>
+    <div class="actions"><button class="btn" id="chk1">Check the prologue</button></div><div class="feedback" id="fb1"></div>
+    <div id="p2" class="hidden">
+      <div class="task-title">Part 2 · Spoiler alert!</div>
+      <p class="task-help">Shakespeare tells the audience the ending before the play even starts. Click the ONE line that reveals that the lovers will die.</p>
+      <div class="parch sonnet" id="son2">${L.map((x,i)=>`<div class="ln pickline" data-i="${i}"><span class="no">${i+1}</span><span>${x[0]} ${x[1]}</span></div>`).join('')}</div>
+      <div class="feedback" id="fb2"></div>
+    </div>`;
+  const root=el;
+  dnd(root,{item:'.chip',drop:'.gap, #bank',onDrop:(chip,d)=>{
+    if(d.id==='bank'){ d.appendChild(chip); return }
+    const old=d.querySelector('.chip'); if(old) $('#bank').appendChild(old);
+    d.appendChild(chip); d.classList.remove('wrong','right');
+  }});
+  $('#chk1').onclick=()=>{
+    const gaps=$$('.gap',el); let ok=0, empty=0;
+    gaps.forEach(g=>{ const c=g.querySelector('.chip'); g.classList.remove('wrong','right'); if(!c){empty++;return}
+      if(c.dataset.w===L[+g.dataset.i][1]){ok++;g.classList.add('right')} else g.classList.add('wrong') });
+    if(empty){ fb($('#fb1'),false,`Fill all 14 gaps first (${empty} still empty).`); SND.play('bad'); return }
+    if(ok===14){ fb($('#fb1'),true,'Perfect! The anchor can read the news.'); SND.play('ok'); $('#chk1').disabled=true;
+      $$('.chip',el).forEach(c=>c.style.pointerEvents='none'); $('#p2').classList.remove('hidden'); $('#p2').scrollIntoView({behavior:'smooth',block:'start'}) }
+    else fb($('#fb1'),false,wrong(s.id,$('#son'),`${ok} of 14 correct. The red ones are wrong – try again.`));
+  };
+  $$('#son2 .pickline',el).forEach(ln=>ln.onclick=()=>{
+    if($('#son2 .right')) return;
+    if(ln.dataset.i==='5'){ ln.classList.add('right'); fb($('#fb2'),true,"Yes – 'star-cross'd lovers take their life'. The tragedy is announced from the start!"); SND.play('ok'); setTimeout(()=>complete(s),1300) }
+    else { ln.classList.add('chosen'); setTimeout(()=>ln.classList.remove('chosen'),600); fb($('#fb2'),false,wrong(s.id,null,'Not this one. Look for death AND lovers in one line.')) }
+  });
+};
+
+/* ---------- 2  Households sorting ---------- */
+RENDER.s2=(s,el)=>{
+  const C=[["Romeo","Lovesick, moody, writes poetry",'m'],["Benvolio","Romeo's calm cousin – 'I do but keep the peace'",'m'],["Balthasar","Romeo's friend, brings the bad news",'m'],["Ted Montague","Romeo's father, a business tycoon",'m'],
+    ["Juliet","An only child – an angel at the party",'c'],["Tybalt","'Prince of Cats', dangerous with a gun",'c'],["The Nurse","Raised Juliet, carries messages",'c'],["Fulgencio Capulet","Juliet's hot-tempered father",'c'],["Gloria Capulet","Juliet's mother, Cleopatra at the party",'c'],
+    ["Mercutio","Romeo's best friend, wild party king",'n'],["Friar Laurence","Priest, secret wedding planner",'n'],["Captain Prince","Chief of Police of Verona Beach",'n'],["Dave Paris","Governor's son, 'Bachelor of the Year'",'n']];
+  el.innerHTML=`<div class="task-title">Sort the police files</div>
+    <p class="task-help">Drag every character into the right house (or tap a card, then tap a box). Then check.</p>
+    <div class="cards bank" id="pool">${shuffle(C).map(c=>`<div class="ccard" data-h="${c[2]}"><b>${c[0]}</b>${c[1]}</div>`).join('')}</div>
+    <div class="zones">
+      <div class="zone mont" data-z="m"><h4>House of Montague</h4><span class="cap-note">Hawaiian shirts</span><div class="cards"></div></div>
+      <div class="zone cap" data-z="c"><h4>House of Capulet</h4><span class="cap-note">Dark suits</span><div class="cards"></div></div>
+      <div class="zone none" data-z="n"><h4>Neither house</h4><span class="cap-note">On no side – or caught in between</span><div class="cards"></div></div>
+    </div>
+    <div class="actions"><button class="btn" id="chk">Check the files</button></div><div class="feedback" id="fbk"></div>`;
+  dnd(el,{item:'.ccard',drop:'.zone, #pool',onDrop:(card,d)=>{ (d.id==='pool'?d:d.querySelector('.cards')).appendChild(card); card.classList.remove('wrong') }});
+  $('#chk').onclick=()=>{
+    if($('#pool').children.length){ fb($('#fbk'),false,`Sort all characters first (${$('#pool').children.length} left).`); SND.play('bad'); return }
+    let bad=0; $$('.zone',el).forEach(z=>$$('.ccard',z).forEach(c=>{ const w=c.dataset.h!==z.dataset.z; c.classList.toggle('wrong',w); if(w)bad++ }));
+    if(!bad){ fb($('#fbk'),true,'Case closed! Captain Prince is happy.'); SND.play('ok'); setTimeout(()=>complete(s),1100) }
+    else fb($('#fbk'),false,wrong(s.id,el.querySelector('.zones'),`${bad} card${bad>1?'s are':' is'} in the wrong house (marked red).`));
+  };
+};
+
+/* ---------- 3  Shared sonnet: who speaks? + 2 MC ---------- */
+RENDER.s3=(s,el)=>{
+  const L=[["If I profane with my unworthiest hand",'R'],["This holy shrine, the gentle fine is this:",'R'],["My lips, two blushing pilgrims, ready stand",'R'],["To smooth that rough touch with a tender kiss.",'R'],
+    ["Good pilgrim, you do wrong your hand too much,",'J'],["Which mannerly devotion shows in this;",'J'],["For saints have hands that pilgrims' hands do touch,",'J'],["And palm to palm is holy palmers' kiss.",'J'],
+    ["Have not saints lips, and holy palmers too?",'R'],["Ay, pilgrim, lips that they must use in prayer.",'J'],["O, then, dear saint, let lips do what hands do;",'R'],["They pray, grant thou, lest faith turn to despair.",'R'],
+    ["Saints do not move, though grant for prayers' sake.",'J'],["Then move not, while my prayer's effect I take.",'R']];
+  el.innerHTML=`<div class="task-title">Part 1 · Who says it?</div>
+    <p class="task-help">Tap the button in front of each line to choose the speaker: <b style="color:#7fb0ff">ROMEO</b> or <b style="color:#ff7fb0">JULIET</b>.</p>
+    <div class="parch" id="lines">${L.map((x,i)=>`<div class="spk-row" data-i="${i}"><button class="spk" data-v="">? ? ?</button><span class="t">${x[0]}</span></div>`).join('')}</div>
+    <div class="actions"><button class="btn" id="chk">Check the speakers</button></div><div class="feedback" id="fbk"></div>
+    <div id="mc" class="hidden"></div>`;
+  $$('.spk',el).forEach(b=>b.onclick=()=>{ const v=b.dataset.v==='R'?'J':'R'; b.dataset.v=v; b.className='spk '+v; b.textContent=v==='R'?'ROMEO':'JULIET'; b.parentElement.classList.remove('wrong','right'); SND.play('click') });
+  $('#chk').onclick=()=>{
+    const rows=$$('.spk-row',el); let bad=0, empty=0;
+    rows.forEach(r=>{ const v=r.querySelector('.spk').dataset.v; r.classList.remove('wrong','right'); if(!v){empty++;return} if(v===L[+r.dataset.i][1]) r.classList.add('right'); else {r.classList.add('wrong');bad++} });
+    if(empty){ fb($('#fbk'),false,`Choose a speaker for every line (${empty} missing).`); SND.play('bad'); return }
+    if(bad){ fb($('#fbk'),false,wrong(s.id,$('#lines'),`${bad} line${bad>1?'s are':' is'} wrong.`)); return }
+    fb($('#fbk'),true,'Exactly! Fourteen lines, two voices, one sonnet.'); SND.play('ok'); $('#chk').disabled=true; $$('.spk',el).forEach(b=>b.disabled=true);
+    mcSeq(s,$('#mc'),[
+      {q:'Which image field do both lovers use in this sonnet?',a:['Religion & pilgrimage (saints, shrine, prayer, pilgrims)','War & battle','The sea & sailing','Money & trade'],c:0,ok:'Right – love is described as something holy.'},
+      {q:'What does it suggest that they speak ONE sonnet together?',a:['They are completely in tune – their two voices form one perfect poem','Romeo is a better poet than Juliet','They are arguing about religion','They are reading a poem they learned at school'],c:0,ok:'Yes! From the very first moment, they "fit" together.'}
+    ],()=>complete(s));
+  };
+};
+function mcSeq(s,box,qs,done){
+  box.classList.remove('hidden'); let i=0;
+  const draw=()=>{
+    const q=qs[i]; const order=shuffle(q.a.map((t,k)=>k));
+    box.innerHTML=`<div class="task-title">Part ${2+i} · ${q.q}</div><div class="parch"><div class="mc">${order.map(k=>`<button data-k="${k}">${q.a[k]}</button>`).join('')}</div><div class="feedback" id="mcf"></div></div>`;
+    box.scrollIntoView({behavior:'smooth',block:'start'});
+    $$('.mc button',box).forEach(b=>b.onclick=()=>{
+      if(box.querySelector('.mc .right')) return;
+      if(+b.dataset.k===q.c){ b.classList.add('right'); fb($('#mcf'),true,q.ok); SND.play('ok'); setTimeout(()=>{ i++; i<qs.length?draw():done() },1200) }
+      else { b.classList.add('wrong'); b.disabled=true; fb($('#mcf'),false,wrong(s.id,null,'Not quite – try again.')) }
+    });
+  };
+  draw();
+}
+
+/* ---------- 4  Then & Now matching ---------- */
+RENDER.s4=(s,el)=>{
+  const P=[["Swords and daggers","Guns – with brand names like “Sword” engraved on them"],["Prince Escalus, ruler of Verona","Captain Prince, Chief of Police"],
+    ["The Chorus who speaks the Prologue","A TV news anchor"],["The balcony scene","A scene in and around a swimming pool"],
+    ["Friar John fails to deliver the letter","The “Post Haste” delivery service misses Romeo"],["Count Paris, a young nobleman","Dave Paris, the governor's son on a magazine cover"],
+    ["Romeo's exile in Mantua","A trailer park in the desert"],["Romeo's mask at the Capulets' feast","A knight in shining armour"]];
+  const colors=['#ff2d87','#22e4ff','#f6c55f','#4dff9a','#b18cff','#ff8a3d','#ff6bd6','#9fe870'];
+  const R=shuffle(P.map((p,i)=>i));
+  el.innerHTML=`<div class="task-title">Reconnect the continuity notes</div>
+    <p class="task-help">Tap an element from Shakespeare's play (left), then tap its version in Luhrmann's film (right). Tap a connected card again to undo.</p>
+    <div class="match" id="match"><svg id="msvg"></svg>
+      <div class="mcol" id="ml">${P.map((p,i)=>`<button class="mitem l" data-i="${i}">${p[0]}</button>`).join('')}</div>
+      <div class="mcol" id="mr">${R.map(i=>`<button class="mitem r" data-i="${i}">${P[i][1]}</button>`).join('')}</div></div>
+    <div class="actions"><button class="btn" id="chk">Check connections</button></div><div class="feedback" id="fbk"></div>`;
+  const pairs={}; let selL=null;
+  const draw=()=>{
+    const svg=$('#msvg'); if(!svg) return; const box=$('#match').getBoundingClientRect(); svg.innerHTML='';
+    $$('.mitem',el).forEach(b=>{ b.querySelector('.mtag')&&b.querySelector('.mtag').remove() });
+    Object.entries(pairs).forEach(([l,r],k)=>{
+      const a=$(`#ml [data-i="${l}"]`).getBoundingClientRect(), b=$(`#mr [data-i="${r}"]`).getBoundingClientRect(), c=colors[+l%colors.length];
+      const x1=a.right-box.left, y1=a.top+a.height/2-box.top, x2=b.left-box.left, y2=b.top+b.height/2-box.top;
+      svg.insertAdjacentHTML('beforeend',`<path d="M${x1},${y1} C${x1+30},${y1} ${x2-30},${y2} ${x2},${y2}" stroke="${c}" stroke-width="3" fill="none" style="filter:drop-shadow(0 0 4px ${c})"/>`);
+      [$(`#ml [data-i="${l}"]`),$(`#mr [data-i="${r}"]`)].forEach(btn=>btn.insertAdjacentHTML('afterbegin',`<span class="mtag" style="background:${c}">${+l+1}</span>`));
+    });
+  };
+  window.addEventListener('resize',draw);
+  $$('#ml .mitem',el).forEach(b=>b.onclick=()=>{
+    const i=b.dataset.i; $$('.mitem',el).forEach(x=>x.classList.remove('wrong'));
+    if(pairs[i]!==undefined){ delete pairs[i]; draw(); SND.play('click'); return }
+    $$('#ml .mitem',el).forEach(x=>x.classList.remove('sel')); selL=i; b.classList.add('sel'); SND.play('select');
+  });
+  $$('#mr .mitem',el).forEach(b=>b.onclick=()=>{
+    const r=b.dataset.i; $$('.mitem',el).forEach(x=>x.classList.remove('wrong'));
+    const existing=Object.keys(pairs).find(k=>pairs[k]===r);
+    if(selL===null){ if(existing!==undefined){ delete pairs[existing]; draw(); SND.play('click') } else toast('First tap a card on the left.'); return }
+    if(existing!==undefined) delete pairs[existing];
+    pairs[selL]=r; $$('#ml .mitem',el).forEach(x=>x.classList.remove('sel')); selL=null; draw(); SND.play('place');
+  });
+  $('#chk').onclick=()=>{
+    const n=Object.keys(pairs).length;
+    if(n<P.length){ fb($('#fbk'),false,`Connect all 8 pairs first (${n}/8).`); SND.play('bad'); return }
+    const bad=Object.entries(pairs).filter(([l,r])=>l!==r);
+    if(!bad.length){ fb($('#fbk'),true,"That's a wrap! Luhrmann would be proud."); SND.play('ok'); setTimeout(()=>complete(s),1100) }
+    else { bad.forEach(([l,r])=>{ $(`#ml [data-i="${l}"]`).classList.add('wrong'); $(`#mr [data-i="${r}"]`).classList.add('wrong') });
+      fb($('#fbk'),false,wrong(s.id,$('#match'),`${bad.length} connection${bad.length>1?'s are':' is'} wrong (marked red).`)) }
+  };
+  setTimeout(draw,50);
+};
+
+/* ---------- 5  Timeline ---------- */
+RENDER.s5=(s,el)=>{
+  const E=["The Montague and Capulet boys clash in a shoot-out at a gas station.","Romeo and Juliet meet at the Capulets' costume party.","Romeo and Juliet declare their love in the Capulets' swimming pool.",
+    "Friar Laurence secretly marries Romeo and Juliet.","Tybalt kills Mercutio on the beach.","Romeo kills Tybalt and is banished to Mantua.",
+    "Juliet's father announces that she will marry Dave Paris.","Juliet drinks Friar Laurence's sleeping potion.","The Post Haste courier fails to deliver the Friar's letter.",
+    "Balthasar tells Romeo that Juliet is dead."];
+  let order=shuffle(E.map((e,i)=>i)); if(order.every((v,i)=>v===i)) order.reverse();
+  el.innerHTML=`<div class="task-title">Put the Friar's notes in order</div>
+    <p class="task-help">Drag the events (or use the ▲▼ buttons) so that the first event is at the top.</p>
+    <ul class="sort" id="tl">${order.map(i=>`<li data-i="${i}"><span class="grip">⠿</span><span class="day"></span><span class="txt">${E[i]}</span><span class="arr"><button data-mv="up" aria-label="up">▲</button><button data-mv="down" aria-label="down">▼</button></span></li>`).join('')}</ul>
+    <div class="actions"><button class="btn" id="chk">Check the timeline</button></div><div class="feedback" id="fbk"></div>`;
+  const ul=$('#tl'); renumber(ul); sortable(ul,()=>renumber(ul));
+  $('#chk').onclick=()=>{
+    let ok=0; [...ul.children].forEach((li,i)=>{ const r=+li.dataset.i===i; li.classList.toggle('right',r); li.classList.toggle('wrong',!r); if(r)ok++ });
+    if(ok===E.length){ fb($('#fbk'),true,'Four days – and everything went wrong. Well done!'); SND.play('ok'); setTimeout(()=>complete(s),1100) }
+    else fb($('#fbk'),false,wrong(s.id,ul,`${ok} of ${E.length} events are in the right place (green).`));
+  };
+};
+
+/* ---------- 6  Police scanner quotes ---------- */
+RENDER.s6=(s,el)=>{
+  const Q=[["A plague o' both your houses!","Mercutio",["Mercutio","Tybalt","Benvolio","Romeo"]],
+    ["O Romeo, Romeo! wherefore art thou Romeo?","Juliet",["Juliet","The Nurse","Gloria Capulet","Friar Laurence"]],
+    ["What, drawn, and talk of peace! I hate the word, as I hate hell, all Montagues, and thee.","Tybalt",["Tybalt","Mercutio","Fulgencio Capulet","Captain Prince"]],
+    ["These violent delights have violent ends.","Friar Laurence",["Friar Laurence","The Nurse","Captain Prince","Benvolio"]],
+    ["Hang thee, young baggage! disobedient wretch!","Fulgencio Capulet",["Fulgencio Capulet","Tybalt","Dave Paris","Ted Montague"]],
+    ["Did my heart love till now? forswear it, sight! For I ne'er saw true beauty till this night.","Romeo",["Romeo","Dave Paris","Mercutio","Balthasar"]]];
+  const W={q:"Juliet asks: “wherefore art thou Romeo?” What does she really mean?",a:["Why are you Romeo – a Montague, the son of my family's enemy?","Where are you hiding, Romeo?","Are you really Romeo?","When will you come back, Romeo?"],c:0};
+  let i=0;
+  el.innerHTML=`<div class="scanner"><div class="scan-top"><span>VBPD · CH 7</span><span class="dots" id="dots">${Q.concat([0]).map(()=>'<i></i>').join('')}</span></div>
+    <div class="wave">${Array.from({length:40},(_,k)=>`<i style="animation-delay:${(k*37%100)/100}s"></i>`).join('')}</div>
+    <div class="quote" id="quote"></div><div class="suspects" id="sus"></div><div class="feedback" id="fbk"></div></div>`;
+  const draw=()=>{
+    $$('#dots i').forEach((d,k)=>d.classList.toggle('on',k<i));
+    if(i<Q.length){
+      const q=Q[i]; $('#quote').textContent='“'+q[0]+'”';
+      $('#sus').innerHTML=shuffle(q[2]).map(n=>`<button>${n}</button>`).join('');
+      $$('#sus button').forEach(b=>b.onclick=()=>{
+        if($('#sus .right')) return;
+        if(b.textContent===q[1]){ b.classList.add('right'); SND.play('ok'); fb($('#fbk'),true,'Identified!'); setTimeout(()=>{i++;fb($('#fbk'),true,'');draw()},900) }
+        else { b.classList.add('wrong'); b.disabled=true; fb($('#fbk'),false,wrong(s.id,$('#quote'),'Wrong suspect!')) }
+      });
+    } else {
+      $('#quote').innerHTML=W.q; const order=shuffle([0,1,2,3]);
+      $('#sus').innerHTML=order.map(k=>`<button data-k="${k}" style="font-family:var(--f-ui);font-size:15px;letter-spacing:0;text-align:left">${W.a[k]}</button>`).join('');
+      $('#sus').style.gridTemplateColumns='1fr';
+      $$('#sus button').forEach(b=>b.onclick=()=>{
+        if($('#sus .right')) return;
+        if(+b.dataset.k===W.c){ b.classList.add('right'); SND.play('ok'); $$('#dots i').forEach(d=>d.classList.add('on')); fb($('#fbk'),true,"Correct – 'wherefore' means 'why', not 'where'!"); setTimeout(()=>complete(s),1300) }
+        else { b.classList.add('wrong'); b.disabled=true; fb($('#fbk'),false,wrong(s.id,null,'No – think about what the word "wherefore" means.')) }
+      });
+    }
+  };
+  draw();
+};
+
+/* ---------- 7  Iambic beat ---------- */
+RENDER.s7=(s,el)=>{
+  const LINES=[
+    {who:'Romeo, at the pool',syl:['But','soft','what','light','through','yon','der','win','dow','breaks']},
+    {who:'The Prologue',syl:['Two','house','holds','both','a','like','in','dig','ni','ty']},
+    {who:'Romeo, at the fish tank',syl:['Then','move','not','while','my','prayer’s','ef','fect','I','take']}];
+  el.innerHTML=`<div class="task-title">Part 1 · Mark the stresses</div>
+    <p class="task-help">Tap every syllable that is <b>stressed</b> (da-<b>DUM</b>). Tap again to undo. Use “▶ Play” to hear your rhythm.</p>
+    <div class="parch" id="il">${LINES.map((l,k)=>`<div class="iamb-line" data-k="${k}"><div style="font-size:13px;color:var(--ink-soft)">${l.who}</div>
+      <div class="iamb">${l.syl.map((x,j)=>`<button class="syl" data-j="${j}">${x}</button>`).join('')}</div>
+      <button class="btn small cyan play" style="margin-top:6px">▶ Play</button></div>`).join('')}</div>
+    <div class="actions"><button class="btn" id="chk">Check the beat</button></div><div class="feedback" id="fbk"></div><div id="mc" class="hidden"></div>`;
+  $$('.syl',el).forEach(b=>b.onclick=()=>{ b.classList.toggle('on'); b.closest('.iamb-line').classList.remove('right','wrong'); SND.play(b.classList.contains('on')?'beat':'soft') });
+  $$('.play',el).forEach(p=>p.onclick=()=>{
+    const bs=$$('.syl',p.parentElement); bs.forEach((b,j)=>setTimeout(()=>{ SND.play(b.classList.contains('on')?'beat':'soft'); b.classList.add('beat'); setTimeout(()=>b.classList.remove('beat'),180) },j*260));
+  });
+  $('#chk').onclick=()=>{
+    let bad=0; $$('.iamb-line',el).forEach(line=>{ const ok=$$('.syl',line).every((b,j)=>b.classList.contains('on')===(j%2===1)); line.classList.toggle('right',ok); line.classList.toggle('wrong',!ok); if(!ok)bad++ });
+    if(bad){ fb($('#fbk'),false,wrong(s.id,$('#il'),`${bad} line${bad>1?'s don\'t':' doesn\'t'} have the right beat yet.`)); return }
+    fb($('#fbk'),true,'da-DUM da-DUM da-DUM da-DUM da-DUM – you feel it!'); SND.play('ok'); $('#chk').disabled=true;
+    mcSeq(s,$('#mc'),[{q:'How many syllables does a regular line of iambic pentameter have?',a:['10 (five iambs)','5','14','8'],c:0,ok:'Right – “penta” = five iambs = ten syllables.'}],()=>complete(s));
+  };
+};
+
+/* ---------- 8  Backup message (free writing, auto-checked) ---------- */
+RENDER.s8=(s,el)=>{
+  const ARCH=['thou','thee','thy','thine','art','hath','doth','dost','tis','wherefore','ere','hence','alas','anon','fair','shalt','wilt','nay','aye'];
+  el.innerHTML=`<div class="task-title">Write the backup message</div>
+    <p class="task-help">Write a message from Friar Laurence to Romeo (at least <b>40 words</b>). Modern English is fine – but use at least <b>3 different Shakespearean words</b>, and mention <b>Juliet</b>.</p>
+    <div class="parch"><div class="wordbank">thou · thee · thy · thine · art · hath · doth · dost · ’tis · wherefore · ere · hence · alas · anon · fair · shalt · wilt · nay · aye</div>
+      <textarea class="ta" id="msg" style="margin-top:10px" placeholder="Romeo, …"></textarea>
+      <div class="counters"><span class="counter" id="cW">0 / 40 words</span><span class="counter" id="cA">0 / 3 Shakespearean words</span><span class="counter" id="cJ">mentions Juliet</span></div></div>
+    <p class="task-help" style="margin-top:10px">Your message will appear on your teacher's screen – make it good!</p>
+    <div class="actions"><button class="btn" id="chk" disabled>Send the backup message</button></div><div class="feedback" id="fbk"></div>`;
+  const ta=$('#msg'); ta.value=S.message||'';
+  const upd=()=>{
+    const txt=ta.value, words=(txt.match(/[A-Za-z’']+/g)||[]);
+    const found=new Set(words.map(w=>w.toLowerCase().replace(/[’']/g,'')).filter(w=>ARCH.includes(w)));
+    const wOk=words.length>=40, aOk=found.size>=3, jOk=/juliet/i.test(txt);
+    $('#cW').textContent=`${words.length} / 40 words`; $('#cW').classList.toggle('ok',wOk);
+    $('#cA').textContent=`${found.size} / 3 Shakespearean words`; $('#cA').classList.toggle('ok',aOk);
+    $('#cJ').classList.toggle('ok',jOk); $('#chk').disabled=!(wOk&&aOk&&jOk);
+  };
+  let tt=0; ta.oninput=()=>{ upd(); if(Date.now()-tt>60){tt=Date.now(); SND.play('type')} S.message=ta.value; save() };
+  upd();
+  $('#chk').onclick=()=>{ S.message=ta.value.trim(); save(); fb($('#fbk'),true,'Message sent to Mantua!'); SND.play('ok'); setTimeout(()=>complete(s),900) };
+};
+
+
+/* ---------- 9  Queen Mab's cipher (ROT13) + oxymoron hunt + antithesis ---------- */
+RENDER.s9=(s,el)=>{
+  const PLAIN='MY ONLY LOVE SPRUNG FROM MY ONLY HATE', KEY=13, A='ABCDEFGHIJKLMNOPQRSTUVWXYZ';
+  const enc=PLAIN.replace(/[A-Z]/g,c=>A[(A.indexOf(c)+KEY)%26]);
+  let k=0;
+  const ring=(r,size,cls,fill)=>A.split('').map((c,i)=>{const a=(i/26)*2*Math.PI-Math.PI/2;return `<text x="${150+r*Math.cos(a)}" y="${150+r*Math.sin(a)}" font-size="${size}" fill="${fill}" transform="rotate(${i*360/26} ${150+r*Math.cos(a)} ${150+r*Math.sin(a)})">${c}</text>`}).join('');
+  el.innerHTML=`<div class="task-title">Part 1 · Decode Queen Mab's message</div>
+    <p class="task-help">Mab's key: <b>Juliet's age</b> (she is “not yet fourteen”). Turn the inner wheel to the key. Then find each code letter on the <b style="color:var(--cyan)">outer ring</b> and write down the letter <b style="color:var(--gold)">directly under it</b>.</p>
+    <div class="cipher-wrap">
+      <div><svg class="wheel" viewBox="0 0 300 300" aria-label="cipher wheel">
+        <circle cx="150" cy="150" r="146" fill="#120c1c" stroke="#22e4ff" stroke-width="2" style="filter:drop-shadow(0 0 6px #22e4ff)"/>
+        ${ring(128,17,'outer','#bff7ff')}
+        <g class="inner" id="inner"><circle cx="150" cy="150" r="110" fill="#efe1bf" stroke="#c9ad72" stroke-width="3"/>${ring(96,16,'inner','#2a1c10')}
+          <circle cx="150" cy="150" r="70" fill="#e3cf9f"/><text x="150" y="150" font-size="40" fill="#7a1131">☾</text>
+          <polygon points="150,62 143,76 157,76" fill="#7a1131"/></g>
+        <polygon points="150,2 142,16 158,16" fill="#ff2d87" style="filter:drop-shadow(0 0 4px #ff2d87)"/>
+      </svg>
+      <div class="wheel-ctl"><button class="btn cyan small" id="wl">◀</button><span class="key" id="wk">0</span><button class="btn cyan small" id="wr">▶</button></div></div>
+      <div class="parch"><div style="font-size:13px;color:var(--ink-soft);margin-bottom:6px">MESSAGE IN CODE</div>
+        <div class="code" style="color:#7a1131;text-shadow:none">${enc.split(' ').map(w=>`<span>${w}</span>`).join('')}</div>
+        <div style="font-size:13px;color:var(--ink-soft);margin:14px 0 6px">YOUR DECODED LINE</div>
+        <input class="inp-line" id="dec" autocomplete="off" spellcheck="false" placeholder="M_ ____ …">
+        <div class="actions" style="margin-top:10px"><button class="btn" id="chk1">Check</button></div><div class="feedback" id="fb1"></div></div>
+    </div>
+    <div id="p2" class="hidden">
+      <div class="task-title">Part 2 · Romeo's word pairs</div>
+      <p class="task-help">Before he meets Juliet, Romeo is lovesick for Rosaline and speaks in <b>oxymorons</b> – two opposite ideas squeezed together. Tap <b>all</b> the oxymorons (and only those), then check.</p>
+      <div class="parch"><div class="oxy" id="oxy"></div><div class="actions"><button class="btn" id="chk2">Check</button></div><div class="feedback" id="fb2"></div></div>
+    </div>
+    <div id="mc" class="hidden"></div>`;
+  const setK=n=>{ k=(n+26)%26; $('#inner').style.transform=`rotate(${k*360/26}deg)`; $('#inner').style.transformOrigin='150px 150px'; $('#wk').textContent=k; SND.play('click') };
+  $('#wl').onclick=()=>setK(k-1); $('#wr').onclick=()=>setK(k+1);
+  const norm=v=>v.toUpperCase().replace(/[^A-Z]/g,'');
+  $('#chk1').onclick=()=>{
+    const v=norm($('#dec').value), t=norm(PLAIN);
+    if(v.length<8){ fb($('#fb1'),false,'Write down the whole decoded line first.'); SND.play('bad'); return }
+    let same=0; for(let i=0;i<t.length;i++) if(v[i]===t[i]) same++;
+    if(v===t){ fb($('#fb1'),true,'“My only love sprung from my only hate!” – Juliet, when she finds out who Romeo is.'); SND.play('ok'); $('#chk1').disabled=true; $('#dec').disabled=true;
+      $('#p2').classList.remove('hidden'); $('#p2').scrollIntoView({behavior:'smooth',block:'start'}) }
+    else fb($('#fb1'),false,wrong(s.id,$('#dec'),v.length===t.length&&same>t.length-4?`Almost! ${t.length-same} letter(s) still wrong.`:'Not yet. Is the wheel set to the right key?'));
+  };
+  $('#dec').onkeydown=e=>{ if(e.key==='Enter') $('#chk1').click() };
+  const OX=[["O brawling love",1],["O loving hate",1],["O heavy lightness",1],["serious vanity",1],["feather of lead",1],["bright smoke",1],["cold fire",1],["sick health",1],
+    ["fair Verona",0],["star-cross'd lovers",0],["two blushing pilgrims",0],["a pair of lovers",0],["the fearful passage",0],["holy palmers' kiss",0]];
+  $('#oxy').innerHTML=shuffle(OX).map(o=>`<button data-o="${o[1]}">${o[0]}</button>`).join('');
+  $$('#oxy button').forEach(b=>b.onclick=()=>{ $$('#oxy button').forEach(x=>x.classList.remove('wrong','miss','right')); b.classList.toggle('on'); SND.play('select') });
+  $('#chk2').onclick=()=>{
+    const bs=$$('#oxy button'); let bad=0;
+    bs.forEach(b=>{ const on=b.classList.contains('on'), ox=b.dataset.o==='1'; b.classList.remove('wrong','miss','right');
+      if(on&&!ox){b.classList.add('wrong');bad++} else if(!on&&ox){b.classList.add('miss');bad++} });
+    if(!bad){ bs.forEach(b=>{ if(b.dataset.o==='1') b.classList.add('right') }); fb($('#fb2'),true,'All 8 found! Romeo feels confused – so his language is full of contradictions.'); SND.play('ok'); $('#chk2').disabled=true;
+      mcSeq(s,$('#mc'),[{q:'“My only love sprung from my only hate.” Which stylistic device links this line to Romeo\'s oxymorons?',a:['Antithesis – two opposites (love ↔ hate) are set against each other','Alliteration – the same sound at the start of words','Rhetorical question','Onomatopoeia'],c:0,ok:'Exactly – love and hate are the two poles of the whole play.'}],()=>complete(s)) }
+    else fb($('#fb2'),false,wrong(s.id,$('#oxy'),`${bad} mistake${bad>1?'s':''}: red = not an oxymoron, dashed = an oxymoron you missed.`));
+  };
+};
+
+/* ---------- 10  Mercutio's memory + puns ---------- */
+RENDER.s10=(s,el)=>{
+  const P=[["thou","you"],["wherefore","why"],["anon","soon / at once"],["ere","before"],["hie","hurry"],["'tis","it is"],["morrow","morning"],["hath","has"]];
+  const cards=shuffle(P.flatMap((p,i)=>[{i,t:p[0],m:0},{i,t:p[1],m:1}]));
+  el.innerHTML=`<div class="task-title">Part 1 · Mercutio's memory</div>
+    <p class="task-help">Flip two cards. A Shakespearean word (parchment) and its modern meaning (blue) make a pair. Find all 8 pairs.</p>
+    <div class="memory" id="mem">${cards.map((c,n)=>`<button class="mcard" data-n="${n}" aria-label="card"><div class="in"><div class="f">🎭</div><div class="b ${c.m?'mod':''}">${c.t}</div></div></button>`).join('')}</div>
+    <div class="mem-stats"><span>Pairs <b id="mp" style="color:var(--gold)">0</b>/8</span><span>Moves <b id="mm" style="color:var(--cyan)">0</b></span></div>
+    <div id="mc" class="hidden"></div>`;
+  let open=[], lock=false, pairs=0, moves=0;
+  $$('#mem .mcard').forEach(b=>b.onclick=()=>{
+    if(lock||b.classList.contains('flip')||b.classList.contains('found')) return;
+    b.classList.add('flip'); SND.play('click'); open.push(b);
+    if(open.length<2) return;
+    moves++; $('#mm').textContent=moves;
+    const [a,c]=open, ca=cards[a.dataset.n], cc=cards[c.dataset.n];
+    if(ca.i===cc.i&&ca.m!==cc.m){ a.classList.add('found'); c.classList.add('found'); open=[]; pairs++; $('#mp').textContent=pairs; SND.play('place');
+      if(pairs===P.length){ SND.play('ok'); toast(`All pairs found in ${moves} moves!`);
+        setTimeout(()=>mcSeq(s,$('#mc'),[
+          {q:'Dying, Mercutio jokes: “Ask for me tomorrow, and you shall find me a grave man.” Why is “grave” a pun?',a:['“Grave” means serious – and tomorrow he will be lying in a grave, dead','“Grave” is an old word for “happy”','He wants Romeo to dig a grave for Tybalt','It rhymes with “brave”'],c:0,ok:'Yes – even when he is dying, Mercutio cannot stop playing with words.'},
+          {q:'Mercutio also shouts: “A plague o\' both your houses!” What does he mean?',a:['He curses BOTH families – their feud has killed him','He wishes a disease on Tybalt only','He wants both houses to be sold','He is talking about the Capulet mansion and the church'],c:0,ok:'Right – and his curse comes true for both houses.'}],()=>complete(s)),700) }
+    } else { lock=true; setTimeout(()=>{ a.classList.remove('flip'); c.classList.remove('flip'); open=[]; lock=false },950) }
+  });
+};
+
+/* ---------- 11  Courtroom: evidence board + verdict ---------- */
+RENDER.s11=(s,el)=>{
+  const SUS=[["friar","Friar Laurence","✝️"],["nurse","The Nurse","🧺"],["capulet","Fulgencio Capulet","🥃"],["tybalt","Tybalt","🐈‍⬛"],["romeo","Romeo","🛡️"],["mercutio","Mercutio","🎭"]];
+  const EV=[["Married two teenagers in secret after knowing them for just one day.","friar"],["Gave Juliet a potion that makes her look dead.","friar"],
+    ["Carried Romeo's messages to Juliet – then told her to forget him and marry Paris.","nurse"],["Threatened to throw Juliet out of the house if she refused to marry Paris.","capulet"],
+    ["Wanted to kill Romeo just for coming to the Capulet party.","tybalt"],["Fatally wounded Mercutio during the fight on the beach.","tybalt"],
+    ["Killed Tybalt in a rage – only hours after marrying Juliet, Tybalt's cousin.","romeo"],["Provoked Tybalt and started the fight on the beach.","mercutio"]];
+  el.innerHTML=`<div class="task-title">Part 1 · Pin the evidence</div>
+    <p class="task-help">Drag every evidence card onto the person who did it (or tap a card, then tap a person). Some people get more than one card.</p>
+    <div class="cards bank" id="pool">${shuffle(EV).map(e=>`<div class="ev" data-h="${e[1]}">${e[0]}</div>`).join('')}</div>
+    <div class="suspects-board">${SUS.map(x=>`<div class="sus" data-z="${x[0]}"><h4><i>${x[2]}</i>${x[1]}</h4><div class="cards"></div></div>`).join('')}</div>
+    <div class="actions"><button class="btn" id="chk">Check the evidence</button></div><div class="feedback" id="fbk"></div>
+    <div id="p2" class="hidden">
+      <div class="task-title">Part 2 · Your verdict</div>
+      <p class="task-help">Now the court wants your opinion. Who is <b>most</b> to blame for the deaths of Romeo and Juliet? Choose one – then justify your verdict in at least <b>25 words</b> and use the word <b>because</b>. Your verdict will appear on your teacher's screen.</p>
+      <div class="parch"><div class="verdict" id="vd">${SUS.map(x=>`<button data-v="${x[1]}">${x[2]} ${x[1]}</button>`).join('')}<button data-v="Fate / the stars">✨ Fate / the stars</button><button data-v="The feud of both families">🔥 The family feud</button></div>
+        <textarea class="ta" id="why" maxlength="900" style="margin-top:12px;min-height:120px" placeholder="We think … is most to blame because …"></textarea>
+        <div class="counters"><span class="counter" id="cV">verdict chosen</span><span class="counter" id="cW">0 / 25 words</span><span class="counter" id="cB">uses “because”</span></div>
+        <div class="actions"><button class="btn" id="send" disabled>⚖️ Announce the verdict</button></div></div>
+    </div>`;
+  dnd(el,{item:'.ev',drop:'.sus, #pool',onDrop:(card,d)=>{ (d.id==='pool'?d:d.querySelector('.cards')).appendChild(card); card.classList.remove('wrong') }});
+  $('#chk').onclick=()=>{
+    if($('#pool').children.length){ fb($('#fbk'),false,`Pin all evidence first (${$('#pool').children.length} left).`); SND.play('bad'); return }
+    let bad=0; $$('.sus',el).forEach(z=>$$('.ev',z).forEach(c=>{ const w=c.dataset.h!==z.dataset.z; c.classList.toggle('wrong',w); if(w)bad++ }));
+    if(bad){ fb($('#fbk'),false,wrong(s.id,el.querySelector('.suspects-board'),`${bad} card${bad>1?'s are':' is'} pinned to the wrong person (marked red).`)); return }
+    fb($('#fbk'),true,'The evidence is complete. Now – who is guilty?'); SND.play('ok'); $('#chk').disabled=true; $$('.ev',el).forEach(c=>c.style.pointerEvents='none');
+    $('#p2').classList.remove('hidden'); $('#p2').scrollIntoView({behavior:'smooth',block:'start'});
+  };
+  let who=null; const ta=$('#why');
+  const upd=()=>{ const n=(ta.value.match(/[A-Za-z’']+/g)||[]).length, bc=/\bbecause\b/i.test(ta.value);
+    $('#cV').classList.toggle('ok',!!who); $('#cW').textContent=`${n} / 25 words`; $('#cW').classList.toggle('ok',n>=25); $('#cB').classList.toggle('ok',bc);
+    $('#send').disabled=!(who&&n>=25&&bc) };
+  $$('#vd button').forEach(b=>b.onclick=()=>{ $$('#vd button').forEach(x=>x.classList.remove('on')); b.classList.add('on'); who=b.dataset.v; SND.play('select'); upd() });
+  let tt=0; ta.oninput=()=>{ upd(); if(Date.now()-tt>60){tt=Date.now(); SND.play('type')} };
+  $('#send').onclick=()=>{ S.verdict={who,why:ta.value.trim()}; save(); SND.play('ok'); setTimeout(()=>complete(s),500) };
+};
+
+
+/* ---------- 12  The Friar's vault: sliding stained-glass puzzle + letter lock + door ---------- */
+RENDER.s12=(s,el)=>{
+  const CODE='FOOL', AZ='ABCDEFGHIJKLMNOPQRSTUVWXYZ';
+  // the stained-glass window (own SVG design) – contains the clue
+  const glass=`<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 300 300'>
+    <defs><radialGradient id='g' cx='50%' cy='40%' r='70%'><stop offset='0' stop-color='#fff4c9'/><stop offset='1' stop-color='#d99a2b'/></radialGradient></defs>
+    <rect width='300' height='300' fill='#1b1030'/>
+    <path d='M0 0H100L60 70ZM100 0H200L150 60ZM200 0H300L240 70Z' fill='#2f6fd6'/><path d='M0 0L60 70L0 110Z M300 0L240 70L300 110Z' fill='#7a1131'/>
+    <path d='M0 110L60 70L100 0L150 60L200 0L240 70L300 110V190H0Z' fill='#1f5a3a'/>
+    <path d='M0 190H300V300H0Z' fill='#5a2a86'/><path d='M0 300L80 190H220L300 300Z' fill='#2f6fd6'/><path d='M80 190L150 300L220 190Z' fill='#d6352f'/>
+    <circle cx='150' cy='118' r='86' fill='url(#g)' stroke='#2a1c10' stroke-width='6'/>
+    <circle cx='150' cy='118' r='78' fill='none' stroke='#7a1131' stroke-width='2' stroke-dasharray='5 6'/>
+    <text x='150' y='76' font-family='Georgia,serif' font-size='13' text-anchor='middle' fill='#3a1408' font-style='italic'>Romeo, after Tybalt:</text>
+    <text x='150' y='103' font-family='Georgia,serif' font-size='24' text-anchor='middle' fill='#3a1408'>“O, I am</text>
+    <text x='150' y='131' font-family='Georgia,serif' font-size='24' text-anchor='middle' fill='#3a1408'>fortune's</text>
+    <text x='150' y='164' font-family='Georgia,serif' font-size='27' text-anchor='middle' fill='#7a1131' font-weight='bold'>_ _ _ _ !”</text>
+    <path d='M150 210l-10 22h20z M150 240v34 M134 254h32' stroke='#f6c55f' stroke-width='5' fill='#f6c55f'/>
+    <g stroke='#120a08' stroke-width='5' fill='none'><path d='M0 110L60 70L100 0M300 110L240 70L200 0M100 0L150 60L200 0M0 190H300M80 190L0 300M220 190L300 300M80 190L150 300L220 190'/></g>
+    <rect x='3' y='3' width='294' height='294' fill='none' stroke='#120a08' stroke-width='6'/></svg>`;
+  const url="url('data:image/svg+xml;utf8,"+encodeURIComponent(glass).replace(/'/g,'%27').replace(/\(/g,'%28').replace(/\)/g,'%29')+"')";
+  el.innerHTML=`<div class="task-title">Part 1 · Repair the window – Part 2 · Open the lock</div>
+    <p class="task-help">Tap a glass tile next to the empty space to slide it. When the window is complete, it tells you the 4-letter code. Then turn the rings of the lock (tap ▲▼ or swipe the rings).</p>
+    <div class="vault">
+      <div><div class="slide" id="sl"></div><div class="slide-info"><span>Moves <b id="mv" style="color:var(--cyan)">0</b></span><span id="slState">Broken window</span></div></div>
+      <div><div class="lockbox"><div style="text-align:center;font-family:var(--f-head);letter-spacing:.15em;color:#c9d1db">VAULT LOCK</div>
+        <div class="rings" id="rings"></div>
+        <div style="text-align:center"><button class="btn gold" id="open">🗝️ Open the vault</button></div>
+        <div class="feedback" id="fbk" style="text-align:center"></div></div>
+        <div class="doorwrap" id="door"><div class="glow">✉️</div><div class="door l"></div><div class="door r"></div></div></div>
+    </div>
+    <div id="mc" class="hidden"></div>`;
+  // ---- sliding puzzle (3x3, always solvable: shuffled by random legal moves) ----
+  const sl=$('#sl'); let pos=[0,1,2,3,4,5,6,7,8]; // pos[cell]=tile (8 = empty)
+  const nb=c=>[c-3,c+3,(c%3)?c-1:-1,(c%3<2)?c+1:-1].filter(x=>x>=0&&x<9);
+  let e=8,prev=-1; for(let k=0;k<60;k++){ const opts=nb(e).filter(x=>x!==prev); const c=opts[Math.floor(Math.random()*opts.length)]; [pos[e],pos[c]]=[pos[c],pos[e]]; prev=e; e=c }
+  if(pos.every((t,i)=>t===i)){ [pos[7],pos[8]]=[pos[8],pos[7]]; [pos[7],pos[4]]=[pos[4],pos[7]] }
+  const tiles={};
+  for(let t=0;t<8;t++){ const d=document.createElement('div'); d.className='tile'; d.dataset.t=t;
+    d.innerHTML=`<div class="g" style="background-image:${url};background-position:${(t%3)*50}% ${Math.floor(t/3)*50}%"></div><span class="nb">${t+1}</span>`; sl.appendChild(d); tiles[t]=d }
+  let moves=0, solved=false;
+  const place=()=>{ pos.forEach((t,c)=>{ if(t<8){ tiles[t].style.left=(c%3)*33.333+'%'; tiles[t].style.top=Math.floor(c/3)*33.333+'%' } }) };
+  place();
+  const tryMove=t=>{
+    if(solved) return; const c=pos.indexOf(t), em=pos.indexOf(8);
+    if(!nb(em).includes(c)){ SND.play('soft'); return }
+    [pos[c],pos[em]]=[pos[em],pos[c]]; moves++; $('#mv').textContent=moves; SND.play('tile'); place();
+    if(pos.every((x,i)=>x===i)){ solved=true; sl.classList.add('done');
+      const last=document.createElement('div'); last.className='tile'; last.style.left='66.666%'; last.style.top='66.666%';
+      last.innerHTML=`<div class="g" style="background-image:${url};background-position:100% 100%"></div>`; sl.appendChild(last);
+      $('#slState').textContent='Window repaired!'; $('#slState').style.color='var(--gold)'; SND.play('ok'); toast('The window is whole again – read it!') }
+  };
+  // tap, or swipe a tile towards the gap
+  sl.addEventListener('pointerdown',ev=>{ const tl=ev.target.closest('.tile'); if(!tl||!tl.dataset.t) return; ev.preventDefault(); tryMove(+tl.dataset.t) });
+  // ---- letter lock with 4 rings ----
+  const val=[0,0,0,0].map(()=>Math.floor(Math.random()*26));
+  $('#rings').innerHTML=val.map((v,i)=>`<div class="ring" data-i="${i}"><button data-d="-1" aria-label="up">▲</button><div class="win"><div class="strip"></div></div><button data-d="1" aria-label="down">▼</button></div>`).join('');
+  const draw=i=>{ const r=$(`.ring[data-i="${i}"] .strip`); const v=val[i];
+    r.innerHTML=[-1,0,1].map(k=>`<span class="${k===0?'c':''}">${AZ[(v+k+26)%26]}</span>`).join(''); r.style.transform='translateY(1px)' };
+  const turn=(i,d)=>{ val[i]=(val[i]+d+26)%26; draw(i); SND.play('tick'); $('#fbk').textContent='' };
+  val.forEach((v,i)=>draw(i));
+  $$('#rings .ring').forEach(rg=>{ const i=+rg.dataset.i;
+    rg.querySelectorAll('button').forEach(b=>b.onclick=()=>turn(i,+b.dataset.d));
+    const w=rg.querySelector('.win'); let y0=null;
+    w.addEventListener('pointerdown',ev=>{ ev.preventDefault(); y0=ev.clientY; w.setPointerCapture&&w.setPointerCapture(ev.pointerId) });
+    w.addEventListener('pointermove',ev=>{ if(y0===null) return; const dy=ev.clientY-y0; if(Math.abs(dy)>=24){ turn(i,dy<0?1:-1); y0=ev.clientY } });
+    const end=()=>y0=null; w.addEventListener('pointerup',end); w.addEventListener('pointercancel',end);
+    w.addEventListener('wheel',ev=>{ ev.preventDefault(); turn(i,ev.deltaY>0?1:-1) },{passive:false});
+  });
+  $('#open').onclick=()=>{
+    const word=val.map(v=>AZ[v]).join('');
+    if(word!==CODE){ fb($('#fbk'),false,wrong(s.id,$('.lockbox'),`“${word}” – the lock does not move.`)); return }
+    $('#open').disabled=true; $$('#rings button').forEach(b=>b.disabled=true);
+    fb($('#fbk'),true,'Click… clack… the bolts slide back!'); SND.play('door'); $('#door').classList.add('open');
+    setTimeout(()=>mcSeq(s,$('#mc'),[{q:'“O, I am fortune\'s fool!” – what does Romeo mean?',a:['He feels like a toy of fate: luck (fortune) is playing a cruel game with him','He thinks he is very lucky','He wants to become a jester at the party','He is angry at Juliet for tricking him'],c:0,ok:'Exactly – once again, the play asks: fate or our own choices?'}],()=>complete(s)),2300);
+  };
+};
+
+/* =====================================================================
+   FINAL – rebuild the letter and deliver it
+   ===================================================================== */
+function openFinal(){
+  const el=$('#station');
+  let order=shuffle(LETTER.map((_,i)=>i)); if(order.every((v,i)=>v===i)) order.reverse();
+  el.innerHTML=`<div class="st-head"><span class="ico">✉️</span><div><div class="place">Final destination · Post Haste Dispatch</div><h2 class="neon-title">Deliver the letter</h2></div></div>
+    <div class="parch"><p class="story" style="margin:0">You have all twelve pieces! But they are still in the wrong order – and a confused letter is a dangerous letter.
+      Put Friar Laurence's letter back together, then send the Post Haste truck to Mantua. Hurry – Romeo is already on his way to the church!</p></div>
+    <div class="task-title">Rebuild the letter</div><p class="task-help">Drag the pieces (or use ▲▼). The greeting comes first, the signature last.</p>
+    <ul class="sort letter" id="lt">${order.map(i=>`<li data-i="${i}"><span class="grip">⠿</span><span class="day"></span><span class="txt">${LETTER[i]}</span><span class="arr"><button data-mv="up">▲</button><button data-mv="down">▼</button></span></li>`).join('')}</ul>
+    <div class="actions"><button class="btn" id="chk">Seal the letter</button><button class="btn cyan small" id="backBtn">← Map</button></div><div class="feedback" id="fbk"></div>
+    <div id="deliver" class="hidden" style="text-align:center;margin-top:20px"><button class="btn gold" style="font-size:30px;padding:14px 34px" id="go">🚚 DELIVER IT NOW!</button></div>`;
+  const ul=$('#lt'); renumber(ul); sortable(ul,()=>renumber(ul));
+  $('#backBtn').onclick=()=>{renderHub();show('hub')};
+  let fw=0;
+  $('#chk').onclick=()=>{
+    let ok=0; [...ul.children].forEach((li,i)=>{ const r=+li.dataset.i===i; li.classList.toggle('right',r); li.classList.toggle('wrong',!r); if(r)ok++ });
+    if(ok===LETTER.length){ fb($('#fbk'),true,'The letter makes sense again. Seal it and send it!'); SND.play('ok'); $('#chk').disabled=true; $('#deliver').classList.remove('hidden'); $('#deliver').scrollIntoView({behavior:'smooth'}) }
+    else { fw++; SND.play('bad'); ul.classList.remove('shake'); void ul.offsetWidth; ul.classList.add('shake'); fb($('#fbk'),false,`${ok} of 12 pieces are in the right place (green). Read carefully – what has to come before what?`) }
+  };
+  $('#go').onclick=()=>{
+    S.finishedAt=Date.now(); S.finalDone=true; S.onTime=remainingMs()>0;
+    S.finalPts=Math.max(50,FINAL_BASE-fw*10);
+    S.bonus=S.onTime?Math.floor(remainingMs()/60000)*TIME_BONUS_PER_MIN:0;
+    save(); sync(); updateBar(); renderEnding(true);
+  };
+  show('station');
+}
+
+function newGame(){
+  const m=modal(`<h2 style="font-size:28px">Start a new game?</h2><p class="story" style="font-size:17px">This device goes back to the start screen. Your old result stays on the leaderboard.</p>
+    <div class="actions" style="justify-content:flex-end"><button class="btn cyan small" id="nNo">Cancel</button><button class="btn small" id="nYes">New game</button></div>`);
+  $('#nNo',m).onclick=closeModal;
+  $('#nYes',m).onclick=()=>{ try{ localStorage.removeItem(STORE) }catch(e){} location.href=location.pathname+location.search };
+}
+function renderEnding(animate){
+  const el=$('#ending'), on=S.onTime;
+  const used=S.finishedAt-S.startedAt, mm=Math.floor(used/60000), ss=Math.floor(used%60000/1000);
+  const rankPill=API&&!TEST_MODE?`<div class="pill" style="font-size:30px;border-color:var(--pink)"><small>Place</small><span id="endRank">${lastRankNo||'…'}</span></div>`:'';
+  if(S.ended&&!S.finalDone){
+    el.innerHTML=`<div class="ending">
+      <div class="kicker" style="margin-top:30px">Mission stopped</div>
+      <h2 class="neon-title" style="font-size:clamp(44px,9vw,86px)">GAME OVER</h2>
+      <div class="parch" style="text-align:left;margin-top:18px"><div class="seal">⏹</div>
+        <p class="story">Your team has stopped the delivery after <b>${doneCount()} of ${STATIONS.length}</b> locations. The torn letter stays in your courier bag – and somewhere in Verona Beach, Romeo is still waiting for news…</p></div>
+      <div style="display:flex;gap:14px;justify-content:center;flex-wrap:wrap;margin:22px 0">
+        <div class="pill" style="font-size:30px;border-color:var(--gold);color:var(--gold)"><small>Total</small>${totalPts()} pts</div>
+        <div class="pill" style="font-size:30px;border-color:var(--cyan)"><small>Time</small>${String(mm).padStart(2,'0')}:${String(ss).padStart(2,'0')}</div>
+        ${rankPill}</div>
+      <div class="actions" style="justify-content:center"><button class="btn small" id="newGame">↺ Start a new game</button></div></div>`;
+    $('#newGame').onclick=newGame; show('ending'); setTimeout(fetchRank,1500);
+    if(animate) SND.play('bad'); return;
+  }
+  el.innerHTML=`<div class="ending">
+    <div class="truck">🚚💨</div>
+    <div class="kicker" style="margin-top:10px">${on?'Delivered in time':'Delivered… too late?'}</div>
+    <h2 class="neon-title" style="font-size:clamp(44px,9vw,86px)">${on?'THE LETTER ARRIVED':'TOO LATE'}</h2>
+    <div class="parch" style="text-align:left;margin-top:18px"><div class="seal">${on?'♥':'✝'}</div>
+      ${on?`<p class="story">The Post Haste truck screeches to a halt in front of a trailer in the desert. Romeo reads the letter – twice. He does <em>not</em> buy poison. He does <em>not</em> race to the church in despair. He waits, in the dark church, among a hundred candles.</p>
+      <p class="story">Juliet opens her eyes. Romeo is there. <strong>For once, the stars did not win.</strong></p>`
+      :`<p class="story">The Post Haste truck arrives in Mantua – but the trailer is empty. Balthasar's news was faster. Romeo has already bought poison and is on his way to the church.</p>
+      <p class="story">You recovered the letter, but time ran out. <strong>Maybe Shakespeare was right – maybe these lovers really were “star-cross'd”.</strong></p>`}
+    </div>
+    <div style="display:flex;gap:14px;justify-content:center;flex-wrap:wrap;margin:22px 0">
+      <div class="pill" style="font-size:30px;border-color:var(--gold);color:var(--gold)"><small>Total</small>${totalPts()} pts</div>
+      <div class="pill" style="font-size:30px;border-color:var(--cyan)"><small>Time</small>${String(mm).padStart(2,'0')}:${String(ss).padStart(2,'0')}</div>
+      <div class="pill" style="font-size:30px"><small>Hints</small>${hintsUsed()}</div>
+      ${S.bonus?`<div class="pill" style="font-size:30px;border-color:var(--green);color:var(--green)"><small>Time bonus</small>+${S.bonus}</div>`:''}
+      ${rankPill}
+    </div>
+    <div class="parch reflect"><h3 style="font-size:26px">While you wait for the other teams – discuss:</h3>
+      <ol class="story" style="font-size:18px">
+        <li>Would a happy ending make the story better or worse? What would we lose?</li>
+        <li>Shakespeare calls the lovers “star-cross'd”. Is their death caused by <em>fate</em> or by people's <em>choices</em>? Find two examples for each.</li>
+        <li>Compare your court verdict with another team's. Who has the stronger argument – and why?</li>
+        <li>Why do you think Luhrmann made a delivery service fail, instead of a monk like Friar John?</li>
+      </ol></div>
+    <div class="actions" style="justify-content:center"><button class="btn cyan small" id="toMap">← Back to the map</button><button class="btn small" id="newGame">↺ Start a new game</button></div>
+  </div>`;
+  $('#toMap').onclick=()=>{renderHub();show('hub')};
+  $('#newGame').onclick=newGame; setTimeout(fetchRank,1500);
+  show('ending');
+  if(animate){ SND.play(on?'fanfare':'bad'); if(on) confetti() }
+}
+function confetti(){
+  const cols=['#ff2d87','#22e4ff','#f6c55f','#4dff9a','#fff'];
+  for(let i=0;i<90;i++){ const c=document.createElement('div'); c.className='confetti'; c.style.left=Math.random()*100+'vw'; c.style.background=cols[i%cols.length];
+    c.style.animationDuration=(2.5+Math.random()*2.5)+'s'; c.style.animationDelay=Math.random()*1.2+'s'; document.body.appendChild(c); setTimeout(()=>c.remove(),6000) }
+}
+
+/* =====================================================================
+   BOOT
+   ===================================================================== */
+setNet('');
+function startTest(){
+  document.body.classList.add('test'); $('#testbar').classList.remove('hidden');
+  try{ localStorage.removeItem(STORE) }catch(e){}
+  S=blank('🧪 Test mode',1); S.round='test'; renderHub();
+  const i=STATIONS.findIndex(x=>x.id===TEST_ID);
+  if(i>-1) openStation(i); else if(TEST_ID==='final') openFinal(); else show('hub');
+  $('#testReset').onclick=()=>{ S=blank('🧪 Test mode',1); S.round='test'; save(); renderHub(); show('hub'); toast('All rooms reset.') };
+  $('#testBack').onclick=()=>{ SND.stopMusic(); location.href='lehrer.html' };
+}
+if(TEST_MODE){
+  (async()=>{ if(await teacherOk()) startTest();
+    else pwModal('Test mode','Enter the teacher password to test the rooms.','Start test',startTest) })();
+} else if(S){ renderHub(); show((S.finalDone||S.ended)?'ending':'hub'); if(S.finalDone||S.ended) renderEnding(false); sync(); setTimeout(fetchRank,2000);
+  // first interaction resumes audio (browsers block autoplay)
+  // sound is re-activated by the global tap listener above (Safari needs a real tap)
+}
+</script>
+</body>
+</html>
+

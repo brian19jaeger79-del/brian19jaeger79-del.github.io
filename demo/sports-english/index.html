@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="de">
+<head><meta name="robots" content="noindex"><script src="/demo/demo-mode.js"></script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Sports English · Coach Mode</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Work+Sans:wght@500;700;900&display=swap" rel="stylesheet">
+<style>
+/* VOICE: britischer Fußballtrainer am Spielfeldrand – knapp, motivierend, mit Pfeife
+   IDEA: Englisch in Bewegung: Kommandos hören, verstehen, ausführen („Coach says …“)
+   COLOUR/TYPE: Trikot-Navy, Rasengrün, Union-Jack-Rot, Kreideweiß; Anton + Work Sans */
+:root{--navy:#0b1f4b;--navy2:#13306e;--green:#1fa45a;--red:#e2363a;--chalk:#fdfdf8;--ink:#0b1f4b;--mut:#6a7896;--line:#e2e7f2}
+*{box-sizing:border-box;min-width:0}
+html{background:var(--navy)}
+body{margin:0;color:#fff;font:17px/1.5 "Work Sans",system-ui,sans-serif;min-height:100vh;background:linear-gradient(165deg,var(--navy2),var(--navy) 60%)}
+.wrap{max-width:1100px;margin:0 auto;padding:16px max(3vw,14px) 50px}
+a{color:#9fe3bc}
+.top{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.back{font-weight:700;text-decoration:none}
+.pill{border:2px solid rgba(255,255,255,.25);background:rgba(255,255,255,.08);border-radius:999px;padding:6px 14px;font:700 14px "Work Sans";color:#fff;cursor:pointer}
+h1{font:400 clamp(44px,8vw,96px)/.95 Anton;text-transform:uppercase;margin:20px 0 6px;letter-spacing:.01em}
+h1 span{color:var(--green)}
+.stripe{height:8px;width:180px;background:linear-gradient(90deg,#fff 0 33%,var(--red) 33% 66%,#fff 66%);border-radius:4px;margin-bottom:12px}
+.lede{opacity:.85;max-width:640px}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin:18px 0}
+.tabs button{border:0;background:rgba(255,255,255,.1);color:#fff;border-radius:12px;padding:12px 18px;font:400 20px Anton;letter-spacing:.04em;text-transform:uppercase;cursor:pointer}
+.tabs button[aria-selected=true]{background:var(--green)}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}
+.chips button{border:2px solid rgba(255,255,255,.25);background:transparent;color:#fff;border-radius:999px;padding:7px 14px;font:700 15px "Work Sans";cursor:pointer}
+.chips button[aria-pressed=true]{background:#fff;color:var(--navy);border-color:#fff}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px}
+.card{display:grid;grid-template-columns:46px 1fr 40px;gap:10px;align-items:center;text-align:left;background:var(--chalk);color:var(--ink);border:0;border-radius:16px;padding:12px;cursor:pointer;font:inherit;box-shadow:0 5px 0 rgba(0,0,0,.25)}
+.card:active{transform:translateY(3px);box-shadow:0 2px 0 rgba(0,0,0,.25)}
+.card .e{font-size:32px;text-align:center}
+.card b{display:block;font-weight:900;font-size:18px;line-height:1.2}
+.card small{color:var(--mut);font-weight:500}
+.card .sp{font-size:20px;opacity:.6}
+.card.on{outline:4px solid var(--green)}
+/* Coach says */
+.pitch{position:relative;border-radius:24px;min-height:62vh;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:24px;overflow:hidden;
+  background:repeating-linear-gradient(90deg,#1c8f4f 0 70px,#1a8549 70px 140px);box-shadow:inset 0 0 0 6px rgba(255,255,255,.7)}
+.pitch::before{content:"";position:absolute;left:50%;top:50%;width:200px;height:200px;margin:-100px 0 0 -100px;border:6px solid rgba(255,255,255,.35);border-radius:50%}
+.pitch::after{content:"";position:absolute;left:50%;top:0;bottom:0;width:6px;margin-left:-3px;background:rgba(255,255,255,.35)}
+.cmd{position:relative;z-index:1;font:400 clamp(40px,8vw,104px)/1.05 Anton;text-transform:uppercase;text-shadow:0 6px 0 rgba(0,0,0,.25);max-width:100%}
+.cmd .cs{display:block;color:#ffe066;font-size:.55em}
+.cmd .no{display:block;color:#ffb3b3;font-size:.4em}
+.de{position:relative;z-index:1;font:700 clamp(18px,2.6vw,26px) "Work Sans";opacity:.85;margin-top:10px}
+.emo{position:relative;z-index:1;font-size:clamp(50px,9vw,96px);line-height:1}
+.ctrl{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-top:16px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:54px;padding:0 22px;border-radius:14px;border:0;background:var(--red);color:#fff;font:400 22px Anton;letter-spacing:.04em;text-transform:uppercase;cursor:pointer;box-shadow:0 5px 0 #8f1d20}
+.btn:active{transform:translateY(4px);box-shadow:0 1px 0 #8f1d20}
+.btn.w{background:#fff;color:var(--navy);box-shadow:0 5px 0 rgba(0,0,0,.25)}
+select{font:700 16px "Work Sans";border-radius:12px;padding:10px;border:0}
+/* Quiz */
+.quiz{background:var(--chalk);color:var(--ink);border-radius:24px;padding:clamp(18px,3vw,30px);text-align:center}
+.qq{font:400 clamp(30px,5vw,56px)/1.1 Anton;text-transform:uppercase;margin:6px 0 4px}
+.score{font:400 24px Anton;color:var(--green)}
+.opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px;margin-top:16px}
+.opts button{min-height:62px;border-radius:14px;border:3px solid var(--line);background:#fff;font:700 19px "Work Sans";cursor:pointer;color:var(--ink)}
+.opts button.ok{border-color:var(--green);background:#e3f6eb}.opts button.no{border-color:var(--red);background:#fde6e6}
+.full .top,.full h1,.full .stripe,.full .lede,.full .tabs,.full .chips{display:none}.full .pitch{min-height:92vh}
+</style>
+</head>
+<body>
+<script src="/demo/warp-in.js"></script>
+<div class="wrap">
+  <div class="top"><a class="back" href="/demo/#sport">← Lerngalaxie</a><button class="pill" id="sound"></button></div>
+  <h1>Sports <span>English</span></h1><div class="stripe"></div>
+  <p class="lede">Englisch im Sportunterricht: Kommandos und Wörter hören, verstehen, ausführen. Mit „Coach says …“ – dem Simon-says-Spiel für die Halle.</p>
+  <div class="tabs"><button data-v="book">📖 Phrasebook</button><button data-v="coach">📣 Coach says</button><button data-v="quiz">🎯 Quiz</button></div>
+  <div class="chips" id="cats"></div>
+  <main id="app"></main>
+</div>
+<script src="/demo/lib/lw-kit.js"></script>
+<script>
+{
+const $=s=>document.querySelector(s),app=$("#app"),esc=LW.esc,S=LW.sfx;
+const L=(s)=>s.trim().split("\n").map(l=>{const [e,en,de]=l.split("|").map(x=>x.trim());return{e,en,de};});
+const CATS={
+ cmd:{label:"📣 Commands",cmd:1,l:L(`🧍|Line up!|Aufstellen!
+👫|Get into pairs.|Bildet Paare.
+⭕|Form a circle.|Bildet einen Kreis.
+🏃|Jog slowly around the gym.|Lauft locker durch die Halle.
+🔄|Change direction!|Richtungswechsel!
+🧊|Freeze!|Einfrieren – nicht bewegen!
+🪑|Sit down.|Setzt euch hin.
+⬆️|Stand up.|Steht auf.
+🦶|Touch your toes.|Berührt eure Zehen.
+🦘|Jump on the spot.|Springt auf der Stelle.
+🙌|Hands up!|Hände hoch!
+🛌|Lie down on your back.|Legt euch auf den Rücken.
+🧱|Run to the wall and back.|Lauft zur Wand und zurück.
+🐸|Hop on one leg.|Hüpft auf einem Bein.
+👏|Clap your hands three times.|Klatscht dreimal in die Hände.
+🌀|Turn around.|Dreht euch um.
+🧘|Stretch your arms.|Dehnt eure Arme.
+↔️|Swap places with your partner.|Tauscht die Plätze mit eurem Partner.
+🐢|Walk backwards.|Geht rückwärts.
+⚡|Sprint to the line!|Sprintet zur Linie!
+🦩|Stand on one leg.|Steht auf einem Bein.
+🏁|On your marks, get set, go!|Auf die Plätze, fertig, los!`)},
+ ball:{label:"⚽ Ball games",l:L(`🤾|Pass the ball.|Spiel den Ball ab.
+🎯|Shoot!|Schieß! / Wirf!
+⚽|Dribble the ball.|Dribble den Ball.
+🤲|Catch!|Fang!
+🏀|Bounce the ball.|Prell den Ball.
+🧠|Head the ball.|Köpf den Ball.
+🛡️|Defend!|Verteidigt!
+👀|Mark your opponent.|Deckt euren Gegenspieler.
+🥅|goal|Tor
+🧤|goalkeeper|Torwart
+🟨|foul|Foul
+⚪|kick-off|Anstoß
+🎳|penalty|Elfmeter / Strafwurf
+🏐|serve|Aufschlag
+🙋|I'm free!|Ich bin frei!
+🔁|Switch sides.|Seitenwechsel.
+👕|team-mate|Mitspieler
+🆚|opponent|Gegner`)},
+ body:{label:"🦵 Body",l:L(`🦵|knee|Knie
+🦶|ankle|Knöchel
+💪|shoulder|Schulter
+🦾|elbow|Ellbogen
+✋|wrist|Handgelenk
+🍑|hip|Hüfte
+🍗|thigh|Oberschenkel
+🦿|calf|Wade
+🔙|back|Rücken
+🦒|neck|Nacken
+👣|heel|Ferse
+🫀|muscle|Muskel
+🫁|to breathe|atmen
+🩹|I've hurt my ankle.|Ich habe mir den Knöchel verletzt.`)},
+ kit:{label:"🧺 Equipment",l:L(`🟦|mat|Matte
+🪵|bench|Bank
+🪢|rope|Seil
+📦|vaulting box|Kasten
+⭕|hoop|Reifen
+🔺|cone|Hütchen
+🦺|bib|Leibchen
+📯|whistle|Pfeife
+🪜|wall bars|Sprossenwand
+🤸|springboard|Sprungbrett
+💍|rings|Ringe
+🏸|racket|Schläger
+🥅|net|Netz
+⏱️|stopwatch|Stoppuhr`)},
+ fair:{label:"🤝 Fair play",l:L(`👏|Well done!|Gut gemacht!
+👍|Good job!|Super!
+🔥|Keep going!|Weiter so! / Nicht aufhören!
+💪|Nice try!|Guter Versuch!
+🤝|Shake hands.|Gebt euch die Hand.
+🙏|Sorry, my fault.|Sorry, mein Fehler.
+🩺|Are you okay?|Alles okay?
+💧|Take a break.|Macht eine Pause.
+📣|Let's go, team!|Los geht's, Team!
+🏆|Never give up!|Gib niemals auf!
+😊|Good game!|Gutes Spiel!
+🫡|That was fair.|Das war fair.`)},
+ dir:{label:"🧭 Directions",l:L(`⬅️|left|links
+➡️|right|rechts
+⬆️|forwards|vorwärts
+⬇️|backwards|rückwärts
+↔️|sideways|seitwärts
+🔙|behind|hinter
+🔜|in front of|vor
+🤝|next to|neben
+↗️|diagonally|diagonal
+🔃|clockwise|im Uhrzeigersinn
+🔄|anticlockwise|gegen den Uhrzeigersinn
+🎯|in the middle|in der Mitte`)},
+};
+let view="book",cat=LW.load("se-cat","cmd");
+$("#cats").innerHTML=Object.entries(CATS).map(([k,c])=>`<button data-c="${k}">${c.label}</button>`).join("")+`<button data-c="all">🌈 Alle</button>`;
+const list=()=>cat==="all"?Object.values(CATS).flatMap(c=>c.l):CATS[cat].l;
+document.querySelectorAll("[data-c]").forEach(b=>b.onclick=()=>{cat=b.dataset.c;LW.save("se-cat",cat);paint();render();S.tap();});
+document.querySelectorAll("[data-v]").forEach(b=>b.onclick=()=>{view=b.dataset.v;stopCoach();paint();render();S.tap();});
+const paint=()=>{document.querySelectorAll("[data-c]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.c===cat));document.querySelectorAll("[data-v]").forEach(b=>b.setAttribute("aria-selected",b.dataset.v===view));
+  $("#cats").style.display=view==="coach"?"none":"";};
+$("#sound").onclick=()=>{LW.setSound(!LW.soundOn);ps();};const ps=()=>$("#sound").textContent=LW.soundOn?"🔊 Sound":"🔇 Sound";ps();
+const speak=t=>{if(!LW.soundOn)return;LW.say(t,"en-GB");};
+
+function render(){if(view==="book")book();if(view==="coach")coach();if(view==="quiz")quiz();}
+function book(){app.innerHTML=`<div class="cards">${list().map((p,i)=>`<button class="card" data-i="${i}"><span class="e">${p.e}</span><span><b>${esc(p.en)}</b><small>${esc(p.de)}</small></span><span class="sp">🔈</span></button>`).join("")}</div>`;
+  app.querySelectorAll("[data-i]").forEach(b=>b.onclick=()=>{app.querySelectorAll(".card").forEach(x=>x.classList.remove("on"));b.classList.add("on");speak(list()[+b.dataset.i].en);});}
+
+/* Coach says */
+let ct=null,cs={auto:8,de:true,rate:.6};
+function coach(){
+  app.innerHTML=`<div class="pitch" id="pitch"><div class="emo" id="cE">📣</div><div class="cmd" id="cC">Coach says …</div><div class="de" id="cD">Nur bewegen, wenn „Coach says“ davorsteht!</div></div>
+  <div class="ctrl"><button class="btn" id="cNext">📯 Next command</button><button class="btn w" id="cAuto">▶ Automatisch</button>
+  <select id="cInt">${[5,6,8,10,12,15].map(n=>`<option value="${n}" ${n===cs.auto?"selected":""}>alle ${n} s</option>`).join("")}</select>
+  <select id="cDe"><option value="1">Deutsch anzeigen</option><option value="0" ${cs.de?"":"selected"}>nur Englisch</option></select>
+  <select id="cR"><option value=".6">„Coach says“ oft</option><option value=".8" ${cs.rate==.8?"selected":""}>fast immer (leicht)</option><option value=".45" ${cs.rate==.45?"selected":""}>tricky (schwer)</option></select>
+  <button class="btn w" id="cFull">⛶</button></div>`;
+  $("#cNext").onclick=next;$("#cAuto").onclick=()=>{if(ct){stopCoach();}else{next();ct=setInterval(next,cs.auto*1000);$("#cAuto").textContent="⏸ Stopp";LW._wantWake=true;LW.wake(true);}};
+  $("#cInt").onchange=()=>{cs.auto=+$("#cInt").value;if(ct){clearInterval(ct);ct=setInterval(next,cs.auto*1000);}};
+  $("#cDe").onchange=()=>{cs.de=$("#cDe").value==="1";};$("#cR").onchange=()=>{cs.rate=+$("#cR").value;};
+  $("#cFull").onclick=()=>{document.body.classList.toggle("full");try{!document.fullscreenElement?document.documentElement.requestFullscreen():document.exitFullscreen();}catch(e){}};
+}
+let last=null;
+function next(){const l=CATS.cmd.l.filter(x=>x!==last),p=LW.pick(l);last=p;const says=Math.random()<cs.rate;
+  S.whistle();
+  $("#cE").textContent=p.e;$("#cC").innerHTML=(says?`<span class="cs">Coach says:</span>`:"")+esc(p.en);
+  $("#cD").innerHTML=cs.de?(says?esc(p.de):`<span style="color:#ffb3b3">⚠️ Kein „Coach says“ – stehen bleiben!</span>`):"&nbsp;";
+  setTimeout(()=>speak((says?"Coach says: ":"")+p.en.replace("!",".")),450);}
+function stopCoach(){clearInterval(ct);ct=null;const b=$("#cAuto");if(b)b.textContent="▶ Automatisch";LW.wake(false);}
+
+/* Quiz */
+function quiz(){let n=0,ok=0,streak=0;
+  const ask=()=>{const all=list(),p=LW.pick(all),opts=LW.shuffle([p,...LW.shuffle(all.filter(x=>x.de!==p.de)).slice(0,3)]);
+    app.innerHTML=`<div class="quiz"><div class="score">${ok}/${n} ${streak>=3?"🔥"+streak:""}</div><div style="font-size:54px">${p.e}</div><div class="qq">${esc(p.en)}</div><button class="btn w" id="qS" style="min-height:42px;font-size:16px">🔈 anhören</button>
+    <div class="opts">${opts.map(o=>`<button data-d="${esc(o.de)}">${esc(o.de)}</button>`).join("")}</div></div>`;
+    speak(p.en);$("#qS").onclick=()=>speak(p.en);
+    app.querySelectorAll("[data-d]").forEach(b=>b.onclick=()=>{n++;const r=b.dataset.d===p.de;app.querySelectorAll("[data-d]").forEach(x=>{x.disabled=true;if(x.dataset.d===p.de)x.classList.add("ok");});
+      if(r){ok++;streak++;S.good();}else{b.classList.add("no");streak=0;S.bad();}setTimeout(ask,r?900:1700);});};
+  ask();}
+paint();render();
+}
+</script>
+</body>
+</html>

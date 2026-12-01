@@ -1,0 +1,241 @@
+/* ===================================================================================
+   DEMO-MODUS der Lerngalaxie
+   - Alle Anfragen an Google Apps Script werden HIER IM BROWSER beantwortet:
+     Die echten Script-Quelltexte laufen in einer nachgebauten Mini-Umgebung,
+     die Daten liegen nur im Browser des Besuchers (localStorage, Präfix "demo:").
+   - Nichts erreicht die echten Ranglisten, Tabellen oder den KI-Schlüssel.
+   - KI-Rückmeldungen sind Beispielantworten.
+   =================================================================================== */
+(function () {
+  "use strict";
+  if (window.__DEMO_MODE__) return;
+  window.__DEMO_MODE__ = true;
+  var BASE = "/demo";
+
+  /* ---------- 1. localStorage abschotten (eigener Bereich "demo:") ---------- */
+  try {
+    var S = Storage.prototype, P = "demo:";
+    var oGet = S.getItem, oSet = S.setItem, oRem = S.removeItem, oKey = S.key, oClr = S.clear;
+    var own = function (st) { var a = []; for (var i = 0; i < st.length; i++) { var k = oKey.call(st, i); if (k && k.indexOf(P) === 0) a.push(k); } return a; };
+    S.getItem = function (k) { return oGet.call(this, P + k); };
+    S.setItem = function (k, v) { return oSet.call(this, P + k, v); };
+    S.removeItem = function (k) { return oRem.call(this, P + k); };
+    S.clear = function () { var st = this; own(st).forEach(function (k) { oRem.call(st, k); }); };
+    S.key = function (i) { var k = own(this)[i]; return k == null ? null : k.slice(P.length); };
+    window.__demoRaw = { get: function (k) { return oGet.call(localStorage, k); }, set: function (k, v) { oSet.call(localStorage, k, v); } };
+  } catch (e) {}
+
+  /* ---------- 2. Links, die aus dem Demo-Bereich herausführen würden, umbiegen ---------- */
+  document.addEventListener("click", function (ev) {
+    var a = ev.target && ev.target.closest ? ev.target.closest("a[href]") : null; if (!a) return;
+    var h = a.getAttribute("href") || "";
+    if (h.charAt(0) === "/" && h.charAt(1) !== "/" && h.indexOf(BASE + "/") !== 0 && h !== BASE) a.setAttribute("href", BASE + h);
+    else if (/^https?:\/\/brian19jaeger79-del\.github\.io(\/|$)/.test(h) && h.indexOf("github.io" + BASE) < 0) a.setAttribute("href", h.replace("github.io", "github.io" + BASE));
+  }, true);
+
+  /* ---------- 3. Demo-Hinweis ---------- */
+  function banner() {
+    if (document.getElementById("demo-mode-badge")) return;
+    var b = document.createElement("div"); b.id = "demo-mode-badge";
+    b.innerHTML = "🧪 <b>Demo-Modus</b> · zum Ausprobieren – hier kann nichts kaputtgehen";
+    b.title = "Alles, was du hier machst, bleibt nur in deinem Browser. Lehrer-Passwörter siehe Startseite.";
+    b.style.cssText = "position:fixed;left:50%;bottom:10px;transform:translateX(-50%);z-index:2147483647;background:#1d1b2fee;color:#fff;font:600 13px/1.3 system-ui,Segoe UI,Arial,sans-serif;padding:7px 14px;border-radius:99px;box-shadow:0 6px 20px #0005;pointer-events:none;white-space:nowrap;max-width:94vw;overflow:hidden;text-overflow:ellipsis";
+    (document.body || document.documentElement).appendChild(b);
+  }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", banner); else banner();
+
+  /* ---------- 4. SHA-256 (synchron, für Utilities.computeDigest) ---------- */
+  function sha256Bytes(str) {
+    var bytes = Array.from(new TextEncoder().encode(str));
+    var K = [0x428a2f98,0x71374491,0xb5c0fbcf,0xe9b5dba5,0x3956c25b,0x59f111f1,0x923f82a4,0xab1c5ed5,0xd807aa98,0x12835b01,0x243185be,0x550c7dc3,0x72be5d74,0x80deb1fe,0x9bdc06a7,0xc19bf174,0xe49b69c1,0xefbe4786,0x0fc19dc6,0x240ca1cc,0x2de92c6f,0x4a7484aa,0x5cb0a9dc,0x76f988da,0x983e5152,0xa831c66d,0xb00327c8,0xbf597fc7,0xc6e00bf3,0xd5a79147,0x06ca6351,0x14292967,0x27b70a85,0x2e1b2138,0x4d2c6dfc,0x53380d13,0x650a7354,0x766a0abb,0x81c2c92e,0x92722c85,0xa2bfe8a1,0xa81a664b,0xc24b8b70,0xc76c51a3,0xd192e819,0xd6990624,0xf40e3585,0x106aa070,0x19a4c116,0x1e376c08,0x2748774c,0x34b0bcb5,0x391c0cb3,0x4ed8aa4a,0x5b9cca4f,0x682e6ff3,0x748f82ee,0x78a5636f,0x84c87814,0x8cc70208,0x90befffa,0xa4506ceb,0xbef9a3f7,0xc67178f2];
+    var H = [0x6a09e667,0xbb67ae85,0x3c6ef372,0xa54ff53a,0x510e527f,0x9b05688c,0x1f83d9ab,0x5be0cd19];
+    var l = bytes.length * 8; bytes.push(0x80); while (bytes.length % 64 !== 56) bytes.push(0);
+    for (var s = 56; s >= 0; s -= 8) bytes.push(s >= 32 ? Math.floor(l / Math.pow(2, s)) & 255 : (l >>> s) & 255);
+    var w = new Array(64), r = function (x, n) { return (x >>> n) | (x << (32 - n)); };
+    for (var o = 0; o < bytes.length; o += 64) {
+      for (var i = 0; i < 16; i++) w[i] = (bytes[o + 4 * i] << 24) | (bytes[o + 4 * i + 1] << 16) | (bytes[o + 4 * i + 2] << 8) | bytes[o + 4 * i + 3];
+      for (i = 16; i < 64; i++) { var s0 = r(w[i - 15], 7) ^ r(w[i - 15], 18) ^ (w[i - 15] >>> 3), s1 = r(w[i - 2], 17) ^ r(w[i - 2], 19) ^ (w[i - 2] >>> 10); w[i] = (w[i - 16] + s0 + w[i - 7] + s1) | 0; }
+      var a = H[0], b = H[1], c = H[2], d = H[3], e = H[4], f = H[5], g = H[6], h = H[7];
+      for (i = 0; i < 64; i++) {
+        var t1 = (h + (r(e, 6) ^ r(e, 11) ^ r(e, 25)) + ((e & f) ^ (~e & g)) + K[i] + w[i]) | 0;
+        var t2 = ((r(a, 2) ^ r(a, 13) ^ r(a, 22)) + ((a & b) ^ (a & c) ^ (b & c))) | 0;
+        h = g; g = f; f = e; e = (d + t1) | 0; d = c; c = b; b = a; a = (t1 + t2) | 0;
+      }
+      H = [H[0] + a | 0, H[1] + b | 0, H[2] + c | 0, H[3] + d | 0, H[4] + e | 0, H[5] + f | 0, H[6] + g | 0, H[7] + h | 0];
+    }
+    var out = []; H.forEach(function (x) { out.push(x >> 24, (x << 8) >> 24, (x << 16) >> 24, (x << 24) >> 24); });
+    return out; // vorzeichenbehaftete Bytes wie in Apps Script
+  }
+
+  /* ---------- 5. Nachgebaute Apps-Script-Umgebung ---------- */
+  function makeEnv(name) {
+    var KEY = "demo-gs:" + name, st;
+    try { st = JSON.parse(window.__demoRaw.get(KEY) || "null"); } catch (e) {}
+    st = st || { props: {}, books: {}, n: 0 };
+    st.props.ANTHROPIC_API_KEY = st.props.ANTHROPIC_API_KEY || "demo";
+    var save = function () { try { window.__demoRaw.set(KEY, JSON.stringify(st)); } catch (e) {} };
+    var clean = function (v) { return v instanceof Date ? v.toISOString() : (v === undefined || v === null ? "" : v); };
+
+    function Sheet(book, nm) { this.b = book; this.n = nm; }
+    Sheet.prototype = {
+      rows: function () { return this.b.sheets[this.n]; },
+      getName: function () { return this.n; },
+      getLastRow: function () { var R = this.rows(), i = R.length; while (i > 0 && R[i - 1].every(function (c) { return c === "" || c == null; })) i--; return i; },
+      getLastColumn: function () { return this.rows().reduce(function (m, r) { var j = r.length; while (j > 0 && (r[j - 1] === "" || r[j - 1] == null)) j--; return Math.max(m, j); }, 0); },
+      getMaxRows: function () { return Math.max(1000, this.rows().length); },
+      getRange: function (r, c, nr, nc) {
+        if (typeof r === "string") { var m = r.match(/^([A-Z]+)(\d+)(?::([A-Z]+)(\d+))?$/); var col = function (s) { return s.split("").reduce(function (a, ch) { return a * 26 + ch.charCodeAt(0) - 64; }, 0); };
+          r = +m[2]; c = col(m[1]); nr = m[4] ? +m[4] - r + 1 : 1; nc = m[3] ? col(m[3]) - c + 1 : 1; }
+        return new Range(this, r, c, nr || 1, nc || 1);
+      },
+      getDataRange: function () { return new Range(this, 1, 1, Math.max(1, this.getLastRow()), Math.max(1, this.getLastColumn())); },
+      appendRow: function (a) { this.rows().splice(this.getLastRow(), 0, a.map(clean)); return this; },
+      deleteRow: function (i) { this.rows().splice(i - 1, 1); },
+      deleteRows: function (i, n) { this.rows().splice(i - 1, n); },
+      insertRowAfter: function (i) { this.rows().splice(i, 0, []); },
+      clear: function () { this.b.sheets[this.n] = []; return this; }, clearContents: function () { return this.clear(); },
+      setFrozenRows: function () { return this; }, setFrozenColumns: function () { return this; }, autoResizeColumns: function () { return this; },
+      setColumnWidth: function () { return this; }, hideSheet: function () { return this; }, setName: function (x) { this.b.sheets[x] = this.rows(); delete this.b.sheets[this.n]; this.n = x; return this; }
+    };
+    function Range(sh, r, c, nr, nc) { this.sh = sh; this.r = r; this.c = c; this.nr = nr; this.nc = nc; }
+    Range.prototype = {
+      getValues: function () { var R = this.sh.rows(), out = []; for (var i = 0; i < this.nr; i++) { var row = R[this.r - 1 + i] || [], o = []; for (var j = 0; j < this.nc; j++) { var v = row[this.c - 1 + j]; o.push(v === undefined || v === null ? "" : v); } out.push(o); } return out; },
+      getValue: function () { return this.getValues()[0][0]; },
+      getDisplayValues: function () { return this.getValues().map(function (r) { return r.map(String); }); },
+      setValues: function (vals) { var R = this.sh.rows(); for (var i = 0; i < vals.length; i++) { var ri = this.r - 1 + i; while (R.length <= ri) R.push([]); for (var j = 0; j < vals[i].length; j++) { var row = R[ri]; while (row.length < this.c - 1 + j) row.push(""); row[this.c - 1 + j] = clean(vals[i][j]); } } return this; },
+      setValue: function (v) { return this.setValues([[v]]); },
+      clearContent: function () { var e = []; for (var i = 0; i < this.nr; i++) { var o = []; for (var j = 0; j < this.nc; j++) o.push(""); e.push(o); } return this.setValues(e); },
+      clear: function () { return this.clearContent(); },
+      getRow: function () { return this.r; }, getColumn: function () { return this.c; }, getNumRows: function () { return this.nr; }, getNumColumns: function () { return this.nc; },
+      setFontWeight: function () { return this; }, setNumberFormat: function () { return this; }, setBackground: function () { return this; }, setWrap: function () { return this; },
+      sort: function () { return this; }
+    };
+    function Book(id) { this.id = id; this.d = st.books[id]; }
+    Book.prototype = {
+      getId: function () { return this.id; }, getName: function () { return this.d.name; }, getUrl: function () { return "#demo"; },
+      getSheetByName: function (n) { return this.d.sheets[n] ? new Sheet(this.d, n) : null; },
+      insertSheet: function (n) { n = n || ("Tabelle" + (Object.keys(this.d.sheets).length + 1)); this.d.sheets[n] = this.d.sheets[n] || []; return new Sheet(this.d, n); },
+      getSheets: function () { var d = this.d; return Object.keys(d.sheets).map(function (n) { return new Sheet(d, n); }); },
+      getActiveSheet: function () { return this.getSheets()[0] || this.insertSheet("Tabelle1"); },
+      getSheetName: function () { return this.getActiveSheet().getName(); },
+      deleteSheet: function (s) { delete this.d.sheets[s.n]; }
+    };
+    var newBook = function (nm) { var id = "demo-" + (++st.n); st.books[id] = { name: nm || "Tabelle", sheets: { Tabelle1: [] } }; return new Book(id); };
+    var props = { getProperty: function (k) { return st.props[k] == null ? null : String(st.props[k]); }, setProperty: function (k, v) { st.props[k] = String(v); return props; },
+      deleteProperty: function (k) { delete st.props[k]; return props; }, getProperties: function () { return Object.assign({}, st.props); },
+      setProperties: function (o) { Object.keys(o).forEach(function (k) { st.props[k] = String(o[k]); }); return props; }, getKeys: function () { return Object.keys(st.props); } };
+    var lock = { waitLock: function () {}, tryLock: function () { return true; }, releaseLock: function () {}, hasLock: function () { return true; } };
+    var TextOut = function (s) { this.s = String(s == null ? "" : s); this.t = "text/plain"; };
+    TextOut.prototype = { setMimeType: function (t) { this.t = t; return this; }, getContent: function () { return this.s; }, setContent: function (s) { this.s = s; return this; }, append: function (s) { this.s += s; return this; } };
+    var env = {
+      SpreadsheetApp: { create: newBook, openById: function (id) { if (!st.books[id]) throw new Error("not found"); return new Book(id); },
+        getActiveSpreadsheet: function () { if (!st.active) st.active = newBook("Aktive Tabelle").id; return new Book(st.active); },
+        openByUrl: function () { throw new Error("not found"); } },
+      PropertiesService: { getScriptProperties: function () { return props; }, getUserProperties: function () { return props; }, getDocumentProperties: function () { return props; } },
+      LockService: { getScriptLock: function () { return lock; }, getDocumentLock: function () { return lock; }, getUserLock: function () { return lock; } },
+      ContentService: { createTextOutput: function (s) { return new TextOut(s); }, MimeType: { JSON: "application/json", TEXT: "text/plain", JAVASCRIPT: "application/javascript" } },
+      HtmlService: { createHtmlOutputFromFile: function () { throw new Error("no html in demo"); }, createHtmlOutput: function (s) { return new TextOut(s); }, XFrameOptionsMode: { ALLOWALL: 1, DEFAULT: 0 } },
+      Utilities: { computeDigest: function (alg, s) { return sha256Bytes(String(s)); }, DigestAlgorithm: { SHA_256: "SHA_256" }, Charset: { UTF_8: "UTF_8" },
+        getUuid: function () { return (crypto.randomUUID ? crypto.randomUUID() : String(Date.now()) + Math.random().toString(16).slice(2)); },
+        sleep: function () {}, base64Encode: function (s) { return btoa(unescape(encodeURIComponent(String(s)))); }, base64Decode: function (s) { return Array.from(atob(s)).map(function (c) { return c.charCodeAt(0); }); },
+        formatDate: function (d) { return new Date(d).toISOString(); } },
+      UrlFetchApp: { fetch: function (url, opt) { return fakeAI(url, opt); } },
+      CacheService: (function () { var c = {}; var api = { get: function (k) { return c[k] == null ? null : c[k]; }, put: function (k, v) { c[k] = String(v); }, remove: function (k) { delete c[k]; }, getAll: function (ks) { var o = {}; ks.forEach(function (k) { if (c[k] != null) o[k] = c[k]; }); return o; }, putAll: function (o) { Object.assign(c, o); }, removeAll: function (ks) { ks.forEach(function (k) { delete c[k]; }); } }; return { getScriptCache: function () { return api; }, getUserCache: function () { return api; } }; })(),
+      Logger: { log: function () {} }, Session: { getScriptTimeZone: function () { return "Europe/Berlin"; }, getActiveUser: function () { return { getEmail: function () { return "demo@example.org"; } }; } },
+      MailApp: { sendEmail: function () {} }, DriveApp: { getRootFolder: function () { return {}; } }
+    };
+    return { env: env, save: save };
+  }
+
+  /* ---------- 6. KI-Beispielantworten (statt echter Anthropic-Anfrage) ---------- */
+  var DEMO_NOTE = "(Demo-Modus) ";
+  function fromSchema(sc, key) {
+    if (!sc) return null;
+    if (sc.enum) return sc.enum[0];
+    if (sc.type === "string") return DEMO_NOTE + (key === "strengths" ? "Your text has a clear structure and good ideas." : key === "next_step" ? "Add one more example from the text to support your point." : "Here you would see a real AI comment.");
+    if (sc.type === "integer" || sc.type === "number") return 0;
+    if (sc.type === "boolean") return true;
+    if (sc.type === "array") {
+      var it = sc.items || {}, idEnum = it.properties && it.properties.id && it.properties.id.enum;
+      if (idEnum) return idEnum.map(function (id, i) { var o = fromSchema(it, key); o.id = id; if (it.properties.status && it.properties.status.enum) o.status = it.properties.status.enum[i % 3 === 2 ? 1 : 0]; return o; });
+      return [];
+    }
+    if (sc.type === "object") { var o = {}; Object.keys(sc.properties || {}).forEach(function (k) { o[k] = fromSchema(sc.properties[k], k); }); return o; }
+    return null;
+  }
+  function fakeAI(url, opt) {
+    var resp = function (code, obj) { var txt = JSON.stringify(obj); return { getResponseCode: function () { return code; }, getContentText: function () { return txt; }, getHeaders: function () { return {}; } }; };
+    if (!/anthropic\.com/.test(String(url))) return resp(404, { error: { message: "Im Demo-Modus nicht verfügbar" } });
+    if (/\/models/.test(url)) return resp(200, { data: [{ id: "demo" }] });
+    var body = {}; try { body = JSON.parse(opt && opt.payload || "{}"); } catch (e) {}
+    if (body.tools && body.tools.length) {
+      var t = body.tools[0], input = fromSchema(t.input_schema);
+      if (t.name === "transcription") input = { text: "(Demo-Modus) Hier stünde der abgetippte Text deines Fotos. Im echten Raum liest die KI die Handschrift Wort für Wort ab.", unreadable: 0 };
+      return resp(200, { content: [{ type: "tool_use", name: t.name, input: input }] });
+    }
+    var sys = String(body.system || "");
+    if (/"unreadable"/.test(sys)) return resp(200, { content: [{ type: "text", text: JSON.stringify({ text: "(Demo-Modus) Hier stünde der abgetippte Text deines Fotos.", unreadable: 0 }) }] });
+    var crit = []; var m = sys.match(/CRITERIA[^\n]*\n([\s\S]*?)(\n\n|\n[A-Z][A-Z' ]+:)/);
+    if (m) crit = m[1].split("\n").map(function (l) { return l.replace(/^\s*\d+\.\s*/, "").trim(); }).filter(Boolean);
+    if (!crit.length) crit = ["Task fulfilment", "Structure", "Language"];
+    var fb = { summary: "(Demo-Modus) Hier stünde die echte KI-Rückmeldung zu deinem Text – mit Lob, Kritik und Zitaten.",
+      criteria: crit.map(function (c, i) { return { label: c, status: ["green", "yellow", "green"][i % 3], comment: "(Demo) Beispielkommentar zu diesem Kriterium." }; }),
+      strengths: ["(Demo) Klare Gliederung", "(Demo) Gute Beispiele"], next_steps: ["(Demo) Einleitung schärfen", "(Demo) Ein Zitat ergänzen", "(Demo) Satzanfänge variieren"],
+      errors: [{ wrong: "he go", right: "he goes", rule: "he/she/it → -s" }], model_sentence: "(Demo) This is where an improved model sentence would appear.",
+      language_level: "B1+", grade: { scale: "Note", value: "2-", reason: "(Demo) Beispielnote zur Orientierung." } };
+    return resp(200, { content: [{ type: "text", text: JSON.stringify(fb) }] });
+  }
+
+  /* ---------- 7. Welcher Script-Quelltext beantwortet welche Adresse? ---------- */
+  function patchPw(src){if(src.indexOf('internal reset key')<0)src=src.replace(/(TEACHER_PIN\s*=\s*)(['"])[^'"]*\2/,'$1"demo"');src=src.replace(/(SKIP_CODE\s*=\s*)(['"])[^'"]*\2/,'$1"DEMO"');src=src.replace(/(STANDARD_LEHRERPASSWORT\s*=\s*)(['"])[^'"]*\2/,'$1"demo"');src=src.replace(/(Hash_?\()(['"])shodan\2\)/g,'$1"demo")');src=src.split("JSON.stringify({ name: '', pwHash: '' })").join("JSON.stringify({ name: '', pwHash: pwHash_('demo') })");return src;}
+  var SRC_CACHE = {};
+  function loadSrc(file) {
+    if (SRC_CACHE[file] != null) return SRC_CACHE[file];
+    var x = new XMLHttpRequest(); x.open("GET", BASE + "/demo-gs/" + file, false); x.send();
+    return (SRC_CACHE[file] = x.status === 200 ? x.responseText : "");
+  }
+  function backendFor(url) {
+    var u = String(url);
+    if (/script\.google\.com\/macros\/s\//.test(u) || /^\/api(\/|$)/.test(u.replace(location.origin, ""))) {
+      var noQ = u.split("?")[0];
+      if (window.LW_TOOLS_API && noQ === String(window.LW_TOOLS_API).split("?")[0]) return { name: "werkzeuge", src: function () { return loadSrc("werkzeuge.gs"); } };
+      if (window.__DEMO_GS__) return { name: "page:" + location.pathname, src: function () { return patchPw(window.__DEMO_GS__); } };
+      if (window.__GS__ && !(window.ER_API && noQ === String(window.ER_API).split("?")[0])) return { name: "page:" + location.pathname, src: function () { return patchPw(window.__GS__); } };
+      return { name: "main", src: function () { return loadSrc("main.gs"); } };
+    }
+    return null;
+  }
+  var GS_NAMES = ["SpreadsheetApp", "PropertiesService", "LockService", "ContentService", "HtmlService", "Utilities", "UrlFetchApp", "CacheService", "Logger", "Session", "MailApp", "DriveApp"];
+  function runGs(be, method, url, bodyText) {
+    var E = makeEnv(be.name), src = be.src();
+    if (!src) throw new Error("Demo: Script-Quelltext fehlt");
+    var fn = new Function(GS_NAMES.join(","), src + "\n;return {doGet: typeof doGet==='function'?doGet:null, doPost: typeof doPost==='function'?doPost:null};");
+    var api = fn.apply(null, GS_NAMES.map(function (n) { return E.env[n]; }));
+    var q = {}, qs = String(url).split("?")[1] || "";
+    qs.split("&").forEach(function (kv) { if (!kv) return; var i = kv.indexOf("="); var k = decodeURIComponent((i < 0 ? kv : kv.slice(0, i)).replace(/\+/g, " ")); q[k] = i < 0 ? "" : decodeURIComponent(kv.slice(i + 1).replace(/\+/g, " ")); });
+    var e = { parameter: q, parameters: {}, queryString: qs, postData: bodyText != null ? { contents: bodyText, type: "text/plain", length: bodyText.length } : undefined };
+    Object.keys(q).forEach(function (k) { e.parameters[k] = [q[k]]; });
+    var out = method === "POST" ? api.doPost(e) : api.doGet(e);
+    E.save();
+    return out && out.getContent ? out.getContent() : JSON.stringify(out || {});
+  }
+
+  /* ---------- 8. fetch abfangen ---------- */
+  var realFetch = window.fetch.bind(window);
+  window.fetch = function (input, init) {
+    var url = typeof input === "string" ? input : (input && input.url) || String(input);
+    var be = backendFor(url);
+    if (!be) return realFetch(input, init);
+    init = init || {};
+    var method = String(init.method || (input && input.method) || "GET").toUpperCase();
+    var bodyP = init.body == null ? Promise.resolve(null) : (typeof init.body === "string" ? Promise.resolve(init.body) : new Response(init.body).text());
+    return bodyP.then(function (body) {
+      return new Promise(function (res) { setTimeout(res, 120 + Math.random() * 180); }).then(function () {
+        var txt;
+        try { txt = runGs(be, method, url, method === "POST" ? (body || "") : null); }
+        catch (err) { txt = JSON.stringify({ ok: false, error: "Demo: " + (err && err.message || err) }); }
+        return new Response(txt, { status: 200, headers: { "Content-Type": "application/json; charset=utf-8" } });
+      });
+    });
+  };
+})();
