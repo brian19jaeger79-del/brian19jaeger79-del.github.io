@@ -178,7 +178,7 @@ function cloud(list){const c={};list.join(" ").toLowerCase().replace(/[^a-zäö�
 function sStart(msg){
   const pre=new URLSearchParams(location.search).get("code")||"";
   app.innerHTML=`${sign}<p class="lede">Before you leave: answer a few quick questions. Your teacher reads every ticket! 🎟</p>
-  <div class="ticket"><div class="stub"><span>Your ticket</span><span>Admit one</span></div>${msg?`<p class="err">${esc(msg)}</p>`:""}
+  <div class="lw-tnote" style="margin:14px 0;padding:12px 16px;border-radius:14px;background:rgba(255,255,255,.92);color:#1b2638;font:15px/1.5 system-ui,-apple-system,sans-serif;display:flex;gap:12px;align-items:center;flex-wrap:wrap"><span style="font-size:26px">👩‍🏫</span><span style="flex:1;min-width:220px"><b>Sie sind Lehrkraft?</b> Den Code bekommen die Schüler von Ihnen: Sie legen in der <b>Lehreransicht</b> eine Aufgabe an – dann erscheinen Code und QR-Code zum Zeigen am Beamer.</span><a href="#lehrer" style="background:#1b2638;color:#fff;text-decoration:none;font-weight:800;padding:10px 16px;border-radius:12px">Zur Lehreransicht →</a></div><div class="ticket"><div class="stub"><span>Your ticket</span><span>Admit one</span></div>${msg?`<p class="err">${esc(msg)}</p>`:""}
   <label>Code</label><input id="c" value="${esc(pre)}" maxlength="6" style="text-transform:uppercase;font:400 30px 'Archivo Black';letter-spacing:.15em" autocomplete="off">
   <div class="btns"><button class="btn" id="go">Get my ticket →</button></div><div id="msg"></div></div>`;
   $("#go").onclick=async()=>{const code=$("#c").value.trim().toUpperCase();if(!code)return;$("#go").disabled=true;
