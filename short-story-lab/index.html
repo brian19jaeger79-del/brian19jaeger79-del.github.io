@@ -95,6 +95,37 @@ input:focus,textarea:focus{outline:none;border-color:var(--fire)}
 @media(hover:hover){.vw:not(.demo):hover i{display:block}.all .vw:hover i{display:inline}}
 @media(max-width:1100px){.storyfabs{bottom:calc(max(16px,env(safe-area-inset-bottom)) + 70px)}}
 @media(max-width:700px){.storyfab span{display:none}}
+#gHub,.ghub{scroll-margin-top:12px}
+#app{padding-bottom:110px}
+.ghub h3{margin:0 0 4px;font:800 24px "Bricolage Grotesque",system-ui}
+.gtiles{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:12px}
+.gtiles[hidden]{display:none}
+.gt{border:2px solid var(--line);background:#fff;border-radius:18px;padding:16px 10px;cursor:pointer;display:grid;gap:4px;justify-items:center;font:inherit;color:var(--ink);transition:transform .15s}
+.gt:hover{transform:translateY(-3px);border-color:var(--fire,#ff7a2f)}
+.gt span{font-size:40px}.gt b{font:800 18px "Bricolage Grotesque",system-ui}.gt small{color:#7b7390;font-weight:700}
+.ghead{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin:12px 0}
+.ghead b{font:800 22px "Bricolage Grotesque",system-ui}.gstat{font-weight:800;color:#5b4bd6}
+.mgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;perspective:800px}
+.mc{height:92px;border:0;border-radius:14px;cursor:pointer;font:800 15px/1.2 "Nunito Sans",system-ui;color:#fff;background:repeating-linear-gradient(45deg,#2b2560,#2b2560 10px,#352e75 10px,#352e75 20px);transition:transform .35s,background .2s;padding:6px}
+.mc span{visibility:hidden}.mc::before{content:"🐉";font-size:28px}
+.mc.up{transform:rotateY(180deg) scaleX(-1)}.mc.up::before{content:none}.mc.up span{visibility:visible}
+.mc.up.en{background:#ff7a2f}.mc.up.de{background:#5b4bd6}
+.mc.ok{background:#2f9e5b!important;animation:pop .4s}
+@keyframes pop{50%{transform:scale(1.08)}}
+.rq{font:800 clamp(28px,5vw,44px) "Bricolage Grotesque",system-ui;text-align:center;margin:18px 0}
+.ropts{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.ro{border:2px solid var(--line);background:#fff;border-radius:14px;padding:16px 10px;font:800 17px "Nunito Sans",system-ui;cursor:pointer;color:var(--ink)}
+.ro.ok{background:#d9f2e2;border-color:#2f9e5b}.ro.no{background:#ffd9d9;border-color:#e03131}
+.shint2{font-size:18px;text-align:center;font-weight:700}
+.slots{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;margin:14px 0}
+.sl{width:40px;height:48px;border-bottom:4px solid #5b4bd6;display:grid;place-items:center;font:800 26px "Bricolage Grotesque",system-ui}
+.slots .gap{width:18px}.slots.win .sl{color:#2f9e5b;border-color:#2f9e5b}.slots.shake{animation:shk .5s}
+@keyframes shk{25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
+.tiles{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin-bottom:14px}
+.tl{width:48px;height:52px;border:0;border-radius:12px;background:#ff7a2f;color:#fff;font:800 24px "Bricolage Grotesque",system-ui;cursor:pointer;box-shadow:0 4px 0 #c4561a}
+.tl:disabled{opacity:.25;box-shadow:none}
+.gend{text-align:center;padding:10px}.gbig{font-size:64px}.gend p{font-size:19px}
+@media(max-width:700px){.gtiles{grid-template-columns:1fr}.mgrid{grid-template-columns:repeat(3,1fr)}.ropts{grid-template-columns:1fr}}
 @media(max-width:860px){.infoflex{grid-template-columns:1fr}}
 .infonav{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
 .infonav button{border:2px solid var(--line);background:#fff;border-radius:999px;padding:6px 12px;font:800 14px "Nunito Sans";cursor:pointer;color:var(--ink)}
@@ -491,10 +522,11 @@ function checkpoint(i){
   const s=STATIONS[i];
   app.innerHTML=`<h1 style="font-size:clamp(26px,4vw,38px)">Short Story Lab: <span>The Dragon</span></h1>${rail()}<div class="card cp"><div class="big">🚩</div><h2>${esc(s.cp||"Checkpoint")}</h2>
   <p>Great work! Please wait – your teacher will discuss the results with the whole class and then unlock the next part.</p><div class="wait"><i></i><i></i><i></i></div>
-  <p class="mut" style="margin-top:14px">While you wait: look back at your answers – you can still open the earlier stations above.</p></div>`;
+  <p class="mut" style="margin-top:14px">While you wait: look back at your answers – you can still open the earlier stations above.</p></div><div class="card" id="gHub"></div>`;
+  gameHub($("#gHub"));
   $$("[data-go]").forEach(b=>b.onclick=()=>{const k=+b.dataset.go;if(allowed(k)&&k<=S0.max)show(k);});
   S.bell();clearInterval(pollT);
-  pollT=setInterval(async()=>{try{const j=await LW.tools("session",{code:S0.code});CFG=j.config;if((CFG.kicked||[]).includes(S0.id))return checkSession();if(allowed(i+1)){clearInterval(pollT);S.fanfare();toast("🔓 Unlocked – let's go on!");show(i+1);}}catch(e){}},7000);
+  pollT=setInterval(async()=>{try{const j=await LW.tools("session",{code:S0.code});CFG=j.config;if((CFG.kicked||[]).includes(S0.id))return checkSession();if(allowed(i+1)){clearInterval(pollT);S.fanfare();if(GAMEON){unlockBar(i+1);return;}toast("🔓 Unlocked – let's go on!");show(i+1);}}catch(e){}},7000);
 }
 
 /* ---------- 1 Warm-up ---------- */
@@ -719,6 +751,7 @@ function write(el){
 }
 /* ---------- 9 Bonus ---------- */
 function bonus(el){
+  setTimeout(()=>{const d=document.createElement("div");d.className="card";d.style.marginTop="16px";$("#sc").after(d);gameHub(d);},0);
   el.innerHTML=`<p>The ending is open – so what happens next? Write the beginning of the <b>next morning</b> (about 100–150 words). Choose one:</p>
   <ul><li>Kay writes a text message to Bob – what does she say?</li><li>Bob tells his mother why he won't go to Kay's house again.</li><li>Kay looks at the refinery in daylight – what does the “dragon” look like now?</li></ul>
   <textarea class="essay" id="bx" style="min-height:220px" placeholder="The next morning …">${esc(S0.bonus||"")}</textarea><div class="count" id="bc"></div>
@@ -827,6 +860,59 @@ const VMARK=(()=>{const m={};const L=STORY.story.length;
 function vocLine(t,ln){const ms=(VMARK[ln]||[]).slice().sort((a,b)=>a[0]-b[0]);let o="",p=0;
   ms.forEach(([a,b,vi])=>{o+=esc(t.slice(p,a))+`<button class="vw" data-v="${vi}">${esc(t.slice(a,b))}<i>${esc(STORY.vocab[vi][2])}</i></button>`;p=b;});return o+esc(t.slice(p));}
 document.addEventListener("click",e=>{const w=e.target.closest(".vw:not(.demo)");const on=w&&w.classList.contains("on");document.querySelectorAll(".vw.on").forEach(x=>x.classList.remove("on"));if(w&&!on)w.classList.add("on");});
+/* ===== Wartespiele für Schnelle ===== */
+const GPOOL=()=>STORY.vocab.map(v=>[v[0].replace(/\s*\(AE\)/,""),v[2]]).concat(INFO_VOC.map(v=>[v[0].toLowerCase(),v[1]]));
+const TERMS=[["CLIMAX","the point of highest tension"],["PLOT","what happens in the story"],["SETTING","where and when the story takes place"],["NARRATOR","the voice that tells the story"],["CONFLICT","the problem between characters or forces"],["SYMBOL","an object that stands for an idea (like the dragon!)"],["EXPOSITION","introduction of setting and characters"],["RESOLUTION","the point when the conflict is solved"],["PROTAGONIST","the main character"],["INCIDENT","a single event"],["OMNISCIENT","knows everything (narrator)"],["TURNING POINT","the moment when things change"],["OPEN ENDING","the reader decides what happens next"],["CHARACTER","a person in the story"],["DIALOGUE","what the characters say to each other"]];
+let GAMEON=false;
+function gBest(k,v,low){S0.games=S0.games||{};const o=S0.games[k];if(v!==undefined&&(o===undefined||(low?v<o:v>o))){S0.games[k]=v;save();return true;}return false;}
+function gameHub(box){
+  GAMEON=false;S0.games=S0.games||{};const g=S0.games;
+  box.innerHTML=`<div class="ghub"><h3>🎮 Waiting? Play a game!</h3><p class="mut">Practise the words from the story and the info text. Can you beat your best score?</p>
+  <div class="gtiles"><button class="gt" data-g="mem"><span>🧠</span><b>Vocab Memory</b><small>Find the pairs${g.mem!==undefined?` · best: ${g.mem} moves`:""}</small></button>
+  <button class="gt" data-g="rush"><span>⚡</span><b>Word Rush</b><small>60 seconds${g.rush!==undefined?` · best: ${g.rush} pts`:""}</small></button>
+  <button class="gt" data-g="scr"><span>🔤</span><b>Term Scramble</b><small>Short story words${g.scr!==undefined?` · best: ${g.scr} pts`:""}</small></button></div><div id="gArea"></div></div>`;
+  $$(".gt",box).forEach(b=>b.onclick=()=>{S.tap&&S.tap();GAMEON=true;$(".gtiles",box).hidden=true;({mem:gMem,rush:gRush,scr:gScr})[b.dataset.g]($("#gArea",box),()=>gameHub(box));box.scrollIntoView({behavior:"smooth",block:"start"});});
+}
+function gHead(a,title,stats){a.innerHTML=`<div class="ghead"><b>${title}</b><span class="gstat">${stats}</span><button class="btn ghost gback">← Games</button></div><div class="gbody"></div>`;return $(".gbody",a);}
+function gEnd(a,back,big,msg,again){const b=$(".gbody",a);b.innerHTML=`<div class="gend"><div class="gbig">${big}</div><p>${msg}</p><button class="btn" id="gAgain">🔁 Play again</button> <button class="btn ghost" id="gHome">← Other games</button></div>`;S.fanfare&&S.fanfare();$("#gAgain",a).onclick=again;$("#gHome",a).onclick=back;}
+function gMem(a,back){
+  const pairs=LW.shuffle(GPOOL()).slice(0,6);let cards=LW.shuffle(pairs.flatMap((p,k)=>[{k,t:p[0],en:1},{k,t:p[1]}])),open=[],moves=0,found=0,lock=false,t0=Date.now();
+  const body=gHead(a,"🧠 Vocab Memory",`<span id="gm">0 moves</span>`);$(".gback",a).onclick=back;
+  body.innerHTML=`<div class="mgrid">${cards.map((c,i)=>`<button class="mc ${c.en?"en":"de"}" data-i="${i}"><span>${esc(c.t)}</span></button>`).join("")}</div><p class="mut" style="text-align:center">Match each English word with its German meaning. 🇬🇧 = orange, 🇩🇪 = purple.</p>`;
+  $$(".mc",body).forEach(b=>b.onclick=()=>{if(lock||b.classList.contains("up"))return;b.classList.add("up");S.pop&&S.pop();open.push(b);
+    if(open.length<2)return;moves++;$("#gm",a).textContent=moves+(moves===1?" move":" moves");const[x,y]=open.map(o=>cards[+o.dataset.i]);
+    if(x.k===y.k&&x.en!==y.en){open.forEach(o=>o.classList.add("ok"));open=[];S.good&&S.good();if(++found===6){const s=Math.round((Date.now()-t0)/1000),rec=gBest("mem",moves,true);setTimeout(()=>gEnd(a,back,moves<=9?"🏆":moves<=13?"🌟":"👍",`All pairs in <b>${moves} moves</b> (${s} s).${rec?" <b>New personal best!</b>":""}`,()=>gMem(a,back)),500);}}
+    else{lock=true;S.bad&&S.bad();setTimeout(()=>{open.forEach(o=>o.classList.remove("up"));open=[];lock=false;},900);}});
+}
+function gRush(a,back){
+  const pool=GPOOL();let pts=0,streak=0,left=60,cur;
+  const body=gHead(a,"⚡ Word Rush",`<span id="gp">0 pts</span> · <span id="gs">🔥 0</span> · <span id="gt">60 s</span>`);
+  const tm=setInterval(()=>{left--;const e=$("#gt",a);if(!e)return clearInterval(tm);e.textContent=left+" s";if(left<=5)S.tick&&S.tick();if(left<=0){clearInterval(tm);const rec=gBest("rush",pts);gEnd(a,back,pts>=25?"🏆":pts>=15?"🌟":"👍",`You scored <b>${pts} points</b>.${rec?" <b>New personal best!</b>":""}`,()=>gRush(a,back));}},1000);
+  $(".gback",a).onclick=()=>{clearInterval(tm);back();};
+  const next=()=>{cur=pool[Math.floor(Math.random()*pool.length)];const opts=LW.shuffle([cur[1]].concat(LW.shuffle(pool.filter(p=>p[1]!==cur[1])).slice(0,3).map(p=>p[1])));
+    body.innerHTML=`<div class="rq">${esc(cur[0])}</div><div class="ropts">${opts.map(o=>`<button class="ro">${esc(o)}</button>`).join("")}</div>`;
+    $$(".ro",body).forEach(b=>b.onclick=()=>{if(left<=0)return;if(b.textContent===cur[1]){streak++;pts+=1+(streak>=3?1:0);b.classList.add("ok");S.good&&S.good();}else{streak=0;b.classList.add("no");S.bad&&S.bad();$$(".ro",body).find(x=>x.textContent===cur[1]).classList.add("ok");}
+      $("#gp",a).textContent=pts+" pts";$("#gs",a).textContent="🔥 "+streak;setTimeout(next,b.classList.contains("ok")?350:900);});};
+  next();
+}
+function gScr(a,back){
+  const list=LW.shuffle(TERMS).slice(0,6);let n=0,pts=0;
+  const body=gHead(a,"🔤 Term Scramble",`<span id="gn">1/6</span> · <span id="gp">0 pts</span>`);$(".gback",a).onclick=back;
+  const round=()=>{if(n>=list.length){const rec=gBest("scr",pts);return gEnd(a,back,pts>=15?"🏆":pts>=10?"🌟":"👍",`You scored <b>${pts} of 18 points</b>.${rec?" <b>New personal best!</b>":""}`,()=>gScr(a,back));}
+    const[w,hint]=list[n],letters=w.replace(/ /g,"").split("");let mix;do{mix=LW.shuffle(letters.map((c,i)=>({c,i})));}while(mix.map(x=>x.c).join("")===letters.join("")&&letters.length>1);
+    let typed=[],miss=0,hinted=false;
+    $("#gn",a).textContent=(n+1)+"/"+list.length;
+    body.innerHTML=`<p class="shint2">💡 ${esc(hint)}</p><div class="slots">${w.split("").map(c=>c===" "?`<i class="gap"></i>`:`<span class="sl"></span>`).join("")}</div><div class="tiles">${mix.map((x,k)=>`<button class="tl" data-k="${k}">${x.c}</button>`).join("")}</div><div style="text-align:center"><button class="btn ghost" id="sUndo">↶ Undo</button> <button class="btn ghost" id="sHint">🪄 First letter (−1)</button> <button class="btn ghost" id="sSkip">Skip</button></div>`;
+    const paint=()=>{$$(".sl",body).forEach((s,k)=>s.textContent=typed[k]?typed[k].c:"");};
+    const check=()=>{if(typed.length<letters.length)return;if(typed.map(x=>x.c).join("")===letters.join("")){const p=Math.max(1,3-miss-(hinted?1:0));pts+=p;$("#gp",a).textContent=pts+" pts";S.good&&S.good();$(".slots",body).classList.add("win");toast(`✅ ${w} (+${p})`);n++;setTimeout(round,1100);}else{miss++;S.bad&&S.bad();$(".slots",body).classList.add("shake");setTimeout(()=>{$(".slots",body).classList.remove("shake");typed=[];$$(".tl",body).forEach(t=>t.disabled=false);paint();},600);}};
+    $$(".tl",body).forEach(t=>t.onclick=()=>{t.disabled=true;typed.push({c:t.textContent,t});S.tap&&S.tap();paint();check();});
+    $("#sUndo",body).onclick=()=>{const x=typed.pop();if(x)x.t.disabled=false;paint();};
+    $("#sHint",body).onclick=()=>{if(hinted)return;hinted=true;typed.forEach(x=>x.t.disabled=false);typed=[];const t=$$(".tl",body).find(t=>t.textContent===letters[0]);t.disabled=true;typed.push({c:t.textContent,t});paint();};
+    $("#sSkip",body).onclick=()=>{toast("➡ "+w);n++;round();};
+  };
+  round();
+}
+function unlockBar(n){nextbar.hidden=false;nextbar.innerHTML=`<span style="align-self:center;color:#fff;font-weight:800">🔓 Your teacher unlocked the next part!</span><button class="btn" id="nx">Let's go on →</button>`;$("#nx").onclick=()=>{GAMEON=false;S.whoosh();show(n);};}
 function storyFab(on){
   let b=$("#storyFabs");
   if(!b){b=document.createElement("div");b.id="storyFabs";b.className="storyfabs";b.innerHTML=`<button class="storyfab" id="storyFab">📖 <span>The Dragon</span></button><button class="storyfab info" id="infoFab">📄 <span>Info text</span></button>`;document.body.appendChild(b);$("#storyFab").onclick=openStory;$("#infoFab").onclick=openInfo;}
