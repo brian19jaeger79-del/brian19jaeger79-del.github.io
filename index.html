@@ -651,8 +651,23 @@ function setBgm(on) { bgmWanted = on; store.set("lw-bgm", on ? "1" : "0"); bgmBt
 bgmBtn.addEventListener("click", () => { setBgm(!bgmWanted); });
 sfxBtn.setAttribute("aria-pressed", sfxOn); sfxBtn.textContent = sfxOn ? "🔔 Effekte" : "🔕 Effekte";
 sfxBtn.addEventListener("click", () => { sfxOn = !sfxOn; store.set("lw-sfx", sfxOn ? "1" : "0"); sfxBtn.setAttribute("aria-pressed", sfxOn); sfxBtn.textContent = sfxOn ? "🔔 Effekte" : "🔕 Effekte"; });
-/* Browser erlauben Ton erst nach dem ersten Tippen: gespeicherte Einstellung dann starten */
-if (bgmWanted) { bgmBtn.setAttribute("aria-pressed", true); addEventListener("pointerdown", () => bgmWanted && startBgm(), { once: true }); }
+if (bgmWanted) bgmBtn.setAttribute("aria-pressed", true);
+/* Ton beim Öffnen/Zurückkommen: sofort, wenn der Browser es erlaubt (Chrome/Edge nach einem Klick auf derselben Seite),
+   sonst beim ersten Tippen, Klicken oder Tastendruck. Nie verspätet nachgereichte Warp-Geräusche. */
+function soundUp() { if (!ac || ac.state !== "running") return; fadeMaster(.9, ac.currentTime, .25); if (bgmWanted) { if (pad) fadeBgm(1, 3); else startBgm(); } }
+const UNLOCK = ["pointerdown", "keydown", "touchstart"];
+function unlockOnGesture() {
+  const go = () => { UNLOCK.forEach(t => removeEventListener(t, go, true)); const a = audio(); if (a) a.resume().then(soundUp).catch(() => {}); };
+  UNLOCK.forEach(t => addEventListener(t, go, true));
+}
+function wakeAudio(withArrive) {
+  if (!bgmWanted && !withArrive && !ac) return;
+  const a = audio(); if (!a) return;
+  if (a.state === "running") { if (withArrive) arriveSnd(); soundUp(); return; }
+  let tooLate = false; setTimeout(() => { tooLate = true; }, 600);
+  a.resume().then(() => { if (a.state !== "running") return; if (withArrive && !tooLate) arriveSnd(); soundUp(); }).catch(() => {});
+  setTimeout(() => { if (!ac || ac.state !== "running") unlockOnGesture(); }, 650);
+}
 
 /* Hover- und Klick-Töne für alle Knöpfe und Kacheln */
 document.addEventListener("pointerover", e => { const t = e.target.closest("a.card, button, .ufo"); if (!t || t.contains(e.relatedTarget)) return; if (e.pointerType === "mouse") blip(); });
@@ -705,12 +720,11 @@ function warpTo(a) {
 }
 function arrive() {
   let came = false; try { came = sessionStorage.getItem("lw-warp") === "1"; sessionStorage.removeItem("lw-warp"); } catch (e) {}
-  if (!came || calm.matches) { warp.className = ""; return; }
+  if (!came || calm.matches) { warp.className = ""; wakeAudio(false); return; }
   document.getElementById("wIco").textContent = "🪐"; document.getElementById("wTtl").textContent = "Herr Jaegers Lerngalaxie";
   warp.querySelector(".lab").textContent = "Willkommen zurück in";
   warp.className = "on wback"; streaks(2300, innerWidth / 2, innerHeight / 2, true);
-  if (ac) fadeMaster(.9, ac.currentTime, .25);
-  arriveSnd(); if (pad) fadeBgm(1, 3);
+  wakeAudio(true);
   setTimeout(() => { warp.className = ""; }, 2250);
 }
 /* auch beim „Zurück“-Knopf des Browsers (Seite aus dem Zwischenspeicher) */
