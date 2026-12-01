@@ -222,8 +222,14 @@
       .done .ringw{animation:pulse .6s infinite alternate}
       .donebar{display:none;margin-top:10px;background:#e5484d;color:#fff;border-radius:12px;padding:10px;font-weight:800;font-size:18px}
       .done .donebar{display:block}
-      .foot{display:flex;justify-content:space-between;gap:8px;margin-top:10px;font-size:12px}
-      .foot a,.foot button{color:#5c6676;background:none;border:0;cursor:pointer;font-size:12px;text-decoration:underline;padding:4px 0}
+      .foot{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
+      .foot a,.foot button{display:flex;align-items:center;justify-content:center;gap:6px;min-height:40px;padding:0 6px;border-radius:12px;white-space:nowrap;font:800 12.5px "Nunito Sans",system-ui,sans-serif;text-decoration:none;cursor:pointer}
+      .foot .more{background:#d8ad74;color:#14223a;border:0;box-shadow:0 3px 0 #b9874f}
+      .foot .more:hover{background:#e2bd8a}
+      .foot .hide{background:#fff;color:#14223a;border:1.5px solid #e3d9c8;box-shadow:0 3px 0 #e3d9c8}
+      .foot .hide:hover{border-color:#c9b79c}
+      .foot .hide.sure{background:#e5484d;color:#fff;border-color:#e5484d;box-shadow:0 3px 0 #b32d31}
+      .foot .note{grid-column:1/-1;font-size:12px;color:#5c6676;text-align:center;margin:0}
       button:focus-visible,input:focus-visible{outline:3px solid #ffc93c;outline-offset:2px}
       @media(prefers-reduced-motion:reduce){.fab.done,.done .ringw{animation:none}}
     </style>
@@ -243,7 +249,7 @@
           <div class="pre" id="pre"></div>
           <div class="ctl"><button id="minus" title="1 Minute weniger">−1</button><button class="go" id="go">Start</button><button id="plus" title="1 Minute mehr">+1</button><button id="rst" title="Zurücksetzen" aria-label="Zurücksetzen">↺</button></div>
           <div class="donebar" id="donebar">Zeit ist um! <button id="ok" style="margin-left:8px;border:0;border-radius:8px;padding:4px 10px;font-weight:800;cursor:pointer">OK</button></div>
-          <div class="foot"><a href="/timer/">Mehr Funktionen</a><button id="hide">Knopf ausblenden</button></div>
+          <div class="foot"><a class="more" href="/timer/">↗ Mehr Funktionen</a><button class="hide" id="hide">✕ Timer ausblenden</button><p class="note" id="hideNote" hidden>Blendet den Timer auf diesem Gerät auf allen Seiten aus. Zurückholen kannst du ihn auf der Timer-Seite.</p></div>
         </div>
       </div>
     </div>`;
@@ -291,7 +297,12 @@
     $("pre").onclick = e => { const b = e.target.closest("button[data-m]"); if (b) { T.set(+b.dataset.m * 60000); T.start(); } };
     $("lab").addEventListener("change", e => T.setLabel(e.target.value));
     $("lab").addEventListener("keydown", e => { if (e.key === "Enter") e.target.blur(); e.stopPropagation(); });
-    $("hide").onclick = () => { T.launcher(false); host.remove(); };
+    let sure = false, sureT = null;
+    $("hide").onclick = () => {
+      if (!sure) { sure = true; $("hide").textContent = "Ja, ausblenden"; $("hide").classList.add("sure"); $("hideNote").hidden = false;
+        clearTimeout(sureT); sureT = setTimeout(() => { sure = false; $("hide").textContent = "✕ Timer ausblenden"; $("hide").classList.remove("sure"); $("hideNote").hidden = true; }, 5000); return; }
+      T.launcher(false); host.remove();
+    };
     const C = 326.7;
     T.subscribe((v, ev) => {
       const up = v.mode === "up";
