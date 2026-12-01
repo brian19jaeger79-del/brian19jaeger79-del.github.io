@@ -83,26 +83,76 @@ small,.muted{color:var(--mut)}
 .ko p{font:400 clamp(14px,3vw,24px)/1.6 "Press Start 2P"}
 .ko .list{max-width:640px;margin:16px auto;text-align:left;font-size:15px;max-height:30vh;overflow:auto;background:var(--panel);border-radius:12px;padding:10px 14px}
 @media (max-width:640px){.names{grid-template-columns:1fr}.vs{font-size:24px;text-align:center}}
-.arena.on~.lw-help-btn,.ko.on~.lw-help-btn{display:none}
+.arena.on~.lw-help-btn,.ko.on~.lw-help-btn,.board:not([hidden])~.lw-help-btn{display:none}
+
+/* ===== Klassen-Turnier ===== */
+.tour{border-color:var(--gold)!important;background:linear-gradient(135deg,#2a1a5a,#3a1450)!important}
+.tour p{margin:0 0 10px;color:var(--mut)}
+.tourrow{display:flex;gap:8px;flex-wrap:wrap}
+.tourrow input{flex:1;min-width:140px;text-transform:uppercase;font:400 18px "Press Start 2P";letter-spacing:.15em}
+.tourrow button,.tbtn{border:0;border-radius:12px;padding:10px 14px;font:800 15px Rubik;cursor:pointer;background:var(--gold);color:#1a0f38}
+.tbtn.dark,.tourrow button.dark{background:#1a0f38;color:#fff;border:2px solid #4a3586}
+.tinfo{margin-top:10px;font-weight:700}
+.joined .hide-t{display:none}
+.board{position:fixed;inset:0;z-index:30;overflow:auto;background:radial-gradient(900px 500px at 50% 0%,rgba(255,210,63,.15),transparent 60%),var(--bg);padding:18px max(3vw,14px)}
+.board[hidden]{display:none}
+.bhead{display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap}
+.bhead h2{font:400 clamp(18px,3vw,34px)/1.3 "Press Start 2P";margin:0;background:linear-gradient(90deg,var(--p1),var(--gold),var(--p2));-webkit-background-clip:text;background-clip:text;color:transparent}
+.bcode{display:flex;gap:14px;align-items:center}
+.bcode .qr{width:120px;background:#fff;border-radius:10px;padding:4px}.bcode .qr svg{display:block;width:100%}
+.bcode b{font:400 clamp(22px,4vw,40px) "Press Start 2P";color:var(--gold);letter-spacing:.12em}
+.bgrid{display:grid;grid-template-columns:1.3fr 1fr;gap:18px;margin-top:16px}
+.panel{background:var(--panel);border:3px solid #3a2670;border-radius:18px;padding:14px}
+.panel h3{font:400 13px "Press Start 2P";color:var(--gold);margin:0 0 12px;line-height:1.5}
+.rank{width:100%;border-collapse:collapse;font-size:clamp(16px,1.8vw,22px)}
+.rank td{padding:8px 6px;border-bottom:2px dashed #3a2670}
+.rank .pos{font:400 clamp(13px,1.5vw,18px) "Press Start 2P";color:var(--mut);width:56px}
+.rank tr:nth-child(1) .pos{color:var(--gold)}.rank tr:nth-child(2) .pos{color:#d9d9e8}.rank tr:nth-child(3) .pos{color:#e0a26b}
+.rank .nm{font-weight:900}
+.rank .num{text-align:right;font:400 clamp(12px,1.4vw,16px) "Press Start 2P";white-space:nowrap}
+.rank tr.flash td{animation:rflash 1.2s}
+@keyframes rflash{0%{background:rgba(255,210,63,.45)}100%{background:transparent}}
+.live{display:grid;gap:10px}
+.match{background:#1a0f38;border-radius:14px;padding:10px 12px}
+.match .row{display:grid;grid-template-columns:1fr auto 1fr;gap:8px;align-items:center;font-weight:900}
+.match .row span:last-child{text-align:right}
+.match .sc{font:400 16px "Press Start 2P";color:var(--gold)}
+.match .bars{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:6px}
+.match .bars i{display:block;height:8px;border-radius:6px;background:#3a2670;overflow:hidden}
+.match .bars i b{display:block;height:100%;background:var(--p1)}
+.match .bars i:last-child b{background:var(--p2);margin-left:auto}
+.match.done{opacity:.55}
+.bfoot{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+@media(max-width:900px){.bgrid{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
 <script src="/warp-in.js"></script>
 <div class="setup" id="setup">
-  <div class="top"><a class="back" href="/#englisch">← Lerngalaxie</a><button class="pill" id="sound"></button></div>
+  <div class="top"><a class="back" href="/#englisch">← Lerngalaxie</a><div style="display:flex;gap:8px"><button class="pill" id="mus2"></button><button class="pill" id="sound"></button></div></div>
   <div class="logo"><h1>WORD<br>FIGHTERS</h1><p>Das Vokabel-Duell: zwei Spieler oder Teams, ein iPad. Wer zuerst richtig tippt, trifft!</p></div>
+  <div class="box tour" id="tourBox"><h3>🏆 KLASSEN-TURNIER</h3><p>Mehrere iPads gleichzeitig – je zwei Spieler pro Gerät. Jeder Sieg zählt fürs Live-Ranking am Beamer.</p>
+    <div class="tourrow" id="tjoinrow"><input id="tcode" maxlength="6" placeholder="CODE" autocomplete="off"><button id="tjoin">Beitreten</button><button class="dark" id="tnew">👩‍🏫 Turnier starten</button></div>
+    <div class="tinfo" id="tinfo"></div></div>
   <div class="box"><h3>1P VS 2P</h3><div class="names"><input id="n1" maxlength="18" placeholder="Team Rot"><div class="vs">VS</div><input id="n2" maxlength="18" placeholder="Team Blau"></div>
     <div class="chips" style="margin-top:10px"><button id="rnd">🎲 Namen aus Klasse losen</button><select id="cls" style="width:auto"></select></div></div>
-  <div class="box"><h3>WORD PACK</h3><div class="chips" id="packs"></div>
+  <div class="box hide-t"><h3>WORD PACK</h3><div class="chips" id="packs"></div>
     <details style="margin-top:10px"><summary style="cursor:pointer;font-weight:700">✏️ Eigene Liste <small>(englisch ; deutsch – eine pro Zeile, mind. 6)</small></summary><textarea id="own" placeholder="to improve ; verbessern&#10;reliable ; zuverlässig"></textarea></details></div>
   <div class="box"><h3>SETTINGS</h3>
-    <div class="chips" id="dir"><button data-d="de">🇩🇪 → 🇬🇧</button><button data-d="en">🇬🇧 → 🇩🇪</button><button data-d="mix">🔀 gemischt</button></div>
-    <div class="chips" id="hp" style="margin-top:8px"><button data-h="5">Bis 5 Treffer</button><button data-h="7">Bis 7</button><button data-h="10">Bis 10</button></div>
+    <div class="chips hide-t" id="dir"><button data-d="de">🇩🇪 → 🇬🇧</button><button data-d="en">🇬🇧 → 🇩🇪</button><button data-d="mix">🔀 gemischt</button></div>
+    <div class="chips hide-t" id="hp" style="margin-top:8px"><button data-h="5">Bis 5 Treffer</button><button data-h="7">Bis 7</button><button data-h="10">Bis 10</button></div>
     <div class="chips" id="lay" style="margin-top:8px"><button data-l="face">📱 iPad liegt – Spieler gegenüber</button><button data-l="side">💻 Nebeneinander (Beamer / Laptop)</button></div>
   </div>
   <button class="go" id="go">PRESS START</button>
 </div>
 
+<div class="board" id="board" hidden>
+  <div class="bhead"><h2>🏆 LIVE RANKING</h2><div class="bcode"><div class="qr" id="bqr"></div><div><small style="color:var(--mut)">Code auf den iPads eingeben:</small><br><b id="bcode"></b></div></div></div>
+  <div class="bgrid"><div class="panel"><h3>HIGH SCORES</h3><table class="rank" id="brank"></table><p id="bempty" style="color:var(--mut)">Noch keine Kämpfe. Die iPads treten mit dem Code bei – los geht's!</p></div>
+  <div class="panel"><h3>LIVE-KÄMPFE</h3><div class="live" id="blive"></div></div></div>
+  <div class="bfoot"><button class="tbtn dark" id="bfull">⛶ Vollbild</button><button class="tbtn dark" id="bmus">🎵 Musik</button><button class="tbtn dark" id="bnew">🆕 Neues Turnier</button><button class="tbtn dark" id="bclose">← Zurück zum Menü</button></div>
+  <p style="color:var(--mut);font-size:14px">Punkte: Sieg = 3 · jeder Treffer = 1 · sortiert nach Punkten, dann Siegen. Aktualisiert sich alle paar Sekunden.</p>
+</div>
 <div class="arena" id="arena">
   <section class="half p1" id="h1"><div class="hud"><span class="nm" id="a1"></span><div class="hp"><i id="hp1"></i></div><span class="sc" id="s1">0</span></div><div class="q" id="q1"></div><div class="opts" id="o1"></div><div class="hitfx" id="f1"></div></section>
   <div class="mid"><span class="round" id="rd"></span><button id="mus">🎵 Musik an</button><button id="skip">⏭ Weiter</button><button id="quit">✖ Ende</button></div>
@@ -110,7 +160,7 @@ small,.muted{color:var(--mut)}
 </div>
 <div class="ko" id="ko"><div><h2>K.O.!</h2><p id="win"></p><div class="list" id="review"></div><button class="go" id="again">REMATCH</button><p><a href="#" id="menu" style="font-size:13px">← Menü</a></p></div></div>
 
-<script src="/lib/lw-kit.js"></script>
+<script src="/lib/tools-config.js"></script><script src="/lib/qr.js"></script><script src="/lib/lw-kit.js"></script>
 <script>
 {
 const $=s=>document.querySelector(s),S=LW.sfx,esc=LW.esc;
@@ -740,6 +790,241 @@ to apologise;sich entschuldigen
 to forgive;verzeihen
 to comfort;trösten
 to encourage;ermutigen`)},
+ dragon:{label:"🐉 The Dragon (Short Story)",w:P(`porch;Veranda
+swing;Hollywoodschaukel
+to rock;schaukeln
+seasick;seekrank
+oil refinery;Ölraffinerie
+to breathe fire;Feuer speien
+relatives;Verwandte
+he couldn't help it;er konnte nichts dafür
+bridge;Bridge (Kartenspiel)
+to have a habit of;die Angewohnheit haben, …
+to have sth in common;etw. gemeinsam haben
+lately;in letzter Zeit
+to wonder;sich fragen
+to sigh;seufzen
+to work out;gut ausgehen, klappen
+a breeze;ein Kinderspiel
+lawyer;Anwalt / Anwältin
+tough;schwierig, hart
+law school;Jurastudium
+cruel;grausam
+guilty;schuldig
+to bother sb;jdn. beunruhigen, stören
+to see through sb;jdn. durchschauen
+wounded;verletzt, gekränkt
+dull;langweilig, öde
+to flash with excitement;vor Aufregung aufblitzen
+phony (AE);Heuchler/in, Blender/in
+gently;sanft, behutsam
+to my horror;zu meinem Entsetzen
+to blur;verschwimmen
+I'd better be going;ich gehe jetzt besser
+to wipe;wischen
+sleeve;Ärmel
+to stumble;stolpern, wanken
+to melt;schmelzen, zerfließen
+to be washed away;weggespült werden`)},
+ doom:{label:"🌍 Doom Loop (Cavendish)",w:P(`last hurrah;letzter großer Spaß
+uninhabitable;unbewohnbar
+short-termist;kurzfristig denkend
+status-conscious;statusbewusst
+to bring sth to the brink;etw. an den Rand bringen
+denial;Leugnung, Verdrängung
+fatalistic acceptance;fatalistische Hinnahme
+satire;Satire
+to let sb off the hook;jdn. aus der Verantwortung entlassen
+hypocrisy;Heuchelei, Doppelmoral
+incompetence;Unfähigkeit
+to bubble up;hochkochen, aufbrodeln
+to harness;nutzen, sich zunutze machen
+backlash;Gegenreaktion, Widerstand
+to impose sth on sb;jdm. etw. aufzwingen
+fertiliser;Dünger
+livelihood;Lebensunterhalt, Existenzgrundlage
+subsidy;Subvention
+pledge;Versprechen
+to phase out;schrittweise abschaffen
+woefully;erbärmlich, beklagenswert
+wholelife emissions;Emissionen über die gesamte Lebensdauer
+to grandstand;sich wichtigmachen, sich in Szene setzen
+to practise what you preach;selbst tun, was man predigt
+despair;Verzweiflung
+grief;Trauer
+to ward sth off;etw. abwehren
+outsize impact;übergroße Wirkung
+the better-off;die Wohlhabenderen
+to emulate;nacheifern, nachahmen
+free-rider;Trittbrettfahrer
+financial incentive;finanzieller Anreiz
+to compensate sb for sth;jdn. für etw. entschädigen
+authentic;glaubwürdig, echt
+to cut through;durchdringen, ankommen
+to lobby;Lobbyarbeit betreiben
+at the eleventh hour;in letzter Minute
+to fall into sth;in etw. verfallen`)},
+ prince:{label:"📸 Richard Prince (Guardian)",w:P(`whetted (to whet);angeregt, befeuert
+formaldehyde;Formaldehyd
+to endure;fortbestehen, überdauern
+appropriation;Aneignung
+alteration;Veränderung
+debris;Schutt, Abfall
+public consciousness;öffentliches Bewusstsein
+found object art;Kunst aus gefundenen Alltagsgegenständen
+to rely on sth;sich auf etw. stützen, auf etw. angewiesen sein
+to owe sth to sth;etw. einer Sache verdanken
+to be back in the spotlight;wieder im Rampenlicht stehen
+to debut;erstmals gezeigt werden, Premiere haben
+to comprise;bestehen aus
+esoteric;rätselhaft, nur für Eingeweihte verständlich
+lewd;anzüglich, schlüpfrig
+annotated;mit Anmerkungen versehen
+to fetch a price;einen Preis erzielen
+a poke in the eye;ein Schlag ins Gesicht
+collaboration;Zusammenarbeit
+to collide with sth;mit etw. zusammenstoßen, aufeinanderprallen
+pressing;dringend
+ownership;Eigentum, Besitzrecht
+the odd …;der/die eine oder andere …, vereinzelt
+authenticity;Echtheit
+query;Frage, Anfrage
+to notify sb;jdn. benachrichtigen
+exposure;Aufmerksamkeit, Bekanntheit
+apparel;Kleidung, Bekleidung
+to further a career;eine Karriere voranbringen
+to echo a view;eine Meinung teilen, wiederholen
+raison d’être (French);Daseinszweck, Lebensinhalt
+motto;Motto, Leitspruch
+to recontextualise;in einen neuen Zusammenhang stellen
+to be geared;ausgerichtet sein
+to collate;zusammentragen, sammeln
+to violate;verletzen, verstoßen gegen
+rights of publicity;Recht am eigenen Bild
+to speculate;spekulieren, Vermutungen anstellen
+to retain;behalten, beibehalten
+to enforce;durchsetzen
+fair use doctrine;US-Rechtsgrundsatz der „angemessenen Verwendung“
+in layman’s terms;laienhaft / einfach ausgedrückt
+derivative;abgeleitet, nachgemacht
+transformative;umgestaltend, verwandelnd
+fuelling debate;eine Debatte anheizen
+tenet;Grundsatz, Prinzip
+commercial gain;wirtschaftlicher Gewinn
+moneyed;reich, wohlhabend
+blurry;verschwommen, unscharf
+unremarkable;unauffällig, nichts Besonderes
+banal;banal, belanglos
+utter indifference;völlige Gleichgültigkeit
+to be obliged to do sth;verpflichtet sein, etw. zu tun
+genuine;echt, aufrichtig
+unmoved;unberührt, ungerührt
+underwhelmed;wenig beeindruckt, enttäuscht
+irritating;nervig, ärgerlich
+simultaneously;gleichzeitig
+literally;buchstäblich, wirklich`)},
+ romeo:{label:"🎭 Romeo + Juliet",w:P(`thou;du
+thee;dich / dir
+thy;dein / deine
+thine;dein (vor Vokal)
+art;bist
+hath;hat
+doth;tut
+dost;tust
+'tis;es ist
+wherefore;warum
+ere;bevor
+hence;fort / von hier
+alas;ach / leider
+anon;sogleich
+fair;schön
+shalt;sollst
+wilt;willst
+nay;nein
+aye;ja
+foe;Feind
+feud;Fehde
+grudge;Groll
+star-crossed lovers;vom Unglück verfolgte Liebende
+fate;Schicksal
+to banish;verbannen
+exile;Verbannung
+masquerade;Maskenball
+nurse;Amme
+friar;Mönch / Pater
+vial;Fläschchen
+poison;Gift
+dagger;Dolch
+tomb;Grabgewölbe
+messenger;Bote
+to marry in secret;heimlich heiraten
+to take revenge;Rache nehmen
+rival gang;rivalisierende Bande
+to avenge;rächen`)},
+ analysis:{label:"📐 Analyse-Begriffe",w:P(`opinion column / comment;Kommentar
+stance / position;Haltung, Position
+thesis;These
+lead-in;Hinführung
+hook;Einstieg, Aufhänger
+direct address;direkte Leseransprache
+rhetorical question;rhetorische Frage
+hyperbole;Übertreibung
+anecdote;Anekdote
+comparison / simile;Vergleich
+metaphor;Metapher
+paradox;Paradoxon
+allusion;Anspielung
+wordplay;Wortspiel
+fatalism;Fatalismus
+colloquial language;Umgangssprache
+inclusive “we”;inklusives „wir“
+connotation;Konnotation, Nebenbedeutung
+loaded word;wertendes Wort
+irony;Ironie
+enumeration;Aufzählung
+concession and refutation;Zugeständnis und Widerlegung
+turning point;Wendepunkt
+problem–solution structure;Problem-Lösungs-Aufbau
+appeal to authority;Berufung auf Autoritäten
+logos;Logos
+ethos;Ethos
+pathos;Pathos
+role model;Vorbild
+stereotype;Klischee, Stereotyp
+social norm;soziale Norm
+modal verb;Modalverb
+superlative;Superlativ
+call to action / appeal;Handlungsaufforderung, Appell
+to examine;untersuchen
+PEEL;Absatzstruktur für Analysen
+article / feature;Artikel, Reportage
+opinion / attitude;Meinung, Haltung
+perceptible;wahrnehmbar, spürbar
+tone;Ton, Tonfall
+sarcasm;Sarkasmus
+understatement;Untertreibung
+to mock / to ridicule;verspotten, lächerlich machen
+to belittle;herabsetzen, kleinreden
+dismissive;abweisend, geringschätzig
+sceptical;skeptisch
+register;Sprachebene, Register
+parody;Parodie
+first-person report;Ich-Bericht
+contrast / juxtaposition;Kontrast, Gegenüberstellung
+simile;Vergleich
+ironic comparison;ironischer Vergleich
+idiom;Redewendung
+cliché;Klischee, Floskel
+emoticon;Emoticon
+aside (in brackets);Einschub, Nebenbemerkung
+sentence fragment;Satzfragment, Ellipse
+anaphora;Anapher
+tricolon;Trikolon, Dreierfigur
+climax;Klimax, Steigerung
+circular structure / frame;Rahmen, Kreisstruktur
+punchline;Pointe
+to explain;erklären, erläutern
+appropriation;Aneignung`)},
  phrasal:{label:"🧩 Phrasal Verbs",w:P(`to give up;aufgeben
 to look after;sich kümmern um
 to look up;nachschlagen
@@ -811,6 +1096,7 @@ $("#sound").onclick=()=>{LW.setSound(!LW.soundOn);ps();};const ps=()=>$("#sound"
 const T=LW.tone,N=LW.noise;
 const ARC={
   blip:()=>T(1320,.05,{type:"square",vol:.06}),
+  tick:(n)=>T(n===1?880:660,.12,{type:"square",vol:.08}),
   coin:()=>{T(988,.08,{type:"square",vol:.08});T(1319,.35,{type:"square",vol:.08,at:.08});},
   round:()=>[523,659,784,1047].forEach((f,i)=>T(f,.12,{type:"square",vol:.07,at:i*.07})),
   fight:()=>{T(196,.5,{type:"sawtooth",vol:.09});T(392,.5,{type:"square",vol:.06});N(.3,{f:600,vol:.1});},
@@ -820,44 +1106,60 @@ const ARC={
   win:()=>{const m=[523,523,523,659,784,0,659,784,1047];m.forEach((f,i)=>f&&T(f,.2,{type:"square",vol:.08,at:.7+i*.13}));[262,330,392,523].forEach((f,i)=>T(f,.6,{type:"triangle",vol:.08,at:.7+i*.26}));},
 };
 const Music=(()=>{
-  const BPM=148,S16=60/BPM/4;let timer=null,bar=0;
-  const CH=[[220,262,330],[175,220,262],[262,330,392],[196,247,294]]; // Am F C G
-  const LEAD=[
-    [880,0,1047,880,0,784,880,0,659,0,784,880,0,1047,1175,0],
-    [698,0,880,698,0,659,698,0,523,0,659,698,0,880,1047,0],
-    [784,0,1047,784,0,659,784,0,523,0,659,784,0,1047,1319,0],
-    [784,0,988,784,0,587,784,0,494,0,587,784,988,1175,988,784]];
+  /* Zwei Stücke: „title“ (Auswahlbildschirm, locker) und „fight“ (Kampf, treibend in e-Moll) */
+  const SONGS={
+    title:{bpm:116,roots:[131,110,87,98],ch:[[262,330,392],[220,262,330],[175,220,262],[196,247,294]],
+      lead:[[784,0,0,659,0,0,784,0,880,0,784,0,659,0,523,0],[659,0,0,523,0,0,659,0,784,0,659,0,523,0,440,0],[698,0,0,587,0,0,698,0,880,0,784,0,698,0,659,0],[587,0,659,0,698,0,784,0,988,0,0,0,784,0,0,0]],
+      drums:"soft"},
+    fight:{bpm:160,roots:[82,65,73,62],ch:[[330,392,494],[262,330,392],[294,370,440],[247,311,370]],
+      lead:[[659,0,659,784,0,659,587,0,494,0,587,0,659,0,494,0],[523,0,523,659,0,523,494,0,392,0,494,0,523,0,659,0],[587,0,587,740,0,587,523,0,440,0,523,0,587,0,740,0],[622,0,740,622,0,494,0,622,740,0,988,0,740,622,494,0]],
+      drums:"hard"}};
+  let timer=null,bar=0,song=null,name="";
   function playBar(){
-    if(!st.music||!LW.soundOn)return;
-    const c=bar%4,ch=CH[c],lead=LEAD[(bar>>2)%2?c:c];
-    for(let i=0;i<16;i++){const at=i*S16;
-      if(lead[i])T(lead[i]*((bar>>3)%2?1:1),S16*.9,{type:"square",vol:.032,at,atk:.005});
-      if(i%2===0)T(ch[0]/2*(i%4===0?1:2),S16*1.6,{type:"triangle",vol:.09,at});
-      if(i%4===0)T(140,.12,{type:"square",vol:.07,to:45,at});
-      if(i%8===4)N(.09,{f:2400,q:.6,vol:.07,at});
-      if(i%2===1)N(.03,{f:7000,q:1,vol:.025,at});
-      if(i%4===2)T(ch[1+(i>>3)%2]*2,S16*.6,{type:"square",vol:.018,at});}
+    if(!st.music||!LW.soundOn||!song)return;
+    const S16=60/song.bpm/4,c=bar%4,ch=song.ch[c],r=song.roots[c],hard=song.drums==="hard",up=(bar>>2)%2===1;
+    for(let i=0;i<16;i++){const at=i*S16,ld=song.lead[c][i];
+      if(ld&&(!up||i%2===0||!hard))T(ld*(up&&hard?2:1),S16*(hard?.85:1.6),{type:"square",vol:hard?.03:.026,at,atk:.004});
+      if(hard){ if(i%2===0)T(r*(i%4===0?1:2),S16*.9,{type:"sawtooth",vol:.05,at});
+        if(i===0||i===6||i===8||i===11)T(150,.12,{type:"square",vol:.08,to:42,at});
+        if(i===4||i===12)N(.1,{f:2200,q:.6,vol:.09,at});
+        N(.025,{f:8000,q:1,vol:i%2?.02:.03,at});
+        if(i%4===2)T(ch[(i>>2)%3]*2,S16*.5,{type:"square",vol:.016,at}); }
+      else { if(i%4===0)T(r,S16*3.5,{type:"triangle",vol:.08,at});
+        T(ch[i%3]*2,S16*.7,{type:"triangle",vol:.03,at});
+        if(i===0||i===8)T(120,.1,{type:"sine",vol:.07,to:50,at});
+        if(i%4===2)N(.02,{f:7000,q:1,vol:.018,at}); }
+    }
     bar++;}
-  return{start(){if(timer)return;bar=0;playBar();timer=setInterval(playBar,S16*16*1000);},stop(){clearInterval(timer);timer=null;},get on(){return !!timer;}};
+  return{
+    play(n){if(name===n&&timer)return;this.stop();name=n;song=SONGS[n];bar=0;playBar();timer=setInterval(playBar,60/song.bpm*4*1000);},
+    stop(){clearInterval(timer);timer=null;name="";},
+    get on(){return !!timer;},get name(){return name;}};
 })();
 /* ---------- Spiel ---------- */
 let words=[],deck=[],sc=[0,0],cur=null,round=0,locked=[false,false],busy=false,log=[];
-function build(){let w=[];st.packs.forEach(p=>{if(p==="own")w=w.concat(P(st.own));else w=w.concat(PACKS[p].w);});
+function build(){let w=[];const E=eff();E.packs.forEach(p=>{if(p==="own")w=w.concat(P(E.own||""));else if(PACKS[p])w=w.concat(PACKS[p].w);});
   const seen=new Set();return w.filter(x=>{const k=x[0].toLowerCase();if(seen.has(k))return false;seen.add(k);return true;});}
 $("#go").onclick=()=>{words=build();if(words.length<6){alert("Bitte mindestens 6 Wortpaare auswählen.");return;}
+  if(TOUR&&(!$("#n1").value.trim()||!$("#n2").value.trim())){alert("Im Turnier bitte beide Namen eintragen – sie erscheinen im Ranking.");return;}
+  matchId=TOUR?"m-"+Date.now().toString(36)+Math.random().toString(36).slice(2,6):null;
   sc=[0,0];round=0;log=[];deck=LW.shuffle(words);
   const a=$("#arena");a.className="arena on "+st.lay;$("#setup").style.display="none";
   $("#a1").textContent=st.n1||"Team Rot";$("#a2").textContent=st.n2||"Team Blau";
   try{document.documentElement.requestFullscreen&&document.documentElement.requestFullscreen().catch(()=>{});}catch(e){}
-  LW._wantWake=true;LW.wake(true);hud();ARC.coin();introFight();};
+  LW._wantWake=true;LW.wake(true);hud();Music.stop();ARC.coin();introFight();};
 function introFight(){busy=true;[1,2].forEach(p=>{$("#q"+p).innerHTML="";$("#o"+p).innerHTML="";});
   const show=(t,snd,d)=>setTimeout(()=>{fx(0,t);fx(1,t);snd();},d);
   show("READY?",ARC.round,350);show("FIGHT!",ARC.fight,1350);
-  setTimeout(()=>{if(st.music)Music.start();next();},2000);}
-function hud(){[0,1].forEach(i=>{$("#s"+(i+1)).textContent=sc[i];$("#hp"+(2-i)).style.width=(100-sc[i]/st.hp*100)+"%";});}
+  setTimeout(()=>{if(st.music)Music.play("fight");next();},2000);}
+function countdown(then){
+  const go=$("#arena").classList.contains("on");if(!go)return;
+  [3,2,1].forEach((n,k)=>setTimeout(()=>{if(!$("#arena").classList.contains("on"))return;fx(0,n);fx(1,n);ARC.tick(n);},k*650));
+  setTimeout(()=>{if(!$("#arena").classList.contains("on"))return;then();},3*650);}
+function hud(){[0,1].forEach(i=>{$("#s"+(i+1)).textContent=sc[i];$("#hp"+(2-i)).style.width=(100-sc[i]/eff().hp*100)+"%";});}
 function next(){
   if(!deck.length)deck=LW.shuffle(words);
-  const w=deck.pop(),dir=st.dir==="mix"?LW.pick(["de","en"]):st.dir,qi=dir==="de"?1:0,ai=1-qi;
+  const w=deck.pop(),E=eff(),dir=E.dir==="mix"?LW.pick(["de","en"]):E.dir,qi=dir==="de"?1:0,ai=1-qi;
   const others=LW.shuffle(words.filter(x=>x!==w&&x[ai]!==w[ai]&&x[qi]!==w[qi])).slice(0,3).map(x=>x[ai]);
   cur={w,q:w[qi],a:w[ai],opts:[w[ai],...others],dir};round++;locked=[false,false];busy=false;
   $("#rd").textContent="ROUND "+round;if(round>1)ARC.blip();
@@ -872,22 +1174,87 @@ function answer(p,b){
     const o=$("#h"+(2-p));o.classList.remove("shake");void o.offsetWidth;o.classList.add("shake");
     log.push([cur.q,cur.a,p]);
     document.querySelectorAll(`#o${2-p} button`).forEach(x=>{if(x.textContent===cur.a)x.classList.add("ok");});
-    if(sc[p]>=st.hp)return setTimeout(()=>ko(p),700);
-    setTimeout(next,1100);}
+    report(sc[p]>=eff().hp);if(sc[p]>=eff().hp)return setTimeout(()=>ko(p),700);
+    setTimeout(()=>countdown(next),700);}
   else{b.classList.add("no");locked[p]=true;$("#h"+(p+1)).classList.add("locked");ARC.wrong();
-    if(locked[0]&&locked[1]){busy=true;log.push([cur.q,cur.a,-1]);document.querySelectorAll(".opts button").forEach(x=>{if(x.textContent===cur.a)x.classList.add("ok");});setTimeout(next,1500);}}
+    if(locked[0]&&locked[1]){busy=true;log.push([cur.q,cur.a,-1]);document.querySelectorAll(".opts button").forEach(x=>{if(x.textContent===cur.a)x.classList.add("ok");});setTimeout(()=>countdown(next),900);}}
 }
 function ko(p){$("#win").innerHTML=esc(p?($("#a2").textContent):($("#a1").textContent))+"<br>WINS!";
   $("#review").innerHTML="<b>Die Wörter dieser Runde:</b><br>"+log.map(l=>`${l[2]<0?"❔":l[2]?"🔵":"🔴"} ${esc(l[0])} → <b>${esc(l[1])}</b>`).join("<br>");
-  $("#ko").classList.add("on");Music.stop();ARC.ko();ARC.win();}
+  $("#ko").classList.add("on");Music.stop();ARC.ko();ARC.win();if(st.music)setTimeout(()=>Music.play("title"),3500);}
 $("#skip").onclick=()=>{if(!busy){log.push([cur.q,cur.a,-1]);next();}};
 $("#quit").onclick=()=>{if(confirm("Spiel beenden?"))menu();};
-$("#again").onclick=()=>{$("#ko").classList.remove("on");$("#go").click();};
-$("#mus").onclick=()=>{st.music=!st.music;save();pm();if(st.music&&$("#arena").classList.contains("on"))Music.start();else Music.stop();};
-const pm=()=>$("#mus").textContent=st.music?"🎵 Musik an":"🔇 Musik aus";pm();
+$("#again").onclick=()=>{$("#ko").classList.remove("on");Music.stop();$("#go").click();};
+$("#mus").onclick=()=>{st.music=!st.music;save();pm();if(st.music)Music.play($("#arena").classList.contains("on")?"fight":"title");else Music.stop();};
+const pm=()=>{$("#mus").textContent=st.music?"🎵 Musik an":"🔇 Musik aus";$("#mus2").textContent=$("#mus").textContent;};pm();
+$("#mus2").onclick=()=>$("#mus").click();
+document.addEventListener("pointerdown",function first(){document.removeEventListener("pointerdown",first);setTimeout(()=>{if(st.music&&!$("#arena").classList.contains("on")&&!Music.on)Music.play("title");},150);});
 $("#menu").onclick=e=>{e.preventDefault();menu();};
-function menu(){Music.stop();$("#ko").classList.remove("on");$("#arena").className="arena";$("#setup").style.display="";LW.wake(false);try{document.fullscreenElement&&document.exitFullscreen();}catch(e){}}
-LW.help("Word Fighters – so geht's","Vokabel-Duell für zwei Spieler oder zwei Teams an EINEM Gerät.",LW.steps([["Spieler eintragen","Zwei Namen oder Teams – oder per 🎲 aus deiner Klasse losen."],["Wortpaket wählen","z. B. Technik & Beruf, Abi-Wortschatz – oder eigene Liste (englisch ; deutsch)."],["Aufstellung wählen","„iPad liegt“: Spieler sitzen sich gegenüber, die obere Hälfte steht auf dem Kopf. „Nebeneinander“: für Laptop/Beamer."],["Kämpfen!","Wer zuerst die richtige Übersetzung tippt, trifft. Falsch getippt = diese Runde gesperrt. Wer zuerst die eingestellten Treffer hat, gewinnt (K.O.)."]])+`<h3>Ideen für den Unterricht</h3><ul><li><b>Turnier:</b> Gewinner bleibt sitzen, der Nächste fordert heraus.</li><li><b>Team-Modus am Beamer:</b> zwei Teamkapitäne an Laptop/Tablet, die Teams rufen rein.</li><li><b>Wiederholung:</b> Nach dem K.O. zeigt eine Liste alle Wörter der Runde.</li></ul>`,true);
+function menu(){Music.stop();if(st.music)setTimeout(()=>Music.play("title"),300);$("#ko").classList.remove("on");$("#arena").className="arena";$("#setup").style.display="";LW.wake(false);try{document.fullscreenElement&&document.exitFullscreen();}catch(e){}}
+/* ================= Klassen-Turnier (mehrere iPads + Live-Ranking) ================= */
+let TOUR=LW.load("vd-tour-join",null),matchId=null,repT=0,repTimer=null;
+const eff=()=>TOUR?TOUR.cfg:st;
+function paintTour(){
+  document.body.classList.toggle("joined",!!TOUR);
+  $("#tjoinrow").style.display=TOUR?"none":"";
+  $("#tinfo").innerHTML=TOUR?`✅ Turnier <b style="font-family:'Press Start 2P';color:var(--gold)">${esc(TOUR.code)}</b> · Wortpakete & Regeln kommen von der Lehrkraft (${esc(TOUR.cfg.packs.map(k=>PACKS[k]?PACKS[k].label:"Eigene").join(", "))} · bis ${TOUR.cfg.hp}). <button class="tbtn dark" id="tleave" style="margin-left:6px">Verlassen</button>`:"";
+  if(TOUR)$("#tleave").onclick=()=>{TOUR=null;LW.save("vd-tour-join",null);paintTour();};
+  $("#n1").placeholder=TOUR?"Name Spieler 1":"Team Rot";$("#n2").placeholder=TOUR?"Name Spieler 2":"Team Blau";}
+async function joinTour(code){
+  code=(code||"").trim().toUpperCase();if(!code)return;
+  $("#tinfo").textContent="Verbinde …";
+  try{const j=await LW.tools("session",{code});if(j.kind!=="duel")throw new Error("Kein Word-Fighters-Turnier unter diesem Code.");
+    TOUR={code,cfg:j.config};LW.save("vd-tour-join",TOUR);ARC.coin();paintTour();}
+  catch(e){$("#tinfo").textContent="⚠️ "+(e.message==="setup"?"Turnier-Funktion ist noch nicht eingerichtet.":e.message==="Code nicht gefunden"?"Code nicht gefunden – bitte prüfen.":e.message);}}
+$("#tjoin").onclick=()=>joinTour($("#tcode").value);
+$("#tcode").onkeydown=e=>{if(e.key==="Enter")joinTour($("#tcode").value);};
+$("#tnew").onclick=()=>{location.hash="lehrer";};
+function report(final){
+  if(!TOUR||!matchId)return;
+  const send=()=>{repT=Date.now();LW.tools("submit",{code:TOUR.code,id:matchId,name:$("#a1").textContent+" vs "+$("#a2").textContent,
+    data:{p1:$("#a1").textContent,p2:$("#a2").textContent,s1:sc[0],s2:sc[1],hp:eff().hp,done:!!final,winner:final?(sc[0]>sc[1]?1:2):0,at:Date.now()}}).catch(()=>{});};
+  clearTimeout(repTimer);if(final||Date.now()-repT>2500)send();else repTimer=setTimeout(send,2500);}
+/* --- Beamer-Ansicht für die Lehrkraft --- */
+let bpoll=null,lastRank="",doneSeen=new Set();
+async function boardView(){
+  $("#setup").style.display="none";$("#board").hidden=false;
+  let T=LW.load("vd-tour-host",null);
+  if(!T){$("#blive").innerHTML="";$("#brank").innerHTML="";$("#bcode").textContent="…";
+    const cfg={packs:st.packs.slice(),own:st.own,dir:st.dir,hp:st.hp};
+    try{const j=await LW.tools("create",{kind:"duel",config:cfg});T={code:j.code,secret:j.secret,cfg};LW.save("vd-tour-host",T);ARC.coin();}
+    catch(e){$("#bempty").textContent="⚠️ "+(e.message==="setup"?"Die Turnier-Funktion braucht das Lerngalaxie-Script (wie Exit Ticket).":e.message);return;}}
+  const link=location.origin+location.pathname+"?code="+T.code;
+  $("#bcode").textContent=T.code;$("#bqr").innerHTML=LW.qr(link);
+  const load=async()=>{try{const j=await LW.tools("list",{code:T.code,secret:T.secret});drawBoard(j.entries);}catch(e){}};
+  clearInterval(bpoll);load();bpoll=setInterval(()=>{if(!document.hidden)load();},3000);
+}
+function drawBoard(es){
+  const P={},key=n=>n.trim().toLowerCase();
+  const add=(n,win,hits,done)=>{const k=key(n);if(!k)return;const o=P[k]||(P[k]={n:n.trim(),w:0,l:0,h:0,m:0});o.h+=hits;if(done){o.m++;win?o.w++:o.l++;}};
+  es.forEach(e=>{const d=e.data||{};add(d.p1||"",d.winner===1,d.s1||0,d.done);add(d.p2||"",d.winner===2,d.s2||0,d.done);
+    if(d.done&&!doneSeen.has(e.id)){if(doneSeen.size)ARC.coin();doneSeen.add(e.id);}});
+  const rows=Object.values(P).map(o=>({...o,pts:o.w*3+o.h})).sort((a,b)=>b.pts-a.pts||b.w-a.w||a.l-b.l||a.n.localeCompare(b.n));
+  const sig=rows.map(r=>r.n+r.pts).join("|");
+  $("#bempty").style.display=rows.length?"none":"";
+  $("#brank").innerHTML=rows.map((r,i)=>`<tr class="${sig!==lastRank&&i<3?"flash":""}"><td class="pos">${i===0?"👑":i+1+"."}</td><td class="nm">${esc(r.n)}</td><td class="num">${r.pts} P</td><td class="num" style="color:var(--mut)">${r.w}S ${r.l}N</td></tr>`).join("");
+  lastRank=sig;
+  const live=es.slice().sort((a,b)=>(a.data.done-b.data.done)||(b.data.at-a.data.at)).slice(0,12);
+  $("#blive").innerHTML=live.map(e=>{const d=e.data,hp=d.hp||7;return `<div class="match ${d.done?"done":""}"><div class="row"><span>${d.winner===1?"🏆 ":""}${esc(d.p1)}</span><span class="sc">${d.s1}:${d.s2}</span><span>${esc(d.p2)}${d.winner===2?" 🏆":""}</span></div>
+    <div class="bars"><i><b style="width:${Math.min(100,d.s1/hp*100)}%"></b></i><i><b style="width:${Math.min(100,d.s2/hp*100)}%"></b></i></div></div>`;}).join("")||'<p style="color:var(--mut)">Noch keine laufenden Kämpfe.</p>';
+}
+$("#bclose").onclick=()=>{location.hash="";};
+$("#bnew").onclick=()=>{if(!confirm("Neues Turnier starten? Das alte Ranking verschwindet von dieser Ansicht."))return;LW.save("vd-tour-host",null);doneSeen.clear();boardView();};
+$("#bfull").onclick=()=>{try{!document.fullscreenElement?document.documentElement.requestFullscreen():document.exitFullscreen();}catch(e){}};
+$("#bmus").onclick=()=>{if(Music.on)Music.stop();else{st.music=true;save();pm();Music.play("title");}};
+function route(){
+  if(location.hash==="#lehrer"){Music.stop();boardView();}
+  else{clearInterval(bpoll);$("#board").hidden=true;if(!$("#arena").classList.contains("on"))$("#setup").style.display="";}}
+addEventListener("hashchange",route);
+const qc=new URLSearchParams(location.search).get("code");
+paintTour();if(qc&&(!TOUR||TOUR.code!==qc.toUpperCase()))joinTour(qc);
+route();
+
+LW.help("Word Fighters – so geht's","Vokabel-Duell für zwei Spieler oder zwei Teams an EINEM Gerät.",LW.steps([["Spieler eintragen","Zwei Namen oder Teams – oder per 🎲 aus deiner Klasse losen."],["Wortpaket wählen","z. B. Technik & Beruf, Abi-Wortschatz – oder eigene Liste (englisch ; deutsch)."],["Aufstellung wählen","„iPad liegt“: Spieler sitzen sich gegenüber, die obere Hälfte steht auf dem Kopf. „Nebeneinander“: für Laptop/Beamer."],["Kämpfen!","Wer zuerst die richtige Übersetzung tippt, trifft. Falsch getippt = diese Runde gesperrt. Wer zuerst die eingestellten Treffer hat, gewinnt (K.O.)."]])+`<h3>🏆 Klassen-Turnier mit mehreren iPads</h3><ul><li>Am Beamer-Rechner: Wortpakete & Treffer wählen → <b>„👩‍🏫 Turnier starten“</b>. Es erscheinen Code, QR-Code und das Live-Ranking.</li><li>Auf jedem iPad: QR-Code scannen (oder Code eingeben → „Beitreten“), beide Namen eintragen, PRESS START.</li><li>Jeder Sieg = 3 Punkte, jeder Treffer = 1 Punkt. Nach dem K.O. einfach REMATCH oder Namen wechseln – alles landet im Ranking.</li></ul><h3>Ideen für den Unterricht</h3><ul><li><b>Wortschatz zu deinen Texten:</b> The Dragon, Doom Loop, Richard Prince, Romeo + Juliet und Analyse-Begriffe als eigene Pakete.</li><li><b>Team-Modus am Beamer:</b> zwei Teamkapitäne an Laptop/Tablet, die Teams rufen rein.</li><li><b>Wiederholung:</b> Nach dem K.O. zeigt eine Liste alle Wörter der Runde.</li></ul>`,true);
 }
 </script>
 </body>
