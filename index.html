@@ -575,6 +575,16 @@ q.addEventListener("input", () => {
   );
   results.hidden = false; setSky("search"); animateIn(results);
 });
+q.addEventListener("keydown", e => {
+  if (e.key !== "Enter") return;
+  e.preventDefault();
+  if (!q.value.trim()) return;
+  q.dispatchEvent(new Event("input"));
+  q.blur();
+  const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const y = results.getBoundingClientRect().top + window.scrollY - 24;
+  window.scrollTo({ top: Math.max(0, y), behavior: reduce ? "auto" : "smooth" });
+});
 show(location.hash.slice(1));
 
 /* ---------- Klänge (Web Audio, keine Dateien nötig) ---------- */
