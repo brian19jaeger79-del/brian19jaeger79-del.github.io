@@ -112,10 +112,10 @@ body.full .xfull{display:block}
 </head>
 <body>
 <script src="/warp-in.js"></script>
-<button class="pill xfull" id="xfull">✕ Beamer aus</button>
+<div class="xfull"><button class="pill mus" id="mus2"></button> <button class="pill" id="xfull">✕ Beamer aus</button></div>
 <div class="wrap" id="wrap">
   <div class="top"><a class="back" href="/#englisch">← Lerngalaxie</a>
-    <div style="display:flex;gap:8px"><button class="pill" id="sound"></button><button class="pill" id="fs">⛶ Beamer</button></div></div>
+    <div style="display:flex;gap:8px"><button class="pill" id="sound"></button><button class="pill mus" id="mus"></button><button class="pill" id="fs">⛶ Beamer</button></div></div>
   <div class="head"><div class="onair" id="onair">ON AIR</div><h1>Talk Roulette<small>Spin · think · talk without stopping</small></h1></div>
   <section class="stage" id="stage"><div class="bulbs" id="bulbs"></div>
     <div class="tpick"><button class="pill" id="tpBtn"></button><div class="tmenu" id="tmenu" hidden></div></div>
@@ -128,10 +128,7 @@ body.full .xfull{display:block}
         <div class="btns">
           <button class="btn red big" id="start" disabled>▶ Start</button>
           <button class="btn dark" id="pause" disabled>⏸ Pause</button>
-          <button class="btn dark" id="minus" disabled>−15 s</button>
-          <button class="btn dark" id="plus" disabled>+15 s</button>
-          <button class="btn dark" id="say" disabled>🔈 Read topic</button>
-          <button class="btn dark" id="mus"></button>
+                    <button class="btn dark" id="say" disabled>🔈 Read topic</button>
         </div>
       </div>
       <div class="times" id="times"><span>🧠 Think</span><button data-t="prep" data-v="-15">−</button><b id="tPrep"></b><button data-t="prep" data-v="15">+</button>
@@ -244,7 +241,7 @@ buildWheel();
 let spinning=false;
 function canSpin(){return !spinning&&(!timer||phase==="done");}
 function spin(){
-  if(!canSpin())return;stopClock();spinning=true;$("#hub").disabled=true;["start","pause","plus","minus","say"].forEach(id=>$("#"+id).disabled=true);
+  if(!canSpin())return;stopClock();spinning=true;$("#hub").disabled=true;["start","pause","say"].forEach(id=>$("#"+id).disabled=true);
   const f=pool(),win=LW.pick(f);used.add(win.t);topic=win;
   const ns=names();let target;
   if(ns){let free=POCK.filter(p=>!spoken.has(p.l));if(!free.length){spoken.clear();free=POCK;}target=LW.pick(free);spoken.add(target.l);speaker=target.l;}
@@ -302,8 +299,8 @@ const BGM=(()=>{let ac=null,master=null,timer=null,mode=null,step=0,next=0;
   function stop(fade){if(!ac||!mode){mode=null;return;}const g=master.gain,t=ac.currentTime,d=fade||.4;g.cancelScheduledValues(t);g.setValueAtTime(g.value,t);g.linearRampToValueAtTime(0,t+d);mode=null;setTimeout(()=>{if(!mode)clearInterval(timer);},d*1000+300);}
   return{play,stop,get on(){return !!mode;}};})();
 if(st.music===undefined)st.music=true;
-const pm=()=>{$("#mus").textContent=st.music?"🎵 Musik an":"🔇 Musik aus";$("#mus").setAttribute("aria-pressed",st.music);};
-$("#mus").onclick=()=>{st.music=!st.music;save();pm();if(!st.music)BGM.stop();else if(timer&&!paused)BGM.play(phase==="prep"?"think":"talk");S.tap();};pm();
+const pm=()=>document.querySelectorAll(".mus").forEach(b=>b.textContent=st.music?"🎵 Musik an":"🔇 Musik aus");
+document.querySelectorAll(".mus").forEach(b=>b.onclick=()=>{st.music=!st.music;save();pm();if(!st.music)BGM.stop();else if(timer&&!paused)BGM.play(phase==="prep"?"think":"talk");S.tap();});pm();
 /* ---------- Uhr ---------- */
 let phase="idle",left=0,total=0,timer=null,paused=false;
 const fmt=s=>Math.floor(s/60)+":"+String(s%60).padStart(2,"0");
@@ -311,11 +308,11 @@ function draw(){$("#tt").textContent=fmt(Math.max(0,left));const k=total?left/to
   $("#arc").style.stroke=phase==="prep"?"#7fd3ff":left<=10&&phase==="talk"?"#ff4d63":"#e6be5a";$("#ph").textContent=phase==="prep"?"think":"talk";}
 function T(){if(!st.times||st.times.mode!==st.mode){const m=MODES[st.mode];st.times={mode:st.mode,prep:m.prep,talk:m.talk};save();}return st.times;}
 function paintTimes(){const t=T();$("#tPrep").textContent=t.prep?fmt(t.prep):"–";$("#tTalk").textContent=fmt(t.talk);}
-document.querySelectorAll("[data-t]").forEach(b=>b.onclick=()=>{const t=T(),k=b.dataset.t;t[k]=Math.max(k==="prep"?0:15,Math.min(k==="prep"?180:600,t[k]+ +b.dataset.v));save();paintTimes();S.pop();if(!timer)resetClock();});
+document.querySelectorAll("[data-t]").forEach(b=>b.onclick=()=>{const t=T(),k=b.dataset.t;t[k]=Math.max(k==="prep"?0:15,Math.min(k==="prep"?180:600,t[k]+ +b.dataset.v));save();paintTimes();S.pop();if(!timer)resetClock();else if(phase===k){left=Math.max(1,left+ +b.dataset.v);total=Math.max(total,left);draw();}});
 function resetClock(){stopClock();const m=T();phase=m.prep?"prep":"talk";left=total=m.prep||m.talk;paintTimes();draw();}
 function stopClock(){clearInterval(timer);timer=null;BGM.stop();paused=false;$("#pause").textContent="⏸ Pause";live(false);LW.wake(false);}
 function live(on){$("#onair").classList.toggle("live",on);}
-$("#start").onclick=()=>{if(!topic)return;resetClock();run();$("#start").disabled=true;$("#hub").disabled=true;$("#pause").disabled=false;$("#plus").disabled=false;$("#minus").disabled=false;};
+$("#start").onclick=()=>{if(!topic)return;resetClock();run();$("#start").disabled=true;$("#hub").disabled=true;$("#pause").disabled=false;};
 function run(){
   if(phase==="talk")goLive();else{S.beep(660);BGM.play("think");}
   LW._wantWake=true;LW.wake(true);
@@ -327,15 +324,14 @@ function run(){
 }
 function goLive(){S.go();BGM.stop(.3);setTimeout(()=>{if(timer&&!paused&&phase==="talk")BGM.play("talk");},700);live(true);$("#stage").classList.remove("flash");void $("#stage").offsetWidth;$("#stage").classList.add("flash");}
 function finish(){stopClock();left=0;phase="done";draw();$("#ph").textContent="time!";S.horn();setTimeout(()=>S.applause(),500);
-  $("#start").disabled=false;$("#start").textContent="↻ Same topic again";$("#hub").disabled=false;$("#pause").disabled=true;$("#plus").disabled=true;$("#minus").disabled=true;
+  $("#start").disabled=false;$("#start").textContent="↻ Same topic again";$("#hub").disabled=false;$("#pause").disabled=true;
   $("#cat").textContent="⏱ Time's up! · "+topic.c;
   hist.unshift((speaker||"–")+" · "+topic.t);$("#hist").innerHTML=hist.slice(0,12).map(esc).join("<br>");}
 $("#pause").onclick=()=>{paused=!paused;if(paused)BGM.stop(.3);else BGM.play(phase==="prep"?"think":"talk");$("#pause").textContent=paused?"▶ Weiter":"⏸ Pause";live(!paused&&phase==="talk");};
-$("#plus").onclick=()=>{left+=15;total=Math.max(total,left);draw();S.pop();};
-$("#minus").onclick=()=>{left=Math.max(1,left-15);draw();S.pop();};
+
 addEventListener("keydown",e=>{if(e.target.matches("input,textarea,select"))return;if(e.code==="Space"){e.preventDefault();if(!$("#start").disabled)$("#start").click();else spin();}if(e.key==="Escape")setFull(false);});
 resetClock();
-LW.help("Talk Roulette – so geht's","Spontanes Sprechen üben – als Warm-up, Abi-Vorbereitung oder Spiel für die ganze Klasse.",LW.steps([["Modus wählen","Unter dem Rad: z. B. „Prep 30 + Talk 60“ = 30 Sekunden nachdenken, 60 Sekunden reden."],["Themen wählen","Kategorien antippen (Everyday, Tech, Abi …) oder eigene Themen eintragen."],["SPIN","Aufs Rad (oder die Themenkarte) tippen – das Rad dreht, die Kugel fällt. Mit Klasse stehen die Namen im Rad und die Kugel bleibt beim Sprecher liegen."],["Start","Countdown läuft, beim Sprechen leuchtet ON AIR. Am Ende: Hupe und Applaus."]])+`<h3>Ideen für den Unterricht</h3><ul><li><b>Just a Minute:</b> 60 Sekunden ohne Pause – die Klasse zählt „ähms“.</li><li><b>Partnerarbeit:</b> Thema am Beamer, alle sprechen gleichzeitig zu zweit, dann Wechsel.</li><li><b>Prüfungstraining:</b> „Prep 60 + Talk 120“ für die mündliche Prüfung.</li><li>Unter dem Rad stehen <b>Survival phrases</b> als Hilfe.</li></ul><h3>Tipps</h3><ul><li>„⛶ Beamer“ zeigt nur Rad, Thema, Uhr und Knöpfe – alles auf einen Blick. Esc oder „✕ Beamer aus“ beendet ihn.</li><li>Leertaste = Start bzw. Spin.</li><li>„+15 s“ verlängert, „Read topic“ liest das Thema vor.</li></ul>`,true);
+LW.help("Talk Roulette – so geht's","Spontanes Sprechen üben – als Warm-up, Abi-Vorbereitung oder Spiel für die ganze Klasse.",LW.steps([["Modus wählen","Unter dem Rad: z. B. „Prep 30 + Talk 60“ = 30 Sekunden nachdenken, 60 Sekunden reden."],["Themen wählen","Kategorien antippen (Everyday, Tech, Abi …) oder eigene Themen eintragen."],["SPIN","Aufs Rad (oder die Themenkarte) tippen – das Rad dreht, die Kugel fällt. Mit Klasse stehen die Namen im Rad und die Kugel bleibt beim Sprecher liegen."],["Start","Countdown läuft, beim Sprechen leuchtet ON AIR. Am Ende: Hupe und Applaus."]])+`<h3>Ideen für den Unterricht</h3><ul><li><b>Just a Minute:</b> 60 Sekunden ohne Pause – die Klasse zählt „ähms“.</li><li><b>Partnerarbeit:</b> Thema am Beamer, alle sprechen gleichzeitig zu zweit, dann Wechsel.</li><li><b>Prüfungstraining:</b> „Prep 60 + Talk 120“ für die mündliche Prüfung.</li><li>Unter dem Rad stehen <b>Survival phrases</b> als Hilfe.</li></ul><h3>Tipps</h3><ul><li>„⛶ Beamer“ zeigt nur Rad, Thema, Uhr und Knöpfe – alles auf einen Blick. Esc oder „✕ Beamer aus“ beendet ihn.</li><li>Leertaste = Start bzw. Spin.</li><li>Mit den kleinen −/+ Reglern bei Think und Talk stellst du die Zeiten ein – auch während die Uhr läuft. „Read topic“ liest das Thema vor, „🎵 Musik“ oben schaltet die Hintergrundmusik.</li></ul>`,true);
 }
 </script>
 </body>
