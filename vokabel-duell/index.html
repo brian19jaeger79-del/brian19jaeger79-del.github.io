@@ -82,6 +82,7 @@ small,.muted{color:var(--mut)}
 .ko p{font:400 clamp(14px,3vw,24px)/1.6 "Press Start 2P"}
 .ko .list{max-width:640px;margin:16px auto;text-align:left;font-size:15px;max-height:30vh;overflow:auto;background:var(--panel);border-radius:12px;padding:10px 14px}
 @media (max-width:640px){.names{grid-template-columns:1fr}.vs{font-size:24px;text-align:center}}
+.arena.on~.lw-help-btn,.ko.on~.lw-help-btn{display:none}
 </style>
 </head>
 <body>
@@ -326,6 +327,7 @@ $("#quit").onclick=()=>{if(confirm("Spiel beenden?"))menu();};
 $("#again").onclick=()=>{$("#ko").classList.remove("on");$("#go").click();};
 $("#menu").onclick=e=>{e.preventDefault();menu();};
 function menu(){$("#ko").classList.remove("on");$("#arena").className="arena";$("#setup").style.display="";LW.wake(false);try{document.fullscreenElement&&document.exitFullscreen();}catch(e){}}
+LW.help("Word Fighters – so geht's","Vokabel-Duell für zwei Spieler oder zwei Teams an EINEM Gerät.",LW.steps([["Spieler eintragen","Zwei Namen oder Teams – oder per 🎲 aus deiner Klasse losen."],["Wortpaket wählen","z. B. Technik & Beruf, Abi-Wortschatz – oder eigene Liste (englisch ; deutsch)."],["Aufstellung wählen","„iPad liegt“: Spieler sitzen sich gegenüber, die obere Hälfte steht auf dem Kopf. „Nebeneinander“: für Laptop/Beamer."],["Kämpfen!","Wer zuerst die richtige Übersetzung tippt, trifft. Falsch getippt = diese Runde gesperrt. Wer zuerst die eingestellten Treffer hat, gewinnt (K.O.)."]])+`<h3>Ideen für den Unterricht</h3><ul><li><b>Turnier:</b> Gewinner bleibt sitzen, der Nächste fordert heraus.</li><li><b>Team-Modus am Beamer:</b> zwei Teamkapitäne an Laptop/Tablet, die Teams rufen rein.</li><li><b>Wiederholung:</b> Nach dem K.O. zeigt eine Liste alle Wörter der Runde.</li></ul>`,true);
 }
 </script>
 </body>

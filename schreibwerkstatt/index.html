@@ -182,12 +182,20 @@ const TYPES={
 };
 const LEVELS=["Klasse 9/10 (A2/B1)","Klasse 11 (B1/B2)","Oberstufe GK (B2)","Oberstufe LK (B2/C1)","Berufsschule (A2/B1)","Berufsschule (B1/B2)"];
 
+const STEPS=[["Aufgabe anlegen","Titel, Aufgabenstellung und Textsorte eingeben – passende Bewertungskriterien sind schon vorausgewählt."],["QR-Code zeigen","Die Schüler scannen ihn und geben ihren Vornamen ein."],["Schreiben oder fotografieren","Text direkt am iPad tippen oder den handschriftlichen Text fotografieren – die KI liest die Schrift."],["Rückmeldung & Überarbeitung","Jeder bekommt Ampel-Feedback, Fehlerliste und nächste Schritte – und kann (je nach Einstellung) überarbeiten und neu abgeben. Du siehst alles mit Notenvorschlag."]];
+function chooser(){
+  app.innerHTML=`<h1>Schreibwerkstatt <span class="hand">mit KI-Feedback</span></h1>
+  <p class="lede">Schüler schreiben einen Text (getippt oder handschriftlich fotografiert) und bekommen in ca. 30 Sekunden eine persönliche Rückmeldung nach deinen Kriterien. Du siehst alle Abgaben gesammelt – inklusive Notenvorschlag nur für dich.</p>
+  ${LW.steps(STEPS)}
+  ${LW.chooser({t:"Ich bin Lehrkraft",ts:"Schreibaufgabe anlegen, Abgaben ansehen oder Papier-Texte selbst fotografieren.",s:"Ich bin Schüler/in",ss:"I have a code from my teacher."})}`;
+  $("#lwT").onclick=()=>{location.hash="lehrer";};$("#lwS").onclick=()=>{location.hash="schueler";};
+}
 /* ================= Lehrkraft ================= */
 const mine=()=>LW.load(MINE,[]);
 function teacherHome(){
   const list=mine();
   app.innerHTML=`<h1>Schreibwerkstatt <span class="hand">mit KI-Feedback</span></h1>
-  <p class="lede">Aufgabe anlegen, QR-Code zeigen – die Schüler schreiben am iPad oder fotografieren ihren handschriftlichen Text und bekommen sofort eine Rückmeldung. Du siehst alles gesammelt, inkl. Notenvorschlag.</p>
+  <p class="lede"><b>Lehreransicht.</b> Unter „Neue Aufgabe“ legst du eine Schreibaufgabe an, unter „Meine Aufgaben“ findest du frühere Aufgaben mit allen Abgaben. Handschriftliche Texte, die auf Papier abgegeben wurden, kannst du in einer Aufgabe über „Selbst korrigieren lassen“ abfotografieren.</p>
   ${LW.toolsReady()?"":LW.setupHint}
   <div class="tabs" role="tablist"><button aria-selected="true" id="tNew">✍️ Neue Aufgabe</button><button aria-selected="false" id="tMine">📂 Meine Aufgaben (${list.length})</button></div>
   <div id="tbody"></div>`;
@@ -363,9 +371,13 @@ function writeView(){
 function route(){
   clearInterval(poll);paintWho();
   if(isTeacher()){document.documentElement.lang="de";const code=location.hash.split("/")[1];return code?teacherSession(code):teacherHome();}
-  document.documentElement.lang="en";studentStart();
+  document.documentElement.lang="en";
+  if(location.hash==="#schueler"||new URLSearchParams(location.search).get("code")||LW.load(DRAFT,null))return studentStart();
+  document.documentElement.lang="de";chooser();
 }
 route();
+LW.help("Schreibwerkstatt – so geht's","KI-Rückmeldung zu Schülertexten – wie FelloFish, nur in deiner Lerngalaxie.",LW.steps(STEPS)+`<h3>Einstellungen beim Anlegen</h3><ul><li><b>Textsorte:</b> wählt passende Kriterien vor (bei „Analysis“ z. B. These ohne Titel/Autor/Jahr, PEEL, kein I/we/you).</li><li><b>Abgaben pro Schüler:</b> „2“ = Entwurf mit Feedback + überarbeitete Endfassung.</li><li><b>Hinweise an die KI:</b> z. B. „Achte besonders auf if-clauses“ – sehen die Schüler nicht.</li><li><b>Notenvorschlag:</b> sieht standardmäßig nur du (grobe Orientierung, keine Note!).</li></ul>
+<h3>Gut zu wissen</h3><ul><li>Eine Rückmeldung kostet grob 2–4 Cent über deinen Claude-Schlüssel.</li><li>Datenschutz: nur Vornamen verwenden, keine persönlichen Inhalte.</li><li>„🔒 Abgabe beenden“ schließt die Aufgabe für neue Abgaben.</li><li>„🖨 Drucken“ druckt alle Texte mit Feedback.</li></ul>`);
 }
 </script>
 </body>

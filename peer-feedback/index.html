@@ -105,12 +105,20 @@ const TPL={
   free:{label:"Nur Sterne & Wunsch",crit:[]}
 };
 
+const STEPS=[["Runde anlegen","Du wählst eine Checkliste (z. B. PEEL-Absatz) und auf Wunsch deine Klasse – dann kann das Tool Partner auslosen."],["QR-Code zeigen","Die Schüler scannen ihn, wählen ihren Namen und „Give feedback“."],["Feedback geben","Jeder liest den Text eines Mitschülers (auf Papier oder iPad), hakt die Checkliste ab und schreibt zwei Stärken ⭐⭐ und einen Tipp 🪄."],["Feedback abholen","Unter „My feedback“ sieht jeder, was er bekommen hat. Du siehst alles gesammelt – auch, wer noch nichts bekommen hat."]];
+function chooser(){
+  app.innerHTML=`<h1><span class="s">Two Stars</span> & <span class="w">a Wish</span></h1>
+  <p class="lede">Peer-Feedback zu Schülertexten: Die Schüler bewerten gegenseitig ihre Texte mit einer Checkliste und schreiben zwei Stärken und einen Verbesserungstipp. Die Texte selbst bleiben auf Papier oder im Heft – das Tool sammelt nur die Rückmeldungen.</p>
+  ${LW.steps(STEPS)}
+  ${LW.chooser({t:"Ich bin Lehrkraft",ts:"Feedback-Runde anlegen, QR-Code zeigen und Rückmeldungen einsehen.",s:"Ich bin Schüler/in",ss:"Feedback geben oder mein Feedback abholen."})}`;
+  $("#lwT").onclick=()=>{location.hash="lehrer";};$("#lwS").onclick=()=>{location.hash="schueler";};
+}
 /* ============ Lehrkraft ============ */
 let poll=null;
 function tHome(){
   const cls=LW.classes(),list=LW.load(MINE,[]);
   app.innerHTML=`<h1><span class="s">Two Stars</span> & <span class="w">a Wish</span></h1>
-  <p class="lede">Schüler geben sich gegenseitig Rückmeldung: Checkliste + zwei Stärken + ein Tipp. Jeder kann danach am eigenen iPad abholen, was er bekommen hat – du siehst alles gesammelt.</p>
+  <p class="lede"><b>Lehreransicht.</b> Titel eingeben, Checkliste wählen (die Kriterien kannst du anpassen), optional Klasse und Partner-Zuteilung – dann „Runde starten“. Danach siehst du QR-Code und alle Rückmeldungen.</p>
   ${LW.toolsReady()?"":LW.setupHint}
   <div class="card"><h2>Neue Feedback-Runde</h2>
   <div class="row"><div><label>Titel</label><input id="ti" placeholder="z. B. PEEL paragraph – The Dragon"></div>
@@ -206,8 +214,11 @@ async function sGet(code,cfg,me){
   }catch(e){$("#box").innerHTML='<p class="err">'+esc(e.message)+'</p><button class="btn ghost" id="bk">← Back</button>';$("#bk").onclick=()=>sMenu(code,cfg);}
 }
 function route(){clearInterval(poll);$("#who").textContent=isT()?"🎒 Schüleransicht":"👩‍🏫 Lehrkraft";document.documentElement.lang=isT()?"de":"en";
-  if(isT()){const c=location.hash.split("/")[1];return c?tSession(c):tHome();}sStart();}
+  if(isT()){const c=location.hash.split("/")[1];return c?tSession(c):tHome();}
+  if(location.hash==="#schueler"||new URLSearchParams(location.search).get("code"))return sStart();chooser();}
 route();
+LW.help("Two Stars and a Wish – so geht's","Gegenseitiges Feedback zu Schülertexten, z. B. nach dem Schreiben eines Analyse-Absatzes.",LW.steps(STEPS)+`<h3>Ablauf in der Stunde</h3><ul><li>Schüler schreiben ihren Text (Heft, Blatt oder Dokument).</li><li>Texte werden getauscht – entweder frei oder nach der ausgelosten Zuteilung (am Beamer zeigen mit „Zuteilung groß“).</li><li>Jeder gibt über das iPad Feedback und holt danach unter <b>„My feedback“</b> seine eigenen Rückmeldungen ab – dann überarbeiten.</li></ul>
+<h3>Gut zu wissen</h3><ul><li>Die Schüler sehen <b>nicht</b>, von wem das Feedback kommt – du schon.</li><li>Mit einer Klasse aus dem <b>Freiwilligen-Automaten</b> wählen die Schüler ihren Namen aus einer Liste (keine Tippfehler).</li><li>In deiner Ansicht zeigen die farbigen Zahlen, welche Kriterien die Klasse schon gut erfüllt (grün) und wo es hakt (rot).</li></ul>`);
 }
 </script>
 </body>
