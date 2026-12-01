@@ -1,0 +1,529 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Ideen-Board · Herr Jaegers Lerngalaxie</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito+Sans:opsz,wght@6..12,400;6..12,600;6..12,800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: bunte Ideenwerkstatt – alle pinnen mit, nichts geht verloren
+   IDEA: Pinnwand wie Padlet/TaskCards: Spalten, freie Wand mit Verbindungen, Mindmap, Kachel-Wand – live für die ganze Klasse
+   COLOUR/TYPE: wählbare Hintergründe (Kork, Tafel, Galaxie, Sonnenuntergang, Papier, Ozean), Pastell-Karten; Fredoka + Nunito Sans */
+:root{--ink:#24203a;--mut:#6e6a85;--line:#e6e1f2;--acc:#ff6b4a;--acc2:#7a5cff;--card:#fff;--hdr:#fff;--hdrmut:rgba(255,255,255,.8)}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;min-height:100%}
+body{color:var(--ink);font:16px/1.5 "Nunito Sans",system-ui,sans-serif;min-height:100vh;background:#2b2560}
+button{font:inherit;color:inherit}
+a{color:var(--acc2)}
+/* ---------- Hintergründe ---------- */
+body.th-kork{background:radial-gradient(circle at 20% 30%,rgba(255,255,255,.12) 0 1.5px,transparent 2.5px) 0 0/22px 22px,radial-gradient(circle at 70% 60%,rgba(60,30,0,.14) 0 2px,transparent 3px) 0 0/17px 17px,radial-gradient(circle at 40% 80%,rgba(60,30,0,.1) 0 1px,transparent 2px) 0 0/9px 9px,linear-gradient(135deg,#d6a46a,#b97f45) #c8955a;background-attachment:fixed}
+body.th-tafel{background:radial-gradient(1000px 600px at 30% 20%,rgba(255,255,255,.08),transparent 60%),radial-gradient(800px 500px at 80% 80%,rgba(255,255,255,.06),transparent 60%) #2f5d46;background-attachment:fixed;box-shadow:inset 0 0 0 14px #8a5a2b,inset 0 0 0 17px #5e3a18}
+body.th-galaxie{background:radial-gradient(1.2px 1.2px at 20% 30%,#fff 60%,transparent 70%) 0 0/120px 120px,radial-gradient(1.6px 1.6px at 70% 80%,#fff 60%,transparent 70%) 0 0/170px 170px,radial-gradient(1px 1px at 45% 55%,rgba(255,255,255,.8) 60%,transparent 70%) 0 0/70px 70px,radial-gradient(900px 600px at 80% 10%,rgba(122,92,255,.45),transparent 60%),radial-gradient(800px 600px at 10% 90%,rgba(255,107,74,.3),transparent 60%) #120d2e;background-attachment:fixed}
+body.th-sunset{background:linear-gradient(170deg,#ffd36e 0%,#ff9a62 35%,#ff6b8b 70%,#a764ff 100%) fixed}
+body.th-papier{background:linear-gradient(rgba(122,92,255,.09) 1px,transparent 1px) 0 0/28px 28px,linear-gradient(90deg,rgba(122,92,255,.09) 1px,transparent 1px) 0 0/28px 28px #fbfaf6;background-attachment:fixed;--hdr:#24203a;--hdrmut:#6e6a85}
+body.th-ozean{background:linear-gradient(180deg,#5fd0ff 0%,#2f8fe0 45%,#2753b8 100%) fixed}
+/* ---------- Kopf ---------- */
+.top{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:12px max(2vw,12px)}
+.back{color:var(--hdr);font-weight:800;text-decoration:none;opacity:.9}
+.top .sp{flex:1}
+.pill{border:0;border-radius:999px;padding:8px 14px;font:800 14px "Nunito Sans";cursor:pointer;background:rgba(255,255,255,.92);color:var(--ink);box-shadow:0 4px 14px rgba(0,0,0,.15);display:inline-flex;gap:6px;align-items:center;text-decoration:none}
+.pill.dark{background:rgba(20,16,40,.7);color:#fff}
+.pill.acc{background:var(--acc);color:#fff}
+.pill[aria-pressed=true]{background:var(--acc2);color:#fff}
+.bhead{padding:4px max(2vw,12px) 10px;color:var(--hdr)}
+.bhead h1{margin:0;font:700 clamp(28px,4.4vw,52px)/1.05 Fredoka,sans-serif;text-shadow:0 3px 14px rgba(0,0,0,.25)}
+body.th-papier .bhead h1{text-shadow:none}
+.bhead p{margin:4px 0 0;color:var(--hdrmut);font-weight:600;max-width:900px;white-space:pre-wrap}
+.codechip{display:inline-flex;align-items:center;gap:8px;background:rgba(255,255,255,.92);color:var(--ink);border-radius:12px;padding:4px 10px;font:700 15px Fredoka;cursor:pointer}
+.codechip b{letter-spacing:.12em}
+/* ---------- Karten ---------- */
+.card{position:relative;background:var(--c,#fff);border-radius:16px;box-shadow:0 6px 18px rgba(20,16,40,.18);padding:12px 14px 10px;overflow:hidden;color:#24203a;touch-action:manipulation}
+.card::before{content:"";position:absolute;left:50%;top:-1px;width:16px;height:16px;border-radius:50%;transform:translate(-50%,0);background:radial-gradient(circle at 35% 35%,#ff9a8a,#e0322b);box-shadow:0 2px 3px rgba(0,0,0,.35);display:none}
+body.th-kork .card::before{display:block;top:6px}
+body.th-kork .card{padding-top:22px}
+.card h3{margin:0 0 4px;font:600 18px/1.25 Fredoka,sans-serif;word-break:break-word}
+.card .tx{white-space:pre-wrap;word-break:break-word;font-size:15px}
+.card .tx a{word-break:break-all}
+.card .im{margin:8px -14px 0;background:#eee linear-gradient(90deg,#eee,#f7f7f7,#eee);min-height:120px;display:block}
+.card .im img{display:block;width:100%;height:auto;cursor:zoom-in}
+.card .yt{position:relative;margin:8px -14px 0;cursor:pointer;display:block}
+.card .yt img{display:block;width:100%}
+.card .yt::after{content:"▶";position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:58px;height:40px;border-radius:12px;background:#ff0033;color:#fff;display:grid;place-items:center;font-size:20px}
+.card .lk{display:flex;gap:8px;align-items:center;margin-top:8px;padding:8px 10px;border-radius:10px;background:rgba(36,32,58,.06);text-decoration:none;color:#24203a;font-weight:700;font-size:14px;word-break:break-all}
+.card .ft{display:flex;align-items:center;gap:6px;margin-top:8px;font-size:13px;color:#6e6a85}
+.card .ft .who{flex:1;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.card .ft button{border:0;background:rgba(36,32,58,.07);border-radius:999px;padding:3px 9px;cursor:pointer;font-weight:800;font-size:13px;color:#24203a}
+.card .ft button.on{background:#ffdde3;color:#d61f4b}
+.card .menu{position:absolute;right:6px;top:6px;border:0;background:rgba(255,255,255,.7);border-radius:8px;width:28px;height:28px;cursor:pointer;font-weight:900;opacity:0;transition:opacity .15s}
+.card:hover .menu,.card .menu:focus{opacity:1}
+@media(hover:none){.card .menu{opacity:.85}}
+.card.mine{outline:2px dashed rgba(122,92,255,.45);outline-offset:-4px}
+.card.new{animation:pop .45s cubic-bezier(.2,1.5,.4,1)}
+@keyframes pop{from{transform:scale(.6);opacity:0}}
+.card.dragging{opacity:.85;box-shadow:0 20px 40px rgba(0,0,0,.35);z-index:50;cursor:grabbing}
+.ctxm{position:absolute;right:6px;top:36px;z-index:5;background:#fff;border-radius:12px;box-shadow:0 10px 30px rgba(0,0,0,.25);padding:6px;display:grid;gap:2px;min-width:150px}
+.ctxm button{border:0;background:none;text-align:left;padding:8px 10px;border-radius:8px;cursor:pointer;font-weight:700}
+.ctxm button:hover{background:#f2effa}
+/* ---------- Layouts ---------- */
+.stage{padding:6px max(2vw,12px) 120px}
+.cols{display:flex;gap:16px;align-items:flex-start;overflow-x:auto;padding-bottom:20px;scroll-snap-type:x proximity}
+.col{flex:0 0 300px;background:rgba(255,255,255,.22);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);border-radius:20px;padding:10px;scroll-snap-align:start}
+body.th-papier .col{background:rgba(122,92,255,.07)}
+.col .ch{display:flex;align-items:center;gap:6px;padding:4px 6px 10px;color:var(--hdr)}
+.col .ch h2{flex:1;margin:0;font:600 19px Fredoka;text-shadow:0 2px 8px rgba(0,0,0,.2)}
+body.th-papier .col .ch h2{text-shadow:none}
+.col .ch button{border:0;background:rgba(255,255,255,.85);border-radius:8px;width:28px;height:28px;cursor:pointer;font-size:14px}
+.col .list{display:grid;gap:10px;min-height:40px}
+.addc{width:100%;margin-top:10px;border:2px dashed rgba(255,255,255,.7);background:rgba(255,255,255,.18);color:var(--hdr);border-radius:14px;padding:10px;font:800 15px "Nunito Sans";cursor:pointer}
+body.th-papier .addc{border-color:rgba(122,92,255,.4);background:rgba(255,255,255,.6)}
+.addcol{flex:0 0 220px;border:2px dashed rgba(255,255,255,.7);background:rgba(255,255,255,.15);color:var(--hdr);border-radius:20px;padding:16px;font:700 17px Fredoka;cursor:pointer;min-height:90px}
+.dropmark{height:6px;border-radius:6px;background:var(--acc2);box-shadow:0 0 10px var(--acc2)}
+.grid{columns:280px;column-gap:16px}
+.grid .card{break-inside:avoid;margin-bottom:16px;display:block}
+.canvasWrap{position:relative;overflow:auto;height:calc(100vh - 180px);border-radius:18px;background:rgba(255,255,255,.06);box-shadow:inset 0 0 0 2px rgba(255,255,255,.18)}
+body.full .canvasWrap{height:calc(100vh - 110px)}
+.canvas{position:relative;width:3200px;height:2200px;transform-origin:0 0}
+.canvas .card{position:absolute;width:240px;cursor:grab}
+.canvas svg.links{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.canvas svg.links path{fill:none;stroke:#fff;stroke-width:4;stroke-linecap:round;filter:drop-shadow(0 2px 3px rgba(0,0,0,.35))}
+body.th-papier .canvas svg.links path{stroke:#7a5cff}
+.canvas svg.links path.hit{stroke:transparent;stroke-width:22;filter:none;cursor:pointer;pointer-events:stroke}
+.canvas.linking .card{cursor:crosshair}
+.canvas .card.sel{outline:4px solid var(--acc);outline-offset:2px}
+.zoomer{position:sticky;float:left;left:16px;bottom:16px;margin:-60px 0 16px 16px;display:flex;gap:6px;z-index:6}
+.mind .card{width:200px;cursor:pointer;padding:10px 12px}
+.mind .card h3{font-size:16px}
+.mind .card .tx{font-size:13.5px;max-height:5.6em;overflow:hidden}
+.mind .root{position:absolute;transform:translate(-50%,-50%);background:linear-gradient(135deg,var(--acc),#ffb347);color:#fff;border-radius:999px;padding:18px 30px;font:700 clamp(20px,2.4vw,30px) Fredoka;box-shadow:0 12px 30px rgba(0,0,0,.3);text-align:center;max-width:380px}
+.mind .plus{position:absolute;width:30px;height:30px;border-radius:50%;border:0;background:#fff;color:var(--acc2);font:900 20px/30px "Nunito Sans";box-shadow:0 4px 10px rgba(0,0,0,.25);cursor:pointer;transform:translate(-50%,-50%);z-index:3;padding:0}
+.mind svg.links path{stroke-width:6}
+.fab{position:fixed;right:22px;bottom:86px;z-index:20;width:66px;height:66px;border-radius:50%;border:0;background:var(--acc);color:#fff;font:700 36px/1 Fredoka;box-shadow:0 10px 30px rgba(0,0,0,.35);cursor:pointer}
+.fab:hover{transform:scale(1.06)}
+.empty{color:var(--hdr);opacity:.9;font-weight:700;text-align:center;padding:40px 10px;font-size:18px}
+/* ---------- Dialoge ---------- */
+.ov{position:fixed;inset:0;z-index:100;background:rgba(18,14,40,.6);display:flex;align-items:center;justify-content:center;padding:14px}
+.dlg{background:#fff;color:var(--ink);border-radius:22px;width:min(560px,100%);max-height:92vh;overflow:auto;padding:18px 20px;box-shadow:0 30px 80px rgba(0,0,0,.4)}
+.dlg.wide{width:min(900px,100%)}
+.dlg h2{margin:0 0 10px;font:600 24px Fredoka}
+.dlg label{display:block;font-weight:800;margin:12px 0 5px;font-size:14px}
+.dlg input[type=text],.dlg input[type=url],.dlg textarea,.dlg select{width:100%;font:16px "Nunito Sans";padding:10px 12px;border:2px solid var(--line);border-radius:12px;background:#fff;color:var(--ink)}
+.dlg textarea{min-height:110px;resize:vertical}
+.dlg .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.sw{width:34px;height:34px;border-radius:50%;border:3px solid #fff;box-shadow:0 0 0 2px var(--line);cursor:pointer;background:var(--c)}
+.sw[aria-pressed=true]{box-shadow:0 0 0 3px var(--acc2)}
+.btn{border:0;border-radius:12px;padding:11px 18px;font:800 15px "Nunito Sans";cursor:pointer;background:var(--acc2);color:#fff}
+.btn.ghost{background:#f1eefb;color:var(--ink)}
+.btn.red{background:#e03a3a}
+.btn.acc{background:var(--acc)}
+.btns{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end;margin-top:16px}
+.drop{border:2px dashed var(--line);border-radius:14px;padding:14px;text-align:center;color:var(--mut);font-weight:700;cursor:pointer}
+.drop.has{padding:6px}
+.drop img{max-width:100%;max-height:220px;border-radius:10px;display:block;margin:0 auto}
+.opt{display:flex;gap:10px;align-items:center;padding:8px 0;font-weight:700;cursor:pointer}
+.opt input{width:20px;height:20px;accent-color:var(--acc2)}
+.chooser{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.chooser button{border:3px solid var(--line);background:#fff;border-radius:16px;padding:12px;cursor:pointer;text-align:left;font-weight:700}
+.chooser button b{display:block;font:600 17px Fredoka}
+.chooser button small{color:var(--mut);font-weight:600}
+.chooser button[aria-pressed=true]{border-color:var(--acc2);background:#f3efff}
+.thsw{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:8px}
+.thsw button{height:64px;border-radius:14px;border:3px solid transparent;cursor:pointer;color:#fff;font:700 14px Fredoka;text-shadow:0 1px 4px rgba(0,0,0,.5)}
+.thsw button[aria-pressed=true]{border-color:var(--acc2);box-shadow:0 0 0 2px #fff inset}
+.cm{border-top:1px solid var(--line);padding:8px 0}
+.cm b{font-size:13px}
+.cm small{color:var(--mut)}
+.bigview .card{box-shadow:none;padding:0;background:transparent}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#24203a;color:#fff;padding:10px 18px;border-radius:999px;font-weight:800;z-index:200;box-shadow:0 10px 30px rgba(0,0,0,.3)}
+/* ---------- Start / Lehrer-Übersicht ---------- */
+.home{max-width:980px;margin:0 auto;padding:10px max(3vw,14px) 60px;color:#fff}
+.home h1{font:700 clamp(40px,7vw,76px)/1 Fredoka;margin:18px 0 6px;background:linear-gradient(90deg,#ffd36e,#ff8a65,#ff6b8b,#a78bff);-webkit-background-clip:text;background-clip:text;color:transparent}
+.home .lede{font-size:18px;opacity:.9;max-width:680px}
+.panel{background:rgba(255,255,255,.96);color:var(--ink);border-radius:22px;padding:18px 20px;margin-top:16px;box-shadow:0 14px 40px rgba(0,0,0,.25)}
+.panel h2{margin:0 0 8px;font:600 22px Fredoka}
+.blist{display:grid;gap:8px}
+.bitem{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:14px;background:#f6f3ff}
+.bitem a{flex:1;font-weight:800;text-decoration:none;color:var(--ink)}
+.bitem small{color:var(--mut)}
+.bitem .del{border:0;background:none;cursor:pointer;font-size:16px;opacity:.7}
+.roles{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:20px}
+.roles .panel{margin:0}
+.joinrow{display:flex;gap:8px}
+.joinrow input{flex:1;font:700 22px Fredoka;letter-spacing:.2em;text-transform:uppercase;padding:10px 14px;border-radius:14px;border:2px solid var(--line)}
+.qrbig{position:fixed;inset:0;z-index:150;background:rgba(18,14,40,.9);display:grid;place-items:center;text-align:center;color:#fff}
+.qrbig .qr{background:#fff;border-radius:22px;padding:16px;width:min(60vh,80vw);margin:0 auto}
+.qrbig .qr svg{width:100%;display:block}
+.qrbig b{display:block;font:700 clamp(40px,8vw,90px) Fredoka;letter-spacing:.15em;margin-top:12px}
+.lockbar{position:sticky;top:0;z-index:30;background:#24203a;color:#fff;text-align:center;font-weight:800;padding:6px}
+body.full .top{display:none}
+.xfull{display:none;position:fixed;right:12px;top:10px;z-index:40}
+body.full .xfull{display:inline-flex}
+@media(max-width:720px){.roles{grid-template-columns:1fr}.col{flex-basis:84vw}}
+@media(prefers-reduced-motion:reduce){.card.new{animation:none}}
+</style>
+</head>
+<body class="th-galaxie">
+<script src="/warp-in.js"></script>
+<button class="pill dark xfull" id="xfull">✕ Beamer aus</button>
+<div id="root"></div>
+<script src="/lib/tools-config.js"></script>
+<script src="/lib/qr.js"></script>
+<script src="/lib/lw-kit.js"></script>
+<script>
+{
+const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)],esc=LW.esc,S=LW.sfx,root=$("#root");
+/* ================= Daten & Grundlagen ================= */
+const COLORS=[["#ffffff","Weiß"],["#fff3a8","Gelb"],["#ffd6e0","Rosa"],["#cdf5df","Mint"],["#cfe8ff","Himmel"],["#e4dbff","Lavendel"],["#ffe0c2","Orange"],["#ffc9c2","Rot"]];
+const THEMES=[["galaxie","🌌 Galaxie","linear-gradient(135deg,#120d2e,#3b2a8a)"],["kork","📌 Kork","linear-gradient(135deg,#d6a46a,#b97f45)"],["tafel","🧑‍🏫 Tafel","linear-gradient(135deg,#3a6d53,#2f5d46)"],["sunset","🌅 Sonnenuntergang","linear-gradient(135deg,#ffd36e,#ff6b8b,#a764ff)"],["ozean","🌊 Ozean","linear-gradient(180deg,#5fd0ff,#2753b8)"],["papier","📄 Karopapier","linear-gradient(135deg,#fbfaf6,#e9e4ff)"]];
+const LAYOUTS=[["cols","🗂️ Spalten","wie TaskCards – Karten in Reitern/Spalten"],["free","📌 Pinnwand frei","Karten frei verschieben & verbinden"],["mind","🧠 Mindmap","Thema in der Mitte, Äste nach außen"],["grid","🧱 Kachel-Wand","alle Karten als Kacheln (Brainstorming)"]];
+const MINE="pw-mine",TOK=(()=>{let t=LW.load("pw-tok",null);if(!t){t="t"+Date.now().toString(36)+Math.random().toString(36).slice(2,10);LW.save("pw-tok",t);}return t;})();
+const rid=p=>p+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+const toast=t=>{const d=document.createElement("div");d.className="toast";d.textContent=t;document.body.append(d);setTimeout(()=>d.remove(),2600);};
+const setTheme=t=>{document.body.className=document.body.className.replace(/th-\w+/g,"").trim()+" th-"+(t||"galaxie");};
+const ytId=u=>{const m=String(u||"").match(/(?:youtu\.be\/|youtube\.com\/(?:watch\?v=|shorts\/|embed\/|live\/))([\w-]{11})/);return m?m[1]:null;};
+const host=u=>{try{return new URL(u).hostname.replace(/^www\./,"");}catch(e){return u;}};
+const linkify=t=>esc(t).replace(/(https?:\/\/[^\s<]+)/g,'<a href="$1" target="_blank" rel="noopener">$1</a>');
+function modal(html,cls){const o=document.createElement("div");o.className="ov";o.innerHTML=`<div class="dlg ${cls||""}">${html}</div>`;document.body.append(o);
+  const close=()=>{o.remove();};o.addEventListener("pointerdown",e=>{if(e.target===o)o._down=true;});o.addEventListener("click",e=>{if(e.target===o&&o._down)close();});return{o,d:$(".dlg",o),close};}
+function shrink(file){return new Promise((res,rej)=>{const fr=new FileReader();fr.onload=()=>{const im=new Image();im.onload=()=>{
+  for(const [w,q] of [[1000,.72],[820,.68],[680,.62],[540,.58],[420,.55],[320,.5]]){const sc=Math.min(1,w/Math.max(im.width,im.height)),c=document.createElement("canvas");c.width=Math.round(im.width*sc);c.height=Math.round(im.height*sc);
+    const x=c.getContext("2d");x.fillStyle="#fff";x.fillRect(0,0,c.width,c.height);x.drawImage(im,0,0,c.width,c.height);const u=c.toDataURL("image/jpeg",q);if(u.length<44000)return res(u);}
+  rej(new Error("Bild zu groß"));};im.onerror=()=>rej(new Error("Kein Bild"));im.src=fr.result;};fr.readAsDataURL(file);});}
+
+/* ================= Routing ================= */
+let B=null,poll=null;
+function route(){
+  clearInterval(poll);poll=null;B=null;document.body.classList.remove("full");
+  const h=location.hash.slice(1),qc=new URLSearchParams(location.search).get("code");
+  if(h.startsWith("board/"))return openBoard(h.slice(6).toUpperCase());
+  if(qc&&!h){history.replaceState(null,"",location.pathname+"#board/"+qc.toUpperCase());return openBoard(qc.toUpperCase());}
+  if(h==="lehrer")return teacherHome();
+  startScreen();
+}
+addEventListener("hashchange",route);
+
+/* ================= Startseite ================= */
+function startScreen(){
+  setTheme("galaxie");
+  root.innerHTML=`<div class="top"><a class="back" href="/#sonstiges">← Lerngalaxie</a></div><div class="home">
+  <h1>Ideen-Board</h1><p class="lede">Die Pinnwand für deine Klasse – wie Padlet & TaskCards: Spalten, freie Pinnwand mit Verbindungen, Mindmap oder Kachel-Wand. Alle pinnen live mit, per QR-Code.</p>
+  <div class="roles"><div class="panel"><h2>👩‍🏫 Lehrkraft</h2><p>Boards anlegen, gestalten, am Beamer zeigen.</p><a class="btn acc" href="#lehrer" style="display:inline-block;text-decoration:none">Meine Boards →</a></div>
+  <div class="panel"><h2>🎒 Schüler/in</h2><p>Code vom Beamer eingeben (oder QR-Code scannen).</p><div class="joinrow"><input id="jc" maxlength="6" placeholder="CODE" autocomplete="off"><button class="btn" id="jb">Los</button></div></div></div></div>`;
+  const go=()=>{const c=$("#jc").value.trim().toUpperCase();if(c)location.hash="board/"+c;};
+  $("#jb").onclick=go;$("#jc").onkeydown=e=>{if(e.key==="Enter")go();};
+}
+
+/* ================= Lehrer-Übersicht ================= */
+function teacherHome(){
+  setTheme("galaxie");const list=LW.load(MINE,[]);
+  root.innerHTML=`<div class="top"><a class="back" href="#">← Ideen-Board</a></div><div class="home"><h1>Meine Boards</h1>
+  <div class="panel"><h2>✨ Neues Board</h2>
+   <label style="font-weight:800">Titel</label><input id="nt" type="text" placeholder="z. B. Brainstorming: Social Media" style="width:100%;font:18px Nunito Sans;padding:10px 12px;border:2px solid var(--line);border-radius:12px">
+   <label style="font-weight:800;display:block;margin-top:12px">Ansicht</label><div class="chooser" id="nl">${LAYOUTS.map(([k,t,s],i)=>`<button data-l="${k}" aria-pressed="${i===0}"><b>${t}</b><small>${s}</small></button>`).join("")}</div>
+   <label style="font-weight:800;display:block;margin-top:12px">Hintergrund</label><div class="thsw" id="nth">${THEMES.map(([k,t,bg],i)=>`<button data-t="${k}" style="background:${bg}" aria-pressed="${i===0}">${t}</button>`).join("")}</div>
+   <div class="btns" style="justify-content:flex-start"><button class="btn acc" id="mk">📌 Board erstellen</button></div><div id="err" style="color:#c00;font-weight:700"></div></div>
+  <div class="panel"><h2>📚 Meine Boards</h2>${list.length?`<div class="blist">${list.map(m=>`<div class="bitem"><a href="#board/${m.code}">📌 ${esc(m.title)}</a><small>${m.code} · ${new Date(m.at).toLocaleDateString("de-DE")}</small><button class="del" data-del="${m.code}" title="Board löschen">🗑</button></div>`).join("")}</div>`:'<p style="color:var(--mut)">Noch keine Boards – leg oben dein erstes an.</p>'}</div></div>`;
+  let lay="cols",th="galaxie";
+  $$("#nl [data-l]").forEach(b=>b.onclick=()=>{lay=b.dataset.l;$$("#nl [data-l]").forEach(x=>x.setAttribute("aria-pressed",x===b));});
+  $$("#nth [data-t]").forEach(b=>b.onclick=()=>{th=b.dataset.t;$$("#nth [data-t]").forEach(x=>x.setAttribute("aria-pressed",x===b));});
+  $("#mk").onclick=async()=>{const title=$("#nt").value.trim()||"Unser Board";$("#mk").disabled=true;
+    const cfg={title,desc:"",layout:lay,theme:th,cols:[{id:rid("c"),title:"Ideen"},{id:rid("c"),title:"Fragen"},{id:rid("c"),title:"Ergebnisse"}],allowPost:true,showNames:true,likes:true,comments:true,locked:false,sort:"new",zoom:1};
+    try{const j=await LW.tools("create",{kind:"board",config:cfg});const l=LW.load(MINE,[]);l.unshift({code:j.code,secret:j.secret,title,at:Date.now()});LW.save(MINE,l.slice(0,60));S.pop&&S.pop();location.hash="board/"+j.code;}
+    catch(e){$("#mk").disabled=false;$("#err").textContent="⚠️ "+(e.message==="setup"?"Das Ideen-Board braucht das Lerngalaxie-Script.":e.message);}};
+  $$("[data-del]").forEach(b=>b.onclick=async()=>{const m=LW.load(MINE,[]).find(x=>x.code===b.dataset.del);if(!m||!confirm(`Board „${m.title}“ mit allen Karten dauerhaft löschen?\n\nDas lässt sich nicht rückgängig machen.`))return;
+    try{await LW.tools("remove",{code:m.code,secret:m.secret,all:true});}catch(e){}LW.save(MINE,LW.load(MINE,[]).filter(x=>x.code!==m.code));teacherHome();});
+}
+
+/* ================= Board ================= */
+async function openBoard(code){
+  root.innerHTML=`<div class="home"><p class="lede">Lade Board ${esc(code)} …</p></div>`;
+  const mine=LW.load(MINE,[]).find(x=>x.code===code);
+  B={code,secret:mine?mine.secret:null,teacher:!!mine,cfg:null,es:[],own:new Set(LW.load("pw-own-"+code,[])),imgs:{},sig:"",link:null,zoom:1};
+  try{await load(true);}catch(e){root.innerHTML=`<div class="home"><div class="panel"><h2>Hoppla</h2><p>${e.message==="Code nicht gefunden"?"Diesen Code gibt es nicht – bitte prüfen.":esc(e.message)}</p><a class="btn" href="#" style="display:inline-block;text-decoration:none">← zurück</a></div></div>`;return;}
+  if(!B.teacher&&B.cfg.showNames&&!LW.load("pw-name","")){askName(()=>render(true));}else render(true);
+  poll=setInterval(()=>{if(!document.hidden&&!DRAG)load().catch(()=>{});},B.teacher?3500:4500);
+}
+async function load(first){
+  const j=await LW.tools("list",B.secret?{code:B.code,secret:B.secret}:{code:B.code});
+  if(!B)return;B.cfg=j.config;B.es=j.entries;
+  const sig=JSON.stringify(j.config)+"|"+j.entries.map(e=>e.id+e.time).join(",");
+  if(!first&&sig!==B.sig){B.sig=sig;render();}else B.sig=sig;
+}
+const cards=()=>B.es.filter(e=>e.data.t==="card");
+const likesOf=id=>B.es.filter(e=>e.data.t==="lk"&&e.data.card===id);
+const cmsOf=id=>B.es.filter(e=>e.data.t==="cm"&&e.data.card===id).sort((a,b)=>(a.data.at||0)-(b.data.at||0));
+const canEdit=e=>B.teacher||B.own.has(e.id);
+const canPost=()=>B.teacher||(B.cfg.allowPost&&!B.cfg.locked);
+function askName(done){const m=modal(`<h2>👋 Wie heißt du?</h2><p style="color:var(--mut)">Dein Name steht dann unter deinen Karten.</p><input type="text" id="nm" maxlength="30" placeholder="Vorname" value="${esc(LW.load("pw-name",""))}"><div class="btns"><button class="btn" id="ok">Los geht's</button></div>`);
+  setTimeout(()=>{const x=$("#nm");x&&x.focus();},50);const ok=()=>{const v=$("#nm").value.trim();if(!v)return;LW.save("pw-name",v);m.close();done&&done();};$("#ok").onclick=ok;$("#nm").onkeydown=e=>{if(e.key==="Enter")ok();};}
+
+async function save(e,opt){ /* Karte/Eintrag speichern (optimistisch) */
+  const data=Object.assign({},e.data);if(!B.teacher||B.own.has(e.id))data.tok=TOK;
+  const i=B.es.findIndex(x=>x.id===e.id),local={id:e.id,name:e.name||"",data:Object.assign({},data,{img:data.img?1:undefined}),time:Date.now()};
+  if(data.img&&typeof data.img==="string")B.imgs[e.id]=data.img;
+  if(i>=0)B.es[i]=local;else B.es.push(local);
+  if(!B.teacher||opt&&opt.own){B.own.add(e.id);LW.save("pw-own-"+B.code,[...B.own]);}
+  if(!(opt&&opt.quiet))render();
+  try{await LW.tools("submit",Object.assign({code:B.code,id:e.id,name:e.name||"",data},B.secret?{secret:B.secret}:{}));}
+  catch(err){toast("⚠️ "+err.message);load().catch(()=>{});}
+}
+async function del(id){
+  B.es=B.es.filter(x=>x.id!==id&&!(x.data.card===id)&&!(x.data.t==="ln"&&(x.data.a===id||x.data.b===id)));render();
+  try{await LW.tools("remove",B.secret?{code:B.code,secret:B.secret,id}:{code:B.code,tok:TOK,id});}catch(err){toast("⚠️ "+err.message);}
+}
+async function updCfg(patch){Object.assign(B.cfg,patch);render();try{await LW.tools("update",{code:B.code,secret:B.secret,config:patch});}catch(e){toast("⚠️ "+e.message);}}
+
+/* ---------- Kopf + Gerüst ---------- */
+function render(first){
+  if(!B||!B.cfg)return;const c=B.cfg;setTheme(c.theme);
+  const keepX=$(".cols")?$(".cols").scrollLeft:0,cw=$(".canvasWrap"),keepC=cw?[cw.scrollLeft,cw.scrollTop]:null,keepY=scrollY;
+  root.innerHTML=`${c.locked?'<div class="lockbar">🔒 Das Board ist gerade gesperrt – nur ansehen.</div>':""}
+  <div class="top"><a class="back" href="${B.teacher?"#lehrer":"#"}">← ${B.teacher?"Meine Boards":"Ideen-Board"}</a><span class="sp"></span>
+   <button class="codechip" id="share" title="QR-Code groß zeigen">📲 Code <b>${B.code}</b></button>
+   ${B.teacher?`<button class="pill" id="lay">${LAYOUTS.find(l=>l[0]===c.layout)[1]} ▾</button><button class="pill" id="set">⚙️ Einstellungen</button>`:""}
+   <button class="pill dark" id="full">⛶ Beamer</button></div>
+  <div class="bhead"><h1>${esc(c.title)}</h1>${c.desc?`<p>${linkify(c.desc)}</p>`:""}</div>
+  <div class="stage" id="stage"></div>${canPost()&&c.layout!=="cols"&&c.layout!=="mind"?'<button class="fab" id="fab" title="Neue Karte">+</button>':""}`;
+  ({cols:rCols,grid:rGrid,free:rFree,mind:rMind})[c.layout||"cols"]($("#stage"));
+  if($(".cols"))$(".cols").scrollLeft=keepX;const cw2=$(".canvasWrap");if(cw2&&keepC){cw2.scrollLeft=keepC[0];cw2.scrollTop=keepC[1];}
+  if(!first)scrollTo(0,keepY);
+  $("#share").onclick=shareBig;$("#full").onclick=()=>{document.body.classList.add("full");try{document.documentElement.requestFullscreen&&document.documentElement.requestFullscreen().catch(()=>{});}catch(e){}};
+  if($("#fab"))$("#fab").onclick=()=>edit(null,{});
+  if(B.teacher){$("#lay").onclick=layMenu;$("#set").onclick=settings;}
+  loadImgs();
+}
+$("#xfull").onclick=()=>{document.body.classList.remove("full");try{document.fullscreenElement&&document.exitFullscreen();}catch(e){}};
+document.addEventListener("fullscreenchange",()=>{if(!document.fullscreenElement)document.body.classList.remove("full");});
+function shareBig(){const link=location.origin+location.pathname+"?code="+B.code;const o=document.createElement("div");o.className="qrbig";
+  o.innerHTML=`<div><div class="qr">${LW.qr(link)}</div><b>${B.code}</b><p style="font-size:18px;opacity:.85">QR-Code scannen oder auf der Lerngalaxie → Ideen-Board den Code eingeben</p><button class="pill" style="margin-top:10px">✕ Schließen</button></div>`;
+  o.onclick=()=>o.remove();document.body.append(o);}
+function layMenu(){const m=modal(`<h2>Ansicht wechseln</h2><p style="color:var(--mut)">Alle Karten bleiben erhalten – sie werden nur anders angeordnet.</p><div class="chooser">${LAYOUTS.map(([k,t,s])=>`<button data-l="${k}" aria-pressed="${B.cfg.layout===k}"><b>${t}</b><small>${s}</small></button>`).join("")}</div>`);
+  $$("[data-l]",m.d).forEach(b=>b.onclick=()=>{m.close();updCfg({layout:b.dataset.l});});}
+function settings(){const c=B.cfg;const m=modal(`<h2>⚙️ Einstellungen</h2>
+  <label>Titel</label><input type="text" id="st" value="${esc(c.title)}"><label>Beschreibung / Arbeitsauftrag</label><textarea id="sd" placeholder="z. B. Sammelt Argumente für und gegen …">${esc(c.desc||"")}</textarea>
+  ${c.layout==="mind"?`<label>Thema in der Mitte (Mindmap)</label><input type="text" id="sc" value="${esc(c.center||c.title)}">`:""}
+  <label>Hintergrund</label><div class="thsw">${THEMES.map(([k,t,bg])=>`<button data-t="${k}" style="background:${bg}" aria-pressed="${c.theme===k}">${t}</button>`).join("")}</div>
+  <label>Mitmachen</label>
+  <label class="opt"><input type="checkbox" id="o1" ${c.allowPost?"checked":""}> Schüler dürfen Karten anlegen</label>
+  <label class="opt"><input type="checkbox" id="o2" ${c.showNames?"checked":""}> Namen unter den Karten zeigen</label>
+  <label class="opt"><input type="checkbox" id="o3" ${c.likes?"checked":""}> Likes ❤️</label>
+  <label class="opt"><input type="checkbox" id="o4" ${c.comments?"checked":""}> Kommentare 💬</label>
+  <label class="opt"><input type="checkbox" id="o5" ${c.locked?"checked":""}> 🔒 Board sperren (nur noch ansehen)</label>
+  ${c.layout==="grid"?`<label>Reihenfolge</label><select id="so"><option value="new" ${c.sort!=="old"?"selected":""}>Neueste zuerst</option><option value="old" ${c.sort==="old"?"selected":""}>Älteste zuerst</option></select>`:""}
+  <div class="btns"><button class="btn ghost" id="cx">Abbrechen</button><button class="btn" id="ok">Speichern</button></div>`);
+  let th=c.theme;$$("[data-t]",m.d).forEach(b=>b.onclick=()=>{th=b.dataset.t;$$("[data-t]",m.d).forEach(x=>x.setAttribute("aria-pressed",x===b));setTheme(th);});
+  $("#cx").onclick=()=>{setTheme(c.theme);m.close();};
+  $("#ok").onclick=()=>{const p={title:$("#st").value.trim()||c.title,desc:$("#sd").value.trim(),theme:th,allowPost:$("#o1").checked,showNames:$("#o2").checked,likes:$("#o3").checked,comments:$("#o4").checked,locked:$("#o5").checked};
+    if($("#sc"))p.center=$("#sc").value.trim();if($("#so"))p.sort=$("#so").value;
+    const l=LW.load(MINE,[]);const it=l.find(x=>x.code===B.code);if(it){it.title=p.title;LW.save(MINE,l);}m.close();updCfg(p);};
+}
+
+/* ---------- Karte als HTML ---------- */
+function cardHtml(e,extra,sty){
+  const d=e.data,lk=likesOf(e.id),iLike=lk.some(x=>B.own.has(x.id)),cm=cmsOf(e.id),yt=ytId(d.link),c=B.cfg;
+  return `<div class="card ${B.own.has(e.id)&&!B.teacher?"mine":""} ${extra||""}" data-id="${e.id}" style="--c:${d.color||"#fff"};${sty||""}">
+   ${canEdit(e)?`<button class="menu" data-menu="${e.id}" aria-label="Menü">⋯</button>`:""}
+   ${d.title?`<h3>${esc(d.title)}</h3>`:""}${d.text?`<div class="tx">${linkify(d.text)}</div>`:""}
+   ${d.img?`<div class="im" data-img="${e.id}">${B.imgs[e.id]?`<img src="${B.imgs[e.id]}" alt="">`:""}</div>`:""}
+   ${yt?`<span class="yt" data-yt="${yt}"><img src="https://img.youtube.com/vi/${yt}/hqdefault.jpg" alt="YouTube" loading="lazy"></span>`:d.link?`<a class="lk" href="${esc(d.link)}" target="_blank" rel="noopener">🔗 ${esc(host(d.link))}</a>`:""}
+   <div class="ft"><span class="who">${c.showNames&&d.name?"✍️ "+esc(d.name):""}</span>
+    ${c.likes?`<button data-like="${e.id}" class="${iLike?"on":""}" title="Gefällt mir">❤️ ${lk.length||""}</button>`:""}
+    ${c.comments?`<button data-cm="${e.id}" title="Kommentare">💬 ${cm.length||""}</button>`:""}</div></div>`;
+}
+function bindCards(scope){
+  $$("[data-like]",scope).forEach(b=>b.onclick=ev=>{ev.stopPropagation();const id=b.dataset.like,mineL=likesOf(id).find(x=>B.own.has(x.id));
+    if(mineL)del(mineL.id);else{S.pop&&S.pop();save({id:"lk-"+id+"-"+TOK.slice(-8),data:{t:"lk",card:id}},{own:true});}});
+  $$("[data-cm]",scope).forEach(b=>b.onclick=ev=>{ev.stopPropagation();openCard(b.dataset.cm,true);});
+  $$("[data-menu]",scope).forEach(b=>b.onclick=ev=>{ev.stopPropagation();cardMenu(b);});
+  $$("[data-yt]",scope).forEach(b=>b.onclick=ev=>{ev.stopPropagation();const m=modal(`<div style="position:relative;padding-top:56.25%"><iframe src="https://www.youtube-nocookie.com/embed/${b.dataset.yt}?autoplay=1" style="position:absolute;inset:0;width:100%;height:100%;border:0;border-radius:12px" allow="autoplay; encrypted-media; fullscreen" allowfullscreen></iframe></div><div class="btns"><button class="btn ghost" id="cx">Schließen</button></div>`,"wide");$("#cx").onclick=m.close;});
+  $$(".im img",scope).forEach(i=>i.onclick=ev=>{ev.stopPropagation();const m=modal(`<img src="${i.src}" style="width:100%;border-radius:12px"><div class="btns"><button class="btn ghost" id="cx">Schließen</button></div>`,"wide");$("#cx").onclick=m.close;});
+}
+function cardMenu(b){
+  $$(".ctxm").forEach(x=>x.remove());const id=b.dataset.menu,e=B.es.find(x=>x.id===id);if(!e)return;
+  const m=document.createElement("div");m.className="ctxm";
+  m.innerHTML=`<button data-a="edit">✏️ Bearbeiten</button>${B.cfg.layout==="cols"?`<button data-a="move">↔️ In andere Spalte</button>`:""}<button data-a="del">🗑 Löschen</button>`;
+  b.parentElement.append(m);setTimeout(()=>document.addEventListener("click",()=>m.remove(),{once:true}),0);
+  m.onclick=ev=>{ev.stopPropagation();const a=ev.target.dataset.a;m.remove();
+    if(a==="edit")edit(e,{});
+    if(a==="del"&&confirm("Diese Karte wirklich löschen?"+(likesOf(id).length+cmsOf(id).length?"\nLikes und Kommentare verschwinden mit.":"")))del(id);
+    if(a==="move"){const mm=modal(`<h2>In welche Spalte?</h2><div class="chooser">${B.cfg.cols.map(c=>`<button data-c="${c.id}" aria-pressed="${e.data.col===c.id}"><b>${esc(c.title)}</b></button>`).join("")}</div>`);
+      $$("[data-c]",mm.d).forEach(x=>x.onclick=()=>{mm.close();save({id,name:e.name,data:Object.assign({},e.data,{col:x.dataset.c,ord:maxOrd(x.dataset.c)+1})});});}};
+}
+async function loadImgs(){
+  for(const el of $$("[data-img]")){const id=el.dataset.img;if(B.imgs[id]){if(!$("img",el))el.innerHTML=`<img src="${B.imgs[id]}" alt="">`;continue;}
+    if(B.imgs[id]===0)continue;B.imgs[id]=0;
+    try{const j=await LW.tools("get",{code:B.code,id});if(j.data&&j.data.img){B.imgs[id]=j.data.img;$$(`[data-img="${id}"]`).forEach(x=>{x.innerHTML=`<img src="${j.data.img}" alt="">`;bindCards(x);});}}catch(err){B.imgs[id]=undefined;}}
+}
+/* Karte groß + Kommentare */
+function openCard(id,focus){
+  const e=B.es.find(x=>x.id===id);if(!e)return;const c=B.cfg;
+  const m=modal(`<div class="bigview">${cardHtml(e)}</div>${c.comments?`<h2 style="font-size:19px;margin-top:14px">💬 Kommentare</h2><div id="cms">${cmsOf(id).map(x=>`<div class="cm"><b>${esc(x.data.name||"Anonym")}</b> <small>${new Date(x.data.at||x.time).toLocaleString("de-DE",{hour:"2-digit",minute:"2-digit",day:"2-digit",month:"2-digit"})}</small>${canEdit(x)?` <button data-dc="${x.id}" style="border:0;background:none;cursor:pointer">🗑</button>`:""}<div>${linkify(x.data.text)}</div></div>`).join("")||'<p style="color:var(--mut)">Noch keine Kommentare.</p>'}</div>
+   ${canPost()||B.teacher?`<div class="row" style="margin-top:10px"><input type="text" id="ct" placeholder="Kommentar schreiben …" style="flex:1"><button class="btn" id="cs">Senden</button></div>`:""}`:""}
+   <div class="btns"><button class="btn ghost" id="cx">Schließen</button></div>`,"wide");
+  bindCards(m.d);$("#cx").onclick=m.close;
+  $$("[data-dc]",m.d).forEach(b=>b.onclick=()=>{if(confirm("Kommentar löschen?")){del(b.dataset.dc);m.close();openCard(id);}});
+  if($("#cs")){const send=()=>{const t=$("#ct").value.trim();if(!t)return;if(!B.teacher&&c.showNames&&!LW.load("pw-name",""))return askName(send);
+      save({id:rid("cm-"),name:LW.load("pw-name",""),data:{t:"cm",card:id,text:t.slice(0,500),name:B.teacher?"Lehrkraft":LW.load("pw-name",""),at:Date.now()}},{own:true});m.close();openCard(id);};
+    $("#cs").onclick=send;$("#ct").onkeydown=ev=>{if(ev.key==="Enter")send();};if(focus)setTimeout(()=>{const x=$("#ct");x&&x.focus();},60);}
+}
+
+/* ---------- Karte anlegen / bearbeiten ---------- */
+function edit(e,pre){
+  if(!e&&!canPost())return toast("🔒 Das Board ist gesperrt.");
+  if(!e&&!B.teacher&&B.cfg.showNames&&!LW.load("pw-name",""))return askName(()=>edit(e,pre));
+  const d=e?Object.assign({},e.data):Object.assign({color:"#ffffff"},pre);let img=e&&B.imgs[e.id]?B.imgs[e.id]:(e&&e.data.img?1:null);
+  const c=B.cfg,layout=c.layout;
+  const m=modal(`<h2>${e?"✏️ Karte bearbeiten":"📌 Neue Karte"}</h2>
+   <label>Überschrift</label><input type="text" id="ft" maxlength="120" value="${esc(d.title||"")}" placeholder="kurz & knackig">
+   <label>Text</label><textarea id="fx" maxlength="3000" placeholder="Was möchtest du festhalten?">${esc(d.text||"")}</textarea>
+   <label>Farbe</label><div class="row">${COLORS.map(([h,n])=>`<button class="sw" data-sw="${h}" style="--c:${h}" title="${n}" aria-pressed="${(d.color||"#ffffff")===h}"></button>`).join("")}</div>
+   <label>Link oder YouTube-Video <small style="font-weight:600;color:var(--mut)">(optional)</small></label><input type="url" id="fl" value="${esc(d.link||"")}" placeholder="https://…">
+   <label>Bild <small style="font-weight:600;color:var(--mut)">(optional – Foto, Screenshot; hier hineinziehen oder einfügen)</small></label><div class="drop" id="dz">${img&&img!==1?`<img src="${img}">`:img===1?"📷 Bild vorhanden":"📷 Bild auswählen"}</div><input type="file" id="ff" accept="image/*" hidden>
+   ${img?`<button class="btn ghost" id="rmimg" style="margin-top:6px">Bild entfernen</button>`:""}
+   ${layout==="cols"&&B.cfg.cols.length?`<label>Spalte</label><select id="fc">${c.cols.map(x=>`<option value="${x.id}" ${(d.col||pre.col)===x.id?"selected":""}>${esc(x.title)}</option>`).join("")}</select>`:""}
+   ${layout==="mind"?`<label>Ast von</label><select id="fp"><option value="root">⭐ ${esc(c.center||c.title)}</option>${cards().filter(x=>!e||x.id!==e.id).map(x=>`<option value="${x.id}" ${d.parent===x.id?"selected":""}>${esc((x.data.title||x.data.text||"Karte").slice(0,40))}</option>`).join("")}</select>`:""}
+   <div class="btns"><button class="btn ghost" id="cx">Abbrechen</button><button class="btn acc" id="ok">${e?"Speichern":"Anpinnen 📌"}</button></div>`);
+  let col=d.color||"#ffffff";$$("[data-sw]",m.d).forEach(b=>b.onclick=()=>{col=b.dataset.sw;$$("[data-sw]",m.d).forEach(x=>x.setAttribute("aria-pressed",x===b));});
+  const take=async f=>{if(!f||!f.type.startsWith("image/"))return;$("#dz").textContent="⏳ Bild wird verkleinert …";try{img=await shrink(f);$("#dz").innerHTML=`<img src="${img}">`;$("#dz").classList.add("has");}catch(err){$("#dz").textContent="⚠️ "+err.message;}};
+  $("#dz").onclick=()=>$("#ff").click();$("#ff").onchange=ev=>take(ev.target.files[0]);
+  $("#dz").ondragover=ev=>ev.preventDefault();$("#dz").ondrop=ev=>{ev.preventDefault();take(ev.dataTransfer.files[0]);};
+  m.d.addEventListener("paste",ev=>{const it=[...(ev.clipboardData||{}).items||[]].find(x=>x.type.startsWith("image/"));if(it)take(it.getAsFile());});
+  if($("#rmimg"))$("#rmimg").onclick=()=>{img=null;$("#dz").textContent="📷 Bild auswählen";$("#rmimg").remove();};
+  $("#cx").onclick=m.close;setTimeout(()=>{const x=$("#ft");x&&x.focus();},60);
+  $("#ok").onclick=async()=>{
+    const nd=Object.assign({},d,{t:"card",title:$("#ft").value.trim(),text:$("#fx").value.trim(),color:col,link:$("#fl").value.trim()});
+    if(nd.link&&!/^https?:\/\//.test(nd.link))nd.link="https://"+nd.link;
+    if(!nd.title&&!nd.text&&!nd.link&&!img){toast("Schreib etwas auf die Karte 🙂");return;}
+    if($("#fc"))nd.col=$("#fc").value;if($("#fp"))nd.parent=$("#fp").value;
+    if(img===1){/* Bild bleibt – vorhandene Daten nachladen */try{const j=await LW.tools("get",{code:B.code,id:e.id});nd.img=j.data.img;}catch(err){delete nd.img;}}else if(img)nd.img=img;else delete nd.img;
+    if(!e){nd.name=B.teacher?"Lehrkraft":LW.load("pw-name","");nd.at=Date.now();
+      if(layout==="cols"){nd.col=nd.col||(c.cols[0]&&c.cols[0].id);nd.ord=maxOrd(nd.col)+1;}
+      if(layout==="free"){const cw=$(".canvasWrap"),z=c.zoom||1;nd.x=Math.round(((cw?cw.scrollLeft:0)+(cw?cw.clientWidth:600)/2)/z-120+Math.random()*80-40);nd.y=Math.round(((cw?cw.scrollTop:0)+(cw?cw.clientHeight:400)/2)/z-60+Math.random()*80-40);}
+      if(layout==="mind")nd.parent=nd.parent||pre.parent||"root";}
+    m.close();S.pop&&S.pop();const id=e?e.id:rid("k-");if(nd.img)B.imgs[id]=nd.img;
+    await save({id,name:nd.name||"",data:nd},{own:!e});
+    const el=$(`.card[data-id="${id}"]`);if(el&&!e)el.classList.add("new");
+  };
+}
+const maxOrd=col=>Math.max(0,...cards().filter(x=>x.data.col===col).map(x=>x.data.ord||0));
+
+/* ================= Layout: Spalten ================= */
+function rCols(st){
+  const c=B.cfg,cs=cards();if(!c.cols||!c.cols.length)c.cols=[{id:rid("c"),title:"Ideen"}];
+  const first=c.cols[0].id;
+  st.innerHTML=`<div class="cols">${c.cols.map((col,ci)=>{const list=cs.filter(x=>(x.data.col||first)===col.id||(!c.cols.some(k=>k.id===x.data.col)&&col.id===first)).sort((a,b)=>(a.data.ord||0)-(b.data.ord||0)||a.time-b.time);
+    return `<section class="col" data-col="${col.id}"><div class="ch"><h2>${esc(col.title)}</h2>${B.teacher?`<button data-cl="${ci}" title="nach links">◀</button><button data-cr="${ci}" title="nach rechts">▶</button><button data-cren="${col.id}" title="umbenennen">✏️</button><button data-cdel="${col.id}" title="Spalte löschen">🗑</button>`:""}</div>
+    <div class="list">${list.map(x=>cardHtml(x)).join("")}</div>${canPost()?`<button class="addc" data-add="${col.id}">＋ Karte</button>`:""}</section>`;}).join("")}${B.teacher?`<button class="addcol" id="addcol">＋ Spalte</button>`:""}</div>`;
+  bindCards(st);
+  $$("[data-add]",st).forEach(b=>b.onclick=()=>edit(null,{col:b.dataset.add}));
+  $$(".card",st).forEach(el=>el.addEventListener("click",ev=>{if(ev.target.closest("button,a,.yt,img"))return;openCard(el.dataset.id);}));
+  if(B.teacher){
+    $("#addcol").onclick=()=>{const t=prompt("Name der neuen Spalte:","Neue Spalte");if(t)updCfg({cols:c.cols.concat({id:rid("c"),title:t.slice(0,60)})});};
+    $$("[data-cren]",st).forEach(b=>b.onclick=()=>{const col=c.cols.find(x=>x.id===b.dataset.cren),t=prompt("Spalte umbenennen:",col.title);if(t)updCfg({cols:c.cols.map(x=>x.id===col.id?Object.assign({},x,{title:t.slice(0,60)}):x)});});
+    $$("[data-cdel]",st).forEach(b=>b.onclick=()=>{const col=c.cols.find(x=>x.id===b.dataset.cdel),n=cs.filter(x=>x.data.col===col.id).length;
+      if(c.cols.length<2)return toast("Eine Spalte muss bleiben.");
+      if(!confirm(`Spalte „${col.title}“ löschen?`+(n?`\n\nIhre ${n} Karte(n) wandern in die erste Spalte.`:"")))return;
+      const rest=c.cols.filter(x=>x.id!==col.id);updCfg({cols:rest});cs.filter(x=>x.data.col===col.id).forEach(x=>save({id:x.id,name:x.name,data:Object.assign({},x.data,{col:rest[0].id})},{quiet:true}));});
+    $$("[data-cl]",st).forEach(b=>b.onclick=()=>{const i=+b.dataset.cl;if(i<1)return;const a=c.cols.slice();[a[i-1],a[i]]=[a[i],a[i-1]];updCfg({cols:a});});
+    $$("[data-cr]",st).forEach(b=>b.onclick=()=>{const i=+b.dataset.cr;if(i>=c.cols.length-1)return;const a=c.cols.slice();[a[i+1],a[i]]=[a[i],a[i+1]];updCfg({cols:a});});}
+  dragCols(st);
+}
+/* Ziehen zwischen Spalten (Maus, Finger, Stift) */
+let DRAG=false;
+function dragCols(st){
+  $$(".card",st).forEach(el=>{const e=B.es.find(x=>x.id===el.dataset.id);if(!e||!canEdit(e)||B.cfg.locked&&!B.teacher)return;
+    el.addEventListener("pointerdown",ev=>{if(ev.target.closest("button,a,.yt,img,input")||ev.button>0)return;
+      const sx=ev.clientX,sy=ev.clientY,r=el.getBoundingClientRect();let on=false,mark=null,target=null,ghost=null;
+      const mv=me=>{const dx=me.clientX-sx,dy=me.clientY-sy;
+        if(!on){if(Math.hypot(dx,dy)<8)return;on=true;DRAG=true;ghost=el.cloneNode(true);ghost.classList.add("dragging");Object.assign(ghost.style,{position:"fixed",left:r.left+"px",top:r.top+"px",width:r.width+"px",pointerEvents:"none",margin:0});document.body.append(ghost);el.style.opacity=".3";}
+        me.preventDefault();ghost.style.transform=`translate(${dx}px,${dy}px) rotate(2deg)`;
+        const under=document.elementFromPoint(me.clientX,me.clientY),colEl=under&&under.closest(".col");if(mark)mark.remove();mark=null;target=null;
+        if(colEl){const lst=$(".list",colEl),items=$$(".card",lst).filter(x=>x!==el);let before=null;for(const it of items){const rr=it.getBoundingClientRect();if(me.clientY<rr.top+rr.height/2){before=it;break;}}
+          mark=document.createElement("div");mark.className="dropmark";before?lst.insertBefore(mark,before):lst.append(mark);target={col:colEl.dataset.col,before:before&&before.dataset.id,items:items.map(x=>x.dataset.id)};}};
+      const up=()=>{removeEventListener("pointermove",mv);removeEventListener("pointerup",up);removeEventListener("pointercancel",up);
+        if(!on)return;DRAG=false;ghost.remove();if(mark)mark.remove();el.style.opacity="";
+        if(!target)return render();
+        const list=target.items.map(id=>B.es.find(x=>x.id===id)).filter(Boolean),bi=target.before?list.findIndex(x=>x.id===target.before):list.length;
+        const prev=list[bi-1],next=list[bi];let ord=prev&&next?((prev.data.ord||0)+(next.data.ord||0))/2:prev?(prev.data.ord||0)+1:next?(next.data.ord||0)-1:1;
+        if(prev&&next&&(prev.data.ord||0)===(next.data.ord||0))ord=(prev.data.ord||0)+.001;
+        S.pop&&S.pop();save({id:e.id,name:e.name,data:Object.assign({},e.data,{col:target.col,ord})});};
+      addEventListener("pointermove",mv,{passive:false});addEventListener("pointerup",up);addEventListener("pointercancel",up);});
+  });
+}
+
+/* ================= Layout: Kachel-Wand ================= */
+function rGrid(st){
+  const cs=cards().sort((a,b)=>B.cfg.sort==="old"?(a.data.at||a.time)-(b.data.at||b.time):(b.data.at||b.time)-(a.data.at||a.time));
+  st.innerHTML=cs.length?`<div class="grid">${cs.map(x=>cardHtml(x)).join("")}</div>`:`<div class="empty">Noch keine Karten. ${canPost()?"Tippe unten rechts auf ＋":""}</div>`;
+  bindCards(st);$$(".card",st).forEach(el=>el.addEventListener("click",ev=>{if(ev.target.closest("button,a,.yt,img"))return;openCard(el.dataset.id);}));
+}
+
+/* ================= Layout: Pinnwand frei ================= */
+function autoPos(i){return{x:80+(i%6)*280,y:80+Math.floor(i/6)*260};}
+function rFree(st){
+  const c=B.cfg,cs=cards(),z=c.zoom||1;
+  st.innerHTML=`<div class="canvasWrap" id="cw"><div class="canvas" id="cv" style="transform:scale(${z});width:${3200}px;height:${2200}px"><svg class="links" id="lk"></svg>
+   ${cs.map((x,i)=>{const p=x.data.x!=null?{x:x.data.x,y:x.data.y}:autoPos(i);return cardHtml(x,"",`left:${p.x}px;top:${p.y}px`);}).join("")}</div>
+   <div class="zoomer">${B.teacher?`<button class="pill ${B.link?"acc":""}" id="lnk" aria-pressed="${!!B.link}">🔗 ${B.link?"Verbinden: Karten antippen":"Verbinden"}</button>`:""}<button class="pill" id="zo">－</button><button class="pill" id="zi">＋</button></div></div>`;
+  const cw=$("#cw");cw.style.position="relative";
+  // Zoom-Wrapper: Größe des Scrollbereichs anpassen
+  $("#cv").style.marginRight=`${3200*z-3200}px`;$("#cv").style.marginBottom=`${2200*z-2200}px`;
+  bindCards(st);drawLinks();
+  $("#zo").onclick=()=>{B.cfg.zoom=Math.max(.4,Math.round((z-.15)*100)/100);render();};$("#zi").onclick=()=>{B.cfg.zoom=Math.min(1.6,Math.round((z+.15)*100)/100);render();};
+  if($("#lnk"))$("#lnk").onclick=()=>{B.link=B.link?null:{a:null};render();};
+  if(B.link)$("#cv").classList.add("linking");
+  $$(".canvas .card",st).forEach(el=>{const e=B.es.find(x=>x.id===el.dataset.id);
+    el.addEventListener("click",ev=>{if(ev.target.closest("button,a,.yt,img"))return;if(el._moved){el._moved=false;return;}
+      if(B.link){if(!B.link.a){B.link.a=e.id;el.classList.add("sel");return;}if(B.link.a===e.id){B.link.a=null;el.classList.remove("sel");return;}
+        const a=B.link.a,b=e.id;B.link.a=null;if(!B.es.some(x=>x.data.t==="ln"&&((x.data.a===a&&x.data.b===b)||(x.data.a===b&&x.data.b===a))))save({id:"ln-"+a+"-"+b,data:{t:"ln",a,b}});else render();return;}
+      openCard(e.id);});
+    if(!e||!canEdit(e)||(B.cfg.locked&&!B.teacher))return;
+    el.addEventListener("pointerdown",ev=>{if(B.link||ev.target.closest("button,a,.yt,img,input")||ev.button>0)return;
+      const sx=ev.clientX,sy=ev.clientY,ox=parseFloat(el.style.left),oy=parseFloat(el.style.top);let on=false;
+      const mv=me=>{const dx=(me.clientX-sx)/z,dy=(me.clientY-sy)/z;if(!on){if(Math.hypot(dx,dy)<6)return;on=true;DRAG=true;el.classList.add("dragging");}
+        me.preventDefault();el.style.left=Math.max(0,Math.min(3200-240,ox+dx))+"px";el.style.top=Math.max(0,Math.min(2200-80,oy+dy))+"px";drawLinks();};
+      const up=()=>{removeEventListener("pointermove",mv);removeEventListener("pointerup",up);removeEventListener("pointercancel",up);if(!on)return;
+        DRAG=false;el._moved=true;el.classList.remove("dragging");save({id:e.id,name:e.name,data:Object.assign({},e.data,{x:Math.round(parseFloat(el.style.left)),y:Math.round(parseFloat(el.style.top))})},{quiet:true});};
+      addEventListener("pointermove",mv,{passive:false});addEventListener("pointerup",up);addEventListener("pointercancel",up);});});
+}
+function drawLinks(){
+  const svg=$("#lk");if(!svg)return;const pos=id=>{const el=$(`.canvas .card[data-id="${id}"]`);if(!el)return null;return{x:parseFloat(el.style.left)+el.offsetWidth/2,y:parseFloat(el.style.top)+el.offsetHeight/2,w:el.offsetWidth/2,h:el.offsetHeight/2};};
+  const edge=(p,q)=>{const dx=q.x-p.x,dy=q.y-p.y,t=Math.min(Math.abs(p.w/(dx||1e-6)),Math.abs(p.h/(dy||1e-6)));return{x:p.x+dx*Math.min(t,1),y:p.y+dy*Math.min(t,1)};};
+  let h=`<defs><marker id="ar" markerUnits="userSpaceOnUse" markerWidth="18" markerHeight="18" refX="15" refY="9" orient="auto"><path d="M0 2 L16 9 L0 16 L4 9Z" fill="${document.body.classList.contains("th-papier")?"#7a5cff":"#fff"}"/></marker></defs>`;
+  B.es.filter(x=>x.data.t==="ln").forEach(l=>{const a=pos(l.data.a),b=pos(l.data.b);if(!a||!b)return;const p=edge(a,b),q=edge(b,a),mx=(p.x+q.x)/2,my=(p.y+q.y)/2-30;
+    const d=`M${p.x} ${p.y} Q${mx} ${my} ${q.x} ${q.y}`;h+=`<path d="${d}" marker-end="url(#ar)"/>${B.teacher?`<path class="hit" data-ln="${l.id}" d="${d}"/>`:""}`;});
+  svg.innerHTML=h;$$("[data-ln]",svg).forEach(p=>p.onclick=()=>{if(confirm("Diese Verbindung löschen?"))del(p.dataset.ln);});
+}
+
+/* ================= Layout: Mindmap ================= */
+function rMind(st){
+  const c=B.cfg,cs=cards(),W=3000,H=2200,cx=W/2,cy=H/2;
+  const kids=p=>cs.filter(x=>(x.data.parent||"root")===p||(p==="root"&&x.data.parent&&x.data.parent!=="root"&&!cs.some(y=>y.id===x.data.parent))).sort((a,b)=>(a.data.at||a.time)-(b.data.at||b.time));
+  const pos={},HUES=["#ff6b4a","#7a5cff","#16b39a","#ffb020","#e0477e","#2f8fe0","#8bc34a","#ff8a3d"];const colr={};
+  const lvl1=kids("root"),n1=Math.max(lvl1.length,1);
+  const weight=id=>1+kids(id).reduce((s,k)=>s+weight(k.id),0)*.6;
+  const tot=lvl1.reduce((s,k)=>s+weight(k.id),0)||1;let acc=-Math.PI/2;
+  const place=(node,a0,a1,depth,hue)=>{const a=(a0+a1)/2,r=depth===1?330:330+ (depth-1)*270;pos[node.id]={x:cx+Math.cos(a)*r*1.25,y:cy+Math.sin(a)*r};colr[node.id]=hue;
+    const ks=kids(node.id);if(!ks.length)return;const tw=ks.reduce((s,k)=>s+weight(k.id),0);let b=a0;const span=Math.max(a1-a0,Math.min(1.2,.35*ks.length));const mid=(a0+a1)/2;b=mid-span/2;
+    ks.forEach(k=>{const w=weight(k.id)/tw*span;place(k,b,b+w,depth+1,hue);b+=w;});};
+  lvl1.forEach((k,i)=>{const w=weight(k.id)/tot*Math.PI*2;place(k,acc,acc+w,1,HUES[i%HUES.length]);acc+=w;});
+  let svg="";cs.forEach(x=>{const p=pos[x.id];if(!p)return;const par=x.data.parent&&pos[x.data.parent]?pos[x.data.parent]:{x:cx,y:cy};
+    svg+=`<path d="M${par.x} ${par.y} C${(par.x+p.x)/2} ${par.y} ${(par.x+p.x)/2} ${p.y} ${p.x} ${p.y}" style="stroke:${colr[x.id]};opacity:.9"/>`;});
+  st.innerHTML=`<div class="canvasWrap mind" id="cw"><div class="canvas" id="cv" style="width:${W}px;height:${H}px;transform:scale(${c.zoom||1})"><svg class="links">${svg}</svg>
+    <div class="root" style="left:${cx}px;top:${cy}px">${esc(c.center||c.title)}</div>${canPost()?`<button class="plus" data-par="root" style="left:${cx}px;top:${cy+56}px" title="Neuer Ast">＋</button>`:""}
+    ${cs.map(x=>{const p=pos[x.id];if(!p)return"";return cardHtml(x,"",`left:${p.x-100}px;top:${p.y-40}px;border-top:5px solid ${colr[x.id]}`)+(canPost()?`<button class="plus" data-par="${x.id}" style="left:${p.x+100}px;top:${p.y-40}px" title="Unterast">＋</button>`:"");}).join("")}</div>
+    <div class="zoomer"><button class="pill" id="zo">－</button><button class="pill" id="zi">＋</button></div></div>`;
+  const z=c.zoom||1;$("#cv").style.marginRight=`${W*z-W}px`;$("#cv").style.marginBottom=`${H*z-H}px`;
+  bindCards(st);
+  $$("[data-par]",st).forEach(b=>b.onclick=()=>edit(null,{parent:b.dataset.par}));
+  $$(".card",st).forEach(el=>el.addEventListener("click",ev=>{if(ev.target.closest("button,a,.yt,img"))return;openCard(el.dataset.id);}));
+  $("#zo").onclick=()=>{B.cfg.zoom=Math.max(.35,Math.round((z-.15)*100)/100);render();};$("#zi").onclick=()=>{B.cfg.zoom=Math.min(1.6,Math.round((z+.15)*100)/100);render();};
+  if(!B._centered){B._centered=true;requestAnimationFrame(()=>{const w=$("#cw");if(w){w.scrollLeft=cx*z-w.clientWidth/2;w.scrollTop=cy*z-w.clientHeight/2;}});}
+}
+
+route();
+LW.help("Ideen-Board – so geht's","Eine Pinnwand wie Padlet oder TaskCards – für Brainstorming, Ergebnissicherung, Linksammlungen und Mindmaps.",LW.steps([["Board anlegen","„Meine Boards“ → Titel, Ansicht und Hintergrund wählen → „Board erstellen“."],["Klasse einladen","Oben auf „📲 Code“ tippen: QR-Code und Code erscheinen groß für den Beamer."],["Mitmachen","Schüler scannen den QR-Code, geben ihren Vornamen ein und pinnen Karten: Text, Farbe, Link/YouTube, Bild."],["Gestalten","Über „Ansicht ▾“ jederzeit zwischen Spalten, freier Pinnwand, Mindmap und Kachel-Wand wechseln – die Karten bleiben erhalten."]])+`<h3>Ansichten</h3><ul><li><b>🗂️ Spalten:</b> wie TaskCards. Spalten anlegen, umbenennen, verschieben; Karten per Ziehen umsortieren.</li><li><b>📌 Pinnwand frei:</b> Karten frei verschieben; als Lehrkraft mit „🔗 Verbinden“ zwei Karten antippen = Pfeil.</li><li><b>🧠 Mindmap:</b> Thema in der Mitte (in den Einstellungen änderbar); ＋ an einer Karte = Unterast.</li><li><b>🧱 Kachel-Wand:</b> alle Karten als Kacheln, neueste oder älteste zuerst.</li></ul><h3>Tipps</h3><ul><li><b>⚙️ Einstellungen:</b> Arbeitsauftrag, Hintergrund, Likes/Kommentare, Namen, Board sperren.</li><li>Schüler können nur ihre <b>eigenen</b> Karten bearbeiten, verschieben und löschen – du alle.</li><li>„⛶ Beamer“ blendet die Menüleiste aus.</li><li>Bilder werden automatisch verkleinert.</li></ul>`);
+}
+</script>
+</body>
+</html>
