@@ -174,6 +174,7 @@
   /* =================== Schwebendes Mini-Fenster =================== */
   function mount() {
     if (ls.get(LKEY) !== "1" && !(me && me.dataset.always === "1")) return;
+    const SKEY = "lg-timer-size";
     const host = document.createElement("div");
     host.id = "lg-timer-widget";
     host.style.cssText = "position:fixed;z-index:2147483000;left:0;top:0;width:0;height:0";
@@ -191,75 +192,64 @@
       .fab.idle .t{display:none}
       .fab.done{background:#e5484d;color:#fff;border-color:#fff;animation:pulse .8s infinite alternate}
       @keyframes pulse{to{transform:scale(1.08)}}
-      .panel{width:300px;background:linear-gradient(180deg,#fffaf1,#ffffff);color:#14223a;border-radius:22px;border:2px solid #d8ad74;box-shadow:0 22px 50px rgba(20,34,58,.28);overflow:hidden}
-      .panel.big{width:440px}
-      .head{display:flex;align-items:center;gap:6px;padding:8px 8px 8px 14px;cursor:grab;background:rgba(216,173,116,.22);user-select:none}
-      .head b{flex:1;font-size:15px;letter-spacing:.02em}
-      .ib{width:36px;height:36px;border:0;border-radius:10px;background:rgba(20,34,58,.06);color:#14223a;font-size:16px;cursor:pointer;display:grid;place-items:center}
+      .panel{position:relative;width:var(--w,260px);container-type:inline-size;background:linear-gradient(180deg,#fffaf1,#ffffff);color:#14223a;border-radius:24px;border:2px solid #d8ad74;box-shadow:0 22px 50px rgba(20,34,58,.28);padding:6px 12px 26px}
+      .head{display:flex;align-items:center;gap:6px;cursor:grab;user-select:none;padding:2px 0 0 4px}
+      .head b{flex:1;font-size:13px;font-weight:800;color:#8f6232}
+      .ib{width:32px;height:32px;border:0;border-radius:10px;background:rgba(20,34,58,.06);color:#14223a;font-size:16px;font-weight:800;cursor:pointer;display:grid;place-items:center}
       .ib:hover{background:rgba(20,34,58,.14)}
-      .body{padding:12px 16px 16px;text-align:center}
-      .lab{width:100%;border:0;border-bottom:1px dashed rgba(185,135,79,.5);background:transparent;color:#14223a;font-size:15px;font-weight:700;text-align:center;padding:4px 2px;outline:none}
-      .big .lab{font-size:20px}
-      .lab::placeholder{color:rgba(20,34,58,.4);font-weight:600}
-      .ringw{position:relative;width:180px;height:180px;margin:10px auto 6px}
-      .big .ringw{width:280px;height:280px}
-      .ringw svg{width:100%;height:100%;transform:rotate(-90deg)}
-      .time{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
-      .time .n{font-size:42px;font-weight:800;font-variant-numeric:tabular-nums;line-height:1}
-      .big .time .n{font-size:70px}
-      .time .p{font-size:13px;opacity:.8;margin-top:4px;max-width:80%}
-      .big .time .p{font-size:17px}
-      .modes{display:flex;gap:4px;justify-content:center;margin:4px 0 8px}
-      .modes button{border:0;border-radius:999px;padding:5px 12px;font-size:13px;font-weight:700;background:rgba(20,34,58,.06);color:#5c6676;cursor:pointer}
-      .modes button.on{background:#d8ad74;color:#14223a}
-      .pre{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:8px 0}
-      .pre button{min-width:40px;height:34px;border:1px solid rgba(216,173,116,.5);border-radius:10px;background:transparent;color:#14223a;font-weight:700;font-size:14px;cursor:pointer}
-      .pre button:hover{background:rgba(216,173,116,.2)}
-      .ctl{display:flex;gap:8px;justify-content:center;align-items:center;margin-top:6px}
-      .ctl button{height:44px;min-width:44px;border:0;border-radius:12px;background:rgba(20,34,58,.07);color:#14223a;font-weight:800;font-size:15px;cursor:pointer;padding:0 10px}
-      .ctl .go{min-width:110px;background:#3ddc97;color:#0b2a1c;font-size:17px}
-      .ctl .go.pause{background:#ffc93c;color:#3a2600}
-      .done .ringw{animation:pulse .6s infinite alternate}
-      .donebar{display:none;margin-top:10px;background:#e5484d;color:#fff;border-radius:12px;padding:10px;font-weight:800;font-size:18px}
-      .done .donebar{display:block}
-      .foot{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
-      .foot a,.foot button{display:flex;align-items:center;justify-content:center;gap:6px;min-height:40px;padding:0 6px;border-radius:12px;white-space:nowrap;font:800 12.5px "Nunito Sans",system-ui,sans-serif;text-decoration:none;cursor:pointer}
+      .lab{margin:2px 4px 0;text-align:center;font-weight:800;font-size:clamp(12px,5.5cqw,30px);line-height:1.2;color:#14223a}
+      .ring{position:relative;display:block;width:100%;aspect-ratio:1;margin:4px 0 6px;padding:0;border:0;background:none;cursor:pointer;border-radius:50%;-webkit-tap-highlight-color:transparent}
+      .ring svg{position:absolute;inset:0;width:100%;height:100%;transform:rotate(-90deg);overflow:visible}
+      .ring .in{position:absolute;inset:14%;border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2%;transition:background .2s}
+      .ring:hover .in{background:rgba(216,173,116,.12)}
+      .n{font-size:17cqw;font-weight:800;font-variant-numeric:tabular-nums;line-height:1;color:#14223a}
+      .p{font-size:4.6cqw;font-weight:700;color:#8f6232;max-width:90%;text-align:center;line-height:1.2;min-height:1.2em}
+      .pp{display:grid;place-items:center;width:15cqw;height:15cqw;margin-top:3%;border-radius:50%;background:#3ddc97;color:#0b2a1c}
+      .pp.pause{background:#ffc93c;color:#3a2600}
+      .pp svg{position:static;width:46%;height:46%;transform:none}
+      .done .ring svg circle#arc{stroke:#e5484d!important}
+      .done .ring{animation:glow .7s ease-in-out infinite alternate}
+      @keyframes glow{from{filter:drop-shadow(0 0 0 rgba(229,72,77,0))}to{filter:drop-shadow(0 0 4cqw rgba(229,72,77,.85))}}
+      .done .n{font-size:9cqw;color:#c8282e;text-align:center;line-height:1.05}
+      .done .pp{background:#e5484d;color:#fff}
+      .foot{display:flex;justify-content:space-between;gap:8px;margin-top:2px}
+      .foot a,.foot button{display:flex;align-items:center;justify-content:center;gap:5px;min-height:34px;padding:0 10px;border-radius:11px;white-space:nowrap;font:800 12.5px "Nunito Sans",system-ui,sans-serif;text-decoration:none;cursor:pointer}
       .foot .more{background:#d8ad74;color:#14223a;border:0;box-shadow:0 3px 0 #b9874f}
       .foot .more:hover{background:#e2bd8a}
       .foot .hide{background:#fff;color:#14223a;border:1.5px solid #e3d9c8;box-shadow:0 3px 0 #e3d9c8}
-      .foot .hide:hover{border-color:#c9b79c}
       .foot .hide.sure{background:#e5484d;color:#fff;border-color:#e5484d;box-shadow:0 3px 0 #b32d31}
-      .foot .note{grid-column:1/-1;font-size:12px;color:#5c6676;text-align:center;margin:0}
-      button:focus-visible,input:focus-visible{outline:3px solid #ffc93c;outline-offset:2px}
-      @media(prefers-reduced-motion:reduce){.fab.done,.done .ringw{animation:none}}
+      .note{font-size:11.5px;color:#5c6676;text-align:center;margin:8px 0 0;line-height:1.35}
+      .grip{position:absolute;right:3px;bottom:3px;width:22px;height:22px;cursor:nwse-resize;touch-action:none;border-radius:6px}
+      .grip svg{width:100%;height:100%}
+      .grip:hover{background:rgba(216,173,116,.2)}
+      button:focus-visible,a:focus-visible{outline:3px solid #ffc93c;outline-offset:2px}
+      @media(prefers-reduced-motion:reduce){.fab.done,.done .ring{animation:none}}
     </style>
     <div class="wrap" id="w">
       <button class="fab idle" id="fab" title="Timer" aria-label="Timer öffnen"><svg viewBox="0 0 24 24" fill="none" stroke="#b9874f" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2.5M9.5 2.5h5M12 2.5V5"/></svg><span class="t" id="ft"></span></button>
       <div class="panel" id="panel" hidden>
-        <div class="head" id="head"><b>⏱ Timer</b>
-          <button class="ib" id="size" title="Größer/kleiner" aria-label="Größe ändern">⤢</button>
-          <a class="ib" id="page" href="/timer/" title="Große Timer-Seite öffnen" aria-label="Timer-Seite öffnen" style="text-decoration:none">↗</a>
-          <button class="ib" id="min" title="Einklappen" aria-label="Einklappen">—</button>
-        </div>
-        <div class="body">
-          <input class="lab" id="lab" placeholder="Aufgabe (optional)" maxlength="120">
-          <div class="ringw"><svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="52" fill="none" stroke="rgba(20,34,58,.08)" stroke-width="9"/><circle id="arc" cx="60" cy="60" r="52" fill="none" stroke="#3ddc97" stroke-width="9" stroke-linecap="round" stroke-dasharray="326.7" stroke-dashoffset="0"/></svg>
-            <div class="time"><div class="n" id="num">05:00</div><div class="p" id="ph"></div></div></div>
-          <div class="modes"><button id="mDown">Countdown</button><button id="mUp">Stoppuhr</button></div>
-          <div class="pre" id="pre"></div>
-          <div class="ctl"><button id="minus" title="1 Minute weniger">−1</button><button class="go" id="go">Start</button><button id="plus" title="1 Minute mehr">+1</button><button id="rst" title="Zurücksetzen" aria-label="Zurücksetzen">↺</button></div>
-          <div class="donebar" id="donebar">Zeit ist um! <button id="ok" style="margin-left:8px;border:0;border-radius:8px;padding:4px 10px;font-weight:800;cursor:pointer">OK</button></div>
-          <div class="foot"><a class="more" href="/timer/">↗ Mehr Funktionen</a><button class="hide" id="hide">✕ Timer ausblenden</button><p class="note" id="hideNote" hidden>Blendet den Timer auf diesem Gerät auf allen Seiten aus. Zurückholen kannst du ihn auf der Timer-Seite.</p></div>
-        </div>
+        <div class="head" id="head"><b>⏱ Timer</b><button class="ib" id="min" title="Einklappen" aria-label="Einklappen">—</button></div>
+        <div class="lab" id="lab" hidden></div>
+        <button class="ring" id="ring" aria-label="Start / Pause">
+          <svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="52" fill="none" stroke="rgba(20,34,58,.08)" stroke-width="9"/><circle id="arc" cx="60" cy="60" r="52" fill="none" stroke="#3ddc97" stroke-width="9" stroke-linecap="round" stroke-dasharray="326.7" stroke-dashoffset="0"/></svg>
+          <span class="in"><span class="n" id="num">05:00</span><span class="p" id="ph"></span><span class="pp" id="pp"></span></span>
+        </button>
+        <div class="foot"><a class="more" href="/timer/">↗ Mehr Optionen</a><button class="hide" id="hide">✕ Timer ausblenden</button></div>
+        <p class="note" id="hideNote" hidden>Blendet den Timer auf diesem Gerät auf allen Seiten aus. Zurückholen kannst du ihn auf der Timer-Seite.</p>
+        <div class="grip" id="grip" title="Größe ändern" aria-hidden="true"><svg viewBox="0 0 22 22" stroke="#b9874f" stroke-width="2" stroke-linecap="round"><path d="M19 9 9 19M19 13l-6 6M19 17l-2 2"/></svg></div>
       </div>
     </div>`;
     const $ = id => root.getElementById(id);
     const w = $("w"), fab = $("fab"), panel = $("panel");
-    const PRE = [1, 2, 3, 5, 10, 15, 20];
-    $("pre").innerHTML = PRE.map(m => `<button data-m="${m}">${m}</button>`).join("");
+    const ICON_PLAY = '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 4.5v15l13-7.5z"/></svg>';
+    const ICON_PAUSE = '<svg viewBox="0 0 24 24" fill="currentColor"><rect x="5" y="4" width="5" height="16" rx="1.5"/><rect x="14" y="4" width="5" height="16" rx="1.5"/></svg>';
+    const ICON_OK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 12.5l5 5 10-11"/></svg>';
     let pos = null; try { pos = JSON.parse(ls.get(PKEY)); } catch (e) {}
-    let open = false, big = false;
-    try { const p = JSON.parse(sessionStorage.getItem("lg-timer-open")); if (p) { open = !!p.open; big = !!p.big; } } catch (e) {}
+    let width = +ls.get(SKEY) || 260;
+    let open = false;
+    try { const p = JSON.parse(sessionStorage.getItem("lg-timer-open")); if (p) open = !!p.open; } catch (e) {}
+    const maxW = () => Math.max(200, Math.min(760, innerWidth - 16, (innerHeight - 110)));
+    function applyW() { width = Math.max(200, Math.min(maxW(), width)); panel.style.setProperty("--w", width + "px"); }
     function place() {
       const r = w.getBoundingClientRect();
       let x = pos ? pos.x : 16, y = pos ? pos.y : innerHeight - r.height - 16;
@@ -267,9 +257,8 @@
       w.style.left = x + "px"; w.style.top = y + "px";
     }
     function setOpen(o) {
-      open = o; panel.hidden = !o; fab.hidden = o; panel.classList.toggle("big", big);
-      try { sessionStorage.setItem("lg-timer-open", JSON.stringify({ open, big })); } catch (e) {}
-      if (o && pos) { const r = panel.getBoundingClientRect(); pos.y = Math.min(pos.y, innerHeight - r.height - 8); }
+      open = o; panel.hidden = !o; fab.hidden = o; applyW();
+      try { sessionStorage.setItem("lg-timer-open", JSON.stringify({ open })); } catch (e) {}
       requestAnimationFrame(place);
     }
     function drag(handle, onClick) {
@@ -285,45 +274,44 @@
     }
     drag(fab, () => setOpen(true));
     drag($("head"));
+    /* Größe ändern über den Griff unten rechts */
+    $("grip").addEventListener("pointerdown", e => {
+      if (e.button !== 0) return; e.preventDefault(); e.stopPropagation();
+      const g = $("grip"), sx = e.clientX, sy = e.clientY, w0 = width, r = w.getBoundingClientRect();
+      pos = { x: r.left, y: r.top };
+      g.setPointerCapture(e.pointerId);
+      const mv = ev => { const d = Math.max(ev.clientX - sx, ev.clientY - sy); width = w0 + d; applyW(); place(); };
+      const up = () => { g.removeEventListener("pointermove", mv); g.removeEventListener("pointerup", up); g.removeEventListener("pointercancel", up); ls.set(SKEY, String(Math.round(width))); ls.set(PKEY, JSON.stringify(pos)); };
+      g.addEventListener("pointermove", mv); g.addEventListener("pointerup", up); g.addEventListener("pointercancel", up);
+    });
     $("min").onclick = () => setOpen(false);
-    $("size").onclick = () => { big = !big; setOpen(true); };
-    $("go").onclick = () => T.toggle();
-    $("plus").onclick = () => T.add(60000);
-    $("minus").onclick = () => T.add(-60000);
-    $("rst").onclick = () => T.reset();
-    $("ok").onclick = () => T.dismiss();
-    $("mDown").onclick = () => T.setMode("down");
-    $("mUp").onclick = () => T.setMode("up");
-    $("pre").onclick = e => { const b = e.target.closest("button[data-m]"); if (b) { T.set(+b.dataset.m * 60000); T.start(); } };
-    $("lab").addEventListener("change", e => T.setLabel(e.target.value));
-    $("lab").addEventListener("keydown", e => { if (e.key === "Enter") e.target.blur(); e.stopPropagation(); });
+    $("ring").onclick = () => { if (T.state.done) T.dismiss(); else T.toggle(); };
     let sure = false, sureT = null;
     $("hide").onclick = () => {
       if (!sure) { sure = true; $("hide").textContent = "Ja, ausblenden"; $("hide").classList.add("sure"); $("hideNote").hidden = false;
         clearTimeout(sureT); sureT = setTimeout(() => { sure = false; $("hide").textContent = "✕ Timer ausblenden"; $("hide").classList.remove("sure"); $("hideNote").hidden = true; }, 5000); return; }
       T.launcher(false); host.remove();
     };
-    const C = 326.7;
+    const C = 326.7; let lastIcon = "";
     T.subscribe((v, ev) => {
       const up = v.mode === "up";
       const ms = up ? v.elapsed : v.remaining;
-      const txt = v.done ? "00:00" : T.fmt(ms, up);
-      $("num").textContent = txt;
-      $("ph").textContent = v.seq ? `${v.phase + 1}/${v.seq.length} · ${v.phaseName}` : (v.endAt ? "bis " + new Date(v.endAt).toLocaleTimeString("de-DE", { hour: "2-digit", minute: "2-digit" }) + " Uhr" : "");
-      const frac = up ? (ms % 60000) / 60000 : (v.total ? ms / v.total : 0);
+      const txt = T.fmt(ms, up);
+      $("num").textContent = v.done ? "Zeit ist um!" : txt;
+      $("ph").textContent = v.done ? "" : v.seq ? `${v.phase + 1}/${v.seq.length} · ${v.phaseName}` : (v.endAt ? "bis " + new Date(v.endAt).toLocaleTimeString("de-DE", { hour: "2-digit", minute: "2-digit" }) + " Uhr" : (up ? "Stoppuhr" : ""));
+      const frac = v.done ? 1 : up ? (ms % 60000) / 60000 : (v.total ? ms / v.total : 0);
       const arc = $("arc"); arc.style.strokeDashoffset = String(C * (1 - frac));
       arc.style.stroke = up ? "#6fc3ff" : frac > .5 ? "#3ddc97" : frac > .2 ? "#ffc93c" : "#ff5a5a";
-      $("go").textContent = v.running ? "Pause" : "Start"; $("go").classList.toggle("pause", v.running);
-      $("mDown").classList.toggle("on", !up); $("mUp").classList.toggle("on", up);
-      $("plus").hidden = $("minus").hidden = up; $("pre").hidden = up;
-      if (root.activeElement !== $("lab")) $("lab").value = v.label || "";
+      const icon = v.done ? "ok" : v.running ? "pause" : "play";
+      if (icon !== lastIcon) { lastIcon = icon; $("pp").innerHTML = icon === "ok" ? ICON_OK : icon === "pause" ? ICON_PAUSE : ICON_PLAY; $("pp").classList.toggle("pause", icon === "pause"); $("ring").setAttribute("aria-label", icon === "ok" ? "Bestätigen" : icon === "pause" ? "Pause" : "Start"); }
+      $("lab").hidden = !v.label; $("lab").textContent = v.label || "";
       panel.classList.toggle("done", v.done);
       const active = v.running || v.done || (!up && v.remaining < v.total) || (up && v.elapsed > 0);
       fab.classList.toggle("idle", !active); fab.classList.toggle("done", v.done);
       $("ft").textContent = v.done ? "Zeit!" : txt;
       if (ev === "end" && !open) setOpen(true);
     });
-    addEventListener("resize", place);
+    addEventListener("resize", () => { applyW(); place(); });
     setOpen(open);
   }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", mount); else mount();
