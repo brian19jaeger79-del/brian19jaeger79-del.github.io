@@ -72,6 +72,15 @@ a{color:var(--gold)}
 .times span{margin-left:8px}.times span:first-child{margin-left:0}
 .times b{min-width:46px;text-align:center;color:var(--gold);font:400 20px Limelight,serif}
 .times button{width:32px;height:32px;border-radius:50%;border:2px solid var(--gold2);background:rgba(0,0,0,.35);color:var(--txt);font:900 18px "DM Sans";cursor:pointer;line-height:1}
+.tpick{position:absolute;right:18px;top:14px;z-index:6}
+.tmenu{position:absolute;right:0;top:calc(100% + 8px);width:min(380px,86vw);max-height:min(70vh,560px);overflow:auto;background:#0a3322;border:3px solid var(--gold);border-radius:18px;padding:12px 14px;box-shadow:0 20px 50px rgba(0,0,0,.55)}
+.tmenu[hidden]{display:none}
+.tmh{font:400 18px Limelight,serif;color:var(--gold);margin-bottom:4px}
+.tmg{font-size:12px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:var(--mut);margin:10px 0 4px}
+.tmenu label{display:flex;gap:10px;align-items:center;padding:7px 8px;border-radius:10px;cursor:pointer;font-weight:700;font-size:16px}
+.tmenu label:hover{background:rgba(255,255,255,.08)}
+.tmenu input{width:20px;height:20px;accent-color:#e6be5a}
+.tmb{display:flex;gap:8px;margin-top:10px;position:sticky;bottom:-12px;background:#0a3322;padding:8px 0}
 .flash{animation:fl .7s}
 @keyframes fl{0%{box-shadow:inset 0 0 0 3px var(--gold2),0 0 0 0 rgba(255,215,100,.9)}100%{box-shadow:inset 0 0 0 3px var(--gold2),0 0 0 40px rgba(255,215,100,0)}}
 /* ---- Einstellungen ---- */
@@ -109,6 +118,7 @@ body.full .xfull{display:block}
     <div style="display:flex;gap:8px"><button class="pill" id="sound"></button><button class="pill" id="fs">⛶ Beamer</button></div></div>
   <div class="head"><div class="onair" id="onair">ON AIR</div><h1>Talk Roulette<small>Spin · think · talk without stopping</small></h1></div>
   <section class="stage" id="stage"><div class="bulbs" id="bulbs"></div>
+    <div class="tpick"><button class="pill" id="tpBtn"></button><div class="tmenu" id="tmenu" hidden></div></div>
     <div class="wheelbox"><div class="ptr"></div><svg id="wheel" viewBox="-250 -250 500 500"></svg><button class="hub" id="hub">SPIN<small>tap me</small></button></div>
     <div class="res">
       <div class="card" id="card"><div class="cat" id="cat">Faites vos jeux!</div><div class="topic" id="topic">🎰 Tap the wheel to spin</div></div>
@@ -178,9 +188,16 @@ const EMO={rc:"📖",analysis:"🔍",comment:"💬",everyday:"🏠",work:"🔧",
 $("#modes").innerHTML=Object.entries(MODES).map(([k,m])=>`<button data-m="${k}">${m.label}</button>`).join("");
 const EXAM=["rc","analysis","comment"],cb=k=>`<button data-c="${k}">${TOPICS[k].label}</button>`;
 $("#cats").outerHTML=`<div class="tgrp">🎓 Abi-Training (Methoden erklären)</div><div class="chips" id="cats">${EXAM.map(cb).join("")}</div><div class="tgrp">💬 Talk topics</div><div class="chips" id="cats2">${Object.keys(TOPICS).filter(k=>!EXAM.includes(k)).map(cb).join("")}<button data-c="own">✏️ Eigene</button></div>`;
-const paint=()=>{document.querySelectorAll("[data-m]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.m===st.mode));document.querySelectorAll("[data-c]").forEach(b=>b.setAttribute("aria-pressed",st.cats.includes(b.dataset.c)));};
+const paint=()=>{tpPaint();document.querySelectorAll("[data-m]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.m===st.mode));document.querySelectorAll("[data-c]").forEach(b=>b.setAttribute("aria-pressed",st.cats.includes(b.dataset.c)));};
 document.querySelectorAll("[data-m]").forEach(b=>b.onclick=()=>{st.mode=b.dataset.m;save();paint();S.tap();resetClock();});
 document.querySelectorAll("[data-c]").forEach(b=>b.onclick=()=>{const c=b.dataset.c;st.cats=st.cats.includes(c)?st.cats.filter(x=>x!==c):st.cats.concat(c);if(!st.cats.length)st.cats=[c];save();paint();S.tap();if(!names())buildWheel();});
+function tpPaint(){if(!$("#tmenu"))return;const n=st.cats.length;$("#tpBtn").textContent="🎯 Topics ("+n+") ▾";
+  $("#tmenu").innerHTML=`<div class="tmh">Welche Themen sollen ins Rad?</div>`+[["🎓 Abi-Training",EXAM],["💬 Talk topics",Object.keys(TOPICS).filter(k=>!EXAM.includes(k)).concat("own")]].map(([h,ks])=>`<div class="tmg">${h}</div>`+ks.map(k=>`<label><input type="checkbox" data-tm="${k}" ${st.cats.includes(k)?"checked":""}> ${k==="own"?"✏️ Eigene Themen":TOPICS[k].label}</label>`).join("")).join("")+`<div class="tmb"><button class="pill" data-tma="all">Alle</button><button class="pill" data-tma="none">Keine</button><button class="pill" id="tmClose">✔ Fertig</button></div>`;
+  document.querySelectorAll("[data-tm]").forEach(c=>c.onchange=()=>{const k=c.dataset.tm;st.cats=c.checked?st.cats.concat(k):st.cats.filter(x=>x!==k);if(!st.cats.length)st.cats=[k];save();paint();S.tap();if(!names())buildWheel();});
+  document.querySelectorAll("[data-tma]").forEach(b=>b.onclick=()=>{st.cats=b.dataset.tma==="all"?Object.keys(TOPICS):["everyday"];save();paint();S.tap();if(!names())buildWheel();});
+  $("#tmClose").onclick=()=>{$("#tmenu").hidden=true;};}
+$("#tpBtn").onclick=e=>{e.stopPropagation();$("#tmenu").hidden=!$("#tmenu").hidden;S.tap();};
+document.addEventListener("click",e=>{const m=$("#tmenu");if(m&&!m.hidden&&!e.target.closest(".tpick"))m.hidden=true;});
 paint();
 $("#own").value=st.own;$("#own").oninput=()=>{st.own=$("#own").value;save();};
 const classes=LW.classes();$("#cls").innerHTML+=classes.map((c,i)=>`<option value="${i}">${esc(c.name)}</option>`).join("");
