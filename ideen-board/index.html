@@ -51,6 +51,19 @@ body.th-kork .card{padding-top:22px}
 .card .yt img{display:block;width:100%}
 .card .yt::after{content:"▶";position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:58px;height:40px;border-radius:12px;background:#ff0033;color:#fff;display:grid;place-items:center;font-size:20px}
 .card .lk{display:flex;gap:8px;align-items:center;margin-top:8px;padding:8px 10px;border-radius:10px;background:rgba(36,32,58,.06);text-decoration:none;color:#24203a;font-weight:700;font-size:14px;word-break:break-all}
+.card .fp{position:relative;margin:8px -14px 0;background:linear-gradient(135deg,#f1eefb,#e7e2f7);min-height:120px;max-height:260px;overflow:hidden;cursor:pointer;display:grid;place-items:center}
+.card .fp .fpi{font-size:56px;opacity:.85}
+.card .fp img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:top;background:#fff}
+.card .fp .play{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:54px;height:54px;border-radius:50%;background:rgba(0,0,0,.6);color:#fff;display:grid;place-items:center;font-size:22px}
+.card .fchip{display:flex;align-items:center;gap:8px;margin:0 -14px;padding:8px 14px;background:rgba(36,32,58,.07);cursor:pointer;font-size:14px}
+.card .fchip span{font-size:20px}.card .fchip b{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.card .fchip small{color:#6e6a85;white-space:nowrap}
+.card .lp{display:block;margin:8px -14px 0;text-decoration:none;color:#24203a;background:rgba(36,32,58,.05)}
+.card .lp img{display:block;width:100%;max-height:200px;object-fit:cover}
+.card .lp div{padding:8px 14px;display:grid;gap:2px}
+.card .lp b{font:600 15px/1.3 Fredoka}.card .lp small{color:#6e6a85;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}.card .lp span{font-size:12px;font-weight:800;color:#7a5cff}
+.dropov{position:fixed;inset:10px;z-index:90;border-radius:26px;border:5px dashed #fff;background:rgba(122,92,255,.35);display:none;place-items:center;color:#fff;text-align:center;pointer-events:none;font:700 clamp(26px,4vw,44px) Fredoka;text-shadow:0 3px 12px rgba(0,0,0,.35)}
+.dropov small{display:block;font:800 18px "Nunito Sans";opacity:.9;margin-top:6px}
+body.dropping .dropov{display:grid}
 .card .ft{display:flex;align-items:center;gap:6px;margin-top:8px;font-size:13px;color:#6e6a85}
 .card .ft .who{flex:1;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .card .ft button{border:0;background:rgba(36,32,58,.07);border-radius:999px;padding:3px 9px;cursor:pointer;font-weight:800;font-size:13px;color:#24203a}
@@ -180,6 +193,18 @@ const MINE="pw-mine",TOK=(()=>{let t=LW.load("pw-tok",null);if(!t){t="t"+Date.no
 const rid=p=>p+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
 const toast=t=>{const d=document.createElement("div");d.className="toast";d.textContent=t;document.body.append(d);setTimeout(()=>d.remove(),2600);};
 const setTheme=t=>{document.body.className=document.body.className.replace(/th-\w+/g,"").trim()+" th-"+(t||"galaxie");};
+const FT=(name,mime)=>{const n=String(name||"").toLowerCase(),m=String(mime||"");if(/pdf/.test(m)||n.endsWith(".pdf"))return["📕","PDF"];if(/word|opendocument\.text|msword/.test(m)||/\.(docx?|odt|rtf)$/.test(n))return["📘","Word"];if(/sheet|excel|csv/.test(m)||/\.(xlsx?|ods|csv)$/.test(n))return["📗","Tabelle"];if(/presentation|powerpoint/.test(m)||/\.(pptx?|odp|key)$/.test(n))return["📙","Präsentation"];if(m.startsWith("video/"))return["🎬","Video"];if(m.startsWith("audio/"))return["🎵","Audio"];if(m.startsWith("image/"))return["🖼️","Bild"];if(/zip|rar|7z/.test(m+n))return["📦","Archiv"];if(m.startsWith("text/"))return["📄","Text"];return["📎","Datei"];};
+const fsize=b=>b>1048576?(b/1048576).toFixed(1).replace(".",",")+" MB":Math.max(1,Math.round(b/1024))+" KB";
+async function uploadFile(f){if(f.size>15*1048576)throw new Error("Datei zu groß (max. 15 MB).");
+  const b64=await new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(String(r.result).split(",")[1]||"");r.onerror=()=>rej(new Error("Datei nicht lesbar"));r.readAsDataURL(f);});
+  const j=await LW.tools("upload",Object.assign({code:B.code,name:f.name,mime:f.type,data:b64},B.secret?{secret:B.secret}:{}),180000);
+  if(j.shared===false)toast("⚠️ Datei gespeichert, aber Drive erlaubt keine Freigabe per Link.");
+  return{id:j.id,name:j.name||f.name,size:j.size||f.size,mime:j.mime||f.type};}
+async function linkPrev(url){try{const j=await LW.tools("linkinfo",{url},15000);return j.t||j.img?{t:j.t,d:j.d,img:j.img,site:j.site}:null;}catch(e){return null;}}
+function filePreview(id){const e=B.es.find(x=>x.id===id);if(!e||!e.data.file)return;const f=e.data.file,[ic,kind]=FT(f.name,f.mime);
+  const m=modal(`<h2>${ic} ${esc(f.name)}</h2><p style="color:var(--mut);margin-top:-6px">${kind} · ${fsize(f.size||0)}</p>
+   <div style="position:relative;height:min(70vh,720px);border-radius:12px;overflow:hidden;background:#f1eefb"><iframe src="https://drive.google.com/file/d/${encodeURIComponent(f.id)}/preview" style="position:absolute;inset:0;width:100%;height:100%;border:0" allow="autoplay; fullscreen" allowfullscreen></iframe></div>
+   <div class="btns"><a class="btn ghost" style="text-decoration:none" href="https://drive.google.com/file/d/${encodeURIComponent(f.id)}/view" target="_blank" rel="noopener">↗ In Google Drive öffnen</a><a class="btn" style="text-decoration:none" href="https://drive.google.com/uc?export=download&id=${encodeURIComponent(f.id)}" target="_blank" rel="noopener">⬇ Herunterladen</a><button class="btn ghost" id="cx">Schließen</button></div>`,"wide");$("#cx").onclick=m.close;}
 const ytId=u=>{const m=String(u||"").match(/(?:youtu\.be\/|youtube\.com\/(?:watch\?v=|shorts\/|embed\/|live\/))([\w-]{11})/);return m?m[1]:null;};
 const host=u=>{try{return new URL(u).hostname.replace(/^www\./,"");}catch(e){return u;}};
 const linkify=t=>esc(t).replace(/(https?:\/\/[^\s<]+)/g,'<a href="$1" target="_blank" rel="noopener">$1</a>');
@@ -325,7 +350,8 @@ function cardHtml(e,extra,sty){
    ${canEdit(e)?`<button class="menu" data-menu="${e.id}" aria-label="Menü">⋯</button>`:""}
    ${d.title?`<h3>${esc(d.title)}</h3>`:""}${d.text?`<div class="tx">${linkify(d.text)}</div>`:""}
    ${d.img?`<div class="im" data-img="${e.id}">${B.imgs[e.id]?`<img src="${B.imgs[e.id]}" alt="">`:""}</div>`:""}
-   ${yt?`<span class="yt" data-yt="${yt}"><img src="https://img.youtube.com/vi/${yt}/hqdefault.jpg" alt="YouTube" loading="lazy"></span>`:d.link?`<a class="lk" href="${esc(d.link)}" target="_blank" rel="noopener">🔗 ${esc(host(d.link))}</a>`:""}
+   ${d.file?(()=>{const [ic,kind]=FT(d.file.name,d.file.mime);return `<div class="fp" data-file="${e.id}"><div class="fpi">${ic}</div>${/Audio|Archiv|Text|Datei/.test(kind)?"":`<img src="https://drive.google.com/thumbnail?id=${encodeURIComponent(d.file.id)}&sz=w600" alt="" loading="lazy" onerror="this.remove()">`}${kind==="Video"?'<span class="play">▶</span>':""}</div><div class="fchip" data-file="${e.id}"><span>${ic}</span><b>${esc(d.file.name)}</b><small>${kind}${d.file.size?" · "+fsize(d.file.size):""}</small></div>`;})():""}
+   ${yt?`<span class="yt" data-yt="${yt}"><img src="https://img.youtube.com/vi/${yt}/hqdefault.jpg" alt="YouTube" loading="lazy"></span>`:d.link?(d.lp&&(d.lp.t||d.lp.img)?`<a class="lp" href="${esc(d.link)}" target="_blank" rel="noopener">${d.lp.img?`<img src="${esc(d.lp.img)}" alt="" loading="lazy" onerror="this.remove()">`:""}<div><b>${esc(d.lp.t||host(d.link))}</b>${d.lp.d?`<small>${esc(d.lp.d)}</small>`:""}<span>🔗 ${esc(d.lp.site||host(d.link))}</span></div></a>`:`<a class="lk" href="${esc(d.link)}" target="_blank" rel="noopener">🔗 ${esc(host(d.link))}</a>`):""}
    <div class="ft"><span class="who">${c.showNames&&d.name?"✍️ "+esc(d.name):""}</span>
     ${c.likes?`<button data-like="${e.id}" class="${iLike?"on":""}" title="Gefällt mir">❤️ ${lk.length||""}</button>`:""}
     ${c.comments?`<button data-cm="${e.id}" title="Kommentare">💬 ${cm.length||""}</button>`:""}</div></div>`;
@@ -336,6 +362,7 @@ function bindCards(scope){
   $$("[data-cm]",scope).forEach(b=>b.onclick=ev=>{ev.stopPropagation();openCard(b.dataset.cm,true);});
   $$("[data-menu]",scope).forEach(b=>b.onclick=ev=>{ev.stopPropagation();cardMenu(b);});
   $$("[data-yt]",scope).forEach(b=>b.onclick=ev=>{ev.stopPropagation();const m=modal(`<div style="position:relative;padding-top:56.25%"><iframe src="https://www.youtube-nocookie.com/embed/${b.dataset.yt}?autoplay=1" style="position:absolute;inset:0;width:100%;height:100%;border:0;border-radius:12px" allow="autoplay; encrypted-media; fullscreen" allowfullscreen></iframe></div><div class="btns"><button class="btn ghost" id="cx">Schließen</button></div>`,"wide");$("#cx").onclick=m.close;});
+  $$("[data-file]",scope).forEach(b=>b.onclick=ev=>{ev.stopPropagation();filePreview(b.dataset.file);});
   $$(".im img",scope).forEach(i=>i.onclick=ev=>{ev.stopPropagation();const m=modal(`<img src="${i.src}" style="width:100%;border-radius:12px"><div class="btns"><button class="btn ghost" id="cx">Schließen</button></div>`,"wide");$("#cx").onclick=m.close;});
 }
 function cardMenu(b){
@@ -378,27 +405,38 @@ function edit(e,pre){
    <label>Text</label><textarea id="fx" maxlength="3000" placeholder="Was möchtest du festhalten?">${esc(d.text||"")}</textarea>
    <label>Farbe</label><div class="row">${COLORS.map(([h,n])=>`<button class="sw" data-sw="${h}" style="--c:${h}" title="${n}" aria-pressed="${(d.color||"#ffffff")===h}"></button>`).join("")}</div>
    <label>Link oder YouTube-Video <small style="font-weight:600;color:var(--mut)">(optional)</small></label><input type="url" id="fl" value="${esc(d.link||"")}" placeholder="https://…">
-   <label>Bild <small style="font-weight:600;color:var(--mut)">(optional – Foto, Screenshot; hier hineinziehen oder einfügen)</small></label><div class="drop" id="dz">${img&&img!==1?`<img src="${img}">`:img===1?"📷 Bild vorhanden":"📷 Bild auswählen"}</div><input type="file" id="ff" accept="image/*" hidden>
-   ${img?`<button class="btn ghost" id="rmimg" style="margin-top:6px">Bild entfernen</button>`:""}
+   <label>Bild oder Datei <small style="font-weight:600;color:var(--mut)">(optional – Foto, PDF, Word, PowerPoint, Video … bis 15 MB; hineinziehen, einfügen oder auswählen)</small></label><div class="drop" id="dz"></div><input type="file" id="ff" hidden>
+   <div class="row" id="rmrow" style="margin-top:6px"></div>
    ${layout==="cols"&&B.cfg.cols.length?`<label>Spalte</label><select id="fc">${c.cols.map(x=>`<option value="${x.id}" ${(d.col||pre.col)===x.id?"selected":""}>${esc(x.title)}</option>`).join("")}</select>`:""}
    ${layout==="mind"?`<label>Ast von</label><select id="fp"><option value="root">⭐ ${esc(c.center||c.title)}</option>${cards().filter(x=>!e||x.id!==e.id).map(x=>`<option value="${x.id}" ${d.parent===x.id?"selected":""}>${esc((x.data.title||x.data.text||"Karte").slice(0,40))}</option>`).join("")}</select>`:""}
    <div class="btns"><button class="btn ghost" id="cx">Abbrechen</button><button class="btn acc" id="ok">${e?"Speichern":"Anpinnen 📌"}</button></div>`);
   let col=d.color||"#ffffff";$$("[data-sw]",m.d).forEach(b=>b.onclick=()=>{col=b.dataset.sw;$$("[data-sw]",m.d).forEach(x=>x.setAttribute("aria-pressed",x===b));});
-  const take=async f=>{if(!f||!f.type.startsWith("image/"))return;$("#dz").textContent="⏳ Bild wird verkleinert …";try{img=await shrink(f);$("#dz").innerHTML=`<img src="${img}">`;$("#dz").classList.add("has");}catch(err){$("#dz").textContent="⚠️ "+err.message;}};
+  let file=d.file||null,pend=null;
+  const paintDz=()=>{const dz=$("#dz");dz.classList.toggle("has",!!(img&&img!==1));
+    dz.innerHTML=img&&img!==1?`<img src="${img}">`:img===1?"🖼️ Bild vorhanden":pend?`${FT(pend.name,pend.type)[0]} <b>${esc(pend.name)}</b> · ${fsize(pend.size)} <small>(wird beim Anpinnen hochgeladen)</small>`:file?`${FT(file.name,file.mime)[0]} <b>${esc(file.name)}</b>`:"📎 Bild oder Datei auswählen – oder hierher ziehen";
+    $("#rmrow").innerHTML=img||pend||file?`<button class="btn ghost" id="rmimg">${img?"Bild":"Datei"} entfernen</button>`:"";if($("#rmimg"))$("#rmimg").onclick=()=>{img=null;pend=null;file=null;paintDz();};};
+  const take=async f=>{if(!f)return;
+    if(f.type.startsWith("image/")&&!/gif|svg/.test(f.type)){$("#dz").textContent="⏳ Bild wird verkleinert …";try{img=await shrink(f);pend=null;file=null;}catch(err){toast("⚠️ "+err.message);}paintDz();return;}
+    if(f.size>15*1048576){toast("⚠️ Datei zu groß (max. 15 MB).");return;}pend=f;img=null;file=null;paintDz();};
+  paintDz();
   $("#dz").onclick=()=>$("#ff").click();$("#ff").onchange=ev=>take(ev.target.files[0]);
-  $("#dz").ondragover=ev=>ev.preventDefault();$("#dz").ondrop=ev=>{ev.preventDefault();take(ev.dataTransfer.files[0]);};
-  m.d.addEventListener("paste",ev=>{const it=[...(ev.clipboardData||{}).items||[]].find(x=>x.type.startsWith("image/"));if(it)take(it.getAsFile());});
-  if($("#rmimg"))$("#rmimg").onclick=()=>{img=null;$("#dz").textContent="📷 Bild auswählen";$("#rmimg").remove();};
+  $("#dz").ondragover=ev=>{ev.preventDefault();ev.stopPropagation();};$("#dz").ondrop=ev=>{ev.preventDefault();ev.stopPropagation();const f=ev.dataTransfer.files[0];if(f)take(f);else{const u=(ev.dataTransfer.getData("text/uri-list")||ev.dataTransfer.getData("text/plain")||"").split("\n")[0].trim();if(/^https?:\/\//.test(u))$("#fl").value=u;}};
+  m.d.addEventListener("paste",ev=>{if(ev.target.closest("input,textarea")&&!(ev.clipboardData&&ev.clipboardData.files&&ev.clipboardData.files.length))return;const it=[...(ev.clipboardData||{}).items||[]].find(x=>x.kind==="file");if(it){ev.preventDefault();take(it.getAsFile());}});
+  if(pre&&pre._file)take(pre._file);
   $("#cx").onclick=m.close;setTimeout(()=>{const x=$("#ft");x&&x.focus();},60);
   $("#ok").onclick=async()=>{
     const nd=Object.assign({},d,{t:"card",title:$("#ft").value.trim(),text:$("#fx").value.trim(),color:col,link:$("#fl").value.trim()});
     if(nd.link&&!/^https?:\/\//.test(nd.link))nd.link="https://"+nd.link;
-    if(!nd.title&&!nd.text&&!nd.link&&!img){toast("Schreib etwas auf die Karte 🙂");return;}
+    if(!nd.title&&!nd.text&&!nd.link&&!img&&!pend&&!file){toast("Schreib etwas auf die Karte 🙂");return;}
+    delete nd._file;const okB=$("#ok");
+    if(pend){okB.disabled=true;okB.textContent="⏳ Datei wird hochgeladen …";try{nd.file=await uploadFile(pend);}catch(err){okB.disabled=false;okB.textContent="Anpinnen 📌";toast("⚠️ "+err.message);return;}}
+    else if(file)nd.file=file;else delete nd.file;
+    if(nd.link&&!ytId(nd.link)&&(nd.link!==d.link||!d.lp)){okB.disabled=true;okB.textContent="⏳ Link-Vorschau …";nd.lp=await linkPrev(nd.link);if(!nd.lp)delete nd.lp;}else if(!nd.link)delete nd.lp;
     if($("#fc"))nd.col=$("#fc").value;if($("#fp"))nd.parent=$("#fp").value;
     if(img===1){/* Bild bleibt – vorhandene Daten nachladen */try{const j=await LW.tools("get",{code:B.code,id:e.id});nd.img=j.data.img;}catch(err){delete nd.img;}}else if(img)nd.img=img;else delete nd.img;
     if(!e){nd.name=B.teacher?"Lehrkraft":LW.load("pw-name","");nd.at=Date.now();
       if(layout==="cols"){nd.col=nd.col||(c.cols[0]&&c.cols[0].id);nd.ord=maxOrd(nd.col)+1;}
-      if(layout==="free"){const cw=$(".canvasWrap"),z=c.zoom||1;nd.x=Math.round(((cw?cw.scrollLeft:0)+(cw?cw.clientWidth:600)/2)/z-120+Math.random()*80-40);nd.y=Math.round(((cw?cw.scrollTop:0)+(cw?cw.clientHeight:400)/2)/z-60+Math.random()*80-40);}
+      if(layout==="free"&&pre.x!=null){nd.x=pre.x;nd.y=pre.y;}else if(layout==="free"){const cw=$(".canvasWrap"),z=c.zoom||1;nd.x=Math.round(((cw?cw.scrollLeft:0)+(cw?cw.clientWidth:600)/2)/z-120+Math.random()*80-40);nd.y=Math.round(((cw?cw.scrollTop:0)+(cw?cw.clientHeight:400)/2)/z-60+Math.random()*80-40);}
       if(layout==="mind")nd.parent=nd.parent||pre.parent||"root";}
     m.close();S.pop&&S.pop();const id=e?e.id:rid("k-");if(nd.img)B.imgs[id]=nd.img;
     await save({id,name:nd.name||"",data:nd},{own:!e});
@@ -416,7 +454,7 @@ function rCols(st){
     <div class="list">${list.map(x=>cardHtml(x)).join("")}</div>${canPost()?`<button class="addc" data-add="${col.id}">＋ Karte</button>`:""}</section>`;}).join("")}${B.teacher?`<button class="addcol" id="addcol">＋ Spalte</button>`:""}</div>`;
   bindCards(st);
   $$("[data-add]",st).forEach(b=>b.onclick=()=>edit(null,{col:b.dataset.add}));
-  $$(".card",st).forEach(el=>el.addEventListener("click",ev=>{if(ev.target.closest("button,a,.yt,img"))return;openCard(el.dataset.id);}));
+  $$(".card",st).forEach(el=>el.addEventListener("click",ev=>{if(ev.target.closest("button,a,.yt,img,[data-file]"))return;openCard(el.dataset.id);}));
   if(B.teacher){
     $("#addcol").onclick=()=>{const t=prompt("Name der neuen Spalte:","Neue Spalte");if(t)updCfg({cols:c.cols.concat({id:rid("c"),title:t.slice(0,60)})});};
     $$("[data-cren]",st).forEach(b=>b.onclick=()=>{const col=c.cols.find(x=>x.id===b.dataset.cren),t=prompt("Spalte umbenennen:",col.title);if(t)updCfg({cols:c.cols.map(x=>x.id===col.id?Object.assign({},x,{title:t.slice(0,60)}):x)});});
@@ -432,7 +470,7 @@ function rCols(st){
 let DRAG=false;
 function dragCols(st){
   $$(".card",st).forEach(el=>{const e=B.es.find(x=>x.id===el.dataset.id);if(!e||!canEdit(e)||B.cfg.locked&&!B.teacher)return;
-    el.addEventListener("pointerdown",ev=>{if(ev.target.closest("button,a,.yt,img,input")||ev.button>0)return;
+    el.addEventListener("pointerdown",ev=>{if(ev.target.closest("button,a,.yt,img,input,[data-file]")||ev.button>0)return;
       const sx=ev.clientX,sy=ev.clientY,r=el.getBoundingClientRect();let on=false,mark=null,target=null,ghost=null;
       const mv=me=>{const dx=me.clientX-sx,dy=me.clientY-sy;
         if(!on){if(Math.hypot(dx,dy)<8)return;on=true;DRAG=true;ghost=el.cloneNode(true);ghost.classList.add("dragging");Object.assign(ghost.style,{position:"fixed",left:r.left+"px",top:r.top+"px",width:r.width+"px",pointerEvents:"none",margin:0});document.body.append(ghost);el.style.opacity=".3";}
@@ -455,7 +493,7 @@ function dragCols(st){
 function rGrid(st){
   const cs=cards().sort((a,b)=>B.cfg.sort==="old"?(a.data.at||a.time)-(b.data.at||b.time):(b.data.at||b.time)-(a.data.at||a.time));
   st.innerHTML=cs.length?`<div class="grid">${cs.map(x=>cardHtml(x)).join("")}</div>`:`<div class="empty">Noch keine Karten. ${canPost()?"Tippe unten rechts auf ＋":""}</div>`;
-  bindCards(st);$$(".card",st).forEach(el=>el.addEventListener("click",ev=>{if(ev.target.closest("button,a,.yt,img"))return;openCard(el.dataset.id);}));
+  bindCards(st);$$(".card",st).forEach(el=>el.addEventListener("click",ev=>{if(ev.target.closest("button,a,.yt,img,[data-file]"))return;openCard(el.dataset.id);}));
 }
 
 /* ================= Layout: Pinnwand frei ================= */
@@ -473,12 +511,12 @@ function rFree(st){
   if($("#lnk"))$("#lnk").onclick=()=>{B.link=B.link?null:{a:null};render();};
   if(B.link)$("#cv").classList.add("linking");
   $$(".canvas .card",st).forEach(el=>{const e=B.es.find(x=>x.id===el.dataset.id);
-    el.addEventListener("click",ev=>{if(ev.target.closest("button,a,.yt,img"))return;if(el._moved){el._moved=false;return;}
+    el.addEventListener("click",ev=>{if(ev.target.closest("button,a,.yt,img,[data-file]"))return;if(el._moved){el._moved=false;return;}
       if(B.link){if(!B.link.a){B.link.a=e.id;el.classList.add("sel");return;}if(B.link.a===e.id){B.link.a=null;el.classList.remove("sel");return;}
         const a=B.link.a,b=e.id;B.link.a=null;if(!B.es.some(x=>x.data.t==="ln"&&((x.data.a===a&&x.data.b===b)||(x.data.a===b&&x.data.b===a))))save({id:"ln-"+a+"-"+b,data:{t:"ln",a,b}});else render();return;}
       openCard(e.id);});
     if(!e||!canEdit(e)||(B.cfg.locked&&!B.teacher))return;
-    el.addEventListener("pointerdown",ev=>{if(B.link||ev.target.closest("button,a,.yt,img,input")||ev.button>0)return;
+    el.addEventListener("pointerdown",ev=>{if(B.link||ev.target.closest("button,a,.yt,img,input,[data-file]")||ev.button>0)return;
       const sx=ev.clientX,sy=ev.clientY,ox=parseFloat(el.style.left),oy=parseFloat(el.style.top);let on=false;
       const mv=me=>{const dx=(me.clientX-sx)/z,dy=(me.clientY-sy)/z;if(!on){if(Math.hypot(dx,dy)<6)return;on=true;DRAG=true;el.classList.add("dragging");}
         me.preventDefault();el.style.left=Math.max(0,Math.min(3200-240,ox+dx))+"px";el.style.top=Math.max(0,Math.min(2200-80,oy+dy))+"px";drawLinks();};
@@ -516,13 +554,46 @@ function rMind(st){
   const z=c.zoom||1;$("#cv").style.marginRight=`${W*z-W}px`;$("#cv").style.marginBottom=`${H*z-H}px`;
   bindCards(st);
   $$("[data-par]",st).forEach(b=>b.onclick=()=>edit(null,{parent:b.dataset.par}));
-  $$(".card",st).forEach(el=>el.addEventListener("click",ev=>{if(ev.target.closest("button,a,.yt,img"))return;openCard(el.dataset.id);}));
+  $$(".card",st).forEach(el=>el.addEventListener("click",ev=>{if(ev.target.closest("button,a,.yt,img,[data-file]"))return;openCard(el.dataset.id);}));
   $("#zo").onclick=()=>{B.cfg.zoom=Math.max(.35,Math.round((z-.15)*100)/100);render();};$("#zi").onclick=()=>{B.cfg.zoom=Math.min(1.6,Math.round((z+.15)*100)/100);render();};
   if(!B._centered){B._centered=true;requestAnimationFrame(()=>{const w=$("#cw");if(w){w.scrollLeft=cx*z-w.clientWidth/2;w.scrollTop=cy*z-w.clientHeight/2;}});}
 }
 
+/* ---------- Ziehen & Einfügen direkt aufs Board ---------- */
+const dropOv=document.createElement("div");dropOv.className="dropov";dropOv.innerHTML="<div>📥 Loslassen zum Anpinnen<small>Bilder · Dateien · Links · Text</small></div>";document.body.append(dropOv);
+let dragT=null;
+function dropCtx(x,y){const pre={},c=B.cfg,el=document.elementFromPoint(x,y);
+  if(c.layout==="cols"){const col=el&&el.closest(".col");if(col)pre.col=col.dataset.col;}
+  if(c.layout==="free"){const cv=$("#cv");if(cv){const r=cv.getBoundingClientRect(),z=c.zoom||1;pre.x=Math.max(0,Math.round((x-r.left)/z-120));pre.y=Math.max(0,Math.round((y-r.top)/z-30));}}
+  if(c.layout==="mind"){const cd=el&&el.closest(".card[data-id]");pre.parent=cd?cd.dataset.id:"root";}
+  return pre;}
+async function quickCards(files,pre){
+  let n=0;for(const f of files){n++;toast(`⏳ ${n}/${files.length}: ${f.name}`);
+    try{const d={t:"card",title:f.name.replace(/\.[^.]+$/,"").slice(0,120),color:"#ffffff",name:B.teacher?"Lehrkraft":LW.load("pw-name",""),at:Date.now()};
+      if(f.type.startsWith("image/")&&!/gif|svg/.test(f.type))d.img=await shrink(f);else d.file=await uploadFile(f);
+      const c=B.cfg;if(c.layout==="cols"){d.col=pre.col||(c.cols[0]&&c.cols[0].id);d.ord=maxOrd(d.col)+1;}
+      if(c.layout==="free"){d.x=(pre.x||100)+n*30;d.y=(pre.y||100)+n*30;}if(c.layout==="mind")d.parent=pre.parent||"root";
+      const id=rid("k-");if(d.img)B.imgs[id]=d.img;await save({id,name:d.name,data:d},{own:true});}
+    catch(err){toast("⚠️ "+f.name+": "+err.message);}}}
+document.addEventListener("dragover",e=>{if(!B||!B.cfg)return;e.preventDefault();if(document.querySelector(".ov")||!canPost())return;
+  document.body.classList.add("dropping");clearTimeout(dragT);dragT=setTimeout(()=>document.body.classList.remove("dropping"),160);});
+document.addEventListener("drop",e=>{if(!B||!B.cfg)return;e.preventDefault();document.body.classList.remove("dropping");
+  if(document.querySelector(".ov")||DRAG)return;if(!canPost())return toast("🔒 Das Board ist gesperrt.");
+  if(!B.teacher&&B.cfg.showNames&&!LW.load("pw-name",""))return askName(()=>toast("Jetzt nochmal hineinziehen 🙂"));
+  const pre=dropCtx(e.clientX,e.clientY),files=[...(e.dataTransfer.files||[])];
+  if(files.length>1){if(confirm(files.length+" Dateien als "+files.length+" Karten anpinnen?"))quickCards(files,pre);return;}
+  if(files.length===1)return edit(null,Object.assign(pre,{_file:files[0]}));
+  const u=(e.dataTransfer.getData("text/uri-list")||"").split("\n").find(l=>/^https?:/.test(l))||"",t=(e.dataTransfer.getData("text/plain")||"").trim();
+  if(u||/^https?:\/\/\S+$/.test(t))return edit(null,Object.assign(pre,{link:u||t}));
+  if(t)edit(null,Object.assign(pre,{text:t.slice(0,3000)}));});
+document.addEventListener("paste",e=>{if(!B||!B.cfg||document.querySelector(".ov")||e.target.closest("input,textarea")||!canPost())return;
+  const cd=e.clipboardData;if(!cd)return;const f=[...cd.items].find(x=>x.kind==="file");
+  if(f){e.preventDefault();return edit(null,{_file:f.getAsFile()});}
+  const t=(cd.getData("text/plain")||"").trim();if(!t)return;e.preventDefault();
+  if(/^https?:\/\/\S+$/.test(t))edit(null,{link:t});else edit(null,{text:t.slice(0,3000)});});
+
 route();
-LW.help("Ideen-Board – so geht's","Eine Pinnwand wie Padlet oder TaskCards – für Brainstorming, Ergebnissicherung, Linksammlungen und Mindmaps.",LW.steps([["Board anlegen","„Meine Boards“ → Titel, Ansicht und Hintergrund wählen → „Board erstellen“."],["Klasse einladen","Oben auf „📲 Code“ tippen: QR-Code und Code erscheinen groß für den Beamer."],["Mitmachen","Schüler scannen den QR-Code, geben ihren Vornamen ein und pinnen Karten: Text, Farbe, Link/YouTube, Bild."],["Gestalten","Über „Ansicht ▾“ jederzeit zwischen Spalten, freier Pinnwand, Mindmap und Kachel-Wand wechseln – die Karten bleiben erhalten."]])+`<h3>Ansichten</h3><ul><li><b>🗂️ Spalten:</b> wie TaskCards. Spalten anlegen, umbenennen, verschieben; Karten per Ziehen umsortieren.</li><li><b>📌 Pinnwand frei:</b> Karten frei verschieben; als Lehrkraft mit „🔗 Verbinden“ zwei Karten antippen = Pfeil.</li><li><b>🧠 Mindmap:</b> Thema in der Mitte (in den Einstellungen änderbar); ＋ an einer Karte = Unterast.</li><li><b>🧱 Kachel-Wand:</b> alle Karten als Kacheln, neueste oder älteste zuerst.</li></ul><h3>Tipps</h3><ul><li><b>⚙️ Einstellungen:</b> Arbeitsauftrag, Hintergrund, Likes/Kommentare, Namen, Board sperren.</li><li>Schüler können nur ihre <b>eigenen</b> Karten bearbeiten, verschieben und löschen – du alle.</li><li>„⛶ Beamer“ blendet die Menüleiste aus.</li><li>Bilder werden automatisch verkleinert.</li></ul>`);
+LW.help("Ideen-Board – so geht's","Eine Pinnwand wie Padlet oder TaskCards – für Brainstorming, Ergebnissicherung, Linksammlungen und Mindmaps.",LW.steps([["Board anlegen","„Meine Boards“ → Titel, Ansicht und Hintergrund wählen → „Board erstellen“."],["Klasse einladen","Oben auf „📲 Code“ tippen: QR-Code und Code erscheinen groß für den Beamer."],["Mitmachen","Schüler scannen den QR-Code, geben ihren Vornamen ein und pinnen Karten: Text, Farbe, Link/YouTube, Bild."],["Gestalten","Über „Ansicht ▾“ jederzeit zwischen Spalten, freier Pinnwand, Mindmap und Kachel-Wand wechseln – die Karten bleiben erhalten."]])+`<h3>Ansichten</h3><ul><li><b>🗂️ Spalten:</b> wie TaskCards. Spalten anlegen, umbenennen, verschieben; Karten per Ziehen umsortieren.</li><li><b>📌 Pinnwand frei:</b> Karten frei verschieben; als Lehrkraft mit „🔗 Verbinden“ zwei Karten antippen = Pfeil.</li><li><b>🧠 Mindmap:</b> Thema in der Mitte (in den Einstellungen änderbar); ＋ an einer Karte = Unterast.</li><li><b>🧱 Kachel-Wand:</b> alle Karten als Kacheln, neueste oder älteste zuerst.</li></ul><h3>Tipps</h3><ul><li><b>⚙️ Einstellungen:</b> Arbeitsauftrag, Hintergrund, Likes/Kommentare, Namen, Board sperren.</li><li>Schüler können nur ihre <b>eigenen</b> Karten bearbeiten, verschieben und löschen – du alle.</li><li>„⛶ Beamer“ blendet die Menüleiste aus.</li><li><b>Hineinziehen:</b> Bilder, PDFs, Word-/PowerPoint-Dateien, Videos, Links oder Text einfach aufs Board ziehen (oder mit Strg+V einfügen) – an der Stelle, wo du loslässt. Dateien landen in deinem Google Drive (Ordner „Lerngalaxie – Ideen-Board Uploads“) und bekommen eine Vorschau.</li><li>Bilder werden automatisch verkleinert.</li></ul>`);
 }
 </script>
 </body>
