@@ -97,6 +97,9 @@ input:focus,textarea:focus{outline:none;border-color:var(--fire)}
 @media(max-width:700px){.storyfab span{display:none}}
 #gHub,.ghub{scroll-margin-top:12px}
 #app{padding-bottom:110px}
+.tgrid.rank .rk{font-size:22px;text-align:center;font-weight:800;width:56px}
+.tgrid.rank .pts{font:800 20px "Bricolage Grotesque",system-ui;color:#5b4bd6;text-align:center}
+.tgrid.rank tr.rk1{background:#fff4c7}.tgrid.rank tr.rk2{background:#f1f3f7}.tgrid.rank tr.rk3{background:#fbe8db}
 .ghub h3{margin:0 0 4px;font:800 24px "Bricolage Grotesque",system-ui}
 .gtiles{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:12px}
 .gtiles[hidden]{display:none}
@@ -535,6 +538,7 @@ function sortList(el,key,done,seed,locked){
   el.innerHTML=order.map((k,pos)=>{const w=WARM[k];return `<div class="stmt" data-k="${k}"><span><b>${pos+1}.</b> ${esc(w[0].replace(/^It /,"A short story "))}</span><div class="yn"><button data-v="1" aria-pressed="${ans[k]===1}" ${locked?"disabled":""}>✅ typical</button><button data-v="0" aria-pressed="${ans[k]===0}" ${locked?"disabled":""}>❌ not typical</button></div></div>`;}).join("");
   if(!locked)$$(".stmt",el).forEach(r=>$$("button",r).forEach(b=>b.onclick=()=>{ans[+r.dataset.k]=+b.dataset.v;$$("button",r).forEach(x=>x.setAttribute("aria-pressed",x===b));S.tap();save();done();}));
 }
+const sslPts=d=>(d.postChk?nRight(d.post||[]):0)+(d.quiz||0)+(d.comp||0)+(d.map||0)+(d.plot||0)+2*(d.detOk||0)+(d.feedback?5:0)+(d.final?10:0)+2*(d.max||d.st||0);
 const nRight=arr=>arr.filter((v,k)=>(v===1)===WARM[k][1]).length;
 const confHtml=(key)=>`<div class="conf" id="cf">${["😟","🙁","😐","🙂","😎"].map((f,k)=>`<button data-v="${k+1}" aria-pressed="${S0[key]===k+1}">${f}</button>`).join("")}</div>`;
 function bindConf(key,done){$$("#cf button").forEach(b=>b.onclick=()=>{S0[key]=+b.dataset.v;$$("#cf button").forEach(x=>x.setAttribute("aria-pressed",x===b));S.tap();save();done();});}
@@ -814,8 +818,9 @@ function teacher(){
   const draw=()=>{if(!data)return;const el=$("#tb"),n=data.length;
     $("#prompts").innerHTML=prm?`<div class="tip" style="margin-bottom:12px"><b>🗣️ ${esc(prm.t)} – Gesprächsimpulse</b><ul style="margin:6px 0 0">${prm.prompts.map(p=>`<li>${esc(p)}</li>`).join("")}</ul></div>`:"";
     if(!n){el.innerHTML='<p class="mut">Noch niemand dabei. Die Liste aktualisiert sich von selbst.</p>';return;}
-    if(tTab==="prog"){el.innerHTML=`<table class="tgrid"><tr><th>Name</th><th>Station</th><th>Warm-up → Re-check</th><th>Quiz</th><th>Verständnis</th><th>Kurve</th><th>Detektive</th><th>Text</th><th></th></tr>${data.map(e=>{const d=e.data;
-      return `<tr><td><b>${esc(e.name)}</b></td><td>${STATIONS[d.st]?STATIONS[d.st].ico+" "+STATIONS[d.st].t:""}</td><td>${d.preChk?nRight(d.pre||[]):"–"} → ${d.postChk?nRight(d.post||[]):"–"} /12</td><td>${d.quiz??"–"}/8</td><td>${d.comp??"–"}/8</td><td>${d.plot??"–"}/7</td><td>${d.detOk||0}/8</td><td>${d.words||0} W. ${d.feedback?(d.final?"✅ final":"📝 Entwurf"):""}</td><td><button class="kick" data-kick="${esc(e.id)}" data-nm="${esc(e.name)}" title="Aus der Runde entfernen">✕</button></td></tr>`;}).join("")}</table><p class="mut" style="font-size:13px">✕ = Schüler aus der Runde entfernen (z. B. doppelt angemeldet oder Testeintrag). Das iPad zeigt dann „removed“ an.</p>`;
+    if(tTab==="prog"){const ranked=data.map(e=>({e,p:sslPts(e.data)})).sort((a,b)=>b.p-a.p||(b.e.data.max||0)-(a.e.data.max||0)||a.e.name.localeCompare(b.e.name,"de"));let rk=0,lastP=null;ranked.forEach((r,k)=>{if(r.p!==lastP){rk=k+1;lastP=r.p;}r.rk=rk;});
+      el.innerHTML=`<table class="tgrid rank"><tr><th>Rang</th><th>Name</th><th>Punkte</th><th>Station</th><th>Warm-up → Re-check</th><th>Quiz</th><th>Verständnis</th><th>Kurve</th><th>Detektive</th><th>Text</th><th></th></tr>${ranked.map(({e,p,rk})=>{const d=e.data;
+      return `<tr class="${rk<=3?"rk"+rk:""}"><td class="rk">${["🥇","🥈","🥉"][rk-1]||rk+"."}</td><td><b>${esc(e.name)}</b></td><td class="pts">${p}</td><td>${STATIONS[d.st]?STATIONS[d.st].ico+" "+STATIONS[d.st].t:""}</td><td>${d.preChk?nRight(d.pre||[]):"–"} → ${d.postChk?nRight(d.post||[]):"–"} /12</td><td>${d.quiz??"–"}/8</td><td>${d.comp??"–"}/8</td><td>${d.plot??"–"}/7</td><td>${d.detOk||0}/8</td><td>${d.words||0} W. ${d.feedback?(d.final?"✅ final":"📝 Entwurf"):""}</td><td><button class="kick" data-kick="${esc(e.id)}" data-nm="${esc(e.name)}" title="Aus der Runde entfernen">✕</button></td></tr>`;}).join("")}</table><p class="mut" style="font-size:13px">🏆 <b>Punkte:</b> je richtige Antwort 1 Punkt (Re-check, Quiz, Verständnis, Story-Map, Kurve) · je gelöster Detektiv-Fall 2 · erstes KI-Feedback 5, Endfassung +10 · je erreichte Station 2. Bei Gleichstand zählt, wer weiter ist.<br>✕ = Schüler aus der Runde entfernen (z. B. doppelt angemeldet oder Testeintrag). Das iPad zeigt dann „removed“ an.</p>`;
       $$("[data-kick]").forEach(b=>b.onclick=async()=>{if(!confirm(b.dataset.nm+" aus der Runde entfernen?"))return;const kicked=(cfg.kicked||[]).concat(b.dataset.kick);
         try{const j=await LW.tools("update",{code:T.code,secret:T.secret,config:{kicked}});cfg=j.config||Object.assign({},cfg,{kicked});LW.tools("remove",{code:T.code,secret:T.secret,id:b.dataset.kick}).catch(()=>{});data=data.filter(x=>x.id!==b.dataset.kick);draw();flow();toast(b.dataset.nm+" entfernt");}catch(e){toast(e.message);}});}
     if(tTab==="warm"){const P=data.filter(e=>e.data.preChk),Q=data.filter(e=>e.data.postChk);
