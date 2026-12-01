@@ -68,6 +68,10 @@ a{color:var(--gold)}
 .btn.dark{background:#111;color:#fff;box-shadow:0 5px 0 #000;border:2px solid var(--gold2)}
 .btn:disabled{opacity:.35;cursor:default;transform:none}
 .btn.big{font-size:20px;padding:16px 26px}
+.times{display:flex;flex-wrap:wrap;align-items:center;gap:6px;font-weight:800;font-size:15px;color:var(--mut)}
+.times span{margin-left:8px}.times span:first-child{margin-left:0}
+.times b{min-width:46px;text-align:center;color:var(--gold);font:400 20px Limelight,serif}
+.times button{width:32px;height:32px;border-radius:50%;border:2px solid var(--gold2);background:rgba(0,0,0,.35);color:var(--txt);font:900 18px "DM Sans";cursor:pointer;line-height:1}
 .flash{animation:fl .7s}
 @keyframes fl{0%{box-shadow:inset 0 0 0 3px var(--gold2),0 0 0 0 rgba(255,215,100,.9)}100%{box-shadow:inset 0 0 0 3px var(--gold2),0 0 0 40px rgba(255,215,100,0)}}
 /* ---- Einstellungen ---- */
@@ -114,11 +118,14 @@ body.full .xfull{display:block}
         <div class="btns">
           <button class="btn red big" id="start" disabled>▶ Start</button>
           <button class="btn dark" id="pause" disabled>⏸ Pause</button>
+          <button class="btn dark" id="minus" disabled>−15 s</button>
           <button class="btn dark" id="plus" disabled>+15 s</button>
           <button class="btn dark" id="say" disabled>🔈 Read topic</button>
           <button class="btn dark" id="mus"></button>
         </div>
       </div>
+      <div class="times" id="times"><span>🧠 Think</span><button data-t="prep" data-v="-15">−</button><b id="tPrep"></b><button data-t="prep" data-v="15">+</button>
+        <span>🎤 Talk</span><button data-t="talk" data-v="-15">−</button><b id="tTalk"></b><button data-t="talk" data-v="15">+</button></div>
     </div>
   </section>
   <div class="lower">
@@ -220,7 +227,7 @@ buildWheel();
 let spinning=false;
 function canSpin(){return !spinning&&(!timer||phase==="done");}
 function spin(){
-  if(!canSpin())return;stopClock();spinning=true;$("#hub").disabled=true;["start","pause","plus","say"].forEach(id=>$("#"+id).disabled=true);
+  if(!canSpin())return;stopClock();spinning=true;$("#hub").disabled=true;["start","pause","plus","minus","say"].forEach(id=>$("#"+id).disabled=true);
   const f=pool(),win=LW.pick(f);used.add(win.t);topic=win;
   const ns=names();let target;
   if(ns){let free=POCK.filter(p=>!spoken.has(p.l));if(!free.length){spoken.clear();free=POCK;}target=LW.pick(free);spoken.add(target.l);speaker=target.l;}
@@ -255,17 +262,16 @@ const BGM=(()=>{let ac=null,master=null,timer=null,mode=null,step=0,next=0;
   const note=(m,t,d,type,vol,att)=>{const o=ac.createOscillator(),g=ac.createGain();o.type=type;o.frequency.value=f(m);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+(att||.008));g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g);g.connect(master);o.start(t);o.stop(t+d+.05);};
   const hat=(t,vol)=>{const n=ac.sampleRate*.05,b=ac.createBuffer(1,n,ac.sampleRate),d=b.getChannelData(0);for(let i=0;i<n;i++)d[i]=(Math.random()*2-1)*(1-i/n);const s=ac.createBufferSource(),h=ac.createBiquadFilter(),g=ac.createGain();s.buffer=b;h.type="highpass";h.frequency.value=7000;g.gain.value=vol;s.connect(h);h.connect(g);g.connect(master);s.start(t);};
   /* THINK: verspielte Quiz-Show-Nachdenkmusik (eigene Melodie), 132 bpm */
-  const TH={bpm:132,bars:[[57,[69,72,76,72,69,72,76,79]],[53,[65,69,72,69,65,69,72,76]],[48,[64,67,72,67,64,67,72,74]],[55,[62,67,71,67,62,67,71,74]],
+  const TH={bpm:96,bars:[[57,[69,72,76,72,69,72,76,79]],[53,[65,69,72,69,65,69,72,76]],[48,[64,67,72,67,64,67,72,74]],[55,[62,67,71,67,62,67,71,74]],
     [57,[69,null,76,null,74,72,71,69]],[53,[65,null,72,null,71,69,67,65]],[50,[62,65,69,72,71,69,67,65]],[55,[67,null,71,null,74,null,79,null]]]};
   /* TALK: ganz leiser Lounge-Teppich (Cmaj7 – Am7 – Fmaj7 – G6), 76 bpm */
   const TK={bpm:76,ch:[[48,[60,64,67,71]],[45,[60,64,67,69]],[41,[60,65,69,72]],[43,[62,67,71,64]]]};
   function tick(){if(!mode)return;const now=ac.currentTime;
     while(next<now+.25){
       if(mode==="think"){const e=60/TH.bpm/2,bar=TH.bars[Math.floor(step/8)%8],i=step%8;
-        if(bar[1][i]!=null)note(bar[1][i],next,e*.9,"triangle",.16);
-        if(i%2===0)note(bar[0]-12+(i===4?7:0),next,e*1.6,"sine",.22);
-        if(i%2===1)hat(next,.05);
-        if(i===0&&Math.floor(step/8)%2===0)note(bar[1][0]+12,next,e*.5,"square",.025);
+        if(i%2===0&&bar[1][i]!=null)note(bar[1][i],next,e*1.8,"sine",.07,.03);
+        if(i===0||i===4)note(bar[0]-12,next,e*3,"sine",.09,.05);
+        if(i===2||i===6)hat(next,.012);
         next+=e;}
       else{const q=60/TK.bpm,c=TK.ch[Math.floor(step/8)%4],i=step%8;
         if(i===0){c[1].forEach(m=>note(m,next,q*8,"sine",.05,1.2));note(c[0]-12,next,q*8,"sine",.07,.6);}
@@ -274,7 +280,7 @@ const BGM=(()=>{let ac=null,master=null,timer=null,mode=null,step=0,next=0;
       step++;}
   }
   function play(m){if(!st.music||!LW.soundOn)return stop();if(!init())return;if(mode===m)return;mode=m;step=0;next=ac.currentTime+.08;
-    const g=master.gain;g.cancelScheduledValues(ac.currentTime);g.setValueAtTime(g.value,ac.currentTime);g.linearRampToValueAtTime(m==="think"?.5:.42,ac.currentTime+.6);
+    const g=master.gain;g.cancelScheduledValues(ac.currentTime);g.setValueAtTime(g.value,ac.currentTime);g.linearRampToValueAtTime(m==="think"?.22:.38,ac.currentTime+1.2);
     clearInterval(timer);timer=setInterval(tick,60);tick();}
   function stop(fade){if(!ac||!mode){mode=null;return;}const g=master.gain,t=ac.currentTime,d=fade||.4;g.cancelScheduledValues(t);g.setValueAtTime(g.value,t);g.linearRampToValueAtTime(0,t+d);mode=null;setTimeout(()=>{if(!mode)clearInterval(timer);},d*1000+300);}
   return{play,stop,get on(){return !!mode;}};})();
@@ -286,26 +292,30 @@ let phase="idle",left=0,total=0,timer=null,paused=false;
 const fmt=s=>Math.floor(s/60)+":"+String(s%60).padStart(2,"0");
 function draw(){$("#tt").textContent=fmt(Math.max(0,left));const k=total?left/total:1;$("#arc").style.strokeDashoffset=326.7*(1-k);
   $("#arc").style.stroke=phase==="prep"?"#7fd3ff":left<=10&&phase==="talk"?"#ff4d63":"#e6be5a";$("#ph").textContent=phase==="prep"?"think":"talk";}
-function resetClock(){stopClock();const m=MODES[st.mode];phase=m.prep?"prep":"talk";left=total=m.prep||m.talk;draw();}
+function T(){if(!st.times||st.times.mode!==st.mode){const m=MODES[st.mode];st.times={mode:st.mode,prep:m.prep,talk:m.talk};save();}return st.times;}
+function paintTimes(){const t=T();$("#tPrep").textContent=t.prep?fmt(t.prep):"–";$("#tTalk").textContent=fmt(t.talk);}
+document.querySelectorAll("[data-t]").forEach(b=>b.onclick=()=>{const t=T(),k=b.dataset.t;t[k]=Math.max(k==="prep"?0:15,Math.min(k==="prep"?180:600,t[k]+ +b.dataset.v));save();paintTimes();S.pop();if(!timer)resetClock();});
+function resetClock(){stopClock();const m=T();phase=m.prep?"prep":"talk";left=total=m.prep||m.talk;paintTimes();draw();}
 function stopClock(){clearInterval(timer);timer=null;BGM.stop();paused=false;$("#pause").textContent="⏸ Pause";live(false);LW.wake(false);}
 function live(on){$("#onair").classList.toggle("live",on);}
-$("#start").onclick=()=>{if(!topic)return;resetClock();run();$("#start").disabled=true;$("#hub").disabled=true;$("#pause").disabled=false;$("#plus").disabled=false;};
+$("#start").onclick=()=>{if(!topic)return;resetClock();run();$("#start").disabled=true;$("#hub").disabled=true;$("#pause").disabled=false;$("#plus").disabled=false;$("#minus").disabled=false;};
 function run(){
   if(phase==="talk")goLive();else{S.beep(660);BGM.play("think");}
   LW._wantWake=true;LW.wake(true);
   timer=setInterval(()=>{if(paused)return;left--;
     if(phase==="prep"&&left<=3&&left>0)S.beep(660);
     if(phase==="talk"&&left<=10&&left>0)S.tick();
-    if(left<=0){if(phase==="prep"){phase="talk";left=total=MODES[st.mode].talk;goLive();}else{finish();return;}}
+    if(left<=0){if(phase==="prep"){phase="talk";left=total=T().talk;goLive();}else{finish();return;}}
     draw();},1000);draw();
 }
 function goLive(){S.go();BGM.stop(.3);setTimeout(()=>{if(timer&&!paused&&phase==="talk")BGM.play("talk");},700);live(true);$("#stage").classList.remove("flash");void $("#stage").offsetWidth;$("#stage").classList.add("flash");}
 function finish(){stopClock();left=0;phase="done";draw();$("#ph").textContent="time!";S.horn();setTimeout(()=>S.applause(),500);
-  $("#start").disabled=false;$("#start").textContent="↻ Same topic again";$("#hub").disabled=false;$("#pause").disabled=true;$("#plus").disabled=true;
+  $("#start").disabled=false;$("#start").textContent="↻ Same topic again";$("#hub").disabled=false;$("#pause").disabled=true;$("#plus").disabled=true;$("#minus").disabled=true;
   $("#cat").textContent="⏱ Time's up! · "+topic.c;
   hist.unshift((speaker||"–")+" · "+topic.t);$("#hist").innerHTML=hist.slice(0,12).map(esc).join("<br>");}
 $("#pause").onclick=()=>{paused=!paused;if(paused)BGM.stop(.3);else BGM.play(phase==="prep"?"think":"talk");$("#pause").textContent=paused?"▶ Weiter":"⏸ Pause";live(!paused&&phase==="talk");};
 $("#plus").onclick=()=>{left+=15;total=Math.max(total,left);draw();S.pop();};
+$("#minus").onclick=()=>{left=Math.max(1,left-15);draw();S.pop();};
 addEventListener("keydown",e=>{if(e.target.matches("input,textarea,select"))return;if(e.code==="Space"){e.preventDefault();if(!$("#start").disabled)$("#start").click();else spin();}if(e.key==="Escape")setFull(false);});
 resetClock();
 LW.help("Talk Roulette – so geht's","Spontanes Sprechen üben – als Warm-up, Abi-Vorbereitung oder Spiel für die ganze Klasse.",LW.steps([["Modus wählen","Unter dem Rad: z. B. „Prep 30 + Talk 60“ = 30 Sekunden nachdenken, 60 Sekunden reden."],["Themen wählen","Kategorien antippen (Everyday, Tech, Abi …) oder eigene Themen eintragen."],["SPIN","Aufs Rad (oder die Themenkarte) tippen – das Rad dreht, die Kugel fällt. Mit Klasse stehen die Namen im Rad und die Kugel bleibt beim Sprecher liegen."],["Start","Countdown läuft, beim Sprechen leuchtet ON AIR. Am Ende: Hupe und Applaus."]])+`<h3>Ideen für den Unterricht</h3><ul><li><b>Just a Minute:</b> 60 Sekunden ohne Pause – die Klasse zählt „ähms“.</li><li><b>Partnerarbeit:</b> Thema am Beamer, alle sprechen gleichzeitig zu zweit, dann Wechsel.</li><li><b>Prüfungstraining:</b> „Prep 60 + Talk 120“ für die mündliche Prüfung.</li><li>Unter dem Rad stehen <b>Survival phrases</b> als Hilfe.</li></ul><h3>Tipps</h3><ul><li>„⛶ Beamer“ zeigt nur Rad, Thema, Uhr und Knöpfe – alles auf einen Blick. Esc oder „✕ Beamer aus“ beendet ihn.</li><li>Leertaste = Start bzw. Spin.</li><li>„+15 s“ verlängert, „Read topic“ liest das Thema vor.</li></ul>`,true);
