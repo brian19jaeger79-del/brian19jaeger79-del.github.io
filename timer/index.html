@@ -84,6 +84,8 @@ h2{font:700 20px/1.2 Fraunces,Georgia,serif;margin:0 0 4px;color:var(--bronze3)}
 .seqs button{display:flex;justify-content:space-between;align-items:center;gap:10px;text-align:left;min-height:52px;padding:8px 14px;border-radius:14px;border:1px solid var(--line);background:var(--navy);color:var(--ink);cursor:pointer;font:700 15px "Nunito Sans",sans-serif}
 .seqs button small{color:var(--mut);font-weight:600;font-size:13px;text-align:right}
 .seqs button:hover{border-color:var(--bronze2)}
+.seqs button.on{border-color:var(--bronze2);background:#24395c;box-shadow:0 0 0 3px rgba(216,173,116,.18)}
+.seqs button.simple{margin-bottom:6px}
 .rows{display:grid;gap:6px;margin:10px 0}
 .rw{display:grid;grid-template-columns:minmax(0,1fr) 58px 58px 36px;gap:6px;align-items:center}
 .rw input{min-height:40px;border-radius:10px;border:1px solid var(--line);background:var(--navy);color:#fff;font:600 15px "Nunito Sans",sans-serif;padding:0 10px}
@@ -174,7 +176,7 @@ body.present .ph .tm button,body.present .ph .go2,body.present .phhint,body.pres
     <aside class="side">
       <section class="card">
         <h2>Abläufe</h2>
-        <p class="hint">Mehrere Phasen hintereinander – der Timer wechselt automatisch mit einem Signal.</p>
+        <p class="hint">Einfacher Timer oder mehrere Phasen hintereinander – bei Phasen wechselt der Timer automatisch mit einem Signal.</p>
         <div class="seqs" id="seqs"></div>
         <details style="margin-top:12px">
           <summary class="btn sm" style="display:inline-flex;align-items:center;list-style:none">Eigenen Ablauf bauen</summary>
@@ -182,7 +184,6 @@ body.present .ph .tm button,body.present .ph .go2,body.present .phhint,body.pres
           <div class="rows" id="rows"></div>
           <div style="display:flex;flex-wrap:wrap;gap:8px"><button class="btn sm" id="addRow">+ Phase</button><button class="btn sm p" id="useCustom">Diesen Ablauf laden</button></div>
         </details>
-        <div style="margin-top:10px"><button class="btn sm" id="noSeq" hidden>Ablauf beenden (einfacher Timer)</button></div>
       </section>
       <section class="card">
         <h2>Signale</h2>
@@ -234,8 +235,11 @@ const SEQS = [
   { name: "Intervall Sport 45/15 × 6", seq: Array.from({ length: 12 }, (_, i) => i % 2 ? ["Pause", 15] : ["Belastung " + (i / 2 + 1), 45]).slice(0, 11) }
 ];
 const dur = s => { const m = Math.floor(s / 60), x = s % 60; return m ? (x ? `${m}:${String(x).padStart(2, "0")} min` : `${m} min`) : `${x} s`; };
-$("seqs").innerHTML = SEQS.map((s, i) => `<button data-s="${i}"><span>${esc(s.name)}</span><small>${s.seq.length > 4 ? s.seq.length + " Phasen · " + dur(s.seq.reduce((a, p) => a + p[1], 0)) : s.seq.map(p => dur(p[1])).join(" · ")}</small></button>`).join("");
-$("seqs").addEventListener("click", e => { const b = e.target.closest("button[data-s]"); if (!b) return; const s = SEQS[+b.dataset.s]; T.setSeq(s.seq.map(([name, sec]) => ({ name, sec }))); T.setLabel(s.name); });
+$("seqs").innerHTML = `<button data-s="simple" class="simple"><span>⏱ Einfacher Timer</span><small>eine Zeit, ohne Phasen</small></button>` + SEQS.map((s, i) => `<button data-s="${i}"><span>${esc(s.name)}</span><small>${s.seq.length > 4 ? s.seq.length + " Phasen · " + dur(s.seq.reduce((a, p) => a + p[1], 0)) : s.seq.map(p => dur(p[1])).join(" · ")}</small></button>`).join("");
+function simpleTimer(ms) { T.clearSeq(); T.setLabel(""); T.set(ms || 300000); }
+$("seqs").addEventListener("click", e => { const b = e.target.closest("button[data-s]"); if (!b) return;
+  if (b.dataset.s === "simple") { if (T.state.seq || T.state.done) simpleTimer(); return; }
+  const s = SEQS[+b.dataset.s]; T.setSeq(s.seq.map(([name, sec]) => ({ name, sec }))); T.setLabel(s.name); });
 
 /* Eigener Ablauf */
 let rows = []; try { rows = JSON.parse(ls.get("lg-timer-custom")) || []; } catch (e) {}
@@ -250,7 +254,6 @@ $("rows").addEventListener("input", e => { const t = e.target, i = +t.dataset.i;
 $("rows").addEventListener("click", e => { const b = e.target.closest("button[data-del]"); if (!b) return; rows.splice(+b.dataset.del, 1); saveRows(); drawRows(); });
 $("addRow").onclick = () => { rows.push({ name: "Phase " + (rows.length + 1), sec: 300 }); saveRows(); drawRows(); };
 $("useCustom").onclick = () => { const r = rows.filter(x => x.sec > 0); if (r.length) { T.setSeq(r); T.setLabel("Eigener Ablauf"); scrollTo({ top: 0, behavior: "smooth" }); } };
-$("noSeq").onclick = () => { T.clearSeq(); T.reset(); };
 drawRows();
 
 /* Bedienung */
@@ -325,7 +328,9 @@ T.subscribe(v => {
   $("go").classList.toggle("pause", v.running); $("goUp").classList.toggle("pause", v.running);
   $("mDown").setAttribute("aria-pressed", !up); $("mUp").setAttribute("aria-pressed", up);
   $("ctlDown").hidden = up; $("ctlUp").hidden = !up; $("pre").hidden = up; $("customForm").hidden = up;
-  $("noSeq").hidden = !v.seq; $("phhint").hidden = !v.seq;
+  $("phhint").hidden = !v.seq;
+  const curName = v.seq ? (SEQS.find(x => x.seq.length === v.seq.length && x.seq.every((p, i) => p[0] === v.seq[i].name)) || {}).name : null;
+  [...$("seqs").children].forEach(b => b.classList.toggle("on", b.dataset.s === "simple" ? !v.seq : SEQS[+b.dataset.s] && SEQS[+b.dataset.s].name === curName));
   const key = v.seq ? v.seq.map(p => p.name + p.sec).join("|") + "#" + v.phase + (v.running ? "r" : "") : "";
   if (key !== lastSeqKey && !(document.activeElement && document.activeElement.classList.contains("nm"))) { lastSeqKey = key; $("phasebar").innerHTML = v.seq ? v.seq.map((p, i) => `<div class="ph ${i === v.phase ? "now" : i < v.phase ? "past" : ""}" data-i="${i}" tabindex="0" role="button" aria-label="Zu Phase ${i + 1} springen"><span class="k">PHASE ${i + 1}</span><input class="nm" data-i="${i}" value="${esc(p.name)}" aria-label="Name von Phase ${i + 1}"><span class="tm"><button data-i="${i}" data-d="-1" aria-label="weniger Zeit">−</button><b>${mmss(p.sec)}</b><button data-i="${i}" data-d="1" aria-label="mehr Zeit">+</button></span><span class="go2">${i === v.phase ? (v.running ? "läuft gerade" : "aktuelle Phase") : "hier klicken = hierhin springen"}</span></div>`).join("") : ""; }
   if (document.activeElement !== $("label")) $("label").value = v.label || "";
@@ -335,6 +340,7 @@ T.subscribe(v => {
   if (!up && $("laps").innerHTML) $("laps").innerHTML = "";
 });
 drawLaps();
+{ const v = T.state; if (!v.running && (v.seq || v.done)) simpleTimer(); }
 }
 </script>
 <script src="/warp-in.js"></script>
