@@ -239,7 +239,7 @@ buildWheel();
 
 /* ---------- Drehen ---------- */
 let spinning=false;
-function canSpin(){return !spinning&&(!timer||phase==="done");}
+function canSpin(){return !spinning;}
 function spin(){
   if(!canSpin())return;stopClock();spinning=true;$("#hub").disabled=true;["start","pause","say"].forEach(id=>$("#"+id).disabled=true);
   const f=pool(),win=LW.pick(f);used.add(win.t);topic=win;
@@ -247,19 +247,32 @@ function spin(){
   if(ns){let free=POCK.filter(p=>!spoken.has(p.l));if(!free.length){spoken.clear();free=POCK;}target=LW.pick(free);spoken.add(target.l);speaker=target.l;}
   else{const m=POCK.filter(p=>p.l===win.k);target=LW.pick(m.length?m:POCK);speaker="";}
   const N=POCK.length,seg=360/N,r0=rot,need=(((-target.mid-r0)%360)+360)%360,jit=(Math.random()-.5)*seg*.5;
-  const r1=r0+360*5+need+jit,dur=5200,t0=performance.now();let lastI=null;
+  const r1=r0+360*6+need+jit,dur=6800,t0=performance.now();let lastI=null;
   $("#stage").classList.add("spin");$("#card").classList.remove("flip");$("#cat").textContent="Rien ne va plus …";$("#topic").textContent="🎲 🎲 🎲";$("#speaker").classList.remove("on");
   const ease=x=>1-Math.pow(1-x,3.2),ball=$("#ball"),g=$("#rot");
+  /* Kugel: läuft erst gegen das Rad, fällt dann und springt mehrmals zwischen Fächern hin und her – erst ganz zum Schluss bleibt sie liegen */
+  const sg=()=>Math.random()<.5?-1:1,TJ=[.5,.6,.68,.75,.81,.86,.905,.94,.975],OF=[sg()*5,sg()*4,sg()*4,sg()*3,sg()*3,sg()*2,sg()*2,sg(),0];
+  let hopI=-1;
+  const wrap=a=>((a%360)+540)%360-180;
+  function ballPos(k,rot){
+    const pocket=o=>target.mid+o*seg+rot;
+    const rimA=-(1-ease(Math.min(1,k/.5)))*360*7+ (r0) ;
+    if(k<TJ[0]){const fall=k>.42?(k-.42)/.08:0,a0=rimA,a1=pocket(OF[0]),a=fall?a0+wrap(a1-a0)*fall:a0,r=231-fall*29+(fall?Math.sin(fall*Math.PI)*-6:0);return P(r,a);}
+    let i=0;while(i<TJ.length-1&&k>=TJ[i+1])i++;
+    if(i!==hopI){hopI=i;if(i>0){S.pop&&S.pop();}}
+    if(i>=TJ.length-1)return P(202,pocket(0));
+    const u=(k-TJ[i])/(TJ[i+1]-TJ[i]),hop=Math.min(1,u/.55),o=hop<1?OF[i]+(OF[i+1]-OF[i])*hop:OF[i+1];
+    return P(202-(hop<1?Math.sin(hop*Math.PI)*(14+Math.abs(OF[i+1]-OF[i])*4):0),pocket(o));
+  }
   S.whoosh();
   const frame=now=>{const k=Math.min(1,(now-t0)/dur),e=ease(k);rot=r0+(r1-r0)*e;g.style.transform=`rotate(${rot}deg)`;
     const i=Math.floor(((((-rot)%360)+360)%360)/seg);if(i!==lastI){lastI=i;if(k<.97)S.tick();}
-    const ba=-(1-ease(Math.min(1,k*1.08)))*360*6,br=k<.62?231:k<.9?231-(k-.62)/.28*30+Math.sin(k*60)*4*(1-k):201;
-    const [bx,by]=P(br,ba);ball.setAttribute("cx",bx.toFixed(1));ball.setAttribute("cy",by.toFixed(1));
+    const [bx,by]=ballPos(k,rot);ball.setAttribute("cx",bx.toFixed(1));ball.setAttribute("cy",by.toFixed(1));
     if(k<1)requestAnimationFrame(frame);else landed();};
   requestAnimationFrame(frame);
 }
 $("#hub").onclick=spin;
-$("#card").onclick=()=>{if(canSpin()&&(!topic||phase==="done"||!timer))spin();};
+$("#card").onclick=()=>{if(canSpin()&&!timer)spin();};
 function landed(){
   spinning=false;$("#hub").disabled=false;$("#stage").classList.remove("spin");$("#start").disabled=false;$("#say").disabled=false;$("#start").textContent="▶ Start";
   $("#cat").textContent=topic.c;$("#topic").textContent=topic.t;void $("#card").offsetWidth;$("#card").classList.add("flip");
@@ -312,7 +325,7 @@ document.querySelectorAll("[data-t]").forEach(b=>b.onclick=()=>{const t=T(),k=b.
 function resetClock(){stopClock();const m=T();phase=m.prep?"prep":"talk";left=total=m.prep||m.talk;paintTimes();draw();}
 function stopClock(){clearInterval(timer);timer=null;BGM.stop();paused=false;$("#pause").textContent="⏸ Pause";live(false);LW.wake(false);}
 function live(on){$("#onair").classList.toggle("live",on);}
-$("#start").onclick=()=>{if(!topic)return;resetClock();run();$("#start").disabled=true;$("#hub").disabled=true;$("#pause").disabled=false;};
+$("#start").onclick=()=>{if(!topic)return;resetClock();run();$("#start").disabled=true;$("#pause").disabled=false;};
 function run(){
   if(phase==="talk")goLive();else{S.beep(660);BGM.play("think");}
   LW._wantWake=true;LW.wake(true);
