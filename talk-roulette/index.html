@@ -81,6 +81,9 @@ a{color:var(--gold)}
 .tmenu label:hover{background:rgba(255,255,255,.08)}
 .tmenu input{width:20px;height:20px;accent-color:#e6be5a}
 .tmb{display:flex;gap:8px;margin-top:10px;position:sticky;bottom:-12px;background:#0a3322;padding:8px 0}
+body.full .times{position:absolute;right:26px;bottom:20px;background:rgba(0,0,0,.25);padding:6px 12px;border-radius:999px;font-size:13px}
+body.full .times b{font-size:17px}
+body.full .times button{width:28px;height:28px;font-size:16px}
 .flash{animation:fl .7s}
 @keyframes fl{0%{box-shadow:inset 0 0 0 3px var(--gold2),0 0 0 0 rgba(255,215,100,.9)}100%{box-shadow:inset 0 0 0 3px var(--gold2),0 0 0 40px rgba(255,215,100,0)}}
 /* ---- Einstellungen ---- */
@@ -119,7 +122,7 @@ body.full .xfull{display:block}
   <div class="head"><div class="onair" id="onair">ON AIR</div><h1>Talk Roulette<small>Spin · think · talk without stopping</small></h1></div>
   <section class="stage" id="stage"><div class="bulbs" id="bulbs"></div>
     <div class="tpick"><button class="pill" id="tpBtn"></button><div class="tmenu" id="tmenu" hidden></div></div>
-    <div class="wheelbox"><div class="ptr"></div><svg id="wheel" viewBox="-250 -250 500 500"></svg><button class="hub" id="hub">SPIN<small>tap me</small></button></div>
+    <div class="wheelbox"><svg id="wheel" viewBox="-250 -250 500 500"></svg><button class="hub" id="hub">SPIN<small>tap me</small></button></div>
     <div class="res">
       <div class="card" id="card"><div class="cat" id="cat">Faites vos jeux!</div><div class="topic" id="topic">🎰 Tap the wheel to spin</div></div>
       <div class="speaker" id="speaker"><span class="chip"></span><span id="spk"></span></div>
@@ -225,14 +228,16 @@ function buildWheel(){
     <radialGradient id="cone" cx="40%" cy="35%"><stop offset="0" stop-color="#fff3c4"/><stop offset=".5" stop-color="#e6be5a"/><stop offset="1" stop-color="#7a5a1d"/></radialGradient></defs>
     <circle r="248" fill="url(#wood)"/><circle r="238" fill="none" stroke="#e6be5a" stroke-width="3"/><circle r="236" fill="#2a1a08"/>`;
   let w=`<g id="rot" style="transform:rotate(${rot}deg)">`;
-  POCK.forEach((p,i)=>{const a0=i*seg,a1=(i+1)*seg,[x0,y0]=P(226,a0),[x1,y1]=P(226,a1),[x2,y2]=P(96,a1),[x3,y3]=P(96,a0),lg=seg>180?1:0;
-    w+=`<path d="M${x0.toFixed(1)} ${y0.toFixed(1)} A226 226 0 ${lg} 1 ${x1.toFixed(1)} ${y1.toFixed(1)} L${x2.toFixed(1)} ${y2.toFixed(1)} A96 96 0 ${lg} 0 ${x3.toFixed(1)} ${y3.toFixed(1)}Z" fill="${col(i)}" stroke="#e6be5a" stroke-width="1.5"/>`;
-    if(kinds[i]==="name"){const fs=Math.max(9,Math.min(19,520/N));w+=`<text transform="rotate(${(p.mid-90).toFixed(2)})" x="216" y="${(fs*.36).toFixed(1)}" text-anchor="end" font-family="DM Sans" font-weight="800" font-size="${fs.toFixed(1)}" fill="#fff">${esc(p.l.length>13?p.l.slice(0,12)+"…":p.l)}</text>`;}
-    else{const [x,y]=P(188,p.mid);w+=`<text x="${x.toFixed(1)}" y="${y.toFixed(1)}" transform="rotate(${p.mid.toFixed(2)} ${x.toFixed(1)} ${y.toFixed(1)})" text-anchor="middle" dominant-baseline="central" font-size="${Math.min(30,540/N).toFixed(0)}">${EMO[p.l]||"🎤"}</text>`;}});
+  const dark=c=>c==="#c8102e"?"#8f0a20":c==="#141414"?"#050505":"#0a5a33";
+  const ring=(ro,ri,a0,a1,fill,sw)=>{const [x0,y0]=P(ro,a0),[x1,y1]=P(ro,a1),[x2,y2]=P(ri,a1),[x3,y3]=P(ri,a0),lg=a1-a0>180?1:0;return `<path d="M${x0.toFixed(1)} ${y0.toFixed(1)} A${ro} ${ro} 0 ${lg} 1 ${x1.toFixed(1)} ${y1.toFixed(1)} L${x2.toFixed(1)} ${y2.toFixed(1)} A${ri} ${ri} 0 ${lg} 0 ${x3.toFixed(1)} ${y3.toFixed(1)}Z" fill="${fill}" stroke="#e6be5a" stroke-width="${sw}"/>`;};
+  POCK.forEach((p,i)=>{const a0=i*seg,a1=(i+1)*seg;
+    w+=ring(196,96,a0,a1,col(i),1.2)+ring(228,198,a0,a1,dark(col(i)),2.2);
+    if(kinds[i]==="name"){const fs=Math.max(8.5,Math.min(18,440/N));w+=`<text transform="rotate(${(p.mid-90).toFixed(2)})" x="189" y="${(fs*.36).toFixed(1)}" text-anchor="end" font-family="DM Sans" font-weight="800" font-size="${fs.toFixed(1)}" fill="#fff">${esc(p.l.length>13?p.l.slice(0,12)+"…":p.l)}</text>`;}
+    else{const [x,y]=P(150,p.mid);w+=`<text x="${x.toFixed(1)}" y="${y.toFixed(1)}" transform="rotate(${p.mid.toFixed(2)} ${x.toFixed(1)} ${y.toFixed(1)})" text-anchor="middle" dominant-baseline="central" font-size="${Math.min(28,420/N).toFixed(0)}">${EMO[p.l]||"🎤"}</text>`;}});
   w+=`<circle r="96" fill="url(#cone)" stroke="#7a5a1d" stroke-width="3"/>`;
   for(let k=0;k<8;k++){const [x,y]=P(94,k*45);w+=`<line x1="0" y1="0" x2="${x.toFixed(1)}" y2="${y.toFixed(1)}" stroke="#7a5a1d" stroke-width="5" stroke-linecap="round"/>`;}
   w+=`</g>`;
-  $("#wheel").innerHTML=g+w+`<circle id="ball" r="9" fill="#fff" stroke="#bbb" stroke-width="1" cx="0" cy="-231" style="filter:drop-shadow(0 2px 2px rgba(0,0,0,.6))"/>`;
+  $("#wheel").innerHTML=g+w+`<radialGradient id="bg2" cx="35%" cy="30%"><stop offset="0" stop-color="#fff"/><stop offset=".7" stop-color="#e8e8e8"/><stop offset="1" stop-color="#a9a9a9"/></radialGradient><circle id="ball" r="12" fill="url(#bg2)" cx="0" cy="-234" style="filter:drop-shadow(0 2px 2px rgba(0,0,0,.6))"/>`;
 }
 buildWheel();
 
@@ -245,27 +250,30 @@ function spin(){
   const ns=names();let target;
   if(ns){let free=POCK.filter(p=>!spoken.has(p.l));if(!free.length){spoken.clear();free=POCK;}target=LW.pick(free);spoken.add(target.l);speaker=target.l;}
   else{const m=POCK.filter(p=>p.l===win.k);target=LW.pick(m.length?m:POCK);speaker="";}
-  const N=POCK.length,seg=360/N,r0=rot,need=(((-target.mid-r0)%360)+360)%360,jit=(Math.random()-.5)*seg*.5;
+  const N=POCK.length,seg=360/N,r0=rot,need=Math.random()*360,jit=0;
   const r1=r0+360*6+need+jit,dur=6800,t0=performance.now();let lastI=null;
   $("#stage").classList.add("spin");$("#card").classList.remove("flip");$("#cat").textContent="Rien ne va plus …";$("#topic").textContent="🎲 🎲 🎲";$("#speaker").classList.remove("on");
   const ease=x=>1-Math.pow(1-x,3.2),ball=$("#ball"),g=$("#rot");
-  /* Kugel: läuft erst gegen das Rad, fällt dann und springt mehrmals zwischen Fächern hin und her – erst ganz zum Schluss bleibt sie liegen */
-  const sg=()=>Math.random()<.5?-1:1,TJ=[.5,.6,.68,.75,.81,.86,.905,.94,.975],OF=[sg()*5,sg()*4,sg()*4,sg()*3,sg()*3,sg()*2,sg()*2,sg(),0];
-  let hopI=-1;
-  const wrap=a=>((a%360)+540)%360-180;
+  /* Kugel: rollt gegen das Rad, verliert Tempo, fällt in den Fächerkranz und springt dort mit immer kleineren Sprüngen – liegt erst ganz am Ende still */
+  const sg=()=>Math.random()<.5?-1:1,TJ=[.5,.585,.66,.725,.78,.83,.87,.905,.935],OF=[sg()*4,sg()*3,sg()*4,sg()*2,sg()*3,sg()*2,sg(),sg(),0],HH=[30,26,21,17,13,9,6,4];
+  let hopI=-1;const BR=213,a0b=Math.random()*360;
+  const wrap=a=>((a%360)+540)%360-180,sm=x=>x*x*(3-2*x);
   function ballPos(k,rot){
     const pocket=o=>target.mid+o*seg+rot;
-    const rimA=-(1-ease(Math.min(1,k/.5)))*360*7+ (r0) ;
-    if(k<TJ[0]){const fall=k>.42?(k-.42)/.08:0,a0=rimA,a1=pocket(OF[0]),a=fall?a0+wrap(a1-a0)*fall:a0,r=231-fall*29+(fall?Math.sin(fall*Math.PI)*-6:0);return P(r,a);}
+    if(k<TJ[0]){const q=Math.min(1,k/.44),rimA=a0b-(1-Math.pow(1-q,2))*360*5.5;
+      if(k<.44)return P(234,rimA);
+      const f=(k-.44)/(TJ[0]-.44),a1=pocket(OF[0]),a=rimA+wrap(a1-rimA)*sm(f),r=234-(234-BR)*f*f-Math.sin(f*Math.PI)*8;return P(r,a);}
     let i=0;while(i<TJ.length-1&&k>=TJ[i+1])i++;
-    if(i!==hopI){hopI=i;if(i>0){S.pop&&S.pop();}}
-    if(i>=TJ.length-1)return P(202,pocket(0));
-    const u=(k-TJ[i])/(TJ[i+1]-TJ[i]),hop=Math.min(1,u/.55),o=hop<1?OF[i]+(OF[i+1]-OF[i])*hop:OF[i+1];
-    return P(202-(hop<1?Math.sin(hop*Math.PI)*(14+Math.abs(OF[i+1]-OF[i])*4):0),pocket(o));
+    if(i!==hopI){hopI=i;S.pop&&S.pop();}
+    const v=i<TJ.length-1?(k-TJ[i])/(TJ[i+1]-TJ[i]):0;
+    if(i>=TJ.length-1){const z=Math.min(1,(k-TJ[i])/(1-TJ[i]));return P(BR+Math.sin(z*30)*2*(1-z),pocket(Math.sin(z*24)*.12*(1-z)));}
+    const hopT=.62,u=Math.min(1,v/hopT),h=HH[i]||3;
+    const o=OF[i]+(OF[i+1]-OF[i])*sm(u),r=u<1?BR-h*4*u*(1-u):BR+Math.sin((v-hopT)/(1-hopT)*Math.PI*3)*1.6*(1-(v-hopT)/(1-hopT));
+    return P(r,pocket(o));
   }
   S.whoosh();
   const frame=now=>{const k=Math.min(1,(now-t0)/dur),e=ease(k);rot=r0+(r1-r0)*e;g.style.transform=`rotate(${rot}deg)`;
-    const i=Math.floor(((((-rot)%360)+360)%360)/seg);if(i!==lastI){lastI=i;if(k<.97)S.tick();}
+    const i=Math.floor(((((-rot)%360)+360)%360)/seg);if(i!==lastI){lastI=i;if(k<.6)S.tick();}
     const [bx,by]=ballPos(k,rot);ball.setAttribute("cx",bx.toFixed(1));ball.setAttribute("cy",by.toFixed(1));
     if(k<1)requestAnimationFrame(frame);else landed();};
   requestAnimationFrame(frame);
