@@ -29,6 +29,7 @@
   document.addEventListener("click", function (ev) {
     var a = ev.target && ev.target.closest ? ev.target.closest("a[href]") : null; if (!a) return;
     var h = a.getAttribute("href") || "";
+    if (/Lerngalaxie-Vorlage\.zip$/.test(h)) return;
     if (h.charAt(0) === "/" && h.charAt(1) !== "/" && h.indexOf(BASE + "/") !== 0 && h !== BASE) a.setAttribute("href", BASE + h);
     else if (/^https?:\/\/brian19jaeger79-del\.github\.io(\/|$)/.test(h) && h.indexOf("github.io" + BASE) < 0) a.setAttribute("href", h.replace("github.io", "github.io" + BASE));
   }, true);

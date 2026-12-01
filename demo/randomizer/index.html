@@ -16,7 +16,7 @@ LAYOUT: Klassenleiste, Moduswahl, Automat groß, Ergebnis, darunter Namen, Verla
 */
 :root{color-scheme:light;--ink:#3a0b3f;--mut:#7a4a73;--red:#ff2e55;--red2:#c4123a;--gold:#ffcc2e;--gold2:#d9930b;--plum:#2d0838;--paper:#fffaf0;--card:#ffffff;--line:#ffd3e3}
 *{box-sizing:border-box;min-width:0}
-html{min-height:100%;background:linear-gradient(170deg,#ffe066 0%,#ffb86b 35%,#ff86b5 72%,#c98bff 100%) no-repeat;background-size:100% 100%}
+html{min-height:100%;background:#c98bff linear-gradient(170deg,#ffe066 0%,#ffb86b 35%,#ff86b5 72%,#c98bff 100%) no-repeat fixed;background-size:100% 100vh}
 body{margin:0;color:var(--ink);font:16px/1.55 Figtree,system-ui,sans-serif;overflow-x:clip;min-height:100vh}
 .page{overflow-x:clip;position:relative;min-height:100vh}
 .band{padding:clamp(18px,3vw,40px) max(4vw,14px);max-width:1120px;margin:0 auto}
@@ -721,7 +721,7 @@ $("chips").addEventListener("click",e=>{
   const t=e.target.closest("button[data-t]");
   if(t){const n=g.names[+t.dataset.t];g.off=g.off.includes(n)?g.off.filter(x=>x!==n):[...g.off,n];render();return}
   const b=e.target.closest("button[data-i]");if(!b)return;
-  const n=g.names[+b.dataset.i];g.names.splice(+b.dataset.i,1);["out","off","jokers"].forEach(k=>g[k]=g[k].filter(x=>x!==n));render();
+  const n=g.names[+b.dataset.i];if(!confirm(`„${n}“ komplett aus der Klasse „${g.name}“ entfernen?\n\nDer Name ist dann dauerhaft gelöscht.\nTipp: Wer nur heute nicht mitmachen soll, einfach auf den Namen selbst tippen – dann setzt er nur aus.`))return;g.names.splice(+b.dataset.i,1);["out","off","jokers"].forEach(k=>g[k]=g[k].filter(x=>x!==n));render();
 });
 $("addForm").addEventListener("submit",e=>{
   e.preventDefault();const g=G();
