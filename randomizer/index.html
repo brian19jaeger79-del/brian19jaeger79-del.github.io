@@ -403,6 +403,8 @@ if(!Array.isArray(st.tasks))st.tasks=DEF_TASKS.slice();
 if(!Array.isArray(st.tasksOff))st.tasksOff=[];
 if(!Array.isArray(st.roles))st.roles=DEF_ROLES.slice();
 st.groups.forEach(g=>{["off","out","hist","jokers"].forEach(k=>{if(!Array.isArray(g[k]))g[k]=[]});if(Array.isArray(g.teams)&&g.teams.length&&Array.isArray(g.teams[0]))g.teams=g.teams.map(t=>({title:null,members:t.map(n=>({n,r:""}))}))});
+const abc=a=>a.sort((x,y)=>x.localeCompare(y,"de",{sensitivity:"base"}));
+st.groups.forEach(g=>{if(Array.isArray(g.names))abc(g.names)});
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}};
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const $=id=>document.getElementById(id);
@@ -725,7 +727,7 @@ $("chips").addEventListener("click",e=>{
 });
 $("addForm").addEventListener("submit",e=>{
   e.preventDefault();const g=G();
-  $("newName").value.split(/[,;]/).map(s=>s.trim()).filter(Boolean).forEach(v=>{if(!g.names.includes(v))g.names.push(v);g.off=g.off.filter(x=>x!==v)});
+  $("newName").value.split(/[,;]/).map(s=>s.trim()).filter(Boolean).forEach(v=>{if(!g.names.includes(v))g.names.push(v);g.off=g.off.filter(x=>x!==v)});abc(g.names);
   $("newName").value="";render();$("newName").focus();
 });
 $("musBtn").addEventListener("click",()=>{if(mus.on){musStop();st.music=false}else{musStart();st.music=true}save()});
