@@ -73,6 +73,7 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--teal)}
 .burst{position:fixed;pointer-events:none;font-size:28px;z-index:60;animation:fly 1.3s ease-out forwards}
 @keyframes fly{to{transform:translate(var(--x),var(--y)) rotate(320deg);opacity:0}}
 @media (max-width:640px){.codebox,.choice{grid-template-columns:1fr}.crit{grid-template-columns:1fr}}
+.delt{border:0;background:transparent;cursor:pointer;font-size:16px;padding:2px 6px;border-radius:8px;opacity:.7}.delt:hover{opacity:1;background:rgba(255,80,80,.15)}.delt.all{font:700 14px inherit;opacity:.8;border:1px solid rgba(200,60,60,.4)}
 </style>
 </head>
 <body>
@@ -89,6 +90,11 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--teal)}
 <script>
 {
 const $=(s,r=document)=>r.querySelector(s),app=$("#app"),esc=LW.esc,S=LW.sfx,MINE="pf-mine";
+app.addEventListener("click",async e=>{const b=e.target.closest("[data-delt]");if(!b)return;e.preventDefault();
+  const all=b.dataset.delt==="*",l=LW.load(MINE,[]),hit=all?l:l.filter(x=>x.code===b.dataset.delt);
+  if(!hit.length||!confirm(all?"Alle "+hit.length+" früheren Rundes samt Antworten löschen?":"„"+hit[0].title+"“ (Runde "+hit[0].code+") samt allen Antworten löschen?"))return;
+  b.disabled=true;for(const m of hit){try{await LW.tools("remove",{code:m.code,secret:m.secret,all:true});}catch(err){}}
+  LW.save(MINE,all?[]:l.filter(x=>x.code!==b.dataset.delt));S.pop&&S.pop();tHome();});
 for(let i=0;i<40;i++){const s=document.createElement("i");s.textContent=Math.random()<.2?"✦":"·";Object.assign(s.style,{left:Math.random()*100+"%",top:Math.random()*100+"%",fontSize:(8+Math.random()*14)+"px",animationDelay:-Math.random()*3+"s"});$("#sky").append(s);}
 const toast=t=>{const d=document.createElement("div");d.className="toast";d.textContent=t;document.body.append(d);setTimeout(()=>d.remove(),2400);};
 const burst=()=>{for(let i=0;i<16;i++){const d=document.createElement("div");d.className="burst";d.textContent=LW.pick(["⭐","✨","🌟"]);d.style.left="50%";d.style.top="55%";d.style.setProperty("--x",(Math.random()*600-300)+"px");d.style.setProperty("--y",(Math.random()*-400-50)+"px");document.body.append(d);setTimeout(()=>d.remove(),1400);}};
@@ -127,7 +133,7 @@ function tHome(){
   <div class="row"><div><label>Klasse <small class="muted">(aus dem Freiwilligen-Automaten)</small></label><select id="cl"><option value="">– freie Namenseingabe –</option>${cls.map((c,i)=>`<option value="${i}">${esc(c.name)} (${c.names.length})</option>`).join("")}</select></div>
   <div><label>Partner zuteilen</label><select id="pa"><option value="0">Schüler wählen selbst</option><option value="1">Zufällig: jeder bekommt 1 Text</option><option value="2">Zufällig: jeder bekommt 2 Texte</option></select></div></div>
   <div class="btns"><button class="btn" id="go">⭐ Runde starten</button></div><div id="msg"></div></div>
-  ${list.length?`<div class="card"><h3>Frühere Runden</h3>${list.map(m=>`<p><a style="color:var(--bg2)" href="#lehrer/${m.code}">⭐ ${esc(m.title)} · ${m.code}</a> <small class="muted">${new Date(m.at).toLocaleDateString("de-DE")}</small></p>`).join("")}</div>`:""}`;
+  ${list.length?`<div class="card"><h3>Frühere Runden</h3>${list.map(m=>`<p><a style="color:var(--bg2)" href="#lehrer/${m.code}">⭐ ${esc(m.title)} · ${m.code}</a> <small class="muted">${new Date(m.at).toLocaleDateString("de-DE")}</small> <button class="delt" data-delt="${m.code}" title="Runde löschen">🗑</button></p>`).join("")}<p style="margin-top:10px"><button class="delt all" data-delt="*">🗑 Alle löschen</button></p></div>`:""}`;
   const fill=()=>$("#cr").value=TPL[$("#tp").value].crit.join("\n");$("#tp").onchange=fill;fill();
   $("#go").onclick=async()=>{
     const ci=$("#cl").value,names=ci===""?[]:cls[+ci].names,k=+$("#pa").value;

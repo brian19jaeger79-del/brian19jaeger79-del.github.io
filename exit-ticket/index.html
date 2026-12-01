@@ -75,6 +75,7 @@ input:focus,textarea:focus,select:focus{outline:none;border-color:var(--green)}
 .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#fff;color:var(--ink);padding:10px 18px;border-radius:999px;font-weight:800;z-index:50}
 .big .card{font-size:20px}
 @media (max-width:640px){.codebox{grid-template-columns:1fr}}
+.delt{border:0;background:transparent;cursor:pointer;font-size:16px;padding:2px 6px;border-radius:8px;opacity:.7}.delt:hover{opacity:1;background:rgba(255,80,80,.15)}.delt.all{font:700 14px inherit;opacity:.8;border:1px solid rgba(200,60,60,.4)}
 </style>
 </head>
 <body>
@@ -90,6 +91,11 @@ input:focus,textarea:focus,select:focus{outline:none;border-color:var(--green)}
 <script>
 {
 const $=(s,r=document)=>r.querySelector(s),app=$("#app"),esc=LW.esc,S=LW.sfx,MINE="et-mine";
+app.addEventListener("click",async e=>{const b=e.target.closest("[data-delt]");if(!b)return;e.preventDefault();
+  const all=b.dataset.delt==="*",l=LW.load(MINE,[]),hit=all?l:l.filter(x=>x.code===b.dataset.delt);
+  if(!hit.length||!confirm(all?"Alle "+hit.length+" früheren Tickets samt Antworten löschen?":"„"+hit[0].title+"“ (Ticket "+hit[0].code+") samt allen Antworten löschen?"))return;
+  b.disabled=true;for(const m of hit){try{await LW.tools("remove",{code:m.code,secret:m.secret,all:true});}catch(err){}}
+  LW.save(MINE,all?[]:l.filter(x=>x.code!==b.dataset.delt));S.pop&&S.pop();tHome();});
 const toast=t=>{const d=document.createElement("div");d.className="toast";d.textContent=t;document.body.append(d);setTimeout(()=>d.remove(),2400);};
 $("#sound").onclick=()=>{LW.setSound(!LW.soundOn);ps();if(LW.soundOn)S.pop();};const ps=()=>$("#sound").textContent=LW.soundOn?"🔊 Sound":"🔇 Sound";ps();
 const isT=()=>location.hash.startsWith("#lehrer");
@@ -124,7 +130,7 @@ function tHome(){
   <div class="add"><button data-a="scale">😐 Selbsteinschätzung</button><button data-a="learned">💡 Das habe ich gelernt</button><button data-a="question">❓ Offene Frage</button><button data-a="mc">✅ Quizfrage (Multiple Choice)</button><button data-a="open">✍️ Eigene offene Frage</button></div>
   <label style="display:flex;gap:10px;align-items:center;font-weight:600"><input type="checkbox" id="anon" style="width:auto"> Anonym (Schüler geben keinen Namen ein)</label>
   <div class="btns"><button class="btn" id="go">🎟 Ticket-QR erstellen</button></div><div id="msg"></div></div>
-  ${list.length?`<div class="ticket"><div class="stub"><span>Frühere Tickets</span></div>${list.map((m,i)=>`<p><a href="#lehrer/${m.code}">🎟 ${esc(m.title)} · ${m.code}</a> <small class="muted">${new Date(m.at).toLocaleDateString("de-DE")}</small></p>`).join("")}</div>`:""}`;
+  ${list.length?`<div class="ticket"><div class="stub"><span>Frühere Tickets</span></div>${list.map((m,i)=>`<p><a style="color:#127a4a;font-weight:700" href="#lehrer/${m.code}">🎟 ${esc(m.title)} · ${m.code}</a> <small class="muted">${new Date(m.at).toLocaleDateString("de-DE")}</small> <button class="delt" data-delt="${m.code}" title="Ticket löschen">🗑</button></p>`).join("")}<p style="margin-top:10px"><button class="delt all" data-delt="*">🗑 Alle löschen</button></p></div>`:""}`;
   const paint=()=>{$("#qs").innerHTML=qs.map((q,i)=>`<div class="q"><div class="qh"><b>${{scale:"Selbsteinschätzung 1–5",open:"Offene Frage",mc:"Quizfrage"}[q.type]}</b><button class="x" data-x="${i}" aria-label="entfernen">✕</button></div>
     <input data-t="${i}" value="${esc(q.text)}" placeholder="Frage (Englisch)">
     ${q.type==="mc"?q.options.map((o,k)=>`<div style="display:flex;gap:8px;margin-top:6px;align-items:center"><input type="radio" name="c${i}" data-c="${i}:${k}" ${q.correct===k?"checked":""} style="width:auto" title="richtige Antwort"><input data-o="${i}:${k}" value="${esc(o)}" placeholder="Antwort ${k+1}${k===0?" (Kreis = richtig)":""}"></div>`).join("")+`<button class="x" data-more="${i}" style="font-size:15px;margin-top:6px">+ Antwort</button>`:""}</div>`).join("")||'<p class="muted">Füge unten mindestens eine Frage hinzu.</p>';
