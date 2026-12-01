@@ -2028,7 +2028,7 @@ const Music={on:true,playing:false,step:0,next:0,timer:null,gain:null,
 const Voice={on:true,
   // male voices only – the most natural-sounding ones first (Edge "Natural", Chrome "Google UK English Male", Apple voices)
   MALE:[/Microsoft (Guy|Christopher|Eric|Roger|Steffan|Andrew|Brian|Davis|Tony|Jason) Online.*Natural/i,/Microsoft (Ryan|Thomas|Oliver|Elliot|Alfie|Ethan|Noah) Online.*Natural/i,/Natural.*(Guy|Ryan|Christopher|Eric|Thomas|Brian|Andrew)/i,
-        /Google UK English Male/i,/^Daniel/i,/^Arthur/i,/^Oliver/i,/^Aaron/i,/^Fred/i,/^Alex$/i,/^Gordon/i,/Microsoft (George|David|Mark|James|Richard)/i,/\bmale\b/i],
+        /Google UK English Male/i,/^Pretzel/i,/^Arthur/i,/^Oliver/i,/^Bongo/i,/^Fred/i,/^Alex$/i,/^Gordon/i,/Microsoft (George|David|Mark|James|Richard)/i,/\bmale\b/i],
   FEMALE:/female|zira|hazel|susan|samantha|karen|moira|tessa|victoria|fiona|serena|kate|libby|sonia|aria|jenny|emma|ava|michelle|catherine|natasha|clara|heera|linda|eva|martha|allison|joanna|salli|kimberly|ivy|amy|^Google US English$/i,
   // accent: British or American first, other English accents only as a last resort, never Indian English (e.g. iPad "Rishi")
   okLang(v){return /^en/i.test(v.lang)&&!/^en[-_]IN/i.test(v.lang)&&!/rishi|veena|ravi|heera|hemant|kalpana|neerja|prabhat/i.test(v.name);},
@@ -2556,7 +2556,7 @@ const CREWC=["#ffb547","#18c8e0","#ff6fa5","#2bd99a","#c9a2ff","#ffe066","#ff8a5
 function crewCol(n){let h=0;for(const c of n)h=(h*31+c.charCodeAt(0))%997;return CREWC[h%CREWC.length];}
 const crewFace=n=>'<div class="cav pic" style="background:'+crewCol(n)+'">'+A.crew(n)+"</div>";
 function crewCard(c){if(!c||!C.crewList)return"";const multi=!C.crewList.some(x=>x[0]===c.name);return '<div class="crew">'+(multi?'<div class="cav" style="background:'+crewCol(c.name)+'"><span>'+esc(c.icon)+'</span></div>':crewFace(c.name))+'<div class="ctext"><span class="who">'+esc(c.name)+" · "+esc(c.role)+'</span>'+gloss(esc(c.text))+"</div></div>";}
-function crewRow(){if(!C.crewList)return"";return '<div class="crewrow"><p class="eyebrow">Your crew – Malik\'s best customers</p><div class="cl">'+C.crewList.map(c=>'<div class="cm">'+crewFace(c[0])+'<b>'+esc(c[0])+'</b><small>'+esc(c[1])+"</small></div>").join("")+"</div></div>";}
+function crewRow(){if(!C.crewList)return"";return '<div class="crewrow"><p class="eyebrow">Your crew – Turbo\'s best customers</p><div class="cl">'+C.crewList.map(c=>'<div class="cm">'+crewFace(c[0])+'<b>'+esc(c[0])+'</b><small>'+esc(c[1])+"</small></div>").join("")+"</div></div>";}
 
 /* ================= GAME ================= */
 let W=null, pendingSay=null;
@@ -3093,7 +3093,7 @@ Widgets.sneak=function(st,el,ctx){
   el.innerHTML='<div class="sneak"><div class="sn-board" id="snB" style="grid-template-columns:repeat('+Cn+',1fr);aspect-ratio:'+Cn+'/'+R+'"></div><div class="sn-side"><p class="sn-stat" id="snStat"></p>'+
     '<div class="sn-pad"><span></span><button class="btn ghost" data-mv="U" aria-label="Up">▲</button><span></span><button class="btn ghost" data-mv="L" aria-label="Left">◀</button><button class="btn ghost sn-wait" data-mv="W" aria-label="Wait">⏸</button><button class="btn ghost" data-mv="R" aria-label="Right">▶</button><span></span><button class="btn ghost" data-mv="D" aria-label="Down">▼</button><span></span></div>'+
     '<p class="dnd-help">Arrows (or the arrow keys) = one step · ⏸ Wait (or the space bar) = stand still. <span class="sn-red">Red</span> = the guards can see it.</p><button class="btn ghost small" id="snReset">↺ Start again</button></div></div>';
-  const ali=A.crew("Ali","smile");
+  const ali=A.crew("Pixel","smile");
   function draw(flash){const v=vision(t),B=$("#snB",el);let h="";
     for(let r=0;r<R;r++)for(let c=0;c<Cn;c++){const ch=g[r][c],k=r+"_"+c,wall=ch==="#";const gi=v.gs.findIndex(o=>o.pos[0]===r&&o.pos[1]===c);
       h+='<div class="sn-c'+(wall?" wall":"")+(!wall&&v.s.has(k)?" seen":"")+(ch==="G"?" goal":"")+'">'+(wall?'<i>📦</i>':"")+(ch==="G"?'<i>'+esc(st.goal||"🏁")+'</i>':"")+
@@ -3102,7 +3102,7 @@ Widgets.sneak=function(st,el,ctx){
   function reset(){p=S0.slice();t=0;steps=0;draw();}
   function act(m){if(won||busy||locked())return;let np=p;if(m!=="W"){const [dr,dc]=DIR[m];const r=p[0]+dr,c=p[1]+dc;if(r<0||c<0||r>=R||c>=Cn||g[r][c]==="#"){Sfx.tick();return;}np=[r,c];}
     p=np;t++;steps++;Sfx.step();
-    if(vision(t).s.has(p[0]+"_"+p[1])){busy=true;draw("caught");Sfx.alarm();miniFail("A guard saw Ali! Back to the start – no minus points.");setTimeout(()=>{busy=false;if(alive(el))reset();},1300);return;}
+    if(vision(t).s.has(p[0]+"_"+p[1])){busy=true;draw("caught");Sfx.alarm();miniFail("A guard saw Pixel! Back to the start – no minus points.");setTimeout(()=>{busy=false;if(alive(el))reset();},1300);return;}
     if(p[0]===G0[0]&&p[1]===G0[1]){won=true;draw("win");miniWin(ctx,el);return;}draw();}
   el.addEventListener("pointerdown",e=>{const b=e.target.closest("[data-mv]");if(b){e.preventDefault();act(b.dataset.mv);}});
   $("#snReset",el).onclick=()=>{if(!won&&!busy){Sfx.unplace();reset();}};
@@ -3365,7 +3365,7 @@ function solOf(s){
     case"drive":return"<p>Kürzeste Route ("+s.sol.length+" Befehle): <b>"+s.sol.split("").map(x=>({U:"↑",D:"↓",L:"←",R:"→"})[x]).join(" ")+"</b></p><p class=\"muted\">Kein Prüfen-Knopf: Das Auto fährt los mit „Run“. Ein Unfall zählt als Fehlversuch.</p>";
     case"connect":return"<p>"+s.paths.length+" Kabel auf "+s.size+"×"+s.size+" Feldern"+(s.fill?", alle Felder müssen belegt sein":"")+". Lösung siehe Tipp 2 oder im Testmodus „Lösung einsetzen“. Falsche Versuche kosten nichts.</p>";
     case"runner":return"<p>Spurwechsel-Spiel: "+s.seconds+" Sekunden ohne Unfall fahren (◀ ▶ oder Pfeiltasten, Antippen links/rechts). Ein Unfall kostet keine Punkte, es geht einfach von vorne los.</p>";
-    case"sneak":return"<p>Schleich-Spiel: Ali zum Ziel bringen, ohne in ein rotes Sichtfeld zu treten. Jeder Schritt von Ali = ein Schritt der Wachen, ⏸ = warten. Erwischt kostet keine Punkte. Im Testmodus „Lösung einsetzen“.</p>";
+    case"sneak":return"<p>Schleich-Spiel: Pixel zum Ziel bringen, ohne in ein rotes Sichtfeld zu treten. Jeder Schritt von Pixel = ein Schritt der Wachen, ⏸ = warten. Erwischt kostet keine Punkte. Im Testmodus „Lösung einsetzen“.</p>";
     case"rotate":return"<p>Dreh-Rätsel: Rohre antippen, bis das Wasser von "+esc(s.srcIcon||"⚡")+" zu allen "+s.targets.length+" Zielen "+esc(s.icon||"")+" fließt. Keine Minuspunkte.</p>";
     case"crack":return"<p>Code knacken: zufälliger Code aus "+(s.len||3)+" verschiedenen Zahlen (1–"+(s.max||6)+"), grün/gelb/grau als Rückmeldung. Keine Minuspunkte.</p>";
     case"simon":return"<p>Merk-Spiel: Feuersignale der vier Türme nachtippen, "+s.rounds.length+" Runden ("+s.rounds.join(", ")+" Lichter). Fehler kosten keine Punkte, das Signal wird wiederholt.</p>";

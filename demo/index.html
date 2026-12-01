@@ -579,7 +579,7 @@ show(location.hash.slice(1));
 /* ---------- Klänge (Web Audio, keine Dateien nötig) ---------- */
 let ac = null, master, verb, pad = null, sparkleT = null;
 const store = { get: k => { try { return localStorage.getItem(k); } catch (e) { return null; } }, set: (k, v) => { try { localStorage.setItem(k, v); } catch (e) {} } };
-let sfxOn = store.get("lw-sfx") !== "0", bgmWanted = store.get("lw-bgm") === "1";
+let sfxOn = store.get("lw-sfx") !== "0", bgmWanted = store.get("lw-bgm") !== "0";
 const bgmBtn = document.getElementById("bgm"), sfxBtn = document.getElementById("sfx");
 function audio() {
   if (!ac) {

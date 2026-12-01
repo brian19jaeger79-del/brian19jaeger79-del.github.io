@@ -134,7 +134,7 @@ function tHome(){
   const paint=()=>{$("#qs").innerHTML=qs.map((q,i)=>`<div class="q"><div class="qh"><b>${{scale:"Selbsteinschätzung 1–5",open:"Offene Frage",mc:"Quizfrage"}[q.type]}</b><button class="x" data-x="${i}" aria-label="entfernen">✕</button></div>
     <input data-t="${i}" value="${esc(q.text)}" placeholder="Frage (Englisch)">
     ${q.type==="mc"?q.options.map((o,k)=>`<div style="display:flex;gap:8px;margin-top:6px;align-items:center"><input type="radio" name="c${i}" data-c="${i}:${k}" ${q.correct===k?"checked":""} style="width:auto" title="richtige Antwort"><input data-o="${i}:${k}" value="${esc(o)}" placeholder="Antwort ${k+1}${k===0?" (Kreis = richtig)":""}"></div>`).join("")+`<button class="x" data-more="${i}" style="font-size:15px;margin-top:6px">+ Antwort</button>`:""}</div>`).join("")||'<p class="muted">Füge unten mindestens eine Frage hinzu.</p>';
-    $("#qs").querySelectorAll("[data-x]").forEach(b=>b.onclick=()=>{qs.splice(+b.dataset.x,1);paint();});
+    $("#qs").querySelectorAll("[data-x]").forEach(b=>b.onclick=()=>{if(!confirm("Diese Frage aus dem Ticket entfernen?"))return;qs.splice(+b.dataset.x,1);paint();});
     $("#qs").querySelectorAll("[data-t]").forEach(b=>b.oninput=()=>qs[+b.dataset.t].text=b.value);
     $("#qs").querySelectorAll("[data-o]").forEach(b=>b.oninput=()=>{const[i,k]=b.dataset.o.split(":");qs[i].options[k]=b.value;});
     $("#qs").querySelectorAll("[data-c]").forEach(b=>b.onchange=()=>{const[i,k]=b.dataset.c.split(":");qs[i].correct=+k;});
