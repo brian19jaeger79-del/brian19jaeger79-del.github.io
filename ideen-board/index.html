@@ -140,7 +140,7 @@ body.dropping .dropov{display:grid}
 /* ---------- Layouts ---------- */
 .stage{padding:6px max(2vw,12px) 120px}
 .cols{display:flex;gap:16px;align-items:flex-start;overflow-x:auto;padding-bottom:20px;scroll-snap-type:x proximity}
-.col{flex:0 0 300px;background:rgba(255,255,255,.22);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);border-radius:20px;padding:10px;scroll-snap-align:start}
+.col{position:relative;flex:0 0 300px;background:rgba(255,255,255,.22);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);border-radius:20px;padding:10px;scroll-snap-align:start}
 body.th-papier .col{background:rgba(122,92,255,.07)}
 .col .ch{display:flex;align-items:center;gap:6px;padding:4px 6px 10px;color:var(--hdr)}
 .col .ch h2{flex:1;margin:0;font:600 19px Fredoka;text-shadow:0 2px 8px rgba(0,0,0,.2)}
@@ -191,6 +191,20 @@ body.th-farbe.light .bhead h1,body.th-farbe.light .col .ch h2{text-shadow:none}
 .itb .dot[aria-pressed=true]{box-shadow:0 0 0 2px var(--acc2)}
 .itb .t{border:0;background:rgba(36,32,58,.08);border-radius:8px;padding:5px 8px;cursor:pointer;font-weight:800;font-size:13px}
 .itb .ok{background:var(--acc2);color:#fff}
+.col .ch h2:empty::before{content:attr(data-ph);opacity:.55;font-weight:500}
+.col .ch h2.ff-serif{font-family:"Playfair Display",Georgia,serif;font-weight:700}.col .ch h2.ff-hand{font-family:Caveat,cursive;font-weight:700;font-size:26px}.col .ch h2.ff-mono{font-family:ui-monospace,Consolas,monospace;font-weight:700}
+.col .ch h2.sz-s{font-size:15px}.col .ch h2.sz-l{font-size:25px}.col .ch h2.sz-xl{font-size:33px;line-height:1.1}.col .ch h2.ff-hand.sz-l{font-size:34px}.col .ch h2.ff-hand.sz-xl{font-size:44px}
+.col.tinted{backdrop-filter:none;-webkit-backdrop-filter:none}.col.tinted .ch h2{text-shadow:none;color:#24203a}
+.col .cgrip{cursor:grab;font-size:18px;opacity:.55;color:var(--hdr);padding:0 2px;touch-action:none;user-select:none}.col:hover .cgrip{opacity:1}
+.colghost{opacity:.85;box-shadow:0 20px 50px rgba(0,0,0,.35);border-radius:20px}.colhole{opacity:.35;outline:3px dashed rgba(255,255,255,.8);outline-offset:-3px}
+.cres{position:absolute;top:0;right:-8px;width:16px;height:100%;cursor:ew-resize;touch-action:none;display:grid;place-items:center;z-index:3}
+.cres i{font-style:normal;font-weight:900;font-size:13px;background:#fff;color:var(--acc2);border-radius:8px;padding:6px 1px;box-shadow:0 2px 8px rgba(0,0,0,.25);opacity:0;transition:opacity .15s}
+.col:hover .cres i,.col.sizing .cres i{opacity:1}
+@media(hover:none){.cres i{opacity:.8}}
+.ctb{display:grid;gap:5px;background:#fff;color:var(--ink);border-radius:14px;padding:8px;margin:0 0 10px;box-shadow:0 8px 24px rgba(0,0,0,.2)}
+.ctb .irow{display:flex;flex-wrap:wrap;gap:5px;align-items:center}.ctb .il{font-size:11px;font-weight:800;text-transform:uppercase;color:#8a85a3;width:52px}
+.ctb .t{border:0;background:rgba(36,32,58,.08);border-radius:8px;padding:5px 8px;cursor:pointer;font-weight:800;font-size:13px}.ctb .fnt[aria-pressed=true]{background:var(--acc2);color:#fff}.ctb .ok{background:var(--acc2);color:#fff}.ctb .sp{flex:1}
+.ctb .dot{width:22px;height:22px;border-radius:50%;border:2px solid #fff;box-shadow:0 0 0 1px rgba(0,0,0,.2);cursor:pointer;padding:0}.ctb .dot.sm{width:18px;height:18px}.ctb .dot[aria-pressed=true]{box-shadow:0 0 0 2px var(--acc2)}
 .col .ch h2[contenteditable]{cursor:text;border-radius:8px;padding:2px 6px;margin:-2px -6px;outline:none}
 .col .ch h2[contenteditable]:hover{background:rgba(255,255,255,.18)}
 .col .ch h2[contenteditable]:focus{background:rgba(255,255,255,.92);color:var(--ink);text-shadow:none}
@@ -402,7 +416,7 @@ function teacherHome(folder){
   $$("#nl [data-l]").forEach(b=>b.onclick=()=>{lay=b.dataset.l;$$("#nl [data-l]").forEach(x=>x.setAttribute("aria-pressed",x===b));});
   $$("#nth [data-t]").forEach(b=>b.onclick=()=>{th=b.dataset.t;$$("#nth [data-t]").forEach(x=>x.setAttribute("aria-pressed",x===b));});
   $("#mk").onclick=async()=>{const title=$("#nt").value.trim()||"Unser Board",fo=folder||($("#nfo")?$("#nfo").value:"");$("#mk").disabled=true;
-    const cfg={title,desc:"",layout:lay,theme:th,cols:[{id:rid("c"),title:"Ideen"},{id:rid("c"),title:"Fragen"},{id:rid("c"),title:"Ergebnisse"}],allowPost:true,showNames:true,likes:true,comments:true,locked:false,sort:"new"};
+    const cfg={title,desc:"",layout:lay,theme:th,cols:[{id:rid("c"),title:""},{id:rid("c"),title:""},{id:rid("c"),title:""}],allowPost:true,showNames:true,likes:true,comments:true,locked:false,sort:"new"};
     try{const j=await LW.tools("create",{kind:"board",config:cfg});const l=LW.load(MINE,[]);l.unshift({code:j.code,secret:j.secret,title,at:Date.now(),folder:fo||undefined});LW.save(MINE,l.slice(0,200));S.pop&&S.pop();location.hash="board/"+j.code;}
     catch(e){$("#mk").disabled=false;$("#err").textContent="⚠️ "+(e.message==="setup"?"Das Ideen-Board braucht das Lerngalaxie-Script.":e.message);}};
   $$("[data-mv]").forEach(sel=>sel.onchange=()=>{const l=LW.load(MINE,[]),m=l.find(x=>x.code===sel.dataset.mv);if(!m)return;m.folder=sel.value||undefined;LW.save(MINE,l);toast(sel.value?"📁 nach „"+sel.value+"“ verschoben":"📂 aus dem Ordner genommen");teacherHome(folder);});
@@ -734,26 +748,70 @@ const maxOrd=col=>Math.max(0,...cards().filter(x=>x.data.col===col).map(x=>x.dat
 
 /* ================= Layout: Spalten ================= */
 function rCols(st){
-  const c=B.cfg,cs=cards();if(!c.cols||!c.cols.length)c.cols=[{id:rid("c"),title:"Ideen"}];
+  const c=B.cfg,cs=cards();if(!c.cols||!c.cols.length)c.cols=[{id:rid("c"),title:""}];
   const first=c.cols[0].id;
   st.innerHTML=`<div class="cols">${c.cols.map((col,ci)=>{const list=cs.filter(x=>(x.data.col||first)===col.id||(!c.cols.some(k=>k.id===x.data.col)&&col.id===first)).sort((a,b)=>(a.data.ord||0)-(b.data.ord||0)||a.time-b.time);
-    return `<section class="col" data-col="${col.id}"><div class="ch"><h2 ${B.teacher?`contenteditable="true" spellcheck="false" data-ct="${col.id}" title="Zum Umbenennen einfach hineinklicken"`:""}>${esc(col.title)}</h2>${B.teacher?`<span class="cbtn"><button data-cl="${ci}" title="nach links">◀</button><button data-cr="${ci}" title="nach rechts">▶</button><button data-cdel="${col.id}" title="Spalte löschen">🗑</button></span>`:""}</div>
-    <div class="list">${list.map(x=>cardHtml(x)).join("")}</div>${canPost()?`<button class="addc" data-add="${col.id}">＋ Karte</button>`:""}</section>`;}).join("")}${B.teacher?`<button class="addcol" id="addcol">＋ Spalte</button>`:""}</div>`;
+    return `<section class="col ${col.bg?"tinted":""}" data-col="${col.id}" style="${col.w?`flex-basis:${col.w}px;`:""}${col.bg?`background:${col.bg};`:""}"><div class="ch">${B.teacher?`<span class="cgrip" title="Spalte verschieben (ziehen)">⠿</span>`:""}<h2 class="${col.ff?"ff-"+col.ff:""} ${col.sz?"sz-"+col.sz:""}" style="${col.tc?`color:${col.tc};`:""}" data-ph="Spalte ${ci+1} – Überschrift …" ${B.teacher?`contenteditable="true" spellcheck="false" data-ct="${col.id}" title="Hineinklicken: umbenennen und gestalten"`:""}>${esc(col.title)}</h2>${B.teacher?`<span class="cbtn"><button data-cdel="${col.id}" title="Spalte löschen">🗑</button></span>`:""}</div>
+    <div class="list">${list.map(x=>cardHtml(x)).join("")}</div>${canPost()?`<button class="addc" data-add="${col.id}">＋ Karte</button>`:""}${B.teacher?`<span class="cres" title="Breite ändern (ziehen)"><i>⇔</i></span>`:""}</section>`;}).join("")}${B.teacher?`<button class="addcol" id="addcol">＋ Spalte</button>`:""}</div>`;
   bindCards(st);
   $$("[data-add]",st).forEach(b=>b.onclick=()=>quickAdd({col:b.dataset.add}));
   $$(".card",st).forEach(el=>el.addEventListener("click",ev=>cardClick(el,ev)));
   if(B.teacher){
-    $("#addcol").onclick=()=>{const id=rid("c");updCfg({cols:c.cols.concat({id,title:"Neue Spalte"})});const h=$(`[data-ct="${id}"]`);if(h){h.focus();const r=document.createRange();r.selectNodeContents(h);getSelection().removeAllRanges();getSelection().addRange(r);}};
-    $$("[data-ct]",st).forEach(h=>{const id=h.dataset.ct;h.onfocus=()=>{EDITING=true;};
-      h.onkeydown=ev=>{if(ev.key==="Enter"){ev.preventDefault();h.blur();}if(ev.key==="Escape"){h.textContent=c.cols.find(x=>x.id===id).title;h.blur();}};
-      h.onblur=()=>{EDITING=false;const v=h.innerText.replace(/\s+/g," ").trim().slice(0,60),col=c.cols.find(x=>x.id===id);if(!col)return;if(!v){h.textContent=col.title;return;}if(v!==col.title)updCfg({cols:c.cols.map(x=>x.id===id?Object.assign({},x,{title:v}):x)});};});
+    $("#addcol").onclick=()=>{const id=rid("c");updCfg({cols:c.cols.concat({id,title:""})});const h=$(`[data-ct="${id}"]`);if(h){h.scrollIntoView({inline:"nearest"});h.focus();}};
+    $$("[data-ct]",st).forEach(h=>colTitleEdit(h,c));
     $$("[data-cdel]",st).forEach(b=>b.onclick=()=>{const col=c.cols.find(x=>x.id===b.dataset.cdel),n=cs.filter(x=>x.data.col===col.id).length;
       if(c.cols.length<2)return toast("Eine Spalte muss bleiben.");
-      if(!confirm(`Spalte „${col.title}“ löschen?`+(n?`\n\nIhre ${n} Karte(n) wandern in die erste Spalte.`:"")))return;
+      if(!confirm(`Spalte „${col.title||"ohne Überschrift"}“ löschen?`+(n?`\n\nIhre ${n} Karte(n) wandern in die erste Spalte.`:"")))return;
       const rest=c.cols.filter(x=>x.id!==col.id);updCfg({cols:rest});cs.filter(x=>x.data.col===col.id).forEach(x=>save({id:x.id,name:x.name,data:Object.assign({},x.data,{col:rest[0].id})},{quiet:true}));});
-    $$("[data-cl]",st).forEach(b=>b.onclick=()=>{const i=+b.dataset.cl;if(i<1)return;const a=c.cols.slice();[a[i-1],a[i]]=[a[i],a[i-1]];updCfg({cols:a});});
-    $$("[data-cr]",st).forEach(b=>b.onclick=()=>{const i=+b.dataset.cr;if(i>=c.cols.length-1)return;const a=c.cols.slice();[a[i+1],a[i]]=[a[i],a[i+1]];updCfg({cols:a});});}
+    colDrag(st,c);colResize(st,c);}
   dragCols(st);
+}
+/* Spaltenüberschrift: umbenennen + Schrift/Größe/Farbe/Spaltenfarbe */
+const CBG=["","rgba(255,255,255,.75)","rgba(255,243,168,.8)","rgba(255,214,224,.8)","rgba(205,245,223,.8)","rgba(207,232,255,.8)","rgba(228,219,255,.8)","rgba(36,32,58,.55)"];
+function colTitleEdit(h,c){
+  const id=h.dataset.ct;let tb=null,st0=null;
+  const col=()=>c.cols.find(x=>x.id===id);
+  h.addEventListener("focus",()=>{EDITING=true;const k=col();st0={ff:k.ff||"",sz:k.sz||"",tc:k.tc||"",bg:k.bg||""};const cur=Object.assign({},st0);
+    tb=document.createElement("div");tb.className="ctb";
+    tb.innerHTML=`<div class="irow">${[["","Rund","Fredoka"],["serif","Serif","Playfair Display"],["hand","Hand","Caveat"],["mono","Mono","ui-monospace"]].map(([kk,t,f])=>`<button class="t fnt" data-ff="${kk}" style="font-family:'${f}'" aria-pressed="${cur.ff===kk}">${t}</button>`).join("")}<button class="t" data-sz="-">A−</button><button class="t" data-sz="+">A+</button></div>
+      <div class="irow"><span class="il">Schrift</span>${["","#ffffff","#24203a","#e0322b","#7a5cff","#2f8fe0","#16a06a","#ff7a1a"].map(x=>`<button class="dot sm" data-tc="${x}" style="background:${x||"conic-gradient(#24203a 0 50%,#fff 0)"}" aria-pressed="${cur.tc===x}"></button>`).join("")}</div>
+      <div class="irow"><span class="il">Spalte</span>${CBG.map(x=>`<button class="dot" data-bg="${x}" style="background:${x||"repeating-linear-gradient(45deg,#ddd 0 4px,#fff 4px 8px)"}" aria-pressed="${cur.bg===x}" title="${x?"Spaltenfarbe":"durchsichtig"}"></button>`).join("")}<span class="sp"></span><button class="t ok" data-x="ok">✓</button></div>`;
+    h.closest(".ch").after(tb);const sec=h.closest(".col"),SZ=["s","","l","xl"];
+    const apply=()=>{h.className=(cur.ff?"ff-"+cur.ff:"")+" "+(cur.sz?"sz-"+cur.sz:"");h.style.color=cur.tc||"";sec.style.background=cur.bg||"";sec.classList.toggle("tinted",!!cur.bg);h._cur=cur;};
+    tb.addEventListener("pointerdown",ev=>ev.preventDefault());
+    tb.onclick=ev=>{const b=ev.target.closest("button");if(!b)return;
+      if(b.dataset.ff!=null){cur.ff=b.dataset.ff;$$("[data-ff]",tb).forEach(x=>x.setAttribute("aria-pressed",x===b));}
+      if(b.dataset.sz){cur.sz=SZ[Math.max(0,Math.min(3,SZ.indexOf(cur.sz)+(b.dataset.sz==="+"?1:-1)))];}
+      if(b.dataset.tc!=null){cur.tc=b.dataset.tc;$$("[data-tc]",tb).forEach(x=>x.setAttribute("aria-pressed",x===b));}
+      if(b.dataset.bg!=null){cur.bg=b.dataset.bg;$$("[data-bg]",tb).forEach(x=>x.setAttribute("aria-pressed",x===b));}
+      if(b.dataset.x==="ok"){h.blur();return;}apply();};
+    h._cur=cur;});
+  h.addEventListener("keydown",ev=>{if(ev.key==="Enter"){ev.preventDefault();h.blur();}if(ev.key==="Escape"){h.textContent=col().title;h._cur=st0;h.blur();}});
+  h.addEventListener("blur",()=>{EDITING=false;if(tb){tb.remove();tb=null;}const k=col();if(!k)return;const v=h.innerText.replace(/\s+/g," ").trim().slice(0,60),cur=h._cur||{};
+    const nk=Object.assign({},k,{title:v,ff:cur.ff||undefined,sz:cur.sz||undefined,tc:cur.tc||undefined,bg:cur.bg||undefined});
+    if(JSON.stringify(nk)!==JSON.stringify(k))updCfg({cols:c.cols.map(x=>x.id===id?nk:x)});});
+}
+/* Spalten per Ziehen umsortieren */
+function colDrag(st,c){
+  $$(".cgrip",st).forEach(g=>g.addEventListener("pointerdown",ev=>{ev.preventDefault();const sec=g.closest(".col"),wrap=sec.parentElement,r=sec.getBoundingClientRect(),sx=ev.clientX;
+    const ghost=sec.cloneNode(true);ghost.classList.add("colghost");Object.assign(ghost.style,{position:"fixed",left:r.left+"px",top:r.top+"px",width:r.width+"px",height:r.height+"px",pointerEvents:"none",zIndex:60});document.body.append(ghost);
+    sec.classList.add("colhole");DRAG=true;let idx=c.cols.findIndex(x=>x.id===sec.dataset.col);
+    const mv=me=>{ghost.style.transform=`translateX(${me.clientX-sx}px) rotate(1.5deg)`;const others=$$(".col",wrap).filter(x=>x!==sec);let before=null;
+      for(const o of others){const rr=o.getBoundingClientRect();if(me.clientX<rr.left+rr.width/2){before=o;break;}}
+      if(before)wrap.insertBefore(sec,before);else{const add=$("#addcol",wrap);add?wrap.insertBefore(sec,add):wrap.append(sec);}
+      const sc=wrap.getBoundingClientRect();if(me.clientX>sc.right-60)wrap.scrollLeft+=14;if(me.clientX<sc.left+60)wrap.scrollLeft-=14;};
+    const up=()=>{removeEventListener("pointermove",mv);removeEventListener("pointerup",up);removeEventListener("pointercancel",up);ghost.remove();sec.classList.remove("colhole");DRAG=false;
+      const order=$$(".col",wrap).map(x=>x.dataset.col),nc=order.map(id=>c.cols.find(x=>x.id===id)).filter(Boolean);
+      if(order.join()!==c.cols.map(x=>x.id).join())updCfg({cols:nc},true);};
+    addEventListener("pointermove",mv);addEventListener("pointerup",up);addEventListener("pointercancel",up);}));
+}
+/* Spaltenbreite ziehen */
+function colResize(st,c){
+  $$(".cres",st).forEach(g=>g.addEventListener("pointerdown",ev=>{ev.preventDefault();ev.stopPropagation();const sec=g.closest(".col"),w0=sec.offsetWidth,sx=ev.clientX;DRAG=true;sec.classList.add("sizing");
+    const mv=me=>{sec.style.flexBasis=Math.max(200,Math.min(760,w0+me.clientX-sx))+"px";};
+    const up=()=>{removeEventListener("pointermove",mv);removeEventListener("pointerup",up);removeEventListener("pointercancel",up);DRAG=false;sec.classList.remove("sizing");
+      const w=Math.round(parseFloat(sec.style.flexBasis));updCfg({cols:c.cols.map(x=>x.id===sec.dataset.col?Object.assign({},x,{w}):x)},true);};
+    addEventListener("pointermove",mv);addEventListener("pointerup",up);addEventListener("pointercancel",up);}));
 }
 /* Ziehen zwischen Spalten (Maus, Finger, Stift) */
 function dragCols(st){
@@ -1003,7 +1061,7 @@ document.addEventListener("paste",e=>{if(!B||!B.cfg||document.querySelector(".ov
   if(/^https?:\/\/\S+$/.test(t))edit(null,{link:t});else edit(null,{text:t.slice(0,3000)});});
 
 route();
-LW.help("Ideen-Board – so geht's","Eine Pinnwand wie Padlet oder TaskCards – für Brainstorming, Ergebnissicherung, Linksammlungen und Mindmaps.",LW.steps([["Board anlegen","Ordner (z. B. Klasse) öffnen → Titel, Ansicht und Hintergrund wählen → „Board erstellen“. Boards lassen sich später per Auswahlfeld in andere Ordner verschieben."],["Klasse einladen","Oben auf „📲 Code“ tippen: QR-Code und Code erscheinen groß für den Beamer."],["Mitmachen","Schüler scannen den QR-Code, geben ihren Vornamen ein und pinnen Karten: Text, Farbe, Link/YouTube, Bild."],["Gestalten","Über „Ansicht ▾“ jederzeit zwischen Spalten, freier Pinnwand, Mindmap und Kachel-Wand wechseln – die Karten bleiben erhalten."]])+`<h3>Ansichten</h3><ul><li><b>🗂️ Spalten:</b> wie TaskCards. Spaltennamen direkt anklicken und umschreiben; Karten per Ziehen umsortieren.</li><li><b>📌 Pinnwand frei:</b> Karten frei verschieben; als Lehrkraft mit „🔗 Verbinden“ zwei Karten antippen = Pfeil. Pfeil antippen → Richtung, gestrichelt, animiert, Farbe, Dicke, Beschriftung.</li><li><b>🧠 Mindmap:</b> Karten frei ziehen – auf eine andere Karte fallen lassen = dort anhängen. ＋ = neuer Ast. Ast antippen → gestalten wie Pfeile. „✨ Ordnen“ sortiert alles wieder automatisch.</li><li><b>🧱 Kachel-Wand:</b> alle Karten als Kacheln, neueste oder älteste zuerst.</li></ul><h3>Tipps</h3><ul><li><b>⚙️ Einstellungen:</b> Arbeitsauftrag, Hintergrund, Likes/Kommentare, Namen, Board sperren.</li><li>Schüler können nur ihre <b>eigenen</b> Karten bearbeiten, verschieben und löschen – du alle.</li><li>„⛶ Beamer“ blendet die Menüleiste aus.</li><li><b>Direkt bearbeiten:</b> In eine eigene Karte klicken und lostippen – unten erscheinen Kartenfarbe, Schriftart/-größe/-farbe der Überschrift, 📎 Bild/Datei, 🔗 Link, ➰ Verbinden, ⤢ großer Editor und ✓ Fertig. Daneben klicken speichert, Esc bricht ab.</li><li><b>Größe ändern:</b> Auf der freien Pinnwand und in der Mindmap an der Ecke unten rechts ziehen.</li><li><b>Zoomen & Verschieben:</b> zwei Finger auseinander/zusammen (iPad, Trackpad) oder Strg + Mausrad; leere Fläche ziehen = Ansicht verschieben.</li><li><b>Linien:</b> mit der Maus drüberfahren → „Bearbeiten“; anklicken → Richtung, gestrichelt, animiert, Farbe, Dicke, Text. 💾 schließt und speichert.</li><li><b>Hineinziehen:</b> Bilder, PDFs, Word-/PowerPoint-Dateien, Videos, Links oder Text einfach aufs Board ziehen (oder mit Strg+V einfügen) – an der Stelle, wo du loslässt. Dateien landen in deinem Google Drive (Ordner „Lerngalaxie – Ideen-Board Uploads“) und bekommen eine Vorschau.</li><li>Bilder werden automatisch verkleinert.</li></ul>`);
+LW.help("Ideen-Board – so geht's","Eine Pinnwand wie Padlet oder TaskCards – für Brainstorming, Ergebnissicherung, Linksammlungen und Mindmaps.",LW.steps([["Board anlegen","Ordner (z. B. Klasse) öffnen → Titel, Ansicht und Hintergrund wählen → „Board erstellen“. Boards lassen sich später per Auswahlfeld in andere Ordner verschieben."],["Klasse einladen","Oben auf „📲 Code“ tippen: QR-Code und Code erscheinen groß für den Beamer."],["Mitmachen","Schüler scannen den QR-Code, geben ihren Vornamen ein und pinnen Karten: Text, Farbe, Link/YouTube, Bild."],["Gestalten","Über „Ansicht ▾“ jederzeit zwischen Spalten, freier Pinnwand, Mindmap und Kachel-Wand wechseln – die Karten bleiben erhalten."]])+`<h3>Ansichten</h3><ul><li><b>🗂️ Spalten:</b> wie TaskCards. Neue Boards starten mit leeren Spalten. Überschrift anklicken → Text tippen, darunter Schriftart, A−/A+, Schriftfarbe und Spaltenfarbe wählen. Spalten am Griff ⠿ ziehen = umsortieren; am rechten Rand ⇔ ziehen = breiter/schmaler. Karten per Ziehen umsortieren.</li><li><b>📌 Pinnwand frei:</b> Karten frei verschieben; als Lehrkraft mit „🔗 Verbinden“ zwei Karten antippen = Pfeil. Pfeil antippen → Richtung, gestrichelt, animiert, Farbe, Dicke, Beschriftung.</li><li><b>🧠 Mindmap:</b> Karten frei ziehen – auf eine andere Karte fallen lassen = dort anhängen. ＋ = neuer Ast. Ast antippen → gestalten wie Pfeile. „✨ Ordnen“ sortiert alles wieder automatisch.</li><li><b>🧱 Kachel-Wand:</b> alle Karten als Kacheln, neueste oder älteste zuerst.</li></ul><h3>Tipps</h3><ul><li><b>⚙️ Einstellungen:</b> Arbeitsauftrag, Hintergrund, Likes/Kommentare, Namen, Board sperren.</li><li>Schüler können nur ihre <b>eigenen</b> Karten bearbeiten, verschieben und löschen – du alle.</li><li>„⛶ Beamer“ blendet die Menüleiste aus.</li><li><b>Direkt bearbeiten:</b> In eine eigene Karte klicken und lostippen – unten erscheinen Kartenfarbe, Schriftart/-größe/-farbe der Überschrift, 📎 Bild/Datei, 🔗 Link, ➰ Verbinden, ⤢ großer Editor und ✓ Fertig. Daneben klicken speichert, Esc bricht ab.</li><li><b>Größe ändern:</b> Auf der freien Pinnwand und in der Mindmap an der Ecke unten rechts ziehen.</li><li><b>Zoomen & Verschieben:</b> zwei Finger auseinander/zusammen (iPad, Trackpad) oder Strg + Mausrad; leere Fläche ziehen = Ansicht verschieben.</li><li><b>Linien:</b> mit der Maus drüberfahren → „Bearbeiten“; anklicken → Richtung, gestrichelt, animiert, Farbe, Dicke, Text. 💾 schließt und speichert.</li><li><b>Hineinziehen:</b> Bilder, PDFs, Word-/PowerPoint-Dateien, Videos, Links oder Text einfach aufs Board ziehen (oder mit Strg+V einfügen) – an der Stelle, wo du loslässt. Dateien landen in deinem Google Drive (Ordner „Lerngalaxie – Ideen-Board Uploads“) und bekommen eine Vorschau.</li><li>Bilder werden automatisch verkleinert.</li></ul>`);
 }
 </script>
 </body>
