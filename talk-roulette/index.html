@@ -116,6 +116,7 @@ body.full .xfull{display:block}
           <button class="btn dark" id="pause" disabled>⏸ Pause</button>
           <button class="btn dark" id="plus" disabled>+15 s</button>
           <button class="btn dark" id="say" disabled>🔈 Read topic</button>
+          <button class="btn dark" id="mus"></button>
         </div>
       </div>
     </div>
@@ -247,17 +248,50 @@ function landed(){
 }
 $("#say").onclick=()=>topic&&LW.say(topic.t.replace(/^…/,"Would you rather"),"en-GB");
 
+/* ---------- Hintergrundmusik (eigene Kompositionen, live erzeugt) ---------- */
+const BGM=(()=>{let ac=null,master=null,timer=null,mode=null,step=0,next=0;
+  const f=m=>440*Math.pow(2,(m-69)/12);
+  const init=()=>{if(!ac){const A=window.AudioContext||window.webkitAudioContext;if(!A)return false;ac=new A();master=ac.createGain();master.gain.value=0;master.connect(ac.destination);}if(ac.state!=="running")ac.resume();return true;};
+  const note=(m,t,d,type,vol,att)=>{const o=ac.createOscillator(),g=ac.createGain();o.type=type;o.frequency.value=f(m);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+(att||.008));g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g);g.connect(master);o.start(t);o.stop(t+d+.05);};
+  const hat=(t,vol)=>{const n=ac.sampleRate*.05,b=ac.createBuffer(1,n,ac.sampleRate),d=b.getChannelData(0);for(let i=0;i<n;i++)d[i]=(Math.random()*2-1)*(1-i/n);const s=ac.createBufferSource(),h=ac.createBiquadFilter(),g=ac.createGain();s.buffer=b;h.type="highpass";h.frequency.value=7000;g.gain.value=vol;s.connect(h);h.connect(g);g.connect(master);s.start(t);};
+  /* THINK: verspielte Quiz-Show-Nachdenkmusik (eigene Melodie), 132 bpm */
+  const TH={bpm:132,bars:[[57,[69,72,76,72,69,72,76,79]],[53,[65,69,72,69,65,69,72,76]],[48,[64,67,72,67,64,67,72,74]],[55,[62,67,71,67,62,67,71,74]],
+    [57,[69,null,76,null,74,72,71,69]],[53,[65,null,72,null,71,69,67,65]],[50,[62,65,69,72,71,69,67,65]],[55,[67,null,71,null,74,null,79,null]]]};
+  /* TALK: ganz leiser Lounge-Teppich (Cmaj7 – Am7 – Fmaj7 – G6), 76 bpm */
+  const TK={bpm:76,ch:[[48,[60,64,67,71]],[45,[60,64,67,69]],[41,[60,65,69,72]],[43,[62,67,71,64]]]};
+  function tick(){if(!mode)return;const now=ac.currentTime;
+    while(next<now+.25){
+      if(mode==="think"){const e=60/TH.bpm/2,bar=TH.bars[Math.floor(step/8)%8],i=step%8;
+        if(bar[1][i]!=null)note(bar[1][i],next,e*.9,"triangle",.16);
+        if(i%2===0)note(bar[0]-12+(i===4?7:0),next,e*1.6,"sine",.22);
+        if(i%2===1)hat(next,.05);
+        if(i===0&&Math.floor(step/8)%2===0)note(bar[1][0]+12,next,e*.5,"square",.025);
+        next+=e;}
+      else{const q=60/TK.bpm,c=TK.ch[Math.floor(step/8)%4],i=step%8;
+        if(i===0){c[1].forEach(m=>note(m,next,q*8,"sine",.05,1.2));note(c[0]-12,next,q*8,"sine",.07,.6);}
+        if(i%2===0)note(c[1][(i/2+Math.floor(step/8))%4]+12,next,q*2.2,"triangle",.025,.05);
+        next+=q;}
+      step++;}
+  }
+  function play(m){if(!st.music||!LW.soundOn)return stop();if(!init())return;if(mode===m)return;mode=m;step=0;next=ac.currentTime+.08;
+    const g=master.gain;g.cancelScheduledValues(ac.currentTime);g.setValueAtTime(g.value,ac.currentTime);g.linearRampToValueAtTime(m==="think"?.5:.42,ac.currentTime+.6);
+    clearInterval(timer);timer=setInterval(tick,60);tick();}
+  function stop(fade){if(!ac||!mode){mode=null;return;}const g=master.gain,t=ac.currentTime,d=fade||.4;g.cancelScheduledValues(t);g.setValueAtTime(g.value,t);g.linearRampToValueAtTime(0,t+d);mode=null;setTimeout(()=>{if(!mode)clearInterval(timer);},d*1000+300);}
+  return{play,stop,get on(){return !!mode;}};})();
+if(st.music===undefined)st.music=true;
+const pm=()=>{$("#mus").textContent=st.music?"🎵 Musik an":"🔇 Musik aus";$("#mus").setAttribute("aria-pressed",st.music);};
+$("#mus").onclick=()=>{st.music=!st.music;save();pm();if(!st.music)BGM.stop();else if(timer&&!paused)BGM.play(phase==="prep"?"think":"talk");S.tap();};pm();
 /* ---------- Uhr ---------- */
 let phase="idle",left=0,total=0,timer=null,paused=false;
 const fmt=s=>Math.floor(s/60)+":"+String(s%60).padStart(2,"0");
 function draw(){$("#tt").textContent=fmt(Math.max(0,left));const k=total?left/total:1;$("#arc").style.strokeDashoffset=326.7*(1-k);
   $("#arc").style.stroke=phase==="prep"?"#7fd3ff":left<=10&&phase==="talk"?"#ff4d63":"#e6be5a";$("#ph").textContent=phase==="prep"?"think":"talk";}
 function resetClock(){stopClock();const m=MODES[st.mode];phase=m.prep?"prep":"talk";left=total=m.prep||m.talk;draw();}
-function stopClock(){clearInterval(timer);timer=null;paused=false;$("#pause").textContent="⏸ Pause";live(false);LW.wake(false);}
+function stopClock(){clearInterval(timer);timer=null;BGM.stop();paused=false;$("#pause").textContent="⏸ Pause";live(false);LW.wake(false);}
 function live(on){$("#onair").classList.toggle("live",on);}
 $("#start").onclick=()=>{if(!topic)return;resetClock();run();$("#start").disabled=true;$("#hub").disabled=true;$("#pause").disabled=false;$("#plus").disabled=false;};
 function run(){
-  if(phase==="talk")goLive();else S.beep(660);
+  if(phase==="talk")goLive();else{S.beep(660);BGM.play("think");}
   LW._wantWake=true;LW.wake(true);
   timer=setInterval(()=>{if(paused)return;left--;
     if(phase==="prep"&&left<=3&&left>0)S.beep(660);
@@ -265,12 +299,12 @@ function run(){
     if(left<=0){if(phase==="prep"){phase="talk";left=total=MODES[st.mode].talk;goLive();}else{finish();return;}}
     draw();},1000);draw();
 }
-function goLive(){S.go();live(true);$("#stage").classList.remove("flash");void $("#stage").offsetWidth;$("#stage").classList.add("flash");}
+function goLive(){S.go();BGM.stop(.3);setTimeout(()=>{if(timer&&!paused&&phase==="talk")BGM.play("talk");},700);live(true);$("#stage").classList.remove("flash");void $("#stage").offsetWidth;$("#stage").classList.add("flash");}
 function finish(){stopClock();left=0;phase="done";draw();$("#ph").textContent="time!";S.horn();setTimeout(()=>S.applause(),500);
   $("#start").disabled=false;$("#start").textContent="↻ Same topic again";$("#hub").disabled=false;$("#pause").disabled=true;$("#plus").disabled=true;
   $("#cat").textContent="⏱ Time's up! · "+topic.c;
   hist.unshift((speaker||"–")+" · "+topic.t);$("#hist").innerHTML=hist.slice(0,12).map(esc).join("<br>");}
-$("#pause").onclick=()=>{paused=!paused;$("#pause").textContent=paused?"▶ Weiter":"⏸ Pause";live(!paused&&phase==="talk");};
+$("#pause").onclick=()=>{paused=!paused;if(paused)BGM.stop(.3);else BGM.play(phase==="prep"?"think":"talk");$("#pause").textContent=paused?"▶ Weiter":"⏸ Pause";live(!paused&&phase==="talk");};
 $("#plus").onclick=()=>{left+=15;total=Math.max(total,left);draw();S.pop();};
 addEventListener("keydown",e=>{if(e.target.matches("input,textarea,select"))return;if(e.code==="Space"){e.preventDefault();if(!$("#start").disabled)$("#start").click();else spin();}if(e.key==="Escape")setFull(false);});
 resetClock();
