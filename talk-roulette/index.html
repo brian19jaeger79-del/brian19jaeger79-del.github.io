@@ -128,7 +128,6 @@ body.full .xfull{display:block}
         <div class="btns">
           <button class="btn red big" id="start" disabled>▶ Start</button>
           <button class="btn dark" id="pause" disabled>⏸ Pause</button>
-                    <button class="btn dark" id="say" disabled>🔈 Read topic</button>
         </div>
       </div>
       <div class="times" id="times"><span>🧠 Think</span><button data-t="prep" data-v="-15">−</button><b id="tPrep"></b><button data-t="prep" data-v="15">+</button>
@@ -241,7 +240,7 @@ buildWheel();
 let spinning=false;
 function canSpin(){return !spinning;}
 function spin(){
-  if(!canSpin())return;stopClock();spinning=true;$("#hub").disabled=true;["start","pause","say"].forEach(id=>$("#"+id).disabled=true);
+  if(!canSpin())return;stopClock();spinning=true;$("#hub").disabled=true;["start","pause"].forEach(id=>$("#"+id).disabled=true);
   const f=pool(),win=LW.pick(f);used.add(win.t);topic=win;
   const ns=names();let target;
   if(ns){let free=POCK.filter(p=>!spoken.has(p.l));if(!free.length){spoken.clear();free=POCK;}target=LW.pick(free);spoken.add(target.l);speaker=target.l;}
@@ -274,13 +273,13 @@ function spin(){
 $("#hub").onclick=spin;
 $("#card").onclick=()=>{if(canSpin()&&!timer)spin();};
 function landed(){
-  spinning=false;$("#hub").disabled=false;$("#stage").classList.remove("spin");$("#start").disabled=false;$("#say").disabled=false;$("#start").textContent="▶ Start";
+  spinning=false;$("#hub").disabled=false;$("#stage").classList.remove("spin");$("#start").disabled=false;$("#start").textContent="▶ Start";
   $("#cat").textContent=topic.c;$("#topic").textContent=topic.t;void $("#card").offsetWidth;$("#card").classList.add("flip");
   S.bell();setTimeout(()=>S.jingle&&S.jingle(),250);
   if(speaker){$("#spk").textContent=speaker+", you're up!";$("#speaker").classList.add("on");}
   resetClock();
 }
-$("#say").onclick=()=>topic&&LW.say(topic.t.replace(/^…/,"Would you rather"),"en-GB");
+
 
 /* ---------- Hintergrundmusik (eigene Kompositionen, live erzeugt) ---------- */
 const BGM=(()=>{let ac=null,master=null,timer=null,mode=null,step=0,next=0;
@@ -344,7 +343,7 @@ $("#pause").onclick=()=>{paused=!paused;if(paused)BGM.stop(.3);else BGM.play(pha
 
 addEventListener("keydown",e=>{if(e.target.matches("input,textarea,select"))return;if(e.code==="Space"){e.preventDefault();if(!$("#start").disabled)$("#start").click();else spin();}if(e.key==="Escape")setFull(false);});
 resetClock();
-LW.help("Talk Roulette – so geht's","Spontanes Sprechen üben – als Warm-up, Abi-Vorbereitung oder Spiel für die ganze Klasse.",LW.steps([["Modus wählen","Unter dem Rad: z. B. „Prep 30 + Talk 60“ = 30 Sekunden nachdenken, 60 Sekunden reden."],["Themen wählen","Kategorien antippen (Everyday, Tech, Abi …) oder eigene Themen eintragen."],["SPIN","Aufs Rad (oder die Themenkarte) tippen – das Rad dreht, die Kugel fällt. Mit Klasse stehen die Namen im Rad und die Kugel bleibt beim Sprecher liegen."],["Start","Countdown läuft, beim Sprechen leuchtet ON AIR. Am Ende: Hupe und Applaus."]])+`<h3>Ideen für den Unterricht</h3><ul><li><b>Just a Minute:</b> 60 Sekunden ohne Pause – die Klasse zählt „ähms“.</li><li><b>Partnerarbeit:</b> Thema am Beamer, alle sprechen gleichzeitig zu zweit, dann Wechsel.</li><li><b>Prüfungstraining:</b> „Prep 60 + Talk 120“ für die mündliche Prüfung.</li><li>Unter dem Rad stehen <b>Survival phrases</b> als Hilfe.</li></ul><h3>Tipps</h3><ul><li>„⛶ Beamer“ zeigt nur Rad, Thema, Uhr und Knöpfe – alles auf einen Blick. Esc oder „✕ Beamer aus“ beendet ihn.</li><li>Leertaste = Start bzw. Spin.</li><li>Mit den kleinen −/+ Reglern bei Think und Talk stellst du die Zeiten ein – auch während die Uhr läuft. „Read topic“ liest das Thema vor, „🎵 Musik“ oben schaltet die Hintergrundmusik.</li></ul>`,true);
+LW.help("Talk Roulette – so geht's","Spontanes Sprechen üben – als Warm-up, Abi-Vorbereitung oder Spiel für die ganze Klasse.",LW.steps([["Modus wählen","Unter dem Rad: z. B. „Prep 30 + Talk 60“ = 30 Sekunden nachdenken, 60 Sekunden reden."],["Themen wählen","Kategorien antippen (Everyday, Tech, Abi …) oder eigene Themen eintragen."],["SPIN","Aufs Rad (oder die Themenkarte) tippen – das Rad dreht, die Kugel fällt. Mit Klasse stehen die Namen im Rad und die Kugel bleibt beim Sprecher liegen."],["Start","Countdown läuft, beim Sprechen leuchtet ON AIR. Am Ende: Hupe und Applaus."]])+`<h3>Ideen für den Unterricht</h3><ul><li><b>Just a Minute:</b> 60 Sekunden ohne Pause – die Klasse zählt „ähms“.</li><li><b>Partnerarbeit:</b> Thema am Beamer, alle sprechen gleichzeitig zu zweit, dann Wechsel.</li><li><b>Prüfungstraining:</b> „Prep 60 + Talk 120“ für die mündliche Prüfung.</li><li>Unter dem Rad stehen <b>Survival phrases</b> als Hilfe.</li></ul><h3>Tipps</h3><ul><li>„⛶ Beamer“ zeigt nur Rad, Thema, Uhr und Knöpfe – alles auf einen Blick. Esc oder „✕ Beamer aus“ beendet ihn.</li><li>Leertaste = Start bzw. Spin.</li><li>Mit den kleinen −/+ Reglern bei Think und Talk stellst du die Zeiten ein – auch während die Uhr läuft. „🎵 Musik“ oben schaltet die Hintergrundmusik.</li></ul>`,true);
 }
 </script>
 </body>
