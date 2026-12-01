@@ -173,6 +173,17 @@ input:focus,textarea:focus{outline:none;border-color:var(--fire)}
 .thumbs figure{position:relative;margin:0;width:80px;height:104px;border-radius:10px;overflow:hidden;box-shadow:0 4px 12px rgba(0,0,0,.15)}
 .thumbs img{width:100%;height:100%;object-fit:cover}
 .thumbs figure button{position:absolute;top:3px;right:3px;width:24px;height:24px;border:0;border-radius:50%;background:rgba(0,0,0,.6);color:#fff;cursor:pointer}
+.tour{position:fixed;inset:0;z-index:100}
+.tour .spot{position:fixed;border-radius:14px;box-shadow:0 0 0 9999px rgba(10,8,30,.62),0 0 0 4px var(--fire);transition:all .4s ease;pointer-events:none}
+.tour .hand{position:fixed;font-size:44px;transition:all .45s ease;pointer-events:none;filter:drop-shadow(0 4px 6px rgba(0,0,0,.4))}
+.tour .hand.tap{animation:tap 1s ease-in-out 2}
+@keyframes tap{50%{transform:translateY(10px) scale(.9)}}
+.tour .bub{position:fixed;width:min(360px,calc(100vw - 24px));background:#fff;color:var(--ink);border-radius:16px;padding:14px 16px;box-shadow:0 20px 50px rgba(0,0,0,.4);transition:all .4s ease;font-size:16px}
+.tour .bb{display:flex;align-items:center;gap:8px;margin-top:10px}
+.tour .bn{flex:1;color:var(--mut);font-weight:800;font-size:13px}
+.tour .bb button{border:0;border-radius:10px;padding:8px 14px;font:800 14px "Nunito Sans";cursor:pointer}
+.tour .nx{background:linear-gradient(180deg,var(--fire2),var(--fire));color:#2a1204}.tour .skip{background:#f1ece2;color:var(--mut)}
+.demo-pick{border-color:var(--fire)!important;background:#fff1e3!important}
 /* Lehrkraft */
 .tgrid{width:100%;border-collapse:collapse;font-size:15px}
 .tgrid th{text-align:left;font-size:12px;text-transform:uppercase;color:var(--mut);padding:6px;border-bottom:2px solid var(--line)}
@@ -569,7 +580,7 @@ function detect(el){
     const nOk=Object.values(S0.det).filter(x=>x.ok).length,s1=st.lines.length>0,s2=st.ex!==null;
     el.innerHTML=`<p>Prove that “The Dragon” has the typical features of a short story. Solve <b>at least 4 of 8</b> features (more is great!). Everything you solve goes to your <b>📌 evidence board</b> – you'll need it for your text.</p>
     <details class="howto" ${nOk?"":"open"}><summary>🧭 How does it work? (example)</summary>
-      <div class="hsteps"><div><span class="hn">①</span> Choose a feature card – e.g. <i>“Abrupt beginning”</i>.</div><div><span class="hn">②</span> Tap the line(s) in the story that prove it – e.g. <b>line 1</b>: <i>“It was a porch-sitting night, so Bob and I moved out to the swing.”</i> The line turns orange.</div><div><span class="hn">③</span> Choose the explanation that fits – e.g. <i>“The story begins in medias res …”</i></div><div><span class="hn">④</span> Tap <b>Check</b>. ✅ = the evidence goes to your board. ❌ = try again (after 2 tries you get a hint).</div></div></details>
+      <div class="hsteps"><div><span class="hn">①</span> Choose a feature card – e.g. <i>“Abrupt beginning”</i>.</div><div><span class="hn">②</span> Tap the line(s) in the story that prove it – e.g. <b>line 1</b>: <i>“It was a porch-sitting night, so Bob and I moved out to the swing.”</i> The line turns orange.</div><div><span class="hn">③</span> Choose the explanation that fits – e.g. <i>“The story begins in medias res …”</i></div><div><span class="hn">④</span> Tap <b>Check</b>. ✅ = the evidence goes to your board. ❌ = try again (after 2 tries you get a hint).</div></div><div class="btns" style="margin-top:10px"><button class="btn" id="tourB">▶ Show me how it works</button></div></details>
     <div class="feats">${DETECT.map((x,k)=>`<button class="feat ${k===cur?"cur":""} ${S0.det[k]&&S0.det[k].ok?"done":""}" data-f="${k}"><b>${S0.det[k]&&S0.det[k].ok?"✅":"🔍"} ${esc(x.f)}</b></button>`).join("")}</div>
     <div class="detgrid"><div>${storyHtml(!st.ok,st.lines,st.ok?d.ok:null)}</div>
     <div class="stick"><h3 style="margin-top:0">🔍 ${esc(d.f)}</h3><p>${esc(d.task)}</p>
@@ -578,6 +589,7 @@ function detect(el){
     <div class="btns">${st.ok?`<p class="ok-box" style="margin:0">✅ Solved – on your evidence board!</p>`:`<button class="btn dark" id="dchk" ${s1&&s2?"":"disabled"}>③ Check</button>`}</div><div id="dm"></div>
     <h3>📌 Evidence board (${nOk})</h3><div class="board">${boardHtml()||'<p class="mut">Nothing yet.</p>'}</div></div></div>`;
     $$("[data-f]",el).forEach(b=>b.onclick=()=>{cur=+b.dataset.f;S.tap();paint();});
+    $("#tourB",el).onclick=()=>tour();
     if(!st.ok)$$(".story li",el).forEach(li=>li.onclick=()=>{const n=+li.dataset.l;st.lines=st.lines.includes(n)?st.lines.filter(x=>x!==n):st.lines.concat(n);st.checked=false;S.tap();save();paint();});
     $$("[data-x]",el).forEach(b=>b.onclick=()=>{st.ex=+b.dataset.x;st.checked=false;S.tap();save();paint();});
     const c=$("#dchk",el);if(c)c.onclick=()=>{st.tries++;st.checked=true;const lineOk=st.lines.some(n=>d.ok.includes(n)),wrongLines=st.lines.filter(n=>!d.ok.includes(n)),exOk=st.ex===0;
@@ -586,6 +598,36 @@ function detect(el){
       S.bad();save();paint();
       $("#dm",el).innerHTML=`<p class="err">${!lineOk?"🔎 The lines don't prove it yet – look again. "+(st.tries>1?"Hint: look at lines "+d.ok.slice(0,2).join(" and ")+" … ":""):wrongLines.length?"Some lines fit – but not all. Deselect the ones that don't prove it. ":""}${!exOk?"🤔 The explanation doesn't fit yet.":""}</p>`;};
     nextBtn(null,nOk>=4,`${nOk}/8 solved – solve at least 4`);};
+  /* ---------- animierte Anleitung ---------- */
+  function tour(){
+    if(Object.values(S0.det).filter(x=>x.ok).length>=DETECT.length)return;
+    if(S0.det[cur]&&S0.det[cur].ok){cur=DETECT.findIndex((x,k)=>!(S0.det[k]&&S0.det[k].ok));paint();}
+    const d=DETECT[cur],line=d.ok[0];
+    const steps=[
+      {sel:`[data-f="${cur}"]`,t:`<b>Step 1:</b> Choose a feature card. We take <b>“${esc(d.f)}”</b>.`},
+      {sel:`.story li[data-l="${line}"]`,t:`<b>Step 2:</b> Read the task and tap the line in the story that proves it – here <b>line ${line}</b>. It turns orange.`,act:e=>e.classList.add("sel","demo")},
+      {sel:`.stepper`,t:`<b>Look!</b> This bar shows your steps: ① lines → ② explanation → ③ check. Each step turns <b>green</b> when it is done.`},
+      {sel:`[data-x="0"]`,t:`<b>Step 3:</b> Choose the explanation that fits best.`,act:e=>e.classList.add("demo-pick")},
+      {sel:`#dchk`,t:`<b>Step 4:</b> When you think it's right, tap <b>Check</b>.`,act:e=>e.classList.add("demo-pick")},
+      {sel:`.board`,t:`✅ <b>Correct?</b> Then your evidence goes to your <b>evidence board</b> – you'll use it for your text. ❌ Wrong? Try again – after 2 tries you get a hint.`},
+      {sel:`.feats`,t:`<b>Now it's your turn!</b> Solve at least <b>4 features</b>. 🐉`},
+    ];
+    let k=0;const ov=document.createElement("div");ov.className="tour";ov.innerHTML=`<div class="spot"></div><div class="hand">👆</div><div class="bub"><div class="bt"></div><div class="bb"><span class="bn"></span><button class="skip">Skip</button><button class="nx">Next ▶</button></div></div>`;
+    document.body.append(ov);nextbar.style.visibility="hidden";
+    const end=()=>{ov.remove();nextbar.style.visibility="";S0.detTour=true;save();paint();};
+    const go=()=>{if(k>=steps.length)return end();const s=steps[k],e=$(s.sel,el);if(!e){k++;return go();}
+      e.scrollIntoView({block:"center",behavior:"smooth"});
+      setTimeout(()=>{if(s.act)s.act(e);const r=e.getBoundingClientRect(),pad=8,sp=$(".spot",ov),hd=$(".hand",ov),bb=$(".bub",ov);
+        Object.assign(sp.style,{left:r.left-pad+"px",top:r.top-pad+"px",width:r.width+pad*2+"px",height:r.height+pad*2+"px"});
+        Object.assign(hd.style,{left:Math.min(innerWidth-60,r.left+Math.min(r.width*.5,140))+"px",top:r.top+Math.min(r.height*.5,40)+"px"});
+        hd.classList.remove("tap");void hd.offsetWidth;hd.classList.add("tap");
+        $(".bt",ov).innerHTML=s.t;$(".bn",ov).textContent=(k+1)+"/"+steps.length;$(".nx",ov).textContent=k===steps.length-1?"Let's go! 🚀":"Next ▶";
+        const below=r.bottom+180<innerHeight;Object.assign(bb.style,{left:Math.max(12,Math.min(innerWidth-372,r.left))+"px",top:(below?r.bottom+18:Math.max(12,r.top-170))+"px"});
+        S.tap();},420);};
+    $(".nx",ov).onclick=()=>{k++;go();};$(".skip",ov).onclick=end;
+    go();
+  }
+  if(!S0.detTour)setTimeout(tour,600);
   paint();
 }
 function boardHtml(){return DETECT.map((d,k)=>{const s=S0.det[k];if(!s||!s.ok)return"";const ls=s.lines.slice().sort((a,b)=>a-b);
