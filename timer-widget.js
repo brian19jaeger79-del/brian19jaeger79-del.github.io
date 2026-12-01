@@ -184,23 +184,23 @@
       *{box-sizing:border-box;font-family:"Nunito Sans",system-ui,-apple-system,"Segoe UI",sans-serif}
       [hidden]{display:none!important}
       .wrap{position:fixed;touch-action:none}
-      .fab{display:flex;align-items:center;gap:8px;height:52px;min-width:52px;padding:0 14px;border-radius:26px;border:2px solid #d8ad74;background:#14223a;color:#fff;font-weight:800;font-size:17px;cursor:grab;box-shadow:0 10px 24px rgba(10,16,30,.35)}
+      .fab{display:flex;align-items:center;gap:8px;height:52px;min-width:52px;padding:0 14px;border-radius:26px;border:2px solid #d8ad74;background:#fff;color:#14223a;font-weight:800;font-size:17px;cursor:grab;box-shadow:0 10px 24px rgba(20,34,58,.22)}
       .fab svg{width:24px;height:24px;flex:none}
       .fab .t{font-variant-numeric:tabular-nums}
       .fab.idle{padding:0;justify-content:center;width:52px}
       .fab.idle .t{display:none}
-      .fab.done{background:#e5484d;border-color:#fff;animation:pulse .8s infinite alternate}
+      .fab.done{background:#e5484d;color:#fff;border-color:#fff;animation:pulse .8s infinite alternate}
       @keyframes pulse{to{transform:scale(1.08)}}
-      .panel{width:300px;background:linear-gradient(180deg,#1b2d4d,#14223a);color:#fff;border-radius:22px;border:2px solid #d8ad74;box-shadow:0 22px 50px rgba(10,16,30,.45);overflow:hidden}
+      .panel{width:300px;background:linear-gradient(180deg,#fffaf1,#ffffff);color:#14223a;border-radius:22px;border:2px solid #d8ad74;box-shadow:0 22px 50px rgba(20,34,58,.28);overflow:hidden}
       .panel.big{width:440px}
-      .head{display:flex;align-items:center;gap:6px;padding:8px 8px 8px 14px;cursor:grab;background:rgba(216,173,116,.14);user-select:none}
+      .head{display:flex;align-items:center;gap:6px;padding:8px 8px 8px 14px;cursor:grab;background:rgba(216,173,116,.22);user-select:none}
       .head b{flex:1;font-size:15px;letter-spacing:.02em}
-      .ib{width:36px;height:36px;border:0;border-radius:10px;background:rgba(255,255,255,.08);color:#fff;font-size:16px;cursor:pointer;display:grid;place-items:center}
-      .ib:hover{background:rgba(255,255,255,.18)}
+      .ib{width:36px;height:36px;border:0;border-radius:10px;background:rgba(20,34,58,.06);color:#14223a;font-size:16px;cursor:pointer;display:grid;place-items:center}
+      .ib:hover{background:rgba(20,34,58,.14)}
       .body{padding:12px 16px 16px;text-align:center}
-      .lab{width:100%;border:0;border-bottom:1px dashed rgba(255,255,255,.3);background:transparent;color:#fff;font-size:15px;font-weight:700;text-align:center;padding:4px 2px;outline:none}
+      .lab{width:100%;border:0;border-bottom:1px dashed rgba(185,135,79,.5);background:transparent;color:#14223a;font-size:15px;font-weight:700;text-align:center;padding:4px 2px;outline:none}
       .big .lab{font-size:20px}
-      .lab::placeholder{color:rgba(255,255,255,.45);font-weight:600}
+      .lab::placeholder{color:rgba(20,34,58,.4);font-weight:600}
       .ringw{position:relative;width:180px;height:180px;margin:10px auto 6px}
       .big .ringw{width:280px;height:280px}
       .ringw svg{width:100%;height:100%;transform:rotate(-90deg)}
@@ -210,25 +210,25 @@
       .time .p{font-size:13px;opacity:.8;margin-top:4px;max-width:80%}
       .big .time .p{font-size:17px}
       .modes{display:flex;gap:4px;justify-content:center;margin:4px 0 8px}
-      .modes button{border:0;border-radius:999px;padding:5px 12px;font-size:13px;font-weight:700;background:rgba(255,255,255,.08);color:#cdd6e6;cursor:pointer}
+      .modes button{border:0;border-radius:999px;padding:5px 12px;font-size:13px;font-weight:700;background:rgba(20,34,58,.06);color:#5c6676;cursor:pointer}
       .modes button.on{background:#d8ad74;color:#14223a}
       .pre{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:8px 0}
-      .pre button{min-width:40px;height:34px;border:1px solid rgba(216,173,116,.5);border-radius:10px;background:transparent;color:#fff;font-weight:700;font-size:14px;cursor:pointer}
+      .pre button{min-width:40px;height:34px;border:1px solid rgba(216,173,116,.5);border-radius:10px;background:transparent;color:#14223a;font-weight:700;font-size:14px;cursor:pointer}
       .pre button:hover{background:rgba(216,173,116,.2)}
       .ctl{display:flex;gap:8px;justify-content:center;align-items:center;margin-top:6px}
-      .ctl button{height:44px;min-width:44px;border:0;border-radius:12px;background:rgba(255,255,255,.1);color:#fff;font-weight:800;font-size:15px;cursor:pointer;padding:0 10px}
+      .ctl button{height:44px;min-width:44px;border:0;border-radius:12px;background:rgba(20,34,58,.07);color:#14223a;font-weight:800;font-size:15px;cursor:pointer;padding:0 10px}
       .ctl .go{min-width:110px;background:#3ddc97;color:#0b2a1c;font-size:17px}
       .ctl .go.pause{background:#ffc93c;color:#3a2600}
       .done .ringw{animation:pulse .6s infinite alternate}
-      .donebar{display:none;margin-top:10px;background:#e5484d;border-radius:12px;padding:10px;font-weight:800;font-size:18px}
+      .donebar{display:none;margin-top:10px;background:#e5484d;color:#fff;border-radius:12px;padding:10px;font-weight:800;font-size:18px}
       .done .donebar{display:block}
       .foot{display:flex;justify-content:space-between;gap:8px;margin-top:10px;font-size:12px}
-      .foot a,.foot button{color:#cdd6e6;background:none;border:0;cursor:pointer;font-size:12px;text-decoration:underline;padding:4px 0}
+      .foot a,.foot button{color:#5c6676;background:none;border:0;cursor:pointer;font-size:12px;text-decoration:underline;padding:4px 0}
       button:focus-visible,input:focus-visible{outline:3px solid #ffc93c;outline-offset:2px}
       @media(prefers-reduced-motion:reduce){.fab.done,.done .ringw{animation:none}}
     </style>
     <div class="wrap" id="w">
-      <button class="fab idle" id="fab" title="Timer" aria-label="Timer öffnen"><svg viewBox="0 0 24 24" fill="none" stroke="#d8ad74" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2.5M9.5 2.5h5M12 2.5V5"/></svg><span class="t" id="ft"></span></button>
+      <button class="fab idle" id="fab" title="Timer" aria-label="Timer öffnen"><svg viewBox="0 0 24 24" fill="none" stroke="#b9874f" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2.5M9.5 2.5h5M12 2.5V5"/></svg><span class="t" id="ft"></span></button>
       <div class="panel" id="panel" hidden>
         <div class="head" id="head"><b>⏱ Timer</b>
           <button class="ib" id="size" title="Größer/kleiner" aria-label="Größe ändern">⤢</button>
@@ -237,7 +237,7 @@
         </div>
         <div class="body">
           <input class="lab" id="lab" placeholder="Aufgabe (optional)" maxlength="120">
-          <div class="ringw"><svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="52" fill="none" stroke="rgba(255,255,255,.1)" stroke-width="9"/><circle id="arc" cx="60" cy="60" r="52" fill="none" stroke="#3ddc97" stroke-width="9" stroke-linecap="round" stroke-dasharray="326.7" stroke-dashoffset="0"/></svg>
+          <div class="ringw"><svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="52" fill="none" stroke="rgba(20,34,58,.08)" stroke-width="9"/><circle id="arc" cx="60" cy="60" r="52" fill="none" stroke="#3ddc97" stroke-width="9" stroke-linecap="round" stroke-dasharray="326.7" stroke-dashoffset="0"/></svg>
             <div class="time"><div class="n" id="num">05:00</div><div class="p" id="ph"></div></div></div>
           <div class="modes"><button id="mDown">Countdown</button><button id="mUp">Stoppuhr</button></div>
           <div class="pre" id="pre"></div>

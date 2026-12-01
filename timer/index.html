@@ -2,6 +2,7 @@
 <html lang="de">
 <head>
 <meta charset="utf-8">
+<meta name="theme-color" content="#e8f3ff">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Timer · Herr Jaegers Lerngalaxie</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -14,12 +15,12 @@ PICTURE: Riesiger Ring mit Minutenstrichen und Planet am Ende des Bogens, Farbe 
 COLOUR and TYPE: Nachtblau, Bronze/Gold als Licht, Signalfarben nur für die Restzeit; Fraunces + Nunito Sans.
 LAYOUT: Timer groß links/oben, Abläufe und Signale als Karten rechts/unten; Präsentationsmodus zeigt nur den Timer.
 */
-:root{color-scheme:dark;--bg:#0c1626;--navy:#0f1d33;--navy2:#1a2f4f;--card:#14233a;--ink:#eef1f6;--mut:#a9b4c4;--line:#22344f;--bronze:#b9874f;--bronze2:#d8ad74;--bronze3:#f1d9b0;--ok:#3ddc97;--warn:#ffc93c;--bad:#ff5a5a}
+:root{color-scheme:light;--bg:#f6f2ea;--navy:#f4efe6;--navy2:#e9e1d3;--card:#ffffff;--ink:#14223a;--mut:#5c6676;--line:#e3d9c8;--bronze:#b9874f;--bronze2:#d8ad74;--bronze3:#8f6232;--ok:#3ddc97;--warn:#ffc93c;--bad:#ff5a5a}
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
-html{background:radial-gradient(ellipse 120% 80% at 50% -10%,#1f3a63 0%,#0c1626 60%) fixed,#0c1626}
+html{background:radial-gradient(ellipse 70% 50% at 85% -5%,rgba(255,214,120,.55),transparent 70%) fixed,radial-gradient(ellipse 60% 50% at 5% 0%,rgba(150,205,255,.55),transparent 70%) fixed,linear-gradient(180deg,#e8f3ff 0%,#f8f4ec 55%,#f4ede0 100%) fixed}
 body{margin:0;color:var(--ink);font:16px/1.5 "Nunito Sans",system-ui,sans-serif;min-height:100vh;overflow-x:clip}
-body::before{content:"";position:fixed;inset:0;pointer-events:none;background-image:radial-gradient(1px 1px at 12% 18%,#fff8,transparent),radial-gradient(1.5px 1.5px at 78% 12%,#fff9,transparent),radial-gradient(1px 1px at 44% 66%,#fff6,transparent),radial-gradient(1px 1px at 88% 72%,#fff7,transparent),radial-gradient(1.5px 1.5px at 24% 84%,#fff6,transparent),radial-gradient(1px 1px at 63% 34%,#fff8,transparent),radial-gradient(1px 1px at 6% 52%,#fff5,transparent),radial-gradient(1px 1px at 95% 40%,#fff6,transparent)}
+body::before{content:none}
 .band{position:relative;max-width:1280px;margin:0 auto;padding:clamp(16px,2.5vw,32px) max(4vw,16px)}
 a{color:var(--bronze3)}
 .top{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px}
@@ -36,66 +37,66 @@ h1{font:700 clamp(26px,3.4vw,40px)/1.1 Fraunces,Georgia,serif;margin:0;color:var
 .modes{display:inline-flex;gap:4px;background:var(--card);border:1px solid var(--line);border-radius:999px;padding:4px;margin-bottom:12px}
 .modes button{border:0;background:transparent;color:var(--mut);font:800 15px "Nunito Sans",sans-serif;padding:9px 18px;border-radius:999px;cursor:pointer;min-height:40px}
 .modes button[aria-pressed=true]{background:var(--bronze2);color:#14223a}
-.label{display:block;width:min(100%,760px);margin:0 auto;border:0;border-bottom:2px dashed rgba(216,173,116,.35);background:transparent;color:#fff;font:700 clamp(22px,3.2vw,40px)/1.2 Fraunces,Georgia,serif;text-align:center;padding:6px 8px;outline:none}
-.label::placeholder{color:rgba(241,217,176,.4)}
+.label{display:block;width:min(100%,760px);margin:0 auto;border:0;border-bottom:2px dashed rgba(185,135,79,.45);background:transparent;color:var(--ink);font:700 clamp(22px,3.2vw,40px)/1.2 Fraunces,Georgia,serif;text-align:center;padding:6px 8px;outline:none}
+.label::placeholder{color:rgba(20,34,58,.32)}
 .label:focus{border-bottom-color:var(--bronze2)}
 .ringw{position:relative;width:min(50vh,88vw,560px);aspect-ratio:1;margin:14px auto 6px}
 .ringw svg{position:absolute;inset:0;width:100%;height:100%}
-.ticks line{stroke:rgba(241,217,176,.25);stroke-width:1}
-.ticks line.q{stroke:rgba(241,217,176,.55);stroke-width:2}
+.ticks line{stroke:rgba(20,34,58,.2);stroke-width:1}
+.ticks line.q{stroke:rgba(185,135,79,.75);stroke-width:2}
 #arc{transition:stroke .4s}
 .planet{filter:drop-shadow(0 0 8px currentColor)}
 .readout{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;pointer-events:none}
 .num{font:800 clamp(52px,11vh,150px)/1 "Nunito Sans",sans-serif;font-variant-numeric:tabular-nums;letter-spacing:-.02em}
 .sub{max-width:76%;text-align:center;line-height:1.25;margin-top:8px;font-size:clamp(15px,2.2vh,22px);color:var(--bronze3);font-weight:700;min-height:1.4em}
 .phasebar{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:10px auto 0;max-width:860px}
-.ph{position:relative;display:flex;flex-direction:column;align-items:center;gap:6px;padding:12px 10px 10px;border-radius:18px;background:var(--card);border:2px solid var(--line);cursor:pointer;transition:border-color .2s,transform .2s}
+.ph{position:relative;display:flex;flex-direction:column;align-items:center;gap:6px;padding:12px 10px 10px;border-radius:18px;box-shadow:0 6px 16px -10px rgba(20,34,58,.3);background:var(--card);border:2px solid var(--line);cursor:pointer;transition:border-color .2s,transform .2s}
 .ph:hover{border-color:rgba(216,173,116,.6)}
-.ph.now{border-color:var(--bronze2);background:linear-gradient(180deg,#24395c,#1a2f4f);box-shadow:0 0 0 4px rgba(216,173,116,.18)}
+.ph.now{border-color:var(--bronze2);background:#fff6e6;box-shadow:0 0 0 4px rgba(216,173,116,.25)}
 .ph.past{opacity:.5}
 .ph .k{font-size:12px;font-weight:800;color:var(--mut);letter-spacing:.04em}
 .ph.now .k{color:var(--bronze2)}
-.ph .nm{width:100%;border:0;background:transparent;color:#fff;font:800 15px "Nunito Sans",sans-serif;text-align:center;padding:2px;border-radius:8px}
+.ph .nm{width:100%;border:0;background:transparent;color:var(--ink);font:800 15px "Nunito Sans",sans-serif;text-align:center;padding:2px;border-radius:8px}
 .ph .nm:focus{background:var(--navy);outline:2px solid var(--bronze2)}
 .ph .tm{display:flex;align-items:center;gap:6px}
 .ph .tm b{min-width:66px;font:800 24px "Nunito Sans",sans-serif;font-variant-numeric:tabular-nums;color:var(--bronze3)}
-.ph .tm button{width:40px;height:40px;border-radius:12px;border:1px solid var(--line);background:var(--navy);color:#fff;font:800 20px "Nunito Sans",sans-serif;cursor:pointer}
+.ph .tm button{width:40px;height:40px;border-radius:12px;border:1px solid var(--line);background:var(--navy);color:var(--ink);font:800 20px "Nunito Sans",sans-serif;cursor:pointer}
 .ph .tm button:hover{border-color:var(--bronze2)}
 .ph .go2{font-size:12px;font-weight:700;color:var(--mut)}
 .ph.now .go2{color:var(--bronze2)}
 .phhint{color:var(--mut);font-size:14px;margin:8px 0 0}
 .ctl{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;align-items:center;margin-top:14px}
-.ctl button{min-height:56px;min-width:64px;padding:0 18px;border-radius:16px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:800 18px "Nunito Sans",sans-serif;cursor:pointer}
+.ctl button{min-height:56px;min-width:64px;padding:0 18px;border-radius:16px;border:1px solid var(--line);box-shadow:0 3px 0 var(--line);background:var(--card);color:var(--ink);font:800 18px "Nunito Sans",sans-serif;cursor:pointer}
 .ctl .go{min-width:170px;font-size:22px;background:var(--ok);border-color:var(--ok);color:#0b2a1c}
 .ctl .go.pause{background:var(--warn);border-color:var(--warn);color:#3a2600}
 .pre{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:14px}
 .pre button{min-height:44px;min-width:58px;border-radius:12px;border:1px solid rgba(216,173,116,.45);background:transparent;color:var(--bronze3);font:800 16px "Nunito Sans",sans-serif;cursor:pointer}
-.pre button:hover{background:rgba(216,173,116,.15)}
+.pre button:hover{background:rgba(216,173,116,.18)}
 .custom{display:inline-flex;align-items:center;gap:6px;margin-top:12px;color:var(--mut);font-weight:700}
-.custom input{width:64px;min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:#fff;font:800 18px "Nunito Sans",sans-serif;text-align:center}
+.custom input{width:64px;min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:800 18px "Nunito Sans",sans-serif;text-align:center}
 .laps{list-style:none;padding:0;margin:14px auto 0;max-width:360px;text-align:left;font-variant-numeric:tabular-nums}
 .laps li{display:flex;justify-content:space-between;padding:6px 10px;border-bottom:1px solid var(--line);font-weight:700}
 .laps li span{color:var(--mut);font-weight:600}
 .side{display:grid;gap:16px}
-.card{background:rgba(20,35,58,.88);border:1px solid var(--line);border-radius:20px;padding:18px}
+.card{background:#fff;border:1px solid var(--line);box-shadow:0 10px 30px -14px rgba(20,34,58,.25);border-radius:20px;padding:18px}
 h2{font:700 20px/1.2 Fraunces,Georgia,serif;margin:0 0 4px;color:var(--bronze3)}
 .hint{color:var(--mut);font-size:14px;margin:0 0 12px}
 .seqs{display:grid;gap:8px}
 .seqs button{display:flex;justify-content:space-between;align-items:center;gap:10px;text-align:left;min-height:52px;padding:8px 14px;border-radius:14px;border:1px solid var(--line);background:var(--navy);color:var(--ink);cursor:pointer;font:700 15px "Nunito Sans",sans-serif}
 .seqs button small{color:var(--mut);font-weight:600;font-size:13px;text-align:right}
 .seqs button:hover{border-color:var(--bronze2)}
-.seqs button.on{border-color:var(--bronze2);background:#24395c;box-shadow:0 0 0 3px rgba(216,173,116,.18)}
+.seqs button.on{border-color:var(--bronze2);background:#fff6e6;box-shadow:0 0 0 3px rgba(216,173,116,.18)}
 .seqs button.simple{margin-bottom:6px}
 .rows{display:grid;gap:6px;margin:10px 0}
 .rw{display:grid;grid-template-columns:minmax(0,1fr) 58px 58px 36px;gap:6px;align-items:center}
-.rw input{min-height:40px;border-radius:10px;border:1px solid var(--line);background:var(--navy);color:#fff;font:600 15px "Nunito Sans",sans-serif;padding:0 10px}
+.rw input{min-height:40px;border-radius:10px;border:1px solid var(--line);background:var(--navy);color:var(--ink);font:600 15px "Nunito Sans",sans-serif;padding:0 10px}
 .rw input[type=number]{text-align:center;padding:0 4px}
 .rw button{height:36px;border:0;border-radius:10px;background:transparent;color:var(--mut);font-size:18px;cursor:pointer}
 .rhead{display:grid;grid-template-columns:minmax(0,1fr) 58px 58px 36px;gap:6px;font-size:12px;color:var(--mut);font-weight:700}
 .sw{display:flex;gap:12px;align-items:flex-start;padding:10px 0;border-bottom:1px solid var(--line);cursor:pointer;position:relative}
 .sw:last-child{border-bottom:0}
 .sw input{position:absolute;opacity:0;width:1px;height:1px}
-.tog{flex:none;width:48px;height:28px;border-radius:14px;background:#2b3f60;position:relative;transition:background .2s;margin-top:1px}
+.tog{flex:none;width:48px;height:28px;border-radius:14px;background:#d8cebe;position:relative;transition:background .2s;margin-top:1px}
 .tog::after{content:"";position:absolute;left:3px;top:3px;width:22px;height:22px;border-radius:50%;background:#fff;transition:left .2s}
 .sw input:checked+.tog{background:var(--bronze)}
 .sw input:checked+.tog::after{left:23px}
@@ -104,10 +105,10 @@ h2{font:700 20px/1.2 Fraunces,Georgia,serif;margin:0 0 4px;color:var(--bronze3)}
 .sw small{display:block;color:var(--mut);font-size:13px;line-height:1.4}
 .field{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:10px 0;border-bottom:1px solid var(--line)}
 .field label{font-weight:800;flex:1 1 120px}
-select{min-height:40px;border-radius:10px;border:1px solid var(--line);background:var(--navy);color:#fff;font:700 15px "Nunito Sans",sans-serif;padding:0 10px}
+select{min-height:40px;border-radius:10px;border:1px solid var(--line);background:var(--navy);color:var(--ink);font:700 15px "Nunito Sans",sans-serif;padding:0 10px}
 input[type=range]{accent-color:var(--bronze2);width:140px}
 .keys{color:var(--mut);font-size:13px;margin-top:10px}
-kbd{background:var(--navy2);border-radius:6px;padding:1px 6px;font:700 12px "Nunito Sans",sans-serif;color:#fff}
+kbd{background:var(--navy2);border-radius:6px;padding:1px 6px;font:700 12px "Nunito Sans",sans-serif;color:var(--ink)}
 .done{position:fixed;inset:0;z-index:50;display:none;flex-direction:column;align-items:center;justify-content:center;gap:18px;background:radial-gradient(circle,rgba(229,72,77,.94),rgba(120,16,26,.97));text-align:center;padding:24px}
 .done.on{display:flex}
 .done .big{font:700 clamp(56px,12vw,150px)/1 Fraunces,Georgia,serif;color:#fff;animation:beat .7s ease-in-out infinite alternate}
@@ -148,7 +149,7 @@ body.present .ph .tm button,body.present .ph .go2,body.present .phhint,body.pres
       <div class="ringw" id="ringw">
         <svg viewBox="0 0 200 200" aria-hidden="true">
           <g class="ticks" id="ticks"></g>
-          <circle cx="100" cy="100" r="84" fill="none" stroke="rgba(255,255,255,.08)" stroke-width="10"/>
+          <circle cx="100" cy="100" r="84" fill="none" stroke="rgba(20,34,58,.07)" stroke-width="10"/>
           <circle id="arc" cx="100" cy="100" r="84" fill="none" stroke="#3ddc97" stroke-width="10" stroke-linecap="round" transform="rotate(-90 100 100)" stroke-dasharray="527.8" stroke-dashoffset="0"/>
           <circle id="planet" class="planet" cx="100" cy="16" r="7" fill="#3ddc97"/>
         </svg>
@@ -209,7 +210,7 @@ body.present .ph .tm button,body.present .ph .go2,body.present .phhint,body.pres
   </div>
 </div>
 
-<script src="/timer-widget.js?v=20261201-3" data-mode="core"></script>
+<script src="/timer-widget.js?v=20261201-4" data-mode="core"></script>
 <script>
 {
 const T = window.LGTimer;
