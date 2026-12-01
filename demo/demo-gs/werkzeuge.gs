@@ -1,6 +1,6 @@
 /**
  * Herr Jaegers Lernwelt – Apps Script für die Unterrichts-Werkzeuge
- * (KI-Feedback-Werkstatt, Exit Ticket, Peer-Feedback)
+ * (KI-Feedback-Werkstatt, Exit Ticket, Peer-Feedback, Word Fighters, Short Story Lab, Ideen-Board)
  *
  * EINRICHTUNG (einmalig, ca. 5 Minuten):
  * 1. script.google.com → „Neues Projekt“ → diesen ganzen Code einfügen (alles ersetzen) → speichern.
@@ -28,6 +28,7 @@ function doPost(e) {
     if (a === "session") return out_(session_(b));
     if (a === "submit") return out_(submit_(b));
     if (a === "list") return out_(list_(b));
+    if (a === "get") return out_(get_(b));
     if (a === "remove") return out_(remove_(b));
     if (a === "update") return out_(update_(b));
     if (a === "transcribe") return out_(transcribe_(b));
@@ -89,13 +90,20 @@ function submit_(b) {
   var code = clean_(b.code, 10).toUpperCase(), s = findSession_(code);
   if (!s) return { ok: false, error: "Code nicht gefunden" };
   if (s.config.closed) return { ok: false, error: "Diese Sitzung ist beendet." };
+  var teacher = b.secret && b.secret === s.secret, board = s.kind === "board";
+  if (board && !teacher && s.config.locked) return { ok: false, error: "Die Pinnwand ist gerade gesperrt." };
   var lock = LockService.getScriptLock(); lock.waitLock(20000);
   try {
-    var r = rows_("entries"), id = clean_(b.id, 60) || Utilities.getUuid(), data = JSON.stringify(b.data || {}).slice(0, 48000);
+    var r = rows_("entries"), id = clean_(b.id, 60) || Utilities.getUuid(), data = JSON.stringify(b.data || {});
+    if (data.length > 49000) return { ok: false, error: "Zu groß (Bild bitte kleiner)." };
     for (var i = 1; i < r.v.length; i++) if (String(r.v[i][0]) === code && String(r.v[i][1]) === id) {
-      r.s.getRange(i + 1, 3, 1, 3).setValues([[clean_(b.name, 80), data, new Date()]]); return { ok: true, id: id };
+      if (board) { var old = {}; try { old = JSON.parse(r.v[i][3] || "{}"); } catch (e) {}
+        if (!teacher && old.tok && old.tok !== (b.data || {}).tok) return { ok: false, error: "Nur eigene Karten bearbeiten." };
+        if (teacher && old.tok && !(b.data || {}).tok) { var nd = b.data || {}; nd.tok = old.tok; data = JSON.stringify(nd); } }
+      r.s.getRange(i + 1, 3, 1, 3).setValues([[clean_(b.name, 80), data, new Date()]]); if (board) bust_(code); return { ok: true, id: id };
     }
     r.s.appendRow([code, id, clean_(b.name, 80), data, new Date()]);
+    if (board) bust_(code);
     return { ok: true, id: id };
   } finally { lock.releaseLock(); }
 }
@@ -105,6 +113,7 @@ function list_(b) {
   var code = clean_(b.code, 10).toUpperCase(), s = findSession_(code);
   if (!s) return { ok: false, error: "Code nicht gefunden" };
   var teacher = b.secret && b.secret === s.secret;
+  if (s.kind === "board") return boardList_(code, s, teacher);
   if (!teacher && !s.config.publicFor) return { ok: false, error: "Kein Zugriff" };
   var r = rows_("entries"), list = [];
   for (var i = 1; i < r.v.length; i++) if (String(r.v[i][0]) === code) {
@@ -114,14 +123,51 @@ function list_(b) {
   }
   return { ok: true, entries: list, config: teacher ? s.config : publicConfig_(s.config) };
 }
+/* Ideen-Board: alle sehen alle Karten (ohne Bilddaten und ohne Besitz-Schlüssel), 3 s zwischengespeichert */
+function bust_(code) { try { CacheService.getScriptCache().remove("bl_" + code); } catch (e) {} }
+function boardList_(code, s, teacher) {
+  var cache = CacheService.getScriptCache(), key = "bl_" + code, hit = cache.get(key), entries;
+  if (hit) entries = JSON.parse(hit);
+  else {
+    var r = rows_("entries"); entries = [];
+    for (var i = 1; i < r.v.length; i++) if (String(r.v[i][0]) === code) {
+      var d = {}; try { d = JSON.parse(r.v[i][3] || "{}"); } catch (e) {}
+      if (d.img) { d.img = 1; } delete d.tok;
+      entries.push({ id: String(r.v[i][1]), name: String(r.v[i][2]), data: d, time: new Date(r.v[i][4]).getTime() });
+    }
+    var j = JSON.stringify(entries); if (j.length < 95000) { try { cache.put(key, j, 3); } catch (e) {} }
+  }
+  return { ok: true, entries: entries, config: teacher ? s.config : publicConfig_(s.config) };
+}
+/* einzelne Karte inkl. Bild (Ideen-Board) */
+function get_(b) {
+  var code = clean_(b.code, 10).toUpperCase(), s = findSession_(code);
+  if (!s || s.kind !== "board") return { ok: false, error: "Kein Zugriff" };
+  var r = rows_("entries");
+  for (var i = 1; i < r.v.length; i++) if (String(r.v[i][0]) === code && String(r.v[i][1]) === String(b.id)) {
+    var d = {}; try { d = JSON.parse(r.v[i][3] || "{}"); } catch (e) {} delete d.tok; return { ok: true, data: d };
+  }
+  return { ok: false, error: "nicht gefunden" };
+}
 function strip_(d) { var o = {}; for (var k in d) if (k !== "from") o[k] = d[k]; return o; }
 
 function remove_(b) {
   var code = clean_(b.code, 10).toUpperCase(), s = findSession_(code);
-  if (!s || b.secret !== s.secret) return { ok: false, error: "Kein Zugriff" };
+  if (!s) return { ok: false, error: "Kein Zugriff" };
+  var teacher = b.secret && b.secret === s.secret;
+  if (!teacher && !(s.kind === "board" && b.tok && b.id)) return { ok: false, error: "Kein Zugriff" };
   var lock = LockService.getScriptLock(); lock.waitLock(20000);
   try {
     var r = rows_("entries");
+    if (!teacher) {
+      for (var k = r.v.length - 1; k >= 1; k--) if (String(r.v[k][0]) === code && String(r.v[k][1]) === b.id) {
+        var od = {}; try { od = JSON.parse(r.v[k][3] || "{}"); } catch (e) {}
+        if (od.tok !== b.tok) return { ok: false, error: "Nur eigene Karten löschen." };
+        r.s.deleteRow(k + 1);
+      }
+      bust_(code); return { ok: true };
+    }
+    if (s.kind === "board") bust_(code);
     for (var i = r.v.length - 1; i >= 1; i--) if (String(r.v[i][0]) === code && (!b.id || String(r.v[i][1]) === b.id)) r.s.deleteRow(i + 1);
     if (!b.id && b.all) { sh_("sessions").deleteRow(s.row); }
     return { ok: true };
@@ -133,13 +179,14 @@ function update_(b) {
   if (!s || b.secret !== s.secret) return { ok: false, error: "Kein Zugriff" };
   var c = s.config; for (var k in (b.config || {})) c[k] = b.config[k];
   sh_("sessions").getRange(s.row, 4).setValue(JSON.stringify(c).slice(0, 45000));
+  if (s.kind === "board") bust_(code);
   return { ok: true, config: c };
 }
 
 function tidy_() {
   try {
     var limit = Date.now() - KEEP_DAYS * 864e5, r = rows_("sessions"), old = {};
-    for (var i = r.v.length - 1; i >= 1; i--) if (new Date(r.v[i][4]).getTime() < limit) { old[String(r.v[i][0])] = 1; r.s.deleteRow(i + 1); }
+    for (var i = r.v.length - 1; i >= 1; i--) if (r.v[i][1] !== "board" && new Date(r.v[i][4]).getTime() < limit) { old[String(r.v[i][0])] = 1; r.s.deleteRow(i + 1); }
     if (!Object.keys(old).length) return;
     var e = rows_("entries");
     for (var j = e.v.length - 1; j >= 1; j--) if (old[String(e.v[j][0])]) e.s.deleteRow(j + 1);
