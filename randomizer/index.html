@@ -213,11 +213,25 @@ ol li .jk{font-size:12px;background:#ffe0e8;color:var(--red2);border-radius:999p
 [hidden]{display:none!important}
 @media(max-width:760px){.cab{padding:0 62px 0 0}.lever{transform:scale(.72);transform-origin:100% 0;top:110px}.pullhint{top:62px;font-size:13px}.top{justify-content:center}.grid,.exgrid{grid-template-columns:minmax(0,1fr)}.modes button{padding:0 12px;font-size:14px}.subopt{padding-left:0}.timer{grid-template-columns:auto minmax(0,1fr)}}
 @media(prefers-reduced-motion:reduce){.lights i,.cab.spin .lights i,.cab.win .lights i,.rays,.spk,.marquee::after{animation:none}.lights i{opacity:.85}.cab.win .reel div.hit,.team li,.timer.urgent .tnum{animation:none}}
+
+/* ===== Beamer-Modus ===== */
+.beambtn{display:inline-flex;align-items:center;gap:6px}
+.beamexit{display:none}
+body.beamer .back,body.beamer #beamBtn,body.beamer .top .bar,body.beamer #grid,body.beamer #extrasBox,body.beamer .gactions{display:none!important}
+body.beamer .band{padding-top:12px;padding-bottom:12px;max-width:none}
+body.beamer .top{justify-content:center;margin-bottom:6px}
+body.beamer #drawView .cab{zoom:var(--bz,1.3)}
+body.beamer #drawView .result{zoom:var(--rz,1.4);max-width:900px}
+body.beamer #teamsView .gpanel{zoom:1.1}
+body.beamer .teams{grid-template-columns:repeat(auto-fit,minmax(260px,1fr));font-size:22px}
+body.beamer .beamexit{display:inline-flex;position:fixed;top:14px;left:14px;z-index:50;align-items:center;gap:6px;border:0;border-radius:999px;padding:10px 16px;background:rgba(58,11,63,.82);color:#fff;font:800 15px system-ui,-apple-system,sans-serif;cursor:pointer;box-shadow:0 6px 20px rgba(0,0,0,.25)}
+body.beamer .beamexit:hover{background:rgba(58,11,63,.95)}
 </style>
 </head>
 <body>
 <script src="/warp-in.js"></script>
 <canvas id="fx" aria-hidden="true"></canvas>
+<button class="beamexit" id="beamExit">✕ Beamer-Modus beenden</button>
 <div class="page"><main class="band">
 <a class="back" href="https://brian19jaeger79-del.github.io/#sonstiges">← Herr Jaegers Lerngalaxie</a>
 
@@ -237,6 +251,7 @@ ol li .jk{font-size:12px;background:#ffe0e8;color:var(--red2);border-radius:999p
 </div>
 <div class="right">
 <button class="musbtn" id="musBtn" aria-pressed="false" title="Partymusik an/aus"><span class="note" aria-hidden="true">♫</span><span id="musLabel">Musik aus</span></button>
+<button class="btn beambtn" id="beamBtn" title="Großansicht für den Beamer (Esc beendet)">⛶ Beamer-Modus</button>
 <div class="modes" role="group" aria-label="Modus">
   <button id="vDraw" aria-pressed="true">Freiwilligen-Automat</button>
   <button id="vTeams" aria-pressed="false">Gruppen bilden</button>
@@ -755,6 +770,27 @@ window.addEventListener("resize",()=>{if(!spinning)showStatic()});
 
 showStatic();render();showTeams();
 }
+
+/* ===== Beamer-Modus: alles außer Automat/Gruppen ausblenden, Automat groß ===== */
+(function(){
+  const body=document.body,btn=document.getElementById("beamBtn"),ex=document.getElementById("beamExit");
+  const fit=()=>{if(!body.classList.contains("beamer"))return;
+    const cab=document.getElementById("cab");if(!cab||cab.offsetParent===null)return;
+    body.style.setProperty("--bz",1);body.style.setProperty("--rz",1);
+    const top=document.querySelector(".top").offsetHeight,res=document.getElementById("result").offsetHeight||80;
+    const avail=innerHeight-top-res*1.6-80,h=cab.offsetHeight,w=cab.offsetWidth;
+    const z=Math.max(1,Math.min(2.2,avail/h,(innerWidth-40)/w));
+    body.style.setProperty("--bz",z.toFixed(3));body.style.setProperty("--rz",Math.min(1.6,Math.max(1,z*.9)).toFixed(3));};
+  const on=()=>{body.classList.add("beamer");try{const d=document.documentElement;(d.requestFullscreen||d.webkitRequestFullscreen).call(d);}catch(e){}scrollTo(0,0);setTimeout(fit,60);setTimeout(fit,400);};
+  const off=()=>{body.classList.remove("beamer");try{if(document.fullscreenElement||document.webkitFullscreenElement)(document.exitFullscreen||document.webkitExitFullscreen).call(document);}catch(e){}};
+  btn.addEventListener("click",()=>body.classList.contains("beamer")?off():on());
+  ex.addEventListener("click",off);
+  addEventListener("keydown",e=>{if(e.key==="Escape"&&body.classList.contains("beamer"))off();});
+  const fsch=()=>{if(!document.fullscreenElement&&!document.webkitFullscreenElement&&body.classList.contains("beamer")){/* Vollbild verlassen → Beamer-Modus bleibt, nur neu einpassen */setTimeout(fit,100);}else setTimeout(fit,100);};
+  document.addEventListener("fullscreenchange",fsch);document.addEventListener("webkitfullscreenchange",fsch);
+  addEventListener("resize",fit);
+  ["vDraw","vTeams"].forEach(id=>document.getElementById(id).addEventListener("click",()=>setTimeout(fit,50)));
+})();
 </script>
 </body>
 </html>
