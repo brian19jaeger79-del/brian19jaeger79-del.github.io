@@ -174,7 +174,14 @@ function upload_(b) {
   var shared = true; try { f.setSharing(DriveApp.Access.ANYONE_WITH_LINK, DriveApp.Permission.VIEW); } catch (e) { shared = false; }
   return { ok: true, id: f.getId(), name: name, size: bytes.length, mime: f.getMimeType(), shared: shared };
 }
-function trashFiles_(list) { list.forEach(function (d) { try { if (d && d.file && d.file.id) DriveApp.getFileById(d.file.id).setTrashed(true); } catch (e) {} }); }
+function trashFiles_(list) {
+  /* Datei nur löschen, wenn keine andere Karte (z. B. in einer Board-Kopie) sie noch benutzt */
+  var ids = list.filter(function (d) { return d && d.file && d.file.id; }).map(function (d) { return d.file.id; });
+  if (!ids.length) return;
+  var v = rows_("entries").v, used = {};
+  ids.forEach(function (id) { var n = 0; for (var i = 1; i < v.length; i++) if (String(v[i][3]).indexOf(id) >= 0) n++; used[id] = n; });
+  ids.forEach(function (id) { if (used[id] <= 1) { try { DriveApp.getFileById(id).setTrashed(true); } catch (e) {} } });
+}
 /* Link-Vorschau (Titel, Beschreibung, Bild einer Webseite) */
 function linkinfo_(b) {
   var url = clean_(b.url, 1000); if (!/^https?:\/\//i.test(url)) return { ok: false, error: "Kein Link" };

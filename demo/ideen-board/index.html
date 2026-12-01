@@ -343,7 +343,7 @@ function teacherHome(folder){
   ${folder?"":`<div class="folders">${fs.map(f=>`<a class="fold" href="#lehrer/f/${encodeURIComponent(f)}"><span>📁</span><b>${esc(f)}</b><small>${cnt(f)} Board${cnt(f)===1?"":"s"}</small></a>`).join("")}<button class="fold add" id="nf"><span>＋</span><b>Neuer Ordner</b><small>z. B. eine Klasse</small></button></div>`}
   ${folder?`<div class="row" style="gap:8px;margin-top:6px"><button class="pill" id="rnf">✏️ Ordner umbenennen</button><button class="pill" id="dlf">🗑 Ordner löschen</button></div>`:""}
   <div class="panel"><h2>📚 ${folder?"Boards in "+esc(folder):"Boards ohne Ordner"}</h2>${inF.length?`<div class="blist">${inF.map(m=>`<div class="bitem"><a href="#board/${m.code}">📌 ${esc(m.title)}</a><small>${m.code} · ${new Date(m.at).toLocaleDateString("de-DE")}</small>
-     <select class="mv" data-mv="${m.code}" title="In Ordner verschieben"><option value="">📂 ohne Ordner</option>${fs.map(f=>`<option value="${esc(f)}" ${m.folder===f?"selected":""}>📁 ${esc(f)}</option>`).join("")}</select><button class="del" data-del="${m.code}" title="Board löschen">🗑</button></div>`).join("")}</div>`:`<p style="color:var(--mut)">${folder?"Noch keine Boards in diesem Ordner – leg unten eins an.":"Keine Boards ohne Ordner."}</p>`}</div>
+     <select class="mv" data-mv="${m.code}" title="In Ordner verschieben"><option value="">📂 ohne Ordner</option>${fs.map(f=>`<option value="${esc(f)}" ${m.folder===f?"selected":""}>📁 ${esc(f)}</option>`).join("")}</select><button class="del" data-cp="${m.code}" title="Board kopieren">⧉</button><button class="del" data-del="${m.code}" title="Board löschen">🗑</button></div>`).join("")}</div>`:`<p style="color:var(--mut)">${folder?"Noch keine Boards in diesem Ordner – leg unten eins an.":"Keine Boards ohne Ordner."}</p>`}</div>
   <div class="panel"><h2>✨ Neues Board${folder?" in "+esc(folder):""}</h2>
    <label style="font-weight:800">Titel</label><input id="nt" type="text" placeholder="z. B. Brainstorming: Social Media" style="width:100%;font:18px Nunito Sans;padding:10px 12px;border:2px solid var(--line);border-radius:12px">
    ${folder?"":`<label style="font-weight:800;display:block;margin-top:12px">Ordner</label><select id="nfo" style="font:16px Nunito Sans;padding:8px 10px;border-radius:10px;border:2px solid var(--line)"><option value="">📂 ohne Ordner</option>${fs.map(f=>`<option>${esc(f)}</option>`).join("")}</select>`}
@@ -359,6 +359,7 @@ function teacherHome(folder){
     try{const j=await LW.tools("create",{kind:"board",config:cfg});const l=LW.load(MINE,[]);l.unshift({code:j.code,secret:j.secret,title,at:Date.now(),folder:fo||undefined});LW.save(MINE,l.slice(0,200));S.pop&&S.pop();location.hash="board/"+j.code;}
     catch(e){$("#mk").disabled=false;$("#err").textContent="⚠️ "+(e.message==="setup"?"Das Ideen-Board braucht das Lerngalaxie-Script.":e.message);}};
   $$("[data-mv]").forEach(sel=>sel.onchange=()=>{const l=LW.load(MINE,[]),m=l.find(x=>x.code===sel.dataset.mv);if(!m)return;m.folder=sel.value||undefined;LW.save(MINE,l);toast(sel.value?"📁 nach „"+sel.value+"“ verschoben":"📂 aus dem Ordner genommen");teacherHome(folder);});
+  $$("[data-cp]").forEach(b=>b.onclick=()=>copyBoard(b.dataset.cp,folder));
   $$("[data-del]").forEach(b=>b.onclick=async()=>{const m=LW.load(MINE,[]).find(x=>x.code===b.dataset.del);if(!m||!confirm(`Board „${m.title}“ mit allen Karten dauerhaft löschen?\n\nDas lässt sich nicht rückgängig machen.`))return;
     try{await LW.tools("remove",{code:m.code,secret:m.secret,all:true});}catch(e){}LW.save(MINE,LW.load(MINE,[]).filter(x=>x.code!==m.code));teacherHome(folder);});
   if($("#nf"))$("#nf").onclick=()=>{const n=(prompt("Name des neuen Ordners (z. B. Klasse):","")||"").trim().slice(0,40);if(!n)return;if(fs.includes(n))return toast("Den Ordner gibt es schon.");LW.save(FOLD,fs.concat(n));teacherHome();};
@@ -366,6 +367,28 @@ function teacherHome(folder){
     LW.save(FOLD,fs.map(f=>f===folder?n:f));LW.save(MINE,LW.load(MINE,[]).map(m=>m.folder===folder?Object.assign(m,{folder:n}):m));location.hash="lehrer/f/"+encodeURIComponent(n);};
   if($("#dlf"))$("#dlf").onclick=()=>{if(!confirm(`Ordner „${folder}“ löschen?\n\nDie Boards darin werden NICHT gelöscht – sie landen bei „Boards ohne Ordner“.`))return;
     LW.save(FOLD,fs.filter(f=>f!==folder));LW.save(MINE,LW.load(MINE,[]).map(m=>m.folder===folder?Object.assign(m,{folder:undefined}):m));location.hash="lehrer";};
+}
+
+/* Board kopieren (Karten, Spalten, Verbindungen, Gestaltung – ohne Likes & Kommentare) */
+function copyBoard(code,folder){
+  const src=LW.load(MINE,[]).find(x=>x.code===code);if(!src)return;const fs=folders();
+  const m=modal(`<h2>⧉ Board kopieren</h2><p style="color:var(--mut)">Alle Karten, Spalten, Verbindungen und die Gestaltung werden kopiert – Likes und Kommentare nicht. Die Kopie bekommt einen neuen Code.</p>
+   <label>Titel der Kopie</label><input type="text" id="ct2" value="${esc(src.title)} (Kopie)">
+   <label>In welchen Ordner?</label><select id="cf"><option value="">📂 ohne Ordner</option>${fs.map(f=>`<option ${f===(folder||src.folder)?"selected":""}>${esc(f)}</option>`).join("")}</select>
+   <div id="cpst" style="margin-top:10px;font-weight:700;color:var(--acc2)"></div>
+   <div class="btns"><button class="btn ghost" id="cx">Abbrechen</button><button class="btn acc" id="go">⧉ Kopieren</button></div>`);
+  $("#cx").onclick=m.close;
+  $("#go").onclick=async()=>{const title=$("#ct2").value.trim()||src.title,fo=$("#cf").value,st=$("#cpst");$("#go").disabled=true;$("#cx").disabled=true;
+    try{st.textContent="⏳ Lese das Original …";const j=await LW.tools("list",{code:src.code,secret:src.secret});
+      const cfg=Object.assign({},j.config,{title,locked:false});delete cfg.rx;delete cfg.ry;
+      const nb=await LW.tools("create",{kind:"board",config:cfg});
+      const es=j.entries.filter(e=>e.data.t==="card"||e.data.t==="ln");let n=0;
+      for(const e of es){n++;st.textContent=`⏳ Kopiere ${n} von ${es.length} …`;const d=Object.assign({},e.data);
+        if(d.img===1){try{const g=await LW.tools("get",{code:src.code,id:e.id});d.img=g.data.img;}catch(err){delete d.img;}}
+        await LW.tools("submit",{code:nb.code,secret:nb.secret,id:e.id,name:e.name||"",data:d});}
+      const l=LW.load(MINE,[]);l.unshift({code:nb.code,secret:nb.secret,title,at:Date.now(),folder:fo||undefined});LW.save(MINE,l.slice(0,200));
+      m.close();S.pop&&S.pop();toast("✅ Kopie angelegt"+(fo?" in „"+fo+"“":""));teacherHome(folder);}
+    catch(err){st.textContent="⚠️ "+err.message;$("#go").disabled=false;$("#cx").disabled=false;}};
 }
 
 /* ================= Board ================= */
