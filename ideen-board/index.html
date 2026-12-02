@@ -491,6 +491,33 @@ body.full .top{display:none}
 body.full .xfull{display:inline-flex}
 @media(max-width:720px){.roles{grid-template-columns:1fr}.col{flex-basis:84vw}}
 @media(prefers-reduced-motion:reduce){.card.new{animation:none}}
+
+/* ---------- Knöpfe: Bewegung beim Drüberfahren, Klick-Feedback ---------- */
+.btn,.pill,.codechip,.fab{transition:transform .18s cubic-bezier(.3,1.6,.5,1),box-shadow .18s,filter .18s}
+.btn:not(:disabled):hover,.pill:hover,.codechip:hover{transform:translateY(-2px) scale(1.04);box-shadow:0 8px 20px rgba(0,0,0,.18)}
+.fab:hover{transform:scale(1.08) rotate(90deg)}
+#nl [data-l],#nth [data-t],.fold{transition:transform .18s cubic-bezier(.3,1.6,.5,1),box-shadow .18s}
+#nl [data-l]:hover,#nth [data-t]:hover{transform:translateY(-3px);box-shadow:0 8px 20px rgba(0,0,0,.12)}
+#nl [data-l]:active,#nth [data-t]:active,.fold:active{transform:scale(.96);transition-duration:.06s}
+.btn:not(:disabled):active,.pill:active,.codechip:active,.fab:active{transform:scale(.94);transition-duration:.06s}
+.ripw{position:absolute;inset:0;border-radius:inherit;overflow:hidden;pointer-events:none}
+.rip{position:absolute;border-radius:50%;background:rgba(255,255,255,.55);transform:scale(0);animation:rip .6s ease-out forwards;pointer-events:none}
+.pill .rip,.codechip .rip,.btn.ghost .rip{background:rgba(122,92,255,.28)}
+@keyframes rip{to{transform:scale(1);opacity:0}}
+.sharechip{gap:7px}
+.shic{width:18px;height:18px;fill:currentColor;stroke:currentColor;stroke-width:2;stroke-linecap:round;flex:0 0 auto}
+.sharechip:hover .shic{animation:shwig .5s ease}
+@keyframes shwig{30%{transform:rotate(-14deg) scale(1.15)}65%{transform:rotate(10deg)}}
+.btn.go{background:linear-gradient(180deg,#2fd06e,#16a34a);font-size:17px;padding:13px 26px;box-shadow:0 6px 18px rgba(22,163,74,.4)}
+.btn.go:not(:disabled):hover{box-shadow:0 10px 26px rgba(22,163,74,.5);filter:brightness(1.05)}
+.btn.go.busy,.btn.go.done{cursor:default;opacity:1}
+.btn.go.busy{animation:gopulse 1s ease-in-out infinite}
+.btn.go.done{background:linear-gradient(180deg,#22c55e,#15803d);animation:gopop .45s cubic-bezier(.3,1.6,.5,1)}
+@keyframes gopulse{50%{box-shadow:0 0 0 9px rgba(34,197,94,.22),0 6px 18px rgba(22,163,74,.4)}}
+@keyframes gopop{40%{transform:scale(1.1)}}
+.spin{display:inline-block;width:15px;height:15px;margin-right:9px;vertical-align:-2px;border:3px solid rgba(255,255,255,.45);border-top-color:#fff;border-radius:50%;animation:spn .7s linear infinite}
+@keyframes spn{to{transform:rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){.btn,.pill,.codechip,.fab{transition:none}.btn:hover,.pill:hover,.codechip:hover,.fab:hover{transform:none}.rip,.btn.go.busy{animation:none}}
 </style>
 </head>
 <body class="th-galaxie">
@@ -629,15 +656,15 @@ function teacherHome(folder){
    ${folder?"":`<label style="font-weight:800;display:block;margin-top:12px">Ordner</label><select id="nfo" style="font:16px Nunito Sans;padding:8px 10px;border-radius:10px;border:2px solid var(--line)"><option value="">📂 ohne Ordner</option>${fs.map(f=>`<option>${esc(f)}</option>`).join("")}</select>`}
    <label style="font-weight:800;display:block;margin-top:12px">Ansicht</label><div class="chooser" id="nl">${LAYOUTS.map(([k,t,s2],i)=>`<button data-l="${k}" aria-pressed="${i===0}"><b>${t}</b><small>${s2}</small></button>`).join("")}</div>
    <label style="font-weight:800;display:block;margin-top:12px">Hintergrund</label><div class="thsw" id="nth">${THEMES.map(([k,t,bg],i)=>`<button data-t="${k}" style="background:${bg}" aria-pressed="${i===0}">${t}</button>`).join("")}</div>
-   <div class="btns" style="justify-content:flex-start"><button class="btn acc" id="mk">📌 Board erstellen</button></div><div id="err" style="color:#c00;font-weight:700"></div></div>
+   <div class="btns"><button class="btn go" id="mk"><span class="lb">📌 Board erstellen</span></button></div><div id="err" style="color:#c00;font-weight:700"></div></div>
   <p class="lede" style="font-size:14px;opacity:.7;margin-top:14px">Hinweis: Die Liste deiner Boards und Ordner wird auf diesem Gerät gespeichert.</p></div>`;
   let lay="cols",th="galaxie";
   $$("#nl [data-l]").forEach(b=>b.onclick=()=>{lay=b.dataset.l;$$("#nl [data-l]").forEach(x=>x.setAttribute("aria-pressed",x===b));});
   $$("#nth [data-t]").forEach(b=>b.onclick=()=>{th=b.dataset.t;$$("#nth [data-t]").forEach(x=>x.setAttribute("aria-pressed",x===b));});
-  $("#mk").onclick=async()=>{const title=$("#nt").value.trim()||"Unser Board",fo=folder||($("#nfo")?$("#nfo").value:"");$("#mk").disabled=true;
+  $("#mk").onclick=async()=>{const title=$("#nt").value.trim()||"Unser Board",fo=folder||($("#nfo")?$("#nfo").value:"");const mkb=$("#mk");mkb.disabled=true;mkb.classList.add("busy");mkb.querySelector(".lb").innerHTML='<i class="spin"></i>Board wird erstellt …';
     const cfg={title,desc:"",layout:lay,theme:th,cols:[{id:rid("c"),title:""},{id:rid("c"),title:""},{id:rid("c"),title:""}],allowPost:true,showNames:true,likes:true,comments:true,locked:false,sort:"new"};
-    try{const j=await LW.tools("create",{kind:"board",config:cfg});const l=LW.load(MINE,[]);l.unshift({code:j.code,secret:j.secret,title,at:Date.now(),folder:fo||undefined});LW.save(MINE,l.slice(0,200));S.pop&&S.pop();location.hash="board/"+j.code;}
-    catch(e){$("#mk").disabled=false;$("#err").textContent="⚠️ "+(e.message==="setup"?"Das Ideen-Board braucht das Lerngalaxie-Script.":e.message);}};
+    try{const j=await LW.tools("create",{kind:"board",config:cfg});const l=LW.load(MINE,[]);l.unshift({code:j.code,secret:j.secret,title,at:Date.now(),folder:fo||undefined});LW.save(MINE,l.slice(0,200));mkb.classList.remove("busy");mkb.classList.add("done");mkb.querySelector(".lb").textContent="✅ Fertig – los geht's!";await new Promise(r=>setTimeout(r,650));S.pop&&S.pop();location.hash="board/"+j.code;}
+    catch(e){mkb.disabled=false;mkb.classList.remove("busy");mkb.querySelector(".lb").textContent="📌 Board erstellen";$("#err").textContent="⚠️ "+(e.message==="setup"?"Das Ideen-Board braucht das Lerngalaxie-Script.":e.message);}};
   $$("[data-mv]").forEach(sel=>sel.onchange=()=>{const l=LW.load(MINE,[]),m=l.find(x=>x.code===sel.dataset.mv);if(!m)return;m.folder=sel.value||undefined;LW.save(MINE,l);toast(sel.value?"📁 nach „"+sel.value+"“ verschoben":"📂 aus dem Ordner genommen");teacherHome(folder);});
   $$("[data-cp]").forEach(b=>b.onclick=()=>copyBoard(b.dataset.cp,folder));
   $$("[data-del]").forEach(b=>b.onclick=async()=>{const m=LW.load(MINE,[]).find(x=>x.code===b.dataset.del);if(!m||!confirm(`Board „${m.title}“ mit allen Karten dauerhaft löschen?\n\nDas lässt sich nicht rückgängig machen.`))return;
@@ -780,7 +807,7 @@ function render(first){
   const keepX=$(".cols")?$(".cols").scrollLeft:0,cw=$(".canvasWrap"),keepC=cw?[cw.scrollLeft,cw.scrollTop]:null,keepY=scrollY;
   root.innerHTML=`${c.locked?'<div class="lockbar">🔒 Das Board ist gerade gesperrt – nur ansehen.</div>':""}
   <div class="top"><a class="back" href="${B.teacher?(()=>{const m=LW.load(MINE,[]).find(x=>x.code===B.code);return m&&m.folder?"#lehrer/f/"+encodeURIComponent(m.folder):"#lehrer";})():"#schueler"}">← ${B.teacher?"Meine Boards":"Ideen-Board"}</a><span class="sp"></span>
-   <button class="codechip" id="share" title="QR-Code groß zeigen">📲 Code <b>${B.code}</b></button>
+   <button class="codechip sharechip" id="share" title="Board teilen – QR-Code, Code und Link zeigen"><svg class="shic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/></svg>Board teilen</button>
    ${B.teacher&&c.hide?`<button class="pill acc reveal-btn" id="rev" title="Alle Karten für die Klasse aufdecken">🎉 Aufdecken (${B.es.filter(e=>e.data.t==="card").length})</button><button class="pill" id="peek" aria-pressed="${!!B.peek}" title="Nur du siehst die Inhalte – z. B. nicht am Beamer benutzen">${B.peek?"🙈 Wieder verdecken":"👁 Heimlich ansehen"}</button>`:""}
    ${B.teacher?`<button class="pill" id="xtra">✨ Extras ▾</button><button class="pill" id="lay">${(LAYOUTS.find(l=>l[0]===c.layout)||LAYOUTS[0])[1]} ▾</button><button class="pill" id="set">⚙️ Einstellungen</button>`:""}
    ${ambBtn()}<button class="pill dark" id="full">⛶ Beamer</button></div>
@@ -1675,5 +1702,9 @@ LW.help("Ideen-Board – so geht's","Eine Pinnwand wie Padlet oder TaskCards –
 }
 </script>
 <script src="/timer-widget.js?v=20261202-2" defer></script>
+<script>
+/* Klick-Welle auf allen Knöpfen – sichtbares Feedback */
+document.addEventListener("pointerdown",function(e){var b=e.target.closest&&e.target.closest(".btn,.pill,.codechip,.fab");if(!b||b.disabled)return;if(getComputedStyle(b).position==="static")b.style.position="relative";var r=b.getBoundingClientRect(),d=Math.max(r.width,r.height)*2.2,w=document.createElement("span"),s=document.createElement("span");w.className="ripw";s.className="rip";s.style.cssText="width:"+d+"px;height:"+d+"px;left:"+(e.clientX-r.left-d/2)+"px;top:"+(e.clientY-r.top-d/2)+"px";w.appendChild(s);b.appendChild(w);setTimeout(function(){w.remove()},650);},true);
+</script>
 </body>
 </html>
