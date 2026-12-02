@@ -9,6 +9,8 @@
   /* von den eigenen Unterseiten (z. B. der Einrichtung) zurück: kein erneutes Intro – sonst immer */
   try { if (/\/lernwelten-fortbildung\/./.test(new URL(document.referrer).pathname)) skip = true; } catch (e) {}
   try { if (history.state && history.state.lwiDone) skip = true; } catch (e) {}
+  /* aus der Demo zurück: direkt zur Seite (mit Warp), kein Planeten-Start */
+  try { if (/^\/demo(\/|$)/.test(new URL(document.referrer).pathname)) skip = true; } catch (e) {}
   if (skip) return;
   var calm = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
 

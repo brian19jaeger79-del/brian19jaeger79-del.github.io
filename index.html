@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="de">
-<head>
+<head><script>try{if(sessionStorage.getItem("lw-warp")==="1")document.documentElement.classList.add("lw-arr")}catch(e){}</script><style>html.lw-arr{background:#060d18}html.lw-arr #warp{visibility:visible;clip-path:none}html.lw-arr #warp .dest{opacity:0}</style>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Herr Jaegers Lerngalaxie</title>
@@ -144,6 +144,7 @@ footer p{margin:0;padding-top:20px;border-top:1px solid var(--line);display:flex
 #warp.wgo .dest{animation:dOut .5s ease-in forwards 1.35s}
 #warp.wgo .lab,#warp.wgo .ttl{animation:txtIn .9s ease-out both .6s}
 #warp.wback .dest{animation:txtIn .5s ease-out both}
+#warp.wback.seam .dest{animation:none}
 @keyframes dOut{to{opacity:0;transform:scale(1.25)}}
 #warp.wback{animation:wOut 1.5s cubic-bezier(.65,0,.35,1) forwards .7s;clip-path:circle(150% at 50% 50%)}
 @keyframes wIn{to{clip-path:circle(150% at var(--wx,50%) var(--wy,50%))}}
@@ -737,21 +738,22 @@ function warpTo(a) {
 }
 function arrive() {
   let came = false; try { came = sessionStorage.getItem("lw-warp") === "1"; sessionStorage.removeItem("lw-warp"); } catch (e) {}
-  if (!came || calm.matches) { warp.className = ""; wakeAudio(false); return; }
+  if (!came || calm.matches) { warp.className = ""; document.documentElement.classList.remove("lw-arr"); wakeAudio(false); return; }
   document.getElementById("wIco").textContent = "🪐"; document.getElementById("wTtl").textContent = "Herr Jaegers Lerngalaxie";
-  let lab = "Willkommen zurück in"; try { lab = sessionStorage.getItem("lw-warp-lab") || lab; sessionStorage.removeItem("lw-warp-lab"); } catch (e) {}
+  let lab = "Willkommen zurück in", seam = false; try { const l = sessionStorage.getItem("lw-warp-lab"); if (l) { lab = l; seam = true; } sessionStorage.removeItem("lw-warp-lab"); } catch (e) {}
   warp.querySelector(".lab").textContent = lab;
-  warp.className = "on wback"; streaks(2300, innerWidth / 2, innerHeight / 2, true);
+  warp.className = "on wback" + (seam ? " seam" : ""); document.documentElement.classList.remove("lw-arr"); streaks(2300, innerWidth / 2, innerHeight / 2, true);
   wakeAudio(true);
   setTimeout(() => { warp.className = ""; }, 2250);
 }
 /* auch beim „Zurück“-Knopf des Browsers (Seite aus dem Zwischenspeicher) */
-addEventListener("pageshow", arrive);
+arrive(); /* sofort – kein schwarzes Zwischenbild */
+addEventListener("pageshow", e => { if (e.persisted) arrive(); });
 const ufo = document.getElementById("ufo");
 ufo.addEventListener("click", () => { ufoSnd(); ufo.classList.add("zip"); setTimeout(() => { ufo.classList.remove("zip"); ufo.style.animation = "none"; void ufo.offsetWidth; ufo.style.animation = ""; ufo.style.animationDelay = "12s"; }, 1100); });
 }
 </script>
 <script src="/timer-widget.js?v=20261202-2" defer></script>
-<script src="/warp-out.js" defer></script>
+<script src="/warp-out.js?v=2" defer></script>
 </body>
 </html>

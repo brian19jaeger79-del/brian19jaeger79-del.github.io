@@ -57,10 +57,10 @@
       "clip-path:circle(0px at " + cx + "px " + cy + "px);transition:clip-path .9s cubic-bezier(.6,0,.4,1)";
     var c = document.createElement("canvas"); c.style.cssText = "position:absolute;inset:0;width:100%;height:100%";
     var lab = document.createElement("div");
-    lab.style.cssText = "position:absolute;inset:0;display:grid;place-content:center;justify-items:center;gap:12px;text-align:center;color:#fff;padding:20px;opacity:0;transform:scale(.9);transition:opacity .6s ease-out .45s,transform .9s cubic-bezier(.2,.8,.3,1) .45s";
-    lab.innerHTML = '<div style="width:96px;height:96px;border-radius:50%;display:grid;place-items:center;font-size:48px;background:radial-gradient(circle at 35% 30%,#fff7e6,#e7c08d 60%,#c8955a);box-shadow:0 0 60px 10px rgba(216,173,116,.45)">🪐</div>' +
+    lab.style.cssText = "position:absolute;inset:0;display:grid;place-content:center;justify-items:center;gap:14px;text-align:center;color:#fff;padding:20px;opacity:0;transform:scale(.9);transition:opacity .6s ease-out .45s,transform .9s cubic-bezier(.2,.8,.3,1) .45s";
+    lab.innerHTML = '<div style="width:120px;height:120px;border-radius:50%;display:grid;place-items:center;font-size:60px;background:radial-gradient(circle at 35% 30%,#fff7e6,#e7c08d 60%,#c8955a);box-shadow:0 0 60px 10px rgba(216,173,116,.45)">🪐</div>' +
       '<div style="font:600 15px \'Nunito Sans\',system-ui,sans-serif;color:#f1d9b0;letter-spacing:.02em">Reise zu …</div>' +
-      '<div style="font:600 clamp(26px,4.6vw,42px)/1.1 Fraunces,Georgia,serif;max-width:16em"></div>';
+      '<div style="font:600 clamp(28px,5vw,46px)/1.1 Fraunces,Georgia,serif;max-width:16em"></div>';
     lab.lastChild.textContent = titleOf(a, u);
     o.appendChild(c); o.appendChild(lab); document.body.appendChild(o);
     var x = c.getContext("2d"), dpr = Math.min(2, window.devicePixelRatio || 1);
