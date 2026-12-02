@@ -219,6 +219,14 @@
       .foot .more:hover{background:#e2bd8a}
       .foot .hide{background:#fff;color:#14223a;border:1.5px solid #e3d9c8;box-shadow:0 3px 0 #e3d9c8}
       .foot .hide.sure{background:#e5484d;color:#fff;border-color:#e5484d;box-shadow:0 3px 0 #b32d31}
+      .opts{margin:0 0 8px;padding:clamp(6px,2.6cqw,10px);border-radius:clamp(10px,4cqw,14px);background:rgba(216,173,116,.13);border:1px solid rgba(216,173,116,.35)}
+      .orow{display:flex;flex-wrap:wrap;gap:clamp(4px,1.8cqw,8px);margin:clamp(3px,1.4cqw,6px) 0}
+      .orow button{flex:1 1 0;min-width:0;min-height:clamp(30px,11cqw,42px);padding:0 4px;border-radius:clamp(8px,3cqw,11px);border:1px solid #e3d9c8;background:#fff;color:#14223a;font:800 clamp(11px,4.2cqw,15px) "Nunito Sans",system-ui,sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer;box-shadow:0 2px 0 #e3d9c8}
+      .orow button:hover{border-color:#d8ad74}
+      .orow button:active{transform:translateY(1px);box-shadow:none}
+      .olab{font-size:clamp(10.5px,3.6cqw,13px);font-weight:800;color:#8f6232;margin-top:4px}
+      .olink{display:block;text-align:center;margin-top:6px;font-size:clamp(11px,3.8cqw,13px);font-weight:700;color:#8f6232}
+      .foot .more[aria-expanded=true]{background:#fff;border:1.5px solid #d8ad74;box-shadow:0 3px 0 #e3d9c8}
       .note{font-size:clamp(11px,4cqw,14px);color:#5c6676;text-align:center;margin:8px 0 0;line-height:1.35}
       .grip{position:absolute;right:3px;bottom:3px;width:22px;height:22px;cursor:nwse-resize;touch-action:none;border-radius:6px}
       .grip svg{width:100%;height:100%}
@@ -235,7 +243,14 @@
           <svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="52" fill="none" stroke="rgba(20,34,58,.08)" stroke-width="9"/><circle id="arc" cx="60" cy="60" r="52" fill="none" stroke="#3ddc97" stroke-width="9" stroke-linecap="round" stroke-dasharray="326.7" stroke-dashoffset="0"/></svg>
           <span class="in"><span class="n" id="num">05:00</span><span class="p" id="ph"></span><span class="pp" id="pp"></span></span>
         </button>
-        <div class="foot"><a class="more" href="/timer/">↗ Mehr Optionen</a><button class="hide" id="hide">✕ Timer ausblenden</button></div>
+        <div class="opts" id="opts" hidden>
+          <div class="orow"><button data-add="-60000">−1 min</button><button data-add="60000">+1 min</button><button data-add="300000">+5 min</button></div>
+          <div class="olab">Neu starten mit</div>
+          <div class="orow"><button data-set="1">1</button><button data-set="3">3</button><button data-set="5">5</button><button data-set="10">10</button><button data-set="15">15</button></div>
+          <div class="orow"><button id="oReset">↺ Zurücksetzen</button><button id="oNext" hidden>Nächste Phase ›</button></div>
+          <a class="olink" href="/timer/">Große Timer-Seite öffnen ↗</a>
+        </div>
+        <div class="foot"><button class="more" id="more" aria-expanded="false">⚙ Mehr Optionen</button><button class="hide" id="hide">✕ Timer ausblenden</button></div>
         <p class="note" id="hideNote" hidden>Blendet den Timer auf diesem Gerät auf allen Seiten aus. Zurückholen kannst du ihn auf der Timer-Seite.</p>
         <div class="grip" id="grip" title="Größe ändern" aria-hidden="true"><svg viewBox="0 0 22 22" stroke="#b9874f" stroke-width="2" stroke-linecap="round"><path d="M19 9 9 19M19 13l-6 6M19 17l-2 2"/></svg></div>
       </div>
@@ -286,6 +301,17 @@
       g.addEventListener("pointermove", mv); g.addEventListener("pointerup", up); g.addEventListener("pointercancel", up);
     });
     $("min").onclick = () => setOpen(false);
+    let optsOpen = false; try { optsOpen = sessionStorage.getItem("lg-timer-opts") === "1"; } catch (e) {}
+    function setOpts(o) { optsOpen = o; $("opts").hidden = !o; $("more").setAttribute("aria-expanded", o); $("more").textContent = o ? "▴ Weniger" : "⚙ Mehr Optionen"; try { sessionStorage.setItem("lg-timer-opts", o ? "1" : "0"); } catch (e) {} requestAnimationFrame(place); }
+    $("more").onclick = () => setOpts(!optsOpen);
+    $("opts").addEventListener("click", e => {
+      const b = e.target.closest("button"); if (!b) return;
+      if (b.dataset.add) { if (T.state.mode === "up") T.setMode("down"); T.add(+b.dataset.add); }
+      else if (b.dataset.set) { T.set(+b.dataset.set * 60000); T.start(); }
+      else if (b.id === "oReset") T.reset();
+      else if (b.id === "oNext") T.next();
+    });
+    setOpts(optsOpen);
     $("ring").onclick = () => { if (T.state.done) T.dismiss(); else T.toggle(); };
     let sure = false, sureT = null;
     $("hide").onclick = () => {
@@ -306,6 +332,7 @@
       const icon = v.done ? "ok" : v.running ? "pause" : "play";
       if (icon !== lastIcon) { lastIcon = icon; $("pp").innerHTML = icon === "ok" ? ICON_OK : icon === "pause" ? ICON_PAUSE : ICON_PLAY; $("pp").classList.toggle("pause", icon === "pause"); $("ring").setAttribute("aria-label", icon === "ok" ? "Bestätigen" : icon === "pause" ? "Pause" : "Start"); }
       $("lab").hidden = !v.label; $("lab").textContent = v.label || "";
+      $("oNext").hidden = !(v.seq && v.phase < v.seq.length - 1);
       panel.classList.toggle("done", v.done);
       const active = v.running || v.done || (!up && v.remaining < v.total) || (up && v.elapsed > 0);
       fab.classList.toggle("idle", !active); fab.classList.toggle("done", v.done);
