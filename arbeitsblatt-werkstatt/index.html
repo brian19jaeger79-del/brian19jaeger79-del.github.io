@@ -1,0 +1,393 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Arbeitsblatt-Werkstatt</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,700;1,9..144,600&family=Nunito+Sans:opsz,wght@6..12,400;6..12,600;6..12,800&display=swap" rel="stylesheet">
+<style>
+/*
+VOICE: Helle, freundliche Werkstatt – man stellt sich ein Arbeitsblatt zusammen wie in einem Bastelkatalog.
+IDEA: Links klicken, rechts wächst live ein A4-Blatt mit; am Ende ein fertiger Auftrag für Claude.
+COLOUR and TYPE: Papierweiß, TSST-Blau (#1F4E79/#2E75B6), warmes Orange als Akzent; Fraunces + Nunito Sans.
+*/
+:root{color-scheme:light;--ink:#1d2a44;--mut:#5d6b85;--navy:#1F4E79;--blue:#2E75B6;--sky:#EEF3F9;--org:#e07a2f;--paper:#fbf9f4;--card:#fff;--line:#dfe6f1;--ok:#1d9a6c}
+*{box-sizing:border-box;min-width:0}
+html{background:radial-gradient(ellipse 80% 50% at 85% -10%,#dbe9fb 0,transparent 60%),radial-gradient(ellipse 60% 40% at 0% 0%,#fde9d6 0,transparent 55%),var(--paper);min-height:100%}
+body{margin:0;color:var(--ink);font:16px/1.55 "Nunito Sans",system-ui,"Segoe UI",sans-serif}
+a{color:var(--blue)}
+.wrap{max-width:1240px;margin:0 auto;padding:18px clamp(12px,3vw,28px) 60px}
+.back{font-weight:800;text-decoration:none;color:var(--navy)}
+header.hero{display:flex;align-items:center;gap:22px;margin:16px 0 22px;flex-wrap:wrap}
+.hero .logo{width:84px;height:84px;border-radius:24px;display:grid;place-items:center;font-size:44px;background:linear-gradient(140deg,#fff,#e5efff);box-shadow:0 12px 30px -12px #1f4e7966,inset 0 0 0 1px #fff;animation:float 5s ease-in-out infinite}
+@keyframes float{50%{transform:translateY(-6px) rotate(-3deg)}}
+.hero h1{margin:0;font:700 clamp(32px,5vw,54px)/1 Fraunces,Georgia,serif;color:var(--navy)}
+.hero h1 em{font-style:italic;font-weight:600;color:var(--org)}
+.hero p{margin:6px 0 0;color:var(--mut);font-size:17px;max-width:720px}
+.how{display:flex;gap:10px;flex-wrap:wrap;margin:0 0 18px}
+.how span{background:#fff;border:1px solid var(--line);border-radius:99px;padding:6px 14px;font-weight:700;font-size:14px;color:var(--navy);box-shadow:0 4px 14px -10px #1f4e7966}
+.how b{color:var(--org)}
+.quick{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:18px;font-size:14px;color:var(--mut)}
+.quick button{border:1.5px dashed #c9d6ea;background:#fff;border-radius:12px;padding:6px 12px;font:inherit;font-weight:700;color:var(--navy);cursor:pointer}
+.quick button:hover{border-style:solid;border-color:var(--blue)}
+.grid{display:grid;grid-template-columns:minmax(0,1.08fr) minmax(0,.92fr);gap:26px;align-items:start}
+@media(max-width:980px){.grid{grid-template-columns:1fr}}
+.step{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:18px 20px;margin-bottom:16px;box-shadow:0 14px 34px -26px #1f4e7988}
+.step h2{display:flex;align-items:center;gap:12px;margin:0 0 12px;font:700 21px Fraunces,Georgia,serif;color:var(--navy)}
+.step h2 .n{width:32px;height:32px;border-radius:9px;background:var(--navy);color:#fff;display:grid;place-items:center;font:800 16px "Nunito Sans",sans-serif;flex:0 0 32px}
+.step h2 small{font:600 13px "Nunito Sans",sans-serif;color:var(--mut);margin-left:auto}
+.f{margin:12px 0}
+.f>label,.lab{display:block;font-weight:800;font-size:14px;margin-bottom:6px;color:var(--ink)}
+.lab i{font-weight:600;font-style:normal;color:var(--mut)}
+.chips{display:flex;flex-wrap:wrap;gap:7px}
+.chip{border:1.5px solid var(--line);background:#fff;border-radius:99px;padding:6px 13px;font:inherit;font-size:14px;font-weight:700;color:var(--ink);cursor:pointer;transition:.15s;user-select:none}
+.chip:hover{border-color:#b9cbe6;transform:translateY(-1px)}
+.chip[aria-pressed="true"]{background:var(--navy);border-color:var(--navy);color:#fff;box-shadow:0 6px 14px -8px var(--navy)}
+.chip.multi[aria-pressed="true"]{background:var(--sky);color:var(--navy);border-color:var(--blue)}
+.chip.multi[aria-pressed="true"]::before{content:"✓ "}
+input[type=text],textarea,select{width:100%;font:inherit;font-size:15px;padding:10px 12px;border:1.5px solid var(--line);border-radius:12px;background:#fff;color:var(--ink)}
+input[type=text]:focus,textarea:focus{outline:none;border-color:var(--blue);box-shadow:0 0 0 4px #2e75b61f}
+textarea{min-height:64px;resize:vertical}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media(max-width:560px){.row2{grid-template-columns:1fr}}
+.styles{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+@media(max-width:640px){.styles{grid-template-columns:repeat(2,1fr)}}
+.sty{border:2px solid var(--line);border-radius:14px;padding:8px;background:#fff;cursor:pointer;text-align:left;font:inherit;transition:.15s}
+.sty:hover{transform:translateY(-2px)}
+.sty[aria-pressed="true"]{border-color:var(--org);box-shadow:0 0 0 4px #e07a2f22}
+.sty .mini{height:62px;border-radius:8px;margin-bottom:6px;position:relative;overflow:hidden;border:1px solid #e8e8e8}
+.sty b{font-size:13px;display:block}.sty small{font-size:11.5px;color:var(--mut)}
+.toggle{display:flex;align-items:flex-start;gap:10px;padding:8px 10px;border-radius:12px;cursor:pointer;font-weight:700;font-size:14.5px}
+.toggle:hover{background:var(--sky)}
+.toggle input{width:20px;height:20px;accent-color:var(--navy);flex:0 0 20px;margin:1px 0 0}
+.tgrid{display:grid;grid-template-columns:1fr 1fr;gap:2px 10px}
+@media(max-width:560px){.tgrid{grid-template-columns:1fr}}
+.toggle small{display:block;font-weight:600;color:var(--mut);font-size:12.5px}
+.range{display:flex;align-items:center;gap:12px}.range input{flex:1;accent-color:var(--navy)}.range b{min-width:96px;color:var(--navy)}
+.hide{display:none!important}
+/* Vorschau */
+.side{position:sticky;top:14px}
+@media(max-width:980px){.side{position:static}}
+.pv{background:linear-gradient(160deg,#e9eef7,#f6f2ea);border-radius:22px;padding:18px;border:1px solid var(--line)}
+.pv h3{margin:0 0 10px;font:700 18px Fraunces,Georgia,serif;color:var(--navy);display:flex;justify-content:space-between;align-items:center}
+.pv h3 small{font:700 12px "Nunito Sans",sans-serif;color:var(--mut)}
+.stack{position:relative;height:440px}
+.sheet{position:absolute;left:50%;top:0;width:311px;height:440px;margin-left:-155px;background:#fff;border-radius:4px;box-shadow:0 18px 40px -18px #1d2a4466,0 2px 6px #0001;padding:18px 20px;overflow:hidden;transition:transform .5s cubic-bezier(.2,1.2,.4,1),opacity .4s;font-size:7.4px;line-height:1.45;color:#222}
+.sheet.s2{transform:translate(14px,8px) rotate(2.2deg);z-index:1}.sheet.s3{transform:translate(26px,15px) rotate(4.4deg);z-index:0}.sheet.s1{z-index:3}
+.sheet .hd{display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--c2,#2E75B6);padding-bottom:4px;margin-bottom:6px;font-size:6.4px;color:#666}
+.sheet .hd img{height:15px}
+.sheet .tt{font-weight:800;font-size:12.5px;color:var(--c1,#1F4E79);margin:4px 0 0;line-height:1.15;font-family:var(--ff,"Trebuchet MS",sans-serif)}
+.sheet .st{font-style:italic;color:#777;font-size:7px;margin-bottom:5px}
+.sheet .nm{display:flex;gap:6px;margin-bottom:7px}.sheet .nm span{flex:1;border-bottom:.8px solid #999;font-size:6px;color:#888;padding-bottom:1px}.sheet .nm span:first-child{flex:2.2}
+.sheet .task{margin:7px 0}
+.sheet .th{display:flex;align-items:center;gap:5px;font-weight:800;color:var(--c1,#1F4E79);font-size:8px;font-family:var(--ff,"Trebuchet MS",sans-serif)}
+.sheet .th i{font-style:normal;width:12px;height:12px;display:grid;place-items:center;background:var(--c1,#1F4E79);color:#fff;font-size:7px;border-radius:var(--rad,1.5px)}
+.sheet .box{background:var(--c3,#EEF3F9);border-left:2px solid var(--c2,#2E75B6);padding:3px 5px;margin-top:3px;font-size:6.6px;color:#333;border-radius:var(--rad,0)}
+.sheet .ln{height:3.5px;background:#e3e3e3;border-radius:2px;margin:3px 0}
+.sheet .wl{border-bottom:.7px solid #bbb;height:7px}
+.sheet .star{color:var(--org);font-weight:800}
+.sheet .ft{position:absolute;left:20px;right:20px;bottom:8px;display:flex;justify-content:space-between;font-size:5.6px;color:#999}
+.sheet .qr{float:right;width:22px;height:22px;margin-left:5px;background:repeating-conic-gradient(#222 0 25%,#fff 0 50%) 0 0/5.5px 5.5px;border:1.5px solid #222}
+.sheet .img{float:right;width:70px;height:44px;margin:0 0 3px 6px;border-radius:3px;background:linear-gradient(135deg,#cfe0f5,#f5dcc6);display:grid;place-items:center;font-size:14px}
+.sheet .tag{position:absolute;top:8px;right:-24px;transform:rotate(35deg);background:var(--org);color:#fff;font-size:6px;font-weight:800;padding:2px 26px}
+.sheet .tafel{background:#2f4a3a;color:#f2f2e8;border-radius:3px;padding:6px 8px;margin-top:6px;font-family:"Comic Sans MS",cursive}
+.extras{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px;justify-content:center}
+.extras span{background:#fff;border:1px solid var(--line);border-radius:99px;padding:3px 10px;font-size:12.5px;font-weight:700;color:var(--navy);animation:pop .35s cubic-bezier(.2,1.6,.4,1)}
+@keyframes pop{from{transform:scale(.6);opacity:0}}
+/* Ergebnis */
+.out{margin-top:16px;background:#fff;border:2px solid var(--navy);border-radius:22px;padding:18px 20px;box-shadow:0 20px 40px -26px #1f4e79aa}
+.out h3{margin:0 0 4px;font:700 20px Fraunces,Georgia,serif;color:var(--navy)}
+.out p{margin:0 0 10px;color:var(--mut);font-size:14.5px}
+.btns{display:flex;flex-wrap:wrap;gap:10px;margin:10px 0}
+.btn{display:inline-flex;align-items:center;gap:8px;border:0;border-radius:14px;padding:12px 18px;font:inherit;font-weight:800;font-size:15.5px;cursor:pointer;text-decoration:none;transition:.15s}
+.btn.main{background:linear-gradient(90deg,var(--org),#f0a04b);color:#fff;box-shadow:0 10px 22px -10px var(--org);font-size:17px;padding:14px 22px}
+.btn.main:hover{transform:translateY(-2px)}
+.btn.sec{background:var(--sky);color:var(--navy);border:1.5px solid #c9d8ee}
+.btn.ghost{background:#fff;color:var(--mut);border:1.5px solid var(--line);font-weight:700;font-size:14px;padding:9px 14px}
+.miss{background:#fff4e6;border:1.5px solid #f3c38f;color:#8a4a10;border-radius:12px;padding:8px 12px;font-weight:700;font-size:14px;margin:8px 0}
+details.prompt{margin-top:8px}
+details.prompt summary{cursor:pointer;font-weight:800;color:var(--navy);font-size:14px}
+details.prompt textarea{min-height:240px;font:13px/1.45 ui-monospace,Consolas,monospace;margin-top:8px;background:#fbfcff}
+.next{margin-top:12px;background:var(--sky);border-radius:14px;padding:10px 14px;font-size:14px}
+.next b{color:var(--navy)}
+.next ol{margin:6px 0 0;padding-left:20px}
+.favs{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:8px}
+.fav{display:inline-flex;align-items:center;gap:6px;background:#fff;border:1.5px solid var(--line);border-radius:99px;padding:4px 6px 4px 12px;font-size:13px;font-weight:700}
+.fav button{border:0;background:var(--sky);border-radius:99px;width:22px;height:22px;cursor:pointer;color:var(--mut)}
+.fav span{cursor:pointer;color:var(--navy)}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--navy);color:#fff;padding:11px 18px;border-radius:14px;font-weight:800;box-shadow:0 12px 30px -10px #0006;z-index:50;animation:pop .3s}
+.foot{text-align:center;color:var(--mut);font-size:14px;margin-top:26px}
+</style>
+</head>
+<body>
+<script src="/warp-in.js"></script>
+<div class="wrap">
+  <a class="back" href="/#sonstiges">← Lerngalaxie</a>
+  <header class="hero">
+    <div class="logo">📝</div>
+    <div><h1>Arbeitsblatt-<em>Werkstatt</em></h1>
+      <p>Klickt euch zusammen, was ihr braucht – rechts wächst euer Blatt live mit. Am Ende baut Claude daraus ein fertiges Arbeitsblatt als <b>Word</b> oder <b>PDF</b>, mit aktuellem Material aus dem Internet. Kostenlos mit eurem eigenen Claude-Konto.</p></div>
+  </header>
+  <div class="how"><span><b>1</b> Auswählen</span><span><b>2</b> Auftrag kopieren</span><span><b>3</b> In Claude einfügen</span><span><b>4</b> Word/PDF herunterladen</span></div>
+  <div class="quick">Schnellstart: <button data-ex="0">🇬🇧 Englisch 12 · Textanalyse</button><button data-ex="1">🔧 Kfz · Bremsanlage</button><button data-ex="2">🪵 Holz · Dachstuhl-Reihe</button><button data-ex="3">📐 Mathe · Prozentrechnung</button><button data-ex="4">💻 Informatik · Schleifen</button></div>
+
+  <div class="grid">
+   <div>
+    <!-- 1 WAS -->
+    <section class="step">
+      <h2><span class="n">1</span>Worum geht's?</h2>
+      <div class="f"><span class="lab">Fach</span><div class="chips" data-one="fach">
+        <button class="chip">Englisch</button><button class="chip">Deutsch</button><button class="chip">Mathematik</button><button class="chip">Informatik</button><button class="chip">Kfz-Technik</button><button class="chip">Holztechnik</button><button class="chip">Metalltechnik</button><button class="chip">Elektrotechnik</button><button class="chip">Bautechnik</button><button class="chip">Wirtschaft &amp; Politik</button><button class="chip">Religion/Philosophie</button><button class="chip">Sport</button><button class="chip">Spanisch</button><button class="chip" data-other>✏️ anderes …</button></div>
+        <input type="text" id="fachX" class="hide" placeholder="Fach eintragen, z. B. Physik"></div>
+      <div class="f"><span class="lab">Klasse / Bildungsgang</span><div class="chips" data-one="klasse">
+        <button class="chip">Klasse 10</button><button class="chip">Klasse 11</button><button class="chip">Klasse 12</button><button class="chip">Klasse 13</button><button class="chip">Berufsschule 1. Jahr</button><button class="chip">Berufsschule 2. Jahr</button><button class="chip">Berufsschule 3. Jahr</button><button class="chip">Fachschule</button><button class="chip">Ausbildungsvorbereitung</button><button class="chip" data-other>✏️ anderes …</button></div>
+        <input type="text" id="klasseX" class="hide" placeholder="z. B. Höhere Berufsfachschule, GI24a"></div>
+      <div class="f"><span class="lab">Niveau</span><div class="chips" data-one="niveau"><button class="chip">leicht</button><button class="chip" aria-pressed="true">mittel</button><button class="chip">anspruchsvoll</button></div></div>
+      <div class="f" id="gerBox"><span class="lab">Sprachniveau (GER) <i>– für Fremdsprachen</i></span><div class="chips" data-one="ger"><button class="chip">A2</button><button class="chip">B1</button><button class="chip">B2</button><button class="chip">C1</button></div></div>
+      <div class="f"><label for="thema">Thema *</label><input type="text" id="thema" placeholder="z. B. Appropriation in der Kunst · Bremsanlage · Prozentrechnung im Betrieb"></div>
+      <div class="f"><label for="ziel">Schwerpunkt / Lernziel <i style="font-weight:600;color:var(--mut)">(optional)</i></label><textarea id="ziel" placeholder="z. B. Die Schüler analysieren rhetorische Mittel in einem Zeitungsartikel."></textarea></div>
+      <div class="f"><span class="lab">Sprache des Arbeitsblatts</span><div class="chips" data-one="sprache"><button class="chip" aria-pressed="true">passend zum Fach</button><button class="chip">Deutsch</button><button class="chip">Englisch</button></div></div>
+    </section>
+
+    <!-- 2 UMFANG -->
+    <section class="step">
+      <h2><span class="n">2</span>Wie viel?</h2>
+      <div class="f"><div class="chips" data-one="umfang"><button class="chip" aria-pressed="true">📄 Ein Arbeitsblatt</button><button class="chip">📚 Ganze Unterrichtsreihe</button></div></div>
+      <div class="f hide" id="reiheBox"><span class="lab">Anzahl Stunden</span><div class="range"><input type="range" id="stunden" min="2" max="12" value="4"><b id="stundenV">4 Stunden</b></div></div>
+      <div class="f"><span class="lab">Unterrichtszeit pro Stunde</span><div class="chips" data-one="dauer"><button class="chip">45 Minuten</button><button class="chip" aria-pressed="true">90 Minuten</button></div></div>
+      <div class="f"><span class="lab">Was soll dabei sein?</span><div class="tgrid">
+        <label class="toggle"><input type="checkbox" id="loesung" checked><span class="tx">🔑 Lösungsblatt</span></label>
+        <label class="toggle"><input type="checkbox" id="ewh"><span class="tx">📋 Erwartungshorizont<small>mit Bewertungskriterien</small></span></label>
+        <label class="toggle"><input type="checkbox" id="tafel"><span class="tx">🧑‍🏫 Tafelbild</span></label>
+        <label class="toggle"><input type="checkbox" id="verlauf"><span class="tx">🗓 Stundenverlauf<small>Phasen, Zeiten, Sozialformen</small></span></label>
+        <label class="toggle"><input type="checkbox" id="haus"><span class="tx">🏠 Hausaufgabe</span></label>
+        <label class="toggle"><input type="checkbox" id="test"><span class="tx">✅ Kurztest / Lernkontrolle</span></label>
+      </div></div>
+    </section>
+
+    <!-- 3 AUFGABEN -->
+    <section class="step">
+      <h2><span class="n">3</span>Aufgaben &amp; Material</h2>
+      <div class="f"><span class="lab">Aufgabenarten <i>– beliebig viele</i></span><div class="chips" data-multi="typen">
+        <button class="chip multi">Einstieg / Brainstorming</button><button class="chip multi">Textarbeit</button><button class="chip multi">Lückentext</button><button class="chip multi">Multiple Choice</button><button class="chip multi">Zuordnung</button><button class="chip multi">Richtig/Falsch</button><button class="chip multi">Rechenaufgaben</button><button class="chip multi">Skizze / Diagramm beschriften</button><button class="chip multi">Fallbeispiel aus dem Betrieb</button><button class="chip multi">Schreibaufgabe</button><button class="chip multi">Diskussion / Gruppenarbeit</button><button class="chip multi">Rätsel / Kreuzworträtsel</button><button class="chip multi">Vokabeln / Fachbegriffe</button><button class="chip multi">Transfer / Anwendung</button></div></div>
+      <div class="f"><span class="lab">Material</span><div class="tgrid">
+        <label class="toggle"><input type="checkbox" id="net" checked><span class="tx">🌐 Aktuelles aus dem Internet<small>Claude recherchiert Fakten &amp; Quellen</small></span></label>
+        <label class="toggle"><input type="checkbox" id="text"><span class="tx">📰 Sachtext / Artikel<small>gekürzt, mit Zeilennummern &amp; Quelle</small></span></label>
+        <label class="toggle"><input type="checkbox" id="bilder" checked><span class="tx">🖼 Bilder, Grafiken, Tabellen</span></label>
+        <label class="toggle"><input type="checkbox" id="glossar"><span class="tx">📖 Vokabel-/Fachbegriffhilfen</span></label>
+        <label class="toggle"><input type="checkbox" id="qr"><span class="tx">🔳 QR-Code zur Quelle</span></label>
+      </div></div>
+      <div class="f"><span class="lab">Differenzierung</span><div class="tgrid">
+        <label class="toggle"><input type="checkbox" id="dBasis"><span class="tx">🪜 Basis- und Plus-Version<small>zwei Blätter, gleiche Inhalte</small></span></label>
+        <label class="toggle"><input type="checkbox" id="dStern" checked><span class="tx">⭐ Zusatzaufgaben für Schnelle</span></label>
+        <label class="toggle"><input type="checkbox" id="dTipp"><span class="tx">💡 Tippkarten zum Ausschneiden</span></label>
+        <label class="toggle"><input type="checkbox" id="dSatz"><span class="tx">🗣 Wortspeicher &amp; Satzanfänge</span></label>
+        <label class="toggle"><input type="checkbox" id="dDaz"><span class="tx">🌍 Sprachhilfen (DaZ)</span></label>
+      </div></div>
+    </section>
+
+    <!-- 4 DESIGN -->
+    <section class="step">
+      <h2><span class="n">4</span>Aussehen</h2>
+      <div class="f"><span class="lab">Stil</span><div class="styles" id="styles"></div></div>
+      <div class="row2">
+        <div class="f"><label for="lehrer">Name der Lehrkraft</label><input type="text" id="lehrer" placeholder="z. B. Mr Jaeger / Frau Kuhlmann"></div>
+        <div class="f"><span class="lab">Format</span><div class="chips" data-one="format"><button class="chip" aria-pressed="true">Word</button><button class="chip">PDF</button><button class="chip">Word + PDF</button></div></div>
+      </div>
+      <div class="tgrid">
+        <label class="toggle"><input type="checkbox" id="logo" checked><span class="tx">🏫 TSST-Logo in der Kopfzeile</span></label>
+        <label class="toggle"><input type="checkbox" id="nkd" checked><span class="tx">✍️ Name / Klasse / Datum</span></label>
+        <label class="toggle"><input type="checkbox" id="linien" checked><span class="tx">📏 Schreiblinien für Antworten</span></label>
+        <label class="toggle"><input type="checkbox" id="sw"><span class="tx">🖨 Kopierfreundlich (wenig Farbe)</span></label>
+      </div>
+      <div class="f"><label for="wunsch">Eigene Wünsche <i style="font-weight:600;color:var(--mut)">(optional)</i></label><textarea id="wunsch" placeholder="z. B. Bitte mit einer Mindmap als Einstieg · maximal 2 Seiten · Bezug zu Ausbildungsbetrieben in der Region"></textarea></div>
+    </section>
+   </div>
+
+   <!-- VORSCHAU + ERGEBNIS -->
+   <div class="side">
+    <div class="pv">
+      <h3>So ungefähr wird's aussehen <small id="pvInfo"></small></h3>
+      <div class="stack" id="stack"></div>
+      <div class="extras" id="extras"></div>
+    </div>
+    <div class="out">
+      <h3>✨ Euer Auftrag für Claude</h3>
+      <p>Ein Klick – der Auftrag ist kopiert und Claude öffnet sich. Dort einfach <b>Strg + V</b> (Mac: ⌘ + V) und abschicken.</p>
+      <div class="miss hide" id="miss"></div>
+      <div class="btns">
+        <button class="btn main" id="go">📋 Kopieren &amp; Claude öffnen</button>
+        <a class="btn sec" id="app" href="#">🖥 In der Claude-App öffnen</a>
+      </div>
+      <div class="btns" id="logoRow"><a class="btn ghost" href="tsst-logo.png" download="TSST-Logo.png">🏫 Logo herunterladen</a><span style="font-size:13px;color:var(--mut);align-self:center">… und mit in den Claude-Chat ziehen – dann steht es oben auf dem Blatt.</span></div>
+      <details class="prompt"><summary>👀 Auftrag ansehen / anpassen</summary><textarea id="prompt" spellcheck="false"></textarea></details>
+      <div class="next"><b>Danach einfach mit Claude weitersprechen:</b>
+        <ol><li>„Mach Aufgabe 2 etwas leichter.“ · „Noch ein Bild zu Aufgabe 1.“</li><li>„Erstelle die Plus-Version.“ · „Bitte als PDF.“</li><li>Datei herunterladen – fertig. 🎉</li></ol></div>
+      <div class="btns" style="margin-top:12px"><button class="btn ghost" id="save">⭐ Als Vorlage merken</button><button class="btn ghost" id="reset">↺ Neu beginnen</button></div>
+      <div class="favs" id="favs"></div>
+    </div>
+   </div>
+  </div>
+  <p class="foot">Tipp: Für eine ganze Reihe zeigt Claude zuerst den Plan – erst nach eurem OK entstehen die Blätter. Mit der Gratis-Version lieber einzelne Blätter.</p>
+</div>
+
+<script>
+(function(){
+"use strict";
+var $=function(s){return document.querySelector(s)}, $$=function(s){return [].slice.call(document.querySelectorAll(s))};
+var STYLES=[
+ {id:"tsst",name:"TSST-Klassik",sub:"wie Herr Jaegers Blätter",c1:"#1F4E79",c2:"#2E75B6",c3:"#EEF3F9",ff:"'Trebuchet MS',sans-serif",rad:"1.5px",
+  spec:"Schrift Trebuchet MS (Fließtext 10,5–11 pt). Farben: Dunkelblau #1F4E79 (Titel, Aufgaben-Nummern), Blau #2E75B6 (Linien, Akzente), Hellblau #EEF3F9 (Kästen), sparsam Orange #C55A11 für Hervorhebungen. Ganz oben mittig das Schullogo, darunter eine kleine graue Kopfzeile: links Fach, Mitte Thema, rechts Name der Lehrkraft, darunter eine dünne blaue Linie. Titel groß in Dunkelblau, darunter Untertitel kursiv grau. Felder „Name / Klasse / Datum“ (bei Englisch „Name / Class / Date“) als Linien. Aufgaben: Überschrift mit weißer Zahl in dunkelblauem Quadrat, Arbeitsauftrag fett in hellblau hinterlegtem Kasten mit blauer Linie links. Texte mit Zeilennummern in 5er-Schritten am Rand, Vokabelhilfen als Fußnoten. Fußzeile „Seite x von y“."},
+ {id:"bunt",name:"Freundlich & bunt",sub:"für jüngere Klassen",c1:"#d9480f",c2:"#f59f00",c3:"#fff4e0",ff:"'Nunito Sans',sans-serif",rad:"50%",
+  spec:"Freundliche, runde Optik: Schrift Calibri oder Nunito, Titel in kräftigem Orange-Rot, Aufgabennummern in farbigen Kreisen, Arbeitsaufträge in pastellfarbenen Kästen mit abgerundeten Ecken, kleine passende Symbole (Stift, Lupe, Sprechblase) vor den Aufgabentypen, viel Weißraum."},
+ {id:"schlicht",name:"Schlicht & klar",sub:"kopierfreundlich s/w",c1:"#222",c2:"#555",c3:"#f2f2f2",ff:"Arial,sans-serif",rad:"0",
+  spec:"Schlicht und kopierfreundlich in Schwarz-Weiß: Arial 11 pt, fette Überschriften, Aufgabennummern als fette Zahlen, Arbeitsaufträge mit hellgrauem Hintergrund oder dünnem Rahmen, keine Farbflächen, klare Linien, gut lesbar beim Kopieren."},
+ {id:"modern",name:"Modern & edel",sub:"für die Oberstufe",c1:"#3b2c8f",c2:"#7c5cd6",c3:"#f1edff",ff:"Georgia,serif",rad:"3px",
+  spec:"Modern-elegant: Titel in einer Serifenschrift (Georgia/Cambria) in tiefem Violett #3B2C8F, Fließtext Calibri, Akzentfarbe #7C5CD6, Arbeitsaufträge in zartlila Kästen, großzügiger Weißraum, feine Trennlinien, Zitate als hervorgehobene Pull-Quotes."}];
+var EXAMPLES=[
+ {fach:"Englisch",klasse:"Klasse 12",niveau:"anspruchsvoll",ger:"B2",thema:"Appropriation in art – Richard Prince and Instagram",ziel:"Analyse eines Zeitungsartikels: Argumentationsstruktur, Stilmittel, eigene Stellungnahme.",typen:["Einstieg / Brainstorming","Textarbeit","Vokabeln / Fachbegriffe","Schreibaufgabe","Diskussion / Gruppenarbeit"],text:1,glossar:1,qr:1,ewh:1,stil:"tsst"},
+ {fach:"Kfz-Technik",klasse:"Berufsschule 2. Jahr",niveau:"mittel",thema:"Hydraulische Bremsanlage",ziel:"Aufbau und Funktion der Zweikreis-Bremsanlage erklären, Fehler diagnostizieren.",typen:["Skizze / Diagramm beschriften","Lückentext","Fallbeispiel aus dem Betrieb","Rechenaufgaben"],tafel:1,stil:"schlicht"},
+ {fach:"Holztechnik",klasse:"Berufsschule 1. Jahr",niveau:"mittel",thema:"Der Pfettendachstuhl",ziel:"Bauteile benennen, Lastabtragung verstehen, einfache Holzlisten erstellen.",typen:["Skizze / Diagramm beschriften","Zuordnung","Rechenaufgaben","Transfer / Anwendung"],umfang:"📚 Ganze Unterrichtsreihe",stunden:4,verlauf:1,tafel:1,test:1,stil:"tsst"},
+ {fach:"Mathematik",klasse:"Klasse 11",niveau:"leicht",thema:"Prozentrechnung im Alltag und im Betrieb",typen:["Einstieg / Brainstorming","Rechenaufgaben","Fallbeispiel aus dem Betrieb","Rätsel / Kreuzworträtsel"],dBasis:1,dTipp:1,stil:"bunt"},
+ {fach:"Informatik",klasse:"Klasse 11",niveau:"mittel",thema:"Schleifen in Python (for und while)",typen:["Textarbeit","Multiple Choice","Lückentext","Transfer / Anwendung"],dStern:1,dTipp:1,stil:"modern"}];
+var TOGGLES=["loesung","ewh","tafel","verlauf","haus","test","net","text","bilder","glossar","qr","dBasis","dStern","dTipp","dSatz","dDaz","logo","nkd","linien","sw"];
+var st={stil:"tsst"};
+/* ---------- Auswahl-Chips ---------- */
+$$("[data-one]").forEach(function(g){g.addEventListener("click",function(e){var b=e.target.closest(".chip");if(!b)return;
+  var on=b.getAttribute("aria-pressed")==="true";g.querySelectorAll(".chip").forEach(function(c){c.setAttribute("aria-pressed","false")});
+  if(!on||g.dataset.one==="umfang"||g.dataset.one==="niveau"||g.dataset.one==="dauer"||g.dataset.one==="format"||g.dataset.one==="sprache")b.setAttribute("aria-pressed","true");
+  var x=document.getElementById(g.dataset.one+"X");if(x){x.classList.toggle("hide",!(b.hasAttribute("data-other")&&b.getAttribute("aria-pressed")==="true"));if(!x.classList.contains("hide"))x.focus();}
+  update();});});
+$$("[data-multi]").forEach(function(g){g.addEventListener("click",function(e){var b=e.target.closest(".chip");if(!b)return;b.setAttribute("aria-pressed",b.getAttribute("aria-pressed")==="true"?"false":"true");update();});});
+function one(n){var b=document.querySelector('[data-one="'+n+'"] .chip[aria-pressed="true"]');if(!b)return"";if(b.hasAttribute("data-other")){var x=document.getElementById(n+"X");return x?x.value.trim():"";}return b.textContent.replace(/^[^\wÄÖÜäöü]+/,"").trim();}
+function setOne(n,v){var g=document.querySelector('[data-one="'+n+'"]');if(!g)return;var hit=false;g.querySelectorAll(".chip").forEach(function(c){var t=c.textContent.trim(),m=v&&(t===v||t.replace(/^[^\wÄÖÜäöü]+/,"").trim()===v);c.setAttribute("aria-pressed",m?"true":"false");if(m)hit=true;});
+  var x=document.getElementById(n+"X");if(x){x.classList.add("hide");if(v&&!hit){var o=g.querySelector("[data-other]");if(o){o.setAttribute("aria-pressed","true");x.value=v;x.classList.remove("hide");}}}}
+function multi(n){return $$('[data-multi="'+n+'"] .chip[aria-pressed="true"]').map(function(b){return b.textContent.trim()});}
+function setMulti(n,arr){$$('[data-multi="'+n+'"] .chip').forEach(function(c){c.setAttribute("aria-pressed",arr.indexOf(c.textContent.trim())>=0?"true":"false")});}
+/* ---------- Stile ---------- */
+$("#styles").innerHTML=STYLES.map(function(s){return '<button class="sty" data-s="'+s.id+'"><div class="mini" style="background:#fff"><div style="height:9px;background:'+s.c1+'"></div><div style="margin:6px;height:5px;width:60%;background:'+s.c1+';border-radius:2px"></div><div style="margin:4px 6px;height:14px;background:'+s.c3+';border-left:3px solid '+s.c2+';border-radius:'+(s.rad==="50%"?"6px":s.rad)+'"></div><div style="margin:4px 6px;height:3px;width:80%;background:#ddd"></div></div><b>'+s.name+'</b><small>'+s.sub+'</small></button>';}).join("");
+$("#styles").addEventListener("click",function(e){var b=e.target.closest(".sty");if(!b)return;st.stil=b.dataset.s;update();});
+/* ---------- Speicher ---------- */
+var KEY="aw-werkstatt";
+function collect(){var o={fach:one("fach"),klasse:one("klasse"),niveau:one("niveau"),ger:one("ger"),sprache:one("sprache"),umfang:one("umfang"),dauer:one("dauer"),format:one("format"),
+  thema:$("#thema").value.trim(),ziel:$("#ziel").value.trim(),wunsch:$("#wunsch").value.trim(),lehrer:$("#lehrer").value.trim(),stunden:+$("#stunden").value,typen:multi("typen"),stil:st.stil};
+  TOGGLES.forEach(function(t){o[t]=$("#"+t).checked?1:0});return o;}
+function apply(o,keepTeacher){var def={niveau:"mittel",sprache:"passend zum Fach",umfang:"📄 Ein Arbeitsblatt",dauer:"90 Minuten",format:"Word",loesung:1,net:1,bilder:1,dStern:1,logo:1,nkd:1,linien:1,stil:"tsst",stunden:4};
+  o=Object.assign({},def,o);setOne("fach",o.fach);setOne("klasse",o.klasse);setOne("niveau",o.niveau);setOne("ger",o.ger);setOne("sprache",o.sprache);setOne("umfang",o.umfang);setOne("dauer",o.dauer);setOne("format",o.format);
+  $("#thema").value=o.thema||"";$("#ziel").value=o.ziel||"";$("#wunsch").value=o.wunsch||"";if(!keepTeacher)$("#lehrer").value=o.lehrer||"";$("#stunden").value=o.stunden||4;setMulti("typen",o.typen||[]);st.stil=o.stil||"tsst";
+  TOGGLES.forEach(function(t){$("#"+t).checked=!!o[t]});update();}
+function saveState(){try{var d=JSON.parse(localStorage.getItem(KEY)||"{}");d.cur=collect();localStorage.setItem(KEY,JSON.stringify(d));}catch(e){}}
+function store(){try{return JSON.parse(localStorage.getItem(KEY)||"{}")}catch(e){return{}}}
+/* ---------- Auftrag (Prompt) bauen ---------- */
+var LANGS=["Englisch","Spanisch","Französisch"];
+function buildPrompt(o){
+  var sty=STYLES.filter(function(s){return s.id===o.stil})[0]||STYLES[0], reihe=/Reihe/.test(o.umfang), L=[];
+  var spr=o.sprache==="passend zum Fach"?(LANGS.indexOf(o.fach)>=0?o.fach+" (Arbeitsaufträge in der Zielsprache, bei Bedarf deutsche Hilfen)":"Deutsch"):o.sprache;
+  L.push("Du bist ein erfahrener Lehrer und Unterrichtsdesigner an einem Berufskolleg in NRW (Technische Schulen Steinfurt) und erstellst professionelle, druckfertige Unterrichtsmaterialien.");
+  L.push("");
+  L.push("## Auftrag");
+  if(reihe)L.push("Plane eine Unterrichtsreihe mit "+o.stunden+" Stunden à "+o.dauer+" und erstelle dazu die Arbeitsblätter.");
+  else L.push("Erstelle ein Arbeitsblatt für eine Unterrichtsstunde ("+o.dauer+").");
+  L.push("- Fach: "+(o.fach||"(bitte sinnvoll annehmen)"));
+  L.push("- Klasse / Bildungsgang: "+(o.klasse||"(bitte sinnvoll annehmen)"));
+  L.push("- Niveau: "+o.niveau+(o.ger&&LANGS.concat(["Deutsch"]).indexOf(o.fach)>=0?" · Sprachniveau GER "+o.ger:""));
+  L.push("- Thema: "+(o.thema||"(fehlt)"));
+  if(o.ziel)L.push("- Schwerpunkt / Lernziel: "+o.ziel);
+  L.push("- Sprache des Materials: "+spr);
+  L.push("");
+  L.push("## Inhalt & Aufgaben");
+  if(o.typen.length)L.push("- Aufgabenarten (sinnvoll kombinieren, klare Progression vom Leichten zum Schweren): "+o.typen.join(", ")+".");
+  else L.push("- Wähle passende, abwechslungsreiche Aufgabenarten mit klarer Progression (Einstieg → Erarbeitung → Sicherung/Transfer).");
+  L.push("- Arbeitsaufträge mit passenden Operatoren (z. B. nennen, erklären, analysieren, beurteilen) und realistischen Zeitangaben.");
+  if(o.net)L.push("- Recherchiere zuerst im Internet nach aktuellen, verlässlichen Fakten, Zahlen und Beispielen (Fachseiten, Hersteller, seriöse Medien) und nutze sie. Nenne die Quellen auf dem Blatt (kurz) bzw. im Lehrermaterial.");
+  if(o.text)L.push("- Baue einen Sachtext/Artikel ein: gekürzt bzw. didaktisch angepasst (max. ca. 1 Seite), mit Quellenangabe, Zeilennummern in 5er-Schritten"+(o.glossar?" und Worterklärungen als Fußnoten":"")+". Urheberrecht beachten: lieber eigene Zusammenfassung oder kurze Auszüge als lange Originaltexte.");
+  if(o.bilder)L.push("- Nutze passende Abbildungen, Schemazeichnungen, Diagramme oder Tabellen (selbst erstellt oder frei lizenziert, mit Quelle). Wo kein passendes Bild verfügbar ist: eine saubere, selbst gezeichnete Grafik/Skizze oder ein beschrifteter Platzhalterrahmen.");
+  if(o.glossar&&!o.text)L.push("- Ergänze eine kurze Vokabel-/Fachbegriffliste.");
+  if(o.qr)L.push("- Füge einen QR-Code mit Link zur wichtigsten Quelle ein.");
+  var dif=[];if(o.dBasis)dif.push("eine Basis- und eine Plus-Version des Blatts (gleiche Inhalte, unterschiedliche Hilfen/Anforderungen, als getrennte Dateien)");if(o.dStern)dif.push("⭐-Zusatzaufgaben für schnelle Schülerinnen und Schüler");if(o.dTipp)dif.push("Tippkarten zum Ausschneiden (gestufte Hilfen)");if(o.dSatz)dif.push("einen Wortspeicher mit Satzanfängen");if(o.dDaz)dif.push("Sprachhilfen für DaZ-Lernende (einfache Sprache, Bilder, Fachwortliste)");
+  if(dif.length){L.push("");L.push("## Differenzierung");dif.forEach(function(d){L.push("- "+d.charAt(0).toUpperCase()+d.slice(1)+".")});}
+  var ex=[];if(o.loesung)ex.push("ein Lösungsblatt");if(o.ewh)ex.push("einen Erwartungshorizont mit Bewertungskriterien und Punkteverteilung");if(o.tafel)ex.push("ein Tafelbild (übersichtlich, als eigene Seite, so gestaltet, dass man es abzeichnen oder per Beamer zeigen kann)");if(o.verlauf)ex.push("einen tabellarischen Stundenverlauf (Phase, Zeit, Inhalt, Sozialform, Medien)");if(o.haus)ex.push("eine Hausaufgabe");if(o.test)ex.push("einen kurzen Test / eine Lernkontrolle mit Lösung");
+  if(ex.length){L.push("");L.push("## Zusätzlich für die Lehrkraft"+(reihe?" (jeweils pro Stunde, wo sinnvoll)":""));ex.forEach(function(e){L.push("- "+e.charAt(0).toUpperCase()+e.slice(1)+".")});}
+  L.push("");
+  L.push("## Gestaltung");
+  L.push("- Stil „"+sty.name+"“: "+sty.spec);
+  if(o.sw)L.push("- Kopierfreundlich: nur wenig Farbe, Farbflächen sehr hell, alles muss auch in Schwarz-Weiß gut lesbar sein.");
+  if(o.logo)L.push("- Kopfzeile mit dem Schullogo „Technische Schulen des Kreises Steinfurt“. Wenn ich die Logo-Datei angehängt habe, verwende genau diese (oben, ca. 4,5 cm breit). Wenn nicht, schreibe „Technische Schulen Steinfurt“ als Text in die Kopfzeile.");
+  if(o.lehrer)L.push("- Name der Lehrkraft in der Kopfzeile: "+o.lehrer);
+  if(o.nkd)L.push("- Oben Felder für Name, Klasse und Datum.");
+  if(o.linien)L.push("- Genug Platz bzw. Schreiblinien für die Antworten direkt auf dem Blatt.");
+  L.push("- DIN A4, saubere Ränder, keine Textwüsten, Seitenzahlen „Seite x von y“, möglichst keine halbleeren Seiten.");
+  if(o.wunsch){L.push("");L.push("## Besondere Wünsche");L.push(o.wunsch);}
+  L.push("");
+  L.push("## Vorgehen");
+  if(reihe)L.push("1. Zeig mir zuerst den Reihenplan als Tabelle (Stunde, Thema, Lernziel, Material) und warte auf mein OK. Erst danach erstellst du die Dateien – Stunde für Stunde.");
+  else L.push("1. Leg direkt los – frag nur nach, wenn etwas Wichtiges wirklich unklar ist.");
+  var fmt=o.format==="PDF"?"als PDF":o.format==="Word"?"als Word-Datei (.docx)":"als Word-Datei (.docx) und zusätzlich als PDF";
+  L.push("2. Erstelle das Arbeitsblatt "+fmt+" zum Herunterladen. Das Lehrermaterial (Lösungen, Erwartungshorizont, Tafelbild, Verlauf) kommt in eine eigene Datei.");
+  L.push("3. Prüfe vor der Ausgabe das Layout (Seitenumbrüche, Bilder, Lesbarkeit) und die fachliche Richtigkeit.");
+  L.push("4. Fasse am Ende in 2–3 Sätzen zusammen, was drin ist, und schlag mir eine sinnvolle Erweiterung vor.");
+  L.push("Bitte keine echten Schülernamen verwenden.");
+  return L.join("\n");
+}
+/* ---------- Vorschau ---------- */
+var TYPEICON={"Einstieg / Brainstorming":"💭","Textarbeit":"📰","Lückentext":"✏️","Multiple Choice":"☑️","Zuordnung":"🔗","Richtig/Falsch":"✔️","Rechenaufgaben":"🧮","Skizze / Diagramm beschriften":"📐","Fallbeispiel aus dem Betrieb":"🏭","Schreibaufgabe":"🖋️","Diskussion / Gruppenarbeit":"👥","Rätsel / Kreuzworträtsel":"🧩","Vokabeln / Fachbegriffe":"📖","Transfer / Anwendung":"🚀"};
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
+function sheetHTML(o,sty,label,idx){
+  var t=o.typen.length?o.typen.slice(0,4):["Einstieg / Brainstorming","Textarbeit","Schreibaufgabe"], h="";
+  h+='<div class="hd"><span>'+esc(o.fach||"Fach")+'</span>'+(o.logo?'<img src="tsst-logo.png" alt="">':'<span>'+esc(o.thema?o.thema.slice(0,26):"Thema")+'</span>')+'<span>'+esc(o.lehrer||"Lehrkraft")+'</span></div>';
+  if(label)h+='<div class="tag">'+label+'</div>';
+  h+='<div class="tt">'+esc(o.thema||"Euer Thema erscheint hier")+'</div><div class="st">'+esc([o.klasse,o.niveau,(o.ger&&LANGS.concat(["Deutsch"]).indexOf(o.fach)>=0?o.ger:"")].filter(Boolean).join(" · ")||"Klasse · Niveau")+'</div>';
+  if(o.nkd)h+='<div class="nm"><span>Name:</span><span>Klasse:</span><span>Datum:</span></div>';
+  t.forEach(function(ty,i){h+='<div class="task"><div class="th"><i>'+(i+1)+'</i>'+(TYPEICON[ty]||"")+' '+esc(ty)+'</div><div class="box">Arbeitsauftrag …</div>';
+    if(ty==="Textarbeit"&&o.text)h+=(o.qr?'<span class="qr"></span>':'')+'<div class="ln" style="width:96%"></div><div class="ln"></div><div class="ln" style="width:88%"></div>';
+    else if(o.bilder&&i===0)h+='<span class="img">🖼</span><div class="ln" style="width:60%"></div><div class="ln" style="width:55%"></div>';
+    if(o.linien)h+='<div class="wl"></div><div class="wl"></div>';
+    h+='</div>';});
+  if(o.dStern)h+='<div class="task"><div class="th"><i>★</i><span class="star">Zusatzaufgabe für Schnelle</span></div><div class="box">Für Profis …</div></div>';
+  if(o.tafel&&idx===2)h='<div class="tt">Tafelbild</div><div class="tafel">'+esc(o.thema||"Thema")+'<br>→ …<br>→ …</div>';
+  h+='<div class="ft"><span>'+(o.dSatz?"Wortspeicher ✓":"")+'</span><span>Seite 1 von 2</span></div>';
+  return h;}
+function update(){
+  var o=collect(), sty=STYLES.filter(function(s){return s.id===o.stil})[0]||STYLES[0], reihe=/Reihe/.test(o.umfang);
+  $$(".sty").forEach(function(b){b.setAttribute("aria-pressed",b.dataset.s===o.stil?"true":"false")});
+  $("#reiheBox").classList.toggle("hide",!reihe);$("#stundenV").textContent=o.stunden+" Stunden";
+  $("#gerBox").classList.toggle("hide",!(LANGS.concat(["Deutsch"]).indexOf(o.fach)>=0));
+  $("#logoRow").classList.toggle("hide",!o.logo);
+  var sheets=[{l:reihe?"Stunde 1":(o.dBasis?"Basis":"")}];
+  if(reihe)sheets.push({l:"Stunde 2"},{l:"Stunde 3"});else{if(o.dBasis)sheets.push({l:"Plus"});if(o.loesung||o.ewh||o.tafel)sheets.push({l:o.tafel?"":"Lösung",tafel:o.tafel});}
+  var stack=$("#stack");stack.innerHTML=sheets.slice(0,3).reverse().map(function(s,i,arr){var idx=arr.length-i;return '<div class="sheet s'+idx+'" style="--c1:'+(o.sw?"#222":sty.c1)+';--c2:'+(o.sw?"#666":sty.c2)+';--c3:'+(o.sw?"#f1f1f1":sty.c3)+';--ff:'+sty.ff+';--rad:'+sty.rad+'">'+sheetHTML(o,sty,s.l,idx)+'</div>';}).join("");
+  $("#pvInfo").textContent=reihe?o.stunden+" Stunden":(o.format||"");
+  var ex=[];if(o.net)ex.push("🌐 recherchiert");if(o.loesung)ex.push("🔑 Lösung");if(o.ewh)ex.push("📋 Erwartungshorizont");if(o.tafel)ex.push("🧑‍🏫 Tafelbild");if(o.verlauf)ex.push("🗓 Verlauf");if(o.haus)ex.push("🏠 Hausaufgabe");if(o.test)ex.push("✅ Test");if(o.dBasis)ex.push("🪜 Basis/Plus");if(o.dTipp)ex.push("💡 Tippkarten");if(o.dDaz)ex.push("🌍 DaZ");
+  $("#extras").innerHTML=ex.map(function(e){return"<span>"+e+"</span>"}).join("");
+  var miss=[];if(!o.thema)miss.push("ein Thema");if(!o.fach)miss.push("das Fach");if(!o.klasse)miss.push("die Klasse");
+  $("#miss").classList.toggle("hide",!miss.length);$("#miss").textContent="✋ Bitte noch eintragen: "+miss.join(", ")+".";
+  if(!$("#prompt").dataset.edited)$("#prompt").value=buildPrompt(o);
+  $("#app").href="claude://claude.ai/new?q="+encodeURIComponent($("#prompt").value.slice(0,13000));
+  saveState();
+}
+["#thema","#ziel","#wunsch","#lehrer","#fachX","#klasseX","#stunden"].forEach(function(s){$(s).addEventListener("input",function(){$("#prompt").dataset.edited="";update();})});
+document.addEventListener("click",function(e){if(e.target.closest(".chip,.sty"))$("#prompt").dataset.edited="";},true);
+TOGGLES.forEach(function(t){$("#"+t).addEventListener("change",function(){$("#prompt").dataset.edited="";update();})});
+$("#prompt").addEventListener("input",function(){$("#prompt").dataset.edited="1";$("#app").href="claude://claude.ai/new?q="+encodeURIComponent($("#prompt").value.slice(0,13000));});
+function toast(t){var d=document.createElement("div");d.className="toast";d.textContent=t;document.body.appendChild(d);setTimeout(function(){d.remove()},2600);}
+function copy(t,cb){var ok=function(){cb&&cb()};if(navigator.clipboard&&window.isSecureContext)navigator.clipboard.writeText(t).then(ok,function(){fallback()});else fallback();
+  function fallback(){var ta=document.createElement("textarea");ta.value=t;document.body.appendChild(ta);ta.select();try{document.execCommand("copy");ok();}catch(e){prompt("Bitte kopieren:",t)}ta.remove();}}
+$("#go").addEventListener("click",function(){var o=collect();if(!o.thema){toast("✋ Bitte zuerst ein Thema eintragen");$("#thema").focus();return;}
+  copy($("#prompt").value,function(){toast("✅ Kopiert! In Claude einfach Strg + V drücken");setTimeout(function(){window.open("https://claude.ai/new","_blank","noopener")},500);});});
+$("#app").addEventListener("click",function(e){if(!collect().thema){e.preventDefault();toast("✋ Bitte zuerst ein Thema eintragen");$("#thema").focus();return;}copy($("#prompt").value);toast("Claude-App öffnet sich – der Auftrag ist schon eingefügt (sonst Strg + V)");});
+/* ---------- Vorlagen ---------- */
+function renderFavs(){var d=store(),f=d.favs||[];$("#favs").innerHTML=f.length?'<span style="font-size:13px;color:var(--mut)">Meine Vorlagen:</span>'+f.map(function(v,i){return'<span class="fav"><span data-i="'+i+'">⭐ '+esc(v.name)+'</span><button data-del="'+i+'" title="Löschen">×</button></span>'}).join(""):"";}
+$("#favs").addEventListener("click",function(e){var d=store();d.favs=d.favs||[];var a=e.target.closest("[data-i]"),b=e.target.closest("[data-del]");
+  if(a){apply(d.favs[+a.dataset.i].o,true);toast("Vorlage geladen");}
+  if(b){var f=d.favs[+b.dataset.del];if(f&&confirm("Vorlage „"+f.name+"“ wirklich löschen?")){d.favs.splice(+b.dataset.del,1);localStorage.setItem(KEY,JSON.stringify(d));renderFavs();}}});
+$("#save").addEventListener("click",function(){var o=collect(),n=prompt("Name für die Vorlage:",[o.fach,o.thema].filter(Boolean).join(" – ")||"Meine Vorlage");if(!n)return;var d=store();d.favs=d.favs||[];d.favs.push({name:n.slice(0,40),o:o});try{localStorage.setItem(KEY,JSON.stringify(d))}catch(e){}renderFavs();toast("⭐ Gespeichert – nur in diesem Browser");});
+$("#reset").addEventListener("click",function(){if(!confirm("Alle Eingaben zurücksetzen? (Eure gespeicherten Vorlagen bleiben.)"))return;apply({lehrer:$("#lehrer").value},false);$("#lehrer").value=collect().lehrer;});
+$$(".quick button").forEach(function(b){b.addEventListener("click",function(){var ex=EXAMPLES[+b.dataset.ex];apply(ex,true);$("#prompt").dataset.edited="";update();toast("Beispiel geladen – jetzt nach Wunsch anpassen");});});
+/* Start: letzten Stand wiederherstellen */
+var d0=store();if(d0.cur)apply(d0.cur,false);else update();renderFavs();
+})();
+</script>
+<script src="/timer-widget.js?v=20261202-2" defer></script>
+</body>
+</html>
