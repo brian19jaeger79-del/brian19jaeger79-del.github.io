@@ -144,6 +144,10 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--teal);bo
 .busy .eq i{animation:eq .8s ease-in-out infinite alternate}
 .busy b{display:block;font:700 20px Fraunces,Georgia,serif}
 .busy small{color:var(--mut)}
+.guide b{display:inline;font:inherit;font-weight:800}
+.guide .gt{display:block;font:700 24px/1.2 Fraunces,Georgia,serif}
+.guide li>b:first-child{display:block;font:700 18px/1.3 Fraunces,Georgia,serif;margin-bottom:2px}
+.guide li small{display:block;margin-top:6px;font-size:14px;line-height:1.5;color:var(--mut)}
 .toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:var(--ink);color:#fff;border-radius:999px;padding:10px 18px;font-weight:700;z-index:70;box-shadow:0 10px 30px rgba(0,0,0,.25)}
 .err{background:#fff0ee;border:1px solid #ffc9c2;color:#9b2a1d;border-radius:14px;padding:12px 14px;margin-top:12px}
 .secn{display:flex;align-items:baseline;justify-content:space-between;gap:10px;flex-wrap:wrap;margin:34px 0 10px}
@@ -223,7 +227,7 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--teal);bo
           <h3>🎧 Hörtext abspielen</h3>
           <div class="eq" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
           <div class="prow"><button class="pb main" id="play">▶ Abspielen</button><button class="pb" id="stop" title="Stopp">⏹</button><span id="ptime" style="margin-left:auto;font-weight:800;font-variant-numeric:tabular-nums"></span></div>
-          <div id="srcBox" hidden><p style="margin:10px 0 0;font-size:14px;opacity:.9">Original-Aufnahme beim Anbieter:</p><a class="btn sm" id="srcLink" target="_blank" rel="noopener" style="margin-top:6px">↗ Zur Aufnahme</a></div>
+          <div id="srcBox" hidden><p style="margin:10px 0 0;font-size:14px;opacity:.9">Original-Aufnahme beim Anbieter:</p><a class="btn sm" id="srcLink" target="_blank" rel="noopener" style="margin-top:4px">↗ Zur Aufnahme</a></div>
           <div id="ttsBox">
             <label for="rate">Tempo <span id="rateV"></span></label><input type="range" id="rate" min="0.7" max="1.2" step="0.05" value="1">
             <div id="voices"></div>
@@ -231,7 +235,8 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--teal);bo
               <button class="btn sm" id="mp3Btn" style="background:#fff">🎙️ MP3 mit natürlichen Stimmen erzeugen</button>
               <audio id="mp3" controls hidden></audio>
               <a class="btn sm" id="mp3Dl" hidden download="hoertext.mp3">⬇ MP3 herunterladen</a>
-              <small id="mp3Hint">„Abspielen“ nutzt die Stimmen deines Geräts (ohne Datei). Für eine MP3-Datei braucht dein Apps Script einmalig einen Google-Sprachschlüssel – siehe „So geht's“.</small>
+              <small id="mp3Hint">„Abspielen“ nutzt die Stimmen deines Geräts (ohne Datei). Für eine MP3-Datei mit natürlichen Stimmen braucht dein Apps Script einmalig einen Google-Sprachschlüssel.</small>
+              <button class="btn sm" id="ttsGuide" style="background:#ffd166;border-color:#ffd166;color:#1d2440;box-shadow:0 3px 0 #e0b040">🛠️ Natürliche Stimmen einrichten – so geht's</button>
             </div>
           </div>
         </div>
@@ -552,10 +557,33 @@ $("mp3Btn").onclick = async () => {
     $("mp3").src = url; $("mp3").hidden = false; $("mp3Dl").href = url; $("mp3Dl").download = (CUR.title || "hoertext").replace(/[^\wäöüÄÖÜß -]+/g, "").trim().replace(/\s+/g, "_") + ".mp3"; $("mp3Dl").hidden = false;
     $("mp3Hint").textContent = "Fertig! Zum Abspielen im Unterricht einfach herunterladen.";
   } catch (e) {
-    $("mp3Hint").innerHTML = e.message === "notts" ? "Für MP3-Dateien fehlt im Apps Script noch der Google-Sprachschlüssel (GOOGLE_TTS_KEY) – Anleitung unter „So geht's“, Schritt 2. Bis dahin: „Abspielen“ nutzt die Stimmen deines Geräts." : "MP3 fehlgeschlagen: " + esc(e.message);
+    if (e.message === "notts") { $("mp3Hint").textContent = "Die natürlichen Stimmen sind noch nicht eingerichtet. Das dauert einmalig ca. 10 Minuten – bis dahin liest „Abspielen“ mit den Stimmen deines Geräts vor."; busy(); $("mp3Btn").disabled = false; ttsGuide(); return; }
+    $("mp3Hint").textContent = /API key not valid|API_KEY_INVALID/i.test(e.message) ? "Der Google-Schlüssel ist ungültig. Bitte in den Script-Eigenschaften prüfen (GOOGLE_TTS_KEY)." : /has not been used|is disabled|SERVICE_DISABLED/i.test(e.message) ? "Die Text-to-Speech-API ist in deinem Google-Cloud-Projekt noch nicht aktiviert (Schritt 2 der Anleitung)." : /billing/i.test(e.message) ? "Google verlangt noch ein Rechnungskonto für das Projekt (Schritt 2 der Anleitung)." : "MP3 fehlgeschlagen: " + e.message;
   }
   busy(); $("mp3Btn").disabled = false;
 };
+
+/* ---------- Anleitung: natürliche Stimmen ---------- */
+function ttsGuide() {
+  const d = document.createElement("div"); d.className = "busy guide"; d.style.alignItems = "start"; d.style.overflow = "auto";
+  d.innerHTML = `<div class="bx" style="text-align:left;max-width:640px;margin:4vh auto">
+    <div style="display:flex;justify-content:space-between;gap:10px;align-items:start"><span class="gt">🎙️ Natürliche Stimmen einrichten</span><button class="btn sm" data-x aria-label="Schließen">✕</button></div>
+    <p style="color:var(--mut);margin:6px 0 14px">Einmalig, ca. 10 Minuten. Danach erzeugt „MP3 erzeugen“ eine Datei mit echten, natürlich klingenden Stimmen. Nimm überall <b>dasselbe Google-Konto</b> wie für dein Apps Script.</p>
+    <ol style="padding-left:20px;display:grid;gap:12px;margin:0">
+      <li><b>Google Cloud öffnen und ein Projekt anlegen</b><a class="btn sm" href="https://console.cloud.google.com/projectcreate" target="_blank" rel="noopener" style="margin-top:4px">↗ Neues Projekt anlegen</a><small>Name z. B. „Lerngalaxie“ → „Erstellen“. Danach oben links sicherstellen, dass dieses Projekt ausgewählt ist.</small></li>
+      <li><b>Text-to-Speech einschalten</b><a class="btn sm" href="https://console.cloud.google.com/apis/library/texttospeech.googleapis.com" target="_blank" rel="noopener" style="margin-top:4px">↗ Cloud Text-to-Speech API öffnen</a><small>Auf „Aktivieren“ klicken. Google verlangt dafür ein Rechnungskonto (Kreditkarte). Für Schul-Mengen bleibst du im kostenlosen Kontingent. Tipp: unter „Abrechnung → Budgets &amp; Benachrichtigungen“ ein Budget von 1 € anlegen – dann bekommst du sofort eine Mail, falls doch etwas anfallen sollte.</small></li>
+      <li><b>API-Schlüssel erstellen</b><a class="btn sm" href="https://console.cloud.google.com/apis/credentials" target="_blank" rel="noopener" style="margin-top:4px">↗ Anmeldedaten öffnen</a><small>„+ Anmeldedaten erstellen“ → „API-Schlüssel“ → Schlüssel kopieren. Empfohlen: beim Schlüssel „Bearbeiten“ → „API-Einschränkungen“ → „Schlüssel einschränken“ → nur „Cloud Text-to-Speech API“ anhaken → Speichern.</small></li>
+      <li><b>Schlüssel ins Apps Script eintragen</b><a class="btn sm" href="https://script.google.com/home" target="_blank" rel="noopener" style="margin-top:4px">↗ Apps Script öffnen</a><small>Projekt „Herr Jaegers Lerngalaxie“ öffnen → links das Zahnrad <b>„Projekteinstellungen“</b> → ganz unten <b>„Script-Eigenschaft hinzufügen“</b> → Name: <code style="background:#fff1e3;padding:1px 6px;border-radius:6px;font-weight:800">GOOGLE_TTS_KEY</code> <button class="btn sm" data-copy style="min-height:28px;padding:0 8px;font-size:12px">kopieren</button> → Wert: dein Schlüssel → „Script-Eigenschaften speichern“. <b>Keine neue Bereitstellung nötig.</b></small></li>
+      <li><b>Fertig – ausprobieren</b><small>Hier auf „🎙️ MP3 mit natürlichen Stimmen erzeugen“ tippen. Die Stimmen für jeden Sprecher werden automatisch passend (britisch/amerikanisch, Frau/Mann) gewählt.</small></li>
+    </ol>
+    <div style="margin-top:16px;display:flex;gap:8px;flex-wrap:wrap"><button class="btn p" data-x>Alles klar</button></div></div>`;
+  document.body.append(d);
+  d.addEventListener("click", e => {
+    if (e.target === d || e.target.closest("[data-x]")) d.remove();
+    const c = e.target.closest("[data-copy]"); if (c) { try { navigator.clipboard.writeText("GOOGLE_TTS_KEY").then(() => { c.textContent = "kopiert ✓"; }, () => {}); } catch (err) {} }
+  });
+}
+$("ttsGuide").onclick = ttsGuide;
 
 /* ---------- Meine Sets ---------- */
 let delArm = null;
@@ -581,7 +609,7 @@ const HELP = `<h3>So entsteht ein Hörverstehen</h3>
 <li><b>Abspielen:</b> „▶ Abspielen“ liest mit den Stimmen des Geräts vor (pro Sprecher eine eigene Stimme, Tempo einstellbar). Für eine MP3-Datei mit natürlichen Stimmen siehe Schritt 2 unten.</li></ol>
 <h3>Einrichtung (einmalig)</h3>
 <ol><li><b>Apps Script aktualisieren:</b> Den Code aus <a href="/lib/apps-script-werkzeuge.gs" target="_blank">apps-script-werkzeuge.gs</a> komplett in dein Werkzeuge-Apps-Script einfügen → speichern → „Bereitstellen“ → „Bereitstellungen verwalten“ → Stift → Version „Neu“ → Bereitstellen.</li>
-<li><b>Optional – MP3 mit natürlichen Stimmen:</b> console.cloud.google.com → Projekt wählen/anlegen → „Cloud Text-to-Speech API“ aktivieren (Google verlangt ein Rechnungskonto, es gibt aber ein großzügiges Gratis-Kontingent) → „APIs & Dienste“ → „Anmeldedaten“ → „API-Schlüssel erstellen“ (am besten auf die Text-to-Speech-API beschränken) → im Apps Script unter Projekteinstellungen → Script-Eigenschaften: <code>GOOGLE_TTS_KEY</code> = Schlüssel.</li>
+<li><b>Optional – MP3 mit natürlichen Stimmen:</b> Schritt-für-Schritt-Anleitung mit Links über den gelben Knopf „🛠️ Natürliche Stimmen einrichten“ im Abspiel-Bereich. Kurz: console.cloud.google.com → Projekt wählen/anlegen → „Cloud Text-to-Speech API“ aktivieren (Google verlangt ein Rechnungskonto, es gibt aber ein großzügiges Gratis-Kontingent) → „APIs & Dienste“ → „Anmeldedaten“ → „API-Schlüssel erstellen“ (am besten auf die Text-to-Speech-API beschränken) → im Apps Script unter Projekteinstellungen → Script-Eigenschaften: <code>GOOGLE_TTS_KEY</code> = Schlüssel.</li>
 <li><b>Websuche:</b> Falls die Suche meldet, dass die Websuche nicht freigeschaltet ist: in der Claude Console unter Settings die Websuche erlauben.</li></ol>
 <h3>Rechtliches</h3><p>Echte Aufnahmen werden nicht kopiert, sondern beim Anbieter angehört bzw. dort heruntergeladen – bitte die Nutzungsbedingungen des Anbieters beachten (VOA Learning English ist gemeinfrei). Eigene KI-Hörtexte gehören dir.</p>`;
 LW.help("Listening Studio – so geht's", "Hörverstehen finden oder erstellen – mit fertigem Arbeitsblatt.", HELP, true);
