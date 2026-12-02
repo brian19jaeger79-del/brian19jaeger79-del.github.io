@@ -1,12 +1,14 @@
 /* Startbildschirm der Fortbildungsseite: Planet mit kreisenden Lernwelten, Polarlicht, Sphärenklang.
    Klick auf den Planeten -> Warp „Auf zu neuen Lernwelten …“ -> Überblendung zur Fortbildungsseite.
-   Wird pro Browser-Sitzung nur einmal gezeigt (zurück von Unterseiten: kein erneutes Intro).
-   Überspringen: Link mit #start oder ?direkt, Taste Esc oder „Intro überspringen“. */
+   Kommt bei jedem Aufruf – außer man kehrt von einer Unterseite (Einrichtung) zurück.
+   Überspringen: Link mit #start oder ?direkt, Taste Esc (Esc). */
 (function () {
   "use strict";
   var KEY = "lwf-intro-seen";
   var skip = /[?&]direkt\b/.test(location.search) || location.hash.length > 1;
-  try { if (sessionStorage.getItem(KEY) === "1") skip = true; } catch (e) {}
+  /* von den eigenen Unterseiten (z. B. der Einrichtung) zurück: kein erneutes Intro – sonst immer */
+  try { if (/\/lernwelten-fortbildung\/./.test(new URL(document.referrer).pathname)) skip = true; } catch (e) {}
+  try { if (history.state && history.state.lwiDone) skip = true; } catch (e) {}
   if (skip) return;
   var calm = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
 
@@ -161,6 +163,7 @@
   function finish(fast) {
     if (leaving) return; leaving = true;
     try { sessionStorage.setItem(KEY, "1"); } catch (e) {}
+    try { history.replaceState(Object.assign({}, history.state || {}, { lwiDone: 1 }), ""); } catch (e) {}
     var done = function () {
       root.classList.add("gone"); document.documentElement.style.overflow = prevOverflow; window.scrollTo(0, 0);
       setTimeout(function () { cancelAnimationFrame(raf); stopAmb(1.5); if (root.parentNode) root.parentNode.removeChild(root); }, 1200);
