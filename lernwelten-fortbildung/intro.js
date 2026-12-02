@@ -164,6 +164,7 @@
     var done = function () {
       root.classList.add("gone"); document.documentElement.style.overflow = prevOverflow; window.scrollTo(0, 0);
       setTimeout(function () { cancelAnimationFrame(raf); stopAmb(1.5); if (root.parentNode) root.parentNode.removeChild(root); }, 1200);
+      try { dispatchEvent(new Event("lwi-done")); } catch (e) {}
     };
     if (fast || calm) { done(); return; }
     root.classList.add("warping"); warpT = performance.now(); warpSnd(); stopAmb(2);

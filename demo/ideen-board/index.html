@@ -194,18 +194,20 @@ body.th-herbst{background:linear-gradient(170deg,#ffc56b 0%,#f08a3c 40%,#b9502a 
 .lce{display:flex;flex-wrap:wrap;gap:6px;align-items:center;background:#faf9ff;border:2px solid var(--line);border-radius:12px;padding:8px 10px}
 .lce .w{color:#c62828;text-decoration:line-through;font-weight:700}.lce .r{color:#16a06a;font-weight:800}.lce small{color:var(--mut);flex-basis:100%}.lce .pill{margin-left:auto;padding:5px 10px;font-size:13px}
 /* Zeitstrahl */
-.tlwrap{overflow-x:auto;overflow-y:hidden;padding:10px 4px 30px;scroll-behavior:auto}
-.tl{position:relative;display:flex;gap:18px;min-height:620px;padding:0 40px;width:max-content}
-.tl::before{content:"";position:absolute;left:0;right:0;top:50%;height:6px;margin-top:-3px;border-radius:3px;background:linear-gradient(90deg,#ffd36e,#ff6b8b,#7a5cff,#5fd0ff);box-shadow:0 0 18px rgba(255,255,255,.35)}
-.tli{position:relative;width:260px;flex:0 0 260px;display:flex;flex-direction:column;justify-content:flex-end;height:310px}
-.tli.dn{justify-content:flex-start;margin-top:310px;height:310px}
-.tli .card{margin:0 0 34px}.tli.dn .card{margin:34px 0 0}
-.tli::after{content:"";position:absolute;left:50%;width:3px;margin-left:-1.5px;height:34px;background:rgba(255,255,255,.75)}.tli.up::after{bottom:0}.tli.dn::after{top:0}
-.tdot{position:absolute;left:50%;width:34px;height:34px;margin-left:-17px;border-radius:50%;background:#fff;color:var(--acc2);font:700 16px Fredoka;display:grid;place-items:center;box-shadow:0 0 0 4px var(--acc2),0 4px 12px rgba(0,0,0,.3);z-index:2}
-.tli.up .tdot{bottom:-17px}.tli.dn .tdot{top:-17px}
-.tli.tladd .addc{margin:0 0 34px}.tli.dn.tladd .addc{margin:34px 0 0}.tli.tladd .tdot{background:var(--acc2);color:#fff}
-.tlghost{position:fixed;z-index:80;pointer-events:none;opacity:.9;height:auto!important;margin:0!important}.tlghost .tdot,.tlghost::after{display:none}
-.tlhole .card{opacity:.3;outline:3px dashed rgba(255,255,255,.8)}
+.tlc .tlsv{position:absolute;left:0;top:0;overflow:visible;pointer-events:none}
+.tlsv .tlaxis{filter:drop-shadow(0 0 10px rgba(255,255,255,.45))}
+.tlsv .tlstem{stroke-width:3;opacity:.85}
+.tlsv .tlpar{fill:none;stroke-width:3;stroke-dasharray:8 7;opacity:.85;stroke-linecap:round}
+.tlsv .tldot circle{fill:#fff;stroke:var(--acc2);stroke-width:4;filter:drop-shadow(0 3px 6px rgba(0,0,0,.3))}
+.tlsv .tldot text{font:700 15px Fredoka,sans-serif;fill:var(--acc2)}
+.tlc .card.tlfree{border:2px dashed rgba(122,92,255,.45)}
+.tlbtns{position:absolute;transform:translateX(-50%);display:flex;gap:6px;opacity:.55;transition:opacity .15s;z-index:4}
+.tlbtns:hover{opacity:1}
+.tlc .card:hover+.tlbtns,.tlc .card.tlhov+.tlbtns{opacity:1}
+@media(hover:none){.tlbtns{opacity:.9}}
+.tlbtns button{width:32px;height:32px;border-radius:50%;border:0;background:#fff;color:var(--acc2);font:800 17px "Nunito Sans";cursor:pointer;box-shadow:0 3px 10px rgba(0,0,0,.25);display:grid;place-items:center;padding:0}
+.tlbtns button:hover{transform:scale(1.12)}
+.tlbtns[hidden]{display:none}
 /* Weltkarte */
 .mapw{background:linear-gradient(180deg,#7fc4ea,#4f9fd1)}
 .wmap{position:absolute;inset:0;display:block}.wmap .land{fill:#f3ead3;stroke:#c9b98f;stroke-width:.6}.wmap .bord{fill:none;stroke:#cdbd94;stroke-width:.5}.wmap .grat{fill:none;stroke:rgba(255,255,255,.28);stroke-width:.6}
@@ -316,6 +318,7 @@ body.th-papier .addc{border-color:rgba(122,92,255,.4);background:rgba(255,255,25
 .grid{columns:280px;column-gap:16px}
 .grid .card{break-inside:avoid;margin-bottom:16px;display:block}
 .canvasWrap{position:relative;overflow:auto;height:calc(100vh - 180px);border-radius:18px;background:rgba(255,255,255,.06);box-shadow:inset 0 0 0 2px rgba(255,255,255,.18)}
+.canvasWrap.mapw{background:#7fc4ea}
 body.full .canvasWrap{height:calc(100vh - 110px)}
 .canvasWrap{cursor:grab;overscroll-behavior:contain}.canvasWrap.panning{cursor:grabbing}.canvasWrap .card{cursor:default}
 .canvas{position:relative;width:3200px;height:2200px;transform-origin:0 0}
@@ -740,7 +743,7 @@ async function load(first){
   const sig=JSON.stringify(j.config)+"|"+j.entries.map(e=>e.id+e.time).join(",");
   if(!first&&sig!==B.sig){B.sig=sig;render();}else B.sig=sig;
 }
-const same=(a,b)=>{for(const k of ["tl","gx","gy","title","text","x","y","mx","my","col","ord","parent","color","w","h","ff","sz","tc","dir","style","anim","label"])if(JSON.stringify(a[k])!==JSON.stringify(b[k]))return false;return JSON.stringify(a.br||null)===JSON.stringify(b.br||null);};
+const same=(a,b)=>{for(const k of ["tl","tx","ty","tfree","tpar","gx","gy","title","text","x","y","mx","my","col","ord","parent","color","w","h","ff","sz","tc","dir","style","anim","label"])if(JSON.stringify(a[k])!==JSON.stringify(b[k]))return false;return JSON.stringify(a.br||null)===JSON.stringify(b.br||null);};
 const cards=()=>B.es.filter(e=>e.data.t==="card"&&(B.teacher||!(B.sub||B.cfg.hide)||B.own.has(e.id)));
 const likesOf=id=>B.es.filter(e=>e.data.t==="lk"&&e.data.card===id);
 const cmsOf=id=>B.es.filter(e=>e.data.t==="cm"&&e.data.card===id).sort((a,b)=>(a.data.at||0)-(b.data.at||0));
@@ -834,7 +837,7 @@ function settings(){const c=B.cfg;const m=modal(`<h2>⚙️ Einstellungen</h2>
 /* ---------- Karte als HTML ---------- */
 function cardHtml(e,extra,sty){
   const d=e.data,lk=likesOf(e.id),iLike=lk.some(x=>B.own.has(x.id)),cm=cmsOf(e.id),yt=ytId(d.link),c=B.cfg;
-  const lay=B.cfg.layout,wh=(lay==="free"||lay==="mind")?`${d.w?`width:${d.w}px;`:""}${d.h?`min-height:${d.h}px;`:""}`:"";
+  const lay=B.cfg.layout,wh=(lay==="free"||lay==="mind"||lay==="time")?`${d.w?`width:${d.w}px;`:""}${d.h?`min-height:${d.h}px;`:""}`:"";
   const cov=B.teacher&&c.hide&&!B.peek&&!B.own.has(e.id),rt=c.rate?rateOf(e.id):null;
   return `<div class="card ${cov?"covered":""} ${B.own.has(e.id)&&!B.teacher?"mine":""} ${canEdit(e)&&!(B.cfg.locked&&!B.teacher)?"can":""} ${d.ff?"ff-"+d.ff:""} ${d.sz?"sz-"+d.sz:""} ${extra||""}" data-id="${e.id}" style="--c:${d.color||"#fff"};${d.tc?`--tc:${d.tc};`:""}${wh}${sty||""}">
    ${canEdit(e)?`<button class="menu" data-menu="${e.id}" aria-label="Menü">⋯</button>`:""}
@@ -915,7 +918,9 @@ function quickAdd(pre){
   if(c.layout==="cols"){d.col=pre.col||(c.cols[0]&&c.cols[0].id);d.ord=maxOrd(d.col)+1;}
   if(c.layout==="free"){const cw=$(".canvasWrap"),z=B.zoom||1;d.x=pre.x!=null?pre.x:Math.round(((cw?cw.scrollLeft:0)+(cw?cw.clientWidth:600)/2)/z-120+Math.random()*60-30);d.y=pre.y!=null?pre.y:Math.round(((cw?cw.scrollTop:0)+(cw?cw.clientHeight:400)/2)/z-60+Math.random()*60-30);}
   if(c.layout==="mind"){d.parent=pre.parent||"root";if(pre.mx!=null){d.mx=pre.mx;d.my=pre.my;}}
-  if(c.layout==="time")d.tl=pre.tl!=null?pre.tl:tlMax()+1;
+  if(c.layout==="time"){const cw=$(".canvasWrap"),z=B.zoom||1;
+    if(pre.tx!=null){d.tx=pre.tx;d.ty=pre.ty;}else{d.tx=Math.round(((cw?cw.scrollLeft:0)+(cw?cw.clientWidth:800)/2)/z-120+Math.random()*40-20);d.ty=TL_AX-240;}
+    if(pre.tfree)d.tfree=true;if(pre.tpar)d.tpar=pre.tpar;d.tl=d.tfree?tlMax()+1:d.tx;}
   if(c.layout==="map"){const cw=$(".canvasWrap"),z=B.zoom||1;d.gx=pre.gx!=null?pre.gx:Math.round(((cw?cw.scrollLeft:0)+(cw?cw.clientWidth:600)/2)/z);d.gy=pre.gy!=null?pre.gy:Math.round(((cw?cw.scrollTop:0)+(cw?cw.clientHeight:400)/2)/z+80);}
   B.es.push({id,name:d.name,data:d,time:Date.now(),_tmp:true});B.own.add(id);render();
   const el=$(`.card[data-id="${id}"]`);if(!el)return;el.scrollIntoView({block:"nearest",inline:"nearest"});inlineEdit(el,B.es.find(x=>x.id===id),true,"h3");
@@ -1202,7 +1207,7 @@ function labelSvg(x,y,t,col){return t?`<text x="${x}" y="${y}" text-anchor="midd
 /* Zoomen & Verschieben: Strg+Mausrad / Trackpad-Pinch, zwei Finger (Pinch), Hintergrund ziehen = Ansicht verschieben */
 function zoomCtl(W,H){
   const cw=$("#cw"),cv=$("#cv");if(!cw||!cv)return;cw.style.touchAction="none";
-  const apply=(z,fx,fy)=>{const old=B.zoom||1;z=Math.max(.3,Math.min(2,z));const r=cw.getBoundingClientRect();if(fx==null){fx=r.left+r.width/2;fy=r.top+r.height/2;}
+  const apply=(z,fx,fy)=>{const old=B.zoom||1;z=Math.max(.12,Math.min(2,z));const r=cw.getBoundingClientRect();if(fx==null){fx=r.left+r.width/2;fy=r.top+r.height/2;}
     const px=(cw.scrollLeft+fx-r.left)/old,py=(cw.scrollTop+fy-r.top)/old;B.zoom=z;
     cv.style.transform=`scale(${z})`;cv.style.marginRight=`${W*z-W}px`;cv.style.marginBottom=`${H*z-H}px`;
     cw.scrollLeft=px*z-(fx-r.left);cw.scrollTop=py*z-(fy-r.top);};
@@ -1513,29 +1518,80 @@ async function exportBoard(kind){const c=B.cfg;toast("⏳ Export wird vorbereite
   const w=window.open("","_blank");if(!w)return toast("⚠️ Bitte Pop-ups für diese Seite erlauben.");
   w.document.open();w.document.write(html.replace("</body>",`<script>window.onload=()=>setTimeout(()=>print(),300)<\/script></body>`));w.document.close();}
 
-/* ================= Layout: Zeitstrahl ================= */
+/* ================= Layout: Zeitstrahl (frei verschiebbar) ================= */
+/* Karten mit Punkt auf der Achse (📍) oder frei schwebend (🎈). Felder: tx/ty = linke obere Ecke,
+   tfree = frei (ohne Punkt), tpar = hängt an Karte (gestrichelte Verbindung), tl = Reihenfolge-Schlüssel */
+const TL_AX=800;
 const tlKey=x=>x.data.tl!=null?x.data.tl:(x.data.at||x.time)/1e13;
 function tlMax(){return Math.max(0,...cards().map(tlKey));}
-function rTime(st){const cs=cards().sort((a,b)=>tlKey(a)-tlKey(b));
-  st.innerHTML=`<div class="tlwrap" id="tlw"><div class="tl">${cs.map((x,i)=>`<div class="tli ${i%2?"dn":"up"}" data-tl="${x.id}"><div class="tdot">${i+1}</div>${cardHtml(x)}</div>`).join("")}
-    ${canPost()?`<div class="tli ${cs.length%2?"dn":"up"} tladd"><div class="tdot">＋</div><button class="addc" id="tla">＋ Karte</button></div>`:""}</div></div>
-    ${cs.length?"":`<div class="empty" style="margin-top:-40px">Noch keine Karten. ${canPost()?"Tippe auf ＋ Karte":""}</div>`}`;
-  bindCards(st);$$(".tli .card",st).forEach(el=>el.addEventListener("click",ev=>cardClick(el,ev)));
+function tlPos(cs){const anch=cs.filter(x=>x.data.tx==null).sort((a,b)=>tlKey(a)-tlKey(b)),P={};
+  const placed=cs.filter(x=>x.data.tx!=null);let start=placed.length?Math.max(...placed.map(x=>x.data.tx))+320:160;
+  anch.forEach((x,i)=>{P[x.id]={x:start+i*300,y:i%2?TL_AX+70:TL_AX-250};});
+  cs.forEach(x=>{if(x.data.tx!=null)P[x.id]={x:x.data.tx,y:x.data.ty!=null?x.data.ty:TL_AX-250};});return P;}
+function rTime(st){
+  const cs=cards(),P=tlPos(cs),z=B.zoom||1,ed=x=>canEdit(x)&&!(B.cfg.locked&&!B.teacher);
+  /* Karten ohne feste Position bekommen einmalig ihren Platz gespeichert (damit beim Verschieben nichts umspringt) */
+  if(B.teacher){cs.filter(x=>x.data.tx==null&&!x._tmp).forEach(x=>{const p=P[x.id];x.data=Object.assign({},x.data,{tx:p.x,ty:p.y,tl:p.x});save({id:x.id,name:x.name,data:x.data},{quiet:true}).catch(()=>{});});}
+  const TW=Math.max(4400,...cs.map(x=>P[x.id].x+700)),TH=1600;
+  st.innerHTML=`<div class="canvasWrap tlcw" id="cw"><div class="canvas tlc" id="cv" style="transform:scale(${z});width:${TW}px;height:${TH}px">
+     <svg class="tlsv" id="tlsv" width="${TW}" height="${TH}"></svg><svg class="links" id="lk"></svg>
+     ${cs.map(x=>{const p=P[x.id],fr=!!x.data.tfree;return cardHtml(x,fr?"tlfree":"tlanch",`left:${p.x}px;top:${p.y}px`);}).join("")}</div>
+     <div class="zoomer"><span class="maphint">${canPost()?"Doppelklick: neue Karte (nah an der Linie = auf dem Zeitstrahl)":""}</span>
+       ${canPost()?`<button class="pill acc" id="tla">＋ Karte</button><button class="pill ${B.link?"acc":""}" id="lnk" aria-pressed="${!!B.link}">➰ ${B.link?"Karten antippen (nochmal = Ende)":"Verbinden"}</button>`:""}
+       <button class="pill" id="zo">－</button><button class="pill" id="zi">＋</button></div></div>`;
+  const cw=$("#cw"),cv=$("#cv");cv.style.marginRight=`${TW*z-TW}px`;cv.style.marginBottom=`${TH*z-TH}px`;
+  bindCards(st);
+  /* kleine Knöpfe an jeder Karte: ＋ verknüpfte Karte · 📍/🎈 auf Zeitstrahl/frei · ✂ Verknüpfung lösen */
+  $$(".canvas .card[data-id]",st).forEach(el=>{const e=B.es.find(x=>x.id===el.dataset.id);if(!e||!ed(e))return;
+    const b=document.createElement("div");b.className="tlbtns";b.dataset.for=e.id;el._tb=b;
+    b.addEventListener("pointerenter",()=>el.classList.add("tlhov"));b.addEventListener("pointerleave",()=>el.classList.remove("tlhov"));
+    b.innerHTML=`${canPost()?`<button data-tlp title="Neue Karte daran hängen">＋</button>`:""}<button data-tlf title="${e.data.tfree?"Auf den Zeitstrahl setzen (mit Punkt)":"Vom Zeitstrahl lösen (frei schweben)"}">${e.data.tfree?"📍":"🎈"}</button>${e.data.tpar?`<button data-tlu title="Verbindung zur Karte lösen">✂</button>`:""}`;
+    cv.append(b);});
+  const place=()=>{$$(".canvas .card[data-id]",st).forEach(el=>{const x=parseFloat(el.style.left),y=parseFloat(el.style.top),w=el.offsetWidth,h=el.offsetHeight,below=y+h/2>TL_AX;
+    el.classList.toggle("tlbelow",below);const b=el._tb;if(!b)return;b.style.left=(x+w/2)+"px";b.style.top=(below?y+h+8:y-40)+"px";b.hidden=el.classList.contains("editing")||el.classList.contains("dragging");});};
+  const draw=()=>{place();const sv=$("#tlsv");if(!sv)return;const els=$$(".canvas .card[data-id]",st),pos={};
+    els.forEach(el=>{const x=parseFloat(el.style.left),y=parseFloat(el.style.top);pos[el.dataset.id]={x,y,w:el.offsetWidth,h:el.offsetHeight,cx:x+el.offsetWidth/2,cy:y+el.offsetHeight/2};});
+    let h=`<defs><linearGradient id="tlg" x1="0" x2="1"><stop offset="0" stop-color="#ffd36e"/><stop offset=".35" stop-color="#ff6b8b"/><stop offset=".7" stop-color="#7a5cff"/><stop offset="1" stop-color="#5fd0ff"/></linearGradient></defs>`;
+    h+=`<rect x="30" y="${TL_AX-4}" width="${TW-90}" height="8" rx="4" fill="url(#tlg)" class="tlaxis"/><path d="M${TW-62} ${TL_AX-18} L${TW-30} ${TL_AX} L${TW-62} ${TL_AX+18}Z" fill="#5fd0ff"/>`;
+    const col=document.body.classList.contains("th-papier")?"#7a5cff":"#ffffff";
+    cs.forEach(x=>{const p=pos[x.id];if(!p||!x.data.tpar||!pos[x.data.tpar])return;const q=pos[x.data.tpar];
+      const a={x:p.cx,y:p.cy<q.cy?p.y+p.h:p.y},b2={x:q.cx,y:p.cy<q.cy?q.y:q.y+q.h};const my=(a.y+b2.y)/2;
+      h+=`<path d="M${a.x} ${a.y} C${a.x} ${my} ${b2.x} ${my} ${b2.x} ${b2.y}" class="tlpar" style="stroke:${col}"/>`;});
+    const an=cs.filter(x=>!x.data.tfree&&pos[x.id]).sort((a,b)=>pos[a.id].cx-pos[b.id].cx);
+    an.forEach((x,i)=>{const p=pos[x.id],above=p.cy<TL_AX,ey=above?p.y+p.h:p.y;
+      if(above?ey<TL_AX-17:ey>TL_AX+17)h+=`<line x1="${p.cx}" y1="${ey}" x2="${p.cx}" y2="${TL_AX}" class="tlstem" style="stroke:${col}"/>`;
+      h+=`<g class="tldot"><circle cx="${p.cx}" cy="${TL_AX}" r="17"/><text x="${p.cx}" y="${TL_AX+6}" text-anchor="middle">${i+1}</text></g>`;});
+    sv.innerHTML=h;drawLinks();};
+  draw();
+  zoomCtl(TW,TH);addResize(st,draw);
+  if(!B._tlFit){B._tlFit=true;requestAnimationFrame(()=>{const ys=cs.map(x=>P[x.id].y);const top=Math.min(TL_AX-300,...ys),bot=Math.max(TL_AX+300,...ys.map(y=>y+260));
+    const fz=Math.max(.35,Math.min(1,cw.clientHeight/(bot-top+80)));if(Math.abs(fz-(B.zoom||1))>.01){B.zoom=fz;cv.style.transform=`scale(${fz})`;cv.style.marginRight=`${TW*fz-TW}px`;cv.style.marginBottom=`${TH*fz-TH}px`;}
+    cw.scrollTop=(top-40)*fz;cw.scrollLeft=Math.max(0,(Math.min(...cs.map(x=>P[x.id].x),200)-80)*fz);});}
   if($("#tla"))$("#tla").onclick=()=>quickAdd({});
-  const w=$("#tlw");w.addEventListener("wheel",ev=>{if(Math.abs(ev.deltaY)>Math.abs(ev.deltaX)&&!ev.ctrlKey){w.scrollLeft+=ev.deltaY;ev.preventDefault();}},{passive:false});
-  $$(".tli[data-tl] .card",st).forEach(el=>{const e=B.es.find(x=>x.id===el.dataset.id);if(!e||!canEdit(e)||(B.cfg.locked&&!B.teacher))return;
-    el.addEventListener("pointerdown",ev=>{if(EDITING||ev.button>0||ev.target.closest("button,a,.yt,img,input,[data-file],audio"))return;
-      const item=el.closest(".tli"),tl=item.parentElement,sx=ev.clientX;let on=false,ghost=null;
-      const mv=me=>{const dx=me.clientX-sx;if(!on){if(Math.abs(dx)<8)return;on=true;DRAG=true;const r=item.getBoundingClientRect();ghost=item.cloneNode(true);ghost.className+=" tlghost";Object.assign(ghost.style,{left:r.left+"px",top:r.top+"px",width:r.width+"px"});document.body.append(ghost);item.classList.add("tlhole");}
-        me.preventDefault();ghost.style.transform=`translateX(${dx}px) rotate(1.5deg)`;const others=$$(".tli[data-tl]",tl).filter(x=>x!==item);let before=null;
-        for(const o of others){const rr=o.getBoundingClientRect();if(me.clientX<rr.left+rr.width/2){before=o;break;}}
-        if(before)tl.insertBefore(item,before);else{const add=$(".tladd",tl);add?tl.insertBefore(item,add):tl.append(item);}
-        const wr=w.getBoundingClientRect();if(me.clientX>wr.right-60)w.scrollLeft+=14;if(me.clientX<wr.left+60)w.scrollLeft-=14;};
-      const up=()=>{removeEventListener("pointermove",mv);removeEventListener("pointerup",up);removeEventListener("pointercancel",up);if(!on)return;DRAG=false;el._moved=true;ghost.remove();item.classList.remove("tlhole");
-        const order=$$(".tli[data-tl]",tl).map(x=>x.dataset.tl),i=order.indexOf(e.id),prev=cs.find(x=>x.id===order[i-1]),next=cs.find(x=>x.id===order[i+1]);
-        const a=prev?tlKey(prev):null,b=next?tlKey(next):null,nk=a==null&&b==null?1:a==null?b-1:b==null?a+1:(a+b)/2;
-        if(nk!==tlKey(e))save({id:e.id,name:e.name,data:Object.assign({},e.data,{tl:nk})});else render();};
+  if($("#lnk"))$("#lnk").onclick=()=>{B.link=B.link?null:{a:null};render();};
+  if(B.link)cv.classList.add("linking");
+  cv.addEventListener("dblclick",ev=>{if(!canPost()||ev.target.closest(".card,.tlbtns"))return;const r=cv.getBoundingClientRect(),zz=B.zoom||1,x=(ev.clientX-r.left)/zz,y=(ev.clientY-r.top)/zz;
+    const near=Math.abs(y-TL_AX)<140;quickAdd(near?{tx:Math.round(x-120),ty:TL_AX-250}:{tx:Math.round(x-120),ty:Math.round(y-40),tfree:true});});
+  st.addEventListener("click",ev=>{const b=ev.target.closest(".tlbtns button");if(!b)return;ev.stopPropagation();const el=$(`.canvas .card[data-id="${b.closest(".tlbtns").dataset.for}"]`,st),e=el&&B.es.find(x=>x.id===el.dataset.id);if(!e)return;
+    const x=parseFloat(el.style.left),y=parseFloat(el.style.top),hh=el.offsetHeight,below=y+hh/2>TL_AX;
+    if(b.hasAttribute("data-tlp"))return quickAdd({tx:Math.round(x+20),ty:below?Math.round(y+hh+70):Math.round(y-230),tfree:true,tpar:e.id});
+    if(b.hasAttribute("data-tlf")){const fr=!e.data.tfree,d=Object.assign({},e.data,{tx:Math.round(x),ty:Math.round(y)});if(fr)d.tfree=true;else{delete d.tfree;d.tl=d.tx;}
+      save({id:e.id,name:e.name,data:d});return toast(fr?"🎈 Karte schwebt jetzt frei":"📍 Karte sitzt jetzt auf dem Zeitstrahl");}
+    if(b.hasAttribute("data-tlu")){const d=Object.assign({},e.data);delete d.tpar;save({id:e.id,name:e.name,data:d});}},true);
+  $$(".canvas .card[data-id]",st).forEach(el=>{const e=B.es.find(x=>x.id===el.dataset.id);
+    if(B.link&&B.link.a===el.dataset.id)el.classList.add("sel");
+    el.addEventListener("click",ev=>{if(ev.target.closest(".tlbtns"))return;cardClick(el,ev);});
+    if(!e||!ed(e))return;
+    el.addEventListener("pointerdown",ev=>{if(EDITING||B.link||B.pinch||ev.target.closest("button,a,.yt,img,input,[data-file],audio,.rz,.tlbtns")||ev.button>0)return;
+      const sx=ev.clientX,sy=ev.clientY,ox=parseFloat(el.style.left),oy=parseFloat(el.style.top);let on=false;
+      const mv=me=>{if(B.pinch)return;const zz=B.zoom||1,dx=(me.clientX-sx)/zz,dy=(me.clientY-sy)/zz;if(!on){if(Math.hypot(dx,dy)<6)return;on=true;DRAG=true;el.classList.add("dragging");}
+        me.preventDefault();el.style.left=Math.max(0,Math.min(TW-260,ox+dx))+"px";el.style.top=Math.max(0,Math.min(TH-100,oy+dy))+"px";draw();
+        const wr=cw.getBoundingClientRect();if(me.clientX>wr.right-50)cw.scrollLeft+=12;if(me.clientX<wr.left+50)cw.scrollLeft-=12;};
+      const up=()=>{removeEventListener("pointermove",mv);removeEventListener("pointerup",up);removeEventListener("pointercancel",up);if(!on)return;
+        DRAG=false;el._moved=true;el.classList.remove("dragging");const nx=Math.round(parseFloat(el.style.left)),ny=Math.round(parseFloat(el.style.top));
+        const d=Object.assign({},e.data,{tx:nx,ty:ny});if(!d.tfree)d.tl=nx;save({id:e.id,name:e.name,data:d},{quiet:true});};
       addEventListener("pointermove",mv,{passive:false});addEventListener("pointerup",up);addEventListener("pointercancel",up);});});
+  if(!cs.length&&canPost())toast("Tipp: Doppelklick nah an der Linie = Karte auf dem Zeitstrahl");
 }
 
 /* ================= Layout: Weltkarte ================= */
@@ -1545,12 +1601,12 @@ function rMap(st){
   const M=window.WMAP,SC=1.6,W=Math.round(M.W*SC),H=Math.round(M.H*SC),cs=cards(),z=B.zoom||1;
   let grat="";for(let lo=-150;lo<=150;lo+=30)grat+=`M${(lo+180)/360*M.W} 0V${M.H}`;for(let la=-60;la<=80;la+=20)grat+=`M0 ${(84-la)/142*M.H}H${M.W}`;
   st.innerHTML=`<div class="canvasWrap mapw" id="cw"><div class="canvas" id="cv" style="width:${W}px;height:${H}px;transform:scale(${z})">
-    <svg class="wmap" viewBox="0 0 ${M.W} ${M.H}" width="${W}" height="${H}" preserveAspectRatio="none"><path d="${grat}" class="grat"/><path d="${M.land}" class="land"/><path d="${M.bord}" class="bord"/></svg>
+    <svg class="wmap" viewBox="0 0 ${M.W} ${M.H}" width="${W}" height="${H}" preserveAspectRatio="none"><rect width="${M.W}" height="${M.H}" fill="#7fc4ea"/><path d="${grat}" class="grat"/><path d="${M.land}" class="land"/><path d="${M.bord}" class="bord"/></svg>
     ${cs.map((x,i)=>{const gx=(x.data.gx!=null?x.data.gx:M.W/2+i*30)*SC,gy=(x.data.gy!=null?x.data.gy:M.H/2)*SC;return `<div class="pin" data-pin="${x.id}" style="left:${gx}px;top:${gy}px">${cardHtml(x)}<i class="needle"></i></div>`;}).join("")}</div>
     <div class="zoomer"><span class="maphint">${canPost()?"Doppelklick auf die Karte = Karte dort anpinnen":""}</span><button class="pill" id="zo">－</button><button class="pill" id="zi">＋</button></div></div>`;
   $("#cv").style.marginRight=`${W*z-W}px`;$("#cv").style.marginBottom=`${H*z-H}px`;
   bindCards(st);zoomCtl(W,H);
-  const cw=$("#cw");if(!B._centered){B._centered=true;requestAnimationFrame(()=>{const p=geoXY(48,8);cw.scrollLeft=p.x*SC*z-cw.clientWidth/2;cw.scrollTop=p.y*SC*z-cw.clientHeight/2;});}
+  const cw=$("#cw");if(!B._mapFit){B._mapFit=true;requestAnimationFrame(()=>{const fz=Math.max(.12,Math.min(1,cw.clientWidth/W,cw.clientHeight/H));B.zoom=fz;const cv=$("#cv");cv.style.transform=`scale(${fz})`;cv.style.marginRight=`${W*fz-W}px`;cv.style.marginBottom=`${H*fz-H}px`;cw.scrollLeft=0;cw.scrollTop=0;});}
   $("#cv").addEventListener("dblclick",ev=>{if(!canPost()||ev.target.closest(".card"))return;const r=$("#cv").getBoundingClientRect(),zz=B.zoom||1;quickAdd({gx:Math.round((ev.clientX-r.left)/zz/SC),gy:Math.round((ev.clientY-r.top)/zz/SC)});});
   $$(".pin .card",st).forEach(el=>{const e=B.es.find(x=>x.id===el.dataset.id),pin=el.closest(".pin");el.addEventListener("click",ev=>cardClick(el,ev));
     if(!e||!canEdit(e)||(B.cfg.locked&&!B.teacher))return;
@@ -1615,7 +1671,7 @@ function ambBind(theme){const b=$("#amb");if(!b)return;
   if(AMB.on){if(AMB.ctx&&AMB.ctx.state!=="suspended")ambPlay(theme);else{const go=()=>{ambPlay((B&&B.cfg&&B.cfg.theme)||theme);removeEventListener("pointerdown",go,true);};addEventListener("pointerdown",go,true);}}}
 
 route();
-LW.help("Ideen-Board – so geht's","Eine Pinnwand wie Padlet oder TaskCards – für Brainstorming, Ergebnissicherung, Linksammlungen und Mindmaps.",LW.steps([["Board anlegen","Ordner (z. B. Klasse) öffnen → Titel, Ansicht und Hintergrund wählen → „Board erstellen“. In der Board-Liste: „↪ Verschieben“ in einen anderen Ordner oder „⧉ Kopieren“ – z. B. dasselbe Board zusätzlich für eine andere Klasse."],["Klasse einladen","Oben auf „📲 Code“ tippen: QR-Code und Code erscheinen groß für den Beamer."],["Mitmachen","Schüler scannen den QR-Code, geben ihren Vornamen ein und pinnen Karten: Text, Farbe, Link/YouTube, Bild."],["Gestalten","Über „Ansicht ▾“ jederzeit zwischen Spalten, freier Pinnwand, Mindmap und Kachel-Wand wechseln – die Karten bleiben erhalten."]])+`<h3>Ansichten</h3><ul><li><b>🗂️ Spalten:</b> wie TaskCards. Neue Boards starten mit leeren Spalten. Überschrift anklicken → Text tippen, darunter Schriftart, A−/A+, Schriftfarbe und Spaltenfarbe wählen. Spalten am Griff ⠿ ziehen = umsortieren; am rechten Rand ⇔ ziehen = breiter/schmaler. Karten per Ziehen umsortieren.</li><li><b>📌 Pinnwand frei:</b> Karten frei verschieben; als Lehrkraft mit „🔗 Verbinden“ zwei Karten antippen = Pfeil. Pfeil antippen → Richtung, gestrichelt, animiert, Farbe, Dicke, Beschriftung.</li><li><b>🧠 Mindmap:</b> Karten frei ziehen – auf eine andere Karte fallen lassen = dort anhängen. ＋ = neuer Ast. Ast antippen → gestalten wie Pfeile. „✨ Ordnen“ sortiert alles wieder automatisch.</li><li><b>🧱 Kachel-Wand:</b> alle Karten als Kacheln, neueste oder älteste zuerst.</li></ul><h3>Extras (Knopf „✨ Extras“)</h3><ul><li><b>✨ KI-Karten:</b> Thema eintippen – die KI legt passende Karten an (bei der Weltkarte direkt an den richtigen Orten).</li><li><b>🎲 Zufallskarte:</b> holt eine Karte groß auf den Beamer – der Verfasser stellt sie vor.</li><li><b>🙈 Verdeckt sammeln:</b> Schüler sehen nur ihre eigenen Karten. Mit „🎉 Aufdecken“ erscheinen alle gleichzeitig.</li><li><b>🖨️ Drucken / PDF</b> und <b>📄 Word-Datei:</b> alle Karten als Ergebnissicherung.</li><li><b>📥 Abgabe-Link</b> (unter „📲 Code“): Schüler sehen nur ihre eigenen Karten.</li><li><b>🎤 Aufnahme</b> und <b>✓ Sprachcheck</b> findest du beim Bearbeiten einer Karte.</li></ul><h3>Tipps</h3><ul><li><b>Ordner sortieren:</b> Ordner auf der Startseite einfach an eine andere Stelle ziehen.</li><li><b>Ordner gestalten:</b> Auf der Startseite mit der Maus über einen Ordner fahren → 🎨 (iPad: immer sichtbar). Symbol, Farbe, eigenes Bild, Schrift, Textfarbe und große Kachel wählen.</li><li><b>Board-Titel:</b> einfach oben auf den Titel klicken – umbenennen und Schriftart, Größe, Farbe (auch Farbverläufe), Effekt und Ausrichtung wählen.</li><li><b>Hintergründe:</b> unter ⚙️ Einstellungen – u. a. Galaxie, Sonnenuntergang, Videospiele, Autos, Sport, Essen, Musik, Großstadt, Strand (alle animiert).</li><li><b>⚙️ Einstellungen:</b> Arbeitsauftrag, Hintergrund, Likes/Kommentare, Namen, Board sperren.</li><li>Schüler können nur ihre <b>eigenen</b> Karten bearbeiten, verschieben und löschen – du alle.</li><li>„⛶ Beamer“ blendet die Menüleiste aus.</li><li><b>Direkt bearbeiten:</b> In eine eigene Karte klicken und lostippen – unten erscheinen Kartenfarbe, Schriftart/-größe/-farbe der Überschrift, 📎 Bild/Datei, 🔗 Link, ➰ Verbinden, ⤢ großer Editor und ✓ Fertig. Daneben klicken speichert, Esc bricht ab.</li><li><b>Größe ändern:</b> Auf der freien Pinnwand und in der Mindmap an der Ecke unten rechts ziehen.</li><li><b>Zoomen & Verschieben:</b> zwei Finger auseinander/zusammen (iPad, Trackpad) oder Strg + Mausrad; leere Fläche ziehen = Ansicht verschieben.</li><li><b>Linien:</b> mit der Maus drüberfahren → „Bearbeiten“; anklicken → Richtung, gestrichelt, animiert, Farbe, Dicke, Text. 💾 schließt und speichert.</li><li><b>Hineinziehen:</b> Bilder, PDFs, Word-/PowerPoint-Dateien, Videos, Links oder Text einfach aufs Board ziehen (oder mit Strg+V einfügen) – an der Stelle, wo du loslässt. Dateien landen in deinem Google Drive (Ordner „Lerngalaxie – Ideen-Board Uploads“) und bekommen eine Vorschau.</li><li>Bilder werden automatisch verkleinert.</li></ul>`);
+LW.help("Ideen-Board – so geht's","Eine Pinnwand wie Padlet oder TaskCards – für Brainstorming, Ergebnissicherung, Linksammlungen und Mindmaps.",LW.steps([["Board anlegen","Ordner (z. B. Klasse) öffnen → Titel, Ansicht und Hintergrund wählen → „Board erstellen“. In der Board-Liste: „↪ Verschieben“ in einen anderen Ordner oder „⧉ Kopieren“ – z. B. dasselbe Board zusätzlich für eine andere Klasse."],["Klasse einladen","Oben auf „📲 Code“ tippen: QR-Code und Code erscheinen groß für den Beamer."],["Mitmachen","Schüler scannen den QR-Code, geben ihren Vornamen ein und pinnen Karten: Text, Farbe, Link/YouTube, Bild."],["Gestalten","Über „Ansicht ▾“ jederzeit zwischen Spalten, freier Pinnwand, Mindmap und Kachel-Wand wechseln – die Karten bleiben erhalten."]])+`<h3>Ansichten</h3><ul><li><b>🗂️ Spalten:</b> wie TaskCards. Neue Boards starten mit leeren Spalten. Überschrift anklicken → Text tippen, darunter Schriftart, A−/A+, Schriftfarbe und Spaltenfarbe wählen. Spalten am Griff ⠿ ziehen = umsortieren; am rechten Rand ⇔ ziehen = breiter/schmaler. Karten per Ziehen umsortieren.</li><li><b>📌 Pinnwand frei:</b> Karten frei verschieben; als Lehrkraft mit „🔗 Verbinden“ zwei Karten antippen = Pfeil. Pfeil antippen → Richtung, gestrichelt, animiert, Farbe, Dicke, Beschriftung.</li><li><b>🧠 Mindmap:</b> Karten frei ziehen – auf eine andere Karte fallen lassen = dort anhängen. ＋ = neuer Ast. Ast antippen → gestalten wie Pfeile. „✨ Ordnen“ sortiert alles wieder automatisch.</li><li><b>🧱 Kachel-Wand:</b> alle Karten als Kacheln, neueste oder älteste zuerst.</li><li><b>⏳ Zeitstrahl:</b> Karten frei ziehen – die Abstände bestimmst du selbst. 📍 = Karte sitzt mit Punkt auf dem Zeitstrahl, 🎈 = Karte schwebt frei darüber oder darunter. ＋ an einer Karte = neue Karte daran hängen (gestrichelte Verbindung), ✂ löst sie wieder. Mit „➰ Verbinden“ beliebige Karten mit Pfeilen verbinden. Doppelklick nah an der Linie = neue Karte auf dem Zeitstrahl, weiter weg = freie Karte.</li><li><b>🗺️ Weltkarte:</b> startet mit der ganzen Welt; mit ＋/− oder zwei Fingern hineinzoomen. Doppelklick = Karte an dieser Stelle anpinnen.</li></ul><h3>Extras (Knopf „✨ Extras“)</h3><ul><li><b>✨ KI-Karten:</b> Thema eintippen – die KI legt passende Karten an (bei der Weltkarte direkt an den richtigen Orten).</li><li><b>🎲 Zufallskarte:</b> holt eine Karte groß auf den Beamer – der Verfasser stellt sie vor.</li><li><b>🙈 Verdeckt sammeln:</b> Schüler sehen nur ihre eigenen Karten. Mit „🎉 Aufdecken“ erscheinen alle gleichzeitig.</li><li><b>🖨️ Drucken / PDF</b> und <b>📄 Word-Datei:</b> alle Karten als Ergebnissicherung.</li><li><b>📥 Abgabe-Link</b> (unter „📲 Code“): Schüler sehen nur ihre eigenen Karten.</li><li><b>🎤 Aufnahme</b> und <b>✓ Sprachcheck</b> findest du beim Bearbeiten einer Karte.</li></ul><h3>Tipps</h3><ul><li><b>Ordner sortieren:</b> Ordner auf der Startseite einfach an eine andere Stelle ziehen.</li><li><b>Ordner gestalten:</b> Auf der Startseite mit der Maus über einen Ordner fahren → 🎨 (iPad: immer sichtbar). Symbol, Farbe, eigenes Bild, Schrift, Textfarbe und große Kachel wählen.</li><li><b>Board-Titel:</b> einfach oben auf den Titel klicken – umbenennen und Schriftart, Größe, Farbe (auch Farbverläufe), Effekt und Ausrichtung wählen.</li><li><b>Hintergründe:</b> unter ⚙️ Einstellungen – u. a. Galaxie, Sonnenuntergang, Videospiele, Autos, Sport, Essen, Musik, Großstadt, Strand (alle animiert).</li><li><b>⚙️ Einstellungen:</b> Arbeitsauftrag, Hintergrund, Likes/Kommentare, Namen, Board sperren.</li><li>Schüler können nur ihre <b>eigenen</b> Karten bearbeiten, verschieben und löschen – du alle.</li><li>„⛶ Beamer“ blendet die Menüleiste aus.</li><li><b>Direkt bearbeiten:</b> In eine eigene Karte klicken und lostippen – unten erscheinen Kartenfarbe, Schriftart/-größe/-farbe der Überschrift, 📎 Bild/Datei, 🔗 Link, ➰ Verbinden, ⤢ großer Editor und ✓ Fertig. Daneben klicken speichert, Esc bricht ab.</li><li><b>Größe ändern:</b> Auf der freien Pinnwand und in der Mindmap an der Ecke unten rechts ziehen.</li><li><b>Zoomen & Verschieben:</b> zwei Finger auseinander/zusammen (iPad, Trackpad) oder Strg + Mausrad; leere Fläche ziehen = Ansicht verschieben.</li><li><b>Linien:</b> mit der Maus drüberfahren → „Bearbeiten“; anklicken → Richtung, gestrichelt, animiert, Farbe, Dicke, Text. 💾 schließt und speichert.</li><li><b>Hineinziehen:</b> Bilder, PDFs, Word-/PowerPoint-Dateien, Videos, Links oder Text einfach aufs Board ziehen (oder mit Strg+V einfügen) – an der Stelle, wo du loslässt. Dateien landen in deinem Google Drive (Ordner „Lerngalaxie – Ideen-Board Uploads“) und bekommen eine Vorschau.</li><li>Bilder werden automatisch verkleinert.</li></ul>`);
 }
 </script>
 <script src="/demo/timer-widget.js?v=20261202-2" defer></script>
