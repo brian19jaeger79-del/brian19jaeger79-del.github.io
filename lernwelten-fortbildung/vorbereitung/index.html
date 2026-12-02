@@ -73,6 +73,14 @@ code{background:rgba(255,255,255,.1);border-radius:6px;padding:1px 6px;font-size
 .foot{margin-top:26px;color:var(--mut);font-size:15px;text-align:center}
 @media (max-width:640px){.keys{grid-template-columns:1fr}.dots button span{display:none}}
 @media (prefers-reduced-motion:reduce){.btn::after{animation:none}}
+.deadline{margin-top:12px;background:rgba(255,211,107,.14);border:1.5px solid rgba(255,211,107,.6);border-radius:12px;padding:10px 14px;font-size:16px;color:#ffe3a3}
+.zettel{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-top:8px;background:rgba(255,255,255,.06);border:1px solid var(--line);border-radius:12px;padding:10px 14px;font-size:15px}
+.addr{margin-top:12px;background:rgba(255,255,255,.06);border:1.5px solid rgba(255,211,107,.45);border-radius:12px;padding:10px 14px}
+.addr label{display:block;font-weight:700;font-size:15px;margin-bottom:6px}
+.addrrow{display:flex;align-items:center;gap:6px;font-weight:800;font-size:17px;flex-wrap:wrap}
+.addrrow input{width:auto!important;flex:1 1 160px!important;height:auto!important;margin:0!important;font:inherit;padding:8px 10px;border-radius:10px;border:1.5px solid rgba(255,255,255,.35);background:rgba(0,0,0,.25);color:#fff}
+.myaddr{margin:10px auto 0;max-width:520px;background:rgba(255,211,107,.12);border:1.5px solid rgba(255,211,107,.6);border-radius:14px;padding:12px 16px;font-size:15px}
+.myaddr b{display:block;font-size:22px;color:#ffd36b;margin:4px 0;word-break:break-all}.myaddr small{opacity:.8}
 </style>
 </head>
 <body>
@@ -94,7 +102,9 @@ code{background:rgba(255,255,255,.1);border-radius:6px;padding:1px 6px;font-size
       <div class="t"><span class="n">🐙</span><div><b>GitHub</b><p>Stellt eure Seiten kostenlos ins Internet – mit eurer eigenen Adresse.</p></div></div>
       <div class="t"><span class="n">📊</span><div><b>Google</b><p>Speichert später Teams, Punkte und das Live-Ranking eurer Escape Rooms.</p></div></div>
     </div>
-    <div class="tip">🧰 Ihr braucht: einen Laptop/Computer, eure E-Mail-Adresse und euer Handy (für Bestätigungscodes). Am besten einen Zettel oder Passwort-Manager für die neuen Zugangsdaten.</div>
+    <div class="deadline">📅 Bitte bis <b>Montag, 14. Dezember</b> erledigen – dauert ca. 20 Minuten.</div>
+    <div class="tip">🧰 Ihr braucht: einen Laptop/Computer, eure E-Mail-Adresse und euer Handy (für Bestätigungscodes).</div>
+    <div class="zettel"><span>🖨️ <b>Tipp:</b> Druckt euch den Zugangsdaten-Zettel aus und tragt unterwegs alles ein – dann habt ihr in der Fortbildung alles parat.</span><a class="btn sm" href="Zugangsdaten-Zettel.pdf" target="_blank" rel="noopener">🖨️ Zettel öffnen</a></div>
     <div class="nav"><span></span><button class="btn" data-next>Los geht's →</button></div>
   </section>
 
@@ -128,6 +138,8 @@ code{background:rgba(255,255,255,.1);border-radius:6px;padding:1px 6px;font-size
     <div class="me">Benutzernamen und Passwort wählen, E-Mail bestätigen. Der Benutzername wird Teil eurer Adresse, z. B. <code>mueller-englisch.github.io</code> – also lieber kurz und ohne Schülerbezug.</div>
     <a class="btn sm link" href="https://github.com/signup" target="_blank" rel="noopener">↗ github.com/signup öffnen</a>
     <div class="tip">💡 GitHub mit Claude <b>verbinden</b> machen wir gemeinsam in der Fortbildung – heute reicht das Konto mit eurer Adresse.</div>
+    <div class="addr"><label for="addr">✍️ Eure Adresse hier eintragen (wird nur auf diesem Gerät gespeichert):</label>
+      <div class="addrrow"><span>https://</span><input id="addr" type="text" autocomplete="off" spellcheck="false" placeholder="mueller-englisch"><span>.github.io</span></div></div>
     <label class="check"><input type="checkbox" data-ck="github"> Ich habe ein GitHub-Konto und kenne meine Adresse (…github.io).</label>
     <div class="nav"><button class="btn ghost" data-prev>← Zurück</button><button class="btn" data-next>Weiter zu Google →</button></div>
   </section>
@@ -150,6 +162,7 @@ code{background:rgba(255,255,255,.1);border-radius:6px;padding:1px 6px;font-size
     <div class="big" id="fbig">🎉</div>
     <h2 id="ftitle">Startklar!</h2>
     <p class="sub" id="fsub">Mehr müsst ihr vorab nicht tun. Bringt zur Fortbildung mit:</p>
+    <div class="myaddr" id="myaddr" hidden>Eure Website-Adresse:<b id="myaddrv"></b><small>Am besten auf den Zugangsdaten-Zettel schreiben.</small></div>
     <div class="todo" style="text-align:left;max-width:520px;margin:14px auto">
       <div class="t"><span class="n">💻</span><div><b>Laptop</b><p>mit der Claude-App</p></div></div>
       <div class="t"><span class="n">🔑</span><div><b>Eure Zugangsdaten</b><p>Claude · GitHub · Google</p></div></div>
@@ -159,7 +172,7 @@ code{background:rgba(255,255,255,.1);border-radius:6px;padding:1px 6px;font-size
     <div class="nav" style="justify-content:center"><button class="btn ghost" data-prev>← Zurück</button><a class="btn" href="../?direkt">Zur Fortbildungsseite</a></div>
   </section>
 
-  <p class="foot">Hängen geblieben? Screenshot an Claude + sagen, was nicht geht. Und sonst: Brian Jaeger fragen. 🙂</p>
+  <p class="foot">Hängen geblieben? Screenshot an Claude + sagen, was nicht geht. Und sonst: Brian Jaeger fragen – per Teams-Chat oder im Lehrerzimmer. 🙂</p>
 </div>
 <script>
 (function(){
@@ -168,7 +181,7 @@ code{background:rgba(255,255,255,.1);border-radius:6px;padding:1px 6px;font-size
   function save(){try{localStorage.setItem(KEY,JSON.stringify(st));}catch(e){}}
   function toast(t){var d=document.createElement("div");d.className="toast";d.textContent=t;document.body.appendChild(d);setTimeout(function(){d.remove();},2200);}
   function confetti(){var c=["#ffd36b","#ff8fc8","#a78bff","#5fd0ff","#5ce1a8"];for(var i=0;i<90;i++){var d=document.createElement("i");d.className="cf";d.style.left=Math.random()*100+"vw";d.style.background=c[i%c.length];d.style.animationDuration=(2+Math.random()*2.5)+"s";d.style.animationDelay=(Math.random()*.6)+"s";document.body.appendChild(d);setTimeout(function(x){return function(){x.remove();};}(d),5500);}}
-  function show(i,scroll){st.s=i;save();steps.forEach(function(s,k){s.classList.toggle("on",k===i);});
+  var show=function(i,scroll){st.s=i;save();steps.forEach(function(s,k){s.classList.toggle("on",k===i);});
     var done=need.filter(function(k){return st.ck[k];}).length;
     dots.forEach(function(d,k){d.classList.toggle("cur",k===i);d.classList.toggle("done",k>0&&k<4&&!!st.ck[need[k-1]]||(k===4&&done===3));});
     document.getElementById("bar").style.width=Math.round((done/3)*100)+"%";
@@ -183,6 +196,9 @@ code{background:rgba(255,255,255,.1);border-radius:6px;padding:1px 6px;font-size
   document.querySelectorAll("[data-copy]").forEach(function(b){b.onclick=function(){var t=b.parentNode.firstChild.textContent.trim();
     var done=function(){var o=b.textContent;b.textContent="✅ Kopiert";setTimeout(function(){b.textContent=o;},1500);toast("Jetzt in Claude einfügen: Strg/⌘ + V");};
     if(navigator.clipboard&&window.isSecureContext)navigator.clipboard.writeText(t).then(done,function(){prompt("Kopieren:",t);});else prompt("Kopieren:",t);};});
+  var ai=document.getElementById("addr"),clean=function(v){return String(v||"").trim().toLowerCase().replace(/^https?:\/\//,"").replace(/\.github\.io.*$/,"").replace(/[^a-z0-9-]/g,"");};
+  ai.value=st.addr||"";ai.oninput=function(){st.addr=clean(ai.value);save();show(st.s);};ai.onblur=function(){ai.value=st.addr||"";};
+  var _show=show;show=function(i,sc){_show(i,sc);var a=st.addr,box=document.getElementById("myaddr");box.hidden=!a;if(a)document.getElementById("myaddrv").textContent=a+".github.io";};
   show(st.s||0);
 })();
 </script>
