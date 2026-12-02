@@ -105,8 +105,12 @@ textarea{min-height:64px;resize:vertical}
 .btn.main:hover{transform:translateY(-2px)}
 .btn.sec{background:var(--sky);color:var(--navy);border:1.5px solid #c9d8ee}
 .btn.ghost{background:#fff;color:var(--mut);border:1.5px solid var(--line);font-weight:700;font-size:14px;padding:9px 14px}
-.paste{margin:4px 0 8px;background:#fff7ec;border:2px dashed #f0b27a;border-radius:16px;padding:12px 16px}
-.paste b{color:#8a4a10;font-size:15px}
+.paste{margin:6px 0 10px;background:linear-gradient(135deg,#d9f7e6,#c3f0d8);border:3px solid #1d9a6c;border-radius:18px;padding:14px 18px;box-shadow:0 12px 26px -14px #1d9a6caa;animation:pasteGlow 2.6s ease-in-out infinite}
+@keyframes pasteGlow{50%{box-shadow:0 12px 26px -14px #1d9a6caa,0 0 0 6px #1d9a6c22}}
+.paste b{color:#0f6b4a;font-size:18px}
+.paste .keys i{color:#1d9a6c}
+.paste kbd{border-color:#8fd3b4}
+.paste small{color:#2f5d4b!important}
 .keys{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:8px 0 4px;font-weight:800;color:var(--ink)}
 .keys i{font-style:normal;color:var(--org);font-size:20px}.keys em{font-style:normal;font-weight:800}
 kbd{display:inline-block;min-width:34px;text-align:center;padding:5px 10px;border-radius:9px;background:#fff;border:1.5px solid #c9d2e2;border-bottom-width:4px;font:800 16px "Nunito Sans",sans-serif;color:var(--navy)}
@@ -232,7 +236,7 @@ details.prompt textarea{min-height:240px;font:13px/1.45 ui-monospace,Consolas,mo
       <div class="btns">
         <button class="btn main" id="go">📋 Kopieren &amp; Claude öffnen</button>
       </div>
-      <div class="paste"><b>Danach in Claude:</b>
+      <div class="paste"><b>👉 Dann in Claude:</b>
         <div class="keys"><span>ins Eingabefeld klicken</span><i>→</i><kbd>Strg</kbd><em>+</em><kbd>V</kbd><i>→</i><kbd>Enter ↵</kbd></div>
         <small>Mac: <kbd>⌘</kbd> + <kbd>V</kbd> · Steht der Auftrag schon im Feld, nur noch <kbd>Enter</kbd>.</small></div>
       <details class="prompt"><summary>👀 Auftrag ansehen / anpassen</summary><textarea id="prompt" spellcheck="false"></textarea></details>
@@ -387,7 +391,7 @@ function copy(t,cb){var ok=function(){cb&&cb()};if(navigator.clipboard&&window.i
   function fallback(){var ta=document.createElement("textarea");ta.value=t;document.body.appendChild(ta);ta.select();try{document.execCommand("copy");ok();}catch(e){prompt("Bitte kopieren:",t)}ta.remove();}}
 /* Kopieren, dann Claude-App versuchen; wenn sie sich nicht meldet, die Website öffnen */
 function showHint(){var ov=document.createElement("div");ov.className="ov";
-  ov.innerHTML='<div><h4>✅ Auftrag kopiert!</h4><p>Claude öffnet sich gerade. Dort:</p><div class="keys"><span>ins Eingabefeld klicken</span><i>→</i><kbd>Strg</kbd><em>+</em><kbd>V</kbd><i>→</i><kbd>Enter ↵</kbd></div><p style="font-size:14px">Mac: ⌘ + V · Steht der Auftrag schon im Feld, nur noch Enter.</p><button class="btn sec" type="button">Alles klar 👍</button></div>';
+  ov.innerHTML='<div><h4>✅ Auftrag kopiert!</h4><p>Claude öffnet sich gerade. Dann in Claude:</p><div class="keys"><span>ins Eingabefeld klicken</span><i>→</i><kbd>Strg</kbd><em>+</em><kbd>V</kbd><i>→</i><kbd>Enter ↵</kbd></div><p style="font-size:14px">Mac: ⌘ + V · Steht der Auftrag schon im Feld, nur noch Enter.</p><button class="btn sec" type="button">Alles klar 👍</button></div>';
   ov.addEventListener("click",function(e){if(e.target===ov||e.target.closest("button"))ov.remove();});document.body.appendChild(ov);}
 function openClaude(text){
   var left=false,mark=function(){left=true;};
