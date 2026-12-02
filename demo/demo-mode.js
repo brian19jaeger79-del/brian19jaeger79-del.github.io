@@ -175,12 +175,6 @@
       return resp(200, { content: [{ type: "tool_use", name: t.name, input: input }] });
     }
     var sys = String(body.system || "");
-    if (/^PINBOARD_GEN/.test(sys)) { var mp = /latitude/.test(sys);
-      var dc = mp ? [["UK","London","Capital of the UK – Big Ben, red buses and the Thames.",51.5,-0.1],["USA","New York","The Big Apple – Statue of Liberty and Times Square.",40.7,-74],["Australia","Sydney","Famous for its Opera House and beaches.",-33.9,151.2],["Canada","Toronto","Canada's biggest city, close to Niagara Falls.",43.7,-79.4],["Ireland","Dublin","Green island, Irish music and friendly pubs.",53.3,-6.3],["South Africa","Cape Town","Table Mountain and two oceans meet here.",-33.9,18.4]]
-        : [["Pro","(Demo) Good argument","This is where a real AI-generated card would appear."],["Pro","(Demo) Another reason","The AI writes short, clear cards for your topic."],["Contra","(Demo) Counter-argument","Cards are sorted into groups automatically."],["Contra","(Demo) Problem","In the real board you can edit every card."],["Questions","(Demo) Open question","What do you think?"]];
-      return resp(200, { content: [{ type: "text", text: JSON.stringify({ groups: dc.map(function (x) { return x[0]; }).filter(function (v, i, a) { return a.indexOf(v) === i; }),
-        cards: dc.map(function (x) { var o = { group: x[0], title: x[1], text: x[2] }; if (mp) { o.lat = x[3]; o.lon = x[4]; } return o; }) }) }] }); }
-    if (/^LANGCHECK/.test(sys)) return resp(200, { content: [{ type: "text", text: JSON.stringify({ errors: [{ wrong: "(Demo)", right: "(Demo-Korrektur)", rule: "Im echten Board prüft die KI" }], tip: "(Demo) Im echten Board bekommst du hier echte Tipps." }) }] });
     if (/"unreadable"/.test(sys)) return resp(200, { content: [{ type: "text", text: JSON.stringify({ text: "(Demo-Modus) Hier stünde der abgetippte Text deines Fotos.", unreadable: 0 }) }] });
     var crit = []; var m = sys.match(/CRITERIA[^\n]*\n([\s\S]*?)(\n\n|\n[A-Z][A-Z' ]+:)/);
     if (m) crit = m[1].split("\n").map(function (l) { return l.replace(/^\s*\d+\.\s*/, "").trim(); }).filter(Boolean);
