@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="de">
-<head><meta name="robots" content="noindex"><script src="/demo/demo-mode.js"></script><script>try{if(sessionStorage.getItem("lw-warp")==="1")document.documentElement.classList.add("lw-arr")}catch(e){}</script><style>html.lw-arr{background:#060d18}html.lw-arr #warp{visibility:visible;clip-path:none}html.lw-arr #warp .dest{opacity:0}</style>
+<head><meta name="robots" content="noindex"><script src="/demo/demo-mode.js"></script><script>window.__lwOwnSound=true;</script><script src="/demo/warp-in.js?v=3"></script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>DEMO · Herr Jaegers Lerngalaxie</title>
@@ -255,7 +255,7 @@ footer p{border-top:0!important;font-weight:700;background:rgba(15,29,51,.55);-w
 .demoBack:hover{background:#fff7df;transform:translateY(-1px)}
 </style>
 </head>
-<body><div style="max-width:1100px;margin:14px auto 0;position:relative;z-index:5"><a href="/lernwelten-fortbildung/?direkt" class="demoBack" data-demo-exit data-warp-title="Lernwelten selbst gestalten">← Zurück zur Fortbildung</a></div><div id="demo-intro" style="max-width:1100px;margin:10px auto 0;padding:14px 18px;border-radius:16px;background:#fff7df;color:#3a2a00;border:2px solid #f0c341;font:15px/1.5 system-ui,Segoe UI,Arial,sans-serif;position:relative;z-index:5"><b>🧪 Demo-Version zum Ausprobieren.</b> Klickt euch durch alle Räume – Teams, Punkte und Rankings bleiben nur in eurem eigenen Browser, nichts landet bei den echten Klassen. KI-Rückmeldungen sind Beispielantworten. <b>Lehreransicht überall: Passwort <code>demo</code></b>, Lehrercode zum Überspringen: <code>DEMO</code>. Tipp: Schüler- und Lehreransicht im selben Browser in zwei Tabs öffnen – dann seht ihr eure Testteams live im Ranking.</div>
+<body><div style="max-width:1100px;margin:14px auto 0;position:relative;z-index:5"><a href="/lernwelten-fortbildung/?direkt" class="demoBack" data-demo-exit data-warp-title="Lernwelten selbst gestalten" data-warp-ico="🎓">← Zurück zur Fortbildung</a></div><div id="demo-intro" style="max-width:1100px;margin:10px auto 0;padding:14px 18px;border-radius:16px;background:#fff7df;color:#3a2a00;border:2px solid #f0c341;font:15px/1.5 system-ui,Segoe UI,Arial,sans-serif;position:relative;z-index:5"><b>🧪 Demo-Version zum Ausprobieren.</b> Klickt euch durch alle Räume – Teams, Punkte und Rankings bleiben nur in eurem eigenen Browser, nichts landet bei den echten Klassen. KI-Rückmeldungen sind Beispielantworten. <b>Lehreransicht überall: Passwort <code>demo</code></b>, Lehrercode zum Überspringen: <code>DEMO</code>. Tipp: Schüler- und Lehreransicht im selben Browser in zwei Tabs öffnen – dann seht ihr eure Testteams live im Ranking.</div>
 <header>
   <div class="sky" id="sky"><div class="nebula"></div><span class="shoot" style="top:8%;left:70%"></span><span class="shoot s2" style="top:4%;left:45%"></span><span class="shoot s3" style="top:20%;left:95%"></span><span class="rocket">🚀</span><span class="astro">🧑‍🚀</span><span class="sat">🛰️</span>
     <div class="ufo" id="ufo" title="Nicht anklicken!"><svg viewBox="0 0 96 70">
@@ -694,7 +694,7 @@ function wakeAudio(withArrive) {
 document.addEventListener("pointerover", e => { const t = e.target.closest("a.card, button, .ufo"); if (!t || t.contains(e.relatedTarget)) return; if (e.pointerType === "mouse") blip(); });
 document.addEventListener("click", e => {
   const t = e.target.closest("a.card, button"); if (!t) return;
-  if (t.matches("a.card") && !e.ctrlKey && !e.metaKey && !e.shiftKey && e.button === 0) { e.preventDefault(); warpTo(t); return; }
+  if (t.matches("a.card") && !e.ctrlKey && !e.metaKey && !e.shiftKey && e.button === 0) { warpSnd(); fadeBgm(0, 1.4); return; } /* Reise selbst: /warp-in.js */
   confirmSnd();
 });
 
@@ -757,6 +757,5 @@ ufo.addEventListener("click", () => { ufoSnd(); ufo.classList.add("zip"); setTim
 }
 </script>
 <script src="/demo/timer-widget.js?v=20261202-2" defer></script>
-<script src="/demo/warp-out.js?v=2" defer></script>
 </body>
 </html>

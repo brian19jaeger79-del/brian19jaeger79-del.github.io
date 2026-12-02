@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="de">
-<head><script>try{if(sessionStorage.getItem("lw-warp")==="1")document.documentElement.classList.add("lw-arr")}catch(e){}</script><style>html.lw-arr{background:#060d18}html.lw-arr #warp{visibility:visible;clip-path:none}html.lw-arr #warp .dest{opacity:0}</style>
+<head><script>window.__lwOwnSound=true;</script><script src="/warp-in.js?v=3"></script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Herr Jaegers Lerngalaxie</title>
@@ -691,7 +691,7 @@ function wakeAudio(withArrive) {
 document.addEventListener("pointerover", e => { const t = e.target.closest("a.card, button, .ufo"); if (!t || t.contains(e.relatedTarget)) return; if (e.pointerType === "mouse") blip(); });
 document.addEventListener("click", e => {
   const t = e.target.closest("a.card, button"); if (!t) return;
-  if (t.matches("a.card") && !e.ctrlKey && !e.metaKey && !e.shiftKey && e.button === 0) { e.preventDefault(); warpTo(t); return; }
+  if (t.matches("a.card") && !e.ctrlKey && !e.metaKey && !e.shiftKey && e.button === 0) { warpSnd(); fadeBgm(0, 1.4); return; } /* Reise selbst: /warp-in.js */
   confirmSnd();
 });
 
@@ -754,6 +754,5 @@ ufo.addEventListener("click", () => { ufoSnd(); ufo.classList.add("zip"); setTim
 }
 </script>
 <script src="/timer-widget.js?v=20261202-2" defer></script>
-<script src="/warp-out.js?v=2" defer></script>
 </body>
 </html>
