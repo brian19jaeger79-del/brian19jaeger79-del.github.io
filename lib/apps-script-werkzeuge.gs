@@ -12,6 +12,10 @@
  * 4. Die URL an Claude geben (oder selbst in /lib/tools-config.js eintragen).
  * Die Daten landen automatisch in einer Tabelle „Lernwelt-Werkzeuge – Daten“ in deinem Google Drive.
  * Nach Code-Änderungen: „Bereitstellen“ → „Bereitstellungen verwalten“ → Stift → Version „Neu“.
+ * Listening Studio (Hörverstehen): funktioniert sofort mit dem ANTHROPIC_API_KEY.
+ *   Optional für MP3-Dateien mit natürlichen Stimmen: Script-Eigenschaft GOOGLE_TTS_KEY = API-Schlüssel der
+ *   Google „Cloud Text-to-Speech API“ (console.cloud.google.com → API aktivieren → Anmeldedaten → API-Schlüssel).
+ *   Ohne diesen Schlüssel liest die Seite den Hörtext mit den Stimmen des Geräts vor.
  * Ideen-Board: Dateien (PDF, Word, Videos, Sprachaufnahmen …) landen im Drive-Ordner „Lerngalaxie – Ideen-Board Uploads“.
  *   WICHTIG, EINMALIG: oben in der Funktionsauswahl „driveEinrichten“ wählen → „Ausführen“ → „Berechtigungen prüfen“
  *   → dein Konto → „Erweitert“ → „Zu … wechseln (unsicher)“ → „Zulassen“. Erst danach dürfen Dateien hochgeladen werden.
@@ -41,6 +45,10 @@ function doPost(e) {
     if (a === "boardgen") return out_(boardgen_(b));
     if (a === "langcheck") return out_(langcheck_(b));
     if (a === "bulk") return out_(bulk_(b));
+    if (a === "listenscript") return out_(listenScript_(b));
+    if (a === "listentasks") return out_(listenTasks_(b));
+    if (a === "audiofind") return out_(audioFind_(b));
+    if (a === "tts") return out_(tts_(b));
     if (a === "ping") return out_({ ok: true });
     return out_({ ok: false, error: "unknown action" });
   } catch (err) {
@@ -264,13 +272,15 @@ function tidy_() {
 }
 
 /* ---------------- Claude ---------------- */
-function claude_(system, content, maxTokens) {
+function claude_(system, content, maxTokens, tools) {
   var key = PropertiesService.getScriptProperties().getProperty("ANTHROPIC_API_KEY");
   if (!key) throw new Error("ANTHROPIC_API_KEY fehlt in den Script-Eigenschaften");
+  var body = { model: MODEL, max_tokens: maxTokens || 3000, system: system, messages: [{ role: "user", content: content }] };
+  if (tools) body.tools = tools;
   var res = UrlFetchApp.fetch("https://api.anthropic.com/v1/messages", {
     method: "post", contentType: "application/json", muteHttpExceptions: true,
     headers: { "x-api-key": key, "anthropic-version": "2023-06-01" },
-    payload: JSON.stringify({ model: MODEL, max_tokens: maxTokens || 3000, system: system, messages: [{ role: "user", content: content }] })
+    payload: JSON.stringify(body)
   });
   var j = JSON.parse(res.getContentText());
   if (res.getResponseCode() !== 200) throw new Error((j.error && j.error.message) || ("KI-Fehler " + res.getResponseCode()));
@@ -369,4 +379,81 @@ function bulk_(b) {
   try { var sh = sh_("entries"); sh.getRange(sh.getLastRow() + 1, 1, rows.length, 5).setValues(rows); } finally { lock.releaseLock(); }
   bust_(code);
   return { ok: true, n: rows.length };
+}
+
+
+/* ===== Listening Studio: Hörtexte, Arbeitsblätter, Audiosuche, MP3 ===== */
+var LS_WPM = { A1: 85, A2: 100, B1: 120, B2: 135, C1: 150, C2: 160 };
+function lsLevel_(l) { l = String(l || "B1").toUpperCase(); return LS_WPM[l] ? l : "B1"; }
+function lsAudience_(b) {
+  return String(b.audience || "German vocational school (Berufskolleg) students aged 16–20").slice(0, 200) +
+    (b.field ? ". Their vocational field / interests: " + String(b.field).slice(0, 120) : "");
+}
+function listenScript_(b) {
+  var level = lsLevel_(b.level), min = Math.max(0.5, Math.min(8, Number(b.minutes) || 3)), words = Math.round(min * LS_WPM[level]);
+  var n = Math.max(1, Math.min(4, Number(b.speakers) || 2)), accent = b.accent === "us" ? "American English" : b.accent === "mixed" ? "a mix of British and American speakers" : "British English";
+  var form = n === 1 ? "a monologue (e.g. podcast, talk, announcement, voicemail, report)" : n === 2 ? "a natural dialogue between 2 people" : "a natural conversation / discussion between " + n + " people";
+  var sys = "LISTEN_SCRIPT. You are an experienced EFL materials writer for German schools. Write an ORIGINAL listening text (never copy existing material). " +
+    "Audience: " + lsAudience_(b) + ". CEFR level " + level + ": use vocabulary and grammar typical for " + level + ", natural spoken English (fillers, reactions, contractions; less at A1/A2). " +
+    "Form: " + form + ", " + accent + ". Length: about " + words + " words in total (= about " + min + " minutes when spoken). " +
+    "Include enough concrete details (names, numbers, times, places, reasons, opinions) so that 10–15 comprehension items can be written. " +
+    "Give the speakers realistic first names that fit the accent; gender male or female. Keep each turn under 90 words. No stage directions, no sound effects in the text. " +
+    'Answer ONLY with JSON: {"title":"short catchy English title","situation":"1 sentence context for students (English)","intro_de":"1 Satz für die Lehrkraft (Deutsch)",' +
+    '"speakers":[{"name":"...","gender":"female|male","role":"..."}],"script":[{"speaker":"name","text":"..."}]}';
+  var j = json_(claude_(sys, [{ type: "text", text: "Topic: " + String(b.topic || "").slice(0, 600) + (b.notes ? "\nTeacher notes: " + String(b.notes).slice(0, 600) : "") }], 4000));
+  return { ok: true, set: { title: j.title || "", situation: j.situation || "", intro_de: j.intro_de || "", speakers: j.speakers || [], script: j.script || [], level: level, minutes: min } };
+}
+function listenTasks_(b) {
+  var level = lsLevel_(b.level), total = Math.max(5, Math.min(100, Number(b.total) || 20));
+  var types = (b.types && b.types.length ? b.types : ["mc", "tfng", "gap", "short"]).filter(function (t) { return /^(mc|tf|tfng|gap|match|short|notes)$/.test(t); }).slice(0, 6);
+  var text = String(b.transcript || "").slice(0, 16000);
+  if (text.split(/\s+/).length < 40) return { ok: false, error: "Der Hörtext ist zu kurz." };
+  var sys = "LISTEN_TASKS. You create a complete listening-comprehension worksheet (English) for German students. Audience: " + lsAudience_(b) + ". CEFR " + level + ". " +
+    "Students hear the recording twice. Use ONLY information that is clearly stated in the transcript; every answer must be checkable. " +
+    "Items follow the order of the recording. Distractors must be plausible (mentioned or close to the text) but clearly wrong. " +
+    "Task types to use (in this order, one task per type): " + types.join(", ") + ". " +
+    "Types: mc = multiple choice with 3 options (A1/A2) or 4 options (B1+); tf = true/false; tfng = true/false/not given (only B1+; otherwise use tf); gap = sentences from a summary with ONE gap (___), answer 1–3 words from the recording; " +
+    "match = match 4–6 items (e.g. speakers/people to statements); short = short-answer questions (max. 6 words answers); notes = note-taking table (label → missing information). " +
+    "Use 3–7 items per task. Distribute EXACTLY " + total + " points over all tasks (integer points per task; usually 1 point per item, 2 for short answers that need 2 details). " +
+    "Write task instructions in clear English suitable for " + level + (level === "A1" || level === "A2" ? " (very simple; add a short German hint in brackets)" : "") + ". " +
+    "Also: a pre-listening task (activate topic/vocabulary), 6–10 key words with German translation, and a post-listening speaking or writing task." +
+    'Answer ONLY with JSON: {"pre":"...","vocab":[{"en":"...","de":"..."}],"tasks":[{"type":"mc","title":"...","instructions":"...","points":5,"items":[' +
+    '{"q":"...","options":["...","...","..."],"answer":0}]},{"type":"tf|tfng","items":[{"s":"statement","answer":"T|F|NG","why":"short evidence"}]},' +
+    '{"type":"gap","items":[{"text":"... ___ ...","answer":"..."}]},{"type":"match","items":[{"left":"...","right":"..."}]},' +
+    '{"type":"short","items":[{"q":"...","answer":"...","points":1}]},{"type":"notes","items":[{"label":"...","answer":"..."}]}],"post":"...","total":' + total + "}";
+  var j = json_(claude_(sys, [{ type: "text", text: "TITLE: " + String(b.title || "") + "\nTRANSCRIPT:\n" + text }], 5000));
+  return { ok: true, pre: j.pre || "", vocab: j.vocab || [], tasks: j.tasks || [], post: j.post || "", total: total };
+}
+function audioFind_(b) {
+  var level = lsLevel_(b.level), min = Math.max(0.5, Math.min(30, Number(b.minutes) || 3));
+  var sys = "AUDIO_FIND. You help an English teacher in Germany find REAL, freely and legally available English listening recordings for class. " +
+    "Search the web. Only use official sources that offer the audio for learners/teachers to stream or download themselves (e.g. BBC Learning English incl. 6 Minute English, " +
+    "VOA Learning English (public domain), British Council LearnEnglish / LearnEnglish Teens, Randall's ESL Cyber Listening Lab, ELLLO, official podcast pages). " +
+    "NEVER suggest YouTube downloaders, converters or pirated copies. Prefer recordings that come with a transcript. " +
+    "Match topic, CEFR level (" + level + ") and length (about " + min + " minutes, roughly 50–200 % is fine). Give 3–6 results; only real pages you found, with the exact page URL. " +
+    'Answer ONLY with JSON: {"results":[{"title":"...","source":"e.g. BBC Learning English","url":"page url","mp3":"direct mp3 url if visible, else empty","minutes":4,"level":"B1","transcript":true,"summary_de":"1 Satz Inhalt","license_de":"kurz: Nutzung im Unterricht laut Anbieter"}]}';
+  var txt = claude_(sys, [{ type: "text", text: "Topic: " + String(b.topic || "").slice(0, 400) + (b.audience ? "\nClass: " + String(b.audience).slice(0, 200) : "") }], 3500,
+    [{ type: "web_search_20250305", name: "web_search", max_uses: 6 }]);
+  var j = json_(txt);
+  return { ok: true, results: (j.results || []).slice(0, 8) };
+}
+function tts_(b) {
+  var key = PropertiesService.getScriptProperties().getProperty("GOOGLE_TTS_KEY");
+  if (!key) return { ok: false, error: "notts" };
+  var script = (b.script || []).slice(0, 80), voices = b.voices || {}, rate = Math.max(0.6, Math.min(1.3, Number(b.rate) || 1));
+  var chars = script.reduce(function (n, t) { return n + String(t.text || "").length; }, 0);
+  if (chars > 15000) return { ok: false, error: "Der Hörtext ist zu lang für eine MP3 (max. ca. 15 000 Zeichen)." };
+  var esc = function (t) { return String(t).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;"); };
+  var reqs = script.map(function (t) {
+    var v = String(voices[t.speaker] || "en-GB-Neural2-A"), lang = v.slice(0, 5);
+    return { url: "https://texttospeech.googleapis.com/v1/text:synthesize?key=" + encodeURIComponent(key), method: "post", contentType: "application/json", muteHttpExceptions: true,
+      payload: JSON.stringify({ input: { ssml: "<speak>" + esc(t.text) + '<break time="700ms"/></speak>' }, voice: { languageCode: lang, name: v }, audioConfig: { audioEncoding: "MP3", speakingRate: rate } }) };
+  });
+  var bytes = [], res = UrlFetchApp.fetchAll(reqs);
+  for (var i = 0; i < res.length; i++) {
+    var j = JSON.parse(res[i].getContentText());
+    if (res[i].getResponseCode() !== 200) throw new Error((j.error && j.error.message) || "Sprachausgabe-Fehler");
+    bytes = bytes.concat(Utilities.base64Decode(j.audioContent));
+  }
+  return { ok: true, mp3: Utilities.base64Encode(bytes) };
 }
