@@ -212,13 +212,14 @@
       @keyframes glow{from{filter:drop-shadow(0 0 0 rgba(229,72,77,0))}to{filter:drop-shadow(0 0 4cqw rgba(229,72,77,.85))}}
       .done .n{font-size:9cqw;color:#c8282e;text-align:center;line-height:1.05}
       .done .pp{background:#e5484d;color:#fff}
-      .foot{display:flex;justify-content:space-between;gap:8px;margin-top:2px}
-      .foot a,.foot button{display:flex;align-items:center;justify-content:center;gap:5px;min-height:34px;padding:0 10px;border-radius:11px;white-space:nowrap;font:800 12.5px "Nunito Sans",system-ui,sans-serif;text-decoration:none;cursor:pointer}
+      .foot{display:flex;flex-wrap:wrap;gap:clamp(5px,2.4cqw,10px);margin-top:2px}
+      .foot a,.foot button{flex:1 1 0;min-width:0;display:flex;align-items:center;justify-content:center;gap:4px;min-height:clamp(30px,12cqw,44px);padding:0 clamp(5px,2.4cqw,12px);border-radius:clamp(8px,3.5cqw,12px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font:800 clamp(11px,4.4cqw,15px) "Nunito Sans",system-ui,sans-serif;text-decoration:none;cursor:pointer}
+      @container (max-width:255px){.foot{flex-direction:column}.foot a,.foot button{flex:none;width:100%}}
       .foot .more{background:#d8ad74;color:#14223a;border:0;box-shadow:0 3px 0 #b9874f}
       .foot .more:hover{background:#e2bd8a}
       .foot .hide{background:#fff;color:#14223a;border:1.5px solid #e3d9c8;box-shadow:0 3px 0 #e3d9c8}
       .foot .hide.sure{background:#e5484d;color:#fff;border-color:#e5484d;box-shadow:0 3px 0 #b32d31}
-      .note{font-size:11.5px;color:#5c6676;text-align:center;margin:8px 0 0;line-height:1.35}
+      .note{font-size:clamp(11px,4cqw,14px);color:#5c6676;text-align:center;margin:8px 0 0;line-height:1.35}
       .grip{position:absolute;right:3px;bottom:3px;width:22px;height:22px;cursor:nwse-resize;touch-action:none;border-radius:6px}
       .grip svg{width:100%;height:100%}
       .grip:hover{background:rgba(216,173,116,.2)}
