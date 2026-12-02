@@ -38,8 +38,8 @@
     "#lwi .lw-ring.back{z-index:5;clip-path:inset(0 0 50% 0)}#lwi .lw-ring.front{z-index:12;clip-path:inset(50% 0 0 0);border-color:#ffe3a0aa}" +
     "#lwi .lw-sat{position:absolute;left:0;top:0;display:flex;align-items:center;gap:8px;white-space:nowrap;transform:translate(-50%,-50%);pointer-events:none;font-weight:700;font-size:clamp(11px,1.3vw,14px);color:#fff;text-shadow:0 2px 8px #0008}" +
     "#lwi .lw-sat b{display:grid;place-items:center;width:clamp(34px,4vw,46px);height:clamp(34px,4vw,46px);border-radius:50%;background:#ffffff22;border:1.5px solid #ffffff55;backdrop-filter:blur(4px);font-size:clamp(17px,2vw,23px);box-shadow:0 4px 18px #0005}" +
-    "#lwi .lw-hint{position:absolute;left:0;right:0;bottom:7vh;text-align:center;z-index:5;font-weight:800;font-size:clamp(15px,2vw,20px);letter-spacing:.02em;pointer-events:none}" +
-    "#lwi .lw-hint span{display:inline-block;background:#ffffff1f;border:1.5px solid #ffffff55;border-radius:99px;padding:.6em 1.3em;backdrop-filter:blur(6px);animation:lwiHint 2.2s ease-in-out infinite}" +
+    "#lwi .lw-hint{position:absolute;left:0;right:0;bottom:6vh;text-align:center;z-index:5;font-weight:700;font-size:clamp(12px,1.25vw,14px);letter-spacing:.02em;pointer-events:none;opacity:.85}" +
+    "#lwi .lw-hint span{display:inline-block;background:#ffffff1f;border:1.5px solid #ffffff55;border-radius:99px;padding:.45em 1em;backdrop-filter:blur(6px);animation:lwiHint 2.2s ease-in-out infinite}" +
     "@keyframes lwiHint{50%{transform:translateY(-6px);background:#ffffff33}}" +
     "#lwi .lw-ctl{position:absolute;right:16px;bottom:16px;z-index:6;display:flex;gap:8px}" +
     "#lwi .lw-ctl button,#lwi .lw-ctl a{font:700 13px 'Nunito Sans',system-ui,sans-serif;color:#fff;background:#ffffff1a;border:1.5px solid #ffffff40;border-radius:99px;padding:8px 14px;cursor:pointer;text-decoration:none}" +
@@ -60,8 +60,8 @@
     '<div class="lw-top"><div class="lw-kick">— FORTBILDUNG —</div><h1>Lernwelten <em>selbst gestalten</em></h1><span class="lw-date">15. &amp; 18. Dezember · 7./8. Stunde</span></div>' +
     '<div class="lw-stage"><div class="lw-ring back"></div><button class="lw-planet" type="button" aria-label="Planet anklicken: zur Fortbildung reisen"></button><div class="lw-ring front"></div>' +
     SATS.map(function (s) { return '<div class="lw-sat"><b>' + s[0] + '</b><span>' + s[1] + '</span></div>'; }).join("") + '</div>' +
-    '<div class="lw-hint"><span>👆 Klick auf den Planeten – und los geht\'s!</span></div>' +
-    '<div class="lw-ctl"><button type="button" class="lw-snd" aria-pressed="true">🔊 Klang an</button><a href="#start" class="lw-skip">Intro überspringen</a></div>' +
+    '<div class="lw-hint"><span>👆 Planet anklicken – los geht\'s!</span></div>' +
+    '<div class="lw-ctl"><button type="button" class="lw-snd" aria-pressed="true">🔊 Klang an</button></div>' +
     '<div class="lw-go"><div><small>Auf und davon …</small><br>zu neuen Lernwelten!</div></div>';
   document.body.appendChild(root);
   var prevOverflow = document.documentElement.style.overflow; document.documentElement.style.overflow = "hidden";
@@ -70,7 +70,7 @@
   var cv = root.querySelector("canvas"), cx = cv.getContext("2d"), W, H, dpr, D;
   function size() {
     dpr = Math.min(2, window.devicePixelRatio || 1); W = cv.width = innerWidth * dpr; H = cv.height = innerHeight * dpr;
-    D = Math.max(120, Math.min(innerWidth * .26, innerHeight * .3, 300)); stage.style.setProperty("--d", D + "px");
+    D = Math.max(130, Math.min(innerWidth * .3, innerHeight * .34, 340)); stage.style.setProperty("--d", D + "px");
   }
   size(); addEventListener("resize", size);
 
@@ -171,7 +171,6 @@
     setTimeout(done, 2500);
   }
   planet.addEventListener("click", function () { wake(); finish(false); });
-  root.querySelector(".lw-skip").addEventListener("click", function (e) { e.preventDefault(); finish(true); });
   addEventListener("keydown", function (e) { if (e.key === "Escape") finish(true); });
   setTimeout(function () { try { planet.focus({ preventScroll: true }); } catch (e) {} }, 300);
 })();
