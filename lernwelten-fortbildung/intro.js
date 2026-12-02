@@ -64,7 +64,7 @@
     SATS.map(function (s) { return '<div class="lw-sat"><b>' + s[0] + '</b><span>' + s[1] + '</span></div>'; }).join("") + '</div>' +
     '<div class="lw-hint"><span>👆 Planet anklicken – los geht\'s!</span></div>' +
     '<div class="lw-ctl"><button type="button" class="lw-snd" aria-pressed="true">🔊 Klang an</button></div>' +
-    '<div class="lw-go"><div><small>Auf, auf und davon.</small><br>Zu neuen Lernwelten!</div></div>';
+    '<div class="lw-go"><div><small>Auf, auf und davon …</small><br>zu neuen Lernwelten!</div></div>';
   document.body.appendChild(root);
   var prevOverflow = document.documentElement.style.overflow; document.documentElement.style.overflow = "hidden";
 

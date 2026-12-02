@@ -32,9 +32,11 @@
     ".banner .when span+span::after{animation-delay:.25s}" +
     "@keyframes baSweep{0%,70%{left:-60%}100%{left:130%}}" +
     ".banner .claim .ba-c{transition:color .5s,text-shadow .5s}.banner .claim .ba-c.lit{color:#fff;text-shadow:0 0 14px #ffd77a}" +
-    ".ba-arrow{display:flex;justify-content:center;margin:10px 0 -6px;opacity:0;transition:opacity .8s}" +
-    ".ba-arrow.on{opacity:1}" +
-    ".ba-arrow a{display:inline-flex;align-items:center;gap:8px;font-weight:800;color:var(--gold,#ffd77a);text-decoration:none;padding:6px 14px;border-radius:99px;background:#ffffff12;border:1px solid #ffffff2a}" +
+    ".ba-arrow{display:flex;justify-content:center;margin:22px 0 4px;opacity:0;transform:translateY(8px);transition:opacity .8s,transform .8s}" +
+    ".ba-arrow.on{opacity:1;transform:none}" +
+    ".ba-arrow a{display:inline-flex;align-items:center;gap:12px;font-weight:800;font-size:clamp(17px,2.2vw,21px);color:#221a4d;text-decoration:none;padding:14px 28px;border-radius:99px;background:linear-gradient(90deg,#ffd77a,#ffc26b);box-shadow:0 10px 30px -8px #ffd77a99;animation:baPulse 2.4s ease-in-out infinite;transition:transform .2s}" +
+    ".ba-arrow a:hover{transform:translateY(-2px) scale(1.03)}" +
+    "@keyframes baPulse{0%,100%{box-shadow:0 10px 30px -8px #ffd77a99,0 0 0 0 #ffd77a66}50%{box-shadow:0 10px 30px -8px #ffd77a99,0 0 0 12px #ffd77a00}}" +
     ".ba-arrow a b{display:inline-block;animation:baDown 1.4s ease-in-out infinite}" +
     "@keyframes baDown{50%{transform:translateY(5px)}}" +
     ".ba-burst{position:absolute;pointer-events:none;font-size:16px;animation:baBurst 1s ease-out forwards}" +
