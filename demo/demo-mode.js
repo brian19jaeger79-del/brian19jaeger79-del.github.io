@@ -22,6 +22,7 @@
     S.removeItem = function (k) { return oRem.call(this, P + k); };
     S.clear = function () { var st = this; own(st).forEach(function (k) { oRem.call(st, k); }); };
     S.key = function (i) { var k = own(this)[i]; return k == null ? null : k.slice(P.length); };
+    window.__demoRawSS = { set: function (k, v) { oSet.call(sessionStorage, k, v); } };
     window.__demoRaw = { get: function (k) { return oGet.call(localStorage, k); }, set: function (k, v) { oSet.call(localStorage, k, v); } };
   } catch (e) {}
 

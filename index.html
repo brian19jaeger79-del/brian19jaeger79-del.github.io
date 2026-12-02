@@ -739,7 +739,8 @@ function arrive() {
   let came = false; try { came = sessionStorage.getItem("lw-warp") === "1"; sessionStorage.removeItem("lw-warp"); } catch (e) {}
   if (!came || calm.matches) { warp.className = ""; wakeAudio(false); return; }
   document.getElementById("wIco").textContent = "🪐"; document.getElementById("wTtl").textContent = "Herr Jaegers Lerngalaxie";
-  warp.querySelector(".lab").textContent = "Willkommen zurück in";
+  let lab = "Willkommen zurück in"; try { lab = sessionStorage.getItem("lw-warp-lab") || lab; sessionStorage.removeItem("lw-warp-lab"); } catch (e) {}
+  warp.querySelector(".lab").textContent = lab;
   warp.className = "on wback"; streaks(2300, innerWidth / 2, innerHeight / 2, true);
   wakeAudio(true);
   setTimeout(() => { warp.className = ""; }, 2250);
@@ -751,5 +752,6 @@ ufo.addEventListener("click", () => { ufoSnd(); ufo.classList.add("zip"); setTim
 }
 </script>
 <script src="/timer-widget.js?v=20261202-2" defer></script>
+<script src="/warp-out.js" defer></script>
 </body>
 </html>
