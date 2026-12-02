@@ -105,6 +105,19 @@ textarea{min-height:64px;resize:vertical}
 .btn.main:hover{transform:translateY(-2px)}
 .btn.sec{background:var(--sky);color:var(--navy);border:1.5px solid #c9d8ee}
 .btn.ghost{background:#fff;color:var(--mut);border:1.5px solid var(--line);font-weight:700;font-size:14px;padding:9px 14px}
+.paste{margin:4px 0 8px;background:#fff7ec;border:2px dashed #f0b27a;border-radius:16px;padding:12px 16px}
+.paste b{color:#8a4a10;font-size:15px}
+.keys{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:8px 0 4px;font-weight:800;color:var(--ink)}
+.keys i{font-style:normal;color:var(--org);font-size:20px}.keys em{font-style:normal;font-weight:800}
+kbd{display:inline-block;min-width:34px;text-align:center;padding:5px 10px;border-radius:9px;background:#fff;border:1.5px solid #c9d2e2;border-bottom-width:4px;font:800 16px "Nunito Sans",sans-serif;color:var(--navy)}
+.paste small{color:var(--mut);font-size:13px}.paste small kbd{font-size:12px;padding:1px 6px;min-width:0;border-bottom-width:2px}
+.ov{position:fixed;inset:0;z-index:60;background:#1d2a4466;display:grid;place-items:center;padding:16px;animation:pop .25s}
+.ov>div{background:#fff;border-radius:24px;padding:26px 28px;max-width:520px;text-align:center;box-shadow:0 30px 60px -20px #0007}
+.ov h4{margin:0 0 6px;font:700 26px Fraunces,Georgia,serif;color:var(--navy)}
+.ov p{margin:6px 0;color:var(--mut)}
+.ov .keys{justify-content:center;font-size:17px;margin:16px 0}
+.ov kbd{font-size:22px;padding:8px 14px}
+.ov button{margin-top:10px}
 .miss{background:#fff4e6;border:1.5px solid #f3c38f;color:#8a4a10;border-radius:12px;padding:8px 12px;font-weight:700;font-size:14px;margin:8px 0}
 details.prompt{margin-top:8px}
 details.prompt summary{cursor:pointer;font-weight:800;color:var(--navy);font-size:14px}
@@ -214,13 +227,14 @@ details.prompt textarea{min-height:240px;font:13px/1.45 ui-monospace,Consolas,mo
     </div>
     <div class="out">
       <h3>✨ Euer Auftrag für Claude</h3>
-      <p>Ein Klick – der Auftrag ist kopiert und Claude öffnet sich. Dort einfach <b>Strg + V</b> (Mac: ⌘ + V) und abschicken.</p>
+      <p>Ein Klick – euer Auftrag wird kopiert und Claude öffnet sich (die App, falls installiert, sonst die Website).</p>
       <div class="miss hide" id="miss"></div>
       <div class="btns">
         <button class="btn main" id="go">📋 Kopieren &amp; Claude öffnen</button>
-        <a class="btn sec" id="app" href="#">🖥 In der Claude-App öffnen</a>
       </div>
-      <div class="btns" id="logoRow"><a class="btn ghost" href="tsst-logo.png" download="TSST-Logo.png">🏫 Logo herunterladen</a><span style="font-size:13px;color:var(--mut);align-self:center">… und mit in den Claude-Chat ziehen – dann steht es oben auf dem Blatt.</span></div>
+      <div class="paste"><b>Danach in Claude:</b>
+        <div class="keys"><span>ins Eingabefeld klicken</span><i>→</i><kbd>Strg</kbd><em>+</em><kbd>V</kbd><i>→</i><kbd>Enter ↵</kbd></div>
+        <small>Mac: <kbd>⌘</kbd> + <kbd>V</kbd> · Steht der Auftrag schon im Feld, nur noch <kbd>Enter</kbd>.</small></div>
       <details class="prompt"><summary>👀 Auftrag ansehen / anpassen</summary><textarea id="prompt" spellcheck="false"></textarea></details>
       <div class="next"><b>Danach einfach mit Claude weitersprechen:</b>
         <ol><li>„Mach Aufgabe 2 etwas leichter.“ · „Noch ein Bild zu Aufgabe 1.“</li><li>„Erstelle die Plus-Version.“ · „Bitte als PDF.“</li><li>Datei herunterladen – fertig. 🎉</li></ol></div>
@@ -313,7 +327,7 @@ function buildPrompt(o){
   L.push("## Gestaltung");
   L.push("- Stil „"+sty.name+"“: "+sty.spec);
   if(o.sw)L.push("- Kopierfreundlich: nur wenig Farbe, Farbflächen sehr hell, alles muss auch in Schwarz-Weiß gut lesbar sein.");
-  if(o.logo)L.push("- Kopfzeile mit dem Schullogo „Technische Schulen des Kreises Steinfurt“. Wenn ich die Logo-Datei angehängt habe, verwende genau diese (oben, ca. 4,5 cm breit). Wenn nicht, schreibe „Technische Schulen Steinfurt“ als Text in die Kopfzeile.");
+  if(o.logo)L.push("- Kopfzeile mit dem Schullogo „Technische Schulen des Kreises Steinfurt“. Lade dafür das Logo von https://brian19jaeger79-del.github.io/demo/arbeitsblatt-werkstatt/tsst-logo.png und setze es oben mittig ein (ca. 4,5 cm breit). Klappt das nicht, schreibe „Technische Schulen des Kreises Steinfurt“ als Text in die Kopfzeile.");
   if(o.lehrer)L.push("- Name der Lehrkraft in der Kopfzeile: "+o.lehrer);
   if(o.nkd)L.push("- Oben Felder für Name, Klasse und Datum.");
   if(o.linien)L.push("- Genug Platz bzw. Schreiblinien für die Antworten direkt auf dem Blatt.");
@@ -353,7 +367,6 @@ function update(){
   $$(".sty").forEach(function(b){b.setAttribute("aria-pressed",b.dataset.s===o.stil?"true":"false")});
   $("#reiheBox").classList.toggle("hide",!reihe);$("#stundenV").textContent=o.stunden+" Stunden";
   $("#gerBox").classList.toggle("hide",!(LANGS.concat(["Deutsch"]).indexOf(o.fach)>=0));
-  $("#logoRow").classList.toggle("hide",!o.logo);
   var sheets=[{l:reihe?"Stunde 1":(o.dBasis?"Basis":"")}];
   if(reihe)sheets.push({l:"Stunde 2"},{l:"Stunde 3"});else{if(o.dBasis)sheets.push({l:"Plus"});if(o.loesung||o.ewh||o.tafel)sheets.push({l:o.tafel?"":"Lösung",tafel:o.tafel});}
   var stack=$("#stack");stack.innerHTML=sheets.slice(0,3).reverse().map(function(s,i,arr){var idx=arr.length-i;return '<div class="sheet s'+idx+'" style="--c1:'+(o.sw?"#222":sty.c1)+';--c2:'+(o.sw?"#666":sty.c2)+';--c3:'+(o.sw?"#f1f1f1":sty.c3)+';--ff:'+sty.ff+';--rad:'+sty.rad+'">'+sheetHTML(o,sty,s.l,idx)+'</div>';}).join("");
@@ -363,19 +376,27 @@ function update(){
   var miss=[];if(!o.thema)miss.push("ein Thema");if(!o.fach)miss.push("das Fach");if(!o.klasse)miss.push("die Klasse");
   $("#miss").classList.toggle("hide",!miss.length);$("#miss").textContent="✋ Bitte noch eintragen: "+miss.join(", ")+".";
   if(!$("#prompt").dataset.edited)$("#prompt").value=buildPrompt(o);
-  $("#app").href="claude://claude.ai/new?q="+encodeURIComponent($("#prompt").value.slice(0,13000));
   saveState();
 }
 ["#thema","#ziel","#wunsch","#lehrer","#fachX","#klasseX","#stunden"].forEach(function(s){$(s).addEventListener("input",function(){$("#prompt").dataset.edited="";update();})});
 document.addEventListener("click",function(e){if(e.target.closest(".chip,.sty"))$("#prompt").dataset.edited="";},true);
 TOGGLES.forEach(function(t){$("#"+t).addEventListener("change",function(){$("#prompt").dataset.edited="";update();})});
-$("#prompt").addEventListener("input",function(){$("#prompt").dataset.edited="1";$("#app").href="claude://claude.ai/new?q="+encodeURIComponent($("#prompt").value.slice(0,13000));});
+$("#prompt").addEventListener("input",function(){$("#prompt").dataset.edited="1";});
 function toast(t){var d=document.createElement("div");d.className="toast";d.textContent=t;document.body.appendChild(d);setTimeout(function(){d.remove()},2600);}
 function copy(t,cb){var ok=function(){cb&&cb()};if(navigator.clipboard&&window.isSecureContext)navigator.clipboard.writeText(t).then(ok,function(){fallback()});else fallback();
   function fallback(){var ta=document.createElement("textarea");ta.value=t;document.body.appendChild(ta);ta.select();try{document.execCommand("copy");ok();}catch(e){prompt("Bitte kopieren:",t)}ta.remove();}}
+/* Kopieren, dann Claude-App versuchen; wenn sie sich nicht meldet, die Website öffnen */
+function showHint(){var ov=document.createElement("div");ov.className="ov";
+  ov.innerHTML='<div><h4>✅ Auftrag kopiert!</h4><p>Claude öffnet sich gerade. Dort:</p><div class="keys"><span>ins Eingabefeld klicken</span><i>→</i><kbd>Strg</kbd><em>+</em><kbd>V</kbd><i>→</i><kbd>Enter ↵</kbd></div><p style="font-size:14px">Mac: ⌘ + V · Steht der Auftrag schon im Feld, nur noch Enter.</p><button class="btn sec" type="button">Alles klar 👍</button></div>';
+  ov.addEventListener("click",function(e){if(e.target===ov||e.target.closest("button"))ov.remove();});document.body.appendChild(ov);}
+function openClaude(text){
+  var left=false,mark=function(){left=true;};
+  window.addEventListener("blur",mark,{once:true});document.addEventListener("visibilitychange",function v(){if(document.hidden){left=true;document.removeEventListener("visibilitychange",v);}});
+  try{var f=document.createElement("iframe");f.style.display="none";f.src="claude://claude.ai/new?q="+encodeURIComponent(text.slice(0,13000));document.body.appendChild(f);setTimeout(function(){f.remove()},3000);}catch(e){}
+  setTimeout(function(){window.removeEventListener("blur",mark);if(!left)window.open("https://claude.ai/new","_blank","noopener");},1600);
+}
 $("#go").addEventListener("click",function(){var o=collect();if(!o.thema){toast("✋ Bitte zuerst ein Thema eintragen");$("#thema").focus();return;}
-  copy($("#prompt").value,function(){toast("✅ Kopiert! In Claude einfach Strg + V drücken");setTimeout(function(){window.open("https://claude.ai/new","_blank","noopener")},500);});});
-$("#app").addEventListener("click",function(e){if(!collect().thema){e.preventDefault();toast("✋ Bitte zuerst ein Thema eintragen");$("#thema").focus();return;}copy($("#prompt").value);toast("Claude-App öffnet sich – der Auftrag ist schon eingefügt (sonst Strg + V)");});
+  var t=$("#prompt").value;copy(t,function(){showHint();openClaude(t);});});
 /* ---------- Vorlagen ---------- */
 function renderFavs(){var d=store(),f=d.favs||[];$("#favs").innerHTML=f.length?'<span style="font-size:13px;color:var(--mut)">Meine Vorlagen:</span>'+f.map(function(v,i){return'<span class="fav"><span data-i="'+i+'">⭐ '+esc(v.name)+'</span><button data-del="'+i+'" title="Löschen">×</button></span>'}).join(""):"";}
 $("#favs").addEventListener("click",function(e){var d=store();d.favs=d.favs||[];var a=e.target.closest("[data-i]"),b=e.target.closest("[data-del]");
