@@ -442,6 +442,7 @@ const SECTIONS = [
     { icon: "📝", title: "Arbeitsblatt-Werkstatt", info: "Arbeitsblätter für jedes Fach zusammenklicken · Klasse, Niveau, Aufgabenarten, Differenzierung, Design · Live-Vorschau · Claude recherchiert & baut Word/PDF inkl. Lösung, Tafelbild, Erwartungshorizont oder ganze Reihe · kostenlos", href: "/demo/arbeitsblatt-werkstatt/" },
     { icon: "🖋️", title: "Schreibwerkstatt", info: "KI-Feedback zu Schülertexten · getippt oder handschriftlich (Foto) · Ampel-Kriterien, Fehler, nächste Schritte · Lehreransicht mit Notenvorschlag · mit KI-Feedback", href: "/demo/schreibwerkstatt/" },
     { icon: "📌", title: "Ideen-Board", info: "Pinnwand wie Padlet & TaskCards · Spalten, freie Pinnwand mit Verbindungen, Mindmap, Kachel-Wand · Schüler pinnen live per QR-Code mit · Bilder, Links, YouTube, Likes & Kommentare", href: "/demo/ideen-board/" },
+    { icon: "🎧", title: "Listening Studio", info: "Hörverstehen finden oder erstellen · echte Aufnahmen (BBC, VOA …) oder eigener KI-Hörtext · A1–C2 · fertiges Arbeitsblatt mit Punkten, Lösung & Notenschlüssel · Drucken/Word · MP3", href: "/demo/hoerverstehen/" },
     { icon: "⏱️", title: "Timer", info: "Großer Beamer-Timer · Countdown, Stoppuhr & Abläufe wie Think-Pair-Share · Signale, Fokus-Klang, Vollbild · auch als Mini-Timer auf anderen Seiten einblendbar", href: "/demo/timer/" },
     { icon: "🎰", title: "Der Freiwilligen-Automat", info: "Schüler-Randomizer als Spielautomat & Gruppen-Generator · Klassen anlegen, Joker, Aufgaben-Walze, Timer, Rollen · mit Sound", href: "/demo/randomizer/" },
   ]},
@@ -570,7 +571,8 @@ q.addEventListener("input", () => {
   const t = q.value.trim().toLowerCase();
   if (!t) { show(current); return; }
   const hits = [];
-  SECTIONS.forEach(s => s.items.forEach(i => { if ((i.title + " " + (i.info || "")).toLowerCase().includes(t)) hits.push([i, s]); }));
+  const seen = new Set();
+  SECTIONS.forEach(s => s.items.forEach(i => { if (!seen.has(i.href) && (i.title + " " + (i.info || "")).toLowerCase().includes(t)) { seen.add(i.href); hits.push([i, s]); } }));
   hits.sort((a, b) => byTitle(a[0], b[0]));
   SECTIONS.forEach(s => { document.getElementById("tab-" + s.id).setAttribute("aria-selected", false); document.getElementById("p-" + s.id).hidden = true; });
   results.replaceChildren(
