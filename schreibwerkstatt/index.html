@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="de">
 <head><script src="/warp-in.js?v=4"></script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>The Writing Workshop · Herr Jaegers Schreibwerkstatt</title>
+<title>Schreibwerkstatt · Herr Jaegers Lerngalaxie</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,700&family=Caveat:wght@600;700&family=Nunito+Sans:opsz,wght@6..12,400;6..12,600;6..12,800&display=swap" rel="stylesheet">
 <style>
@@ -95,8 +95,21 @@ textarea.essay{min-height:340px;font-size:18px;background:#fff linear-gradient(t
 .lights i{width:14px;height:14px;border-radius:50%}
 .lights .green{background:var(--green)}.lights .yellow{background:var(--yellow)}.lights .red{background:var(--rd)}
 .stu-text{white-space:pre-wrap;background:#fbfaf6;border-radius:10px;padding:12px;font-size:15px;max-height:340px;overflow:auto}
-.mine{display:grid;gap:8px}
-.mine button{text-align:left}
+.mine{display:grid;gap:10px}
+.mine-row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.mine-row .mine-open{flex:1;min-width:220px;justify-content:flex-start;text-align:left}
+.mine-row select{width:auto;min-width:140px;padding:8px 10px;font-size:14px;font-weight:700}
+.cls-tag{display:inline-flex;align-items:center;padding:2px 9px;border-radius:999px;background:var(--blue2);color:var(--blue);font:800 12.5px "Nunito Sans";margin-left:6px}
+.clsbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 0 14px}
+.clsp{border:2px solid var(--line);background:#fff;border-radius:999px;padding:6px 14px;font:800 14px "Nunito Sans";color:var(--ink);cursor:pointer;display:inline-flex;align-items:center;gap:6px}
+.clsp[aria-pressed=true]{background:var(--blue);border-color:var(--blue);color:#fff}
+.clsp small{opacity:.75;font-weight:800}
+.clsp.add{border-style:dashed;color:var(--blue)}
+.cls-actions{display:flex;flex-wrap:wrap;gap:10px;margin:0 0 14px}
+.lang-toggle{display:inline-flex;align-items:center;gap:6px;margin-left:auto}
+.matbox{background:#f7f4ec;border:2px dashed var(--line);border-radius:14px;padding:12px 14px;margin:12px 0}
+.matbox summary{cursor:pointer;font-weight:800;display:flex;align-items:center;gap:8px}
+.matview{white-space:pre-wrap;background:#fff;border:2px solid var(--line);border-radius:12px;padding:12px 14px;margin-top:8px;max-height:300px;overflow:auto;font-size:15.5px;line-height:1.55}
 .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 18px;border-radius:999px;font-weight:800;z-index:50}
 @media (max-width:640px){.codebox{grid-template-columns:1fr}.qr{width:170px}}
 @media print{.top,.btns,.tabs,.noprint{display:none!important}.sheet{box-shadow:none;background-image:none}.sheet::before{display:none}body{background:#fff}details{display:block}details>*{display:block}}
@@ -120,7 +133,10 @@ textarea.essay{min-height:340px;font-size:18px;background:#fff linear-gradient(t
 <script>
 {
 const $=(s,r=document)=>r.querySelector(s), app=$("#app"), esc=LW.esc, S=LW.sfx;
-const MINE="sw-mine", DRAFT="sw-draft";
+const MINE="sw-mine", DRAFT="sw-draft", CLASSES="sw-classes";
+const getClasses=()=>LW.load(CLASSES,[]);
+const saveClasses=c=>LW.save(CLASSES,c);
+let activeClass="";
 const toast=t=>{const d=document.createElement("div");d.className="toast";d.textContent=t;document.body.append(d);setTimeout(()=>d.remove(),2600);};
 const words=t=>(t.trim().match(/\S+/g)||[]).length;
 $("#sound").onclick=()=>{LW.setSound(!LW.soundOn);paintSound();if(LW.soundOn)S.pop();};
@@ -178,9 +194,45 @@ const TYPES={
     "Vivid language: descriptive vocabulary, direct speech or rhetorical devices",
     "Clear structure with paragraphs",
     "Language: accuracy"]},
-  free:{label:"Freier Text",crit:["Task fulfilment","Structure and coherence","Range of vocabulary","Grammar and spelling"]}
+  analysis_de:{label:"Textanalyse / Sachtextanalyse (DE)",crit:[
+    "Einleitung nennt Textsorte, Titel, Autor/Quelle und zentrale These bzw. Thema",
+    "Inhaltliche Aussagen sind sachlich richtig und präzise am Bezugsmaterial belegt",
+    "Aufbau, Argumentation und sprachliche Mittel werden mit ihrer Wirkung untersucht",
+    "Sachlicher, distanzierter Stil und korrekte Zitierweise (Zeilenangaben)",
+    "Schluss fasst die zentralen Ergebnisse schlüssig zusammen",
+    "Sprache: Rechtschreibung, Grammatik, Ausdruck und Verknüpfungen"]},
+  eroerterung:{label:"Erörterung / Stellungnahme (DE)",crit:[
+    "Einleitung führt zum Thema hin und benennt die zentrale Fragestellung",
+    "Nachvollziehbare Argumente (Behauptung – Begründung – Beispiel/Beleg aus dem Material)",
+    "Gegenargumente werden fair aufgegriffen und abgewogen",
+    "Begründetes, klares eigenes Fazit am Schluss",
+    "Sprache: sachlicher Stil, Übergänge und Rechtschreibung"]},
+  mathe:{label:"Rechenweg & Begründung (Mathe / Technik)",crit:[
+    "Aufgabenstellung und gegebene Größen sind vollständig und korrekt erfasst",
+    "Lösungsansatz und verwendete Formeln/Regeln sind fachlich richtig",
+    "Rechenschritte sind nachvollziehbar, logisch gegliedert und korrekt berechnet",
+    "Ergebnis ist vollständig (inkl. Einheit / Antwortsatz) und am Material überprüft",
+    "Fachsprache und Begründungen sind klar und präzise"]},
+  fallanalyse:{label:"Fall- / Quellenanalyse (Religion / Ethik / Politik)",crit:[
+    "Sachverhalt / Quelle / Fall wird zutreffend und vollständig erfasst",
+    "Zentrale Fachbegriffe, Perspektiven oder ethische/politische Kriterien werden korrekt angewendet",
+    "Aussagen sind konkret am bereitgestellten Material belegt",
+    "Differenzierte eigene Bewertung / Urteilsbildung mit nachvollziehbaren Gründen",
+    "Struktur, Ausdruck und Rechtschreibung"]},
+  free:{label:"Freier Text / Sonstige Aufgabe",crit:["Aufgabenerfüllung & inhaltliche Richtigkeit","Bezug zum Material (falls vorhanden)","Struktur und Verständlichkeit","Fachsprache, Grammatik und Rechtschreibung"]}
 };
-const LEVELS=["Klasse 9/10 (A2/B1)","Klasse 11 (B1/B2)","Oberstufe GK (B2)","Oberstufe LK (B2/C1)","Berufsschule (A2/B1)","Berufsschule (B1/B2)"];
+const SUBJECTS=[
+  ["Englisch","en","analysis"],
+  ["Deutsch","de","analysis_de"],
+  ["Mathematik","de","mathe"],
+  ["Religion / Ethik","de","fallanalyse"],
+  ["Politik / Gesellschaft / WiSo","de","eroerterung"],
+  ["Geschichte","de","fallanalyse"],
+  ["Naturwissenschaften (Bio / Chemie / Physik)","de","fallanalyse"],
+  ["Technik / Berufsfach","de","mathe"],
+  ["Sonstiges Fach","de","free"]
+];
+const LEVELS=["Klasse 9/10 (A2/B1)","Klasse 11 (B1/B2)","Oberstufe GK (B2)","Oberstufe LK (B2/C1)","Berufsschule (A2/B1)","Berufsschule (B1/B2)","Allgemein / Sek II"];
 
 const STEPS=[["Aufgabe anlegen","Titel, Aufgabenstellung und Textsorte eingeben – passende Bewertungskriterien sind schon vorausgewählt."],["QR-Code zeigen","Die Schüler scannen ihn und geben ihren Vornamen ein."],["Schreiben oder fotografieren","Text direkt am iPad tippen oder den handschriftlichen Text fotografieren – die KI liest die Schrift."],["Rückmeldung & Überarbeitung","Jeder bekommt Ampel-Feedback, Fehlerliste und nächste Schritte – und kann (je nach Einstellung) überarbeiten und neu abgeben. Du siehst alles mit Notenvorschlag."]];
 function chooser(){
@@ -205,38 +257,93 @@ function teacherHome(){
 }
 function setTab(id){document.querySelectorAll(".tabs button").forEach(b=>b.setAttribute("aria-selected",b.id===id));}
 function mineList(){
-  const list=mine();
-  $("#tbody").innerHTML=list.length?`<div class="sheet plain"><div class="mine">${list.map((m,i)=>`<button class="btn ghost" data-i="${i}">📝 ${esc(m.title)} <small>· Code ${m.code} · ${new Date(m.at).toLocaleDateString("de-DE")}</small></button>`).join("")}</div></div>`:`<p class="muted">Noch keine Aufgaben angelegt.</p>`;
-  $("#tbody").querySelectorAll("[data-i]").forEach(b=>b.onclick=()=>{location.hash="lehrer/"+list[b.dataset.i].code;});
+  const list=mine(), clsList=getClasses();
+  if(activeClass&&activeClass!=="__none"&&!clsList.includes(activeClass))activeClass="";
+  const filtered=activeClass==="__none"?list.filter(m=>!m.cls||!clsList.includes(m.cls)):activeClass?list.filter(m=>m.cls===activeClass):list;
+  const cnt=c=>list.filter(m=>m.cls===c).length;
+  const noClsCnt=list.filter(m=>!m.cls||!clsList.includes(m.cls)).length;
+  const randCls=LW.classes().map(g=>g.name).filter(n=>n&&!clsList.includes(n));
+  $("#tbody").innerHTML=`<div class="sheet plain">
+    <div class="clsbar">
+      <button type="button" class="clsp" data-cf="" aria-pressed="${activeClass===""}">📚 Alle <small>(${list.length})</small></button>
+      ${clsList.map(c=>`<button type="button" class="clsp" data-cf="${esc(c)}" aria-pressed="${activeClass===c}">📁 ${esc(c)} <small>(${cnt(c)})</small></button>`).join("")}
+      ${noClsCnt?`<button type="button" class="clsp" data-cf="__none" aria-pressed="${activeClass==="__none"}">📂 Ohne Klasse <small>(${noClsCnt})</small></button>`:""}
+      <button type="button" class="clsp add" id="addCls">＋ Neue Klasse</button>
+      ${randCls.length?`<button type="button" class="clsp add" id="impCls" title="Klassen aus dem Freiwilligen-Automaten übernehmen">📥 Aus Automat (${randCls.length})</button>`:""}
+    </div>
+    ${activeClass&&activeClass!=="__none"?`<div class="cls-actions"><button type="button" class="pill" id="renCls">✏️ Klasse umbenennen</button><button type="button" class="pill" id="delCls">🗑 Klasse löschen</button></div>`:""}
+    ${filtered.length?`<div class="mine">${filtered.map(m=>`<div class="mine-row">
+      <button type="button" class="btn ghost mine-open" data-code="${esc(m.code)}">📝 ${esc(m.title)}${m.cls&&clsList.includes(m.cls)?`<span class="cls-tag">📁 ${esc(m.cls)}</span>`:""} <small>· Code ${m.code} · ${new Date(m.at).toLocaleDateString("de-DE")}</small></button>
+      <select data-mcls="${esc(m.code)}" aria-label="Klasse zuordnen" title="Klasse zuordnen">
+        <option value="" ${!m.cls||!clsList.includes(m.cls)?"selected":""}>📂 Ohne Klasse</option>
+        ${clsList.map(c=>`<option value="${esc(c)}" ${m.cls===c?"selected":""}>📁 ${esc(c)}</option>`).join("")}
+      </select>
+    </div>`).join("")}</div>`:`<p class="muted">${activeClass&&activeClass!=="__none"?"Noch keine Aufgaben in Klasse „"+esc(activeClass)+"“ – unter „Neue Aufgabe“ anlegen oder oben zuordnen.":"Noch keine Aufgaben angelegt."}</p>`}
+  </div>`;
+  $("#tbody").querySelectorAll("[data-cf]").forEach(b=>b.onclick=()=>{activeClass=b.dataset.cf;mineList();});
+  $("#addCls").onclick=()=>{const n=(prompt("Name der Klasse (z. B. 10b, GG24, GK Englisch):")||"").trim();if(!n)return;const cs=getClasses();if(!cs.includes(n)){cs.push(n);saveClasses(cs);toast("📁 Klasse „"+n+"“ angelegt");}activeClass=n;mineList();};
+  if($("#impCls"))$("#impCls").onclick=()=>{const cs=getClasses();let added=0;randCls.forEach(n=>{if(!cs.includes(n)){cs.push(n);added++;}});saveClasses(cs);toast("📥 "+added+" Klasse(n) übernommen");mineList();};
+  if($("#renCls"))$("#renCls").onclick=()=>{const old=activeClass,nn=(prompt("Neuer Name für Klasse „"+old+"“:",old)||"").trim();if(!nn||nn===old)return;const cs=getClasses();if(cs.includes(nn))return toast("Diesen Klassennamen gibt es schon.");saveClasses(cs.map(x=>x===old?nn:x));const all=mine();all.forEach(m=>{if(m.cls===old)m.cls=nn;});LW.save(MINE,all);activeClass=nn;toast("✏️ Umbenannt in „"+nn+"“");mineList();};
+  if($("#delCls"))$("#delCls").onclick=()=>{const old=activeClass;if(!confirm("Klasse „"+old+"“ löschen? Die Aufgaben bleiben unter „Ohne Klasse“ erhalten."))return;saveClasses(getClasses().filter(x=>x!==old));const all=mine();all.forEach(m=>{if(m.cls===old)delete m.cls;});LW.save(MINE,all);activeClass="";toast("🗑 Klasse gelöscht");mineList();};
+  $("#tbody").querySelectorAll("[data-code]").forEach(b=>b.onclick=()=>{location.hash="lehrer/"+b.dataset.code;});
+  $("#tbody").querySelectorAll("[data-mcls]").forEach(sel=>sel.onchange=()=>{const all=mine(),it=all.find(x=>x.code===sel.dataset.mcls);if(!it)return;if(sel.value)it.cls=sel.value;else delete it.cls;LW.save(MINE,all);toast(sel.value?"📁 Klasse „"+sel.value+"“ zugeordnet":"📂 Aus Klasse entfernt");mineList();});
 }
 function newForm(){
   const opt=Object.entries(TYPES).map(([k,v])=>`<option value="${k}">${v.label}</option>`).join("");
+  const clsList=getClasses(), preCls=(activeClass&&activeClass!=="__none"&&clsList.includes(activeClass))?activeClass:"";
   $("#tbody").innerHTML=`<div class="sheet plain">
   <h2>Neue Schreibaufgabe</h2>
   <div class="row"><div><label>Titel (sehen die Schüler)</label><input id="fTitle" placeholder="z. B. Analysis: The climate doom loop"></div>
-  <div><label>Textsorte</label><select id="fType">${opt}</select></div></div>
-  <label>Aufgabenstellung</label><textarea id="fTask" placeholder="z. B. Analyse how the author tries to convince the reader that … Focus on language and structure."></textarea>
+  <div><label>Fach</label><select id="fSubj">${SUBJECTS.map(([s])=>`<option value="${esc(s)}">${esc(s)}</option>`).join("")}</select></div>
+  <div><label>Klasse <small>(zur Sortierung)</small></label><div style="display:flex;gap:6px"><select id="fClass"><option value="">📂 Ohne Klasse</option>${clsList.map(c=>`<option value="${esc(c)}" ${c===preCls?"selected":""}>📁 ${esc(c)}</option>`).join("")}</select><button type="button" class="btn ghost" id="fAddCls" style="min-height:42px;padding:0 12px" title="Neue Klasse anlegen">＋</button></div></div>
+  <div><label>Aufgabenart / Textsorte</label><select id="fType">${opt}</select></div></div>
+  <label>Aufgabenstellung</label><textarea id="fTask" placeholder="z. B. Analyse how the author tries to convince the reader that … / Erörtere … / Löse die Aufgabe und begründe deinen Rechenweg …"></textarea>
+  <details class="matbox" open>
+    <summary>📄 Material / Bezugstext / Erwartungshorizont für die KI <small class="muted" style="font-weight:600">(optional – für genaue inhaltliche Prüfung)</small></summary>
+    <p class="muted" style="margin:6px 0 8px;font-size:14.5px">Hier kannst du den zu analysierenden Text, eine Quelle, eine Mathe-Aufgabe inkl. Musterlösung oder Stichpunkte zum Erwartungshorizont einfügen. Die KI prüft die Schülerabgaben dann gezielt inhaltlich dagegen.</p>
+    <textarea id="fMat" style="min-height:130px" maxlength="25000" placeholder="Bezugstext, Artikel, Quelle, Fallbeispiel oder Musterlösung hier einfügen …"></textarea>
+    <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:8px">
+      <label class="btn ghost" style="margin:0;min-height:38px;padding:0 14px;font-size:14px">📂 Textdatei laden (.txt/.md)<input type="file" accept=".txt,.md,.csv,text/plain" hidden id="fMatFile"></label>
+      <label style="display:inline-flex;gap:8px;align-items:center;margin:0;font-weight:700;font-size:14.5px;cursor:pointer"><input type="checkbox" id="fMatShow" style="width:auto"> 👁 Material auch den Schülern anzeigen <small class="muted">(aus lassen, wenn es z. B. eine Musterlösung ist)</small></label>
+      <small id="fMatCnt" class="muted" style="margin-left:auto">0 / 25.000 Zeichen</small>
+    </div>
+  </details>
   <div class="row">
    <div><label>Niveau</label><select id="fLevel">${LEVELS.map(l=>`<option>${l}</option>`).join("")}</select></div>
-   <div><label>Zielumfang</label><input id="fWords" placeholder="z. B. 250–300 words"></div>
+   <div><label>Zielumfang</label><input id="fWords" placeholder="z. B. 250–300 Wörter / optional"></div>
    <div><label>Sprache der Rückmeldung</label><select id="fLang"><option value="en">Englisch</option><option value="de">Deutsch</option></select></div>
    <div><label>Abgaben pro Schüler</label><select id="fTries"><option value="1">1 (nur Endabgabe)</option><option value="2" selected>2 (Entwurf + Überarbeitung)</option><option value="3">3</option></select></div>
   </div>
   <label>Kriterien <small>(an-/abwählen oder unten eigene ergänzen)</small></label><div class="crits" id="fCrit"></div>
-  <label>Eigene Kriterien <small>(eins pro Zeile)</small></label><textarea id="fOwn" style="min-height:70px" placeholder="z. B. Uses at least three phrases from our word bank"></textarea>
+  <label>Eigene Kriterien <small>(eins pro Zeile)</small></label><textarea id="fOwn" style="min-height:70px" placeholder="z. B. Uses at least three phrases from our word bank / Bezieht sich auf Zeile 12–18"></textarea>
   <label>Zusätzliche Hinweise an die KI <small>(sehen die Schüler nicht)</small></label><textarea id="fNotes" style="min-height:70px" placeholder="z. B. Wir haben gerade Konditionalsätze geübt – darauf besonders achten."></textarea>
   <label style="display:flex;gap:10px;align-items:center;font-weight:600"><input type="checkbox" id="fGrade" style="width:auto"> Notenvorschlag auch den Schülern zeigen <small>(sonst nur in deiner Ansicht)</small></label>
   <div class="btns"><button class="btn" id="fGo">QR-Code erstellen</button></div><div id="fMsg"></div></div>`;
+  $("#fAddCls").onclick=()=>{const n=(prompt("Name der neuen Klasse (z. B. 10b, GG24):")||"").trim();if(!n)return;const cs=getClasses();if(!cs.includes(n)){cs.push(n);saveClasses(cs);}const sel=$("#fClass");if(![...sel.options].some(o=>o.value===n)){const o=document.createElement("option");o.value=n;o.textContent="📁 "+n;sel.append(o);}sel.value=n;toast("📁 Klasse „"+n+"“ angelegt");};
   const paintCrit=()=>{$("#fCrit").innerHTML=TYPES[$("#fType").value].crit.map(c=>`<label><input type="checkbox" checked value="${esc(c)}"><span>${esc(c)}</span></label>`).join("");};
+  $("#fSubj").onchange=()=>{const s=SUBJECTS.find(x=>x[0]===$("#fSubj").value);if(!s)return;$("#fLang").value=s[1];$("#fType").value=s[2];paintCrit();};
+  const updMatCnt=()=>{$("#fMatCnt").textContent=$("#fMat").value.length.toLocaleString("de-DE")+" / 25.000 Zeichen";};
+  $("#fMat").oninput=updMatCnt;
+  $("#fMatFile").onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const txt=await f.text();$("#fMat").value=txt.slice(0,25000);updMatCnt();toast("📄 Datei übernommen ("+f.name+")");}catch(err){toast("Datei konnte nicht gelesen werden.");}e.target.value="";};
   $("#fType").onchange=paintCrit;paintCrit();
   $("#fGo").onclick=async()=>{
     const crit=[...$("#fCrit").querySelectorAll("input:checked")].map(i=>i.value).concat($("#fOwn").value.split("\n").map(s=>s.trim()).filter(Boolean));
-    const config={title:$("#fTitle").value.trim()||"Writing task",task:$("#fTask").value.trim(),type:TYPES[$("#fType").value].label,level:$("#fLevel").value,words:$("#fWords").value.trim(),
-      fbLang:$("#fLang").value,tries:+$("#fTries").value,criteria:crit,teacherNotes:$("#fNotes").value.trim(),showGrade:$("#fGrade").checked};
+    const chosenCls=$("#fClass")?$("#fClass").value:"";
+    const subj=$("#fSubj")?$("#fSubj").value:"Englisch";
+    const mat=$("#fMat")?$("#fMat").value.trim().slice(0,25000):"";
+    const showMat=$("#fMatShow")?$("#fMatShow").checked:false;
+    const rawNotes=$("#fNotes").value.trim();
+    const noteParts=[];
+    if(subj&&subj!=="Englisch")noteParts.push("WICHTIG – FACH: "+subj+" (nicht Englisch!). Prüfe fachlich-inhaltlich passend zu diesem Fach und gib Rückmeldung sowie Fehlerkorrekturen (wrong → right) komplett auf Deutsch aus.");
+    if(rawNotes)noteParts.push(rawNotes);
+    if(mat)noteParts.push("BEREITGESTELLTES MATERIAL / BEZUGSTEXT / ERWARTUNGSHORIZONT (prüfe den Schülertext gezielt inhaltlich anhand dieses Materials auf Richtigkeit, Belege und Vollständigkeit):\n---\n"+mat+"\n---");
+    const config={title:$("#fTitle").value.trim()||"Writing task",subject:subj,task:$("#fTask").value.trim(),type:TYPES[$("#fType").value].label,level:$("#fLevel").value,words:$("#fWords").value.trim(),
+      fbLang:$("#fLang").value,tries:+$("#fTries").value,criteria:crit,teacherNotes:noteParts.join("\n\n").slice(0,32000),studentMaterial:showMat&&mat?mat:undefined,showGrade:$("#fGrade").checked};
     if(!config.task){$("#fMsg").innerHTML='<p class="err">Bitte eine Aufgabenstellung eintragen.</p>';return;}
     $("#fGo").disabled=true;$("#fGo").textContent="Wird erstellt …";
     try{const j=await LW.tools("create",{kind:"write",config});
-      const list=mine();list.unshift({code:j.code,secret:j.secret,title:config.title,at:Date.now()});LW.save(MINE,list.slice(0,60));
+      const list=mine();list.unshift({code:j.code,secret:j.secret,title:config.title,at:Date.now(),cls:chosenCls||undefined});LW.save(MINE,list.slice(0,120));
+      if(chosenCls)activeClass=chosenCls;
       S.jingle();location.hash="lehrer/"+j.code;
     }catch(e){$("#fMsg").innerHTML='<p class="err">'+esc(e.message==="setup"?"Das Apps Script ist noch nicht eingerichtet (siehe Hinweis oben).":e.message)+"</p>";$("#fGo").disabled=false;$("#fGo").textContent="QR-Code erstellen";}
   };
@@ -336,17 +443,19 @@ function studentStart(msg){
 function writeView(){
   const d=LW.load(DRAFT,null),c=cfgNow,left=c.tries-d.attempts.length;let imgs=[];
   app.innerHTML=`<div class="sheet plain"><div class="fb-head"><h2>${esc(c.title)}</h2><small class="muted">${esc(d.name)} · Code ${esc(d.code)}</small></div>
-  <p><b>Task:</b> ${esc(c.task)}</p><p class="muted">${esc(c.type)}${c.words?" · "+esc(c.words):""} · ${esc(c.level)}</p>
-  <details><summary style="cursor:pointer;font-weight:800">✅ What your text is checked for</summary><ul>${c.criteria.map(x=>`<li>${esc(x)}</li>`).join("")}</ul></details></div>
+  <p><b>${c.fbLang==="de"?"Aufgabe":"Task"}:</b> ${esc(c.task)}</p><p class="muted">${c.subject?esc(c.subject)+" · ":""}${esc(c.type)}${c.words?" · "+esc(c.words):""} · ${esc(c.level)}</p>
+  ${c.studentMaterial?`<details class="matbox" style="margin:10px 0"><summary>📄 ${c.fbLang==="de"?"Material / Textgrundlage anzeigen":"Show material / source text"}</summary><div class="matview">${esc(c.studentMaterial)}</div></details>`:""}
+  <details><summary style="cursor:pointer;font-weight:800">✅ ${c.fbLang==="de"?"Worauf dein Text geprüft wird":"What your text is checked for"}</summary><ul>${c.criteria.map(x=>`<li>${esc(x)}</li>`).join("")}</ul></details></div>
   <div id="fbArea">${d.last?`<div class="sheet plain"><div class="fb-head"><h2>Your feedback</h2><span class="stamp">${d.attempts.length===c.tries?"final check ✔":"check "+d.attempts.length+" of "+c.tries}</span></div>${feedbackHtml(d.last,false,c.showGrade)}</div>`:""}</div>
-  ${left>0?`<div class="sheet"><h2>${d.attempts.length?"Improve your text":"Your text"}</h2>
-  <div class="btns" style="margin-top:0"><label class="btn ghost" style="margin:0">📷 Photo of handwritten text<input type="file" accept="image/*" capture="environment" multiple hidden id="wFile"></label></div>
+  ${left>0?`<div class="sheet"><div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap"><h2 style="margin:0">${d.attempts.length?"Improve your text":"Your text"}</h2><button type="button" class="pill lang-toggle" id="wLang" title="Spellcheck language / Rechtschreibprüfung">${(c.fbLang==="de")?"🇩🇪 Deutsch":"🇬🇧 English"}</button></div>
+  <div class="btns" style="margin-top:10px"><label class="btn ghost" style="margin:0">📷 Photo of handwritten text<input type="file" accept="image/*" capture="environment" multiple hidden id="wFile"></label></div>
   <div class="photos" id="wPh"></div><div id="wRead"></div>
-  <textarea class="essay" id="wText" placeholder="Write here …">${esc(d.text)}</textarea><div class="count" id="wCnt"></div>
+  <textarea class="essay" id="wText" lang="${c.fbLang==="de"?"de":"en"}" spellcheck="true" placeholder="Write here …">${esc(d.text)}</textarea><div class="count" id="wCnt"></div>
   <div class="btns"><button class="btn" id="wGo">Get feedback (${left} ${left===1?"try":"tries"} left)</button></div><div id="wMsg"></div></div>`
   :`<div class="sheet plain"><p><b>All done!</b> Your teacher can see your final text and your feedback. 🎉</p></div>`}`;
   if(left<=0)return;
   const ta=$("#wText"),cnt=()=>{const n=words(ta.value);$("#wCnt").textContent=n+" words";$("#wCnt").classList.toggle("ok",n>=60);};
+  if($("#wLang"))$("#wLang").onclick=()=>{const next=ta.lang==="de"?"en":"de";ta.lang=next;document.documentElement.lang=next;$("#wLang").textContent=next==="de"?"🇩🇪 Deutsch":"🇬🇧 English";toast(next==="de"?"🇩🇪 Rechtschreibprüfung: Deutsch":"🇬🇧 Spellcheck: English");};
   let tt;ta.oninput=()=>{cnt();clearTimeout(tt);tt=setTimeout(()=>{const x=LW.load(DRAFT,{});x.text=ta.value;LW.save(DRAFT,x);},400);};cnt();
   const paint=()=>{$("#wPh").innerHTML=imgs.map((s,i)=>`<figure><img src="${s}"><button data-i="${i}">×</button></figure>`).join("")+(imgs.length?`<button class="btn" id="wOcr" style="align-self:center">Read my handwriting</button>`:"");
     $("#wPh").querySelectorAll("figure button").forEach(b=>b.onclick=()=>{imgs.splice(+b.dataset.i,1);paint();});
@@ -370,10 +479,10 @@ function writeView(){
 
 function route(){
   clearInterval(poll);paintWho();
-  if(isTeacher()){document.documentElement.lang="de";const code=location.hash.split("/")[1];return code?teacherSession(code):teacherHome();}
+  if(isTeacher()){$("#who").hidden=false;document.documentElement.lang="de";const code=location.hash.split("/")[1];return code?teacherSession(code):teacherHome();}
   document.documentElement.lang="en";
-  if(location.hash==="#schueler"||new URLSearchParams(location.search).get("code")||LW.load(DRAFT,null))return studentStart();
-  document.documentElement.lang="de";chooser();
+  if(location.hash==="#schueler"||new URLSearchParams(location.search).get("code")||LW.load(DRAFT,null)){$("#who").hidden=false;return studentStart();}
+  $("#who").hidden=true;document.documentElement.lang="de";chooser();
 }
 route();
 LW.help("Schreibwerkstatt – so geht's","KI-Rückmeldung zu Schülertexten – wie FelloFish, nur in deiner Lerngalaxie.",LW.steps(STEPS)+`<h3>Einstellungen beim Anlegen</h3><ul><li><b>Textsorte:</b> wählt passende Kriterien vor (bei „Analysis“ z. B. These ohne Titel/Autor/Jahr, PEEL, kein I/we/you).</li><li><b>Abgaben pro Schüler:</b> „2“ = Entwurf mit Feedback + überarbeitete Endfassung.</li><li><b>Hinweise an die KI:</b> z. B. „Achte besonders auf if-clauses“ – sehen die Schüler nicht.</li><li><b>Notenvorschlag:</b> sieht standardmäßig nur du (grobe Orientierung, keine Note!).</li></ul>

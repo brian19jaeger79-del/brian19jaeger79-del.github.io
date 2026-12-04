@@ -452,8 +452,8 @@ h1,h2,h3{text-transform:uppercase;letter-spacing:.02em;font-weight:400}
 
 /* type */
 .neon{font-family:var(--f-display);text-transform:uppercase;line-height:.88;font-size:clamp(64px,10vw,128px);color:#fff;-webkit-text-stroke:0;text-shadow:none;transform:skew(-7deg) rotate(-2deg);filter:drop-shadow(6px 6px 0 var(--ink))}
-.neon .l0{display:block;font-size:.42em;letter-spacing:.06em;color:#fff;-webkit-text-stroke:2px var(--ink);paint-order:stroke fill}
-.neon .l2{display:block;background:linear-gradient(180deg,#fff27a 0%,#ffb547 35%,#ff5a8a 70%,#c23cff 100%);-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-stroke:3px var(--ink)}
+.neon .l0{display:block;font-size:.42em;margin-bottom:.16em;letter-spacing:.06em;color:#fff;-webkit-text-stroke:2px var(--ink);paint-order:stroke fill}
+.neon .l2{display:block;padding-top:.12em;background:linear-gradient(180deg,#fff27a 0%,#ffb547 35%,#ff5a8a 70%,#c23cff 100%);-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-stroke:3px var(--ink)}
 .lede{color:var(--ink);font-weight:800}
 .lede b{color:var(--tomato-d)}
 .sticker{font-family:var(--f-display);text-transform:uppercase;letter-spacing:.04em;background:var(--ink);color:#fff;border-color:var(--ink);box-shadow:4px 4px 0 var(--tomato);transform:skew(-8deg) rotate(-2deg);font-size:17px}
@@ -778,13 +778,13 @@ body.ttl-on{overflow:hidden}
 .ttl-scan{position:absolute;inset:0;background:repeating-linear-gradient(0deg,rgba(0,0,0,.13) 0 2px,transparent 2px 4px);pointer-events:none;mix-blend-mode:multiply}
 .ttl-black{position:absolute;inset:0;background:#0b0418;animation:ttlFadeOut .5s ease-out .15s both;pointer-events:none}
 .ttl-flash{position:absolute;inset:0;background:#fff;opacity:0;animation:ttlFlash .5s ease-out 1.15s both;pointer-events:none;z-index:3}
-.ttl-in{position:relative;z-index:2;display:flex;flex-direction:column;align-items:center;gap:clamp(10px,2.2vh,22px);padding:20px;text-align:center;animation:ttlShake .45s ease-out 1.15s both}
+.ttl-in{position:relative;z-index:2;display:flex;flex-direction:column;align-items:center;gap:clamp(10px,2.2vh,22px);padding:20px 20px clamp(92px,16vh,148px);text-align:center;animation:ttlShake .45s ease-out 1.15s both}
 .ttl-logo{transform:skew(-8deg) rotate(-3deg);filter:drop-shadow(7px 7px 0 #1a0b3d)}
-.ttl-grand{font-size:clamp(34px,7.4vw,92px);line-height:.9;letter-spacing:.05em;white-space:nowrap}
+.ttl-grand{font-size:clamp(34px,7.4vw,92px);line-height:.95;margin-bottom:.08em;letter-spacing:.05em;white-space:nowrap}
 .ttl-grand .gl{display:inline-block;color:#fff;-webkit-text-stroke:3px #1a0b3d;paint-order:stroke fill;animation:ttlLetter .5s cubic-bezier(.2,1.6,.4,1) var(--d) both}
 .ttl-grand .sp{display:inline-block;width:.35em}
 .ttl-doener{position:relative;display:flex;align-items:center;justify-content:center;gap:.08em;animation:ttlSlam .42s cubic-bezier(.3,1.5,.5,1) .95s both}
-.ttl-dw{font-size:clamp(84px,19vw,250px);line-height:.86;padding:.14em .04em 0;letter-spacing:.02em;
+.ttl-dw{font-size:clamp(84px,19vw,250px);line-height:.88;padding:.18em .04em 0;letter-spacing:.02em;
   background:linear-gradient(180deg,#fff27a 0%,#ffb547 32%,#ff5a8a 66%,#c23cff 100%);-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-stroke:5px #1a0b3d}
 .ttl-icon{width:clamp(56px,12vw,150px);display:block;animation:ttlIcon 1s cubic-bezier(.2,1.4,.4,1) 1.35s both}
 .ttl-icon svg{width:100%;height:auto;display:block;animation:ttlBob 2.4s ease-in-out 2.4s infinite}
@@ -802,6 +802,8 @@ body.ttl-on{overflow:hidden}
 .ttl-team b{color:#fff27a}
 .ttl-press{letter-spacing:.14em;text-transform:uppercase;opacity:.85;font-size:clamp(11px,1.4vw,14px)}
 .ttl-teacher{position:absolute;right:12px;bottom:12px;z-index:4;border:2px solid rgba(255,255,255,.6);background:rgba(26,11,61,.55);color:#fff;border-radius:10px;padding:6px 10px;font:800 13px var(--f-body);cursor:pointer;animation:ttlFadeIn .6s ease 3s both}
+.ttl-back{position:absolute;left:12px;top:12px;z-index:4;border:2px solid rgba(255,255,255,.55);background:rgba(26,11,61,.55);color:#fff;border-radius:10px;padding:6px 11px;font:800 13px var(--f-body);text-decoration:none}
+.ttl-back:hover{background:#fff;color:#1a0b3d}
 .ttl-baron{position:absolute;left:0;right:0;bottom:3%;height:clamp(70px,14vh,130px);z-index:1;pointer-events:none}
 .tb-run{position:absolute;bottom:0;height:100%;aspect-ratio:124/150;left:-20%;animation:ttlRun 7s linear 3.2s infinite}
 .tb-run svg{width:100%;height:100%;animation:ttlHop .32s ease-in-out infinite alternate}
@@ -1207,9 +1209,8 @@ body.panicking .wrap{padding-bottom:0!important}
 <body>
 <script src="/lib/ipad-guard.js"></script>
 <div class="skyline" id="skyline"></div><canvas id="bgfx" aria-hidden="true"></canvas><div class="vignette" aria-hidden="true"></div>
-<header class="bar"><div class="in"><div class="brand"><span id="logo"></span><span>Grand Theft Döner<small>Simple Past Escape Room</small></span></div><button class="tbtn" id="tLinkTop" type="button">👮 Lehrkraft</button><div class="spacer"></div><div class="stats" id="stats"></div></div></header>
+<header class="bar"><div class="in"><a class="tbtn" href="/#escape" style="text-decoration:none">← Lerngalaxie</a><div class="brand"><span id="logo"></span><span>Grand Theft Döner<small>Simple Past Escape Room</small></span></div><button class="tbtn" id="tLinkTop" type="button">👮 Lehrkraft</button><div class="spacer"></div><div class="stats" id="stats"></div></div></header>
 <div class="wrap"><main id="view"></main></div>
-<footer class="wrap tfoot"><button class="linkbtn" id="tLink" type="button">Lehrkraft</button></footer>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 <script>
 
@@ -4323,6 +4324,7 @@ const Title={el:null,timers:[],
       '<button class="ttl-start" id="ttlGo"><span>▶ '+(cont?"Continue mission":"Start mission")+'</span></button>'+
       (cont?'<p class="ttl-team">Team <b>'+esc(S.team)+'</b> · '+totalPts()+' pts</p>':o.last?'<p class="ttl-team">Last mission: <b>'+esc(o.last.team)+'</b> · '+o.last.pts+' pts – your points are in the ranking.</p>':"")+
       '<p class="ttl-press">Year 10 · English · Simple Past · Escape Room</p></div>'+
+      '<a class="ttl-back" href="/#escape">← Lerngalaxie</a>'+
       '<button class="ttl-teacher" id="ttlT" title="Teacher view">👮 Lehrkraft</button>';
     document.body.appendChild(el);document.body.classList.add("ttl-on");this.el=el;
     const go=$("#ttlGo",el);setTimeout(()=>{try{go.focus({preventScroll:true});}catch(e){}},400);

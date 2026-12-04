@@ -494,7 +494,7 @@ function fxLoop(){
 }
 
 /* ---------- Walzen ---------- */
-const hOf=el=>{const d=el.firstElementChild;return d?d.getBoundingClientRect().height:80};
+const hOf=el=>{const d=el.firstElementChild;return d?(d.offsetHeight||80):80};
 const cOf=(el,i)=>el.parentElement.clientHeight/2-hOf(el)/2-i*hOf(el);
 function place(el,i,dur,ease){el.style.transition=dur?`transform ${dur}s ${ease}`:"none";el.style.transform=`translateY(${cOf(el,i)}px)`}
 function fill(el,arr,hit){el.innerHTML=arr.map((n,i)=>`<div${i===hit?' class="hit"':''}>${esc(n)}</div>`).join("")}

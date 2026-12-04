@@ -56,7 +56,8 @@
     var cs = [streakCanvas(), streakCanvas(), streakCanvas(), streakCanvas()];
     cs.forEach(function (c) { rot.appendChild(c); });
     var lab = D.createElement("div"); lab.className = "lab";
-    var ico = D.createElement("div"); ico.className = "ico"; ico.textContent = t.ico || "🪐";
+    var ico = D.createElement("div"); ico.className = "ico";
+    if (t.img) { var im = D.createElement("img"); im.src = t.img; im.alt = ""; im.style.cssText = "width:100%;height:100%;object-fit:cover;border-radius:50%;display:block"; ico.appendChild(im); } else ico.textContent = t.ico || "🪐";
     var l = D.createElement("div"); l.className = "l"; l.textContent = "Reise zu …";
     var h = D.createElement("div"); h.className = "t"; h.textContent = t.ttl || "nächste Station";
     lab.appendChild(ico); lab.appendChild(l); lab.appendChild(h);
@@ -71,7 +72,7 @@
 
   /* ---------- Speicher (Demo-Seiten haben einen eigenen Bereich "demo:") ---------- */
   function putTrip(url, t) {
-    var key = (DEMO.test(url.pathname) ? "demo:" : "") + KEY, v = JSON.stringify({ ico: t.ico, ttl: t.ttl, at: Date.now() });
+    var key = (DEMO.test(url.pathname) ? "demo:" : "") + KEY, v = JSON.stringify({ ico: t.ico, img: t.img || "", ttl: t.ttl, at: Date.now() });
     try { if (window.__demoRawSS) window.__demoRawSS.set(key, v); else sessionStorage.setItem(key, v); } catch (e) {}
   }
   function takeTrip() {
@@ -154,13 +155,13 @@
     var h = a.getAttribute("href") || ""; if (!h || h.charAt(0) === "#" || /^(mailto|tel|javascript|blob|data):/i.test(h)) return;
     var u; try { u = new URL(a.href, location.href); } catch (x) { return; }
     if (u.origin !== location.origin || FILE.test(u.pathname) || u.pathname === location.pathname) return;
-    var ttl = a.getAttribute("data-warp-title"), ico = a.getAttribute("data-warp-ico");
+    var ttl = a.getAttribute("data-warp-title"), ico = a.getAttribute("data-warp-ico"), img = a.getAttribute("data-warp-img");
     var h3 = a.querySelector("h3"), ic = a.querySelector(".ico");
     if (!ttl && h3) ttl = h3.textContent.trim(); if (!ico && ic) ico = ic.textContent.trim();
-    if (isGalaxy(u)) { ttl = "Herr Jaegers Lerngalaxie" + (DEMO.test(u.pathname) ? " (Demo)" : ""); ico = ico || "🪐"; }
+    if (isGalaxy(u)) { ttl = "Herr Jaegers Lerngalaxie" + (DEMO.test(u.pathname) ? " (Demo)" : ""); ico = ico || "🪐"; img = ""; }
     var r = a.getBoundingClientRect();
     e.preventDefault();
-    go(u.href, { ttl: ttl || clean(a.textContent) || "nächste Station", ico: ico || "🚀", x: r.left + r.width / 2, y: r.top + r.height / 2 });
+    go(u.href, { ttl: ttl || clean(a.textContent) || "nächste Station", ico: ico || "🚀", img: img || "", x: r.left + r.width / 2, y: r.top + r.height / 2 });
   });
 
   window.LWWarp = { go: go };
