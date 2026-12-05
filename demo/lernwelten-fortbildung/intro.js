@@ -1,7 +1,7 @@
 /* Startbildschirm der Fortbildungsseite: Planet mit kreisenden Lernwelten, Polarlicht, Sphärenklang.
    Klick auf den Planeten -> 16-Bit-Super-Lehrerin & Super-Lehrer (Kaffeetasse & Rotstift, L-Wappen):
-   Echtzeit-60-FPS-WebGL-Wellenphysik für wehendes Haar, Capes & Kaffeedampf, sanfter Einflug,
-   glitzernde 3D-Drehung ohne Geisterbilder, Schallwellen-Start & geschwungener Abflug mit Leuchtspuren.
+   Echtzeit-60-FPS-WebGL-Wellenphysik für wehendes Haar, Capes & Kaffeedampf (optimiert ohne GPU-Filter-Stotterer),
+   sanfter Einflug, glitzernde 3D-Drehung, Schallwellen-Start & geschwungener Abflug mit Leuchtspuren.
    Kommt bei jedem Aufruf – außer man kehrt von einer Unterseite (Einrichtung) zurück.
    Überspringen: Link mit #start oder ?direkt, Taste Esc. */
 (function () {
@@ -14,7 +14,6 @@
   if (skip) return;
   var calm = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-  /* Basis-Pfad für lokale Sprite-Grafiken */
   var BASE = "";
   try {
     var cs = document.currentScript && document.currentScript.src;
@@ -23,19 +22,20 @@
   var HERO_F_URL = BASE + "hero-f.png?v=3";
   var HERO_M_URL = BASE + "hero-m.png?v=3";
 
-  /* ---------- Aussehen ---------- */
+  /* ---------- Aussehen (GPU-schonend: weiche Radialverläufe statt teurer Live-Blur/Drop-Shadow-Filter) ---------- */
   var css = "" +
     "#lwi{position:fixed;inset:0;z-index:99999;overflow:hidden;color:#fff;font-family:'Nunito Sans',system-ui,'Segoe UI',Arial,sans-serif;" +
     "background:radial-gradient(ellipse 120% 80% at 50% 110%,#3b2c8f 0,transparent 60%),radial-gradient(ellipse 90% 70% at 15% 0%,#1e4d8c 0,transparent 55%),linear-gradient(180deg,#141a48 0%,#25206a 55%,#3a2477 100%);transition:opacity 1.25s ease}" +
     "#lwi.gone{opacity:0;pointer-events:none}" +
     "#lwi canvas.lw-bg{position:absolute;inset:0;width:100%;height:100%}" +
     "#lwi canvas.lw-fx{position:absolute;inset:0;width:100%;height:100%;z-index:20;pointer-events:none}" +
-    "#lwi .lw-aur{position:absolute;left:-20%;right:-20%;height:55%;top:-8%;filter:blur(38px);opacity:.75;mix-blend-mode:screen;pointer-events:none}" +
-    "#lwi .lw-aur i{position:absolute;inset:0;border-radius:50%;animation:lwiAur 14s ease-in-out infinite alternate}" +
-    "#lwi .lw-aur i:nth-child(1){background:radial-gradient(ellipse 45% 30% at 30% 55%,#3dffc2aa,transparent 70%)}" +
-    "#lwi .lw-aur i:nth-child(2){background:radial-gradient(ellipse 40% 26% at 65% 45%,#47b8ffaa,transparent 70%);animation-duration:18s;animation-delay:-6s}" +
-    "#lwi .lw-aur i:nth-child(3){background:radial-gradient(ellipse 35% 22% at 50% 65%,#c98bffaa,transparent 70%);animation-duration:22s;animation-delay:-11s}" +
-    "@keyframes lwiAur{0%{transform:translateX(-8%) skewX(-12deg) scaleY(.9)}50%{transform:translateX(6%) skewX(8deg) scaleY(1.15)}100%{transform:translateX(-3%) skewX(-4deg) scaleY(1)}}" +
+    "#lwi .lw-aur{position:absolute;left:-20%;right:-20%;height:55%;top:-8%;opacity:.72;pointer-events:none;transition:opacity .7s ease}" +
+    "#lwi .lw-aur i{position:absolute;inset:0;border-radius:50%;animation:lwiAur 14s ease-in-out infinite alternate;will-change:transform}" +
+    "#lwi .lw-aur i:nth-child(1){background:radial-gradient(ellipse 46% 34% at 30% 55%,rgba(61,255,194,.36) 0%,rgba(61,255,194,.12) 45%,transparent 75%)}" +
+    "#lwi .lw-aur i:nth-child(2){background:radial-gradient(ellipse 42% 30% at 65% 45%,rgba(71,184,255,.36) 0%,rgba(71,184,255,.12) 45%,transparent 75%);animation-duration:18s;animation-delay:-6s}" +
+    "#lwi .lw-aur i:nth-child(3){background:radial-gradient(ellipse 38% 26% at 50% 65%,rgba(201,139,255,.34) 0%,rgba(201,139,255,.10) 45%,transparent 75%);animation-duration:22s;animation-delay:-11s}" +
+    "#lwi.heroes .lw-aur{opacity:.42}#lwi.heroes .lw-aur i{animation-play-state:paused}" +
+    "@keyframes lwiAur{0%{transform:translate3d(-6%,0,0) scaleY(.92)}50%{transform:translate3d(5%,0,0) scaleY(1.12)}100%{transform:translate3d(-2%,0,0) scaleY(1)}}" +
     "#lwi .lw-top{position:absolute;top:5vh;left:0;right:0;text-align:center;z-index:5;padding:0 16px}" +
     "#lwi .lw-kick{font:800 clamp(11px,1.4vw,14px)/1 'Nunito Sans',system-ui,sans-serif;letter-spacing:.35em;color:#ffd77a}" +
     "#lwi h1{font:700 clamp(34px,6.2vw,74px)/1.02 Fraunces,Georgia,serif;margin:.25em 0 .2em;letter-spacing:-.01em;text-shadow:0 6px 30px #0006}" +
@@ -54,11 +54,11 @@
     "#lwi .lw-ring{position:absolute;left:0;top:0;width:calc(var(--d)*1.9);height:calc(var(--d)*.42);margin:calc(var(--d)*-.21) 0 0 calc(var(--d)*-.95);border-radius:50%;border:3px solid #ffe69e88;transform:rotate(-12deg);pointer-events:none}" +
     "#lwi .lw-ring.back{z-index:5;clip-path:inset(0 0 50% 0)}#lwi .lw-ring.front{z-index:12;clip-path:inset(50% 0 0 0);border-color:#ffe69edd}" +
     "#lwi .lw-sat{position:absolute;left:0;top:0;display:flex;align-items:center;gap:8px;white-space:nowrap;transform:translate(-50%,-50%);pointer-events:auto;cursor:pointer;border:0;background:transparent;padding:4px 12px 4px 4px;border-radius:999px;font-family:inherit;font-weight:700;font-size:clamp(11px,1.3vw,14px);color:#fff;text-shadow:0 2px 8px #0008;transition:background .2s,box-shadow .2s}" +
-    "#lwi .lw-sat b{display:grid;place-items:center;width:clamp(34px,4vw,46px);height:clamp(34px,4vw,46px);border-radius:50%;background:rgba(255,255,255,.18);border:1.5px solid rgba(255,255,255,.55);backdrop-filter:blur(4px);font-size:clamp(17px,2vw,23px);box-shadow:0 4px 18px #0005;transition:transform .2s,border-color .2s,background .2s,box-shadow .2s}" +
+    "#lwi .lw-sat b{display:grid;place-items:center;width:clamp(34px,4vw,46px);height:clamp(34px,4vw,46px);border-radius:50%;background:rgba(255,255,255,.18);border:1.5px solid rgba(255,255,255,.55);font-size:clamp(17px,2vw,23px);box-shadow:0 4px 18px #0005;transition:transform .2s,border-color .2s,background .2s,box-shadow .2s}" +
     "#lwi .lw-sat:hover,#lwi .lw-sat:focus-visible{background:rgba(255,255,255,.16);box-shadow:0 0 20px rgba(96,255,190,.35);outline:none}" +
     "#lwi .lw-sat:hover b,#lwi .lw-sat:focus-visible b{transform:scale(1.12);border-color:#ffe69e;background:rgba(76,240,175,.32);box-shadow:0 0 18px rgba(255,230,158,.55)}" +
     "#lwi .lw-hint{position:absolute;left:0;right:0;bottom:6vh;text-align:center;z-index:5;font-weight:700;font-size:clamp(12px,1.25vw,14px);letter-spacing:.02em;pointer-events:none;opacity:.92}" +
-    "#lwi .lw-hint button{pointer-events:auto;cursor:pointer;display:inline-block;color:#fff;font:inherit;background:#ffffff24;border:1.5px solid rgba(255,236,168,.65);border-radius:99px;padding:.5em 1.15em;backdrop-filter:blur(6px);animation:lwiHint 2.2s ease-in-out infinite;transition:background .2s}" +
+    "#lwi .lw-hint button{pointer-events:auto;cursor:pointer;display:inline-block;color:#fff;font:inherit;background:#ffffff24;border:1.5px solid rgba(255,236,168,.65);border-radius:99px;padding:.5em 1.15em;animation:lwiHint 2.2s ease-in-out infinite;transition:background .2s}" +
     "#lwi .lw-hint button:hover,#lwi .lw-hint button:focus-visible{background:rgba(76,240,175,.3);border-color:#fff;outline:none}" +
     "@keyframes lwiHint{50%{transform:translateY(-6px);background:#ffffff36}}" +
     "#lwi .lw-ctl{position:absolute;right:16px;bottom:16px;z-index:6;display:flex;gap:8px}" +
@@ -66,18 +66,19 @@
     "#lwi .lw-ctl button:hover,#lwi .lw-ctl a:hover{background:#ffffff33}" +
     /* Schrift beim Abflug */
     "#lwi .lw-go{position:absolute;inset:0;display:grid;place-items:center;z-index:24;pointer-events:none;opacity:0;transition:opacity 1.05s ease}" +
-    "#lwi .lw-go div{font:700 clamp(30px,5.5vw,66px)/1.12 Fraunces,Georgia,serif;font-style:italic;text-align:center;padding:0 20px;text-shadow:0 0 28px #a9e6ff,0 0 65px #b79bff,0 6px 26px rgba(10,12,42,.85);transform:scale(.76);transition:transform 2.4s cubic-bezier(.16,.84,.22,1)}" +
+    "#lwi .lw-go div{font:700 clamp(30px,5.5vw,66px)/1.12 Fraunces,Georgia,serif;font-style:italic;text-align:center;padding:0 20px;text-shadow:0 0 28px #a9e6ff,0 0 65px #b79bff,0 6px 26px rgba(10,12,42,.85);transform:scale(.76);transition:transform 2.4s cubic-bezier(.16,.84,.22,1);will-change:transform}" +
     "#lwi .lw-go small{display:block;font-size:.54em;font-style:italic;color:#ffe69e;opacity:.96;margin-bottom:.12em}#lwi.warping .lw-go{opacity:1}#lwi.warping .lw-go div{transform:scale(1.06)}" +
     /* Ausblenden von Text, Planet & Symbolen beim Start der Helden-Szene */
     "#lwi.heroes .lw-top,#lwi.heroes .lw-hint,#lwi.heroes .lw-ctl,#lwi.heroes .lw-sat,#lwi.warping .lw-top,#lwi.warping .lw-hint,#lwi.warping .lw-ctl,#lwi.warping .lw-sat{opacity:0!important;pointer-events:none;transition:opacity .7s ease}" +
     "#lwi.heroes .lw-stage{transition:transform .9s cubic-bezier(.25,.6,.35,1),opacity .75s ease;transform:scale(.52);opacity:0;pointer-events:none}" +
-    /* 16-Bit-Superhelden im großen Vordergrund mit 60-FPS-WebGL-Stoff/Haar-Wellenphysik */
+    "#lwi.heroes .lw-planet,#lwi.heroes .lw-planet .p-surf,#lwi.heroes .lw-planet .p-clouds{animation-play-state:paused}" +
+    /* 16-Bit-Superhelden im großen Vordergrund – ohne teure CSS-Drop-Shadow-/Blur-Filter für echte 60 FPS */
     "#lwi .lw-heroes{position:fixed;inset:0;z-index:18;pointer-events:none;overflow:hidden;perspective:1350px}" +
     "#lwi .lw-hero{--hs:clamp(320px,min(47vw,69vh),570px);position:absolute;left:50%;top:54%;width:var(--hs);height:var(--hs);margin-left:calc(var(--hs)*-.5);margin-top:calc(var(--hs)*-.5);opacity:0;will-change:transform,opacity;transform-style:preserve-3d}" +
-    "#lwi .h-aura{position:absolute;inset:9%;border-radius:50%;pointer-events:none;opacity:0;transition:opacity 1s ease;" +
-    "background:radial-gradient(circle,rgba(122,226,255,.36) 0%,rgba(255,216,118,.22) 42%,rgba(122,226,255,0) 72%);filter:blur(18px);mix-blend-mode:screen}" +
-    "#lwi.heroes .h-aura{opacity:.95}#lwi.fly .h-aura{opacity:.42}" +
-    "#lwi .h-stage{position:relative;width:100%;height:100%;will-change:transform;filter:drop-shadow(0 24px 38px rgba(6,8,34,.78)) drop-shadow(0 0 24px rgba(130,225,255,.28))}" +
+    "#lwi .h-aura{position:absolute;inset:2%;border-radius:50%;pointer-events:none;opacity:0;transition:opacity 1s ease;" +
+    "background:radial-gradient(circle,rgba(122,226,255,.32) 0%,rgba(255,216,118,.18) 32%,rgba(90,175,255,.08) 54%,rgba(122,226,255,0) 72%)}" +
+    "#lwi.heroes .h-aura{opacity:.95}#lwi.fly .h-aura{opacity:.38}" +
+    "#lwi .h-stage{position:relative;width:100%;height:100%;will-change:transform}" +
     "#lwi .h-gl{display:block;width:100%;height:100%;background:transparent}" +
     "@media (max-width:680px){#lwi .lw-stage{top:57%}#lwi .lw-sat span{display:none}#lwi .lw-hint{bottom:12vh}#lwi .lw-hero{--hs:clamp(180px,50vw,285px);top:52%}}" +
     "@media (prefers-reduced-motion:reduce){#lwi *{animation:none!important}}";
@@ -125,8 +126,8 @@
     '<div class="lw-stage"><div class="lw-ring back"></div><button class="lw-planet" type="button" aria-label="Planet anklicken: zur Fortbildung reisen">' + PLANET_SVG + '</button><div class="lw-ring front"></div>' +
     SATS.map(function (s) { var ic = s[2] ? '<img src="' + s[2] + '" alt="" style="width:100%;height:100%;object-fit:cover;border-radius:50%;display:block">' : s[0]; return '<button type="button" class="lw-sat" aria-label="' + s[1] + ': zur Fortbildung"><b>' + ic + '</b><span>' + s[1] + '</span></button>'; }).join("") + '</div>' +
     '<div class="lw-heroes" aria-hidden="true">' +
-      '<div class="lw-hero left"><div class="h-aura"></div><div class="h-stage"><canvas class="h-gl" width="512" height="512"></canvas></div></div>' +
-      '<div class="lw-hero right"><div class="h-aura"></div><div class="h-stage"><canvas class="h-gl" width="512" height="512"></canvas></div></div>' +
+      '<div class="lw-hero left"><div class="h-aura"></div><div class="h-stage"><canvas class="h-gl" width="440" height="440"></canvas></div></div>' +
+      '<div class="lw-hero right"><div class="h-aura"></div><div class="h-stage"><canvas class="h-gl" width="440" height="440"></canvas></div></div>' +
     '</div>' +
     '<canvas class="lw-fx"></canvas>' +
     '<div class="lw-hint"><button type="button" class="lw-hint-btn">👆 Planet oder Symbol anklicken – los geht\'s!</button></div>' +
@@ -141,17 +142,17 @@
   var cvL = heroL.querySelector(".h-gl"), cvR = heroR.querySelector(".h-gl");
   var cv = root.querySelector("canvas.lw-bg"), cx = cv.getContext("2d");
   var cvFx = root.querySelector("canvas.lw-fx"), fx = cvFx.getContext("2d");
-  var W, H, dpr, D;
+  var W, H, dpr, D, fxDirty = false;
   function size() {
-    dpr = Math.min(2, window.devicePixelRatio || 1);
-    W = cv.width = cvFx.width = innerWidth * dpr;
-    H = cv.height = cvFx.height = innerHeight * dpr;
+    dpr = Math.min(1.5, window.devicePixelRatio || 1);
+    W = cv.width = cvFx.width = Math.round(innerWidth * dpr);
+    H = cv.height = cvFx.height = Math.round(innerHeight * dpr);
     D = Math.max(130, Math.min(innerWidth * .28, innerHeight * .32, 310));
     stage.style.setProperty("--d", D + "px");
   }
   size(); addEventListener("resize", size);
 
-  /* ---------- 60-FPS-WebGL-Stoff-, Haar- & Kaffeedampf-Wellenphysik (mit 2D-Fallback) ---------- */
+  /* ---------- 60-FPS-WebGL-Stoff-, Haar- & Kaffeedampf-Wellenphysik (ohne MSAA/Depth-Overhead, vorgewärmt!) ---------- */
   var VS = "attribute vec2 aP; varying vec2 vU; void main(){ vU = vec2(aP.x*.5+.5, .5-aP.y*.5); gl_Position = vec4(aP, 0., 1.); }";
   var FS = [
     "precision mediump float;",
@@ -219,7 +220,7 @@
   function createHeroRenderer(canvas, imgUrl, heroId) {
     var r = { ready: false, gl: null, ctx2d: null, img: new Image(), frame: 1, wind: 1, speed: 5.2, flash: 0 };
     var gl = null;
-    try { gl = canvas.getContext("webgl", { alpha: true, premultipliedAlpha: true, antialias: true }); } catch (e) {}
+    try { gl = canvas.getContext("webgl", { alpha: true, premultipliedAlpha: true, antialias: false, depth: false, stencil: false, powerPreference: "high-performance" }); } catch (e) {}
     if (gl) {
       function sh(type, src) { var s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s); return gl.getShaderParameter(s, gl.COMPILE_STATUS) ? s : null; }
       var vs = sh(gl.VERTEX_SHADER, VS), fs = sh(gl.FRAGMENT_SHADER, FS);
@@ -245,24 +246,6 @@
     }
     if (!r.gl) r.ctx2d = canvas.getContext("2d");
 
-    r.img.decoding = "async";
-    r.img.onload = function () {
-      if (r.gl) {
-        try {
-          var g = r.gl, tex = g.createTexture();
-          g.bindTexture(g.TEXTURE_2D, tex);
-          g.pixelStorei(g.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true);
-          g.texParameteri(g.TEXTURE_2D, g.TEXTURE_WRAP_S, g.CLAMP_TO_EDGE);
-          g.texParameteri(g.TEXTURE_2D, g.TEXTURE_WRAP_T, g.CLAMP_TO_EDGE);
-          g.texParameteri(g.TEXTURE_2D, g.TEXTURE_MIN_FILTER, g.LINEAR);
-          g.texParameteri(g.TEXTURE_2D, g.TEXTURE_MAG_FILTER, g.LINEAR);
-          g.texImage2D(g.TEXTURE_2D, 0, g.RGBA, g.RGBA, g.UNSIGNED_BYTE, r.img);
-          r.ready = true;
-        } catch (e) { r.gl = null; r.ctx2d = canvas.getContext("2d"); r.ready = true; }
-      } else { r.ready = true; }
-    };
-    r.img.src = imgUrl;
-
     r.draw = function (sec) {
       if (!r.ready) return;
       if (r.gl) {
@@ -280,6 +263,26 @@
         c.drawImage(r.img, r.frame * fw, 0, fw, fh, 0, 0, canvas.width, canvas.height);
       }
     };
+
+    r.img.decoding = "async";
+    r.img.onload = function () {
+      if (r.gl) {
+        try {
+          var g = r.gl, tex = g.createTexture();
+          g.bindTexture(g.TEXTURE_2D, tex);
+          g.pixelStorei(g.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true);
+          g.texParameteri(g.TEXTURE_2D, g.TEXTURE_WRAP_S, g.CLAMP_TO_EDGE);
+          g.texParameteri(g.TEXTURE_2D, g.TEXTURE_WRAP_T, g.CLAMP_TO_EDGE);
+          g.texParameteri(g.TEXTURE_2D, g.TEXTURE_MIN_FILTER, g.LINEAR);
+          g.texParameteri(g.TEXTURE_2D, g.TEXTURE_MAG_FILTER, g.LINEAR);
+          g.texImage2D(g.TEXTURE_2D, 0, g.RGBA, g.RGBA, g.UNSIGNED_BYTE, r.img);
+          r.ready = true;
+          /* Shader & GPU-Textur sofort vorwärmen, bevor der Nutzer klickt -> 0 ms Klick-Verzögerung! */
+          r.draw(0);
+        } catch (e) { r.gl = null; r.ctx2d = canvas.getContext("2d"); r.ready = true; }
+      } else { r.ready = true; }
+    };
+    r.img.src = imgUrl;
     return r;
   }
 
@@ -347,23 +350,16 @@
     cx.restore();
   }
 
-  /* ---------- Helden-Choreografie (100 % flüssig, ZERO Geisterbilder!) ---------- */
+  /* ---------- Helden-Choreografie (exakt rAF-synchronisiert – kein Sprung nach Klick!) ---------- */
   var heroStart = 0, lastDustT = 0, lastWindT = 0, didSwirl = false, didBoom = false;
   function updateHeroes(now) {
     if (!heroStart) return;
-    var el = now - heroStart;
+    if (heroStart < 0) heroStart = now;
+    var el = Math.max(0, now - heroStart);
     var sec = el / 1000;
     var mob = innerWidth <= 680;
     var spread = Math.min(innerWidth * (mob ? .25 : .225), mob ? 125 : 295);
     var baseY = innerHeight * (mob ? .02 : .01);
-
-    /* Zeitachse (~8,5 s – ultra-ruhig, flüssig, kinoreif):
-       0 – 1750 ms    : Federweicher bogenförmiger Einflug (easeOutQuint), Haare & Capes wehen live im Fahrtwind
-       1750 – 3750 ms : Großer Vordergrund-Moment (~2,0 s) – echte 60-FPS-Wellen in Haar, Cape & Kaffeedampf + sanftes Schweben
-       3750 – 4500 ms : Knackig-sanfte 3D-Drehung mit goldener Wind-Spirale (Front -> 3/4-Rückansicht, KEIN Doppelbild!)
-       4500 – 5400 ms : Souveräner Blick über die Schulter (~0,90 s) mit 60-FPS-wehendem Haar & Cape
-       5400 – 5850 ms : Kurzer Anlauf-Schwung + goldener Schallwellen-Ring -> Abflugpose (Frame 3)
-       5850 – 8150 ms : Geschwungener Bézier-Abflug mit realistischer 3D-Tiefen-Perspektive & glühenden Lichtspuren */
 
     var hoverWeight = smoothstep(el / 1500) * (1 - smoothstep((el - 5450) / 550));
     var hoverYL = (Math.sin(el * .0022) * 10 + Math.sin(el * .0039 + .8) * 2.5) * hoverWeight;
@@ -375,7 +371,6 @@
     var frame = 1, windAmp = 1.0, windSpd = 5.4, flash = 0;
 
     if (el < 1750) {
-      /* Phase 1: Federweicher bogenförmiger Einflug */
       var p1 = clamp01(el / 1750);
       var e1 = easeOutQuint(p1);
       var e1y = easeOutCubic(p1);
@@ -396,7 +391,6 @@
       windAmp = lerp(1.45, 1.05, e1);
       windSpd = lerp(8.2, 5.4, e1);
     } else if (el < 3750) {
-      /* Phase 2: Vordergrund-Heldenmoment – sanftes Schweben, lebendiger Wind */
       var t2 = (el - 1750) / 1000;
       lx = -spread + Math.sin(t2 * 1.2) * 5.5;
       rx = spread - Math.sin(t2 * 1.2 + .65) * 5.5;
@@ -410,7 +404,6 @@
       rry = -Math.sin(t2 * 1.3 + .5) * 4.5;
       lOp = rOp = 1;
       frame = 1;
-      /* Natürliche sanfte Windböen über die 60-FPS-Wellenamplitude */
       windAmp = .95 + .38 * Math.sin(t2 * 2.4);
       windSpd = 5.4 + 1.1 * Math.sin(t2 * 1.9);
       if (now - lastDustT > 165) {
@@ -420,7 +413,6 @@
       }
       if (now - lastWindT > 420) { lastWindT = now; spawnWind(); }
     } else if (el < 4500) {
-      /* Phase 3a: Saubere 3D-Drehung mit goldener Wind-Spirale (Front -> 3/4-Rückansicht, 0 % Geisterbilder!) */
       var p3 = clamp01((el - 3750) / 750);
       var drift3 = easeInOutSine(p3);
       lx = lerp(-spread, -spread * .89, drift3);
@@ -434,7 +426,6 @@
         spawnSwirl(.5 + rx / innerWidth, .53 + ry / innerHeight, -1);
       }
       if (p3 < .47) {
-        /* Sanft auf 85° Kante eindrehen (noch reines Frame 1!) */
         var u = easeInQuad(p3 / .47);
         frame = 1;
         lry = lerp(0, 85, u);
@@ -444,7 +435,6 @@
         rrot = lerp(-breezeSway, -4, u);
         flash = Math.pow(u, 3) * .55;
       } else {
-        /* Exakt auf der Kante sauber auf Frame 2 wechseln & weich aufdrehen! */
         var v = easeOutCubic((p3 - .47) / .53);
         frame = 2;
         lry = lerp(-85, 0, v);
@@ -456,7 +446,6 @@
       }
       windAmp = 1.35; windSpd = 7.4;
     } else if (el < 5400) {
-      /* Phase 3b: Ruhiger Blick über die Schulter (~0,90 s) mit 60-FPS-wehendem Haar & Cape */
       var w = easeInOutSine((el - 4500) / 900);
       lx = lerp(-spread * .89, -spread * .83, w);
       rx = lerp(spread * .89, spread * .83, w);
@@ -477,13 +466,11 @@
         spawnDust(.5 + rx / innerWidth, .55 + ry / innerHeight, 1, false);
       }
     } else if (el < 5850) {
-      /* Phase 3c: Kurzer Anlauf-Schwung (Anticipation) -> goldener Schallwellen-Ring + Frame 3 (Flugpose)! */
       var pL = clamp01((el - 5400) / 450);
       lx = -spread * .83;
       rx = spread * .83;
       lOp = rOp = 1;
       if (pL < .52) {
-        /* Sanftes Absenken zum Abstoß */
         var a = easeInOutSine(pL / .52);
         frame = 2;
         ly = lerp(baseY - 22, baseY - 4, a) + hoverYL;
@@ -496,7 +483,6 @@
         windAmp = 1.25; windSpd = 7.0;
         flash = Math.pow(a, 3) * .32;
       } else {
-        /* Dynamischer Abstoß in Frame 3 + Schallwellen-Ring! */
         var b = easeOutCubic((pL - .52) / .48);
         if (!didBoom) {
           didBoom = true;
@@ -517,7 +503,6 @@
         flash = Math.pow(1 - b, 2) * .45;
       }
     } else {
-      /* Phase 4 (5850 – 8150 ms): Geschwungener Bézier-Abflug mit optischer Tiefen-Perspektive & Lichtspuren */
       var p4 = clamp01((el - 5850) / 2300);
       var prog = p4 * p4 * (1.38 - .38 * p4);
       var startX = spread * .83;
@@ -546,8 +531,8 @@
         var bootDx = 54 * lsc, bootDy = 66 * lsc;
         trailL.push({ x: (.5 * innerWidth + lx - bootDx) * dpr, y: (.54 * innerHeight + ly + bootDy) * dpr, w: 18 * lsc, a: lOp });
         trailR.push({ x: (.5 * innerWidth + rx + bootDx) * dpr, y: (.54 * innerHeight + ry + bootDy) * dpr, w: 18 * lsc, a: rOp });
-        if (trailL.length > 22) trailL.shift();
-        if (trailR.length > 22) trailR.shift();
+        if (trailL.length > 20) trailL.shift();
+        if (trailR.length > 20) trailR.shift();
         if (now - lastDustT > 36) {
           lastDustT = now;
           spawnDust(.5 + (lx - bootDx) / innerWidth, .54 + (ly + bootDy) / innerHeight, 2, true);
@@ -574,26 +559,34 @@
     stgR.style.transform = "rotateY(" + rry.toFixed(2) + "deg)";
   }
 
-  /* ---------- Sterne, Warp, Vordergrund-FX (Wind, Dreh-Spiralen, Schallwellen) ---------- */
-  var stars = []; for (var i = 0; i < 260; i++) stars.push({ x: Math.random(), y: Math.random(), r: Math.random() * 1.3 + .3, p: Math.random() * 6.3, s: Math.random() * .8 + .3 });
+  /* ---------- Sterne (schnelles fillRect statt 260 arc()-Pfaden), Warp & FX ---------- */
+  var stars = []; for (var i = 0; i < 210; i++) stars.push({ x: Math.random(), y: Math.random(), r: Math.random() * 1.4 + .6, p: Math.random() * 6.3, s: Math.random() * .8 + .3 });
   var shoot = null, warpT = 0, streaks = [];
   function drawSky(t) {
     cx.clearRect(0, 0, W, H);
-    fx.clearRect(0, 0, W, H);
-    for (var i = 0; i < stars.length; i++) { var s = stars[i], a = .35 + .65 * Math.abs(Math.sin(t / 1000 * s.s + s.p));
-      cx.fillStyle = "rgba(235,240,255," + a + ")"; cx.beginPath(); cx.arc(s.x * W, s.y * H, s.r * dpr, 0, 7); cx.fill(); }
+    /* Sterne ultraschnell per fillRect zeichnen */
+    for (var i = 0; i < stars.length; i++) {
+      var s = stars[i], a = .35 + .65 * Math.abs(Math.sin(t * .001 * s.s + s.p));
+      var sr = s.r * dpr * 1.55;
+      cx.fillStyle = "rgba(235,240,255," + a.toFixed(2) + ")";
+      cx.fillRect(s.x * W, s.y * H, sr, sr);
+    }
     if (!shoot && !heroStart && Math.random() < .004) shoot = { x: Math.random() * W * .7, y: Math.random() * H * .35, l: 0 };
     if (shoot) { shoot.l += 1; var len = 120 * dpr, px = shoot.x + shoot.l * 9 * dpr, py = shoot.y + shoot.l * 4 * dpr;
       var g = cx.createLinearGradient(px, py, px - len, py - len * .45); g.addColorStop(0, "rgba(255,255,255,.9)"); g.addColorStop(1, "rgba(255,255,255,0)");
       cx.strokeStyle = g; cx.lineWidth = 2 * dpr; cx.beginPath(); cx.moveTo(px, py); cx.lineTo(px - len, py - len * .45); cx.stroke(); if (shoot.l > 50) shoot = null; }
-    if (warpT) { var p = Math.min(1, (t - warpT) / 2600), sp = p * p, ccx = W / 2, ccy = H * .48, R = Math.hypot(W, H);
-      if (!streaks.length) for (var k = 0; k < 260; k++) streaks.push({ a: Math.random() * 6.3, d: Math.random() * R * .4 + 10, v: Math.random() * .85 + .4, c: Math.random() < .35 ? "255,227,160" : "205,235,255" });
+    if (warpT) {
+      if (warpT < 0) warpT = t;
+      var p = Math.min(1, (t - warpT) / 2600), sp = p * p, ccx = W / 2, ccy = H * .48, R = Math.hypot(W, H);
+      if (!streaks.length) for (var k = 0; k < 210; k++) streaks.push({ a: Math.random() * 6.3, d: Math.random() * R * .4 + 10, v: Math.random() * .85 + .4, c: Math.random() < .35 ? "255,227,160" : "205,235,255" });
       cx.fillStyle = "rgba(18,22,66," + (.14 + sp * .44) + ")"; cx.fillRect(0, 0, W, H);
-      streaks.forEach(function (s) { var d0 = s.d; s.d += (2.5 + sp * 102) * s.v * dpr; if (s.d > R) s.d = Math.random() * 40 + 5;
-        cx.strokeStyle = "rgba(" + s.c + "," + (.25 + sp * .68) + ")"; cx.lineWidth = (1.0 + sp * 2.4) * dpr; cx.beginPath();
-        cx.moveTo(ccx + Math.cos(s.a) * d0, ccy + Math.sin(s.a) * d0); cx.lineTo(ccx + Math.cos(s.a) * s.d, ccy + Math.sin(s.a) * s.d); cx.stroke(); }); }
+      for (var sk = 0; sk < streaks.length; sk++) {
+        var st0 = streaks[sk], d0 = st0.d; st0.d += (2.5 + sp * 102) * st0.v * dpr; if (st0.d > R) st0.d = Math.random() * 40 + 5;
+        cx.strokeStyle = "rgba(" + st0.c + "," + (.25 + sp * .68).toFixed(2) + ")"; cx.lineWidth = (1.0 + sp * 2.4) * dpr;
+        cx.beginPath(); cx.moveTo(ccx + Math.cos(st0.a) * d0, ccy + Math.sin(st0.a) * d0); cx.lineTo(ccx + Math.cos(st0.a) * st0.d, ccy + Math.sin(st0.a) * st0.d); cx.stroke();
+      }
+    }
 
-    /* Sanfte kosmische Wind-Schlieren hinter den Helden */
     for (var wi = windLines.length - 1; wi >= 0; wi--) {
       var wl = windLines[wi]; wl.x += wl.vx;
       if (wl.x - wl.len > W) { windLines.splice(wi, 1); continue; }
@@ -603,61 +596,62 @@
       wg.addColorStop(1, "rgba(255,244,200,0)");
       cx.strokeStyle = wg; cx.lineWidth = 2 * dpr; cx.lineCap = "round";
       cx.beginPath();
-      for (var s = 0; s <= 12; s++) {
-        var fx0 = wl.x - wl.len + (wl.len * s / 12);
-        var fy0 = wl.y + Math.sin(s * .6 + wl.ph + t * .005) * wl.amp;
-        if (s === 0) cx.moveTo(fx0, fy0); else cx.lineTo(fx0, fy0);
+      for (var s0 = 0; s0 <= 10; s0++) {
+        var fx0 = wl.x - wl.len + (wl.len * s0 / 10);
+        var fy0 = wl.y + Math.sin(s0 * .7 + wl.ph + t * .005) * wl.amp;
+        if (s0 === 0) cx.moveTo(fx0, fy0); else cx.lineTo(fx0, fy0);
       }
       cx.stroke();
     }
 
-    /* Glühende Flug-Leuchtspuren */
     if (trailL.length > 1) drawRibbon(trailL);
     if (trailR.length > 1) drawRibbon(trailR);
 
-    /* 16-Bit-Pixel-Glitzer */
     for (var j = dust.length - 1; j >= 0; j--) {
       var q = dust[j]; q.life++; q.x += q.vx; q.y += q.vy; q.vx *= .97; q.vy *= .97;
       if (q.life >= q.max) { dust.splice(j, 1); continue; }
       var al = Math.sin((q.life / q.max) * Math.PI);
-      cx.fillStyle = "rgba(" + q.c + "," + (al * .92).toFixed(3) + ")";
+      cx.fillStyle = "rgba(" + q.c + "," + (al * .92).toFixed(2) + ")";
       var sz = q.sz * (1 - q.life / q.max * .35);
       cx.fillRect(Math.round(q.x - sz / 2), Math.round(q.y - sz / 2), Math.ceil(sz), Math.ceil(sz));
     }
 
-    /* Goldene Wind-Spiralen beim Umdrehen (auf Vordergrund-Canvas lw-fx) */
-    for (var si = swirls.length - 1; si >= 0; si--) {
-      var sw = swirls[si]; sw.life++;
-      if (sw.life >= sw.max) { swirls.splice(si, 1); continue; }
-      var sp0 = sw.life / sw.max, sa = Math.sin(sp0 * Math.PI);
-      fx.save(); fx.translate(sw.x, sw.y); fx.lineCap = "round";
-      for (var k = 0; k < 3; k++) {
-        var rX = (78 + k * 28) * dpr * (.7 + sp0 * .5);
-        var rY = (24 + k * 10) * dpr;
-        var yOff = (-65 + k * 65) * dpr;
-        var a0 = sw.dir * (sp0 * 5.2 + k * 1.4);
-        fx.strokeStyle = k === 1 ? "rgba(255,232,152," + (sa * .72).toFixed(3) + ")" : "rgba(130,232,255," + (sa * .55).toFixed(3) + ")";
-        fx.lineWidth = (4.5 - k * .8) * dpr;
-        fx.beginPath();
-        fx.ellipse(0, yOff, rX, rY, sw.dir * -.16, a0, a0 + 2.3);
-        fx.stroke();
+    /* Vordergrund-FX-Canvas nur bei Bedarf leeren/zeichnen (spart 50% Fill-Rate!) */
+    if (swirls.length || rings.length) {
+      fx.clearRect(0, 0, W, H);
+      fxDirty = true;
+      for (var si = swirls.length - 1; si >= 0; si--) {
+        var sw = swirls[si]; sw.life++;
+        if (sw.life >= sw.max) { swirls.splice(si, 1); continue; }
+        var sp0 = sw.life / sw.max, sa = Math.sin(sp0 * Math.PI);
+        fx.save(); fx.translate(sw.x, sw.y); fx.lineCap = "round";
+        for (var k2 = 0; k2 < 3; k2++) {
+          var rX = (78 + k2 * 28) * dpr * (.7 + sp0 * .5);
+          var rY = (24 + k2 * 10) * dpr;
+          var yOff = (-65 + k2 * 65) * dpr;
+          var a0 = sw.dir * (sp0 * 5.2 + k2 * 1.4);
+          fx.strokeStyle = k2 === 1 ? "rgba(255,232,152," + (sa * .72).toFixed(2) + ")" : "rgba(130,232,255," + (sa * .55).toFixed(2) + ")";
+          fx.lineWidth = (4.5 - k2 * .8) * dpr;
+          fx.beginPath(); fx.ellipse(0, yOff, rX, rY, sw.dir * -.16, a0, a0 + 2.3); fx.stroke();
+        }
+        fx.restore();
       }
-      fx.restore();
-    }
-
-    /* Gold-Cyan-Schallwellen-Ringe beim Abstoß (auf Vordergrund-Canvas lw-fx) */
-    for (var ri = rings.length - 1; ri >= 0; ri--) {
-      var rg = rings[ri]; rg.life++;
-      if (rg.life >= rg.max) { rings.splice(ri, 1); continue; }
-      var rp = rg.life / rg.max, re = easeOutCubic(rp), rad = lerp(rg.r, rg.maxR, re), ra = (1 - rp) * (1 - rp);
-      fx.save();
-      fx.strokeStyle = "rgba(130,236,255," + (ra * .75).toFixed(3) + ")";
-      fx.lineWidth = (6 * (1 - rp) + 1.5) * dpr;
-      fx.beginPath(); fx.ellipse(rg.x, rg.y, rad, rad * .62, 0, 0, 6.283); fx.stroke();
-      fx.strokeStyle = "rgba(255,235,160," + (ra * .85).toFixed(3) + ")";
-      fx.lineWidth = (3 * (1 - rp) + 1) * dpr;
-      fx.beginPath(); fx.ellipse(rg.x, rg.y, rad * .82, rad * .5, 0, 0, 6.283); fx.stroke();
-      fx.restore();
+      for (var ri = rings.length - 1; ri >= 0; ri--) {
+        var rg = rings[ri]; rg.life++;
+        if (rg.life >= rg.max) { rings.splice(ri, 1); continue; }
+        var rp = rg.life / rg.max, re = easeOutCubic(rp), rad = lerp(rg.r, rg.maxR, re), ra = (1 - rp) * (1 - rp);
+        fx.save();
+        fx.strokeStyle = "rgba(130,236,255," + (ra * .75).toFixed(2) + ")";
+        fx.lineWidth = (6 * (1 - rp) + 1.5) * dpr;
+        fx.beginPath(); fx.ellipse(rg.x, rg.y, rad, rad * .62, 0, 0, 6.283); fx.stroke();
+        fx.strokeStyle = "rgba(255,235,160," + (ra * .85).toFixed(2) + ")";
+        fx.lineWidth = (3 * (1 - rp) + 1) * dpr;
+        fx.beginPath(); fx.ellipse(rg.x, rg.y, rad * .82, rad * .5, 0, 0, 6.283); fx.stroke();
+        fx.restore();
+      }
+    } else if (fxDirty) {
+      fx.clearRect(0, 0, W, H);
+      fxDirty = false;
     }
   }
 
@@ -667,7 +661,7 @@
       var inner = i % 2 === 0, rx = Math.min(D * (inner ? 1.05 : 1.55), innerWidth / 2 - (inner ? 40 : 26)), ry = D * (inner ? .36 : .52), sp = inner ? 1 / 16000 : 1 / 24000;
       var ang = t * sp * 6.283 * (inner ? 1 : -1) + i / n * 6.283, x = Math.cos(ang) * rx, y = Math.sin(ang) * ry - Math.cos(ang) * D * .12;
       var front = Math.sin(ang) > 0, sc = .82 + .25 * (Math.sin(ang) + 1) / 2;
-      var el = sats[i]; el.style.transform = "translate(" + x + "px," + y + "px) translate(-50%,-50%) scale(" + sc + ")";
+      var el = sats[i]; el.style.transform = "translate3d(" + x.toFixed(1) + "px," + y.toFixed(1) + "px,0) translate(-50%,-50%) scale(" + sc.toFixed(3) + ")";
       el.style.zIndex = front ? 15 : 2; el.style.opacity = front ? 1 : .55;
     }
   }
@@ -675,7 +669,7 @@
   function loop(t) { drawSky(t); if (!heroStart) drawSats(calm ? 0 : t); else updateHeroes(t); raf = requestAnimationFrame(loop); }
   raf = requestAnimationFrame(loop);
 
-  /* ---------- Sphärenklang & 16-Bit-Heldenfanfare (Web Audio) ---------- */
+  /* ---------- Sphärenklang & 16-Bit-Heldenfanfare (schnelle Hall-Erzeugung ohne Klick-Ruckler) ---------- */
   var ac = null, master, verb, bus, on = true, timers = [];
   try { on = localStorage.getItem("lwf-sound") !== "0"; } catch (e) {}
   var sndBtn = root.querySelector(".lw-snd");
@@ -685,9 +679,10 @@
     if (!ac) {
       var AC = window.AudioContext || window.webkitAudioContext; if (!AC) return null;
       ac = new AC(); master = ac.createGain(); master.gain.value = .9; master.connect(ac.destination);
-      verb = ac.createConvolver(); var len = ac.sampleRate * 3.5, ir = ac.createBuffer(2, len, ac.sampleRate);
-      for (var c = 0; c < 2; c++) { var d = ir.getChannelData(c); for (var i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 2.6); }
-      verb.buffer = ir; var vg = ac.createGain(); vg.gain.value = .55; verb.connect(vg).connect(master);
+      verb = ac.createConvolver(); var len = Math.floor(ac.sampleRate * 1.4), ir = ac.createBuffer(2, len, ac.sampleRate);
+      var mul = Math.exp(-4.2 / len);
+      for (var c = 0; c < 2; c++) { var d = ir.getChannelData(c), env = 1; for (var i = 0; i < len; i++) { d[i] = (Math.random() * 2 - 1) * env; env *= mul; } }
+      verb.buffer = ir; var vg = ac.createGain(); vg.gain.value = .52; verb.connect(vg).connect(master);
       bus = ac.createGain(); bus.gain.value = 0; bus.connect(master); bus.connect(verb);
     }
     if (ac.state === "suspended") ac.resume();
@@ -750,10 +745,10 @@
     if (fast || calm) { done(); return; }
     stopAmb(1.4);
     root.classList.add("heroes");
-    heroStart = performance.now();
+    heroStart = -1;
     heroFanfare();
     seqTimers.push(setTimeout(function () { turnWhoosh(); }, 3780));
-    seqTimers.push(setTimeout(function () { root.classList.add("fly"); warpT = performance.now(); warpSnd(); }, 5620));
+    seqTimers.push(setTimeout(function () { root.classList.add("fly"); warpT = -1; warpSnd(); }, 5620));
     seqTimers.push(setTimeout(function () { root.classList.add("warping"); }, 6400));
     seqTimers.push(setTimeout(done, 8650));
   }
