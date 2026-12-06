@@ -233,7 +233,7 @@ body.beamer .beamexit:hover{background:rgba(58,11,63,.95)}
 <canvas id="fx" aria-hidden="true"></canvas>
 <button class="beamexit" id="beamExit">✕ Beamer-Modus beenden</button>
 <div class="page"><main class="band">
-<a class="back" href="https://brian19jaeger79-del.github.io/demo/#sonstiges">← Herr Jaegers Lerngalaxie</a>
+<a class="back" href="https://brian19jaeger79-del.github.io/#sonstiges">← Herr Jaegers Lerngalaxie</a>
 
 <div class="top">
 <div class="bar">
@@ -494,10 +494,24 @@ function fxLoop(){
 }
 
 /* ---------- Walzen ---------- */
+/* Walzen werden "virtuell" gezeichnet: nur die ~9 gerade sichtbaren Felder existieren und werden
+   bei jedem Bild neu beschriftet. So gibt es keinen riesigen Streifen mehr, den der Browser im
+   Beamer-Modus (vergrößert) nicht schnell genug zeichnen kann – die Namen sind immer sichtbar. */
+const POOL=9;
 const hOf=el=>{const d=el.firstElementChild;return d?(d.offsetHeight||80):80};
-const cOf=(el,i)=>el.parentElement.clientHeight/2-hOf(el)/2-i*hOf(el);
-function place(el,i,dur,ease){el.style.transition=dur?`transform ${dur}s ${ease}`:"none";el.style.transform=`translateY(${cOf(el,i)}px)`}
-function fill(el,arr,hit){el.innerHTML=arr.map((n,i)=>`<div${i===hit?' class="hit"':''}>${esc(n)}</div>`).join("")}
+function bez(str){const m=/cubic-bezier\(([^)]+)\)/.exec(str||"");if(!m)return t=>t;const [x1,y1,x2,y2]=m[1].split(",").map(Number);
+  const B=(t,a,b)=>3*a*t*(1-t)*(1-t)+3*b*t*t*(1-t)+t*t*t;
+  return x=>{if(x<=0)return 0;if(x>=1)return 1;let lo=0,hi=1,t=x;for(let k=0;k<40;k++){t=(lo+hi)/2;if(B(t,x1,x2)<x)lo=t;else hi=t;}return B(t,y1,y2);};}
+function draw(el){const arr=el._arr||[],h=hOf(el),pos=el._pos||0,start=Math.floor(pos)-Math.floor(POOL/2);
+  const kids=el.children;for(let k=0;k<kids.length;k++){const i=start+k,d=kids[k];d.textContent=arr[i]!=null?arr[i]:"";d.className=i===el._hit?"hit":"";}
+  el.style.transform=`translateY(${el.parentElement.clientHeight/2-h/2-(pos-start)*h}px)`;}
+function fill(el,arr,hit){el._arr=arr;el._hit=hit;if(el.children.length!==POOL)el.innerHTML="<div></div>".repeat(POOL);el._pos=el._pos||0;draw(el)}
+function place(el,i,dur,ease){cancelAnimationFrame(el._raf);el.style.transition="none";
+  if(!dur){el._pos=i;draw(el);return;}
+  const from=el._pos||0,f=bez(ease),t0=performance.now(),ms=dur*1000;
+  const step=now=>{const p=Math.min(1,(now-t0)/ms);el._pos=from+(i-from)*f(p);draw(el);if(p<1)el._raf=requestAnimationFrame(step);};
+  el._raf=requestAnimationFrame(step);}
+addEventListener("resize",()=>{[R1,R2].forEach(el=>el&&el._arr&&draw(el))});
 function updateWindow(){$("slotTask").hidden=!tasksOn();$("win").classList.toggle("two",tasksOn())}
 function showStatic(){
   updateWindow();
@@ -526,13 +540,13 @@ function spin(){
   let task=null,W2=0;
   if(tasksOn()){const AT=activeTasks();task=AT[rnd(AT.length)];const s2=noRepeat(AT,59);s2.push(pickNot(AT,[task,s2[s2.length-1]]));s2.push(task);s2.push(pickNot(AT,[task]));W2=s2.length-2;fill(R2,s2,W2);place(R2,0)}
   void R1.offsetHeight;
-  const trk=[{el:R1,c0:cOf(R1,0),h:hOf(R1),last:0}];if(task)trk.push({el:R2,c0:cOf(R2,0),h:hOf(R2),last:0});
+  const trk=[{el:R1,last:0}];if(task)trk.push({el:R2,last:0});
   const D=reduce?.3:7,D2=reduce?.3:8;
   setTimeout(()=>{
     place(R1,nudge?W-1:W,D,"cubic-bezier(.08,.55,.04,1)");
     if(task)place(R2,W2,D2,"cubic-bezier(.08,.55,.04,1)");
     whoosh();
-    const track=()=>{if(!spinning)return;trk.forEach(r=>{try{const m=new DOMMatrixReadOnly(getComputedStyle(r.el).transform);const idx=Math.round((r.c0-m.m42)/r.h);if(idx!==r.last){r.last=idx;tick()}}catch(e){}});requestAnimationFrame(track)};
+    const track=()=>{if(!spinning)return;trk.forEach(r=>{const idx=Math.round(r.el._pos||0);if(idx!==r.last){r.last=idx;tick()}});requestAnimationFrame(track)};
     requestAnimationFrame(track);
     let t1=D*1000+100;
     if(nudge){
@@ -783,7 +797,7 @@ showStatic();render();showTeams();
     const top=document.querySelector(".top").offsetHeight,res=document.getElementById("result").offsetHeight||80;
     const avail=innerHeight-top-res*1.6-80,h=cab.offsetHeight,w=cab.offsetWidth;
     const z=Math.max(1,Math.min(2.2,avail/h,(innerWidth-40)/w));
-    body.style.setProperty("--bz",z.toFixed(3));body.style.setProperty("--rz",Math.min(1.6,Math.max(1,z*.9)).toFixed(3));};
+    body.style.setProperty("--bz",z.toFixed(3));body.style.setProperty("--rz",Math.min(1.6,Math.max(1,z*.9)).toFixed(3));[document.getElementById("reel"),document.getElementById("reel2")].forEach(el=>el&&el._arr&&draw(el));};
   const on=()=>{body.classList.add("beamer");try{const d=document.documentElement;(d.requestFullscreen||d.webkitRequestFullscreen).call(d);}catch(e){}scrollTo(0,0);setTimeout(fit,60);setTimeout(fit,400);};
   const off=()=>{body.classList.remove("beamer");try{if(document.fullscreenElement||document.webkitFullscreenElement)(document.exitFullscreen||document.webkitExitFullscreen).call(document);}catch(e){}};
   btn.addEventListener("click",()=>body.classList.contains("beamer")?off():on());

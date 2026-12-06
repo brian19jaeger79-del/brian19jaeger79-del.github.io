@@ -1,6 +1,6 @@
 /* Herr Jaegers Lernwelt – gemeinsamer Werkzeugkasten für die Unterrichts-Werkzeuge
    (Englisch- und Sport-Seiten). Einbinden mit:
-   <script src="/demo/er-config.js"></script><script src="/demo/lib/lw-kit.js"></script>
+   <script src="/er-config.js"></script><script src="/lib/lw-kit.js"></script>
    Enthält: iPad-Schutz, Klänge (ohne Dateien), Vorlesen, Speicher, Klassen aus dem
    Freiwilligen-Automaten, QR-Codes, Datenaustausch über das gemeinsame Apps Script. */
 (function () {
@@ -167,45 +167,87 @@
     ".lw-help-btn b{display:inline-grid;place-items:center;width:26px;height:26px;border-radius:50%;background:#14223a;color:#fff;font-size:15px}" +
     ".lw-help{position:fixed;inset:0;z-index:9001;display:none;align-items:center;justify-content:center;padding:16px;background:rgba(8,14,28,.62);-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px)}" +
     ".lw-help.on{display:flex}" +
-    ".lw-help .box{width:min(680px,100%);max-height:88vh;overflow:auto;background:#fffdf8;color:#1b2638;border-radius:22px;padding:24px 26px;box-shadow:0 30px 80px rgba(0,0,0,.45);font:16px/1.55 system-ui,-apple-system,sans-serif;text-align:left}" +
+    ".lw-help .box{display:flex;flex-direction:column;width:min(680px,100%);max-height:85vh;overflow:hidden;background:#fffdf8;color:#1b2638;border-radius:22px;padding:0;box-shadow:0 30px 80px rgba(0,0,0,.45);font:16px/1.55 system-ui,-apple-system,sans-serif;text-align:left}" +
+    ".lw-help .hhead{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;padding:20px 24px 12px;border-bottom:1px solid #ece4d4;flex:0 0 auto}" +
+    ".lw-help .hbody{flex:1 1 auto;min-height:0;overflow:auto;padding:14px 24px 16px}" +
+    ".lw-help .hfoot{flex:0 0 auto;padding:12px 24px 16px;border-top:1px solid #ece4d4;background:#fffdf8;display:flex;justify-content:flex-end}" +
     ".lw-help h2{margin:0 0 4px;font:800 24px/1.2 system-ui,-apple-system,sans-serif;color:#1b2638}" +
-    ".lw-help .sub{color:#667085;margin:0 0 14px}" +
+    ".lw-help .sub{color:#667085;margin:0}" +
     ".lw-help ol{counter-reset:s;list-style:none;padding:0;margin:0 0 14px}" +
     ".lw-help ol li{counter-increment:s;position:relative;padding:10px 12px 10px 52px;margin:8px 0;background:#f4efe4;border-radius:14px}" +
     ".lw-help ol li::before{content:counter(s);position:absolute;left:12px;top:10px;width:28px;height:28px;border-radius:50%;background:#1b2638;color:#fff;display:grid;place-items:center;font-weight:800}" +
     ".lw-help h3{font:800 17px system-ui,-apple-system,sans-serif;margin:16px 0 6px;color:#1b2638}" +
     ".lw-help ul{margin:0;padding-left:20px}.lw-help li{margin:3px 0}" +
-    ".lw-help .x{float:right;border:0;background:#eee6d6;border-radius:999px;width:38px;height:38px;font-size:18px;cursor:pointer;color:#1b2638}" +
-    ".lw-help .ok{display:block;margin:18px 0 0 auto;border:0;border-radius:14px;background:#1b2638;color:#fff;font:800 16px system-ui,-apple-system,sans-serif;padding:12px 22px;cursor:pointer}" +
+    ".lw-help .x{flex:0 0 auto;border:0;background:#eee6d6;border-radius:999px;width:38px;height:38px;font-size:18px;cursor:pointer;color:#1b2638}" +
+    ".lw-help .ok{display:inline-flex;align-items:center;justify-content:center;margin:0;border:0;border-radius:14px;background:#1b2638;color:#fff;font:800 16px system-ui,-apple-system,sans-serif;padding:11px 22px;cursor:pointer}" +
     ".lw-choose{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:18px 0}" +
     ".lw-choose button{display:flex;flex-direction:column;align-items:flex-start;gap:6px;text-align:left;padding:20px;border-radius:20px;border:0;background:#fff;color:#1b2638;font:600 15px/1.45 system-ui,-apple-system,sans-serif;cursor:pointer;box-shadow:0 12px 30px rgba(0,0,0,.18);transition:transform .12s}" +
     ".lw-choose button:active{transform:scale(.98)}" +
     ".lw-choose button big{font-size:40px;line-height:1}.lw-choose button b{font:800 20px system-ui,-apple-system,sans-serif}.lw-choose button span{color:#667085}" +
     ".lw-steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px;margin:10px 0 6px}" +
+    ".lw-steps.lw-steps-4{grid-template-columns:repeat(2,minmax(0,1fr))}" +
     ".lw-steps div{background:rgba(255,255,255,.92);color:#1b2638;border-radius:16px;padding:12px 14px;font:14.5px/1.45 system-ui,-apple-system,sans-serif}" +
     ".lw-steps div b{display:block;font:800 15px system-ui,-apple-system,sans-serif;margin-bottom:2px}" +
     ".lw-setup{background:#fff4d6;color:#3d2e00;border:2px dashed #e0a106;border-radius:16px;padding:14px 18px;margin:16px 0;font:15px/1.5 system-ui,-apple-system,sans-serif;text-align:left}" +
     ".lw-setup b{color:#3d2e00}.lw-setup ol{margin:8px 0 0;padding-left:22px}.lw-setup a{color:#1d5fd0}" +
-    "@media(max-width:620px){.lw-choose{grid-template-columns:1fr}.lw-help-btn span{display:none}}";
+    "@media(max-width:620px){.lw-choose{grid-template-columns:1fr}.lw-steps.lw-steps-4{grid-template-columns:1fr}.lw-help .hhead,.lw-help .hbody,.lw-help .hfoot{padding-left:18px;padding-right:18px}.lw-help-btn span{display:none}}";
   document.head.appendChild(hcss);
   LW.help = (title, sub, html, auto) => {
-    const b = document.createElement("button"); b.className = "lw-help-btn"; b.innerHTML = "<b>?</b><span>So geht's</span>";
-    const o = document.createElement("div"); o.className = "lw-help"; o.setAttribute("role", "dialog");
-    o.innerHTML = '<div class="box"><button class="x" aria-label="Schließen">✕</button><h2>' + title + '</h2><p class="sub">' + sub + "</p>" + html + '<button class="ok">Alles klar!</button></div>';
+    const b = document.createElement("button"); b.className = "lw-help-btn"; b.type = "button"; b.innerHTML = "<b>?</b><span>So geht's</span>";
+    const o = document.createElement("div"); o.className = "lw-help"; o.setAttribute("role", "dialog"); o.setAttribute("aria-modal", "true");
+    o.innerHTML = '<div class="box"><div class="hhead"><div><h2>' + title + '</h2><p class="sub">' + sub + '</p></div><button type="button" class="x" aria-label="Schließen">✕</button></div><div class="hbody">' + html + '</div><div class="hfoot"><button type="button" class="ok">Alles klar!</button></div></div>';
     const close = () => o.classList.remove("on");
-    b.onclick = () => o.classList.add("on");
+    const open = () => { o.classList.add("on"); const ok = o.querySelector(".ok"); if (ok) ok.focus(); };
+    b.onclick = open;
     o.addEventListener("click", (e) => { if (e.target === o || e.target.closest(".x,.ok")) close(); });
+    document.addEventListener("keydown", (e) => { if (e.key === "Escape" && o.classList.contains("on")) close(); });
     document.body.append(b, o);
-    LW.openHelp = () => o.classList.add("on");
+    LW.openHelp = open;
     const k = "lw-help-seen" + location.pathname;
-    if (auto && !LW.load(k, false)) { LW.save(k, true); setTimeout(() => o.classList.add("on"), 500); }
+    if (auto && !LW.load(k, false)) { LW.save(k, true); setTimeout(open, 500); }
   };
   LW.setupHint = '<div class="lw-setup"><b>⚙️ Diese Seite ist noch nicht freigeschaltet.</b> Sie braucht einmalig ein kleines Google-Script (ca. 5 Minuten), damit die Antworten der Schüler bei dir ankommen:' +
-    '<ol><li>Den Code aus <a href="/demo/lib/apps-script-werkzeuge.gs" target="_blank">apps-script-werkzeuge.gs</a> auf <b>script.google.com</b> in ein neues Projekt einfügen.</li>' +
+    '<ol><li>Den Code aus <a href="/lib/apps-script-werkzeuge.gs" target="_blank">apps-script-werkzeuge.gs</a> auf <b>script.google.com</b> in ein neues Projekt einfügen.</li>' +
     '<li>Projekteinstellungen → Script-Eigenschaft <b>ANTHROPIC_API_KEY</b> mit deinem Claude-Schlüssel anlegen.</li>' +
     '<li>„Bereitstellen“ → Web-App (Ausführen als: Ich · Zugriff: Jeder) → die Adresse (endet auf /exec) an Claude schicken.</li></ol></div>';
 
   /* Startauswahl Lehrkraft / Schüler + Ablauf in Schritten */
-  LW.steps = (steps) => '<div class="lw-steps">' + steps.map((x, i) => "<div><b>" + (i + 1) + ". " + x[0] + "</b>" + x[1] + "</div>").join("") + "</div>";
+  LW.steps = (steps) => '<div class="lw-steps' + (steps.length === 4 ? " lw-steps-4" : "") + '">' + steps.map((x, i) => "<div><b>" + (i + 1) + ". " + x[0] + "</b>" + x[1] + "</div>").join("") + "</div>";
   LW.chooser = (o) => '<div class="lw-choose"><button id="lwT"><big>👩‍🏫</big><b>' + o.t + "</b><span>" + o.ts + '</span></button><button id="lwS"><big>🎒</big><b>' + o.s + "</b><span>" + o.ss + "</span></button></div>";
+
+  /* Rechtschreibprüfung: Sprache wählbar (Deutsch / Englisch).
+     LW.spell.mount({def:"en"})  → kleiner Umschalter unten links, gilt für alle Textfelder der Seite
+     LW.spell.set("de")          → Sprache setzen (z. B. aus der Einstellung der Lehrkraft)
+     LW.spell.select(id, val)    → <select> für Formulare der Lehrkraft
+     Hinweis: Der Browser prüft nur Sprachen, deren Wörterbuch auf dem Gerät installiert ist. */
+  LW.spell = (() => {
+    const key = "lw-spell:" + location.pathname;
+    let lang = null, btn = null, obs = null;
+    const NAMES = { de: "🇩🇪 Deutsch", en: "🇬🇧 Englisch" };
+    const fields = (root) => (root.querySelectorAll ? root.querySelectorAll('textarea,input[type=text],input:not([type]),[contenteditable="true"],[contenteditable=""]') : []);
+    const apply = (root) => { if (!lang) return; fields(root || document).forEach((el) => { if (el.dataset.nospell != null) return; el.setAttribute("lang", lang === "de" ? "de-DE" : "en-GB"); el.spellcheck = true; }); };
+    const paint = () => { if (btn) { btn.innerHTML = "<b>✓ Rechtschreibung:</b> " + NAMES[lang]; btn.title = "Rechtschreibprüfung auf " + (lang === "de" ? "Englisch" : "Deutsch") + " umstellen"; } };
+    const set = (l, remember) => {
+      if (l !== "de" && l !== "en") return; lang = l; if (remember) LW.save(key, l);
+      apply(document);
+      /* geänderte Sprache wirkt im Browser oft erst nach erneutem Fokus – aktives Feld kurz neu fokussieren */
+      const a = document.activeElement; if (a && a.matches && a.matches("textarea,input,[contenteditable]")) { a.blur(); setTimeout(() => a.focus(), 0); }
+      paint();
+      if (!obs && window.MutationObserver) { obs = new MutationObserver((ms) => ms.forEach((m) => m.addedNodes.forEach((n) => { if (n.nodeType === 1) { apply(n); if (n.matches && n.matches("textarea,input,[contenteditable]")) apply(n.parentNode || n); } }))); obs.observe(document.documentElement, { childList: true, subtree: true }); }
+    };
+    const mount = (o) => {
+      o = o || {};
+      const css = document.createElement("style");
+      css.textContent = ".lw-spell{position:fixed;left:82px;bottom:22px;z-index:9990;border:0;border-radius:999px;padding:8px 14px;background:rgba(27,38,56,.86);color:#fff;font:600 13.5px system-ui,-apple-system,sans-serif;cursor:pointer;box-shadow:0 6px 18px rgba(0,0,0,.25);transition:transform .15s}.lw-spell:hover{transform:translateY(-2px)}.lw-spell b{font-weight:800}@media print{.lw-spell{display:none}}";
+      document.head.appendChild(css);
+      btn = document.createElement("button"); btn.type = "button"; btn.className = "lw-spell";
+      btn.onclick = () => set(lang === "de" ? "en" : "de", true);
+      const add = () => { document.body.appendChild(btn); paint(); };
+      if (document.body) add(); else document.addEventListener("DOMContentLoaded", add);
+      set(LW.load(key, null) || o.def || "en");
+      return btn;
+    };
+    const select = (id, val) => '<select id="' + id + '"><option value="en"' + (val !== "de" ? " selected" : "") + '>🇬🇧 Englisch</option><option value="de"' + (val === "de" ? " selected" : "") + ">🇩🇪 Deutsch</option></select>";
+    return { mount, set: (l) => set(l, false), cfg: (l) => { if (!LW.load(key, null)) set(l, false); }, select, get: () => lang, apply };
+  })();
 })();

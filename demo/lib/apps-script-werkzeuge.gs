@@ -319,15 +319,17 @@ function feedback_(b) {
   if (text.split(/\s+/).filter(String).length < 15) return { ok: false, error: "Der Text ist zu kurz für eine Rückmeldung." };
   var crit = (cfg.criteria || []).map(function (c, i) { return (i + 1) + ". " + c; }).join("\n");
   var lang = cfg.fbLang === "de" ? "German (address the student with 'du')" : "simple, clear English (address the student as 'you')";
+  var subj = cfg.subject || "Englisch";
+  var isEn = subj === "Englisch";
   var sys =
-    "You are an experienced, warm and honest English teacher at a German vocational school (Berufskolleg, NRW). " +
+    "You are an experienced, warm and honest " + (isEn ? "English" : subj) + " teacher at a German vocational school (Berufskolleg, NRW). " +
     "You give formative feedback on a student's text. Be encouraging but precise; never invent mistakes; quote the student's own words when you point something out. " +
     "Do NOT rewrite the whole text for the student. Give at most two short example sentences as models.\n\n" +
-    "ASSIGNMENT: " + (cfg.title || "") + "\nTASK: " + (cfg.task || "-") + "\nTEXT TYPE: " + (cfg.type || "free text") +
+    "SUBJECT: " + subj + "\nASSIGNMENT: " + (cfg.title || "") + "\nTASK: " + (cfg.task || "-") + "\nTEXT TYPE: " + (cfg.type || "free text") +
     "\nLEVEL: " + (cfg.level || "B1/B2") + "\nTARGET LENGTH: " + (cfg.words || "not specified") +
     "\nCRITERIA (assess each one):\n" + (crit || "1. Task fulfilment\n2. Structure\n3. Language") +
-    (cfg.teacherNotes ? "\nTEACHER'S EXTRA NOTES (follow them): " + cfg.teacherNotes : "") +
-    "\n\nWrite all comments in " + lang + ". Error corrections (wrong → right) always in English, with a very short rule label." +
+    (cfg.teacherNotes ? "\nTEACHER'S EXTRA NOTES & MATERIAL (follow them carefully and check content accuracy against any provided material): " + cfg.teacherNotes : "") +
+    "\n\nWrite all comments in " + lang + ". Error corrections (wrong → right) in " + (isEn ? "English" : "German") + ", with a very short rule label." +
     "\nList at most 12 language errors, the most important first. Status per criterion: green = done well, yellow = partly, red = missing or weak." +
     "\nAlso estimate a German grade for the teacher only (Oberstufe: Notenpunkte 0–15; otherwise Note 1–6) – this is a rough orientation." +
     '\nAnswer ONLY with JSON in exactly this shape:\n{"summary":"2 sentences overall impression","criteria":[{"label":"...","status":"green|yellow|red","comment":"1–2 sentences with a quote"}],' +
@@ -363,8 +365,9 @@ function langcheck_(b) {
   if (!teacher && s.config.check === false) return { ok: false, error: "Der Sprachcheck ist ausgeschaltet." };
   var text = String(b.text || "").slice(0, 2000);
   if (text.replace(/\s/g, "").length < 3) return { ok: false, error: "Zu wenig Text." };
-  var sys = "LANGCHECK. You are a friendly English teacher checking a short text a German student (16–20) wrote on a class pinboard. " +
-    "The text is usually English; if it is German, check German instead. Find real spelling, grammar and word-choice mistakes only – never invent mistakes, ignore style preferences. " +
+  var targetLang = b.lang === "de" ? "German" : (b.lang === "en" ? "English" : "English (or German if the text is written in German)");
+  var sys = "LANGCHECK. You are a friendly teacher checking a short text a German student (16–20) wrote on a class pinboard. " +
+    "The target language is " + targetLang + ". Find real spelling, grammar and word-choice mistakes only – never invent mistakes, ignore style preferences. " +
     "Each error: the exact wrong words as they appear in the text (copy them exactly), the correction, and a very short rule in German (max 6 words). Max 10 errors. " +
     'Also one short encouraging tip in German (max 15 words). Answer ONLY with JSON: {"errors":[{"wrong":"...","right":"...","rule":"..."}],"tip":"..."}';
   var j = json_(claude_(sys, [{ type: "text", text: text }], 1500));

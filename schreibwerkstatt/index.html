@@ -315,19 +315,23 @@ function newForm(){
    <div><label>Abgaben pro Schüler</label><select id="fTries"><option value="1">1 (nur Endabgabe)</option><option value="2" selected>2 (Entwurf + Überarbeitung)</option><option value="3">3</option></select></div>
   </div>
   <label>Kriterien <small>(an-/abwählen oder unten eigene ergänzen)</small></label><div class="crits" id="fCrit"></div>
+  <div class="crits" id="fCritMatBox" hidden style="margin-top:6px"><label style="background:#fff8e6;border-color:#f3c969"><input type="checkbox" id="fCritMat" checked><span id="fCritMatTx"></span></label></div>
   <label>Eigene Kriterien <small>(eins pro Zeile)</small></label><textarea id="fOwn" style="min-height:70px" placeholder="z. B. Uses at least three phrases from our word bank / Bezieht sich auf Zeile 12–18"></textarea>
   <label>Zusätzliche Hinweise an die KI <small>(sehen die Schüler nicht)</small></label><textarea id="fNotes" style="min-height:70px" placeholder="z. B. Wir haben gerade Konditionalsätze geübt – darauf besonders achten."></textarea>
   <label style="display:flex;gap:10px;align-items:center;font-weight:600"><input type="checkbox" id="fGrade" style="width:auto"> Notenvorschlag auch den Schülern zeigen <small>(sonst nur in deiner Ansicht)</small></label>
   <div class="btns"><button class="btn" id="fGo">QR-Code erstellen</button></div><div id="fMsg"></div></div>`;
   $("#fAddCls").onclick=()=>{const n=(prompt("Name der neuen Klasse (z. B. 10b, GG24):")||"").trim();if(!n)return;const cs=getClasses();if(!cs.includes(n)){cs.push(n);saveClasses(cs);}const sel=$("#fClass");if(![...sel.options].some(o=>o.value===n)){const o=document.createElement("option");o.value=n;o.textContent="📁 "+n;sel.append(o);}sel.value=n;toast("📁 Klasse „"+n+"“ angelegt");};
   const paintCrit=()=>{$("#fCrit").innerHTML=TYPES[$("#fType").value].crit.map(c=>`<label><input type="checkbox" checked value="${esc(c)}"><span>${esc(c)}</span></label>`).join("");};
-  $("#fSubj").onchange=()=>{const s=SUBJECTS.find(x=>x[0]===$("#fSubj").value);if(!s)return;$("#fLang").value=s[1];$("#fType").value=s[2];paintCrit();};
-  const updMatCnt=()=>{$("#fMatCnt").textContent=$("#fMat").value.length.toLocaleString("de-DE")+" / 25.000 Zeichen";};
+  $("#fSubj").onchange=()=>{const s=SUBJECTS.find(x=>x[0]===$("#fSubj").value);if(!s)return;$("#fLang").value=s[1];$("#fType").value=s[2];paintCrit();updMatCnt();};
+  const updMatCnt=()=>{$("#fMatCnt").textContent=$("#fMat").value.length.toLocaleString("de-DE")+" / 25.000 Zeichen";$("#fCritMatBox").hidden=!$("#fMat").value.trim();$("#fCritMatTx").innerHTML=matCrit(true);};
+  const matCrit=html=>{const en=$("#fLang").value!=="de";const a=en?"Content (material)":"Inhalt laut Material",b=en?"All key points of the material are covered completely and correctly":"Alle wesentlichen Inhalte/Aspekte des Materials sind vollständig und richtig erfasst";return html?"📄 <b>"+a+":</b> "+b:a+": "+b+(en?" (name missing or wrong points specifically)":" (fehlende oder falsche Punkte konkret benennen)");};
+  $("#fLang").addEventListener("change",()=>updMatCnt());
   $("#fMat").oninput=updMatCnt;
   $("#fMatFile").onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const txt=await f.text();$("#fMat").value=txt.slice(0,25000);updMatCnt();toast("📄 Datei übernommen ("+f.name+")");}catch(err){toast("Datei konnte nicht gelesen werden.");}e.target.value="";};
-  $("#fType").onchange=paintCrit;paintCrit();
+  $("#fType").onchange=paintCrit;paintCrit();updMatCnt();
   $("#fGo").onclick=async()=>{
     const crit=[...$("#fCrit").querySelectorAll("input:checked")].map(i=>i.value).concat($("#fOwn").value.split("\n").map(s=>s.trim()).filter(Boolean));
+    if($("#fMat")&&$("#fMat").value.trim()&&$("#fCritMat")&&$("#fCritMat").checked)crit.unshift(matCrit(false));
     const chosenCls=$("#fClass")?$("#fClass").value:"";
     const subj=$("#fSubj")?$("#fSubj").value:"Englisch";
     const mat=$("#fMat")?$("#fMat").value.trim().slice(0,25000):"";

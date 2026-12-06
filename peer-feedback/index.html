@@ -86,7 +86,7 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--teal)}
 </div>
 <script src="/lib/tools-config.js"></script>
 <script src="/lib/qr.js"></script>
-<script src="/lib/lw-kit.js"></script>
+<script src="/lib/lw-kit.js?v=20261206"></script><script>LW.spell.mount({def:"en"});</script>
 <script>
 {
 const $=(s,r=document)=>r.querySelector(s),app=$("#app"),esc=LW.esc,S=LW.sfx,MINE="pf-mine";
@@ -130,6 +130,7 @@ function tHome(){
   <div class="row"><div><label>Titel</label><input id="ti" placeholder="z. B. PEEL paragraph – The Dragon"></div>
   <div><label>Checkliste</label><select id="tp">${Object.entries(TPL).map(([k,v])=>`<option value="${k}">${v.label}</option>`).join("")}</select></div></div>
   <label>Kriterien <small class="muted">(eins pro Zeile, Englisch)</small></label><textarea id="cr" style="min-height:130px"></textarea>
+  <label>Rechtschreibprüfung für Texte & Feedback</label>${LW.spell.select("lg","en")}
   <div class="row"><div><label>Klasse <small class="muted">(aus dem Freiwilligen-Automaten)</small></label><select id="cl"><option value="">– freie Namenseingabe –</option>${cls.map((c,i)=>`<option value="${i}">${esc(c.name)} (${c.names.length})</option>`).join("")}</select></div>
   <div><label>Partner zuteilen</label><select id="pa"><option value="0">Schüler wählen selbst</option><option value="1">Zufällig: jeder bekommt 1 Text</option><option value="2">Zufällig: jeder bekommt 2 Texte</option></select></div></div>
   <div class="btns"><button class="btn" id="go">⭐ Runde starten</button></div><div id="msg"></div></div>
@@ -139,7 +140,7 @@ function tHome(){
     const ci=$("#cl").value,names=ci===""?[]:cls[+ci].names,k=+$("#pa").value;
     if(k&&names.length<3){$("#msg").innerHTML='<p class="err">Für die Zufallszuteilung bitte eine Klasse wählen.</p>';return;}
     let pairs=null;if(k){const sh=LW.shuffle(names);pairs={};sh.forEach((n,i)=>{pairs[n]=[];for(let j=1;j<=k;j++)pairs[n].push(sh[(i+j)%sh.length]);});}
-    const config={title:$("#ti").value.trim()||"Peer feedback",crit:$("#cr").value.split("\n").map(s=>s.trim()).filter(Boolean),names,pairs,publicFor:"to"};
+    const config={lang:$("#lg").value,title:$("#ti").value.trim()||"Peer feedback",crit:$("#cr").value.split("\n").map(s=>s.trim()).filter(Boolean),names,pairs,publicFor:"to"};
     $("#go").disabled=true;
     try{const j=await LW.tools("create",{kind:"peer",config});const l=LW.load(MINE,[]);l.unshift({code:j.code,secret:j.secret,title:config.title,at:Date.now()});LW.save(MINE,l.slice(0,40));S.jingle();location.hash="lehrer/"+j.code;}
     catch(e){$("#msg").innerHTML='<p class="err">'+esc(e.message==="setup"?"Das Apps Script ist noch nicht eingerichtet (siehe Hinweis oben).":e.message)+"</p>";$("#go").disabled=false;}};
@@ -176,7 +177,7 @@ function sStart(){
   <div class="lw-tnote" style="margin:14px 0;padding:12px 16px;border-radius:14px;background:rgba(255,255,255,.92);color:#1b2638;font:15px/1.5 system-ui,-apple-system,sans-serif;display:flex;gap:12px;align-items:center;flex-wrap:wrap"><span style="font-size:26px">👩‍🏫</span><span style="flex:1;min-width:220px"><b>Sie sind Lehrkraft?</b> Den Code bekommen die Schüler von Ihnen: Sie legen in der <b>Lehreransicht</b> eine Aufgabe an – dann erscheinen Code und QR-Code zum Zeigen am Beamer.</span><a href="#lehrer" style="background:#1b2638;color:#fff;text-decoration:none;font-weight:800;padding:10px 16px;border-radius:12px">Zur Lehreransicht →</a></div><div class="card"><label>Code from your teacher</label><input id="c" value="${esc(pre||LW.load("pf-code",""))}" maxlength="6" style="text-transform:uppercase;font:800 30px 'Baloo 2';letter-spacing:.15em" autocomplete="off">
   <div class="btns"><button class="btn" id="go">Continue →</button></div><div id="msg"></div></div>`;
   $("#go").onclick=async()=>{const code=$("#c").value.trim().toUpperCase();if(!code)return;$("#go").disabled=true;
-    try{const j=await LW.tools("session",{code});if(j.kind!=="peer")throw new Error("x");LW.save("pf-code",code);sMenu(code,j.config);}
+    try{const j=await LW.tools("session",{code});if(j.kind!=="peer")throw new Error("x");if(j.config.lang)LW.spell.cfg(j.config.lang);LW.save("pf-code",code);sMenu(code,j.config);}
     catch(e){$("#msg").innerHTML='<p class="err">'+(e.message==="setup"?"Not set up yet – tell your teacher.":"Code not found – please check it.")+"</p>";$("#go").disabled=false;}};
 }
 const nameField=(id,cfg,val,ph)=>cfg.names&&cfg.names.length?`<select id="${id}"><option value="">– choose –</option>${cfg.names.map(n=>`<option ${n===val?"selected":""}>${esc(n)}</option>`).join("")}</select>`:`<input id="${id}" value="${esc(val||"")}" maxlength="40" placeholder="${ph}" autocomplete="off">`;

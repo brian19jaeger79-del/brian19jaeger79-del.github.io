@@ -87,7 +87,7 @@ input:focus,textarea:focus,select:focus{outline:none;border-color:var(--green)}
 </div>
 <script src="/lib/tools-config.js"></script>
 <script src="/lib/qr.js"></script>
-<script src="/lib/lw-kit.js"></script>
+<script src="/lib/lw-kit.js?v=20261206"></script><script>LW.spell.mount({def:"en"});</script>
 <script>
 {
 const $=(s,r=document)=>r.querySelector(s),app=$("#app"),esc=LW.esc,S=LW.sfx,MINE="et-mine";
@@ -129,6 +129,7 @@ function tHome(){
   <div id="qs"></div>
   <div class="add"><button data-a="scale">😐 Selbsteinschätzung</button><button data-a="learned">💡 Das habe ich gelernt</button><button data-a="question">❓ Offene Frage</button><button data-a="mc">✅ Quizfrage (Multiple Choice)</button><button data-a="open">✍️ Eigene offene Frage</button></div>
   <label style="display:flex;gap:10px;align-items:center;font-weight:600"><input type="checkbox" id="anon" style="width:auto"> Anonym (Schüler geben keinen Namen ein)</label>
+  <label>Rechtschreibprüfung für die Antworten</label>${LW.spell.select("lang",LW.load("et-lang","en"))}
   <div class="btns"><button class="btn" id="go">🎟 Ticket-QR erstellen</button></div><div id="msg"></div></div>
   ${list.length?`<div class="ticket"><div class="stub"><span>Frühere Tickets</span></div>${list.map((m,i)=>`<p><a style="color:#127a4a;font-weight:700" href="#lehrer/${m.code}">🎟 ${esc(m.title)} · ${m.code}</a> <small class="muted">${new Date(m.at).toLocaleDateString("de-DE")}</small> <button class="delt" data-delt="${m.code}" title="Ticket löschen">🗑</button></p>`).join("")}<p style="margin-top:10px"><button class="delt all" data-delt="*">🗑 Alle löschen</button></p></div>`:""}`;
   const paint=()=>{$("#qs").innerHTML=qs.map((q,i)=>`<div class="q"><div class="qh"><b>${{scale:"Selbsteinschätzung 1–5",open:"Offene Frage",mc:"Quizfrage"}[q.type]}</b><button class="x" data-x="${i}" aria-label="entfernen">✕</button></div>
@@ -146,7 +147,7 @@ function tHome(){
     if(!clean.length){$("#msg").innerHTML='<p class="err">Bitte mindestens eine vollständige Frage anlegen.</p>';return;}
     const title=$("#tt").value.trim()||"Exit Ticket";LW.save("et-last",qs);LW.save("et-title",title);
     $("#go").disabled=true;
-    try{const j=await LW.tools("create",{kind:"exit",config:{title,questions:clean,anon:$("#anon").checked}});
+    try{const j=await LW.tools("create",{kind:"exit",config:{title,questions:clean,anon:$("#anon").checked,lang:$("#lang").value}});
       const l=LW.load(MINE,[]);l.unshift({code:j.code,secret:j.secret,title,at:Date.now()});LW.save(MINE,l.slice(0,40));S.punch();location.hash="lehrer/"+j.code;
     }catch(e){$("#msg").innerHTML='<p class="err">'+esc(e.message==="setup"?"Das Apps Script ist noch nicht eingerichtet (siehe Hinweis oben).":e.message)+"</p>";$("#go").disabled=false;}};
 }
@@ -188,7 +189,7 @@ function sStart(msg){
   <label>Code</label><input id="c" value="${esc(pre)}" maxlength="6" style="text-transform:uppercase;font:400 30px 'Archivo Black';letter-spacing:.15em" autocomplete="off">
   <div class="btns"><button class="btn" id="go">Get my ticket →</button></div><div id="msg"></div></div>`;
   $("#go").onclick=async()=>{const code=$("#c").value.trim().toUpperCase();if(!code)return;$("#go").disabled=true;
-    try{const j=await LW.tools("session",{code});if(j.kind!=="exit")throw new Error("x");sForm(code,j.config);}
+    try{const j=await LW.tools("session",{code});if(j.kind!=="exit")throw new Error("x");if(j.config.lang)LW.spell.cfg(j.config.lang);sForm(code,j.config);}
     catch(e){$("#msg").innerHTML='<p class="err">'+(e.message==="setup"?"Not set up yet – tell your teacher.":e.message==="Diese Sitzung ist beendet."?"This ticket is closed.":"Code not found – please check it.")+"</p>";$("#go").disabled=false;}};
 }
 function sForm(code,cfg){
