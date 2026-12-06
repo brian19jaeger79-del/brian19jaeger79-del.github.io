@@ -288,11 +288,11 @@ function mineList(){
   $("#tbody").querySelectorAll("[data-code]").forEach(b=>b.onclick=()=>{location.hash="lehrer/"+b.dataset.code;});
   $("#tbody").querySelectorAll("[data-mcls]").forEach(sel=>sel.onchange=()=>{const all=mine(),it=all.find(x=>x.code===sel.dataset.mcls);if(!it)return;if(sel.value)it.cls=sel.value;else delete it.cls;LW.save(MINE,all);toast(sel.value?"📁 Klasse „"+sel.value+"“ zugeordnet":"📂 Aus Klasse entfernt");mineList();});
 }
-function newForm(){
+function newForm(ed){
   const opt=Object.entries(TYPES).map(([k,v])=>`<option value="${k}">${v.label}</option>`).join("");
   const clsList=getClasses(), preCls=(activeClass&&activeClass!=="__none"&&clsList.includes(activeClass))?activeClass:"";
   $("#tbody").innerHTML=`<div class="sheet plain">
-  <h2>Neue Schreibaufgabe</h2>
+  <h2>${ed?"✏️ Aufgabe bearbeiten":"Neue Schreibaufgabe"}</h2>${ed?`<p class="muted" style="margin:-4px 0 10px;font-size:14.5px">Code und QR-Code bleiben gleich. Bisherige Abgaben behalten ihr Feedback – neue Abgaben und Überarbeitungen werden mit der geänderten Fassung bewertet.</p>`:""}
   <div class="row"><div><label>Titel (sehen die Schüler)</label><input id="fTitle" placeholder="z. B. Analysis: The climate doom loop"></div>
   <div><label>Fach</label><select id="fSubj">${SUBJECTS.map(([s])=>`<option value="${esc(s)}">${esc(s)}</option>`).join("")}</select></div>
   <div><label>Klasse <small>(zur Sortierung)</small></label><div style="display:flex;gap:6px"><select id="fClass"><option value="">📂 Ohne Klasse</option>${clsList.map(c=>`<option value="${esc(c)}" ${c===preCls?"selected":""}>📁 ${esc(c)}</option>`).join("")}</select><button type="button" class="btn ghost" id="fAddCls" style="min-height:42px;padding:0 12px" title="Neue Klasse anlegen">＋</button></div></div>
@@ -319,7 +319,7 @@ function newForm(){
   <label>Eigene Kriterien <small>(eins pro Zeile)</small></label><textarea id="fOwn" style="min-height:70px" placeholder="z. B. Uses at least three phrases from our word bank / Bezieht sich auf Zeile 12–18"></textarea>
   <label>Zusätzliche Hinweise an die KI <small>(sehen die Schüler nicht)</small></label><textarea id="fNotes" style="min-height:70px" placeholder="z. B. Wir haben gerade Konditionalsätze geübt – darauf besonders achten."></textarea>
   <label style="display:flex;gap:10px;align-items:center;font-weight:600"><input type="checkbox" id="fGrade" style="width:auto"> Notenvorschlag auch den Schülern zeigen <small>(sonst nur in deiner Ansicht)</small></label>
-  <div class="btns"><button class="btn" id="fGo">QR-Code erstellen</button></div><div id="fMsg"></div></div>`;
+  <div class="btns">${ed?`<a class="btn ghost" href="#lehrer/${esc(ed.code)}" style="text-decoration:none">Abbrechen</a>`:""}<button class="btn" id="fGo">${ed?"💾 Änderungen speichern":"QR-Code erstellen"}</button></div><div id="fMsg"></div></div>`;
   $("#fAddCls").onclick=()=>{const n=(prompt("Name der neuen Klasse (z. B. 10b, GG24):")||"").trim();if(!n)return;const cs=getClasses();if(!cs.includes(n)){cs.push(n);saveClasses(cs);}const sel=$("#fClass");if(![...sel.options].some(o=>o.value===n)){const o=document.createElement("option");o.value=n;o.textContent="📁 "+n;sel.append(o);}sel.value=n;toast("📁 Klasse „"+n+"“ angelegt");};
   const paintCrit=()=>{$("#fCrit").innerHTML=TYPES[$("#fType").value].crit.map(c=>`<label><input type="checkbox" checked value="${esc(c)}"><span>${esc(c)}</span></label>`).join("");};
   $("#fSubj").onchange=()=>{const s=SUBJECTS.find(x=>x[0]===$("#fSubj").value);if(!s)return;$("#fLang").value=s[1];$("#fType").value=s[2];paintCrit();updMatCnt();};
@@ -329,6 +329,22 @@ function newForm(){
   $("#fMat").oninput=updMatCnt;
   $("#fMatFile").onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const txt=await f.text();$("#fMat").value=txt.slice(0,25000);updMatCnt();toast("📄 Datei übernommen ("+f.name+")");}catch(err){toast("Datei konnte nicht gelesen werden.");}e.target.value="";};
   $("#fType").onchange=paintCrit;paintCrit();updMatCnt();
+  if(ed){const c=ed.config||{},v=(id,x)=>{const el=$(id);if(el&&x!=null&&x!=="")el.value=x;};
+    /* versteckte Hinweise wieder in Fach-Hinweis / eigene Hinweise / Material zerlegen */
+    let notes=String(c.teacherNotes||""),mat="";
+    const mm=notes.match(/(?:^|\n\n)BEREITGESTELLTES MATERIAL[^\n]*\n---\n([\s\S]*)\n---\s*$/);if(mm){mat=mm[1];notes=notes.slice(0,mm.index);}
+    notes=notes.replace(/^WICHTIG – FACH:[^\n]*(\n\n|$)/,"").trim();
+    if(!mat&&c.studentMaterial)mat=c.studentMaterial;
+    v("#fTitle",c.title);if(c.subject&&[...$("#fSubj").options].some(o=>o.value===c.subject))$("#fSubj").value=c.subject;
+    const tk=Object.keys(TYPES).find(k=>TYPES[k].label===c.type);if(tk)$("#fType").value=tk;paintCrit();
+    v("#fTask",c.task);v("#fMat",mat);$("#fMatShow").checked=!!c.studentMaterial;
+    if(c.level&&[...$("#fLevel").options].some(o=>o.value===c.level))$("#fLevel").value=c.level;v("#fWords",c.words);
+    if(c.fbLang)$("#fLang").value=c.fbLang;if(c.tries)$("#fTries").value=String(c.tries);$("#fGrade").checked=!!c.showGrade;
+    const crit=c.criteria||[],isMat=x=>/^(Content \(material\)|Inhalt laut Material):/.test(x);
+    const typeCrit=[...$("#fCrit").querySelectorAll("input")];typeCrit.forEach(i=>i.checked=crit.includes(i.value));
+    $("#fOwn").value=crit.filter(x=>!isMat(x)&&!typeCrit.some(i=>i.value===x)).join("\n");
+    $("#fNotes").value=notes;const cs=$("#fClass");if(cs)cs.value=ed.m.cls&&[...cs.options].some(o=>o.value===ed.m.cls)?ed.m.cls:"";
+    updMatCnt();if($("#fCritMat"))$("#fCritMat").checked=!mat||crit.some(isMat);}
   $("#fGo").onclick=async()=>{
     const crit=[...$("#fCrit").querySelectorAll("input:checked")].map(i=>i.value).concat($("#fOwn").value.split("\n").map(s=>s.trim()).filter(Boolean));
     if($("#fMat")&&$("#fMat").value.trim()&&$("#fCritMat")&&$("#fCritMat").checked)crit.unshift(matCrit(false));
@@ -342,8 +358,14 @@ function newForm(){
     if(rawNotes)noteParts.push(rawNotes);
     if(mat)noteParts.push("BEREITGESTELLTES MATERIAL / BEZUGSTEXT / ERWARTUNGSHORIZONT (prüfe den Schülertext gezielt inhaltlich anhand dieses Materials auf Richtigkeit, Belege und Vollständigkeit):\n---\n"+mat+"\n---");
     const config={title:$("#fTitle").value.trim()||"Writing task",subject:subj,task:$("#fTask").value.trim(),type:TYPES[$("#fType").value].label,level:$("#fLevel").value,words:$("#fWords").value.trim(),
-      fbLang:$("#fLang").value,tries:+$("#fTries").value,criteria:crit,teacherNotes:noteParts.join("\n\n").slice(0,32000),studentMaterial:showMat&&mat?mat:undefined,showGrade:$("#fGrade").checked};
+      fbLang:$("#fLang").value,tries:+$("#fTries").value,criteria:crit,teacherNotes:noteParts.join("\n\n").slice(0,32000),studentMaterial:showMat&&mat?mat:(ed?"":undefined),showGrade:$("#fGrade").checked};
     if(!config.task){$("#fMsg").innerHTML='<p class="err">Bitte eine Aufgabenstellung eintragen.</p>';return;}
+    if(ed){$("#fGo").disabled=true;$("#fGo").textContent="Wird gespeichert …";
+      try{await LW.tools("update",{code:ed.code,secret:ed.m.secret,config});
+        const all=mine(),it=all.find(x=>x.code===ed.code);if(it){it.title=config.title;if(chosenCls)it.cls=chosenCls;else delete it.cls;LW.save(MINE,all);}
+        toast("💾 Aufgabe aktualisiert");S.pop&&S.pop();location.hash="lehrer/"+ed.code;}
+      catch(e){$("#fMsg").innerHTML='<p class="err">'+esc(e.message)+"</p>";$("#fGo").disabled=false;$("#fGo").textContent="💾 Änderungen speichern";}
+      return;}
     $("#fGo").disabled=true;$("#fGo").textContent="Wird erstellt …";
     try{const j=await LW.tools("create",{kind:"write",config});
       const list=mine();list.unshift({code:j.code,secret:j.secret,title:config.title,at:Date.now(),cls:chosenCls||undefined});LW.save(MINE,list.slice(0,120));
@@ -353,6 +375,11 @@ function newForm(){
   };
 }
 let poll=null;
+async function editTask(code){const m=mine().find(x=>x.code===code);
+  if(!m){app.innerHTML=`<p class="err">Diese Aufgabe ist auf diesem Gerät nicht gespeichert.</p><a href="#lehrer">← zurück</a>`;return;}
+  app.innerHTML=`<p><a href="#lehrer/${esc(code)}">← zurück zur Aufgabe</a></p><div id="tbody"><p class="muted">Lade die Aufgabe …</p></div>`;
+  try{const j=await LW.tools("list",{code,secret:m.secret});newForm({code,m,config:j.config});window.scrollTo(0,0);}
+  catch(e){$("#tbody").innerHTML='<p class="err">'+esc(e.message)+"</p>";}}
 async function teacherSession(code){
   const m=mine().find(x=>x.code===code);
   if(!m){app.innerHTML=`<p class="err">Diese Aufgabe ist auf diesem Gerät nicht gespeichert.</p><a href="#lehrer">← zurück</a>`;return;}
@@ -360,12 +387,12 @@ async function teacherSession(code){
   app.innerHTML=`<p><a href="#lehrer">← Meine Aufgaben</a></p>
   <div class="sheet plain"><div class="codebox"><div class="qr">${LW.qr(link)}</div>
   <div><h2>${esc(m.title)}</h2><div class="bigcode">${code}</div><p class="muted">Code auf <b>${location.host+location.pathname}</b> eingeben oder QR-Code scannen.</p>
-  <div class="btns noprint"><button class="btn ghost" id="cp">🔗 Link kopieren</button><button class="btn ghost" id="selfB">📷 Selbst korrigieren lassen</button><button class="btn ghost" id="pr">🖨 Drucken</button><button class="btn ghost" id="cls"></button><button class="btn ghost" id="del">🗑 Löschen</button></div></div></div></div>
+  <div class="btns noprint"><button class="btn" id="edT">✏️ Aufgabe bearbeiten</button><button class="btn ghost" id="cp">🔗 Link kopieren</button><button class="btn ghost" id="selfB">📷 Selbst korrigieren lassen</button><button class="btn ghost" id="pr">🖨 Drucken</button><button class="btn ghost" id="cls"></button><button class="btn ghost" id="del">🗑 Löschen</button></div></div></div></div>
   <div id="self"></div>
   <div class="sheet plain"><div class="fb-head"><h2>Abgaben <span id="cnt"></span></h2><small id="upd" class="muted"></small></div><div class="subs" id="subs"><p class="muted">Lade …</p></div></div>`;
   $("#cp").onclick=()=>{navigator.clipboard&&navigator.clipboard.writeText(link).then(()=>toast("Link kopiert"));};
   $("#pr").onclick=()=>{document.querySelectorAll("details").forEach(d=>d.open=true);print();};
-  $("#selfB").onclick=()=>selfCorrect(m);
+  $("#selfB").onclick=()=>selfCorrect(m);$("#edT").onclick=()=>{location.hash="lehrer/"+code+"/bearbeiten";};
   $("#del").onclick=async()=>{if(!confirm("Aufgabe und alle Abgaben endgültig löschen?"))return;try{await LW.tools("remove",{code,secret:m.secret,all:true});}catch(e){}
     LW.save(MINE,mine().filter(x=>x.code!==code));location.hash="lehrer";};
   let closed=false;const paintCls=()=>$("#cls").textContent=closed?"🔓 Wieder öffnen":"🔒 Abgabe beenden";paintCls();
@@ -483,7 +510,7 @@ function writeView(){
 
 function route(){
   clearInterval(poll);paintWho();
-  if(isTeacher()){$("#who").hidden=false;document.documentElement.lang="de";const code=location.hash.split("/")[1];return code?teacherSession(code):teacherHome();}
+  if(isTeacher()){$("#who").hidden=false;document.documentElement.lang="de";const hp=location.hash.split("/"),code=hp[1];return code?(hp[2]==="bearbeiten"?editTask(code):teacherSession(code)):teacherHome();}
   document.documentElement.lang="en";
   if(location.hash==="#schueler"||new URLSearchParams(location.search).get("code")||LW.load(DRAFT,null)){$("#who").hidden=false;return studentStart();}
   $("#who").hidden=true;document.documentElement.lang="de";chooser();
