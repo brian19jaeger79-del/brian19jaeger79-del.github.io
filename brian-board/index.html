@@ -648,7 +648,13 @@ body{font-family:Inter,system-ui,sans-serif;-webkit-font-smoothing:antialiased;-
 .pg .pgn{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:7px;background:rgba(255,255,255,.18);font-size:12px;font-weight:700}
 .pg.on{background:#fff;color:#1d1b2f;border-color:#fff;box-shadow:0 6px 18px rgba(0,0,0,.18);cursor:default;transform:none}
 .pg.on .pgn{background:var(--acc2);color:#fff}
-.pg.add{padding:7px 12px;background:transparent;border-style:dashed;opacity:.85}.pg.add:hover{opacity:1}
+.pg.add{padding:8px 15px;font-weight:700;color:#fff;background:linear-gradient(135deg,#6366f1,#4f46e5 55%,#7c3aed);border:1px solid rgba(255,255,255,.35);box-shadow:0 6px 18px rgba(79,70,229,.45);animation:pgglow 2.8s ease-in-out infinite}
+.pg.add:hover{background:linear-gradient(135deg,#7477f5,#5b52ee 55%,#8b4cf0);transform:translateY(-2px);box-shadow:0 10px 24px rgba(79,70,229,.55)}
+.pg.add .pgi{display:inline-grid;place-items:center;width:20px;height:20px;border-radius:6px;background:rgba(255,255,255,.22);font-size:15px;line-height:1}
+@keyframes pgglow{0%,100%{box-shadow:0 6px 18px rgba(79,70,229,.45),0 0 0 0 rgba(129,140,248,.55)}50%{box-shadow:0 6px 18px rgba(79,70,229,.45),0 0 0 7px rgba(129,140,248,0)}}
+.pages.has .pg.add{animation:none}
+body.light .pg.add,body.th-kirsche .pg.add,body.th-bonbon .pg.add,body.th-papier .pg.add,body.th-strand .pg.add{color:#fff;border-color:transparent;background:linear-gradient(135deg,#6366f1,#4f46e5 55%,#7c3aed)}
+@media(prefers-reduced-motion:reduce){.pg.add{animation:none}}
 body.light .pg,body.th-kirsche .pg,body.th-bonbon .pg,body.th-papier .pg,body.th-strand .pg{border-color:rgba(29,27,47,.18);background:rgba(255,255,255,.6);color:#1d1b2f}
 .stage.enter{animation:pgin .35s ease-out both}
 @keyframes pgin{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
@@ -1142,8 +1148,8 @@ const pageLabel=(p,i)=>{if((p.t||"").trim())return p.t.trim();if(p.c===B.code)re
 function syncPageTitle(title){const pg=pagesOf();if(!pg||!B.teacher)return;const me=pg.find(p=>p.c===B.code);if(!me||me.n===title)return;
   writeGroup(pg.map(p=>p.c===B.code?Object.assign({},p,{n:title}):p),[]).catch(()=>{});}
 function pagesBar(){const pg=pagesOf();if(!pg&&!B.teacher)return "";
-  return `<nav class="pages" aria-label="Seiten">${(pg||[]).map((p,i)=>p.c===B.code?`<span class="pg on" aria-current="page"><span class="pgn">${i+1}</span>${esc(pageLabel(p,i))}</span>`:`<a class="pg" href="${pageHref(p.c)}"><span class="pgn">${i+1}</span>${esc(pageLabel(p,i))}</a>`).join("")}
-   ${B.teacher?`<button class="pg add" id="pgadd" title="Zweite Seite anlegen oder ein anderes Board verknüpfen">${pg?"＋ Seite / verwalten":"＋ Zweite Seite / Board verknüpfen"}</button>`:""}</nav>`;}
+  return `<nav class="pages ${pg?"has":""}" aria-label="Seiten">${(pg||[]).map((p,i)=>p.c===B.code?`<span class="pg on" aria-current="page"><span class="pgn">${i+1}</span>${esc(pageLabel(p,i))}</span>`:`<a class="pg" href="${pageHref(p.c)}"><span class="pgn">${i+1}</span>${esc(pageLabel(p,i))}</a>`).join("")}
+   ${B.teacher?`<button class="pg add" id="pgadd" title="Zweite Seite anlegen oder ein anderes Board verknüpfen"><span class="pgi">＋</span>${pg?"Seite hinzufügen / verwalten":"📑 Zweite Seite / Board verknüpfen"}</button>`:""}</nav>`;}
 /* Gruppe auf alle beteiligten Boards schreiben (jede Seite kennt alle Reiter) */
 async function writeGroup(pages,removed){const mine=LW.load(MINE,[]),val=pages.length>1?pages:[],codes=new Set(pages.map(p=>p.c).concat(removed||[]));let miss=0;
   for(const code of codes){const v=pages.some(p=>p.c===code)?val:[];
