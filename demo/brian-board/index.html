@@ -188,10 +188,11 @@ body.th-herbst{background:linear-gradient(170deg,#ffc56b 0%,#f08a3c 40%,#b9502a 
 @media(hover:none){.card .covbtn{opacity:.9}}
 .card .menu{z-index:3}
 .folder-actions{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin:10px 0 6px}
-.qr-modal{width:min(1120px,95vw);max-height:92vh;overflow:auto;padding:22px 24px 26px;box-sizing:border-box;border-radius:26px;background:rgba(20,15,46,.82);border:1.5px solid rgba(255,255,255,.16);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);box-shadow:0 30px 80px rgba(0,0,0,.55)}
+.qr-modal{width:min(1400px,96vw);max-height:92vh;overflow:auto;padding:22px 24px 26px;box-sizing:border-box;border-radius:26px;background:rgba(20,15,46,.82);border:1.5px solid rgba(255,255,255,.16);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);box-shadow:0 30px 80px rgba(0,0,0,.55)}
 .qr-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:18px;flex-wrap:wrap}
 .qr-head h2{margin:0;font:700 clamp(22px,3vw,30px) var(--fh);color:#fff}
-.qr-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,270px),1fr));gap:clamp(18px,3vw,34px);align-items:stretch}
+.qr-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:clamp(14px,2vw,26px);align-items:stretch}
+.qrbig .qr-card .qr{width:min(180px,50vw)}
 .qr-card{background:rgba(255,255,255,.08);border:2px solid rgba(255,255,255,.2);border-radius:22px;padding:20px 18px;display:flex;flex-direction:column;align-items:center;text-align:center;gap:10px}
 .qr-card.sub-card{border-color:rgba(255,211,110,.45);background:rgba(255,211,110,.07)}
 .qr-badge{display:inline-flex;align-items:center;gap:6px;padding:5px 13px;border-radius:999px;font:800 12.5px Inter;letter-spacing:.04em;text-transform:uppercase;background:rgba(122,92,255,.38);color:#fff}
@@ -684,6 +685,12 @@ body.light .pg,body.th-kirsche .pg,body.th-bonbon .pg,body.th-papier .pg,body.th
 .bitem .lnb:hover{background:#6d28d9;border-color:#6d28d9;color:#fff;transform:translateY(-1px)}
 .pgtag{display:inline-block;margin-left:8px;padding:2px 8px;border-radius:999px;background:#ede9fe;color:#5b21b6;font:600 12px Inter,sans-serif;vertical-align:1px}
 .back.brand{display:inline-flex;align-items:center;gap:8px;opacity:.9;cursor:default}.back.brand img{width:26px;height:26px;border-radius:50%;object-fit:cover;border:1.5px solid rgba(255,255,255,.7)}
+.qr-card.tpl-card{border-color:rgba(167,139,250,.55);background:rgba(167,139,250,.09)}
+.qr-card.tpl-card .qr-badge{background:rgba(167,139,250,.3);color:#e4dcff}
+.tplbar{display:flex;align-items:center;gap:14px;flex-wrap:wrap;justify-content:space-between;margin:0 max(2vw,12px) 12px;border-radius:14px}
+.tplbar .btn.go{white-space:nowrap}
+.qr-opts{display:grid;gap:6px;justify-items:center;width:100%}.qr-opts:empty{display:none}
+.qr-card .qr-opt{width:100%;max-width:290px;justify-content:flex-start;text-align:left}
 /* Nur-Ansicht */
 .qr-card.ro-card{border-color:rgba(110,231,183,.45);background:rgba(110,231,183,.07)}
 .qr-card.ro-card .qr-badge{background:rgba(110,231,183,.22);color:#b7f5d9}
@@ -818,10 +825,11 @@ let B=null,poll=null,DRAG=false,EDITING=false;
 function route(){
   clearInterval(poll);poll=null;B=null;if(!location.hash.startsWith("#board/")&&!new URLSearchParams(location.search).get("code"))ambStop();document.body.classList.remove("full");
   const h=location.hash.slice(1),qs=new URLSearchParams(location.search),qc=qs.get("code");
-  if(h.startsWith("board/")){const p=h.slice(6).split("/");return openBoard(p[0].toUpperCase(),p.includes("abgabe"),p.includes("anon"));}
-  if(h.startsWith("ansehen/")){const p=h.slice(8).split("/"),c=roDec(p[0]);if(!c){root.innerHTML=`<div class="home"><div class="panel"><h2>Hoppla</h2><p>Dieser Ansichts-Link ist unvollständig. Bitte den Link noch einmal komplett kopieren.</p></div></div>`;return;}return openBoard(c,false,p.includes("anon"),true);}
+  if(h.startsWith("board/")){const p=h.slice(6).split("/"),ek=(p.find(x=>x.startsWith("e-"))||"").slice(2);return openBoard(p[0].toUpperCase(),p.includes("abgabe"),p.includes("anon")||p.includes("zeigen"),false,{ek,fb:p.includes("fb"),show:p.includes("zeigen")});}
+  if(h.startsWith("vorlage/")){const c=roDec(h.slice(8).split("/")[0]);if(!c){root.innerHTML=`<div class="home"><div class="panel"><h2>Hoppla</h2><p>Dieser Vorlagen-Link ist unvollständig. Bitte den Link noch einmal komplett kopieren.</p></div></div>`;return;}return openBoard(c,false,true,true,{tpl:true,leer:h.split("/").includes("leer")});}
+  if(h.startsWith("ansehen/")){const p=h.slice(8).split("/"),c=roDec(p[0]);if(!c){root.innerHTML=`<div class="home"><div class="panel"><h2>Hoppla</h2><p>Dieser Ansichts-Link ist unvollständig. Bitte den Link noch einmal komplett kopieren.</p></div></div>`;return;}return openBoard(c,false,p.includes("anon"),true,{nocm:p.includes("nocm")});}
   if(qs.get("ansehen")&&!h){history.replaceState(null,"",location.pathname+"#ansehen/"+qs.get("ansehen")+(qs.get("anon")?"/anon":""));return route();}
-  if(qc&&!h){const mods=(qs.get("abgabe")?"/abgabe":"")+(qs.get("anon")?"/anon":"");history.replaceState(null,"",location.pathname+"#board/"+qc.toUpperCase()+mods);return openBoard(qc.toUpperCase(),!!qs.get("abgabe"),!!qs.get("anon"));}
+  if(qc&&!h){const mods=(qs.get("abgabe")?"/abgabe":"")+(qs.get("anon")?"/anon":"")+(qs.get("alle")?"/e-"+qs.get("alle").replace(/[^\w]/g,""):"")+(qs.get("fb")?"/fb":"")+(qs.get("zeigen")?"/zeigen":"");history.replaceState(null,"",location.pathname+"#board/"+qc.toUpperCase()+mods);return route();}
   if(h==="schueler")return startScreen();
   teacherHome(h.startsWith("lehrer/f/")?decodeURIComponent(h.slice(9)):null);
 }
@@ -865,7 +873,7 @@ function teacherHome(folder){
   $$("#nl [data-l]").forEach(b=>b.onclick=()=>{lay=b.dataset.l;$$("#nl [data-l]").forEach(x=>x.setAttribute("aria-pressed",x===b));});
   $$("#nth [data-t]").forEach(b=>b.onclick=()=>{th=b.dataset.t;$$("#nth [data-t]").forEach(x=>x.setAttribute("aria-pressed",x===b));});
   $("#mk").onclick=async()=>{const title=$("#nt").value.trim()||"Unser Board",fo=folder||($("#nfo")?$("#nfo").value:""),lang=$("#nlang")?$("#nlang").value:"de";const mkb=$("#mk");mkb.disabled=true;mkb.classList.add("busy");mkb.querySelector(".lb").innerHTML='<i class="spin"></i>Board wird erstellt …';
-    const cfg={title,desc:"",layout:lay,theme:th,lang,cols:[{id:rid("c"),title:""},{id:rid("c"),title:""},{id:rid("c"),title:""}],allowPost:true,showNames:true,likes:true,comments:true,locked:false,sort:"new"};
+    const cfg={...(LW.load("pw-gast",0)?{noAI:true,check:false}:{}),title,desc:"",layout:lay,theme:th,lang,cols:[{id:rid("c"),title:""},{id:rid("c"),title:""},{id:rid("c"),title:""}],allowPost:true,showNames:true,likes:true,comments:true,locked:false,sort:"new"};
     try{const j=await LW.tools("create",{kind:"board",config:cfg});const l=LW.load(MINE,[]);l.unshift({code:j.code,secret:j.secret,title,at:Date.now(),folder:fo||undefined});LW.save(MINE,l.slice(0,200));mkb.classList.remove("busy");mkb.classList.add("done");mkb.querySelector(".lb").textContent="✅ Fertig – los geht's!";await new Promise(r=>setTimeout(r,650));S.pop&&S.pop();location.hash="board/"+j.code;}
     catch(e){mkb.disabled=false;mkb.classList.remove("busy");mkb.querySelector(".lb").textContent="📌 Board erstellen";$("#err").textContent="⚠️ "+(e.message==="setup"?"Das Brian-Board braucht das Lerngalaxie-Script.":e.message);}};
   $$("[data-mv]").forEach(sel=>sel.onchange=()=>{const l=LW.load(MINE,[]),m=l.find(x=>x.code===sel.dataset.mv);if(!m)return;m.folder=sel.value||undefined;LW.save(MINE,l);toast(sel.value?"📁 nach „"+sel.value+"“ verschoben":"📂 aus dem Ordner genommen");teacherHome(folder);});
@@ -946,7 +954,7 @@ function copyBoard(code,folder){
   $$("#cfc [data-f]").forEach(b=>b.onclick=()=>{tgt=b.dataset.f;$$("#cfc [data-f]").forEach(x=>x.setAttribute("aria-pressed",x===b));const t=$("#ct2"),base=t.value.replace(/ \(Kopie\)$/,"");t.value=base+(tgt===(src.folder||"")?" (Kopie)":"");});
   $("#go").onclick=async()=>{const title=$("#ct2").value.trim()||src.title,fo=tgt,st=$("#cpst");$("#go").disabled=true;$("#cx").disabled=true;
     try{st.textContent="⏳ Lese das Original …";const j=await LW.tools("list",{code:src.code,secret:src.secret});
-      const cfg=Object.assign({},j.config,{title,locked:false});delete cfg.rx;delete cfg.ry;delete cfg.pages;
+      const cfg=Object.assign({},j.config,{title,locked:false});delete cfg.rx;delete cfg.ry;delete cfg.pages;delete cfg.ek;
       const nb=await LW.tools("create",{kind:"board",config:cfg});
       const es=j.entries.filter(e=>e.data.t==="card"||e.data.t==="ln");let n=0;
       for(const e of es){n++;st.textContent=`⏳ Kopiere ${n} von ${es.length} …`;const d=Object.assign({},e.data);
@@ -958,10 +966,10 @@ function copyBoard(code,folder){
 }
 
 /* ================= Board ================= */
-async function openBoard(code,sub,anon,ro){
+async function openBoard(code,sub,anon,ro,opt){opt=opt||{};
   root.innerHTML=`<div class="home"><p class="lede">Lade Board ${esc(code)} …</p></div>`;
   const mine=ro?null:LW.load(MINE,[]).find(x=>x.code===code);
-  B={code,ro:!!ro,secret:mine?mine.secret:null,teacher:!!mine,cfg:null,es:[],own:new Set(LW.load("pw-own-"+code,[])),imgs:{},sig:"",link:null,zoom:1,sub:!!sub&&!mine,anon:!!anon&&!mine,localLang:null};
+  B={code,ro:!!ro,secret:mine?mine.secret:null,teacher:!!mine,cfg:null,es:[],own:new Set(LW.load("pw-own-"+code,[])),imgs:{},sig:"",link:null,zoom:1,sub:!!sub&&!mine,anon:!!anon&&!mine,localLang:null,ek:!mine&&!ro&&!sub&&opt.ek||"",tpl:!!opt.tpl,fb:!mine&&!!opt.fb,show:!mine&&!!sub&&!!opt.show,nocm:!!opt.nocm,leer:!!opt.leer};
   try{await load(true);}catch(e){root.innerHTML=`<div class="home"><div class="panel"><h2>Hoppla</h2><p>${e.message==="Code nicht gefunden"?"Diesen Code gibt es nicht – bitte prüfen.":esc(e.message)}</p>${mine?`<a class="btn" href="#lehrer" style="display:inline-block;text-decoration:none">← Meine Boards</a>`:""}</div></div>`;return;}
   if(B.teacher){const pg=pagesOf();markMine(pg||[],pg?[]:[B.code]);}
   if(!B.teacher&&!B.ro&&B.cfg.showNames&&!B.anon&&!LW.load("pw-name","")){askName(()=>render(true));}else render(true);
@@ -981,23 +989,28 @@ const same=(a,b)=>{for(const k of ["tl","tx","ty","tfree","tpar","gx","gy","titl
 const isCardHidden=e=>B&&B.cfg?(B.cfg.hide?(e.data.cov!==false):(e.data.cov===true)):false;
 const boardLang=()=>(B&&(B.localLang||(B.cfg&&B.cfg.lang)))||"de";
 const showAuthorNames=()=>!!(B&&B.cfg&&B.cfg.showNames&&(!B.anon||B.teacher));
-const cards=()=>B.es.filter(e=>e.data.t==="card"&&(B.teacher||(!B.sub&&!isCardHidden(e))||B.own.has(e.id)));
+const cards=()=>B.es.filter(e=>e.data.t==="card"&&(B.teacher||(!B.sub&&!isCardHidden(e))||B.own.has(e.id)||(B.sub&&B.show&&hasOwnCard()&&!isCardHidden(e))));
 const likesOf=id=>B.es.filter(e=>e.data.t==="lk"&&e.data.card===id);
 const cmsOf=id=>B.es.filter(e=>e.data.t==="cm"&&e.data.card===id).sort((a,b)=>(a.data.at||0)-(b.data.at||0));
-const canEdit=e=>!B.ro&&(B.teacher||B.own.has(e.id));
-const canPost=()=>!B.ro&&(B.teacher||(B.cfg.allowPost&&!B.cfg.locked));
+const canEdit=e=>!B.ro&&(B.teacher||B.own.has(e.id)||(!!B.ek&&e.data&&e.data.t==="card"&&!B.cfg.locked));
+const canDel=e=>!B.ro&&(B.teacher||B.own.has(e.id));
+const isForeign=id=>!B.teacher&&!!B.ek&&!B.own.has(id)&&B.es.some(x=>x.id===id&&!x._tmp);
+const canPost=()=>!B.ro&&(B.teacher||(!B.fb&&B.cfg.allowPost&&!B.cfg.locked));
+const canComment=()=>!B.ro&&(B.teacher||(B.cfg.allowPost&&!B.cfg.locked));
+const hasOwnCard=()=>B.es.some(x=>x.data.t==="card"&&!x._tmp&&B.own.has(x.id));
 function askName(done){const m=modal(`<h2>👋 Wie heißt du?</h2><p style="color:var(--mut)">Dein Name steht dann unter deinen Karten.</p><input type="text" id="nm" maxlength="30" placeholder="Vorname" value="${esc(LW.load("pw-name",""))}"><div class="btns"><button class="btn" id="ok">Los geht's</button></div>`);
   setTimeout(()=>{const x=$("#nm");x&&x.focus();},50);const ok=()=>{const v=$("#nm").value.trim();if(!v)return;LW.save("pw-name",v);m.close();done&&done();};$("#ok").onclick=ok;$("#nm").onkeydown=e=>{if(e.key==="Enter")ok();};}
 
 async function save(e,opt){ /* Karte/Eintrag speichern (optimistisch) */
-  const data=Object.assign({},e.data);if(!B.teacher||B.own.has(e.id))data.tok=TOK;
+  const foreign=isForeign(e.id);
+  const data=Object.assign({},e.data);if(!foreign&&(!B.teacher||B.own.has(e.id)))data.tok=TOK;
   const i=B.es.findIndex(x=>x.id===e.id),local={id:e.id,name:e.name||"",data:Object.assign({},data,{img:data.img?1:undefined}),time:Date.now()};
   if(data.img&&typeof data.img==="string")B.imgs[e.id]=data.img;
   if(i>=0)B.es[i]=local;else B.es.push(local);
-  if(!B.teacher||opt&&opt.own){B.own.add(e.id);LW.save("pw-own-"+B.code,[...B.own]);}
+  if(!foreign&&(!B.teacher||opt&&opt.own)){B.own.add(e.id);LW.save("pw-own-"+B.code,[...B.own]);}
   if(!(opt&&opt.quiet)&&!EDITING)render();
   B.pend=B.pend||{};B.pend[e.id]={data:local.data,name:local.name,until:Date.now()+15000};B.ver=(B.ver||0)+1;B.busy=(B.busy||0)+1;
-  try{await LW.tools("submit",Object.assign({code:B.code,id:e.id,name:e.name||"",data},B.secret?{secret:B.secret}:{}));}
+  try{await LW.tools("submit",Object.assign({code:B.code,id:e.id,name:e.name||"",data},B.secret?{secret:B.secret}:{},foreign?{ek:B.ek}:{}));}
   catch(err){delete B.pend[e.id];toast("⚠️ "+err.message);}
   finally{B.busy--;B.ver++;}
 }
@@ -1020,7 +1033,7 @@ function render(first){
   const visibleCount=allCards.length-hiddenCount;
   const keepX=$(".cols")?$(".cols").scrollLeft:0,cw=$(".canvasWrap"),keepC=cw?[cw.scrollLeft,cw.scrollTop]:null,keepY=scrollY;
   root.innerHTML=`${c.locked?'<div class="lockbar">🔒 Das Board ist gerade gesperrt – nur ansehen.</div>':""}
-  <div class="top">${B.teacher?`<a class="back" href="${(()=>{const m=LW.load(MINE,[]).find(x=>x.code===B.code);return m&&m.folder?"#lehrer/f/"+encodeURIComponent(m.folder):"#lehrer";})()}">← Meine Boards</a>`:`<span class="back brand"><img src="brian-icon.png" alt="">Brian-Board${B.ro?" · 👀 nur ansehen":""}</span>`}<span class="sp"></span>
+  <div class="top">${B.teacher?`<a class="back" href="${(()=>{const m=LW.load(MINE,[]).find(x=>x.code===B.code);return m&&m.folder?"#lehrer/f/"+encodeURIComponent(m.folder):"#lehrer";})()}">← Meine Boards</a>`:`<span class="back brand"><img src="brian-icon.png" alt="">Brian-Board${B.tpl?" · ⧉ Vorlage":B.ro?" · 👀 nur ansehen":""}</span>`}<span class="sp"></span>
    <button class="codechip sharechip" id="share" title="Board teilen – QR-Codes und Links zeigen"><svg class="shic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/></svg>Board teilen</button>
    ${B.teacher&&(c.hide||hiddenCount>0)?`<button class="pill acc reveal-btn" id="rev" title="Alle Karten für die Klasse aufdecken">🎉 Alle aufdecken (${hiddenCount||allCards.length})</button>`:""}
    ${B.teacher&&(!c.hide||visibleCount>0)?`<button class="pill" id="covall" title="Alle Karten für die Klasse abdecken">🙈 Alle abdecken</button>`:""}
@@ -1029,11 +1042,11 @@ function render(first){
    ${B.teacher?`<button class="pill" id="xtra">✨ Extras ▾</button><button class="pill" id="lay">${(LAYOUTS.find(l=>l[0]===c.layout)||LAYOUTS[0])[1]} ▾</button><button class="pill" id="set">⚙️ Einstellungen</button>`:""}
    ${ambBtn()}<button class="pill dark" id="full">⛶ Beamer</button></div>
   <div class="bhead ${c.tst&&c.tst.al==="c"?"al-c":""}"><h1 ${titleAttr(c.tst)} ${B.teacher?`contenteditable="true" spellcheck="true" lang="${lang}" id="btitle" data-ph="Titel des Boards …" title="Anklicken: Titel ändern und gestalten"`:""}><span>${esc(c.title)}</span></h1>${c.desc?`<p>${linkify(c.desc)}</p>`:""}</div>${pagesBar()}
-  ${B.ro?'<div class="infobar">👀 <b>Nur ansehen:</b> Auf diesem Board kann man stöbern, aber nichts verändern.</div>':!B.teacher&&B.sub?'<div class="infobar">✍️ <b>Schüler-Einzelzugang:</b> Du siehst nur deine eigenen Karten. Deine Lehrkraft sieht alle.</div>':!B.teacher&&c.hide?'<div class="infobar">🙈 Die Karten der anderen sind noch <b>verdeckt</b> – deine Lehrkraft deckt sie gleich auf!</div>':!B.teacher&&B.anon?'<div class="infobar">🔒 <b>Anonymisierte Ansicht:</b> Schülernamen sind auf diesem geteilten Board ausgeblendet.</div>':""}
+  ${B.tpl?`<div class="infobar tplbar"><span>⧉ <b>Vorlage zum Übernehmen:</b> Mach dir eine eigene Kopie dieses Boards${B.leer?" (nur der Aufbau, ohne Karten)":""} – deine Änderungen bleiben nur bei dir, das Original bleibt unverändert.</span><button class="btn go" id="tplgo">⧉ Als mein eigenes Board übernehmen</button></div>`:B.ro?'<div class="infobar">👀 <b>Nur ansehen:</b> Auf diesem Board kann man stöbern, aber nichts verändern.</div>':B.ek&&!B.teacher?'<div class="infobar">✏️ <b>Gemeinsam bearbeiten:</b> Du darfst hier auch die Karten der anderen verändern.</div>':!B.teacher&&B.sub?(B.show?(hasOwnCard()?'<div class="infobar">👀 <b>Danke für deinen Beitrag!</b> Jetzt siehst du auch die Karten der anderen (ohne Namen).</div>':'<div class="infobar">✍️ <b>Erst du:</b> Leg zuerst deine eigene Karte an – danach siehst du auch die Karten der anderen.</div>'):'<div class="infobar">✍️ <b>Schüler-Einzelzugang:</b> Du siehst nur deine eigenen Karten. Deine Lehrkraft sieht alle.</div>'):B.fb&&!B.teacher?'<div class="infobar">💬 <b>Feedback-Runde:</b> Schau dir die Karten an, like und kommentiere – neue Karten sind hier nicht vorgesehen.</div>':!B.teacher&&c.hide?'<div class="infobar">🙈 Die Karten der anderen sind noch <b>verdeckt</b> – deine Lehrkraft deckt sie gleich auf!</div>':!B.teacher&&B.anon?'<div class="infobar">🔒 <b>Anonymisierte Ansicht:</b> Schülernamen sind auf diesem geteilten Board ausgeblendet.</div>':""}
   <div class="stage ${B.reveal?"revealing":""}" id="stage"></div>${canPost()&&c.layout!=="cols"&&c.layout!=="mind"&&c.layout!=="time"?'<button class="fab" id="fab" title="Neue Karte">+</button>':""}`;
   if(B._lay!==c.layout)B._centered=false;
   (({cols:rCols,grid:rGrid,free:rFree,mind:rMind,time:rTime,map:rMap})[c.layout]||rCols)($("#stage"));
-  if(first)$("#stage").classList.add("enter");if($("#pgadd"))$("#pgadd").onclick=pagesDlg;if(B.teacher)pagesDrag();
+  if(first)$("#stage").classList.add("enter");if($("#tplgo"))$("#tplgo").onclick=takeTemplate;if($("#pgadd"))$("#pgadd").onclick=pagesDlg;if(B.teacher)pagesDrag();
   if(B.reveal){B.reveal=false;S.fanfare&&S.fanfare();$$("#stage .card").forEach((x,i)=>x.style.setProperty("--i",Math.min(i,40)));setTimeout(()=>{const st=$("#stage");st&&st.classList.remove("revealing");},4000);}
   if($(".cols"))$(".cols").scrollLeft=keepX;const cw2=$(".canvasWrap");if(cw2&&keepC&&B._lay===c.layout&&B._centered!==false){cw2.scrollLeft=keepC[0];cw2.scrollTop=keepC[1];}B._lay=c.layout;
   if(!first)scrollTo(0,keepY);
@@ -1049,72 +1062,54 @@ function render(first){
 $("#xfull").onclick=()=>{document.body.classList.remove("full");try{document.fullscreenElement&&document.exitFullscreen();}catch(e){}};
 document.addEventListener("fullscreenchange",()=>{if(!document.fullscreenElement)document.body.classList.remove("full");});
 function shareBig(){
-  const base=location.origin+location.pathname+"?code="+B.code,sub=base+"&abgabe=1";
-  let anonB=false,anonR=false,solo=null;
+  const base=location.origin+location.pathname+"?code="+B.code,hb=location.origin+location.pathname;
+  const ekey=()=>B.teacher?B.cfg.ek:B.ek;
+  const O={tLeer:false, bAnon:false,bAll:false,bFb:false, rAnon:false,rNocm:false, sShow:false};
+  let solo=null;
   const o=document.createElement("div");o.className="qrbig";
-  const boardUrl=()=>anonB?base+"&anon=1":base;
-  if(B.ro){solo="ro";anonR=B.anon;}
-  else if(!B.teacher){if(B.sub)solo="sub";else{solo="board";anonB=B.anon;}}
-  const opt=(id,on)=>B.teacher?`<label class="qr-opt ${on?"on":""}"><input type="checkbox" id="${id}" ${on?"checked":""}><span>🙈 <b>ohne Schülernamen</b> teilen</span></label>`:"";
+  const U={
+    tpl:()=>hb+"#vorlage/"+roEnc(B.code)+(O.tLeer?"/leer":""),
+    board:()=>base+(O.bAnon?"&anon=1":"")+(O.bAll&&ekey()?"&alle="+ekey():"")+(O.bFb?"&fb=1":""),
+    ro:()=>roUrl(B.code,O.rAnon)+(O.rNocm?"/nocm":""),
+    sub:()=>base+"&abgabe=1"+(O.sShow?"&zeigen=1":"")};
+  /* Gäste/Schüler teilen genau ihren eigenen Zugang weiter */
+  if(B.tpl){solo="tpl";O.tLeer=B.leer;}
+  else if(B.ro){solo="ro";O.rAnon=B.anon;O.rNocm=B.nocm;}
+  else if(!B.teacher){if(B.sub){solo="sub";O.sShow=B.show;}else{solo="board";O.bAnon=B.anon;O.bAll=!!B.ek;O.bFb=B.fb;}}
+  const opt=(k,tx)=>B.teacher?`<label class="qr-opt ${O[k]?"on":""}"><input type="checkbox" data-o="${k}" ${O[k]?"checked":""}><span>${tx}</span></label>`:"";
+  const CARDS={
+    tpl:{cls:"tpl-card",badge:"⧉ Vorlage fürs Kollegium",h:"Eigene Kopie erlauben",code:false,
+      p:()=>"Kollegen legen sich mit einem Klick ein eigenes Board an und ändern es nach Lust und Laune – dein Original bleibt unberührt. Ohne Namen, Likes &amp; Kommentare."+(O.tLeer?" <b>Nur der Aufbau – ohne Karten.</b>":""),
+      opts:()=>opt("tLeer","🧱 <b>nur Aufbau</b> – Spalten &amp; Gestaltung, ohne Karten"),cp:"🔗 Vorlagen-Link kopieren",
+      solo:()=>"Wer diesen Link öffnet, kann sich eine eigene Kopie des Boards anlegen – ohne Namen, Likes und Kommentare"+(O.tLeer?", nur mit dem Aufbau":"")+". Das Original bleibt unverändert."},
+    board:{cls:"",badge:"🌐 Mitmachen",h:"Gemeinsame Pinnwand",code:true,
+      p:()=>"Für die ganze Klasse oder zum Teilen als Ergebnissicherung – alle sehen das Board."+(O.bAnon?" <b>Ohne Schülernamen.</b>":"")+(O.bAll?" <b>Alle dürfen alle Karten bearbeiten.</b>":"")+(O.bFb?" <b>Nur liken &amp; kommentieren.</b>":""),
+      opts:()=>opt("bAnon","🙈 <b>ohne Schülernamen</b> teilen")+opt("bAll","✏️ <b>alle dürfen alle Karten</b> bearbeiten")+opt("bFb","💬 <b>nur liken &amp; kommentieren</b> – keine neuen Karten"),cp:"🔗 Board-Link kopieren",
+      solo:()=>(O.bFb?"Alle sehen das Board und dürfen liken &amp; kommentieren.":"Alle sehen das gemeinsame Board und können mitmachen.")+(O.bAnon?" Ohne Schülernamen.":"")+(O.bAll?" Alle dürfen alle Karten bearbeiten.":"")},
+    ro:{cls:"ro-card",badge:"👀 Nur ansehen",h:"Link ohne Schreibrecht",code:false,
+      p:()=>"Zum Weitergeben, z. B. ans Kollegium oder an Eltern: alles sichtbar, aber niemand kann etwas verändern."+(O.rAnon?" <b>Ohne Schülernamen.</b>":"")+(O.rNocm?" <b>Ohne Kommentare.</b>":""),
+      opts:()=>opt("rAnon","🙈 <b>ohne Schülernamen</b> teilen")+opt("rNocm","💬 <b>Kommentare ausblenden</b>"),cp:"🔗 Ansichts-Link kopieren",
+      solo:()=>"Wer diesen Link öffnet, sieht das Board – kann aber nichts anlegen, ändern, liken oder kommentieren."+(O.rAnon?" Schülernamen sind ausgeblendet.":"")+(O.rNocm?" Kommentare sind ausgeblendet.":"")},
+    sub:{cls:"sub-card",badge:"✍️ Schüler-Einzelzugang",h:"Eigener Schüler-Beitrag",code:true,
+      p:()=>O.sShow?"Jeder schreibt zuerst seine eigene Karte – <b>danach</b> sieht er auch die der anderen (ohne Namen). Du siehst alle.":"Jeder sieht nur seine eigenen Karten – ideal für Stillarbeit &amp; Abgaben ohne Abschreiben. Du siehst alle.",
+      opts:()=>opt("sShow","👀 <b>nach eigener Karte</b> die der anderen sehen (ohne Namen)"),cp:"🔗 Schüler-Link kopieren",
+      solo:()=>O.sShow?"Erst die eigene Karte schreiben, danach die der anderen sehen (ohne Namen).":"Schüler scannen diesen QR-Code für ihren eigenen Beitrag (sehen nur ihre eigenen Karten)."}};
   const paint=()=>{
-    if(solo==="ro"){const u=roUrl(B.code,anonR);
-      o.innerHTML=`<div class="qr-solo"><span class="qr-badge">👀 Nur ansehen${anonR?" · ohne Schülernamen":""}</span><div class="qr">${LW.qr(u)}</div>
-        <p style="font-size:17px;opacity:.9;margin:0;max-width:46ch">Wer diesen Link öffnet, sieht das Board – kann aber nichts anlegen, ändern, liken oder kommentieren.${anonR?" Schülernamen sind ausgeblendet.":""}</p>
-        <div class="sharebtns"><button class="pill acc" data-cp="${esc(u)}">🔗 Link kopieren</button>${B.ro?"":`<button class="pill" data-back>← Alle QR-Codes</button>`}<button class="pill" data-x>✕ Schließen</button></div></div>`;return;}
-    if(solo){
-      const isSub=solo==="sub",u=isSub?sub:boardUrl();
-      o.innerHTML=`<div class="qr-solo">
-        <span class="qr-badge">${isSub?"✍️ Schüler-Einzelzugang":"🌐 Gesamtes Board"+(anonB?" · ohne Schülernamen":" · komplett")}</span>
-        <div class="qr">${LW.qr(u)}</div>
-        <b>${B.code}</b>
-        <p style="font-size:17px;opacity:.9;margin:0;max-width:46ch">${isSub?"Schüler scannen diesen QR-Code für ihren eigenen Beitrag (sehen nur ihre eigenen Karten).":anonB?"Alle sehen das gemeinsame Board – ohne Schülernamen.":"Alle sehen das gemeinsame Board und alle aufgedeckten Karten."}</p>
-        <div class="sharebtns"><button class="pill acc" data-cp="${esc(u)}">🔗 Link kopieren</button>${B.teacher?`<button class="pill" data-back>← Alle QR-Codes</button>`:""}<button class="pill" data-x>✕ Schließen</button></div>
-      </div>`;
-      return;
-    }
-    const bu=boardUrl(),ru=roUrl(B.code,anonR);
+    if(solo){const C=CARDS[solo],u=U[solo]();
+      o.innerHTML=`<div class="qr-solo"><span class="qr-badge">${C.badge}</span><div class="qr">${LW.qr(u)}</div>${C.code?`<b>${B.code}</b>`:""}
+        <p style="font-size:17px;opacity:.9;margin:0;max-width:48ch">${C.solo()}</p>
+        <div class="sharebtns"><button class="pill acc" data-cp="${esc(u)}">🔗 Link kopieren</button>${B.teacher?`<button class="pill" data-back>← Alle QR-Codes</button>`:""}<button class="pill" data-x>✕ Schließen</button></div></div>`;return;}
     o.innerHTML=`<div class="qr-modal">
       <div class="qr-head"><h2>📲 Brian-Board teilen</h2><button class="pill" data-x>✕ Schließen</button></div>
-      <div class="qr-grid">
-        <div class="qr-card">
-          <span class="qr-badge">🌐 Mitmachen</span>
-          <h3>Gemeinsame Pinnwand</h3>
-          <p>Für die ganze Klasse oder zum Teilen als Ergebnissicherung – alle sehen das Board.${anonB?" <b>Ohne Schülernamen.</b>":""}</p>
-          <div class="qr">${LW.qr(bu)}</div>
-          <span class="qr-code-txt">${B.code}</span>
-          ${opt("shAnonB",anonB)}
-          <div class="sharebtns">
-            <button class="pill acc" data-cp="${esc(bu)}">🔗 Board-Link kopieren</button>
-            <button class="pill" data-solo="board">🔍 Groß zeigen</button>
-          </div>
-        </div>
-        ${B.teacher?`<div class="qr-card ro-card">
-          <span class="qr-badge">👀 Nur ansehen</span>
-          <h3>Link ohne Schreibrecht</h3>
-          <p>Zum Weitergeben, z. B. ans Kollegium: alles sichtbar, aber niemand kann etwas verändern.${anonR?" <b>Ohne Schülernamen.</b>":""}</p>
-          <div class="qr">${LW.qr(ru)}</div>
-          <span class="qr-code-txt" style="font-size:15px;letter-spacing:.04em">Code bleibt verborgen</span>
-          ${opt("shAnonR",anonR)}
-          <div class="sharebtns">
-            <button class="pill acc" data-cp="${esc(ru)}">🔗 Ansichts-Link kopieren</button>
-            <button class="pill" data-solo="ro">🔍 Groß zeigen</button>
-          </div>
-        </div>`:""}
-        ${B.teacher?`<div class="qr-card sub-card">
-          <span class="qr-badge">✍️ Schüler-Einzelzugang</span>
-          <h3>Eigener Schüler-Beitrag</h3>
-          <p>Jeder sieht nur seine eigenen Karten – ideal für Stillarbeit &amp; Abgaben ohne Abschreiben. Du siehst alle.</p>
-          <div class="qr">${LW.qr(sub)}</div>
-          <span class="qr-code-txt">${B.code}</span>
-          <div class="sharebtns">
-            <button class="pill acc" data-cp="${esc(sub)}">🔗 Schüler-Link kopieren</button>
-            <button class="pill" data-solo="sub">🔍 Groß zeigen</button>
-          </div>
-        </div>`:""}
-      </div>
-    </div>`;
-    const cb=$("#shAnonB",o);if(cb)cb.onchange=()=>{anonB=cb.checked;paint();};
-    const cr=$("#shAnonR",o);if(cr)cr.onchange=()=>{anonR=cr.checked;paint();};
+      <div class="qr-grid">${["tpl","board","ro","sub"].map(k=>{const C=CARDS[k],u=U[k]();return `<div class="qr-card ${C.cls}">
+          <span class="qr-badge">${C.badge}</span><h3>${C.h}</h3><p>${C.p()}</p>
+          <div class="qr">${LW.qr(u)}</div>
+          ${C.code?`<span class="qr-code-txt">${B.code}</span>`:`<span class="qr-code-txt" style="font-size:15px;letter-spacing:.04em">Code bleibt verborgen</span>`}
+          <div class="qr-opts">${C.opts()}</div>
+          <div class="sharebtns"><button class="pill acc" data-cp="${esc(u)}">${C.cp}</button><button class="pill" data-solo="${k}">🔍 Groß zeigen</button></div></div>`;}).join("")}
+      </div></div>`;
+    $$("[data-o]",o).forEach(cb=>cb.onchange=async()=>{O[cb.dataset.o]=cb.checked;
+      if(cb.dataset.o==="bAll"&&cb.checked&&!B.cfg.ek){const k=Math.random().toString(36).slice(2,8)+Date.now().toString(36).slice(-4);await updCfg({ek:k},true);}paint();});
   };
   paint();
   o.onclick=ev=>{
@@ -1143,7 +1138,7 @@ function settings(){const c=B.cfg;const m=modal(`<h2>⚙️ Einstellungen</h2>
   <label class="opt"><input type="checkbox" id="o4" ${c.comments?"checked":""}> Kommentare 💬</label>
   <label class="opt"><input type="checkbox" id="o6" ${c.rate?"checked":""}> ⭐ Sterne-Bewertung (1–5) unter jeder Karte</label>
   <label class="opt"><input type="checkbox" id="o7" ${c.hide?"checked":""}> 🙈 Verdeckt sammeln – Schüler sehen nur ihre eigenen Karten, bis du „🎉 Aufdecken“ drückst</label>
-  <label class="opt"><input type="checkbox" id="o8" ${c.check!==false?"checked":""}> ✓ Sprachcheck für Schüler anbieten (KI zeigt Fehler in ihrer Karte)</label>
+  <label class="opt" ${c.noAI?"hidden":""}><input type="checkbox" id="o8" ${c.check!==false?"checked":""}> ✓ Sprachcheck für Schüler anbieten (KI zeigt Fehler in ihrer Karte)</label>
   <label class="opt"><input type="checkbox" id="o5" ${c.locked?"checked":""}> 🔒 Board sperren (nur noch ansehen)</label>
   ${c.layout==="grid"?`<label>Reihenfolge</label><select id="so"><option value="new" ${c.sort!=="old"?"selected":""}>Neueste zuerst</option><option value="old" ${c.sort==="old"?"selected":""}>Älteste zuerst</option><option value="top" ${c.sort==="top"?"selected":""}>Beste Bewertung zuerst (Sterne / Likes)</option></select>`:""}
   <div class="btns"><button class="btn ghost" id="cx">Abbrechen</button><button class="btn" id="ok">Speichern</button></div>`);
@@ -1157,9 +1152,36 @@ function settings(){const c=B.cfg;const m=modal(`<h2>⚙️ Einstellungen</h2>
     const l=LW.load(MINE,[]);const it=l.find(x=>x.code===B.code);if(it){it.title=p.title;LW.save(MINE,l);}m.close();updCfg(p).then(()=>syncPageTitle(p.title));};
 }
 
+/* ---------- Vorlage: eigene Kopie für Kollegen ---------- */
+function takeTemplate(){const fs=folders();
+  const m=modal(`<h2>⧉ Als eigenes Board übernehmen</h2>
+   <p style="color:var(--mut);margin-top:-4px">${B.leer?"Du bekommst den <b>Aufbau</b> dieses Boards – Spalten, Ansicht und Gestaltung, aber noch ohne Karten.":"Du bekommst eine eigene Kopie mit allen Spalten, Karten und der Gestaltung – <b>ohne</b> Namen, Likes und Kommentare."} Was du daran änderst, bleibt nur bei dir.</p>
+   <label>Titel deines Boards</label><input type="text" id="tt" value="${esc(B.cfg.title)}" maxlength="90">
+   <label>In welchen Ordner?</label><select id="tf"><option value="">📂 ohne Ordner</option>${fs.map(f=>`<option value="${esc(f)}">📁 ${esc(f)}</option>`).join("")}<option value="__new">＋ Neuer Ordner …</option></select>
+   <input type="text" id="tfn" placeholder="Name des neuen Ordners, z. B. Klasse 10b" maxlength="40" hidden style="margin-top:8px">
+   <p style="color:var(--mut);font-size:13.5px;margin:12px 0 0">Gut zu wissen: Deine Boards findest du danach unter „Meine Boards“ – <b>auf diesem Gerät</b> und in diesem Browser. KI-Funktionen sind in Kopien ausgeschaltet.</p>
+   <div id="tst" style="margin-top:8px;font-weight:600;color:var(--acc2)"></div>
+   <div class="btns"><button class="btn ghost" id="cx">Abbrechen</button><button class="btn go" id="ok"><span class="lb">⧉ Kopie anlegen</span></button></div>`);
+  $("#tf",m.d).onchange=()=>{$("#tfn",m.d).hidden=$("#tf",m.d).value!=="__new";if(!$("#tfn",m.d).hidden)$("#tfn",m.d).focus();};
+  $("#cx",m.d).onclick=m.close;
+  $("#ok",m.d).onclick=async()=>{const st=$("#tst",m.d),ok=$("#ok",m.d);let fo=$("#tf",m.d).value;if(fo==="__new"){fo=$("#tfn",m.d).value.trim().slice(0,40);if(!fo)return $("#tfn",m.d).focus();}
+    const title=$("#tt",m.d).value.trim()||B.cfg.title;ok.disabled=true;$("#cx",m.d).disabled=true;ok.classList.add("busy");$(".lb",ok).innerHTML='<i class="spin"></i>Wird kopiert …';
+    try{const j=await LW.tools("list",{code:B.code});
+      const cfg=Object.assign({},j.config,{title,locked:false,hide:false,noAI:true,check:false,allowPost:true});["pages","ek","rx","ry"].forEach(k=>delete cfg[k]);
+      const nb=await LW.tools("create",{kind:"board",config:cfg});
+      const es=B.leer?[]:j.entries.filter(e=>e.data.t==="card"||e.data.t==="ln");let n=0;
+      for(const e of es){n++;st.textContent=`⏳ Kopiere ${n} von ${es.length} …`;const d=Object.assign({},e.data);["name","tok","cov","from"].forEach(k=>delete d[k]);
+        if(d.img===1){try{const g=await LW.tools("get",{code:B.code,id:e.id});d.img=g.data.img;}catch(err){delete d.img;}}
+        await LW.tools("submit",{code:nb.code,secret:nb.secret,id:e.id,name:"",data:d});}
+      if(fo&&!folders().includes(fo))LW.save(FOLD,folders().concat(fo));
+      const l=LW.load(MINE,[]);l.unshift({code:nb.code,secret:nb.secret,title,at:Date.now(),folder:fo||undefined});LW.save(MINE,l.slice(0,200));LW.save("pw-gast",1);
+      ok.classList.remove("busy");ok.classList.add("done");$(".lb",ok).textContent="✅ Fertig – dein Board ist da!";await new Promise(r=>setTimeout(r,700));
+      m.close();S.pop&&S.pop();location.hash="board/"+nb.code;}
+    catch(e){st.textContent="⚠️ "+e.message;ok.disabled=false;$("#cx",m.d).disabled=false;ok.classList.remove("busy");$(".lb",ok).textContent="⧉ Kopie anlegen";}};}
+
 /* ---------- Seiten: verknüpfte Boards als Reiter ---------- */
 const pagesOf=()=>{const p=B&&B.cfg&&Array.isArray(B.cfg.pages)?B.cfg.pages.filter(x=>x&&x.c):[];return p.length>1&&p.some(x=>x.c===B.code)?p:null;};
-const pageHref=code=>B.ro?"#ansehen/"+roEnc(code)+(B.anon?"/anon":""):"#board/"+code+(!B.teacher&&B.sub?"/abgabe":"")+(!B.teacher&&B.anon?"/anon":"");
+const pageHref=code=>B.tpl?"#vorlage/"+roEnc(code):B.ek&&!B.teacher?"#board/"+code+(B.anon?"/anon":""):B.ro?"#ansehen/"+roEnc(code)+(B.anon?"/anon":""):"#board/"+code+(!B.teacher&&B.sub?"/abgabe":"")+(!B.teacher&&B.anon?"/anon":"");
 const pageLabel=(p,i)=>{if((p.t||"").trim())return p.t.trim();if(p.c===B.code)return B.cfg.title;const m=B.teacher&&LW.load(MINE,[]).find(x=>x.code===p.c);return (m&&m.title)||p.n||"Seite "+(i+1);};
 /* Board umbenannt → Reiter-Titel auf allen Seiten nachziehen */
 function syncPageTitle(title){const pg=pagesOf();if(!pg||!B.teacher)return;const me=pg.find(p=>p.c===B.code);if(!me||me.n===title)return;
@@ -1278,7 +1300,7 @@ function pagesDlg(){
     try{
       if(!pages.some(p=>p.c===B.code))removed.push(B.code);
       if(mode==="new"||mode==="copy"){const title=($("#pgt",m.d).value||"").trim()||B.cfg.title;st.textContent="⏳ Neue Seite wird angelegt …";
-        const cfg=Object.assign({},B.cfg,{title,locked:false});delete cfg.pages;delete cfg.rx;delete cfg.ry;
+        const cfg=Object.assign({},B.cfg,{title,locked:false});delete cfg.pages;delete cfg.rx;delete cfg.ry;delete cfg.ek;
         const nb=await LW.tools("create",{kind:"board",config:cfg});
         if(mode==="copy")await cloneEntries({code:B.code,secret:B.secret},nb,(n,t)=>{st.textContent=`⏳ Kopiere Karte ${n} von ${t} …`;});
         const l=LW.load(MINE,[]);l.unshift({code:nb.code,secret:nb.secret,title,at:Date.now(),folder:me.folder||undefined});LW.save(MINE,l.slice(0,200));
@@ -1308,7 +1330,7 @@ function cardHtml(e,extra,sty){
    ${yt?`<span class="yt" data-yt="${yt}"><img src="https://img.youtube.com/vi/${yt}/hqdefault.jpg" alt="YouTube" loading="lazy"></span>`:d.link?(d.lp&&(d.lp.t||d.lp.img)?`<a class="lp" href="${esc(d.link)}" target="_blank" rel="noopener">${d.lp.img?`<img src="${esc(d.lp.img)}" alt="" loading="lazy" onerror="this.remove()">`:""}<div><b>${esc(d.lp.t||host(d.link))}</b>${d.lp.d?`<small>${esc(d.lp.d)}</small>`:""}<span>🔗 ${esc(d.lp.site||host(d.link))}</span></div></a>`:`<a class="lk" href="${esc(d.link)}" target="_blank" rel="noopener">🔗 ${esc(host(d.link))}</a>`):""}
    <div class="ft"><span class="who">${showAuthorNames()&&d.name?"✍️ "+esc(d.name):""}</span>
     ${c.likes?`<button data-like="${e.id}" class="${iLike?"on":""}" ${B.ro?"disabled":""} title="Gefällt mir">❤️ ${lk.length||""}</button>`:""}
-    ${c.comments?`<button data-cm="${e.id}" title="Kommentare">💬 ${cm.length||""}</button>`:""}</div>
+    ${c.comments&&!B.nocm?`<button data-cm="${e.id}" title="Kommentare">💬 ${cm.length||""}</button>`:""}</div>
    ${rt?`<div class="stars" title="${rt.n?`Ø ${rt.avg.toFixed(1).replace(".",",")} aus ${rt.n} Bewertung${rt.n>1?"en":""}`:"Noch keine Bewertung"}">${[1,2,3,4,5].map(i=>`<button data-rate="${e.id}" data-v="${i}" ${B.ro?"disabled":""} class="${i<=Math.round(rt.mine||0)?"on":""} ${i<=Math.round(rt.avg)?"avg":""}" aria-label="${i} Sterne">★</button>`).join("")}<small>${rt.n?rt.avg.toFixed(1).replace(".",",")+" ("+rt.n+")":""}</small></div>`:""}</div>`;
 }
 function bindCards(scope){
@@ -1329,7 +1351,7 @@ function bindCards(scope){
 function cardMenu(b){
   $$(".ctxm").forEach(x=>x.remove());const id=b.dataset.menu,e=B.es.find(x=>x.id===id);if(!e)return;
   const m=document.createElement("div");m.className="ctxm";
-  m.innerHTML=`<button data-a="edit">✏️ Bearbeiten</button>${B.cfg.layout==="cols"?`<button data-a="move">↔️ In andere Spalte</button>`:""}<button data-a="del">🗑 Löschen</button>`;
+  m.innerHTML=`<button data-a="edit">✏️ Bearbeiten</button>${B.cfg.layout==="cols"?`<button data-a="move">↔️ In andere Spalte</button>`:""}${canDel(e)?`<button data-a="del">🗑 Löschen</button>`:""}`;
   document.body.append(m);const r=b.getBoundingClientRect(),mw=m.offsetWidth,mh=m.offsetHeight;
   m.style.left=Math.max(8,Math.min(innerWidth-mw-8,r.right-mw))+"px";m.style.top=(r.bottom+6+mh>innerHeight-8?Math.max(8,r.top-mh-6):r.bottom+6)+"px";
   const off=()=>{m.remove();removeEventListener("scroll",off,true);};setTimeout(()=>{document.addEventListener("click",off,{once:true});addEventListener("scroll",off,true);},0);
@@ -1347,8 +1369,8 @@ async function loadImgs(){
 /* Karte groß + Kommentare */
 function openCard(id,focus){
   const e=B.es.find(x=>x.id===id);if(!e)return;const c=B.cfg;
-  const m=modal(`<div class="bigview">${cardHtml(e)}</div>${c.comments?`<h2 style="font-size:19px;margin-top:14px">💬 Kommentare</h2><div id="cms">${cmsOf(id).map(x=>`<div class="cm"><b>${showAuthorNames()?esc(x.data.name||"Anonym"):"Anonym"}</b> <small>${new Date(x.data.at||x.time).toLocaleString("de-DE",{hour:"2-digit",minute:"2-digit",day:"2-digit",month:"2-digit"})}</small>${canEdit(x)?` <button data-dc="${x.id}" style="border:0;background:none;cursor:pointer">🗑</button>`:""}<div>${linkify(x.data.text)}</div></div>`).join("")||'<p style="color:var(--mut)">Noch keine Kommentare.</p>'}</div>
-   ${canPost()||B.teacher?`<div class="row" style="margin-top:10px"><input type="text" id="ct" lang="${boardLang()}" spellcheck="true" placeholder="Kommentar schreiben …" style="flex:1"><button class="btn" id="cs">Senden</button></div>`:""}`:""}
+  const m=modal(`<div class="bigview">${cardHtml(e)}</div>${c.comments&&!B.nocm?`<h2 style="font-size:19px;margin-top:14px">💬 Kommentare</h2><div id="cms">${cmsOf(id).map(x=>`<div class="cm"><b>${showAuthorNames()?esc(x.data.name||"Anonym"):"Anonym"}</b> <small>${new Date(x.data.at||x.time).toLocaleString("de-DE",{hour:"2-digit",minute:"2-digit",day:"2-digit",month:"2-digit"})}</small>${canEdit(x)?` <button data-dc="${x.id}" style="border:0;background:none;cursor:pointer">🗑</button>`:""}<div>${linkify(x.data.text)}</div></div>`).join("")||'<p style="color:var(--mut)">Noch keine Kommentare.</p>'}</div>
+   ${canComment()?`<div class="row" style="margin-top:10px"><input type="text" id="ct" lang="${boardLang()}" spellcheck="true" placeholder="Kommentar schreiben …" style="flex:1"><button class="btn" id="cs">Senden</button></div>`:""}`:""}
    <div class="btns"><button class="btn ghost" id="cx">Schließen</button></div>`,"wide");
   bindCards(m.d);$("#cx").onclick=m.close;
   $$("[data-dc]",m.d).forEach(b=>b.onclick=()=>{if(confirm("Kommentar löschen?")){del(b.dataset.dc);m.close();openCard(id);}});
@@ -1403,7 +1425,7 @@ function inlineEdit(el,e,isNew,focus){
   tb.innerHTML=`<div class="irow"><span class="il">Karte</span>${COLORS.map(([hx,n])=>`<button class="dot" data-c="${hx}" style="background:${hx}" title="${n}" aria-pressed="${hx===color}"></button>`).join("")}</div>
    <div class="irow"><span class="il">Überschrift</span>${[["","Standard","Plus Jakarta Sans"],["rund","Rund","Fredoka"],["serif","Serif","Playfair Display"],["hand","Hand","Caveat"],["mono","Mono","ui-monospace"]].map(([k,t,f])=>`<button class="t fnt" data-ff="${k}" style="font-family:'${f}'" aria-pressed="${ff===k}">${t}</button>`).join("")}
     <button class="t" data-sz="-" title="kleiner">A−</button><button class="t" data-sz="+" title="größer">A+</button>${TCOL.map(c=>`<button class="dot sm" data-tc="${c}" style="background:${c||"conic-gradient(#24203a 0 50%,#fff 0)"}" title="Schriftfarbe" aria-pressed="${tc===c}"></button>`).join("")}</div>
-   <div class="irow"><button class="t" data-x="file" title="Bild oder Datei anhängen">📎 Bild/Datei</button><button class="t" data-x="link" title="Link / YouTube">🔗 Link</button><button class="t" data-x="rec" title="Sprachaufnahme">🎤 Aufnahme</button>${B.teacher||B.cfg.check!==false?`<button class="t" data-x="chk" title="Rechtschreibung & Grammatik prüfen">✓ Sprachcheck</button>`:""}${lay==="free"||lay==="mind"?`<button class="t" data-x="conn" title="Mit einer anderen Karte verbinden">➰ Verbinden</button>`:""}<button class="t" data-x="more" title="Großer Editor">⤢</button><button class="t" data-x="del" title="Löschen">🗑</button><span class="sp"></span><button class="t ok" data-x="ok">✓ Fertig</button></div><input type="file" hidden>`;
+   <div class="irow"><button class="t" data-x="file" title="Bild oder Datei anhängen">📎 Bild/Datei</button><button class="t" data-x="link" title="Link / YouTube">🔗 Link</button><button class="t" data-x="rec" title="Sprachaufnahme">🎤 Aufnahme</button>${!B.cfg.noAI&&(B.teacher||B.cfg.check!==false)?`<button class="t" data-x="chk" title="Rechtschreibung & Grammatik prüfen">✓ Sprachcheck</button>`:""}${lay==="free"||lay==="mind"?`<button class="t" data-x="conn" title="Mit einer anderen Karte verbinden">➰ Verbinden</button>`:""}<button class="t" data-x="more" title="Großer Editor">⤢</button>${canDel(e)?`<button class="t" data-x="del" title="Löschen">🗑</button>`:""}<span class="sp"></span><button class="t ok" data-x="ok">✓ Fertig</button></div><input type="file" hidden>`;
   el.append(tb);const ft=$(".ft",el);if(ft)ft.style.display="none";
   (focus==="tx"?t:h).focus();const sel=getSelection();if(sel){const r=document.createRange();r.selectNodeContents(focus==="tx"?t:h);r.collapse(false);sel.removeAllRanges();sel.addRange(r);}
   const fields=()=>({title:h.innerText.replace(/\n+/g," ").trim().slice(0,120),text:t.innerText.trim().slice(0,3000),ff,sz,tc});
@@ -1880,7 +1902,7 @@ function score(id){const r=B.cfg.rate?rateOf(id):{avg:0,n:0};return r.avg*100+r.
 /* ---------- Extras-Menü ---------- */
 function extrasMenu(){const c=B.cfg,n=cards().length;
   const m=modal(`<h2>✨ Extras</h2><div class="xgrid">
-   <button data-x="ai"><span>🤖</span><b>KI-Karten erzeugen</b><small>Thema eintippen – die KI legt passende Karten an</small></button>
+   ${c.noAI?"":`<button data-x="ai"><span>🤖</span><b>KI-Karten erzeugen</b><small>Thema eintippen – die KI legt passende Karten an</small></button>`}
    <button data-x="spot" ${n?"":"disabled"}><span>🎲</span><b>Zufallskarte</b><small>Eine Karte groß auf den Beamer holen</small></button>
    <button data-x="hide"><span>${c.hide?"🎉":"🙈"}</span><b>${c.hide?"Alle aufdecken":"Alle abdecken"}</b><small>${c.hide?"Alle sehen sofort alle Karten":"Schüler sehen nur ihre eigenen Karten, bis du aufdeckst"}</small></button>
    <button data-x="share"><span>📲</span><b>Teilen &amp; Schüler-Einzelzugang</b><small>Getrennte QR-Codes für gesamtes Board (auch anonym) &amp; Schüler-Einzelzugang</small></button>

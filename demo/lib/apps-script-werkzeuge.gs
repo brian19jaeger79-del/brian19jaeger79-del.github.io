@@ -100,7 +100,7 @@ function session_(b) {
   if (s.config.closed) return { ok: false, error: "Diese Sitzung ist beendet." };
   return { ok: true, kind: s.kind, config: publicConfig_(s.config) };
 }
-function publicConfig_(c) { var o = {}; for (var k in c) if (k !== "teacherNotes") o[k] = c[k]; return o; }
+function publicConfig_(c) { var o = {}; for (var k in c) if (k !== "teacherNotes" && k !== "ek") o[k] = c[k]; return o; }
 
 function submit_(b) {
   var code = clean_(b.code, 10).toUpperCase(), s = findSession_(code);
@@ -114,7 +114,9 @@ function submit_(b) {
     if (data.length > 49000) return { ok: false, error: "Zu groß (Bild bitte kleiner)." };
     for (var i = 1; i < r.v.length; i++) if (String(r.v[i][0]) === code && String(r.v[i][1]) === id) {
       if (board) { var old = {}; try { old = JSON.parse(r.v[i][3] || "{}"); } catch (e) {}
-        if (!teacher && old.tok && old.tok !== (b.data || {}).tok) return { ok: false, error: "Nur eigene Karten bearbeiten." };
+        var allEdit = !teacher && s.config.ek && b.ek && String(b.ek) === String(s.config.ek) && old.t === "card";
+        if (!teacher && !allEdit && old.tok && old.tok !== (b.data || {}).tok) return { ok: false, error: "Nur eigene Karten bearbeiten." };
+        if (allEdit && old.tok) { var ad = b.data || {}; ad.tok = old.tok; data = JSON.stringify(ad); }
         if (teacher && old.tok && !(b.data || {}).tok) { var nd = b.data || {}; nd.tok = old.tok; data = JSON.stringify(nd); } }
       r.s.getRange(i + 1, 3, 1, 3).setValues([[clean_(b.name, 80), data, new Date()]]); if (board) bust_(code); return { ok: true, id: id };
     }
@@ -347,7 +349,7 @@ function boardTeacher_(b) {
   return s;
 }
 function boardgen_(b) {
-  boardTeacher_(b);
+  if (boardTeacher_(b).config.noAI) throw new Error("KI-Funktionen sind auf diesem Board ausgeschaltet.");
   var n = Math.max(3, Math.min(24, Number(b.n) || 10)), lay = String(b.layout || "cols"), lang = b.lang === "de" ? "German" : "English";
   var sys = "PINBOARD_GEN. You create starter content for a classroom pinboard (like Padlet) for a teacher at a German vocational school (Berufskolleg). " +
     "Write card content in " + lang + " (simple, clear, fitting for students aged 16–20, level B1/B2 if English). Each card: a short title (max 8 words) and 1–3 sentences of text. " +
@@ -362,6 +364,7 @@ function langcheck_(b) {
   var s = findSession_(clean_(b.code, 10).toUpperCase());
   if (!s || s.kind !== "board") return { ok: false, error: "Kein Zugriff" };
   var teacher = b.secret && b.secret === s.secret;
+  if (s.config.noAI) return { ok: false, error: "KI-Funktionen sind auf diesem Board ausgeschaltet." };
   if (!teacher && s.config.check === false) return { ok: false, error: "Der Sprachcheck ist ausgeschaltet." };
   var text = String(b.text || "").slice(0, 2000);
   if (text.replace(/\s/g, "").length < 3) return { ok: false, error: "Zu wenig Text." };
