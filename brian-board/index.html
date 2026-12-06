@@ -677,6 +677,9 @@ body.light .pg,body.th-kirsche .pg,body.th-bonbon .pg,body.th-papier .pg,body.th
 .ctb .cpal .dot{width:20px;height:20px;border-radius:6px}
 .ctb .dot.sq{border-radius:6px}
 .ctb .cust{width:28px;height:24px;border:0;padding:0;background:none;cursor:pointer}
+.qr-card .qr-opt{justify-content:center;margin-top:2px;font-size:13.5px;padding:7px 12px;transition:background .15s,border-color .15s}
+.qr-card .qr-opt:hover{background:rgba(255,255,255,.18)}
+.qr-card .qr-opt.on{background:rgba(255,211,110,.2);border-color:rgba(255,211,110,.7);color:#ffe7a0}
 /* Nur-Ansicht */
 .qr-card.ro-card{border-color:rgba(110,231,183,.45);background:rgba(110,231,183,.07)}
 .qr-card.ro-card .qr-badge{background:rgba(110,231,183,.22);color:#b7f5d9}
@@ -1041,37 +1044,38 @@ $("#xfull").onclick=()=>{document.body.classList.remove("full");try{document.ful
 document.addEventListener("fullscreenchange",()=>{if(!document.fullscreenElement)document.body.classList.remove("full");});
 function shareBig(){
   const base=location.origin+location.pathname+"?code="+B.code,sub=base+"&abgabe=1";
-  let anon=false,solo=null;
+  let anonB=false,anonR=false,solo=null;
   const o=document.createElement("div");o.className="qrbig";
-  const boardUrl=()=>anon?base+"&anon=1":base;
-  if(B.ro){solo="ro";anon=B.anon;}
+  const boardUrl=()=>anonB?base+"&anon=1":base;
+  if(B.ro){solo="ro";anonR=B.anon;}
+  const opt=(id,on)=>B.teacher?`<label class="qr-opt ${on?"on":""}"><input type="checkbox" id="${id}" ${on?"checked":""}><span>🙈 <b>ohne Schülernamen</b> teilen</span></label>`:"";
   const paint=()=>{
-    if(solo==="ro"){const u=roUrl(B.code,anon);
-      o.innerHTML=`<div class="qr-solo"><span class="qr-badge">👀 Nur ansehen${anon?" · ohne Schülernamen":""}</span><div class="qr">${LW.qr(u)}</div>
-        <p style="font-size:17px;opacity:.9;margin:0;max-width:46ch">Wer diesen Link öffnet, sieht das Board – kann aber nichts anlegen, ändern, liken oder kommentieren.</p>
+    if(solo==="ro"){const u=roUrl(B.code,anonR);
+      o.innerHTML=`<div class="qr-solo"><span class="qr-badge">👀 Nur ansehen${anonR?" · ohne Schülernamen":""}</span><div class="qr">${LW.qr(u)}</div>
+        <p style="font-size:17px;opacity:.9;margin:0;max-width:46ch">Wer diesen Link öffnet, sieht das Board – kann aber nichts anlegen, ändern, liken oder kommentieren.${anonR?" Schülernamen sind ausgeblendet.":""}</p>
         <div class="sharebtns"><button class="pill acc" data-cp="${esc(u)}">🔗 Link kopieren</button>${B.ro?"":`<button class="pill" data-back>← Alle QR-Codes</button>`}<button class="pill" data-x>✕ Schließen</button></div></div>`;return;}
     if(solo){
       const isSub=solo==="sub",u=isSub?sub:boardUrl();
       o.innerHTML=`<div class="qr-solo">
-        <span class="qr-badge">${isSub?"✍️ Schüler-Einzelzugang":"🌐 Gesamtes Board"+(anon?" · ohne Schülernamen":" · komplett")}</span>
+        <span class="qr-badge">${isSub?"✍️ Schüler-Einzelzugang":"🌐 Gesamtes Board"+(anonB?" · ohne Schülernamen":" · komplett")}</span>
         <div class="qr">${LW.qr(u)}</div>
         <b>${B.code}</b>
-        <p style="font-size:17px;opacity:.9;margin:0;max-width:46ch">${isSub?"Schüler scannen diesen QR-Code für ihren eigenen Beitrag (sehen nur ihre eigenen Karten).":anon?"Alle sehen das gemeinsame Board – ohne Schülernamen.":"Alle sehen das gemeinsame Board und alle aufgedeckten Karten."}</p>
-        <div class="sharebtns"><button class="pill acc" data-cp="${esc(u)}">🔗 Link kopieren</button><button class="pill" data-back>← Beide QR-Codes</button><button class="pill" data-x>✕ Schließen</button></div>
+        <p style="font-size:17px;opacity:.9;margin:0;max-width:46ch">${isSub?"Schüler scannen diesen QR-Code für ihren eigenen Beitrag (sehen nur ihre eigenen Karten).":anonB?"Alle sehen das gemeinsame Board – ohne Schülernamen.":"Alle sehen das gemeinsame Board und alle aufgedeckten Karten."}</p>
+        <div class="sharebtns"><button class="pill acc" data-cp="${esc(u)}">🔗 Link kopieren</button><button class="pill" data-back>← Alle QR-Codes</button><button class="pill" data-x>✕ Schließen</button></div>
       </div>`;
       return;
     }
-    const bu=boardUrl();
+    const bu=boardUrl(),ru=roUrl(B.code,anonR);
     o.innerHTML=`<div class="qr-modal">
-      <div class="qr-head"><h2>📲 Brian-Board teilen</h2>${B.teacher?`<label class="qr-opt"><input type="checkbox" id="shAnon" ${anon?"checked":""}><span>🙈 <b>ohne Schülernamen</b> teilen</span></label>`:""}<button class="pill" data-x>✕ Schließen</button></div>
+      <div class="qr-head"><h2>📲 Brian-Board teilen</h2><button class="pill" data-x>✕ Schließen</button></div>
       <div class="qr-grid">
         <div class="qr-card">
           <span class="qr-badge">🌐 Mitmachen</span>
           <h3>Gemeinsame Pinnwand</h3>
-          <p>Für die ganze Klasse oder zum Teilen als Ergebnissicherung – alle sehen das Board.</p>
+          <p>Für die ganze Klasse oder zum Teilen als Ergebnissicherung – alle sehen das Board.${anonB?" <b>Ohne Schülernamen.</b>":""}</p>
           <div class="qr">${LW.qr(bu)}</div>
           <span class="qr-code-txt">${B.code}</span>
-          
+          ${opt("shAnonB",anonB)}
           <div class="sharebtns">
             <button class="pill acc" data-cp="${esc(bu)}">🔗 Board-Link kopieren</button>
             <button class="pill" data-solo="board">🔍 Groß zeigen</button>
@@ -1080,11 +1084,12 @@ function shareBig(){
         ${B.teacher?`<div class="qr-card ro-card">
           <span class="qr-badge">👀 Nur ansehen</span>
           <h3>Link ohne Schreibrecht</h3>
-          <p>Zum Weitergeben, z. B. ans Kollegium: alles sichtbar, aber niemand kann etwas verändern.${anon?" Ohne Schülernamen.":""}</p>
-          <div class="qr">${LW.qr(roUrl(B.code,anon))}</div>
+          <p>Zum Weitergeben, z. B. ans Kollegium: alles sichtbar, aber niemand kann etwas verändern.${anonR?" <b>Ohne Schülernamen.</b>":""}</p>
+          <div class="qr">${LW.qr(ru)}</div>
           <span class="qr-code-txt" style="font-size:15px;letter-spacing:.04em">Code bleibt verborgen</span>
+          ${opt("shAnonR",anonR)}
           <div class="sharebtns">
-            <button class="pill acc" data-cp="${esc(roUrl(B.code,anon))}">🔗 Ansichts-Link kopieren</button>
+            <button class="pill acc" data-cp="${esc(ru)}">🔗 Ansichts-Link kopieren</button>
             <button class="pill" data-solo="ro">🔍 Groß zeigen</button>
           </div>
         </div>`:""}
@@ -1101,7 +1106,8 @@ function shareBig(){
         </div>`:""}
       </div>
     </div>`;
-    const cb=$("#shAnon",o);if(cb)cb.onchange=()=>{anon=cb.checked;paint();};
+    const cb=$("#shAnonB",o);if(cb)cb.onchange=()=>{anonB=cb.checked;paint();};
+    const cr=$("#shAnonR",o);if(cr)cr.onchange=()=>{anonR=cr.checked;paint();};
   };
   paint();
   o.onclick=ev=>{
