@@ -12,13 +12,6 @@
  * 4. Die URL an Claude geben (oder selbst in /lib/tools-config.js eintragen).
  * Die Daten landen automatisch in einer Tabelle „Lernwelt-Werkzeuge – Daten“ in deinem Google Drive.
  * Nach Code-Änderungen: „Bereitstellen“ → „Bereitstellungen verwalten“ → Stift → Version „Neu“.
- * Listening Studio (Hörverstehen): funktioniert sofort mit dem ANTHROPIC_API_KEY.
- *   Optional für MP3-Dateien mit natürlichen Stimmen: Script-Eigenschaft GOOGLE_TTS_KEY = API-Schlüssel der
- *   Google „Cloud Text-to-Speech API“ (console.cloud.google.com → API aktivieren → Anmeldedaten → API-Schlüssel).
- *   Ohne diesen Schlüssel liest die Seite den Hörtext mit den Stimmen des Geräts vor.
- * Ideen-Board: Dateien (PDF, Word, Videos, Sprachaufnahmen …) landen im Drive-Ordner „Lerngalaxie – Ideen-Board Uploads“.
- *   WICHTIG, EINMALIG: oben in der Funktionsauswahl „driveEinrichten“ wählen → „Ausführen“ → „Berechtigungen prüfen“
- *   → dein Konto → „Erweitert“ → „Zu … wechseln (unsicher)“ → „Zulassen“. Erst danach dürfen Dateien hochgeladen werden.
  */
 
 var MODEL = "claude-sonnet-5-5";       // gutes Feedback + gute Handschrift-Erkennung
@@ -36,19 +29,10 @@ function doPost(e) {
     if (a === "submit") return out_(submit_(b));
     if (a === "list") return out_(list_(b));
     if (a === "get") return out_(get_(b));
-    if (a === "upload") return out_(upload_(b));
-    if (a === "linkinfo") return out_(linkinfo_(b));
     if (a === "remove") return out_(remove_(b));
     if (a === "update") return out_(update_(b));
     if (a === "transcribe") return out_(transcribe_(b));
     if (a === "feedback") return out_(feedback_(b));
-    if (a === "boardgen") return out_(boardgen_(b));
-    if (a === "langcheck") return out_(langcheck_(b));
-    if (a === "bulk") return out_(bulk_(b));
-    if (a === "listenscript") return out_(listenScript_(b));
-    if (a === "listentasks") return out_(listenTasks_(b));
-    if (a === "audiofind") return out_(audioFind_(b));
-    if (a === "tts") return out_(tts_(b));
     if (a === "ping") return out_({ ok: true });
     return out_({ ok: false, error: "unknown action" });
   } catch (err) {
@@ -165,64 +149,6 @@ function get_(b) {
   }
   return { ok: false, error: "nicht gefunden" };
 }
-/* Ideen-Board: Datei in Google Drive ablegen (für alle mit Link sichtbar) */
-var MAX_UPLOAD_MB = 15;
-function boardFolder_() {
-  var p = PropertiesService.getScriptProperties(), id = p.getProperty("BOARD_FOLDER"), f = null;
-  if (id) { try { f = DriveApp.getFolderById(id); } catch (e) { f = null; } }
-  if (!f) { f = DriveApp.createFolder("Lerngalaxie – Ideen-Board Uploads"); p.setProperty("BOARD_FOLDER", f.getId()); }
-  return f;
-}
-function upload_(b) {
-  var code = clean_(b.code, 10).toUpperCase(), s = findSession_(code);
-  if (!s || s.kind !== "board") return { ok: false, error: "Kein Zugriff" };
-  var teacher = b.secret && b.secret === s.secret;
-  if (!teacher && (s.config.locked || s.config.allowPost === false)) return { ok: false, error: "Die Pinnwand ist gerade gesperrt." };
-  var bytes = Utilities.base64Decode(String(b.data || ""));
-  if (!bytes.length) return { ok: false, error: "Leere Datei" };
-  if (bytes.length > MAX_UPLOAD_MB * 1048576) return { ok: false, error: "Datei zu groß (max. " + MAX_UPLOAD_MB + " MB)." };
-  var name = clean_(b.name, 120) || "Datei", f;
-  try { f = boardFolder_().createFile(Utilities.newBlob(bytes, clean_(b.mime, 120) || "application/octet-stream", name)); }
-  catch (err) { if (/ermission|Berechtigung|authoriz|DriveApp/i.test(String(err))) return { ok: false, error: "Google Drive ist noch nicht freigegeben. Die Lehrkraft muss im Apps Script einmal die Funktion „driveEinrichten“ ausführen und „Zulassen“ klicken." }; throw err; }
-  f.setDescription("Ideen-Board " + code);
-  var shared = true; try { f.setSharing(DriveApp.Access.ANYONE_WITH_LINK, DriveApp.Permission.VIEW); } catch (e) { shared = false; }
-  return { ok: true, id: f.getId(), name: name, size: bytes.length, mime: f.getMimeType(), shared: shared };
-}
-/* EINMAL IM EDITOR AUSFÜHREN: erteilt die Google-Drive-Berechtigung für Datei-Uploads im Ideen-Board */
-function driveEinrichten() {
-  var f = boardFolder_(), t = f.createFile("test.txt", "Ideen-Board Test");
-  try { t.setSharing(DriveApp.Access.ANYONE_WITH_LINK, DriveApp.Permission.VIEW); } catch (e) { Logger.log("Hinweis: Freigabe per Link ist in deinem Konto gesperrt – Dateien werden trotzdem gespeichert."); }
-  t.setTrashed(true);
-  Logger.log("✅ Fertig! Uploads landen in: " + f.getName() + " (" + f.getUrl() + ")");
-}
-function trashFiles_(list) {
-  /* Datei nur löschen, wenn keine andere Karte (z. B. in einer Board-Kopie) sie noch benutzt */
-  var ids = list.filter(function (d) { return d && d.file && d.file.id; }).map(function (d) { return d.file.id; });
-  if (!ids.length) return;
-  var v = rows_("entries").v, used = {};
-  ids.forEach(function (id) { var n = 0; for (var i = 1; i < v.length; i++) if (String(v[i][3]).indexOf(id) >= 0) n++; used[id] = n; });
-  ids.forEach(function (id) { if (used[id] <= 1) { try { DriveApp.getFileById(id).setTrashed(true); } catch (e) {} } });
-}
-/* Link-Vorschau (Titel, Beschreibung, Bild einer Webseite) */
-function linkinfo_(b) {
-  var url = clean_(b.url, 1000); if (!/^https?:\/\//i.test(url)) return { ok: false, error: "Kein Link" };
-  var cache = CacheService.getScriptCache(), key = "li_" + Utilities.base64EncodeWebSafe(Utilities.computeDigest(Utilities.DigestAlgorithm.MD5, url)), hit = cache.get(key);
-  if (hit) return JSON.parse(hit);
-  var o = { ok: true, t: "", d: "", img: "", site: "" };
-  try {
-    var r = UrlFetchApp.fetch(url, { muteHttpExceptions: true, followRedirects: true, headers: { "User-Agent": "Mozilla/5.0 (Lerngalaxie Link-Vorschau)" } });
-    var h = r.getContentText().slice(0, 300000);
-    var meta = function (k) { var m = h.match(new RegExp('<meta[^>]+(?:property|name)=["\']' + k + '["\'][^>]*content=["\']([^"\']*)', "i")) || h.match(new RegExp('<meta[^>]+content=["\']([^"\']*)["\'][^>]*(?:property|name)=["\']' + k + '["\']', "i")); return m ? m[1] : ""; };
-    var dec = function (x) { return String(x || "").replace(/&amp;/g, "&").replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&lt;/g, "<").replace(/&gt;/g, ">").trim(); };
-    var tt = h.match(/<title[^>]*>([^<]*)<\/title>/i);
-    o.t = dec(meta("og:title") || (tt ? tt[1] : "")).slice(0, 200); o.d = dec(meta("og:description") || meta("description")).slice(0, 300);
-    o.img = dec(meta("og:image") || meta("twitter:image")); if (o.img && o.img.indexOf("//") === 0) o.img = "https:" + o.img;
-    if (o.img && !/^https?:/i.test(o.img)) { var base = url.match(/^https?:\/\/[^\/]+/i); o.img = base ? base[0] + (o.img.charAt(0) === "/" ? "" : "/") + o.img : ""; }
-    o.site = dec(meta("og:site_name")).slice(0, 80);
-  } catch (e) {}
-  try { cache.put(key, JSON.stringify(o), 21600); } catch (e) {}
-  return o;
-}
 function strip_(d) { var o = {}; for (var k in d) if (k !== "from") o[k] = d[k]; return o; }
 
 function remove_(b) {
@@ -237,16 +163,12 @@ function remove_(b) {
       for (var k = r.v.length - 1; k >= 1; k--) if (String(r.v[k][0]) === code && String(r.v[k][1]) === b.id) {
         var od = {}; try { od = JSON.parse(r.v[k][3] || "{}"); } catch (e) {}
         if (od.tok !== b.tok) return { ok: false, error: "Nur eigene Karten löschen." };
-        if (s.kind === "board") trashFiles_([od]);
         r.s.deleteRow(k + 1);
       }
       bust_(code); return { ok: true };
     }
     if (s.kind === "board") bust_(code);
-    for (var i = r.v.length - 1; i >= 1; i--) if (String(r.v[i][0]) === code && (!b.id || String(r.v[i][1]) === b.id)) {
-      if (s.kind === "board") { var dd = {}; try { dd = JSON.parse(r.v[i][3] || "{}"); } catch (e) {} trashFiles_([dd]); }
-      r.s.deleteRow(i + 1);
-    }
+    for (var i = r.v.length - 1; i >= 1; i--) if (String(r.v[i][0]) === code && (!b.id || String(r.v[i][1]) === b.id)) r.s.deleteRow(i + 1);
     if (!b.id && b.all) { sh_("sessions").deleteRow(s.row); }
     return { ok: true };
   } finally { lock.releaseLock(); }
@@ -272,15 +194,13 @@ function tidy_() {
 }
 
 /* ---------------- Claude ---------------- */
-function claude_(system, content, maxTokens, tools) {
+function claude_(system, content, maxTokens) {
   var key = PropertiesService.getScriptProperties().getProperty("ANTHROPIC_API_KEY");
   if (!key) throw new Error("ANTHROPIC_API_KEY fehlt in den Script-Eigenschaften");
-  var body = { model: MODEL, max_tokens: maxTokens || 3000, system: system, messages: [{ role: "user", content: content }] };
-  if (tools) body.tools = tools;
   var res = UrlFetchApp.fetch("https://api.anthropic.com/v1/messages", {
     method: "post", contentType: "application/json", muteHttpExceptions: true,
     headers: { "x-api-key": key, "anthropic-version": "2023-06-01" },
-    payload: JSON.stringify(body)
+    payload: JSON.stringify({ model: MODEL, max_tokens: maxTokens || 3000, system: system, messages: [{ role: "user", content: content }] })
   });
   var j = JSON.parse(res.getContentText());
   if (res.getResponseCode() !== 200) throw new Error((j.error && j.error.message) || ("KI-Fehler " + res.getResponseCode()));
@@ -319,17 +239,15 @@ function feedback_(b) {
   if (text.split(/\s+/).filter(String).length < 15) return { ok: false, error: "Der Text ist zu kurz für eine Rückmeldung." };
   var crit = (cfg.criteria || []).map(function (c, i) { return (i + 1) + ". " + c; }).join("\n");
   var lang = cfg.fbLang === "de" ? "German (address the student with 'du')" : "simple, clear English (address the student as 'you')";
-  var subj = cfg.subject || "Englisch";
-  var isEn = subj === "Englisch";
   var sys =
-    "You are an experienced, warm and honest " + (isEn ? "English" : subj) + " teacher at a German vocational school (Berufskolleg, NRW). " +
+    "You are an experienced, warm and honest English teacher at a German vocational school (Berufskolleg, NRW). " +
     "You give formative feedback on a student's text. Be encouraging but precise; never invent mistakes; quote the student's own words when you point something out. " +
     "Do NOT rewrite the whole text for the student. Give at most two short example sentences as models.\n\n" +
-    "SUBJECT: " + subj + "\nASSIGNMENT: " + (cfg.title || "") + "\nTASK: " + (cfg.task || "-") + "\nTEXT TYPE: " + (cfg.type || "free text") +
+    "ASSIGNMENT: " + (cfg.title || "") + "\nTASK: " + (cfg.task || "-") + "\nTEXT TYPE: " + (cfg.type || "free text") +
     "\nLEVEL: " + (cfg.level || "B1/B2") + "\nTARGET LENGTH: " + (cfg.words || "not specified") +
     "\nCRITERIA (assess each one):\n" + (crit || "1. Task fulfilment\n2. Structure\n3. Language") +
-    (cfg.teacherNotes ? "\nTEACHER'S EXTRA NOTES & MATERIAL (follow them carefully and check content accuracy against any provided material): " + cfg.teacherNotes : "") +
-    "\n\nWrite all comments in " + lang + ". Error corrections (wrong → right) in " + (isEn ? "English" : "German") + ", with a very short rule label." +
+    (cfg.teacherNotes ? "\nTEACHER'S EXTRA NOTES (follow them): " + cfg.teacherNotes : "") +
+    "\n\nWrite all comments in " + lang + ". Error corrections (wrong → right) always in English, with a very short rule label." +
     "\nList at most 12 language errors, the most important first. Status per criterion: green = done well, yellow = partly, red = missing or weak." +
     "\nAlso estimate a German grade for the teacher only (Oberstufe: Notenpunkte 0–15; otherwise Note 1–6) – this is a rough orientation." +
     '\nAnswer ONLY with JSON in exactly this shape:\n{"summary":"2 sentences overall impression","criteria":[{"label":"...","status":"green|yellow|red","comment":"1–2 sentences with a quote"}],' +
@@ -338,125 +256,4 @@ function feedback_(b) {
   var j = json_(claude_(sys, [{ type: "text", text: "STUDENT TEXT:\n\n" + text }], 3500));
   j.words = text.split(/\s+/).filter(String).length;
   return { ok: true, feedback: j };
-}
-
-/* ===== Ideen-Board: KI-Karten, Sprachcheck, mehrere Karten auf einmal ===== */
-function boardTeacher_(b) {
-  var s = findSession_(clean_(b.code, 10).toUpperCase());
-  if (!s || s.kind !== "board" || !b.secret || b.secret !== s.secret) throw new Error("Kein Zugriff");
-  return s;
-}
-function boardgen_(b) {
-  boardTeacher_(b);
-  var n = Math.max(3, Math.min(24, Number(b.n) || 10)), lay = String(b.layout || "cols"), lang = b.lang === "de" ? "German" : "English";
-  var sys = "PINBOARD_GEN. You create starter content for a classroom pinboard (like Padlet) for a teacher at a German vocational school (Berufskolleg). " +
-    "Write card content in " + lang + " (simple, clear, fitting for students aged 16–20, level B1/B2 if English). Each card: a short title (max 8 words) and 1–3 sentences of text. " +
-    "Group the cards into 2–5 meaningful groups (group names max 3 words, same language)." +
-    (lay === "time" ? " Order the cards chronologically / as steps; start each title with the date, year or step number." : "") +
-    (lay === "map" ? " Every card is about a real place: add its latitude and longitude (decimal degrees)." : "") +
-    ' Answer ONLY with JSON: {"groups":["..."],"cards":[{"group":"...","title":"...","text":"..."' + (lay === "map" ? ',"lat":0,"lon":0' : "") + '}]}';
-  var j = json_(claude_(sys, [{ type: "text", text: "Topic / task: " + String(b.prompt || "").slice(0, 1500) + "\nNumber of cards: " + n }], 4000));
-  return { ok: true, groups: j.groups || [], cards: (j.cards || []).slice(0, n) };
-}
-function langcheck_(b) {
-  var s = findSession_(clean_(b.code, 10).toUpperCase());
-  if (!s || s.kind !== "board") return { ok: false, error: "Kein Zugriff" };
-  var teacher = b.secret && b.secret === s.secret;
-  if (!teacher && s.config.check === false) return { ok: false, error: "Der Sprachcheck ist ausgeschaltet." };
-  var text = String(b.text || "").slice(0, 2000);
-  if (text.replace(/\s/g, "").length < 3) return { ok: false, error: "Zu wenig Text." };
-  var targetLang = b.lang === "de" ? "German" : (b.lang === "en" ? "English" : "English (or German if the text is written in German)");
-  var sys = "LANGCHECK. You are a friendly teacher checking a short text a German student (16–20) wrote on a class pinboard. " +
-    "The target language is " + targetLang + ". Find real spelling, grammar and word-choice mistakes only – never invent mistakes, ignore style preferences. " +
-    "Each error: the exact wrong words as they appear in the text (copy them exactly), the correction, and a very short rule in German (max 6 words). Max 10 errors. " +
-    'Also one short encouraging tip in German (max 15 words). Answer ONLY with JSON: {"errors":[{"wrong":"...","right":"...","rule":"..."}],"tip":"..."}';
-  var j = json_(claude_(sys, [{ type: "text", text: text }], 1500));
-  return { ok: true, errors: j.errors || [], tip: String(j.tip || "") };
-}
-function bulk_(b) {
-  boardTeacher_(b);
-  var code = clean_(b.code, 10).toUpperCase(), list = (b.entries || []).slice(0, 80), rows = [], now = new Date();
-  list.forEach(function (e) { var d = JSON.stringify(e.data || {}); if (d.length <= 49000) rows.push([code, clean_(e.id, 60) || Utilities.getUuid(), clean_(e.name, 80), d, now]); });
-  if (!rows.length) return { ok: true, n: 0 };
-  var lock = LockService.getScriptLock(); lock.waitLock(20000);
-  try { var sh = sh_("entries"); sh.getRange(sh.getLastRow() + 1, 1, rows.length, 5).setValues(rows); } finally { lock.releaseLock(); }
-  bust_(code);
-  return { ok: true, n: rows.length };
-}
-
-
-/* ===== Listening Studio: Hörtexte, Arbeitsblätter, Audiosuche, MP3 ===== */
-var LS_WPM = { A1: 85, A2: 100, B1: 120, B2: 135, C1: 150, C2: 160 };
-function lsLevel_(l) { l = String(l || "B1").toUpperCase(); return LS_WPM[l] ? l : "B1"; }
-function lsAudience_(b) {
-  return String(b.audience || "German vocational school (Berufskolleg) students aged 16–20").slice(0, 200) +
-    (b.field ? ". Their vocational field / interests: " + String(b.field).slice(0, 120) : "");
-}
-function listenScript_(b) {
-  var level = lsLevel_(b.level), min = Math.max(0.5, Math.min(8, Number(b.minutes) || 3)), words = Math.round(min * LS_WPM[level]);
-  var n = Math.max(1, Math.min(4, Number(b.speakers) || 2)), accent = b.accent === "us" ? "American English" : b.accent === "mixed" ? "a mix of British and American speakers" : "British English";
-  var form = n === 1 ? "a monologue (e.g. podcast, talk, announcement, voicemail, report)" : n === 2 ? "a natural dialogue between 2 people" : "a natural conversation / discussion between " + n + " people";
-  var sys = "LISTEN_SCRIPT. You are an experienced EFL materials writer for German schools. Write an ORIGINAL listening text (never copy existing material). " +
-    "Audience: " + lsAudience_(b) + ". CEFR level " + level + ": use vocabulary and grammar typical for " + level + ", natural spoken English (fillers, reactions, contractions; less at A1/A2). " +
-    "Form: " + form + ", " + accent + ". Length: about " + words + " words in total (= about " + min + " minutes when spoken). " +
-    "Include enough concrete details (names, numbers, times, places, reasons, opinions) so that 10–15 comprehension items can be written. " +
-    "Give the speakers realistic first names that fit the accent; gender male or female. Keep each turn under 90 words. No stage directions, no sound effects in the text. " +
-    'Answer ONLY with JSON: {"title":"short catchy English title","situation":"1 sentence context for students (English)","intro_de":"1 Satz für die Lehrkraft (Deutsch)",' +
-    '"speakers":[{"name":"...","gender":"female|male","role":"..."}],"script":[{"speaker":"name","text":"..."}]}';
-  var j = json_(claude_(sys, [{ type: "text", text: "Topic: " + String(b.topic || "").slice(0, 600) + (b.notes ? "\nTeacher notes: " + String(b.notes).slice(0, 600) : "") }], 4000));
-  return { ok: true, set: { title: j.title || "", situation: j.situation || "", intro_de: j.intro_de || "", speakers: j.speakers || [], script: j.script || [], level: level, minutes: min } };
-}
-function listenTasks_(b) {
-  var level = lsLevel_(b.level), total = Math.max(5, Math.min(100, Number(b.total) || 20));
-  var types = (b.types && b.types.length ? b.types : ["mc", "tfng", "gap", "short"]).filter(function (t) { return /^(mc|tf|tfng|gap|match|short|notes)$/.test(t); }).slice(0, 6);
-  var text = String(b.transcript || "").slice(0, 16000);
-  if (text.split(/\s+/).length < 40) return { ok: false, error: "Der Hörtext ist zu kurz." };
-  var sys = "LISTEN_TASKS. You create a complete listening-comprehension worksheet (English) for German students. Audience: " + lsAudience_(b) + ". CEFR " + level + ". " +
-    "Students hear the recording twice. Use ONLY information that is clearly stated in the transcript; every answer must be checkable. " +
-    "Items follow the order of the recording. Distractors must be plausible (mentioned or close to the text) but clearly wrong. " +
-    "Task types to use (in this order, one task per type): " + types.join(", ") + ". " +
-    "Types: mc = multiple choice with 3 options (A1/A2) or 4 options (B1+); tf = true/false; tfng = true/false/not given (only B1+; otherwise use tf); gap = sentences from a summary with ONE gap (___), answer 1–3 words from the recording; " +
-    "match = match 4–6 items (e.g. speakers/people to statements); short = short-answer questions (max. 6 words answers); notes = note-taking table (label → missing information). " +
-    "Use 3–7 items per task. Distribute EXACTLY " + total + " points over all tasks (integer points per task; usually 1 point per item, 2 for short answers that need 2 details). " +
-    "Write task instructions in clear English suitable for " + level + (level === "A1" || level === "A2" ? " (very simple; add a short German hint in brackets)" : "") + ". " +
-    "Also: a pre-listening task (activate topic/vocabulary), 6–10 key words with German translation, and a post-listening speaking or writing task." +
-    'Answer ONLY with JSON: {"pre":"...","vocab":[{"en":"...","de":"..."}],"tasks":[{"type":"mc","title":"...","instructions":"...","points":5,"items":[' +
-    '{"q":"...","options":["...","...","..."],"answer":0}]},{"type":"tf|tfng","items":[{"s":"statement","answer":"T|F|NG","why":"short evidence"}]},' +
-    '{"type":"gap","items":[{"text":"... ___ ...","answer":"..."}]},{"type":"match","items":[{"left":"...","right":"..."}]},' +
-    '{"type":"short","items":[{"q":"...","answer":"...","points":1}]},{"type":"notes","items":[{"label":"...","answer":"..."}]}],"post":"...","total":' + total + "}";
-  var j = json_(claude_(sys, [{ type: "text", text: "TITLE: " + String(b.title || "") + "\nTRANSCRIPT:\n" + text }], 5000));
-  return { ok: true, pre: j.pre || "", vocab: j.vocab || [], tasks: j.tasks || [], post: j.post || "", total: total };
-}
-function audioFind_(b) {
-  var level = lsLevel_(b.level), min = Math.max(0.5, Math.min(30, Number(b.minutes) || 3));
-  var sys = "AUDIO_FIND. You help an English teacher in Germany find REAL, freely and legally available English listening recordings for class. " +
-    "Search the web. Only use official sources that offer the audio for learners/teachers to stream or download themselves (e.g. BBC Learning English incl. 6 Minute English, " +
-    "VOA Learning English (public domain), British Council LearnEnglish / LearnEnglish Teens, Randall's ESL Cyber Listening Lab, ELLLO, official podcast pages). " +
-    "NEVER suggest YouTube downloaders, converters or pirated copies. Prefer recordings that come with a transcript. " +
-    "Match topic, CEFR level (" + level + ") and length (about " + min + " minutes, roughly 50–200 % is fine). Give 3–6 results; only real pages you found, with the exact page URL. " +
-    'Answer ONLY with JSON: {"results":[{"title":"...","source":"e.g. BBC Learning English","url":"page url","mp3":"direct mp3 url if visible, else empty","minutes":4,"level":"B1","transcript":true,"summary_de":"1 Satz Inhalt","license_de":"kurz: Nutzung im Unterricht laut Anbieter"}]}';
-  var txt = claude_(sys, [{ type: "text", text: "Topic: " + String(b.topic || "").slice(0, 400) + (b.audience ? "\nClass: " + String(b.audience).slice(0, 200) : "") }], 3500,
-    [{ type: "web_search_20250305", name: "web_search", max_uses: 6 }]);
-  var j = json_(txt);
-  return { ok: true, results: (j.results || []).slice(0, 8) };
-}
-function tts_(b) {
-  var key = PropertiesService.getScriptProperties().getProperty("GOOGLE_TTS_KEY");
-  if (!key) return { ok: false, error: "notts" };
-  var script = (b.script || []).slice(0, 80), voices = b.voices || {}, rate = Math.max(0.6, Math.min(1.3, Number(b.rate) || 1));
-  var chars = script.reduce(function (n, t) { return n + String(t.text || "").length; }, 0);
-  if (chars > 15000) return { ok: false, error: "Der Hörtext ist zu lang für eine MP3 (max. ca. 15 000 Zeichen)." };
-  var esc = function (t) { return String(t).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;"); };
-  var reqs = script.map(function (t) {
-    var v = String(voices[t.speaker] || "en-GB-Neural2-A"), lang = v.slice(0, 5);
-    return { url: "https://texttospeech.googleapis.com/v1/text:synthesize?key=" + encodeURIComponent(key), method: "post", contentType: "application/json", muteHttpExceptions: true,
-      payload: JSON.stringify({ input: { ssml: "<speak>" + esc(t.text) + '<break time="700ms"/></speak>' }, voice: { languageCode: lang, name: v }, audioConfig: { audioEncoding: "MP3", speakingRate: rate } }) };
-  });
-  var bytes = [], res = UrlFetchApp.fetchAll(reqs);
-  for (var i = 0; i < res.length; i++) {
-    var j = JSON.parse(res[i].getContentText());
-    if (res[i].getResponseCode() !== 200) throw new Error((j.error && j.error.message) || "Sprachausgabe-Fehler");
-    bytes = bytes.concat(Utilities.base64Decode(j.audioContent));
-  }
-  return { ok: true, mp3: Utilities.base64Encode(bytes) };
 }

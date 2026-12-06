@@ -16,7 +16,8 @@ body{margin:0;color:var(--txt);font:17px/1.6 "Nunito Sans",system-ui,sans-serif;
 .wrap{max-width:1100px;margin:0 auto;padding:16px max(4vw,16px) 60px}
 a{color:var(--gold)}
 .top{display:flex;justify-content:space-between;align-items:center}
-.back{font-weight:800;text-decoration:none}
+.back{font-weight:800;text-decoration:none}.back[hidden]{display:none}
+.top{min-height:22px}
 /* Banner */
 .banner{position:relative;margin:22px 0 10px;border-radius:24px;padding:clamp(22px,3.5vw,38px) clamp(18px,3vw,34px) 18px;overflow:hidden;
   background:radial-gradient(600px 260px at 50% 0%,rgba(255,211,107,.10),transparent 70%),linear-gradient(120deg,#22174a,#2d1a57 50%,#3a1a52);border:1px solid var(--line);box-shadow:0 30px 60px -30px rgba(0,0,0,.6)}
@@ -87,7 +88,10 @@ h2 small.opt{font:800 12px "Nunito Sans";letter-spacing:.15em;text-transform:upp
 <body>
 
 <div class="wrap">
-  <div class="top"><a class="back" href="/demo/#kollegium">← Lerngalaxie</a></div>
+  <div class="top"><a class="back" id="toGalaxy" href="/demo/#kollegium" hidden>← Lerngalaxie</a></div>
+  <script>/* Den Rückweg zur Lerngalaxie sieht nur, wer aus der Lerngalaxie kommt – nicht, wer den geteilten Link öffnet. */
+  (function(){var k="lwf-from-galaxy",a=document.getElementById("toGalaxy");try{var r=document.referrer?new URL(document.referrer):null;
+  if(r&&r.origin===location.origin&&/^\/(index\.html)?$/.test(r.pathname))sessionStorage.setItem(k,"1");if(sessionStorage.getItem(k)==="1")a.hidden=false;}catch(e){}})();</script>
 
   <section class="banner" aria-label="Fortbildung Lernwelten selbst gestalten">
     <div class="bgrid">

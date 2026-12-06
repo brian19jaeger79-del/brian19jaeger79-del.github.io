@@ -1,5 +1,5 @@
 /* Herr Jaegers Lernwelt – Warp-Reise zwischen den Seiten (Abflug + Ankunft in einem).
-   Wird auf jeder Seite direkt nach <body> eingebunden:  <script src="/warp-in.js"></script>
+   Wird auf jeder Seite direkt nach <body> eingebunden:  <script src="/demo/warp-in.js"></script>
    - Abflug: Klick auf einen Link zu einer anderen Seite der Lerngalaxie (keine Downloads, keine
      neuen Tabs, keine fremden Seiten) → Sternentunnel öffnet sich, „Reise zu … <Ziel>“.
      Eigener Zieltext: data-warp-title="…", eigenes Symbol: data-warp-ico="…", ausnehmen: data-no-warp.

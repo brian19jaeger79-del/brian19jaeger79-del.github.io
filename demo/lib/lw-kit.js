@@ -1,6 +1,6 @@
 /* Herr Jaegers Lernwelt – gemeinsamer Werkzeugkasten für die Unterrichts-Werkzeuge
    (Englisch- und Sport-Seiten). Einbinden mit:
-   <script src="/er-config.js"></script><script src="/lib/lw-kit.js"></script>
+   <script src="/demo/er-config.js"></script><script src="/demo/lib/lw-kit.js"></script>
    Enthält: iPad-Schutz, Klänge (ohne Dateien), Vorlesen, Speicher, Klassen aus dem
    Freiwilligen-Automaten, QR-Codes, Datenaustausch über das gemeinsame Apps Script. */
 (function () {
@@ -207,7 +207,7 @@
     if (auto && !LW.load(k, false)) { LW.save(k, true); setTimeout(open, 500); }
   };
   LW.setupHint = '<div class="lw-setup"><b>⚙️ Diese Seite ist noch nicht freigeschaltet.</b> Sie braucht einmalig ein kleines Google-Script (ca. 5 Minuten), damit die Antworten der Schüler bei dir ankommen:' +
-    '<ol><li>Den Code aus <a href="/lib/apps-script-werkzeuge.gs" target="_blank">apps-script-werkzeuge.gs</a> auf <b>script.google.com</b> in ein neues Projekt einfügen.</li>' +
+    '<ol><li>Den Code aus <a href="/demo/lib/apps-script-werkzeuge.gs" target="_blank">apps-script-werkzeuge.gs</a> auf <b>script.google.com</b> in ein neues Projekt einfügen.</li>' +
     '<li>Projekteinstellungen → Script-Eigenschaft <b>ANTHROPIC_API_KEY</b> mit deinem Claude-Schlüssel anlegen.</li>' +
     '<li>„Bereitstellen“ → Web-App (Ausführen als: Ich · Zugriff: Jeder) → die Adresse (endet auf /exec) an Claude schicken.</li></ol></div>';
 
