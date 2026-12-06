@@ -683,6 +683,7 @@ body.light .pg,body.th-kirsche .pg,body.th-bonbon .pg,body.th-papier .pg,body.th
 .bitem .lnb{border:1.5px solid #c4b5fd;background:#f1edff;color:#5b21b6;border-radius:10px;padding:6px 11px;font:600 13px Inter,sans-serif;cursor:pointer;white-space:nowrap;transition:transform .12s,background .15s,color .15s}
 .bitem .lnb:hover{background:#6d28d9;border-color:#6d28d9;color:#fff;transform:translateY(-1px)}
 .pgtag{display:inline-block;margin-left:8px;padding:2px 8px;border-radius:999px;background:#ede9fe;color:#5b21b6;font:600 12px Inter,sans-serif;vertical-align:1px}
+.back.brand{display:inline-flex;align-items:center;gap:8px;opacity:.9;cursor:default}.back.brand img{width:26px;height:26px;border-radius:50%;object-fit:cover;border:1.5px solid rgba(255,255,255,.7)}
 /* Nur-Ansicht */
 .qr-card.ro-card{border-color:rgba(110,231,183,.45);background:rgba(110,231,183,.07)}
 .qr-card.ro-card .qr-badge{background:rgba(110,231,183,.22);color:#b7f5d9}
@@ -961,7 +962,7 @@ async function openBoard(code,sub,anon,ro){
   root.innerHTML=`<div class="home"><p class="lede">Lade Board ${esc(code)} …</p></div>`;
   const mine=ro?null:LW.load(MINE,[]).find(x=>x.code===code);
   B={code,ro:!!ro,secret:mine?mine.secret:null,teacher:!!mine,cfg:null,es:[],own:new Set(LW.load("pw-own-"+code,[])),imgs:{},sig:"",link:null,zoom:1,sub:!!sub&&!mine,anon:!!anon&&!mine,localLang:null};
-  try{await load(true);}catch(e){root.innerHTML=`<div class="home"><div class="panel"><h2>Hoppla</h2><p>${e.message==="Code nicht gefunden"?"Diesen Code gibt es nicht – bitte prüfen.":esc(e.message)}</p><a class="btn" href="#" style="display:inline-block;text-decoration:none">← zurück</a></div></div>`;return;}
+  try{await load(true);}catch(e){root.innerHTML=`<div class="home"><div class="panel"><h2>Hoppla</h2><p>${e.message==="Code nicht gefunden"?"Diesen Code gibt es nicht – bitte prüfen.":esc(e.message)}</p>${mine?`<a class="btn" href="#lehrer" style="display:inline-block;text-decoration:none">← Meine Boards</a>`:""}</div></div>`;return;}
   if(B.teacher){const pg=pagesOf();markMine(pg||[],pg?[]:[B.code]);}
   if(!B.teacher&&!B.ro&&B.cfg.showNames&&!B.anon&&!LW.load("pw-name","")){askName(()=>render(true));}else render(true);
   poll=setInterval(()=>{if(!document.hidden&&!DRAG&&!EDITING&&!document.querySelector(".ov,.qrbig"))load().catch(()=>{});},B.teacher?3500:4500);
@@ -1019,7 +1020,7 @@ function render(first){
   const visibleCount=allCards.length-hiddenCount;
   const keepX=$(".cols")?$(".cols").scrollLeft:0,cw=$(".canvasWrap"),keepC=cw?[cw.scrollLeft,cw.scrollTop]:null,keepY=scrollY;
   root.innerHTML=`${c.locked?'<div class="lockbar">🔒 Das Board ist gerade gesperrt – nur ansehen.</div>':""}
-  <div class="top">${B.ro?`<span class="back" style="opacity:.75">👀 Nur ansehen</span>`:`<a class="back" href="${B.teacher?(()=>{const m=LW.load(MINE,[]).find(x=>x.code===B.code);return m&&m.folder?"#lehrer/f/"+encodeURIComponent(m.folder):"#lehrer";})():"#schueler"}">← ${B.teacher?"Meine Boards":"Brian-Board"}</a>`}<span class="sp"></span>
+  <div class="top">${B.teacher?`<a class="back" href="${(()=>{const m=LW.load(MINE,[]).find(x=>x.code===B.code);return m&&m.folder?"#lehrer/f/"+encodeURIComponent(m.folder):"#lehrer";})()}">← Meine Boards</a>`:`<span class="back brand"><img src="brian-icon.png" alt="">Brian-Board${B.ro?" · 👀 nur ansehen":""}</span>`}<span class="sp"></span>
    <button class="codechip sharechip" id="share" title="Board teilen – QR-Codes und Links zeigen"><svg class="shic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/></svg>Board teilen</button>
    ${B.teacher&&(c.hide||hiddenCount>0)?`<button class="pill acc reveal-btn" id="rev" title="Alle Karten für die Klasse aufdecken">🎉 Alle aufdecken (${hiddenCount||allCards.length})</button>`:""}
    ${B.teacher&&(!c.hide||visibleCount>0)?`<button class="pill" id="covall" title="Alle Karten für die Klasse abdecken">🙈 Alle abdecken</button>`:""}
@@ -1053,6 +1054,7 @@ function shareBig(){
   const o=document.createElement("div");o.className="qrbig";
   const boardUrl=()=>anonB?base+"&anon=1":base;
   if(B.ro){solo="ro";anonR=B.anon;}
+  else if(!B.teacher){if(B.sub)solo="sub";else{solo="board";anonB=B.anon;}}
   const opt=(id,on)=>B.teacher?`<label class="qr-opt ${on?"on":""}"><input type="checkbox" id="${id}" ${on?"checked":""}><span>🙈 <b>ohne Schülernamen</b> teilen</span></label>`:"";
   const paint=()=>{
     if(solo==="ro"){const u=roUrl(B.code,anonR);
@@ -1066,7 +1068,7 @@ function shareBig(){
         <div class="qr">${LW.qr(u)}</div>
         <b>${B.code}</b>
         <p style="font-size:17px;opacity:.9;margin:0;max-width:46ch">${isSub?"Schüler scannen diesen QR-Code für ihren eigenen Beitrag (sehen nur ihre eigenen Karten).":anonB?"Alle sehen das gemeinsame Board – ohne Schülernamen.":"Alle sehen das gemeinsame Board und alle aufgedeckten Karten."}</p>
-        <div class="sharebtns"><button class="pill acc" data-cp="${esc(u)}">🔗 Link kopieren</button><button class="pill" data-back>← Alle QR-Codes</button><button class="pill" data-x>✕ Schließen</button></div>
+        <div class="sharebtns"><button class="pill acc" data-cp="${esc(u)}">🔗 Link kopieren</button>${B.teacher?`<button class="pill" data-back>← Alle QR-Codes</button>`:""}<button class="pill" data-x>✕ Schließen</button></div>
       </div>`;
       return;
     }
