@@ -925,6 +925,11 @@ body.spot .bar{filter:brightness(.35) blur(1px);pointer-events:none}
 @keyframes vconf{0%{opacity:1;transform:translateY(0) rotate(0)}100%{opacity:1;transform:translateY(110vh) rotate(720deg)}}
 @media (prefers-reduced-motion:reduce){.victory *{animation-duration:.01s!important;animation-delay:0s!important}}
 
+
+/* Beamer-Modus: ganze Lehreransicht groß (Vollbild) */
+.teacher.big{zoom:1.3;font-size:18px}
+.teacher.big .btn.small{font-size:15px}
+@supports not (zoom:1){.teacher.big{font-size:20px}}
 </style>
 <script src="config.js"></script>
 </head>
@@ -4276,6 +4281,7 @@ function wireGlossary(){
 
 /* TEACHER */
 let tRoom=null,tStage=0,TW=null;
+document.addEventListener("fullscreenchange",()=>{if(!document.fullscreenElement&&tBig&&document.querySelector(".teacher.big")){tBig=false;showTeacher();}});
 let tAuth=(()=>{try{return sessionStorage.getItem("labT")==="1";}catch(e){return false;}})(),tTab="rank",tBig=false,lastTeams=null;
 function showTeacher(){
   setBar("teacher");
@@ -4288,7 +4294,7 @@ function showTeacher(){
   qrPanel()+'<div class="tabs ttabs" role="tablist">'+[["rank","Live-Ranking"],["rooms","Räume"],["sol","Lösungen"],["gl","Wortschatz"],["setup","Einstellungen"]].map(t=>'<button class="tab" role="tab" data-tab="'+t[0]+'" aria-selected="'+(tTab===t[0])+'"><span class="ti">'+({rank:"◉",rooms:"▦",sol:"✓",gl:"Aa",setup:"⚙"}[t[0]])+"</span>"+t[1]+"</button>").join("")+'</div><div id="tbody"></div></section>';
   $$("[data-tab]").forEach(b=>b.onclick=()=>{tTab=b.dataset.tab;Sfx.tick();showTeacher();});
   wireQr();
-  $("#codeBtn").onclick=showSkipCode;$("#bigBtn").onclick=()=>{tBig=!tBig;showTeacher();};
+  $("#codeBtn").onclick=showSkipCode;$("#bigBtn").onclick=()=>{tBig=!tBig;try{if(tBig&&document.documentElement.requestFullscreen)document.documentElement.requestFullscreen().catch(()=>{});else if(!tBig&&document.fullscreenElement)document.exitFullscreen();}catch(e){}showTeacher();};
   $("#leave").onclick=()=>{Sync.unsubscribe();history.replaceState(null,"",location.pathname+location.search);location.hash="";route();};
   $("#testBtn").onclick=()=>{Sync.unsubscribe();S=newState("TEST Lehrkraft","",true);Sfx.ac();Voice.init();save();history.replaceState(null,"",location.pathname+location.search);location.hash="";route();};
   const tb=$("#tbody");
