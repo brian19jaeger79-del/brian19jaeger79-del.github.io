@@ -717,6 +717,11 @@ details.qr-cols>summary:hover{background:rgba(255,255,255,.08);border-radius:12p
 .lsw button{border:1.5px solid var(--line);background:#fff;color:#1d1b2f;border-radius:999px;padding:4px 11px;font:600 12.5px Inter,sans-serif;cursor:pointer;transition:background .15s,border-color .15s}
 .lsw button[aria-pressed=true]{background:var(--acc2);border-color:var(--acc2);color:#fff}
 .dlg .lsw .il{font:700 12px Inter,sans-serif;letter-spacing:.06em;text-transform:uppercase;color:#8f8ca6}
+.cmprev{margin:8px 0 2px;padding:7px 10px;border-radius:9px;background:rgba(29,27,47,.05);font-size:13px;line-height:1.4;color:#3a3752;cursor:pointer;display:grid;gap:3px}
+.cmprev:hover{background:rgba(79,70,229,.08)}
+.bigview .cmprev{display:none}
+.cmprev p{margin:0;overflow-wrap:anywhere}.cmprev b{color:#1d1b2f;font-weight:700;margin-right:3px}.cmprev b::after{content:":"}
+.cmprev small{color:#8a87a0;font-weight:600;font-size:11.5px}
 /* Nur-Ansicht */
 .qr-card.ro-card{border-color:rgba(110,231,183,.45);background:rgba(110,231,183,.07)}
 .qr-card.ro-card .qr-badge{background:rgba(110,231,183,.22);color:#b7f5d9}
@@ -1018,6 +1023,9 @@ const same=(a,b)=>{for(const k of ["tl","tx","ty","tfree","tpar","gx","gy","titl
 const isCardHidden=e=>B&&B.cfg?(B.cfg.hide?(e.data.cov!==false):(e.data.cov===true)):false;
 const boardLang=()=>(B&&(B.localLang||(B.cfg&&B.cfg.lang)))||"de";
 const showAuthorNames=()=>!!(B&&B.cfg&&B.cfg.showNames&&(!B.anon||B.teacher));
+/* Kommentar-Namen: sichtbar, wenn Namen an sind – auf Wunsch auch bei Links „ohne Namen“ */
+const showCmNames=()=>!!(B&&B.cfg&&(B.teacher||(B.cfg.showNames&&(!B.anon||B.cfg.cmNames!==false))));
+const cmName=x=>showCmNames()?esc(x.data.name||"Anonym"):"Anonym";
 const cards=()=>B.es.filter(e=>e.data.t==="card"&&(B.teacher||(!B.sub&&!isCardHidden(e))||B.own.has(e.id)||(B.sub&&B.show&&B.done&&!isCardHidden(e))));
 const likesOf=id=>B.es.filter(e=>e.data.t==="lk"&&e.data.card===id);
 const cmsOf=id=>B.es.filter(e=>e.data.t==="cm"&&e.data.card===id).sort((a,b)=>(a.data.at||0)-(b.data.at||0));
@@ -1118,7 +1126,7 @@ function shareBig(){
   const colPick=()=>!B.teacher||!multi||O.bRo||O.bFb?"":`<details class="qr-cols ${O.bFb?"dis":""}" ${O.colsOpen?"open":""}><summary><span>📋 <b>Spalten</b>: ${O.bFb?"alle nur lesen":O.rc.size?O.rc.size+" von "+B.cfg.cols.length+" nur lesen":"alle zum Schreiben"}</span><i>▾</i></summary><div class="qr-cols-l">${B.cfg.cols.map((k,i)=>`<label class="qr-col"><span>${esc(k.title||"Spalte "+(i+1))}</span>
      <select data-rc="${k.id}" ${O.bFb?"disabled":""}><option value="w" ${O.rc.has(k.id)?"":"selected"}>✏️ Schreiben</option><option value="r" ${O.rc.has(k.id)||O.bFb?"selected":""}>👀 nur Lesen</option></select></label>`).join("")}${B.cfg.cols.length>3&&!O.bFb?`<div class="qr-cols-all"><button type="button" data-rcall="w">alle ✏️</button><button type="button" data-rcall="r">alle 👀</button></div>`:""}</div></details>`;
   const bDesc=()=>{const t=[];if(readOnly())t.push("<b>Nur ansehen</b> – niemand kann etwas verändern.");else if(O.bFb)t.push("<b>Nur liken &amp; kommentieren.</b>");else{t.push(O.bAll?"<b>Alle dürfen alle Karten bearbeiten.</b>":"<b>Jeder legt eigene Karten an</b> und bearbeitet nur diese.");if(O.rc.size)t.push(`<b>${O.rc.size} Spalte${O.rc.size>1?"n":""} nur zum Lesen.</b>`);}
-    if(O.bAnon)t.push("<b>Ohne Namen.</b>");if(O.bNolk&&!readOnly())t.push("<b>Likes &amp; Kommentare verdeckt</b> – nur du siehst die Ergebnisse.");return t.join(" ");};
+    if(O.bAnon)t.push(B.cfg.comments&&B.cfg.cmNames!==false?"<b>Ohne Namen</b> (bei Kommentaren steht der Name).":"<b>Ohne Namen.</b>");if(O.bNolk&&!readOnly())t.push("<b>Likes &amp; Kommentare verdeckt</b> – nur du siehst die Ergebnisse.");return t.join(" ");};
   const CARDS={
     board:{cls:"",badge:"🌐 Gemeinsame Pinnwand",h:"Gesamtes Board teilen",
       p:()=>"Alle sehen das ganze Board – für die Klasse, das Kollegium oder eine Arbeitsgruppe. "+bDesc(),
@@ -1190,6 +1198,7 @@ function settings(){const c=B.cfg;const m=modal(`<h2>⚙️ Einstellungen</h2>
   <label class="opt"><input type="checkbox" id="o2" ${c.showNames?"checked":""}> Namen unter den Karten zeigen</label>
   <label class="opt"><input type="checkbox" id="o3" ${c.likes?"checked":""}> Likes ❤️</label>
   <label class="opt"><input type="checkbox" id="o4" ${c.comments?"checked":""}> Kommentare 💬</label>
+  <label class="opt" style="margin-left:26px"><input type="checkbox" id="o9" ${c.cmNames!==false?"checked":""}> Bei Kommentaren steht immer, <b>wer</b> kommentiert hat – auch bei Links „ohne Namen“</label>
   <label class="opt"><input type="checkbox" id="o6" ${c.rate?"checked":""}> ⭐ Sterne-Bewertung (1–5) unter jeder Karte</label>
   <label class="opt"><input type="checkbox" id="o7" ${c.hide?"checked":""}> 🙈 Verdeckt sammeln – Alle anderen sehen nur ihre eigenen Karten, bis du „🎉 Aufdecken“ drückst</label>
   <label class="opt" ${c.noAI?"hidden":""}><input type="checkbox" id="o8" ${c.check!==false?"checked":""}> ✓ Sprachcheck für Teilnehmende anbieten (KI zeigt Fehler in ihrer Karte)</label>
@@ -1201,7 +1210,7 @@ function settings(){const c=B.cfg;const m=modal(`<h2>⚙️ Einstellungen</h2>
   $$("[data-bg]",m.d).forEach(b=>b.onclick=()=>{th="farbe";bg=b.dataset.bg;$$("[data-t],[data-bg]",m.d).forEach(x=>x.setAttribute("aria-pressed",x===b));prev();});
   $("#bgc").oninput=ev=>{th="farbe";bg=ev.target.value;$$("[data-t],[data-bg]",m.d).forEach(x=>x.setAttribute("aria-pressed",false));prev();};
   $("#cx").onclick=()=>{setTheme(c.theme);applyBg(c);ambPlay(c.theme);m.close();};
-  $("#ok").onclick=()=>{const p={title:$("#st").value.trim()||c.title,desc:$("#sd").value.trim(),theme:th,bg,lang:$("#slang")?$("#slang").value:(c.lang||"de"),allowPost:$("#o1").checked,showNames:$("#o2").checked,likes:$("#o3").checked,comments:$("#o4").checked,locked:$("#o5").checked,rate:$("#o6").checked,hide:$("#o7").checked,check:$("#o8").checked};
+  $("#ok").onclick=()=>{const p={title:$("#st").value.trim()||c.title,desc:$("#sd").value.trim(),theme:th,bg,lang:$("#slang")?$("#slang").value:(c.lang||"de"),allowPost:$("#o1").checked,showNames:$("#o2").checked,likes:$("#o3").checked,comments:$("#o4").checked,cmNames:$("#o9").checked,locked:$("#o5").checked,rate:$("#o6").checked,hide:$("#o7").checked,check:$("#o8").checked};
     if($("#sc"))p.center=$("#sc").value.trim();if($("#so"))p.sort=$("#so").value;
     const l=LW.load(MINE,[]);const it=l.find(x=>x.code===B.code);if(it){it.title=p.title;LW.save(MINE,l);}m.close();updCfg(p).then(()=>syncPageTitle(p.title));};
 }
@@ -1390,6 +1399,8 @@ function cardHtml(e,extra,sty){
    ${d.img?`<div class="im" data-img="${e.id}">${B.imgs[e.id]?`<img src="${B.imgs[e.id]}" alt="">`:""}</div>`:""}
    ${d.file?(()=>{const [ic,kind]=FT(d.file.name,d.file.mime);if(kind==="Audio")return `<div class="au"><span class="mic">🎤</span><audio controls preload="none" src="https://drive.google.com/uc?export=download&id=${encodeURIComponent(d.file.id)}"></audio><button class="aux" data-file="${e.id}" title="In Google Drive öffnen">↗</button></div>`;return `<div class="fp" data-file="${e.id}"><div class="fpi">${ic}</div>${/Audio|Archiv|Text|Datei/.test(kind)?"":`<img src="https://drive.google.com/thumbnail?id=${encodeURIComponent(d.file.id)}&sz=w600" alt="" loading="lazy" onerror="this.remove()">`}${kind==="Video"?'<span class="play">▶</span>':""}</div><div class="fchip" data-file="${e.id}"><span>${ic}</span><b>${esc(d.file.name)}</b><small>${kind}${d.file.size?" · "+fsize(d.file.size):""}</small></div>`;})():""}
    ${yt?`<span class="yt" data-yt="${yt}"><img src="https://img.youtube.com/vi/${yt}/hqdefault.jpg" alt="YouTube" loading="lazy"></span>`:d.link?(d.lp&&(d.lp.t||d.lp.img)?`<a class="lp" href="${esc(d.link)}" target="_blank" rel="noopener">${d.lp.img?`<img src="${esc(d.lp.img)}" alt="" loading="lazy" onerror="this.remove()">`:""}<div><b>${esc(d.lp.t||host(d.link))}</b>${d.lp.d?`<small>${esc(d.lp.d)}</small>`:""}<span>🔗 ${esc(d.lp.site||host(d.link))}</span></div></a>`:`<a class="lk" href="${esc(d.link)}" target="_blank" rel="noopener">🔗 ${esc(host(d.link))}</a>`):""}
+   ${c.comments&&!B.nocm&&!cov?(()=>{const vis=B.nolk&&!B.teacher?cm.filter(x=>B.own.has(x.id)):cm;if(!vis.length)return "";const last=vis.slice(-2);
+     return `<div class="cmprev" data-cm="${e.id}" title="Alle Kommentare ansehen">${vis.length>2?`<small>+ ${vis.length-2} weitere${vis.length-2>1?"":"r"} Kommentar${vis.length-2>1?"e":""}</small>`:""}${last.map(x=>`<p><b>${cmName(x)}</b> ${esc(String(x.data.text||"").slice(0,140))}${String(x.data.text||"").length>140?" …":""}</p>`).join("")}</div>`;})():""}
    <div class="ft"><span class="who">${showAuthorNames()&&d.name?"✍️ "+esc(d.name):""}</span>
     ${c.likes?`<button data-like="${e.id}" class="${iLike?"on":""}" ${B.ro?"disabled":""} title="${B.nolk?"Gefällt mir – das Ergebnis ist verdeckt":"Gefällt mir"}">❤️ ${B.nolk?"":lk.length||""}</button>`:""}
     ${c.comments&&!B.nocm?`<button data-cm="${e.id}" title="Kommentare">💬 ${B.nolk?(cm.filter(x=>B.own.has(x.id)).length||""):cm.length||""}</button>`:""}</div>
@@ -1431,7 +1442,7 @@ async function loadImgs(){
 /* Karte groß + Kommentare */
 function openCard(id,focus){
   const e=B.es.find(x=>x.id===id);if(!e)return;const c=B.cfg;
-  const m=modal(`<div class="bigview">${cardHtml(e)}</div>${c.comments&&!B.nocm?`<h2 style="font-size:19px;margin-top:14px">💬 Kommentare</h2><div id="cms">${(B.nolk?cmsOf(id).filter(x=>B.own.has(x.id)):cmsOf(id)).map(x=>`<div class="cm"><b>${showAuthorNames()?esc(x.data.name||"Anonym"):"Anonym"}</b> <small>${new Date(x.data.at||x.time).toLocaleString("de-DE",{hour:"2-digit",minute:"2-digit",day:"2-digit",month:"2-digit"})}</small>${canEdit(x)?` <button data-dc="${x.id}" style="border:0;background:none;cursor:pointer">🗑</button>`:""}<div>${linkify(x.data.text)}</div></div>`).join("")||'<p style="color:var(--mut)">Noch keine Kommentare.</p>'}</div>
+  const m=modal(`<div class="bigview">${cardHtml(e)}</div>${c.comments&&!B.nocm?`<h2 style="font-size:19px;margin-top:14px">💬 Kommentare</h2><div id="cms">${(B.nolk?cmsOf(id).filter(x=>B.own.has(x.id)):cmsOf(id)).map(x=>`<div class="cm"><b>${cmName(x)}</b> <small>${new Date(x.data.at||x.time).toLocaleString("de-DE",{hour:"2-digit",minute:"2-digit",day:"2-digit",month:"2-digit"})}</small>${canEdit(x)?` <button data-dc="${x.id}" style="border:0;background:none;cursor:pointer">🗑</button>`:""}<div>${linkify(x.data.text)}</div></div>`).join("")||'<p style="color:var(--mut)">Noch keine Kommentare.</p>'}</div>
    ${canComment()?`<div class="row" style="margin-top:10px"><input type="text" id="ct" lang="${boardLang()}" spellcheck="true" placeholder="Kommentar schreiben …" style="flex:1"><button class="btn" id="cs">Senden</button></div>`:""}`:""}
    <div class="btns"><button class="btn ghost" id="cx">Schließen</button></div>`,"wide");
   bindCards(m.d);$("#cx").onclick=m.close;
