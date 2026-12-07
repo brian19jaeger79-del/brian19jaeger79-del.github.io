@@ -935,6 +935,11 @@ body.spot .bar{filter:brightness(.35) blur(1px);pointer-events:none}
 .teacher.big .rank td{padding:7px 14px}
 .teacher.big .btn.small{font-size:15px}
 @supports not (zoom:1){.teacher.big{font-size:20px}}
+
+/* Alle pausieren */
+.btn.pzall{border-color:rgba(255,180,110,.6);background:rgba(255,180,110,.14);color:var(--amber)}
+.btn.pzall.on{background:var(--amber);color:#2a1606;border-color:var(--amber)}
+.btn.pzall:disabled{opacity:.45;cursor:default}
 </style>
 <script src="config.js"></script>
 </head>
@@ -4287,6 +4292,7 @@ function wireGlossary(){
 /* TEACHER */
 let tRoom=null,tStage=0,TW=null;
 document.addEventListener("fullscreenchange",()=>{if(!document.fullscreenElement&&tBig&&document.querySelector(".teacher.big")){tBig=false;showTeacher();}});
+document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest(".pzall");if(b&&!b.disabled)RK.pauseAll();});
 let tAuth=(()=>{try{return sessionStorage.getItem("labT")==="1";}catch(e){return false;}})(),tTab="rank",tBig=false,lastTeams=null;
 function showTeacher(){
   setBar("teacher");
@@ -4294,7 +4300,7 @@ function showTeacher(){
     $("#pinForm").onsubmit=async e=>{e.preventDefault();if(tsRemote)await Promise.race([tsRemote,wait(4000)]);if(pwHash($("#pin").value)===TS.pwHash){tAuth=true;Sfx.ac();try{sessionStorage.setItem("labT","1");}catch(e){}showTeacher();}else $("#pinFb").textContent="Falsches Passwort.";};
     $("#back").onclick=()=>{history.replaceState(null,"",location.pathname+location.search);location.hash="";route();};$("#pin").focus();return;}
   const modeTxt={gas:["live","Live-Sync aktiv: Google-Tabelle. Alle Schülergeräte erscheinen hier."],api:["live","Live-Sync aktiv: Google-Tabelle (über config.js). Alle Schülergeräte erscheinen hier."],db:["part","Live-Sync über die Claude-Artifact-Datenbank: Hier erscheinen nur Geräte, die mit einem berechtigten Claude-Konto angemeldet sind. Für die Klasse die Netlify-Version nutzen."],local:["off","Kein Live-Sync auf diesem Gerät. Für das Klassen-Ranking die Netlify-Version mit eingetragener config.js nutzen."]}[Sync.mode];
-  app().innerHTML='<section class="teacher '+(tBig?"big":"")+'"><div class="room-head"><div><p class="eyebrow">TSST Lockdown · Lehreransicht</p><h2 id="tName">'+esc(TS.name)+'</h2></div><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn ghost small" id="codeBtn">🔑 Teacher Code</button><button class="btn ghost small" id="bigBtn">'+(tBig?"Normale Größe":"Beamer-Modus")+'</button>'+(S&&S.test?'<button class="btn violet small" id="leave">Zurück zum Test</button><button class="btn ghost small" id="testBtn">Neuen Test starten</button>':'<button class="btn violet small" id="testBtn">Testmodus starten</button><button class="btn ghost small" id="leave">Zur Startseite</button>')+'</div></div>'+
+  app().innerHTML='<section class="teacher '+(tBig?"big":"")+'"><div class="room-head"><div><p class="eyebrow">TSST Lockdown · Lehreransicht</p><h2 id="tName">'+esc(TS.name)+'</h2></div><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn ghost small" id="codeBtn">🔑 Teacher Code</button><button class="btn ghost small" id="bigBtn">'+(tBig?"Normale Größe":"Beamer-Modus")+'</button>'+(tTab==="rank"&&Sync.mode!=="local"?'<button class="btn small pzall" id="pzAllTop">❚❚ Alle pausieren</button>':"")+''+(S&&S.test?'<button class="btn violet small" id="leave">Zurück zum Test</button><button class="btn ghost small" id="testBtn">Neuen Test starten</button>':'<button class="btn violet small" id="testBtn">Testmodus starten</button><button class="btn ghost small" id="leave">Zur Startseite</button>')+'</div></div>'+
   '<div class="syncpill '+modeTxt[0]+'">'+esc(modeTxt[1])+'</div>'+
   qrPanel()+'<div class="tabs ttabs" role="tablist">'+[["rank","Live-Ranking"],["rooms","Räume"],["sol","Lösungen"],["gl","Wortschatz"],["setup","Einstellungen"]].map(t=>'<button class="tab" role="tab" data-tab="'+t[0]+'" aria-selected="'+(tTab===t[0])+'"><span class="ti">'+({rank:"◉",rooms:"▦",sol:"✓",gl:"Aa",setup:"⚙"}[t[0]])+"</span>"+t[1]+"</button>").join("")+'</div><div id="tbody"></div></section>';
   $$("[data-tab]").forEach(b=>b.onclick=()=>{tTab=b.dataset.tab;Sfx.tick();showTeacher();});
@@ -4303,7 +4309,7 @@ function showTeacher(){
   $("#leave").onclick=()=>{Sync.unsubscribe();history.replaceState(null,"",location.pathname+location.search);location.hash="";route();};
   $("#testBtn").onclick=()=>{Sync.unsubscribe();S=newState("TEST Lehrkraft","",true);Sfx.ac();Voice.init();save();history.replaceState(null,"",location.pathname+location.search);location.hash="";route();};
   const tb=$("#tbody");
-  if(tTab==="rank"){tb.innerHTML=rankShell()+'<div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;justify-content:space-between"><span class="dnd-help" id="rkInfo"></span><span style="display:flex;gap:8px;flex-wrap:wrap"><span id="hidZone"></span><button class="tog" id="rkSnd" aria-pressed="'+RK.sound+'">Ranking-Sounds</button>'+(Sync.mode==="api"||Sync.mode==="local"?'<button class="btn ghost small" id="diagBtn">Verbindung prüfen</button>':"")+'<span id="resetZone"><button class="btn warn small" id="resetBtn">Ranking zurücksetzen</button></span></span></div><div id="diag"></div>';
+  if(tTab==="rank"){tb.innerHTML=rankShell()+'<div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;justify-content:space-between"><span class="dnd-help" id="rkInfo"></span><span style="display:flex;gap:8px;flex-wrap:wrap"><span id="hidZone"></span>'+(Sync.mode!=="local"?'<button class="btn small pzall" id="pzAll">❚❚ Alle pausieren</button>':"")+'<button class="tog" id="rkSnd" aria-pressed="'+RK.sound+'">Ranking-Sounds</button>'+(Sync.mode==="api"||Sync.mode==="local"?'<button class="btn ghost small" id="diagBtn">Verbindung prüfen</button>':"")+'<span id="resetZone"><button class="btn warn small" id="resetBtn">Ranking zurücksetzen</button></span></span></div><div id="diag"></div>';
     syncErr="";RK.reset();Sync.subscribe(list=>{lastTeams=list;lastOk=Date.now();syncErr="";if(list)RK.update(list);drawRank();},err=>{syncErr=err;drawRank();});
     $("#rkSnd").onclick=e=>{RK.sound=!RK.sound;Sfx.ac();e.currentTarget.setAttribute("aria-pressed",RK.sound);};
     const db=$("#diagBtn");if(db)db.onclick=runDiag;
@@ -4324,6 +4330,16 @@ const RK={prev:new Map(),first:true,sound:true,leader:null,feed:[],pl:new Map(),
   reset(){this.prev=new Map();this.first=true;this.leader=null;},
   norm(list){const now=Date.now();return list.map(t=>Object.assign({},t,{teamId:String(t.teamId),points:Number(t.points)||0,room:Number(t.room)||0,bonus:Number(t.bonus)||0,startedAt:Number(t.startedAt)||now,finishedAt:Number(t.finishedAt)||0,updatedAt:Number(t.updatedAt)||0,isTest:String(t.test)==="true",pausedAt:RK.pausedOf(t)})).sort((a,b)=>(b.points-a.points)||(b.room-a.room)||(((a.finishedAt||a.pausedAt||now)-a.startedAt)-((b.finishedAt||b.pausedAt||now)-b.startedAt)));},
   pausedOf(t){const id=String(t.teamId),l=this.pl.get(id);if(l&&Date.now()-l.at<25000)return l.on?(Number(t.pausedAt)||l.at):0;return Number(t.pausedAt)||0;},
+  running(){return $$("#rk .rkrow").filter(el=>el._t&&!el._t.finishedAt);},
+  allPaused(){const r=this.running();return r.length>0&&r.every(el=>!!el._t.pausedAt);},
+  pzLabel(){const all=this.allPaused(),n=this.running().length;$$(".pzall").forEach(b=>{b.textContent=all?"▶ Alle weiter":"❚❚ Alle pausieren";b.classList.toggle("on",all);b.disabled=!n||!!b._busy;b.title=n?(all?"Alle Teams spielen weiter":"Alle laufenden Teams auf einmal pausieren"):"Noch keine laufenden Teams";});},
+  async pauseAll(){const on=!this.allPaused(),els=this.running().filter(el=>!!el._t.pausedAt!==on);if(!els.length)return;
+    $$(".pzall").forEach(b=>{b._busy=true;b.disabled=true;});
+    els.forEach(el=>{const t=el._t;this.pl.set(t.teamId,{on,at:Date.now()});t.pausedAt=on?Date.now():0;this.cells(el,t,Number(el.querySelector(".r").textContent)||1);});this.tick();
+    on?Sfx.whoosh():Sfx.unlock();this.log(on?"Alle Teams wurden pausiert ("+els.length+").":"Alle Teams spielen weiter ("+els.length+").","join");
+    const res=await Promise.all(els.map(el=>Sync.setPause(el._t.teamId,on)));
+    $$(".pzall").forEach(b=>{b._busy=false;});this.pzLabel();
+    if(res.some(x=>!x)&&Sync.mode!=="api")toast("Bei einigen Teams konnte die Pause nicht gespeichert werden.");else toast(on?"❚❚ Alle Teams pausiert":"▶ Alle Teams spielen weiter");},
   async togglePause(el,btn){const t=el._t;if(!t)return;const on=!t.pausedAt;btn.disabled=true;this.pl.set(t.teamId,{on,at:Date.now()});t.pausedAt=on?Date.now():0;this.cells(el,t,Number(el.querySelector(".r").textContent)||1);this.tick();
     on?Sfx.whoosh():Sfx.unlock();this.log(t.team+(on?" wurde pausiert.":" spielt weiter."),"join");
     const ok=await Sync.setPause(t.teamId,on);btn.disabled=false;if(!ok&&Sync.mode!=="api")toast("Pause konnte nicht gespeichert werden.");},
@@ -4370,7 +4386,7 @@ const RK={prev:new Map(),first:true,sound:true,leader:null,feed:[],pl:new Map(),
   askRemove(el,btn){if(btn.classList.contains("armed")){const t=el._t;if(!t)return;const h=hiddenGet();if(!h.includes(t.teamId))h.push(t.teamId);hiddenSet(h);Sfx.unplace();this.log(t.team+" wurde aus dem Ranking entfernt.","join");el.classList.add("leaving");setTimeout(()=>{if(lastTeams)this.update(lastTeams);drawRank();},450);return;}
     btn.classList.add("armed");btn.textContent="Sicher?";Sfx.tick();clearTimeout(btn._t);btn._t=setTimeout(()=>{btn.classList.remove("armed");btn.textContent="✕ Entfernen";},4000);},
   hiddenInfo(list,hid){const z=$("#hidZone");if(!z)return;const n=list.filter(t=>hid.includes(String(t.teamId))).length;z.innerHTML=n?'<button class="btn ghost small" id="unhide">'+n+' entfernte(s) Team(s) wieder anzeigen</button>':"";const u=$("#unhide");if(u)u.onclick=()=>{hiddenSet([]);Sfx.join();RK.first=true;RK.update(lastTeams||[]);drawRank();};},
-  tick(){const now=Date.now();$$("#rk .rkrow").forEach(el=>{const t=el._t;if(!t)return;el.querySelector(".tt").textContent=fmtTime((t.finishedAt||t.pausedAt||now)-t.startedAt);const idle=!t.finishedAt&&!t.pausedAt&&now-t.updatedAt>5*60000;
+  tick(){const now=Date.now();try{this.pzLabel();}catch(e){}$$("#rk .rkrow").forEach(el=>{const t=el._t;if(!t)return;el.querySelector(".tt").textContent=fmtTime((t.finishedAt||t.pausedAt||now)-t.startedAt);const idle=!t.finishedAt&&!t.pausedAt&&now-t.updatedAt>5*60000;
     el.querySelector(".st").innerHTML=t.isTest?'<span class="badge test">TEST</span>':t.finishedAt?'<span class="badge fin">Fertig</span>':t.pausedAt?'<span class="badge paused">pausiert</span>':idle?'<span class="badge idle">inaktiv</span>':'<span class="badge live">läuft</span>';});}
 };
 function flash(el,c){el.classList.remove(c);void el.offsetWidth;el.classList.add(c);setTimeout(()=>el.classList.remove(c),2600);}
