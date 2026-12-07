@@ -770,6 +770,22 @@ body.selmode .fab{display:none}
 .bitem.gone{transition:opacity .4s,transform .4s;opacity:0;transform:translateX(30px)}
 .bitem .delb .spin,.btn .spin{display:inline-block;width:13px;height:13px;margin-right:7px;vertical-align:-2px;border:2.5px solid rgba(255,255,255,.45);border-top-color:#fff;border-radius:50%;animation:spn .7s linear infinite}
 @keyframes delstripe{to{background-position:34px 0}}
+.home.wide{max-width:1320px}
+.bhd{display:flex;align-items:center;gap:12px;flex-wrap:wrap;justify-content:space-between}
+.bhd h2{margin:0}
+.bsort{display:inline-flex;align-items:center;gap:8px;font:600 13.5px Inter,sans-serif;color:var(--mut);margin:0}
+.bsort select{width:auto;padding:7px 10px;font:600 13.5px Inter,sans-serif;border-radius:10px;border:1.5px solid var(--line);color:var(--ink)}
+.bhint{margin:6px 0 10px;font-size:12.5px;color:var(--mut)}
+.bitem a{min-width:0;overflow-wrap:anywhere}
+.bitem small{white-space:nowrap}
+.bgrip{cursor:grab;color:#a19eb8;font-size:18px;padding:2px 4px;touch-action:none;user-select:none;flex:0 0 auto}
+.bgrip:active{cursor:grabbing}
+.bghost{position:fixed;z-index:95;pointer-events:none;box-shadow:0 16px 40px rgba(0,0,0,.35);opacity:.95;display:flex}
+.bhole{opacity:.35;outline:2px dashed var(--acc2);outline-offset:2px}
+/* Unterlängen (g, p, y, j) nicht abschneiden – Verlaufsschrift braucht etwas Luft nach unten */
+.home h1{line-height:1.18;padding:.04em .06em .16em 0;margin-bottom:0}
+.home h1.fh.tf-schwung{line-height:1.35}.home h1.fh.tf-pixel{line-height:1.45}
+.bhead h1{line-height:1.15;padding-bottom:.08em}
 /* Nur-Ansicht */
 .qr-card.ro-card{border-color:rgba(110,231,183,.45);background:rgba(110,231,183,.07)}
 .qr-card.ro-card .qr-badge{background:rgba(110,231,183,.22);color:#b7f5d9}
@@ -934,14 +950,18 @@ const folders=()=>{let f=LW.load(FOLD,null);if(!f){f=[];LW.save(FOLD,f);}return 
 function teacherHome(folder){
   setTheme("galaxie");applyBg({});const list=LW.load(MINE,[]),fs=folders();
   if(folder&&!fs.includes(folder))folder=null;
-  const inF=folder?list.filter(m=>m.folder===folder):list.filter(m=>!m.folder||!fs.includes(m.folder));
+  const fkey=folder||"",smode=(LW.load("pw-bsort",{})[fkey])||"az",sown=(LW.load("pw-border",{})[fkey])||[];
+  const inF=sortBoards((folder?list.filter(m=>m.folder===folder):list.filter(m=>!m.folder||!fs.includes(m.folder))),smode,sown);
   const cnt=f=>list.filter(m=>m.folder===f).length;
-  root.innerHTML=`<div class="top"><a class="back" href="/#sonstiges">← Herrn Jaegers Lerngalaxie</a><span class="sp"></span><a class="pill" href="#schueler" title="Für alle, die nur einen Code haben">🎒 Code eingeben</a></div><div class="home">
+  root.innerHTML=`<div class="top"><a class="back" href="/#sonstiges">← Herrn Jaegers Lerngalaxie</a><span class="sp"></span><a class="pill" href="#schueler" title="Für alle, die nur einen Code haben">🎒 Code eingeben</a></div><div class="home ${folder?"wide":""}">
   <h1 ${folder?`class="fh ${fst(folder).ff?"tf-"+fst(folder).ff:""}"`:""}>${folder?esc(fst(folder).em||"📁")+" "+esc(folder):`<img src="brian-icon.png" alt="" style="width:1.15em;height:1.15em;border-radius:50%;vertical-align:-.22em;margin-right:.24em;box-shadow:0 4px 16px rgba(0,0,0,.35);border:2px solid rgba(255,255,255,.75);object-fit:cover">Brian-Board`}</h1>
   ${folder?`<p class="lede"><a href="#lehrer" style="color:#ffd36e;font-weight:800;text-decoration:none">← Alle Ordner</a></p>`:`<p class="lede">Deine Pinnwände – sortiert nach Klassen. Teilnehmende kommen über den Link oder QR-Code des jeweiligen Boards hinein.</p>`}
   ${folder?"":`<div class="folders">${fs.map(f=>`<a class="fold ${foldCls(f)}" style="${foldSty(f)}" href="#lehrer/f/${encodeURIComponent(f)}"><button class="fpaint" data-fs="${esc(f)}" title="Ordner gestalten">🎨</button><span>${esc((fst(f).em)||"📁")}</span><b>${esc(f)}</b><small>${cnt(f)} Board${cnt(f)===1?"":"s"}</small></a>`).join("")}<button class="fold add" id="nf"><span>＋</span><b>Neuer Ordner</b><small>z. B. eine Klasse</small></button></div>`}
   ${folder?`<div class="folder-actions"><button class="pill" id="pnf">🎨 Ordner gestalten</button><button class="pill" id="rnf">✏️ Ordner umbenennen</button><button class="pill" id="dlf">🗑 Ordner löschen</button></div>`:""}
-  <div class="panel"><h2>📚 ${folder?"Boards in "+esc(folder):"Boards ohne Ordner"}</h2>${inF.length?`<div class="blist">${inF.map(m=>`<div class="bitem"><a href="#board/${m.code}">📌 ${esc(m.title)}${m.pg>1?`<span class="pgtag" title="Mit anderen Boards als Seiten verknüpft">📑 Seite ${m.pgi||1}/${m.pg}</span>`:""}</a><small>${m.code} · ${new Date(m.at).toLocaleDateString("de-DE")}</small>
+  <div class="panel"><div class="bhd"><h2>📚 ${folder?"Boards in "+esc(folder):"Boards ohne Ordner"}</h2>${inF.length>1?`<label class="bsort">Sortieren: <select id="bsort">
+     <option value="az" ${smode==="az"?"selected":""}>A → Z</option><option value="za" ${smode==="za"?"selected":""}>Z → A</option><option value="new" ${smode==="new"?"selected":""}>Neueste zuerst</option><option value="old" ${smode==="old"?"selected":""}>Älteste zuerst</option><option value="own" ${smode==="own"?"selected":""}>✋ Eigene Reihenfolge</option></select></label>`:""}</div>
+   ${inF.length>1?`<p class="bhint">Tipp: Boards am Griff ⠿ ziehen, um sie selbst zu ordnen.</p>`:""}
+   ${inF.length?`<div class="blist" id="blist">${inF.map(m=>`<div class="bitem" data-bc="${m.code}">${inF.length>1?`<span class="bgrip" title="Ziehen zum Umsortieren">⠿</span>`:""}<a href="#board/${m.code}">📌 ${esc(m.title)}${m.pg>1?`<span class="pgtag" title="Mit anderen Boards als Seiten verknüpft">📑 Seite ${m.pgi||1}/${m.pg}</span>`:""}</a><small>${m.code} · ${new Date(m.at).toLocaleDateString("de-DE")}</small>
      <select class="mv" data-mv="${m.code}" title="In anderen Ordner verschieben"><option value="__" selected disabled hidden>↪ Verschieben</option>${m.folder?`<option value="">📂 ohne Ordner</option>`:""}${fs.filter(f=>f!==m.folder).map(f=>`<option value="${esc(f)}">📁 ${esc(f)}</option>`).join("")}</select><button class="lnb" data-lnk="${m.code}" title="Mit einem anderen Board als Seite verknüpfen (Reiter oben im Board)">🔗 Verknüpfen</button><button class="cpb" data-cp="${m.code}" title="Board kopieren – z. B. in eine andere Klasse">⧉ Kopieren</button><button class="delb" data-del="${m.code}" title="Board endgültig löschen">🗑 Löschen</button></div>`).join("")}</div>`:`<p style="color:var(--mut)">${folder?"Noch keine Boards in diesem Ordner – leg unten eins an.":"Keine Boards ohne Ordner."}</p>`}</div>
   <div class="panel"><h2>✨ Neues Board${folder?" in "+esc(folder):""}</h2>
    <label style="font-weight:800">Titel</label><input id="nt" type="text" placeholder="z. B. Brainstorming: Social Media" style="width:100%;font:18px Inter;padding:10px 12px;border:2px solid var(--line);border-radius:12px">
@@ -968,6 +988,8 @@ function teacherHome(folder){
       for(const p of pg){const o=LW.load(MINE,[]).find(x=>x.code===p.c);if(o)try{await LW.tools("update",{code:o.code,secret:o.secret,config:{pages:pg.length>1?pg:[]}});}catch(e){}}}catch(e){}
     try{await LW.tools("remove",{code:m.code,secret:m.secret,all:true});}catch(e){}LW.save(MINE,LW.load(MINE,[]).filter(x=>x.code!==m.code));
     if(it){b.textContent="✅ Gelöscht";it.classList.add("gone");await new Promise(r=>setTimeout(r,450));}toast(`🗑 „${m.title}“ gelöscht`);teacherHome(folder);});
+  if($("#bsort"))$("#bsort").onchange=()=>{const o=LW.load("pw-bsort",{});o[fkey]=$("#bsort").value;LW.save("pw-bsort",o);if(o[fkey]==="own"&&!sown.length){const ow=LW.load("pw-border",{});ow[fkey]=inF.map(m=>m.code);LW.save("pw-border",ow);}teacherHome(folder);};
+  boardDrag(fkey,folder);
   if($("#nf"))$("#nf").onclick=()=>{const n=(prompt("Name des neuen Ordners (z. B. Klasse):","")||"").trim().slice(0,40);if(!n)return;if(fs.includes(n))return toast("Den Ordner gibt es schon.");LW.save(FOLD,fs.concat(n));teacherHome();};
   foldDrag();
   $$("[data-fs]").forEach(b=>b.onclick=ev=>{ev.preventDefault();ev.stopPropagation();foldDesign(b.dataset.fs,()=>teacherHome(folder));});
@@ -996,6 +1018,22 @@ function foldDrag(){const wrap=$(".folders");if(!wrap)return;
       addEventListener("pointermove",mv,{passive:false});addEventListener("pointerup",up);addEventListener("pointercancel",up);});});}
 /* Ordner gestalten: Symbol, Farbe, Bild, Schrift */
 const FST="pw-fstyle";
+/* Boards im Ordner sortieren: A–Z (Standard), Z–A, neueste, älteste oder eigene Reihenfolge */
+function sortBoards(l,mode,own){const cmp=(a,b)=>String(a.title||"").localeCompare(String(b.title||""),"de",{numeric:true,sensitivity:"base"});l=l.slice();
+  if(mode==="za")return l.sort((a,b)=>cmp(b,a));if(mode==="new")return l.sort((a,b)=>(b.at||0)-(a.at||0));if(mode==="old")return l.sort((a,b)=>(a.at||0)-(b.at||0));
+  if(mode==="own"){const ix=c=>{const i=own.indexOf(c);return i<0?1e6:i;};return l.sort((a,b)=>ix(a.code)-ix(b.code)||cmp(a,b));}
+  return l.sort(cmp);}
+/* Boards per Ziehen umsortieren → „Eigene Reihenfolge“ */
+function boardDrag(fkey,folder){const box=$("#blist");if(!box)return;
+  $$(".bgrip",box).forEach(g=>g.addEventListener("pointerdown",ev=>{if(ev.button>0)return;ev.preventDefault();const it=g.closest(".bitem"),r0=it.getBoundingClientRect(),sy=ev.clientY;
+    const ghost=it.cloneNode(true);ghost.classList.add("bghost");Object.assign(ghost.style,{left:r0.left+"px",top:r0.top+"px",width:r0.width+"px"});document.body.append(ghost);it.classList.add("bhole");
+    const mv=me=>{me.preventDefault();ghost.style.transform=`translateY(${me.clientY-sy}px)`;
+      for(const o of $$(".bitem",box)){if(o===it)continue;const r=o.getBoundingClientRect();if(me.clientY>r.top&&me.clientY<r.bottom){if(me.clientY<r.top+r.height/2)o.before(it);else o.after(it);break;}}};
+    const up=()=>{removeEventListener("pointermove",mv);removeEventListener("pointerup",up);removeEventListener("pointercancel",up);ghost.remove();it.classList.remove("bhole");
+      const order=$$(".bitem",box).map(x=>x.dataset.bc),ow=LW.load("pw-border",{}),so=LW.load("pw-bsort",{});
+      const prev=sortBoards(LW.load(MINE,[]).filter(m=>order.includes(m.code)),so[fkey]||"az",ow[fkey]||[]).map(m=>m.code);
+      if(order.join()!==prev.join()){ow[fkey]=order;LW.save("pw-border",ow);so[fkey]="own";LW.save("pw-bsort",so);const sel=$("#bsort");if(sel)sel.value="own";toast("✋ Eigene Reihenfolge gespeichert");}};
+    addEventListener("pointermove",mv,{passive:false});addEventListener("pointerup",up);addEventListener("pointercancel",up);}));}
 const fst=f=>(LW.load(FST,{})[f])||{};
 const FBG=[["","Standard","linear-gradient(160deg,#fff,#f1ecff)",0],["lila","Lila","linear-gradient(150deg,#a78bff,#6a4bdc)",1],["koralle","Koralle","linear-gradient(150deg,#ff9a7a,#ff5e62)",1],["sonne","Sonne","linear-gradient(150deg,#ffe27a,#ffb347)",0],["mint","Mint","linear-gradient(150deg,#b9f6d8,#5ed3a0)",0],
   ["himmel","Himmel","linear-gradient(150deg,#9fd8ff,#3b8eea)",1],["rosa","Rosa","linear-gradient(150deg,#ffd1e3,#ff8fb8)",0],["wald","Wald","linear-gradient(150deg,#4caf7a,#1f5a3a)",1],["nacht","Nacht","linear-gradient(150deg,#3b2a8a,#120d2e)",1],["tafel","Tafel","linear-gradient(150deg,#3d6e55,#244636)",1],
