@@ -737,6 +737,21 @@ details.svis[open]{padding-bottom:10px}
 .pg.tool{padding:7px 12px;background:rgba(20,16,40,.32);font-size:13px}
 .pg.tool.del:hover{background:#b42318;border-color:#b42318}
 .btn.warn{background:#b42318;color:#fff}
+body.selmode .card{cursor:pointer;transition:transform .12s,box-shadow .12s,outline-color .12s}
+body.selmode .card:not(.picked){outline:2px dashed rgba(255,255,255,.45);outline-offset:2px}
+body.selmode .card.picked{outline:4px solid #818cf8;outline-offset:3px;transform:translateY(-2px);box-shadow:0 0 0 6px rgba(79,70,229,.35),0 12px 30px rgba(0,0,0,.3)}
+body.selmode .card .menu{display:none}
+#selbar{position:fixed;left:0;right:0;margin:0 auto;width:max-content;bottom:46px;z-index:80;display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:center;max-width:calc(100vw - 24px);padding:10px 14px;border-radius:16px;background:#1d1b2f;color:#fff;box-shadow:0 18px 50px rgba(0,0,0,.45);font:600 14px Inter,sans-serif;animation:pgin .25s ease-out}
+#selbar .sbn{margin-right:4px;white-space:nowrap}
+#selbar button,#selbar select{font:600 13.5px Inter,sans-serif;border-radius:10px;border:1px solid rgba(255,255,255,.22);background:rgba(255,255,255,.1);color:#fff;padding:7px 11px;cursor:pointer}
+#selbar select option{color:#1d1b2f}
+#selbar button:disabled,#selbar select:disabled{opacity:.4;cursor:default}
+#selbar .sw{width:24px;height:24px;padding:0;border-radius:50%;background:var(--c);border:2px solid rgba(255,255,255,.6)}
+#selbar .sbcol{display:inline-flex;gap:5px}
+#selbar .sbdel:not(:disabled){background:#b42318;border-color:#b42318}
+#selbar .sbdone{background:#16a34a;border-color:#16a34a}
+#selbar .sbsep{width:1px;height:24px;background:rgba(255,255,255,.2)}
+body.selmode .fab{display:none}
 /* Nur-Ansicht */
 .qr-card.ro-card{border-color:rgba(110,231,183,.45);background:rgba(110,231,183,.07)}
 .qr-card.ro-card .qr-badge{background:rgba(110,231,183,.22);color:#b7f5d9}
@@ -1096,7 +1111,7 @@ function render(first){
    ${B.teacher&&(!c.hide||visibleCount>0)?`<button class="pill" id="covall" title="Alle Karten für die Klasse abdecken">🙈 Alle abdecken</button>`:""}
    ${B.teacher&&(c.hide||hiddenCount>0)?`<button class="pill" id="peek" aria-pressed="${!!B.peek}" title="Nur du siehst verdeckte Inhalte – z. B. nicht am Beamer benutzen">${B.peek?"🙈 Heimlich aus":"👁 Heimlich ansehen"}</button>`:""}
    <button class="pill" id="langbtn" title="Sprache für Rechtschreibprüfung & Sprachcheck umschalten">${lang==="en"?"🇬🇧 EN":"🇩🇪 DE"}</button>
-   ${B.teacher?`<button class="pill" id="xtra">✨ Extras ▾</button><button class="pill" id="lay">${(LAYOUTS.find(l=>l[0]===c.layout)||LAYOUTS[0])[1]} ▾</button><button class="pill" id="set">⚙️ Einstellungen</button>`:""}
+   ${B.teacher?`<button class="pill ${B.selMode?"acc":""}" id="selbtn" title="Mehrere Karten auswählen – z. B. einfärben, verschieben oder löschen">☑ Auswählen</button><button class="pill" id="xtra">✨ Extras ▾</button><button class="pill" id="lay">${(LAYOUTS.find(l=>l[0]===c.layout)||LAYOUTS[0])[1]} ▾</button><button class="pill" id="set">⚙️ Einstellungen</button>`:""}
    ${ambBtn()}<button class="pill dark" id="full">⛶ Beamer</button></div>
   <div class="bhead ${c.tst&&c.tst.al==="c"?"al-c":""}"><h1 ${titleAttr(c.tst)} ${B.teacher?`contenteditable="true" spellcheck="true" lang="${lang}" id="btitle" data-ph="Titel des Boards …" title="Anklicken: Titel ändern und gestalten"`:""}><span>${esc(c.title)}</span></h1>${c.desc?`<p>${linkify(c.desc)}</p>`:""}</div>${pagesBar()}
   ${B.tpl?`<div class="infobar tplbar"><span>⧉ <b>Vorlage zum Übernehmen:</b> Mach dir eine eigene Kopie dieses Boards${B.leer?" (nur der Aufbau, ohne Karten)":""} – deine Änderungen bleiben nur bei dir, das Original bleibt unverändert.</span><button class="btn go" id="tplgo">⧉ Als mein eigenes Board übernehmen</button></div>`:B.ro?'<div class="infobar">👀 <b>Nur ansehen:</b> Auf diesem Board kann man stöbern, aber nichts verändern.</div>':B.ek&&!B.teacher?'<div class="infobar">✏️ <b>Gemeinsam bearbeiten:</b> Du darfst hier auch die Karten der anderen verändern.</div>':!B.teacher&&B.sub?(B.show?(B.done?'<div class="infobar">👀 <b>Danke für deinen Beitrag!</b> Jetzt siehst du auch die Karten der anderen (ohne Namen). Deine eigenen kannst du weiter bearbeiten.</div>':hasOwnCard()?'<div class="infobar donebar"><span>✍️ <b>Fertig?</b> Wenn du alles eingetragen hast, klick auf „Fertig“ – dann siehst du auch die Beiträge der anderen.</span><button class="btn go" id="donebtn">✅ Fertig – andere ansehen</button></div>':'<div class="infobar">✍️ <b>Erst du:</b> Leg zuerst deine eigene Karte an. Wenn du fertig bist, siehst du auch die Beiträge der anderen.</div>'):'<div class="infobar">✍️ <b>Eigener Beitrag:</b> Du siehst nur deine eigenen Karten. Wer das Board erstellt hat, sieht alle.</div>'):B.fb&&!B.teacher?`<div class="infobar">💬 <b>Feedback-Runde:</b> Schau dir die Karten an, like und kommentiere – neue Karten sind hier nicht vorgesehen.${B.nolk?" Wie oft etwas geliked wurde, bleibt verdeckt.":""}</div>`:B.nolk&&!B.teacher?'<div class="infobar">🤫 <b>Verdeckte Abstimmung:</b> Du kannst liken und kommentieren – die Ergebnisse sieht erst einmal nur die Person, die das Board erstellt hat.</div>':!B.teacher&&c.hide?'<div class="infobar">🙈 Die Karten der anderen sind noch <b>verdeckt</b> – deine Lehrkraft deckt sie gleich auf!</div>':!B.teacher&&B.anon?'<div class="infobar">🔒 <b>Anonymisierte Ansicht:</b> Namen sind auf diesem geteilten Board ausgeblendet.</div>':""}
@@ -1104,7 +1119,8 @@ function render(first){
   if(B._lay!==c.layout)B._centered=false;
   (({cols:rCols,grid:rGrid,free:rFree,mind:rMind,time:rTime,map:rMap})[c.layout]||rCols)($("#stage"));
   if(first)$("#stage").classList.add("enter");if($("#tplgo"))$("#tplgo").onclick=takeTemplate;
-  if($("#donebtn"))$("#donebtn").onclick=()=>{if(!confirm("Bist du fertig?\n\nDanach siehst du auch die Beiträge der anderen. Deine eigenen Karten kannst du trotzdem noch bearbeiten."))return;B.done=true;LW.save("pw-done-"+B.code,1);S.chime&&S.chime();render();};if($("#pgadd"))$("#pgadd").onclick=pagesDlg;if($("#pgdel"))$("#pgdel").onclick=pageRemoveDlg;if($("#pgsync"))$("#pgsync").onclick=pageSyncDlg;if(B.teacher)pagesDrag();
+  if($("#donebtn"))$("#donebtn").onclick=()=>{if(!confirm("Bist du fertig?\n\nDanach siehst du auch die Beiträge der anderen. Deine eigenen Karten kannst du trotzdem noch bearbeiten."))return;B.done=true;LW.save("pw-done-"+B.code,1);S.chime&&S.chime();render();};if($("#selbtn"))$("#selbtn").onclick=()=>{B.selMode=!B.selMode;B.sel=new Set();render();};selBar();
+  if(B.selMode)$$(".card").forEach(el=>el.classList.toggle("picked",B.sel.has(el.dataset.id)));if($("#pgadd"))$("#pgadd").onclick=pagesDlg;if($("#pgdel"))$("#pgdel").onclick=pageRemoveDlg;if($("#pgsync"))$("#pgsync").onclick=pageSyncDlg;if(B.teacher)pagesDrag();
   if(B.reveal){B.reveal=false;S.fanfare&&S.fanfare();$$("#stage .card").forEach((x,i)=>x.style.setProperty("--i",Math.min(i,40)));setTimeout(()=>{const st=$("#stage");st&&st.classList.remove("revealing");},4000);}
   if($(".cols"))$(".cols").scrollLeft=keepX;const cw2=$(".canvasWrap");if(cw2&&keepC&&B._lay===c.layout&&B._centered!==false){cw2.scrollLeft=keepC[0];cw2.scrollTop=keepC[1];}B._lay=c.layout;
   if(!first)scrollTo(0,keepY);
@@ -1276,6 +1292,29 @@ function pagesBar(){const pg=pagesOf();if(!pg&&!B.teacher)return "";
   return `<nav class="pages ${pg?"has":""}" aria-label="Seiten">${(pg||[]).map((p,i)=>p.c===B.code?`<span class="pg on" data-pc="${p.c}" aria-current="page"><span class="pgn">${i+1}</span>${esc(pageLabel(p,i))}</span>`:`<a class="pg" data-pc="${p.c}" href="${pageHref(p.c)}" draggable="false"><span class="pgn">${i+1}</span>${esc(pageLabel(p,i))}</a>`).join("")}
    ${B.teacher&&pg?`<button class="pg tool" id="pgsync" title="Änderungen dieser Seite auf die anderen Seiten übertragen">🔄 Auf andere Seiten übertragen</button><button class="pg tool del" id="pgdel" title="Diese Seite aus dem Board entfernen">🗑 Seite entfernen</button>`:""}
    ${B.teacher?`<button class="pg add" id="pgadd" title="Zweite Seite anlegen oder ein anderes Board verknüpfen"><span class="pgi">＋</span>${pg?"Seite hinzufügen / verwalten":"📑 Zweite Seite / Board verknüpfen"}</button>`:""}</nav>`;}
+/* ---------- Mehrfachauswahl: einfärben, verschieben, löschen ---------- */
+function selBar(){let bar=$("#selbar");if(!B||!B.selMode||!B.teacher){if(bar)bar.remove();document.body.classList.remove("selmode");return;}
+  document.body.classList.add("selmode");B.sel=B.sel||new Set();
+  const vis=cards().map(e=>e.id);[...B.sel].forEach(id=>{if(!vis.includes(id))B.sel.delete(id);});const n=B.sel.size;
+  if(!bar){bar=document.createElement("div");bar.id="selbar";document.body.append(bar);}
+  bar.innerHTML=`<b class="sbn">${n?`☑ ${n} Karte${n>1?"n":""} ausgewählt`:"Karten anklicken, um sie auszuwählen"}</b>
+    <button data-s="all">Alle</button><button data-s="none" ${n?"":"disabled"}>Keine</button><span class="sbsep"></span>
+    <span class="sbcol" title="Farbe für alle ausgewählten Karten">${COLORS.map(([x,t])=>`<button class="sw" data-sc="${x}" style="--c:${x}" title="${t}" ${n?"":"disabled"}></button>`).join("")}</span>
+    ${B.cfg.layout==="cols"&&(B.cfg.cols||[]).length>1?`<select data-s="mv" ${n?"":"disabled"}><option value="">➜ In Spalte …</option>${B.cfg.cols.map((k,i)=>`<option value="${k.id}">${esc(k.title||"Spalte "+(i+1))}</option>`).join("")}</select>`:""}
+    <button data-s="del" class="sbdel" ${n?"":"disabled"}>🗑 Löschen</button><span class="sbsep"></span><button data-s="done" class="sbdone">✓ Fertig</button>`;
+  bar.onclick=async ev=>{const b=ev.target.closest("button");if(!b||b.disabled)return;const ids=[...B.sel],es=ids.map(id=>B.es.find(x=>x.id===id)).filter(Boolean);
+    if(b.dataset.s==="all"){cards().forEach(e=>B.sel.add(e.id));$$(".card").forEach(el=>el.classList.toggle("picked",B.sel.has(el.dataset.id)));return selBar();}
+    if(b.dataset.s==="none"){B.sel.clear();$$(".card.picked").forEach(el=>el.classList.remove("picked"));return selBar();}
+    if(b.dataset.s==="done"){B.selMode=false;B.sel=new Set();return render();}
+    if(b.dataset.s==="del"){if(!confirm(`${es.length} Karte${es.length>1?"n":""} wirklich löschen?\n\nLikes und Kommentare verschwinden mit. Das kann nicht rückgängig gemacht werden.`))return;
+      B.sel.clear();for(const e of es)await del(e.id);toast(`🗑 ${es.length} Karte${es.length>1?"n":""} gelöscht`);return selBar();}
+    if(b.dataset.sc){const color=b.dataset.sc;for(const e of es){const d=Object.assign({},e.data,{color});if(d.img===1)d.img=await fullImg(e.id);if(!d.img)delete d.img;save({id:e.id,name:e.name,data:d},{quiet:true});}
+      render();toast(`🎨 ${es.length} Karte${es.length>1?"n":""} eingefärbt`);}};
+  const mv=$('[data-s="mv"]',bar);if(mv)mv.onchange=async()=>{const col=mv.value;if(!col)return;const ids=[...B.sel];let ord=cards().filter(x=>(x.data.col||B.cfg.cols[0].id)===col).reduce((m,x)=>Math.max(m,x.data.ord||0),0);
+    for(const id of ids){const e=B.es.find(x=>x.id===id);if(!e)continue;const d=Object.assign({},e.data,{col,ord:++ord});if(d.img===1)d.img=await fullImg(e.id);if(!d.img)delete d.img;save({id:e.id,name:e.name,data:d},{quiet:true});}
+    render();toast(`➜ ${ids.length} Karte${ids.length>1?"n":""} verschoben`);};}
+async function fullImg(id){if(typeof B.imgs[id]==="string")return B.imgs[id];try{const j=await LW.tools("get",{code:B.code,id});if(j.data&&j.data.img){B.imgs[id]=j.data.img;return j.data.img;}}catch(e){}return null;}
+document.addEventListener("keydown",ev=>{if(ev.key==="Escape"&&B&&B.selMode&&!document.querySelector(".ov")){B.selMode=false;B.sel=new Set();render();}});
 /* Reiter per Ziehen umsortieren (nur Lehrkraft) */
 function pagesDrag(){const nav=$(".pages");const pg=pagesOf();if(!nav||!pg)return;nav.classList.add("sortable");
   $$(".pg[data-pc]",nav).forEach(el=>{el.title=(el.classList.contains("on")?"Diese Seite":"Zur Seite wechseln")+" – zum Umsortieren ziehen";
@@ -1318,24 +1357,32 @@ const normT=t=>String(t||"").replace(/<[^>]*>/g,"").trim().toLowerCase().replace
 function pageSyncDlg(){const pg=pagesOf();if(!pg)return;const mine=LW.load(MINE,[]);const others=pg.map((p,i)=>({p,i})).filter(x=>x.p.c!==B.code);
   const m=modal(`<h2>🔄 Auf andere Seiten übertragen</h2>
    <p style="color:var(--mut);margin-top:-4px">Überträgt die Karten dieser Seite auf die anderen Seiten. Dort bleibt die <b>Anordnung</b> (Spalte, Reihenfolge, Position) erhalten – es ändert sich nur der Inhalt.</p>
-   <label>Auf welche Seiten?</label>${others.map(({p,i})=>`<label class="opt"><input type="checkbox" data-sp="${p.c}" ${mine.some(x=>x.code===p.c)?"checked":"disabled"}> Seite ${i+1}: ${esc(pageLabel(p,i))}${mine.some(x=>x.code===p.c)?"":" <small>(nicht auf diesem Gerät)</small>"}</label>`).join("")}
+   <label>Auf welche Seiten?</label>${others.map(({p,i})=>`<label class="opt"><input type="checkbox" data-sp="${p.c}" ${mine.some(x=>x.code===p.c)?"":"disabled"}> Seite ${i+1}: ${esc(pageLabel(p,i))}${mine.some(x=>x.code===p.c)?"":" <small>(nicht auf diesem Gerät)</small>"}</label>`).join("")}
    <label>Was übertragen?</label>
-   <label class="opt"><input type="checkbox" id="sy1" checked> ✏️ Geänderte Karten aktualisieren (Titel, Text, Farbe, Bild, Links …)</label>
-   <label class="opt"><input type="checkbox" id="sy2" checked> ➕ Neue Karten dort ergänzen (kommen ans Ende der passenden Spalte)</label>
+   <label class="opt"><input type="checkbox" id="sy1"> ✏️ Geänderte Karten aktualisieren (Titel, Text, Farbe, Bild, Links …)</label>
+   <label class="opt"><input type="checkbox" id="sy2"> ➕ Neue Karten dort ergänzen (kommen ans Ende der passenden Spalte)</label>
+   ${B.cfg.layout==="cols"?`<label class="opt"><input type="checkbox" id="sy4"> 📋 Neue Spalten dort ergänzen (werden hinten angehängt)</label>`:""}
    <label class="opt"><input type="checkbox" id="sy3"> 🗑 Karten, die es hier nicht (mehr) gibt, dort löschen</label>
    <p style="color:var(--mut);font-size:13px;margin:8px 0 0">Karten werden über ihre Herkunft (kopierte Seite) oder über den gleichen Titel erkannt.</p>
    <div id="syst" style="margin-top:8px;font-weight:600;color:var(--acc2)"></div>
-   <div class="btns"><button class="btn ghost" id="cx">Abbrechen</button><button class="btn go" id="ok"><span class="lb">🔄 Jetzt übertragen</span></button></div>`,"wide");
+   <div class="btns"><button class="btn ghost" id="cx">Abbrechen</button><button class="btn go" id="ok" disabled><span class="lb">🔄 Jetzt übertragen</span></button></div>`,"wide");
   $("#cx",m.d).onclick=m.close;
+  const chk=()=>{const any=$$("[data-sp]:checked",m.d).length&&$$("#sy1:checked,#sy2:checked,#sy3:checked,#sy4:checked",m.d).length;$("#ok",m.d).disabled=!any;$("#ok",m.d).title=any?"":"Bitte zuerst mindestens eine Seite und eine Aktion anhaken";};
+  $$("input[type=checkbox]",m.d).forEach(x=>x.addEventListener("change",chk));chk();
   $("#ok",m.d).onclick=async()=>{const tg=$$("[data-sp]:checked",m.d).map(x=>x.dataset.sp);if(!tg.length)return toast("Bitte mindestens eine Seite auswählen.");
-    const doUpd=$("#sy1",m.d).checked,doNew=$("#sy2",m.d).checked,doDel=$("#sy3",m.d).checked;
+    const doUpd=$("#sy1",m.d).checked,doNew=$("#sy2",m.d).checked,doDel=$("#sy3",m.d).checked,doCols=!!($("#sy4",m.d)&&$("#sy4",m.d).checked);
+    if(!doUpd&&!doNew&&!doDel&&!doCols)return toast("Bitte mindestens eine Aktion anhaken.");
     const st=$("#syst",m.d),ok=$("#ok",m.d);ok.disabled=true;$("#cx",m.d).disabled=true;ok.classList.add("busy");$(".lb",ok).innerHTML='<i class="spin"></i>Wird übertragen …';
     const src=B.es.filter(e=>e.data.t==="card"&&!e._tmp);const imgCache={};const getImg=async id=>{if(!(id in imgCache)){try{const g=await LW.tools("get",{code:B.code,id});imgCache[id]=g.data.img||null;}catch(e){imgCache[id]=null;}}return imgCache[id];};
     const sum=[];
     try{for(const code of tg){const t=mine.find(x=>x.code===code);if(!t)continue;st.textContent="⏳ Lade "+(pageLabel(pg.find(p=>p.c===code),pg.findIndex(p=>p.c===code)))+" …";
         const j=await LW.tools("list",{code,secret:t.secret}),tc=j.config||{},tcards=j.entries.filter(e=>e.data.t==="card");
         const byId=new Map(tcards.map(e=>[e.id,e])),byT=new Map();tcards.forEach(e=>{const k=normT(e.data.title);if(k&&!byT.has(k))byT.set(k,e);});
-        const used=new Set();let up=0,nw=0,dl=0;const tcols=(tc.cols||[]).map(k=>k.id);
+        const used=new Set();let up=0,nw=0,dl=0,nc=0;const tcols=(tc.cols||[]).map(k=>k.id);
+        if(doCols&&tc.layout==="cols"){const tt=new Set((tc.cols||[]).map(k=>normT(k.title)));const add=(B.cfg.cols||[]).filter(k=>!tcols.includes(k.id)&&!(normT(k.title)&&tt.has(normT(k.title))));
+          if(add.length){const nc2=(tc.cols||[]).concat(add.map(k=>{const o=Object.assign({},k);delete o.w;return o;}));await LW.tools("update",{code,secret:t.secret,config:{cols:nc2}});add.forEach(k=>tcols.push(k.id));nc=add.length;}}
+        /* gleiche Spalte auch über den Titel finden */
+        const colMap=id=>{if(tcols.includes(id))return id;const sc=(B.cfg.cols||[]).find(k=>k.id===id),tk=sc&&(tc.cols||[]).find(k=>normT(k.title)&&normT(k.title)===normT(sc.title));return tk?tk.id:tcols[0];};
         for(const e of src){const hit=byId.get(e.id)||(normT(e.data.title)&&byT.get(normT(e.data.title)));
           if(hit&&!used.has(hit.id)){used.add(hit.id);if(!doUpd)continue;
             const a=JSON.stringify(cardContent(e.data)),b=JSON.stringify(cardContent(hit.data));let nd=null;
@@ -1345,13 +1392,13 @@ function pageSyncDlg(){const pg=pagesOf();if(!pg)return;const mine=LW.load(MINE,
             else if(nd&&nd.img===1)delete nd.img;
             if(nd){if(nd.img===undefined&&hit.data.img===1&&e.data.img)nd.img=await getImg(e.id);st.textContent=`⏳ Aktualisiere „${String(e.data.title||"Karte").slice(0,40)}“ …`;await LW.tools("submit",{code,secret:t.secret,id:hit.id,name:hit.name||"",data:nd});up++;}}
           else if(!hit&&doNew){const d=Object.assign({},e.data);delete d.tok;delete d.cov;if(d.img===1)d.img=await getImg(e.id);if(!d.img)delete d.img;
-            if(tc.layout==="cols"){d.col=tcols.includes(d.col)?d.col:tcols[0];const inCol=tcards.filter(x=>(x.data.col||tcols[0])===d.col);d.ord=inCol.reduce((mx,x)=>Math.max(mx,x.data.ord||0),0)+1;}
+            if(tc.layout==="cols"){d.col=colMap(d.col);const inCol=tcards.filter(x=>(x.data.col||tcols[0])===d.col);d.ord=inCol.reduce((mx,x)=>Math.max(mx,x.data.ord||0),0)+1;}
             const id=byId.has(e.id)?rid("k"):e.id;st.textContent=`⏳ Ergänze „${String(e.data.title||"Karte").slice(0,40)}“ …`;await LW.tools("submit",{code,secret:t.secret,id,name:e.name||"",data:d});nw++;}}
         if(doDel){const gone=tcards.filter(x=>!used.has(x.id));if(gone.length&&confirm(`Auf „${pageLabel(pg.find(p=>p.c===code),pg.findIndex(p=>p.c===code))}“ gibt es ${gone.length} Karte${gone.length>1?"n":""}, die hier fehlen:\n\n${gone.slice(0,8).map(x=>"• "+(String(x.data.title||x.data.text||"(ohne Titel)").replace(/<[^>]*>/g,"").slice(0,50))).join("\n")}${gone.length>8?"\n…":""}\n\nDort löschen?`)){
           for(const x of gone){await LW.tools("remove",{code,secret:t.secret,id:x.id});dl++;}}}
-        sum.push(`${pageLabel(pg.find(p=>p.c===code),pg.findIndex(p=>p.c===code))}: ${up} aktualisiert, ${nw} neu${doDel?", "+dl+" gelöscht":""}`);}
-      ok.classList.remove("busy");ok.classList.add("done");$(".lb",ok).textContent="✅ Übertragen!";st.innerHTML=sum.map(esc).join("<br>");S.pop&&S.pop();
-      $("#cx",m.d).disabled=false;$("#cx",m.d).textContent="Schließen";}
+        sum.push(`${pageLabel(pg.find(p=>p.c===code),pg.findIndex(p=>p.c===code))}: ${[doUpd?up+" aktualisiert":"",doNew?nw+" neu":"",doCols?nc+" Spalte"+(nc===1?"":"n")+" ergänzt":"",doDel?dl+" gelöscht":""].filter(Boolean).join(", ")}`);}
+      ok.classList.remove("busy");ok.classList.add("done");$(".lb",ok).textContent="✅ Übertragen!";S.pop&&S.pop();
+      await new Promise(r=>setTimeout(r,700));m.close();toast("🔄 "+sum.join(" · "));}
     catch(e){st.textContent="⚠️ "+e.message;ok.disabled=false;$("#cx",m.d).disabled=false;ok.classList.remove("busy");$(".lb",ok).textContent="🔄 Jetzt übertragen";}};}
 /* Gruppe auf alle beteiligten Boards schreiben (jede Seite kennt alle Reiter) */
 function markMine(pages,removed){const l=LW.load(MINE,[]),n=pages.length>1?pages.length:0;
@@ -1541,6 +1588,7 @@ function cardClick(el,ev){
   if(EDITING||el._moved){el._moved=false;return;}
   if(ev.target.closest("button,a,.yt,img,[data-file],input"))return;
   const e=B.es.find(x=>x.id===el.dataset.id);if(!e)return;
+  if(B.selMode){ev.preventDefault();B.sel.has(e.id)?B.sel.delete(e.id):B.sel.add(e.id);el.classList.toggle("picked",B.sel.has(e.id));selBar();return;}
   if(B.link)return linkClick(el,e);
   if(canEdit(e)&&!(B.cfg.locked&&!B.teacher))return inlineEdit(el,e,false,ev.target.closest(".tx")?"tx":"h3");
   openCard(e.id);
