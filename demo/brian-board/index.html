@@ -765,6 +765,11 @@ body.selmode .fab{display:none}
 .colpop .cplab{font:700 11px Inter,sans-serif;letter-spacing:.07em;text-transform:uppercase;color:#8f8ca6;padding:6px 10px 0}
 .colpop .cpdel{color:#b42318;border-top:1px solid var(--line);border-radius:0 0 9px 9px;margin-top:2px}
 .colpop .cpdel:hover{background:#fdecea!important}
+.bitem.deleting{opacity:.6;background:repeating-linear-gradient(135deg,#fdecea 0 12px,#fff5f4 12px 24px);background-size:34px 34px;animation:delstripe .8s linear infinite;pointer-events:none}
+.bitem.deleting .delb{opacity:1;background:#b42318;color:#fff;border-color:#b42318}
+.bitem.gone{transition:opacity .4s,transform .4s;opacity:0;transform:translateX(30px)}
+.bitem .delb .spin,.btn .spin{display:inline-block;width:13px;height:13px;margin-right:7px;vertical-align:-2px;border:2.5px solid rgba(255,255,255,.45);border-top-color:#fff;border-radius:50%;animation:spn .7s linear infinite}
+@keyframes delstripe{to{background-position:34px 0}}
 /* Nur-Ansicht */
 .qr-card.ro-card{border-color:rgba(110,231,183,.45);background:rgba(110,231,183,.07)}
 .qr-card.ro-card .qr-badge{background:rgba(110,231,183,.22);color:#b7f5d9}
@@ -957,9 +962,12 @@ function teacherHome(folder){
   $$("[data-cp]").forEach(b=>b.onclick=()=>copyBoard(b.dataset.cp,folder));
   $$("[data-lnk]").forEach(b=>b.onclick=()=>linkFromList(b.dataset.lnk,folder));
   $$("[data-del]").forEach(b=>b.onclick=async()=>{const m=LW.load(MINE,[]).find(x=>x.code===b.dataset.del);if(!m||!confirm(`Board „${m.title}“ mit allen Karten dauerhaft löschen?\n\nDas lässt sich nicht rückgängig machen.`))return;
+    const it=b.closest(".bitem");if(it)it.classList.add("deleting");$$(".bitem button,.bitem select",it||document).forEach(x=>x.disabled=true);
+    b.innerHTML='<i class="spin"></i>Wird gelöscht …';
     try{const j=await LW.tools("list",{code:m.code,secret:m.secret}),pg=(Array.isArray(j.config.pages)?j.config.pages:[]).filter(p=>p.c!==m.code);
       for(const p of pg){const o=LW.load(MINE,[]).find(x=>x.code===p.c);if(o)try{await LW.tools("update",{code:o.code,secret:o.secret,config:{pages:pg.length>1?pg:[]}});}catch(e){}}}catch(e){}
-    try{await LW.tools("remove",{code:m.code,secret:m.secret,all:true});}catch(e){}LW.save(MINE,LW.load(MINE,[]).filter(x=>x.code!==m.code));teacherHome(folder);});
+    try{await LW.tools("remove",{code:m.code,secret:m.secret,all:true});}catch(e){}LW.save(MINE,LW.load(MINE,[]).filter(x=>x.code!==m.code));
+    if(it){b.textContent="✅ Gelöscht";it.classList.add("gone");await new Promise(r=>setTimeout(r,450));}toast(`🗑 „${m.title}“ gelöscht`);teacherHome(folder);});
   if($("#nf"))$("#nf").onclick=()=>{const n=(prompt("Name des neuen Ordners (z. B. Klasse):","")||"").trim().slice(0,40);if(!n)return;if(fs.includes(n))return toast("Den Ordner gibt es schon.");LW.save(FOLD,fs.concat(n));teacherHome();};
   foldDrag();
   $$("[data-fs]").forEach(b=>b.onclick=ev=>{ev.preventDefault();ev.stopPropagation();foldDesign(b.dataset.fs,()=>teacherHome(folder));});
