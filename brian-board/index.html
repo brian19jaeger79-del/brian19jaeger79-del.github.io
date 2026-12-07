@@ -752,6 +752,19 @@ body.selmode .card .menu{display:none}
 #selbar .sbdone{background:#16a34a;border-color:#16a34a}
 #selbar .sbsep{width:1px;height:24px;background:rgba(255,255,255,.2)}
 body.selmode .fab{display:none}
+.cbtn{opacity:1!important}
+.col .ch .cmore{width:32px;height:28px;border-radius:9px;background:rgba(255,255,255,.92);color:#1d1b2f;font:900 17px/1 Inter,sans-serif;letter-spacing:1px;box-shadow:0 2px 6px rgba(0,0,0,.15);transition:transform .12s,background .15s}
+.col .ch .cmore:hover{background:#fff;transform:scale(1.08)}
+.colpop{position:fixed;z-index:90;width:250px;background:#fff;color:#1d1b2f;border-radius:14px;box-shadow:0 18px 50px rgba(10,8,30,.35);padding:8px;display:grid;gap:4px;font-family:Inter,sans-serif;animation:pgin .18s ease-out}
+.colpop button{border:0;background:transparent;text-align:left;padding:9px 10px;border-radius:9px;font:600 14px Inter,sans-serif;color:#1d1b2f;cursor:pointer}
+.colpop button:hover:not(:disabled){background:#f1f0f6}
+.colpop button:disabled{opacity:.35;cursor:default}
+.colpop button small{display:block;font-weight:500;font-size:12px;color:#8a87a0;margin-top:1px}
+.colpop .cprow{display:flex;gap:4px}.colpop .cprow button{flex:1;text-align:center;padding:8px 4px;font-size:12.5px;border:1.5px solid var(--line)}
+.colpop .cprow button[aria-pressed=true]{background:var(--acc2);border-color:var(--acc2);color:#fff}
+.colpop .cplab{font:700 11px Inter,sans-serif;letter-spacing:.07em;text-transform:uppercase;color:#8f8ca6;padding:6px 10px 0}
+.colpop .cpdel{color:#b42318;border-top:1px solid var(--line);border-radius:0 0 9px 9px;margin-top:2px}
+.colpop .cpdel:hover{background:#fdecea!important}
 /* Nur-Ansicht */
 .qr-card.ro-card{border-color:rgba(110,231,183,.45);background:rgba(110,231,183,.07)}
 .qr-card.ro-card .qr-badge{background:rgba(110,231,183,.22);color:#b7f5d9}
@@ -1292,6 +1305,25 @@ function pagesBar(){const pg=pagesOf();if(!pg&&!B.teacher)return "";
   return `<nav class="pages ${pg?"has":""}" aria-label="Seiten">${(pg||[]).map((p,i)=>p.c===B.code?`<span class="pg on" data-pc="${p.c}" aria-current="page"><span class="pgn">${i+1}</span>${esc(pageLabel(p,i))}</span>`:`<a class="pg" data-pc="${p.c}" href="${pageHref(p.c)}" draggable="false"><span class="pgn">${i+1}</span>${esc(pageLabel(p,i))}</a>`).join("")}
    ${B.teacher&&pg?`<button class="pg tool" id="pgsync" title="Änderungen dieser Seite auf die anderen Seiten übertragen">🔄 Auf andere Seiten übertragen</button><button class="pg tool del" id="pgdel" title="Diese Seite aus dem Board entfernen">🗑 Seite entfernen</button>`:""}
    ${B.teacher?`<button class="pg add" id="pgadd" title="Zweite Seite anlegen oder ein anderes Board verknüpfen"><span class="pgi">＋</span>${pg?"Seite hinzufügen / verwalten":"📑 Zweite Seite / Board verknüpfen"}</button>`:""}</nav>`;}
+/* ---------- Spalten-Menü (⋯) ---------- */
+function colMenu(btn,c,cs){const old=$(".colpop");if(old){const same=old.dataset.for===btn.dataset.cmenu;old.remove();if(same)return;}
+  const id=btn.dataset.cmenu,i=c.cols.findIndex(k=>k.id===id),col=c.cols[i],vis=col.vis||"w";
+  const p=document.createElement("div");p.className="colpop";p.dataset.for=id;
+  p.innerHTML=`<button data-c="edit">✏️ Überschrift &amp; Gestaltung<small>Schriftart, Größe, Farbe</small></button>
+    <div class="cprow"><button data-c="left" ${i?"":"disabled"}>⬅ Nach links</button><button data-c="right" ${i<c.cols.length-1?"":"disabled"}>Nach rechts ➡</button></div>
+    <div class="cplab">Für alle anderen</div>
+    <div class="cprow">${[["w","✏️ Schreiben"],["r","👀 Nur lesen"],["h","🙈 Verdeckt"]].map(([v,t])=>`<button data-v="${v}" aria-pressed="${vis===v}">${t}</button>`).join("")}</div>
+    <button data-c="del" class="cpdel">🗑 Spalte löschen</button>`;
+  document.body.append(p);const r=btn.getBoundingClientRect();p.style.top=(r.bottom+6)+"px";p.style.left=Math.max(8,Math.min(innerWidth-p.offsetWidth-8,r.right-p.offsetWidth))+"px";
+  const close=()=>{p.remove();document.removeEventListener("pointerdown",out,true);};const out=ev=>{if(!p.contains(ev.target)&&ev.target!==btn)close();};setTimeout(()=>document.addEventListener("pointerdown",out,true));
+  p.onclick=ev=>{const b=ev.target.closest("button");if(!b||b.disabled)return;close();
+    if(b.dataset.v){const nc=c.cols.map(k=>{if(k.id!==id)return k;const o=Object.assign({},k);if(b.dataset.v==="w")delete o.vis;else o.vis=b.dataset.v;return o;});updCfg({cols:nc});toast(b.dataset.v==="w"?"✏️ Alle dürfen in dieser Spalte schreiben":b.dataset.v==="r"?"👀 Spalte für andere nur lesbar":"🙈 Spalte für andere verdeckt");return;}
+    const a=b.dataset.c;
+    if(a==="edit"){const h=$(`[data-ct="${id}"]`);if(h){h.focus();const rg=document.createRange();rg.selectNodeContents(h);rg.collapse(false);const sl=getSelection();sl.removeAllRanges();sl.addRange(rg);}}
+    if(a==="left"||a==="right"){const nc=c.cols.slice(),j=a==="left"?i-1:i+1;[nc[i],nc[j]]=[nc[j],nc[i]];updCfg({cols:nc});}
+    if(a==="del")B._colDel&&B._colDel(id);};}
+document.addEventListener("keydown",ev=>{if(ev.key==="Escape"){const p=$(".colpop");if(p)p.remove();}});
+
 /* ---------- Mehrfachauswahl: einfärben, verschieben, löschen ---------- */
 function selBar(){let bar=$("#selbar");if(!B||!B.selMode||!B.teacher){if(bar)bar.remove();document.body.classList.remove("selmode");return;}
   document.body.classList.add("selmode");B.sel=B.sel||new Set();
@@ -1739,7 +1771,7 @@ function rCols(st){
   const c=B.cfg,cs=cards();if(!c.cols||!c.cols.length)c.cols=[{id:rid("c"),title:""}];
   const first=c.cols[0].id;
   st.innerHTML=`<div class="cols">${c.cols.map((col,ci)=>{if(colHidden(col.id))return "";const list=cs.filter(x=>(x.data.col||first)===col.id||(!c.cols.some(k=>k.id===x.data.col)&&col.id===first)).sort((a,b)=>(a.data.ord||0)-(b.data.ord||0)||a.time-b.time);
-    return `<section class="col ${col.bg?"tinted":""} ${colDark(col.bg)?"cdark":""}" data-col="${col.id}" style="${col.w?`flex-basis:${col.w}px;`:""}${col.bg?`background:${col.bg};`:""}"><div class="ch">${B.teacher?`<span class="cgrip" title="Spalte verschieben (ziehen)">⠿</span>`:""}<h2 class="${col.ff?"ff-"+col.ff:""} ${col.sz?"sz-"+col.sz:""}" style="${col.tc?`color:${col.tc};`:""}" data-ph="Spalte ${ci+1} – Überschrift …" ${B.teacher?`contenteditable="true" spellcheck="false" data-ct="${col.id}" title="Hineinklicken: umbenennen und gestalten"`:""}>${esc(col.title)}</h2><span class="ccount" title="${list.length} Karte${list.length===1?"":"n"}">${list.length}</span>${B.teacher&&col.vis==="r"?`<span class="cvis" title="Alle anderen können diese Spalte nur lesen">👀 nur lesen</span>`:B.teacher&&col.vis==="h"?`<span class="cvis h" title="Diese Spalte ist für alle anderen verdeckt">🙈 verdeckt</span>`:""}${B.teacher?`<span class="cbtn"><button data-cdel="${col.id}" title="Spalte löschen">🗑</button></span>`:""}</div>
+    return `<section class="col ${col.bg?"tinted":""} ${colDark(col.bg)?"cdark":""}" data-col="${col.id}" style="${col.w?`flex-basis:${col.w}px;`:""}${col.bg?`background:${col.bg};`:""}"><div class="ch">${B.teacher?`<span class="cgrip" title="Spalte verschieben (ziehen)">⠿</span>`:""}<h2 class="${col.ff?"ff-"+col.ff:""} ${col.sz?"sz-"+col.sz:""}" style="${col.tc?`color:${col.tc};`:""}" data-ph="Spalte ${ci+1} – Überschrift …" ${B.teacher?`contenteditable="true" spellcheck="false" data-ct="${col.id}" title="Hineinklicken: umbenennen und gestalten"`:""}>${esc(col.title)}</h2><span class="ccount" title="${list.length} Karte${list.length===1?"":"n"}">${list.length}</span>${B.teacher&&col.vis==="r"?`<span class="cvis" title="Alle anderen können diese Spalte nur lesen">👀 nur lesen</span>`:B.teacher&&col.vis==="h"?`<span class="cvis h" title="Diese Spalte ist für alle anderen verdeckt">🙈 verdeckt</span>`:""}${B.teacher?`<span class="cbtn"><button class="cmore" data-cmenu="${col.id}" title="Spalte: Gestaltung, verschieben, Rechte, löschen" aria-label="Spalten-Menü">⋯</button></span>`:""}</div>
     <div class="list">${list.map(x=>cardHtml(x)).join("")}</div>${canPost()&&!colRO(col.id)?`<button class="addc" data-add="${col.id}">＋ Karte</button>`:colRO(col.id)?`<div class="colro">👀 nur lesen</div>`:""}${B.teacher?`<span class="cres" title="Breite ändern (ziehen)"><i>⇔</i></span>`:""}</section>`;}).join("")}${B.teacher?`<button class="addcol" id="addcol">＋ Spalte</button>`:""}</div>`;
   bindCards(st);
   $$("[data-add]",st).forEach(b=>b.onclick=()=>quickAdd({col:b.dataset.add}));
@@ -1747,10 +1779,12 @@ function rCols(st){
   if(B.teacher){
     $("#addcol").onclick=()=>{const id=rid("c");updCfg({cols:c.cols.concat({id,title:""})});const h=$(`[data-ct="${id}"]`);if(h){h.scrollIntoView({inline:"nearest"});h.focus();}};
     $$("[data-ct]",st).forEach(h=>colTitleEdit(h,c));
-    $$("[data-cdel]",st).forEach(b=>b.onclick=()=>{const col=c.cols.find(x=>x.id===b.dataset.cdel),n=cs.filter(x=>x.data.col===col.id).length;
+    $$("[data-cmenu]",st).forEach(b=>b.onclick=ev=>{ev.stopPropagation();colMenu(b,c,cs);});
+    const colDel=id=>{const col=c.cols.find(x=>x.id===id),n=cs.filter(x=>x.data.col===col.id).length;
       if(c.cols.length<2)return toast("Eine Spalte muss bleiben.");
       if(!confirm(`Spalte „${col.title||"ohne Überschrift"}“ löschen?`+(n?`\n\nIhre ${n} Karte(n) wandern in die erste Spalte.`:"")))return;
-      const rest=c.cols.filter(x=>x.id!==col.id);updCfg({cols:rest});cs.filter(x=>x.data.col===col.id).forEach(x=>save({id:x.id,name:x.name,data:Object.assign({},x.data,{col:rest[0].id})},{quiet:true}));});
+      const rest=c.cols.filter(x=>x.id!==col.id);updCfg({cols:rest});cs.filter(x=>x.data.col===col.id).forEach(x=>save({id:x.id,name:x.name,data:Object.assign({},x.data,{col:rest[0].id})},{quiet:true}));};
+    B._colDel=colDel;
     colDrag(st,c);colResize(st,c);}
   dragCols(st);
 }
