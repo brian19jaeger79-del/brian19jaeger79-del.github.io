@@ -701,6 +701,14 @@ body.light .pg,body.th-kirsche .pg,body.th-bonbon .pg,body.th-papier .pg,body.th
 .colro{text-align:center;font:600 13px Inter,sans-serif;opacity:.7;padding:8px;border:1.5px dashed rgba(255,255,255,.25);border-radius:12px}
 .col.tinted .colro{border-color:rgba(0,0,0,.18)}
 .donebar{display:flex;align-items:center;gap:14px;flex-wrap:wrap;justify-content:space-between}
+details.qr-cols{padding:0;gap:0}
+details.qr-cols>summary{list-style:none;cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 12px;font:500 13.5px Inter,sans-serif}
+details.qr-cols>summary::-webkit-details-marker{display:none}
+details.qr-cols>summary i{font-style:normal;transition:transform .2s}details.qr-cols[open]>summary i{transform:rotate(180deg)}
+details.qr-cols>summary:hover{background:rgba(255,255,255,.08);border-radius:12px}
+.qr-cols-l{display:grid;gap:5px;padding:2px 10px 10px;max-height:220px;overflow:auto}
+.qr-cols-all{display:flex;gap:6px;justify-content:flex-end;margin-top:2px}
+.qr-cols-all button{font:600 12px Inter,sans-serif;border-radius:8px;border:1px solid rgba(255,255,255,.3);background:rgba(255,255,255,.1);color:#fff;padding:3px 8px;cursor:pointer}
 /* Nur-Ansicht */
 .qr-card.ro-card{border-color:rgba(110,231,183,.45);background:rgba(110,231,183,.07)}
 .qr-card.ro-card .qr-badge{background:rgba(110,231,183,.22);color:#b7f5d9}
@@ -1082,7 +1090,7 @@ function shareBig(){
   const base=location.origin+location.pathname+"?code="+B.code,hb=location.origin+location.pathname;
   const ekey=()=>B.teacher?B.cfg.ek:B.ek;
   const multi=B.cfg.layout==="cols"&&(B.cfg.cols||[]).length>1;
-  const O={bAnon:false,bAll:false,bFb:false,bNolk:false,sShow:false,rc:new Set()};
+  const O={bAnon:false,bAll:false,bFb:false,bNolk:false,sShow:false,rc:new Set(),colsOpen:false};
   let solo=null;
   const o=document.createElement("div");o.className="qrbig";
   const bFlags=()=>[O.bAnon?"anon":"",O.bAll&&!O.bFb&&ekey()?"e-"+ekey():"",O.bFb?"fb":"",O.bNolk?"nolk":"",O.rc.size&&!O.bFb?"r-"+[...O.rc].join("."):""].filter(Boolean);
@@ -1097,8 +1105,8 @@ function shareBig(){
   else if(!B.teacher){if(B.sub){solo="sub";O.sShow=B.show;}else{solo="board";Object.assign(O,{bAnon:B.anon,bAll:!!B.ek,bFb:B.fb,bNolk:B.nolk});B.rcols.forEach(x=>O.rc.add(x));}}
   const readOnly=()=>O.bFb&&O.bNolk;
   const opt=(k,tx,dis)=>B.teacher?`<label class="qr-opt ${O[k]&&!dis?"on":""} ${dis?"dis":""}"><input type="checkbox" data-o="${k}" ${O[k]&&!dis?"checked":""} ${dis?"disabled":""}><span>${tx}</span></label>`:"";
-  const colPick=()=>!B.teacher||!multi?"":`<div class="qr-cols ${O.bFb?"dis":""}"><div class="qr-cols-h">📋 Spalten</div>${B.cfg.cols.map((k,i)=>`<label class="qr-col"><span>${esc(k.title||"Spalte "+(i+1))}</span>
-     <select data-rc="${k.id}" ${O.bFb?"disabled":""}><option value="w" ${O.rc.has(k.id)?"":"selected"}>✏️ Schreiben</option><option value="r" ${O.rc.has(k.id)||O.bFb?"selected":""}>👀 nur Lesen</option></select></label>`).join("")}</div>`;
+  const colPick=()=>!B.teacher||!multi?"":`<details class="qr-cols ${O.bFb?"dis":""}" ${O.colsOpen?"open":""}><summary><span>📋 <b>Spalten</b>: ${O.bFb?"alle nur lesen":O.rc.size?O.rc.size+" von "+B.cfg.cols.length+" nur lesen":"alle zum Schreiben"}</span><i>▾</i></summary><div class="qr-cols-l">${B.cfg.cols.map((k,i)=>`<label class="qr-col"><span>${esc(k.title||"Spalte "+(i+1))}</span>
+     <select data-rc="${k.id}" ${O.bFb?"disabled":""}><option value="w" ${O.rc.has(k.id)?"":"selected"}>✏️ Schreiben</option><option value="r" ${O.rc.has(k.id)||O.bFb?"selected":""}>👀 nur Lesen</option></select></label>`).join("")}${B.cfg.cols.length>3&&!O.bFb?`<div class="qr-cols-all"><button type="button" data-rcall="w">alle ✏️</button><button type="button" data-rcall="r">alle 👀</button></div>`:""}</div></details>`;
   const bDesc=()=>{const t=[];if(readOnly())t.push("<b>Nur ansehen</b> – niemand kann etwas verändern.");else if(O.bFb)t.push("<b>Nur liken &amp; kommentieren.</b>");else{if(O.bAll)t.push("<b>Alle dürfen alle Karten bearbeiten.</b>");if(O.rc.size)t.push(`<b>${O.rc.size} Spalte${O.rc.size>1?"n":""} nur zum Lesen.</b>`);}
     if(O.bAnon)t.push("<b>Ohne Namen.</b>");if(O.bNolk&&!readOnly())t.push("<b>Ohne Likes &amp; Kommentare.</b>");return t.join(" ");};
   const CARDS={
@@ -1122,6 +1130,7 @@ function shareBig(){
       o.innerHTML=`<div class="qr-solo"><span class="qr-badge">${C.badge}</span><div class="qr">${LW.qr(u)}</div>${hidesCode(solo)?"":`<b>${B.code}</b>`}
         <p style="font-size:17px;opacity:.9;margin:0;max-width:48ch">${C.solo()}</p>
         <div class="sharebtns"><button class="pill acc" data-cp="${esc(u)}">🔗 Link kopieren</button>${B.teacher?`<button class="pill" data-back>← Alle QR-Codes</button>`:""}<button class="pill" data-x>✕ Schließen</button></div></div>`;return;}
+    const sc=$(".qr-modal",o),top=sc?sc.scrollTop:0;
     o.innerHTML=`<div class="qr-modal">
       <div class="qr-head"><h2>📲 Board teilen</h2><button class="pill" data-x>✕ Schließen</button></div>
       <div class="qr-grid">${["board","sub","tpl"].map(k=>{const C=CARDS[k],u=U[k]();return `<div class="qr-card ${C.cls}">
@@ -1135,6 +1144,9 @@ function shareBig(){
       if(k==="bFb"&&cb.checked)O.bAll=false;
       if(k==="bAll"&&cb.checked&&!B.cfg.ek){const key=Math.random().toString(36).slice(2,8)+Date.now().toString(36).slice(-4);await updCfg({ek:key},true);}paint();});
     $$("[data-rc]",o).forEach(sel=>sel.onchange=()=>{sel.value==="r"?O.rc.add(sel.dataset.rc):O.rc.delete(sel.dataset.rc);paint();});
+    $$("[data-rcall]",o).forEach(b=>b.onclick=ev=>{ev.preventDefault();B.cfg.cols.forEach(k=>b.dataset.rcall==="r"?O.rc.add(k.id):O.rc.delete(k.id));paint();});
+    const dt=$("details.qr-cols",o);if(dt)dt.addEventListener("toggle",()=>{O.colsOpen=dt.open;});
+    const sc2=$(".qr-modal",o);if(sc2)sc2.scrollTop=top;
   };
   paint();
   o.onclick=ev=>{
