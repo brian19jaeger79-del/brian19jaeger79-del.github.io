@@ -846,7 +846,7 @@ function route(){
   if(h.startsWith("board/")){const p=h.slice(6).split("/"),ek=(p.find(x=>x.startsWith("e-"))||"").slice(2);return openBoard(p[0].toUpperCase(),p.includes("abgabe"),p.includes("anon")||p.includes("zeigen"),false,{ek,fb:p.includes("fb"),show:p.includes("zeigen")});}
   if(h.startsWith("p/")){const p=h.slice(2).split("/"),c=roDec(p[0]);if(!c){root.innerHTML=`<div class="home"><div class="panel"><h2>Hoppla</h2><p>Dieser Link ist unvollständig. Bitte den Link noch einmal komplett kopieren.</p></div></div>`;return;}
     const ek=(p.find(x=>x.startsWith("e-"))||"").slice(2),rc=(p.find(x=>x.startsWith("r-"))||"").slice(2);
-    return openBoard(c,false,p.includes("anon"),false,{ek,fb:p.includes("fb"),nolk:p.includes("nolk"),rcols:rc?rc.split("."):[]});}
+    return openBoard(c,false,p.includes("anon"),p.includes("nur"),{ek,fb:p.includes("fb"),nolk:p.includes("nolk"),rcols:rc?rc.split("."):[],pro:p.includes("nur")});}
   if(h.startsWith("vorlage/")){const c=roDec(h.slice(8).split("/")[0]);if(!c){root.innerHTML=`<div class="home"><div class="panel"><h2>Hoppla</h2><p>Dieser Vorlagen-Link ist unvollständig. Bitte den Link noch einmal komplett kopieren.</p></div></div>`;return;}return openBoard(c,false,true,true,{tpl:true,leer:h.split("/").includes("leer")});}
   if(h.startsWith("ansehen/")){const p=h.slice(8).split("/"),c=roDec(p[0]);if(!c){root.innerHTML=`<div class="home"><div class="panel"><h2>Hoppla</h2><p>Dieser Ansichts-Link ist unvollständig. Bitte den Link noch einmal komplett kopieren.</p></div></div>`;return;}return openBoard(c,false,p.includes("anon"),true,{nocm:p.includes("nocm")});}
   if(qs.get("ansehen")&&!h){history.replaceState(null,"",location.pathname+"#ansehen/"+qs.get("ansehen")+(qs.get("anon")?"/anon":""));return route();}
@@ -990,7 +990,7 @@ function copyBoard(code,folder){
 async function openBoard(code,sub,anon,ro,opt){opt=opt||{};
   root.innerHTML=`<div class="home"><p class="lede">Lade Board ${esc(code)} …</p></div>`;
   const mine=ro?null:LW.load(MINE,[]).find(x=>x.code===code);
-  B={code,ro:!!ro,secret:mine?mine.secret:null,teacher:!!mine,cfg:null,es:[],own:new Set(LW.load("pw-own-"+code,[])),imgs:{},sig:"",link:null,zoom:1,sub:!!sub&&!mine,anon:!!anon&&!mine,localLang:null,ek:!mine&&!ro&&!sub&&opt.ek||"",tpl:!!opt.tpl,fb:!mine&&!!opt.fb,show:!mine&&!!sub&&!!opt.show,nocm:!!opt.nocm,leer:!!opt.leer,nolk:!mine&&!!opt.nolk,rcols:new Set(!mine&&opt.rcols||[]),done:!!LW.load("pw-done-"+code,0)};
+  B={code,ro:!!ro,secret:mine?mine.secret:null,teacher:!!mine,cfg:null,es:[],own:new Set(LW.load("pw-own-"+code,[])),imgs:{},sig:"",link:null,zoom:1,sub:!!sub&&!mine,anon:!!anon&&!mine,localLang:null,ek:!mine&&!ro&&!sub&&opt.ek||"",tpl:!!opt.tpl,fb:!mine&&!!opt.fb,show:!mine&&!!sub&&!!opt.show,nocm:!!opt.nocm,leer:!!opt.leer,nolk:!mine&&!!opt.nolk,pro:!!opt.pro,rcols:new Set(!mine&&opt.rcols||[]),done:!!LW.load("pw-done-"+code,0)};
   try{await load(true);}catch(e){root.innerHTML=`<div class="home"><div class="panel"><h2>Hoppla</h2><p>${e.message==="Code nicht gefunden"?"Diesen Code gibt es nicht – bitte prüfen.":esc(e.message)}</p>${mine?`<a class="btn" href="#lehrer" style="display:inline-block;text-decoration:none">← Meine Boards</a>`:""}</div></div>`;return;}
   if(B.teacher){const pg=pagesOf();markMine(pg||[],pg?[]:[B.code]);}
   if(!B.teacher&&!B.ro&&B.cfg.showNames&&!B.anon&&!LW.load("pw-name","")){askName(()=>render(true));}else render(true);
@@ -1002,7 +1002,7 @@ async function load(first){
   const tmp=B.es.filter(x=>x._tmp),now=Date.now(),P=B.pend||{};
   const es=j.entries.map(x=>{const p=P[x.id];if(p&&p.until>now&&!same(x.data,p.data))return Object.assign({},x,{data:p.data});if(p)delete P[x.id];return x;});
   Object.keys(P).forEach(id=>{if(P[id].until>now&&!es.some(x=>x.id===id)&&!P[id].gone)es.push({id,name:P[id].name||"",data:P[id].data,time:now});});
-  const wasHidden=B.cfg&&B.cfg.hide;B.cfg=Object.assign(j.config,B.cfgPend&&B.cfgPend.until>now?B.cfgPend.patch:{});if(B.nolk)Object.assign(B.cfg,{likes:false,comments:false,rate:false});if(wasHidden&&!B.cfg.hide&&!first)B.reveal=true;B.es=es.concat(tmp).filter(x=>!(P[x.id]&&P[x.id].gone&&P[x.id].until>now));
+  const wasHidden=B.cfg&&B.cfg.hide;B.cfg=Object.assign(j.config,B.cfgPend&&B.cfgPend.until>now?B.cfgPend.patch:{});if(wasHidden&&!B.cfg.hide&&!first)B.reveal=true;B.es=es.concat(tmp).filter(x=>!(P[x.id]&&P[x.id].gone&&P[x.id].until>now));
   const sig=JSON.stringify(j.config)+"|"+j.entries.map(e=>e.id+e.time).join(",");
   if(!first&&sig!==B.sig){B.sig=sig;render();}else B.sig=sig;
 }
@@ -1066,7 +1066,7 @@ function render(first){
    ${B.teacher?`<button class="pill" id="xtra">✨ Extras ▾</button><button class="pill" id="lay">${(LAYOUTS.find(l=>l[0]===c.layout)||LAYOUTS[0])[1]} ▾</button><button class="pill" id="set">⚙️ Einstellungen</button>`:""}
    ${ambBtn()}<button class="pill dark" id="full">⛶ Beamer</button></div>
   <div class="bhead ${c.tst&&c.tst.al==="c"?"al-c":""}"><h1 ${titleAttr(c.tst)} ${B.teacher?`contenteditable="true" spellcheck="true" lang="${lang}" id="btitle" data-ph="Titel des Boards …" title="Anklicken: Titel ändern und gestalten"`:""}><span>${esc(c.title)}</span></h1>${c.desc?`<p>${linkify(c.desc)}</p>`:""}</div>${pagesBar()}
-  ${B.tpl?`<div class="infobar tplbar"><span>⧉ <b>Vorlage zum Übernehmen:</b> Mach dir eine eigene Kopie dieses Boards${B.leer?" (nur der Aufbau, ohne Karten)":""} – deine Änderungen bleiben nur bei dir, das Original bleibt unverändert.</span><button class="btn go" id="tplgo">⧉ Als mein eigenes Board übernehmen</button></div>`:B.ro?'<div class="infobar">👀 <b>Nur ansehen:</b> Auf diesem Board kann man stöbern, aber nichts verändern.</div>':B.ek&&!B.teacher?'<div class="infobar">✏️ <b>Gemeinsam bearbeiten:</b> Du darfst hier auch die Karten der anderen verändern.</div>':!B.teacher&&B.sub?(B.show?(B.done?'<div class="infobar">👀 <b>Danke für deinen Beitrag!</b> Jetzt siehst du auch die Karten der anderen (ohne Namen). Deine eigenen kannst du weiter bearbeiten.</div>':hasOwnCard()?'<div class="infobar donebar"><span>✍️ <b>Fertig?</b> Wenn du alles eingetragen hast, klick auf „Fertig“ – dann siehst du auch die Beiträge der anderen.</span><button class="btn go" id="donebtn">✅ Fertig – andere ansehen</button></div>':'<div class="infobar">✍️ <b>Erst du:</b> Leg zuerst deine eigene Karte an. Wenn du fertig bist, siehst du auch die Beiträge der anderen.</div>'):'<div class="infobar">✍️ <b>Eigener Beitrag:</b> Du siehst nur deine eigenen Karten. Wer das Board erstellt hat, sieht alle.</div>'):B.fb&&!B.teacher?'<div class="infobar">💬 <b>Feedback-Runde:</b> Schau dir die Karten an, like und kommentiere – neue Karten sind hier nicht vorgesehen.</div>':!B.teacher&&c.hide?'<div class="infobar">🙈 Die Karten der anderen sind noch <b>verdeckt</b> – deine Lehrkraft deckt sie gleich auf!</div>':!B.teacher&&B.anon?'<div class="infobar">🔒 <b>Anonymisierte Ansicht:</b> Namen sind auf diesem geteilten Board ausgeblendet.</div>':""}
+  ${B.tpl?`<div class="infobar tplbar"><span>⧉ <b>Vorlage zum Übernehmen:</b> Mach dir eine eigene Kopie dieses Boards${B.leer?" (nur der Aufbau, ohne Karten)":""} – deine Änderungen bleiben nur bei dir, das Original bleibt unverändert.</span><button class="btn go" id="tplgo">⧉ Als mein eigenes Board übernehmen</button></div>`:B.ro?'<div class="infobar">👀 <b>Nur ansehen:</b> Auf diesem Board kann man stöbern, aber nichts verändern.</div>':B.ek&&!B.teacher?'<div class="infobar">✏️ <b>Gemeinsam bearbeiten:</b> Du darfst hier auch die Karten der anderen verändern.</div>':!B.teacher&&B.sub?(B.show?(B.done?'<div class="infobar">👀 <b>Danke für deinen Beitrag!</b> Jetzt siehst du auch die Karten der anderen (ohne Namen). Deine eigenen kannst du weiter bearbeiten.</div>':hasOwnCard()?'<div class="infobar donebar"><span>✍️ <b>Fertig?</b> Wenn du alles eingetragen hast, klick auf „Fertig“ – dann siehst du auch die Beiträge der anderen.</span><button class="btn go" id="donebtn">✅ Fertig – andere ansehen</button></div>':'<div class="infobar">✍️ <b>Erst du:</b> Leg zuerst deine eigene Karte an. Wenn du fertig bist, siehst du auch die Beiträge der anderen.</div>'):'<div class="infobar">✍️ <b>Eigener Beitrag:</b> Du siehst nur deine eigenen Karten. Wer das Board erstellt hat, sieht alle.</div>'):B.fb&&!B.teacher?`<div class="infobar">💬 <b>Feedback-Runde:</b> Schau dir die Karten an, like und kommentiere – neue Karten sind hier nicht vorgesehen.${B.nolk?" Wie oft etwas geliked wurde, bleibt verdeckt.":""}</div>`:B.nolk&&!B.teacher?'<div class="infobar">🤫 <b>Verdeckte Abstimmung:</b> Du kannst liken und kommentieren – die Ergebnisse sieht erst einmal nur die Person, die das Board erstellt hat.</div>':!B.teacher&&c.hide?'<div class="infobar">🙈 Die Karten der anderen sind noch <b>verdeckt</b> – deine Lehrkraft deckt sie gleich auf!</div>':!B.teacher&&B.anon?'<div class="infobar">🔒 <b>Anonymisierte Ansicht:</b> Namen sind auf diesem geteilten Board ausgeblendet.</div>':""}
   <div class="stage ${B.reveal?"revealing":""}" id="stage"></div>${canPost()&&c.layout!=="cols"&&c.layout!=="mind"&&c.layout!=="time"?'<button class="fab" id="fab" title="Neue Karte">+</button>':""}`;
   if(B._lay!==c.layout)B._centered=false;
   (({cols:rCols,grid:rGrid,free:rFree,mind:rMind,time:rTime,map:rMap})[c.layout]||rCols)($("#stage"));
@@ -1090,10 +1090,10 @@ function shareBig(){
   const base=location.origin+location.pathname+"?code="+B.code,hb=location.origin+location.pathname;
   const ekey=()=>B.teacher?B.cfg.ek:B.ek;
   const multi=B.cfg.layout==="cols"&&(B.cfg.cols||[]).length>1;
-  const O={bAnon:false,bAll:false,bFb:false,bNolk:false,sShow:false,rc:new Set(),colsOpen:false};
+  const O={bAnon:false,bAll:false,bFb:false,bNolk:false,bRo:false,sShow:false,rc:new Set(),colsOpen:false};
   let solo=null;
   const o=document.createElement("div");o.className="qrbig";
-  const bFlags=()=>[O.bAnon?"anon":"",O.bAll&&!O.bFb&&ekey()?"e-"+ekey():"",O.bFb?"fb":"",O.bNolk?"nolk":"",O.rc.size&&!O.bFb?"r-"+[...O.rc].join("."):""].filter(Boolean);
+  const bFlags=()=>O.bRo?[O.bAnon?"anon":"","nur"].filter(Boolean):[O.bAnon?"anon":"",O.bAll&&!O.bFb&&ekey()?"e-"+ekey():"",O.bFb?"fb":"",O.bNolk?"nolk":"",O.rc.size&&!O.bFb?"r-"+[...O.rc].join("."):""].filter(Boolean);
   const U={
     board:()=>{const f=bFlags();return f.length?hb+"#p/"+roEnc(B.code)+"/"+f.join("/"):base;},
     sub:()=>base+"&abgabe=1"+(O.sShow?"&zeigen=1":""),
@@ -1101,18 +1101,18 @@ function shareBig(){
     ro:()=>roUrl(B.code,B.anon)+(B.nocm?"/nocm":"")};
   /* Wer nicht Besitzer ist, teilt genau seinen eigenen Zugang weiter */
   if(B.tpl)solo="tpl";
-  else if(B.ro)solo="ro";
-  else if(!B.teacher){if(B.sub){solo="sub";O.sShow=B.show;}else{solo="board";Object.assign(O,{bAnon:B.anon,bAll:!!B.ek,bFb:B.fb,bNolk:B.nolk});B.rcols.forEach(x=>O.rc.add(x));}}
-  const readOnly=()=>O.bFb&&O.bNolk;
+  else if(B.ro&&!B.pro)solo="ro";
+  else if(!B.teacher){if(B.sub){solo="sub";O.sShow=B.show;}else{solo="board";Object.assign(O,{bAnon:B.anon,bAll:!!B.ek,bFb:B.fb,bNolk:B.nolk,bRo:B.pro});B.rcols.forEach(x=>O.rc.add(x));}}
+  const readOnly=()=>O.bRo;
   const opt=(k,tx,dis)=>B.teacher?`<label class="qr-opt ${O[k]&&!dis?"on":""} ${dis?"dis":""}"><input type="checkbox" data-o="${k}" ${O[k]&&!dis?"checked":""} ${dis?"disabled":""}><span>${tx}</span></label>`:"";
-  const colPick=()=>!B.teacher||!multi?"":`<details class="qr-cols ${O.bFb?"dis":""}" ${O.colsOpen?"open":""}><summary><span>📋 <b>Spalten</b>: ${O.bFb?"alle nur lesen":O.rc.size?O.rc.size+" von "+B.cfg.cols.length+" nur lesen":"alle zum Schreiben"}</span><i>▾</i></summary><div class="qr-cols-l">${B.cfg.cols.map((k,i)=>`<label class="qr-col"><span>${esc(k.title||"Spalte "+(i+1))}</span>
+  const colPick=()=>!B.teacher||!multi||O.bRo?"":`<details class="qr-cols ${O.bFb?"dis":""}" ${O.colsOpen?"open":""}><summary><span>📋 <b>Spalten</b>: ${O.bFb?"alle nur lesen":O.rc.size?O.rc.size+" von "+B.cfg.cols.length+" nur lesen":"alle zum Schreiben"}</span><i>▾</i></summary><div class="qr-cols-l">${B.cfg.cols.map((k,i)=>`<label class="qr-col"><span>${esc(k.title||"Spalte "+(i+1))}</span>
      <select data-rc="${k.id}" ${O.bFb?"disabled":""}><option value="w" ${O.rc.has(k.id)?"":"selected"}>✏️ Schreiben</option><option value="r" ${O.rc.has(k.id)||O.bFb?"selected":""}>👀 nur Lesen</option></select></label>`).join("")}${B.cfg.cols.length>3&&!O.bFb?`<div class="qr-cols-all"><button type="button" data-rcall="w">alle ✏️</button><button type="button" data-rcall="r">alle 👀</button></div>`:""}</div></details>`;
   const bDesc=()=>{const t=[];if(readOnly())t.push("<b>Nur ansehen</b> – niemand kann etwas verändern.");else if(O.bFb)t.push("<b>Nur liken &amp; kommentieren.</b>");else{if(O.bAll)t.push("<b>Alle dürfen alle Karten bearbeiten.</b>");if(O.rc.size)t.push(`<b>${O.rc.size} Spalte${O.rc.size>1?"n":""} nur zum Lesen.</b>`);}
-    if(O.bAnon)t.push("<b>Ohne Namen.</b>");if(O.bNolk&&!readOnly())t.push("<b>Ohne Likes &amp; Kommentare.</b>");return t.join(" ");};
+    if(O.bAnon)t.push("<b>Ohne Namen.</b>");if(O.bNolk&&!readOnly())t.push("<b>Likes &amp; Kommentare verdeckt</b> – nur du siehst die Ergebnisse.");return t.join(" ");};
   const CARDS={
     board:{cls:"",badge:"🌐 Gemeinsame Pinnwand",h:"Gesamtes Board teilen",
       p:()=>"Alle sehen das Board und machen mit – für die Klasse, das Kollegium oder eine Arbeitsgruppe. "+bDesc(),
-      opts:()=>opt("bAnon","🙈 <b>ohne Namen</b> teilen")+opt("bAll","✏️ <b>alle dürfen alle Karten</b> bearbeiten",O.bFb)+colPick()+opt("bFb",O.bNolk?"👀 <b>nur ansehen</b> – nichts verändern":"💬 <b>nur liken &amp; kommentieren</b>")+opt("bNolk","🚫 <b>Likes &amp; Kommentare</b> ausblenden"),
+      opts:()=>opt("bAnon","🙈 <b>ohne Namen</b> teilen")+opt("bAll","✏️ <b>alle dürfen alle Karten</b> bearbeiten",O.bFb||O.bRo)+colPick()+opt("bFb","💬 <b>nur liken &amp; kommentieren</b> – keine neuen Karten",O.bRo)+opt("bNolk","🤫 <b>Likes &amp; Kommentare verdeckt</b> – nur du siehst die Ergebnisse",O.bRo)+opt("bRo","👀 <b>nur ansehen</b> – nichts verändern"),
       cp:"🔗 Board-Link kopieren",
       solo:()=>(readOnly()?"Alle können das Board ansehen – aber nichts verändern.":O.bFb?"Alle sehen das Board und dürfen liken &amp; kommentieren.":"Alle sehen das gemeinsame Board und können mitmachen.")+" "+bDesc().replace(/<b>Nur ansehen<\/b> – niemand kann etwas verändern\./,"")},
     sub:{cls:"sub-card",badge:"✍️ Eigener Beitrag",h:"Jeder für sich",
@@ -1142,6 +1142,7 @@ function shareBig(){
       </div></div>`;
     $$("[data-o]",o).forEach(cb=>cb.onchange=async()=>{const k=cb.dataset.o;O[k]=cb.checked;
       if(k==="bFb"&&cb.checked)O.bAll=false;
+      if(k==="bRo"&&cb.checked)Object.assign(O,{bAll:false,bFb:false,bNolk:false});
       if(k==="bAll"&&cb.checked&&!B.cfg.ek){const key=Math.random().toString(36).slice(2,8)+Date.now().toString(36).slice(-4);await updCfg({ek:key},true);}paint();});
     $$("[data-rc]",o).forEach(sel=>sel.onchange=()=>{sel.value==="r"?O.rc.add(sel.dataset.rc):O.rc.delete(sel.dataset.rc);paint();});
     $$("[data-rcall]",o).forEach(b=>b.onclick=ev=>{ev.preventDefault();B.cfg.cols.forEach(k=>b.dataset.rcall==="r"?O.rc.add(k.id):O.rc.delete(k.id));paint();});
@@ -1357,7 +1358,7 @@ function pagesDlg(){
 function cardHtml(e,extra,sty){
   const d=e.data,lk=likesOf(e.id),iLike=lk.some(x=>B.own.has(x.id)),cm=cmsOf(e.id),yt=ytId(d.link),c=B.cfg;
   const lay=B.cfg.layout,wh=(lay==="free"||lay==="mind"||lay==="time")?`${d.w?`width:${d.w}px;`:""}${d.h?`min-height:${d.h}px;`:""}`:"";
-  const hiddenNow=isCardHidden(e),cov=B.teacher&&hiddenNow&&!B.peek,rt=c.rate?rateOf(e.id):null;
+  const hiddenNow=isCardHidden(e),cov=B.teacher&&hiddenNow&&!B.peek,rt=c.rate?rateOf(e.id):null;if(rt&&B.nolk)Object.assign(rt,{n:0,avg:0});
   return `<div class="card ${cov?"covered":""} ${B.own.has(e.id)&&!B.teacher?"mine":""} ${canEdit(e)&&!(B.cfg.locked&&!B.teacher)?"can":""} ${d.ff?"ff-"+d.ff:""} ${d.sz?"sz-"+d.sz:""} ${extra||""}" data-id="${e.id}" style="--c:${d.color||"#fff"};${d.tc?`--tc:${d.tc};`:""}${wh}${sty||""}">
    ${B.teacher?`<button class="covbtn" data-cov="${e.id}" title="${hiddenNow?"Diese Karte aufdecken":"Diese Karte abdecken"}" aria-label="${hiddenNow?"Diese Karte aufdecken":"Diese Karte abdecken"}">${hiddenNow?"👁":"🙈"}</button>`:""}
    ${canEdit(e)?`<button class="menu" data-menu="${e.id}" aria-label="Menü">⋯</button>`:""}
@@ -1366,8 +1367,8 @@ function cardHtml(e,extra,sty){
    ${d.file?(()=>{const [ic,kind]=FT(d.file.name,d.file.mime);if(kind==="Audio")return `<div class="au"><span class="mic">🎤</span><audio controls preload="none" src="https://drive.google.com/uc?export=download&id=${encodeURIComponent(d.file.id)}"></audio><button class="aux" data-file="${e.id}" title="In Google Drive öffnen">↗</button></div>`;return `<div class="fp" data-file="${e.id}"><div class="fpi">${ic}</div>${/Audio|Archiv|Text|Datei/.test(kind)?"":`<img src="https://drive.google.com/thumbnail?id=${encodeURIComponent(d.file.id)}&sz=w600" alt="" loading="lazy" onerror="this.remove()">`}${kind==="Video"?'<span class="play">▶</span>':""}</div><div class="fchip" data-file="${e.id}"><span>${ic}</span><b>${esc(d.file.name)}</b><small>${kind}${d.file.size?" · "+fsize(d.file.size):""}</small></div>`;})():""}
    ${yt?`<span class="yt" data-yt="${yt}"><img src="https://img.youtube.com/vi/${yt}/hqdefault.jpg" alt="YouTube" loading="lazy"></span>`:d.link?(d.lp&&(d.lp.t||d.lp.img)?`<a class="lp" href="${esc(d.link)}" target="_blank" rel="noopener">${d.lp.img?`<img src="${esc(d.lp.img)}" alt="" loading="lazy" onerror="this.remove()">`:""}<div><b>${esc(d.lp.t||host(d.link))}</b>${d.lp.d?`<small>${esc(d.lp.d)}</small>`:""}<span>🔗 ${esc(d.lp.site||host(d.link))}</span></div></a>`:`<a class="lk" href="${esc(d.link)}" target="_blank" rel="noopener">🔗 ${esc(host(d.link))}</a>`):""}
    <div class="ft"><span class="who">${showAuthorNames()&&d.name?"✍️ "+esc(d.name):""}</span>
-    ${c.likes?`<button data-like="${e.id}" class="${iLike?"on":""}" ${B.ro?"disabled":""} title="Gefällt mir">❤️ ${lk.length||""}</button>`:""}
-    ${c.comments&&!B.nocm?`<button data-cm="${e.id}" title="Kommentare">💬 ${cm.length||""}</button>`:""}</div>
+    ${c.likes?`<button data-like="${e.id}" class="${iLike?"on":""}" ${B.ro?"disabled":""} title="${B.nolk?"Gefällt mir – das Ergebnis ist verdeckt":"Gefällt mir"}">❤️ ${B.nolk?"":lk.length||""}</button>`:""}
+    ${c.comments&&!B.nocm?`<button data-cm="${e.id}" title="Kommentare">💬 ${B.nolk?(cm.filter(x=>B.own.has(x.id)).length||""):cm.length||""}</button>`:""}</div>
    ${rt?`<div class="stars" title="${rt.n?`Ø ${rt.avg.toFixed(1).replace(".",",")} aus ${rt.n} Bewertung${rt.n>1?"en":""}`:"Noch keine Bewertung"}">${[1,2,3,4,5].map(i=>`<button data-rate="${e.id}" data-v="${i}" ${B.ro?"disabled":""} class="${i<=Math.round(rt.mine||0)?"on":""} ${i<=Math.round(rt.avg)?"avg":""}" aria-label="${i} Sterne">★</button>`).join("")}<small>${rt.n?rt.avg.toFixed(1).replace(".",",")+" ("+rt.n+")":""}</small></div>`:""}</div>`;
 }
 function bindCards(scope){
@@ -1406,7 +1407,7 @@ async function loadImgs(){
 /* Karte groß + Kommentare */
 function openCard(id,focus){
   const e=B.es.find(x=>x.id===id);if(!e)return;const c=B.cfg;
-  const m=modal(`<div class="bigview">${cardHtml(e)}</div>${c.comments&&!B.nocm?`<h2 style="font-size:19px;margin-top:14px">💬 Kommentare</h2><div id="cms">${cmsOf(id).map(x=>`<div class="cm"><b>${showAuthorNames()?esc(x.data.name||"Anonym"):"Anonym"}</b> <small>${new Date(x.data.at||x.time).toLocaleString("de-DE",{hour:"2-digit",minute:"2-digit",day:"2-digit",month:"2-digit"})}</small>${canEdit(x)?` <button data-dc="${x.id}" style="border:0;background:none;cursor:pointer">🗑</button>`:""}<div>${linkify(x.data.text)}</div></div>`).join("")||'<p style="color:var(--mut)">Noch keine Kommentare.</p>'}</div>
+  const m=modal(`<div class="bigview">${cardHtml(e)}</div>${c.comments&&!B.nocm?`<h2 style="font-size:19px;margin-top:14px">💬 Kommentare</h2><div id="cms">${(B.nolk?cmsOf(id).filter(x=>B.own.has(x.id)):cmsOf(id)).map(x=>`<div class="cm"><b>${showAuthorNames()?esc(x.data.name||"Anonym"):"Anonym"}</b> <small>${new Date(x.data.at||x.time).toLocaleString("de-DE",{hour:"2-digit",minute:"2-digit",day:"2-digit",month:"2-digit"})}</small>${canEdit(x)?` <button data-dc="${x.id}" style="border:0;background:none;cursor:pointer">🗑</button>`:""}<div>${linkify(x.data.text)}</div></div>`).join("")||'<p style="color:var(--mut)">Noch keine Kommentare.</p>'}</div>
    ${canComment()?`<div class="row" style="margin-top:10px"><input type="text" id="ct" lang="${boardLang()}" spellcheck="true" placeholder="Kommentar schreiben …" style="flex:1"><button class="btn" id="cs">Senden</button></div>`:""}`:""}
    <div class="btns"><button class="btn ghost" id="cx">Schließen</button></div>`,"wide");
   bindCards(m.d);$("#cx").onclick=m.close;
@@ -1697,7 +1698,7 @@ function dragCols(st){
 
 /* ================= Layout: Kachel-Wand ================= */
 function rGrid(st){
-  const cs=cards().sort((a,b)=>B.cfg.sort==="top"?(score(b.id)-score(a.id))||((b.data.at||b.time)-(a.data.at||a.time)):B.cfg.sort==="old"?(a.data.at||a.time)-(b.data.at||b.time):(b.data.at||b.time)-(a.data.at||a.time));
+  const cs=cards().sort((a,b)=>B.cfg.sort==="top"&&!B.nolk?(score(b.id)-score(a.id))||((b.data.at||b.time)-(a.data.at||a.time)):B.cfg.sort==="old"?(a.data.at||a.time)-(b.data.at||b.time):(b.data.at||b.time)-(a.data.at||a.time));
   st.innerHTML=cs.length?`<div class="grid">${cs.map(x=>cardHtml(x)).join("")}</div>`:`<div class="empty">Noch keine Karten. ${canPost()?"Tippe unten rechts auf ＋":""}</div>`;
   bindCards(st);$$(".card",st).forEach(el=>el.addEventListener("click",ev=>cardClick(el,ev)));
 }
