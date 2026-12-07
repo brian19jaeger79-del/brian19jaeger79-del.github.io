@@ -712,6 +712,11 @@ details.qr-cols>summary:hover{background:rgba(255,255,255,.08);border-radius:12p
 .qr-right{width:100%;max-width:290px;display:grid;gap:5px;text-align:left;font:700 12px Inter,sans-serif;letter-spacing:.04em;text-transform:uppercase}
 .qr-right span{opacity:.75}
 .qr-right select{text-transform:none;letter-spacing:0;font:600 14px Inter,sans-serif;border-radius:10px;border:1.5px solid rgba(255,211,110,.6);background:#fff;color:#1d1b2f;padding:8px 10px;cursor:pointer}
+.lsw{display:inline-flex;align-items:center;gap:4px;flex-wrap:wrap}
+.lsw .il{margin-right:4px}
+.lsw button{border:1.5px solid var(--line);background:#fff;color:#1d1b2f;border-radius:999px;padding:4px 11px;font:600 12.5px Inter,sans-serif;cursor:pointer;transition:background .15s,border-color .15s}
+.lsw button[aria-pressed=true]{background:var(--acc2);border-color:var(--acc2);color:#fff}
+.dlg .lsw .il{font:700 12px Inter,sans-serif;letter-spacing:.06em;text-transform:uppercase;color:#8f8ca6}
 /* Nur-Ansicht */
 .qr-card.ro-card{border-color:rgba(110,231,183,.45);background:rgba(110,231,183,.07)}
 .qr-card.ro-card .qr-badge{background:rgba(110,231,183,.22);color:#b7f5d9}
@@ -993,7 +998,7 @@ function copyBoard(code,folder){
 async function openBoard(code,sub,anon,ro,opt){opt=opt||{};
   root.innerHTML=`<div class="home"><p class="lede">Lade Board ${esc(code)} …</p></div>`;
   const mine=ro?null:LW.load(MINE,[]).find(x=>x.code===code);
-  B={code,ro:!!ro,secret:mine?mine.secret:null,teacher:!!mine,cfg:null,es:[],own:new Set(LW.load("pw-own-"+code,[])),imgs:{},sig:"",link:null,zoom:1,sub:!!sub&&!mine,anon:!!anon&&!mine,localLang:null,ek:!mine&&!ro&&!sub&&opt.ek||"",tpl:!!opt.tpl,fb:!mine&&!!opt.fb,show:!mine&&!!sub&&!!opt.show,nocm:!!opt.nocm,leer:!!opt.leer,nolk:!mine&&!!opt.nolk,pro:!!opt.pro,tNames:!!opt.tNames,tLk:!!opt.tLk,rcols:new Set(!mine&&opt.rcols||[]),done:!!LW.load("pw-done-"+code,0)};
+  B={code,ro:!!ro,secret:mine?mine.secret:null,teacher:!!mine,cfg:null,es:[],own:new Set(LW.load("pw-own-"+code,[])),imgs:{},sig:"",link:null,zoom:1,sub:!!sub&&!mine,anon:!!anon&&!mine,localLang:LW.load("pw-wlang-"+code,null),ek:!mine&&!ro&&!sub&&opt.ek||"",tpl:!!opt.tpl,fb:!mine&&!!opt.fb,show:!mine&&!!sub&&!!opt.show,nocm:!!opt.nocm,leer:!!opt.leer,nolk:!mine&&!!opt.nolk,pro:!!opt.pro,tNames:!!opt.tNames,tLk:!!opt.tLk,rcols:new Set(!mine&&opt.rcols||[]),done:!!LW.load("pw-done-"+code,0)};
   try{await load(true);}catch(e){root.innerHTML=`<div class="home"><div class="panel"><h2>Hoppla</h2><p>${e.message==="Code nicht gefunden"?"Diesen Code gibt es nicht – bitte prüfen.":esc(e.message)}</p>${mine?`<a class="btn" href="#lehrer" style="display:inline-block;text-decoration:none">← Meine Boards</a>`:""}</div></div>`;return;}
   if(B.teacher){const pg=pagesOf();markMine(pg||[],pg?[]:[B.code]);}
   if(!B.teacher&&!B.ro&&B.cfg.showNames&&!B.anon&&!LW.load("pw-name","")){askName(()=>render(true));}else render(true);
@@ -1079,7 +1084,7 @@ function render(first){
   if($(".cols"))$(".cols").scrollLeft=keepX;const cw2=$(".canvasWrap");if(cw2&&keepC&&B._lay===c.layout&&B._centered!==false){cw2.scrollLeft=keepC[0];cw2.scrollTop=keepC[1];}B._lay=c.layout;
   if(!first)scrollTo(0,keepY);
   $("#share").onclick=shareBig;$("#full").onclick=()=>{document.body.classList.add("full");try{document.documentElement.requestFullscreen&&document.documentElement.requestFullscreen().catch(()=>{});}catch(e){}};
-  $("#langbtn").onclick=()=>{const next=boardLang()==="en"?"de":"en";if(B.teacher){B.localLang=null;updCfg({lang:next});}else{B.localLang=next;render();}toast(next==="en"?"🇬🇧 Rechtschreibprüfung: Englisch":"🇩🇪 Rechtschreibprüfung: Deutsch");};
+  $("#langbtn").onclick=()=>{const next=boardLang()==="en"?"de":"en";if(B.teacher){B.localLang=null;LW.save("pw-wlang-"+B.code,null);updCfg({lang:next});}else{B.localLang=next;LW.save("pw-wlang-"+B.code,next);render();}toast(next==="en"?"🇬🇧 Rechtschreibprüfung: Englisch":"🇩🇪 Rechtschreibprüfung: Deutsch");};
   if($("#fab"))$("#fab").onclick=()=>quickAdd({});ambBind(c.theme||"galaxie");
   if(B.teacher){$("#lay").onclick=layMenu;$("#set").onclick=settings;$("#xtra").onclick=extrasMenu;boardTitleEdit($("#btitle"),c);
     if($("#rev"))$("#rev").onclick=()=>{B.peek=false;B.reveal=true;B.es.filter(e=>e.data.t==="card"&&e.data.cov!=null).forEach(e=>{const nd=Object.assign({},e.data);delete nd.cov;save({id:e.id,name:e.name,data:nd},{quiet:true});});updCfg({hide:false});toast("🎉 Alle Karten aufgedeckt!");};
@@ -1365,6 +1370,14 @@ function pagesDlg(){
     catch(e){st.textContent="⚠️ "+e.message;okb.disabled=false;$("#cx",m.d).disabled=false;}};
 }
 
+/* ---------- Schreibsprache (Rechtschreibprüfung/Autokorrektur) beim Schreiben umschalten ---------- */
+const langSw=()=>{const l=boardLang();return `<span class="lsw" role="group" aria-label="Sprache der Rechtschreibprüfung"><span class="il">Rechtschreibung</span><button type="button" data-wl="de" aria-pressed="${l==="de"}">🇩🇪 Deutsch</button><button type="button" data-wl="en" aria-pressed="${l==="en"}">🇬🇧 English</button></span>`;};
+function bindLangSw(box,fields){$$("[data-wl]",box).forEach(b=>{b.addEventListener("pointerdown",ev=>ev.preventDefault());b.onclick=ev=>{ev.preventDefault();ev.stopPropagation();const v=b.dataset.wl;
+  B.localLang=v;LW.save("pw-wlang-"+B.code,v);$$("[data-wl]",box).forEach(x=>x.setAttribute("aria-pressed",x.dataset.wl===v));
+  const act=document.activeElement;fields().forEach(f=>{if(!f)return;f.setAttribute("lang",v);f.setAttribute("autocorrect","on");f.spellcheck=false;void f.offsetWidth;f.spellcheck=true;});
+  if(act&&fields().includes(act)){act.blur();act.focus();}
+  const lb=$("#langbtn");if(lb)lb.textContent=v==="en"?"🇬🇧 EN":"🇩🇪 DE";toast(v==="en"?"🇬🇧 Rechtschreibung: Englisch":"🇩🇪 Rechtschreibung: Deutsch");};});}
+
 /* ---------- Karte als HTML ---------- */
 function cardHtml(e,extra,sty){
   const d=e.data,lk=likesOf(e.id),iLike=lk.some(x=>B.own.has(x.id)),cm=cmsOf(e.id),yt=ytId(d.link),c=B.cfg;
@@ -1471,11 +1484,11 @@ function inlineEdit(el,e,isNew,focus){
   [h,t].forEach(x=>{try{x.contentEditable="plaintext-only";}catch(err){x.contentEditable="true";}if(x.contentEditable!=="plaintext-only")x.contentEditable="true";x.setAttribute("lang",blang);x.setAttribute("spellcheck","true");});
   let color=e.data.color||"#ffffff",pend=null,link=e.data.link||"",ff=e.data.ff||"",sz=e.data.sz||"",tc=e.data.tc||"",pimg=null,picking=false;
   const tb=document.createElement("div");tb.className="itb";const lay=B.cfg.layout;
-  tb.innerHTML=`<div class="irow"><span class="il">Karte</span>${COLORS.map(([hx,n])=>`<button class="dot" data-c="${hx}" style="background:${hx}" title="${n}" aria-pressed="${hx===color}"></button>`).join("")}</div>
+  tb.innerHTML=`<div class="irow">${langSw()}</div><div class="irow"><span class="il">Karte</span>${COLORS.map(([hx,n])=>`<button class="dot" data-c="${hx}" style="background:${hx}" title="${n}" aria-pressed="${hx===color}"></button>`).join("")}</div>
    <div class="irow"><span class="il">Überschrift</span>${[["","Standard","Plus Jakarta Sans"],["rund","Rund","Fredoka"],["serif","Serif","Playfair Display"],["hand","Hand","Caveat"],["mono","Mono","ui-monospace"]].map(([k,t,f])=>`<button class="t fnt" data-ff="${k}" style="font-family:'${f}'" aria-pressed="${ff===k}">${t}</button>`).join("")}
     <button class="t" data-sz="-" title="kleiner">A−</button><button class="t" data-sz="+" title="größer">A+</button>${TCOL.map(c=>`<button class="dot sm" data-tc="${c}" style="background:${c||"conic-gradient(#24203a 0 50%,#fff 0)"}" title="Schriftfarbe" aria-pressed="${tc===c}"></button>`).join("")}</div>
    <div class="irow"><button class="t" data-x="file" title="Bild oder Datei anhängen">📎 Bild/Datei</button><button class="t" data-x="link" title="Link / YouTube">🔗 Link</button><button class="t" data-x="rec" title="Sprachaufnahme">🎤 Aufnahme</button>${!B.cfg.noAI&&(B.teacher||B.cfg.check!==false)?`<button class="t" data-x="chk" title="Rechtschreibung & Grammatik prüfen">✓ Sprachcheck</button>`:""}${lay==="free"||lay==="mind"?`<button class="t" data-x="conn" title="Mit einer anderen Karte verbinden">➰ Verbinden</button>`:""}<button class="t" data-x="more" title="Großer Editor">⤢</button>${canDel(e)?`<button class="t" data-x="del" title="Löschen">🗑</button>`:""}<span class="sp"></span><button class="t ok" data-x="ok">✓ Fertig</button></div><input type="file" hidden>`;
-  el.append(tb);const ft=$(".ft",el);if(ft)ft.style.display="none";
+  el.append(tb);bindLangSw(tb,()=>[h,t]);const ft=$(".ft",el);if(ft)ft.style.display="none";
   (focus==="tx"?t:h).focus();const sel=getSelection();if(sel){const r=document.createRange();r.selectNodeContents(focus==="tx"?t:h);r.collapse(false);sel.removeAllRanges();sel.addRange(r);}
   const fields=()=>({title:h.innerText.replace(/\n+/g," ").trim().slice(0,120),text:t.innerText.trim().slice(0,3000),ff,sz,tc});
   const SZ=["s","","l","xl"],applyFmt=()=>{el.classList.remove("ff-rund","ff-serif","ff-hand","ff-mono","sz-s","sz-l","sz-xl");if(ff)el.classList.add("ff-"+ff);if(sz)el.classList.add("sz-"+sz);if(tc)el.style.setProperty("--tc",tc);else el.style.removeProperty("--tc");};
@@ -1528,6 +1541,7 @@ function edit(e,pre){
   const d=e?Object.assign({},e.data):Object.assign({color:"#ffffff"},pre);let img=(pre&&pre._img)?pre._img:(e&&B.imgs[e.id]?B.imgs[e.id]:(e&&e.data.img?1:null));
   const c=B.cfg,layout=c.layout,blang=boardLang();
   const m=modal(`<h2>${e?"✏️ Karte bearbeiten":"📌 Neue Karte"}</h2>
+   <div class="row" style="margin:-2px 0 4px">${langSw()}</div>
    <label>Überschrift</label><input type="text" id="ft" lang="${blang}" spellcheck="true" maxlength="120" value="${esc(d.title||"")}" placeholder="kurz & knackig">
    <label>Text</label><textarea id="fx" lang="${blang}" spellcheck="true" maxlength="3000" placeholder="Was möchtest du festhalten?">${esc(d.text||"")}</textarea>
    <label>Farbe</label><div class="row">${COLORS.map(([h,n])=>`<button class="sw" data-sw="${h}" style="--c:${h}" title="${n}" aria-pressed="${(d.color||"#ffffff")===h}"></button>`).join("")}</div>
@@ -1537,6 +1551,7 @@ function edit(e,pre){
    ${layout==="cols"&&B.cfg.cols.length?`<label>Spalte</label><select id="fc">${c.cols.map(x=>`<option value="${x.id}" ${(d.col||pre.col)===x.id?"selected":""}>${esc(x.title)}</option>`).join("")}</select>`:""}
    ${layout==="mind"?`<label>Ast von</label><select id="fp"><option value="root">⭐ ${esc(c.center||c.title)}</option>${cards().filter(x=>!e||x.id!==e.id).map(x=>`<option value="${x.id}" ${d.parent===x.id?"selected":""}>${esc((x.data.title||x.data.text||"Karte").slice(0,40))}</option>`).join("")}</select>`:""}
    <div class="btns"><button class="btn ghost" id="cx">Abbrechen</button><button class="btn acc" id="ok">${e?"Speichern":"Anpinnen 📌"}</button></div>`);
+  bindLangSw(m.d,()=>[$("#ft",m.d),$("#fx",m.d)]);
   let col=d.color||"#ffffff";$$("[data-sw]",m.d).forEach(b=>b.onclick=()=>{col=b.dataset.sw;$$("[data-sw]",m.d).forEach(x=>x.setAttribute("aria-pressed",x===b));});
   let file=d.file||null,pend=null;
   const paintDz=()=>{const dz=$("#dz");dz.classList.toggle("has",!!(img&&img!==1));
