@@ -709,6 +709,9 @@ details.qr-cols>summary:hover{background:rgba(255,255,255,.08);border-radius:12p
 .qr-cols-l{display:grid;gap:5px;padding:2px 10px 10px;max-height:220px;overflow:auto}
 .qr-cols-all{display:flex;gap:6px;justify-content:flex-end;margin-top:2px}
 .qr-cols-all button{font:600 12px Inter,sans-serif;border-radius:8px;border:1px solid rgba(255,255,255,.3);background:rgba(255,255,255,.1);color:#fff;padding:3px 8px;cursor:pointer}
+.qr-right{width:100%;max-width:290px;display:grid;gap:5px;text-align:left;font:700 12px Inter,sans-serif;letter-spacing:.04em;text-transform:uppercase}
+.qr-right span{opacity:.75}
+.qr-right select{text-transform:none;letter-spacing:0;font:600 14px Inter,sans-serif;border-radius:10px;border:1.5px solid rgba(255,211,110,.6);background:#fff;color:#1d1b2f;padding:8px 10px;cursor:pointer}
 /* Nur-Ansicht */
 .qr-card.ro-card{border-color:rgba(110,231,183,.45);background:rgba(110,231,183,.07)}
 .qr-card.ro-card .qr-badge{background:rgba(110,231,183,.22);color:#b7f5d9}
@@ -847,7 +850,7 @@ function route(){
   if(h.startsWith("p/")){const p=h.slice(2).split("/"),c=roDec(p[0]);if(!c){root.innerHTML=`<div class="home"><div class="panel"><h2>Hoppla</h2><p>Dieser Link ist unvollständig. Bitte den Link noch einmal komplett kopieren.</p></div></div>`;return;}
     const ek=(p.find(x=>x.startsWith("e-"))||"").slice(2),rc=(p.find(x=>x.startsWith("r-"))||"").slice(2);
     return openBoard(c,false,p.includes("anon"),p.includes("nur"),{ek,fb:p.includes("fb"),nolk:p.includes("nolk"),rcols:rc?rc.split("."):[],pro:p.includes("nur")});}
-  if(h.startsWith("vorlage/")){const c=roDec(h.slice(8).split("/")[0]);if(!c){root.innerHTML=`<div class="home"><div class="panel"><h2>Hoppla</h2><p>Dieser Vorlagen-Link ist unvollständig. Bitte den Link noch einmal komplett kopieren.</p></div></div>`;return;}return openBoard(c,false,true,true,{tpl:true,leer:h.split("/").includes("leer")});}
+  if(h.startsWith("vorlage/")){const c=roDec(h.slice(8).split("/")[0]);if(!c){root.innerHTML=`<div class="home"><div class="panel"><h2>Hoppla</h2><p>Dieser Vorlagen-Link ist unvollständig. Bitte den Link noch einmal komplett kopieren.</p></div></div>`;return;}{const p=h.split("/");return openBoard(c,false,!p.includes("mitnamen"),true,{tpl:true,leer:p.includes("leer"),tNames:p.includes("mitnamen"),tLk:p.includes("mitlk")});}}
   if(h.startsWith("ansehen/")){const p=h.slice(8).split("/"),c=roDec(p[0]);if(!c){root.innerHTML=`<div class="home"><div class="panel"><h2>Hoppla</h2><p>Dieser Ansichts-Link ist unvollständig. Bitte den Link noch einmal komplett kopieren.</p></div></div>`;return;}return openBoard(c,false,p.includes("anon"),true,{nocm:p.includes("nocm")});}
   if(qs.get("ansehen")&&!h){history.replaceState(null,"",location.pathname+"#ansehen/"+qs.get("ansehen")+(qs.get("anon")?"/anon":""));return route();}
   if(qc&&!h){const mods=(qs.get("abgabe")?"/abgabe":"")+(qs.get("anon")?"/anon":"")+(qs.get("alle")?"/e-"+qs.get("alle").replace(/[^\w]/g,""):"")+(qs.get("fb")?"/fb":"")+(qs.get("zeigen")?"/zeigen":"");history.replaceState(null,"",location.pathname+"#board/"+qc.toUpperCase()+mods);return route();}
@@ -990,7 +993,7 @@ function copyBoard(code,folder){
 async function openBoard(code,sub,anon,ro,opt){opt=opt||{};
   root.innerHTML=`<div class="home"><p class="lede">Lade Board ${esc(code)} …</p></div>`;
   const mine=ro?null:LW.load(MINE,[]).find(x=>x.code===code);
-  B={code,ro:!!ro,secret:mine?mine.secret:null,teacher:!!mine,cfg:null,es:[],own:new Set(LW.load("pw-own-"+code,[])),imgs:{},sig:"",link:null,zoom:1,sub:!!sub&&!mine,anon:!!anon&&!mine,localLang:null,ek:!mine&&!ro&&!sub&&opt.ek||"",tpl:!!opt.tpl,fb:!mine&&!!opt.fb,show:!mine&&!!sub&&!!opt.show,nocm:!!opt.nocm,leer:!!opt.leer,nolk:!mine&&!!opt.nolk,pro:!!opt.pro,rcols:new Set(!mine&&opt.rcols||[]),done:!!LW.load("pw-done-"+code,0)};
+  B={code,ro:!!ro,secret:mine?mine.secret:null,teacher:!!mine,cfg:null,es:[],own:new Set(LW.load("pw-own-"+code,[])),imgs:{},sig:"",link:null,zoom:1,sub:!!sub&&!mine,anon:!!anon&&!mine,localLang:null,ek:!mine&&!ro&&!sub&&opt.ek||"",tpl:!!opt.tpl,fb:!mine&&!!opt.fb,show:!mine&&!!sub&&!!opt.show,nocm:!!opt.nocm,leer:!!opt.leer,nolk:!mine&&!!opt.nolk,pro:!!opt.pro,tNames:!!opt.tNames,tLk:!!opt.tLk,rcols:new Set(!mine&&opt.rcols||[]),done:!!LW.load("pw-done-"+code,0)};
   try{await load(true);}catch(e){root.innerHTML=`<div class="home"><div class="panel"><h2>Hoppla</h2><p>${e.message==="Code nicht gefunden"?"Diesen Code gibt es nicht – bitte prüfen.":esc(e.message)}</p>${mine?`<a class="btn" href="#lehrer" style="display:inline-block;text-decoration:none">← Meine Boards</a>`:""}</div></div>`;return;}
   if(B.teacher){const pg=pagesOf();markMine(pg||[],pg?[]:[B.code]);}
   if(!B.teacher&&!B.ro&&B.cfg.showNames&&!B.anon&&!LW.load("pw-name","")){askName(()=>render(true));}else render(true);
@@ -1090,29 +1093,35 @@ function shareBig(){
   const base=location.origin+location.pathname+"?code="+B.code,hb=location.origin+location.pathname;
   const ekey=()=>B.teacher?B.cfg.ek:B.ek;
   const multi=B.cfg.layout==="cols"&&(B.cfg.cols||[]).length>1;
-  const O={bAnon:false,bAll:false,bFb:false,bNolk:false,bRo:false,sShow:false,rc:new Set(),colsOpen:false};
+  const O={bAnon:false,bAll:false,bFb:false,bNolk:false,bRo:false,sShow:false,rc:new Set(),colsOpen:false,tNames:false,tLk:false};
+  const right=()=>O.bRo?"ro":O.bFb?"fb":O.bAll?"all":"own";
+  const setRight=v=>Object.assign(O,{bAll:v==="all",bFb:v==="fb",bRo:v==="ro"});
   let solo=null;
   const o=document.createElement("div");o.className="qrbig";
   const bFlags=()=>O.bRo?[O.bAnon?"anon":"","nur"].filter(Boolean):[O.bAnon?"anon":"",O.bAll&&!O.bFb&&ekey()?"e-"+ekey():"",O.bFb?"fb":"",O.bNolk?"nolk":"",O.rc.size&&!O.bFb?"r-"+[...O.rc].join("."):""].filter(Boolean);
   const U={
     board:()=>{const f=bFlags();return f.length?hb+"#p/"+roEnc(B.code)+"/"+f.join("/"):base;},
     sub:()=>base+"&abgabe=1"+(O.sShow?"&zeigen=1":""),
-    tpl:()=>hb+"#vorlage/"+roEnc(B.code),
+    tpl:()=>hb+"#vorlage/"+roEnc(B.code)+(O.tNames?"/mitnamen":"")+(O.tLk?"/mitlk":""),
     ro:()=>roUrl(B.code,B.anon)+(B.nocm?"/nocm":"")};
   /* Wer nicht Besitzer ist, teilt genau seinen eigenen Zugang weiter */
-  if(B.tpl)solo="tpl";
+  if(B.tpl){solo="tpl";O.tNames=B.tNames;O.tLk=B.tLk;}
   else if(B.ro&&!B.pro)solo="ro";
   else if(!B.teacher){if(B.sub){solo="sub";O.sShow=B.show;}else{solo="board";Object.assign(O,{bAnon:B.anon,bAll:!!B.ek,bFb:B.fb,bNolk:B.nolk,bRo:B.pro});B.rcols.forEach(x=>O.rc.add(x));}}
   const readOnly=()=>O.bRo;
   const opt=(k,tx,dis)=>B.teacher?`<label class="qr-opt ${O[k]&&!dis?"on":""} ${dis?"dis":""}"><input type="checkbox" data-o="${k}" ${O[k]&&!dis?"checked":""} ${dis?"disabled":""}><span>${tx}</span></label>`:"";
-  const colPick=()=>!B.teacher||!multi||O.bRo?"":`<details class="qr-cols ${O.bFb?"dis":""}" ${O.colsOpen?"open":""}><summary><span>📋 <b>Spalten</b>: ${O.bFb?"alle nur lesen":O.rc.size?O.rc.size+" von "+B.cfg.cols.length+" nur lesen":"alle zum Schreiben"}</span><i>▾</i></summary><div class="qr-cols-l">${B.cfg.cols.map((k,i)=>`<label class="qr-col"><span>${esc(k.title||"Spalte "+(i+1))}</span>
+  const colPick=()=>!B.teacher||!multi||O.bRo||O.bFb?"":`<details class="qr-cols ${O.bFb?"dis":""}" ${O.colsOpen?"open":""}><summary><span>📋 <b>Spalten</b>: ${O.bFb?"alle nur lesen":O.rc.size?O.rc.size+" von "+B.cfg.cols.length+" nur lesen":"alle zum Schreiben"}</span><i>▾</i></summary><div class="qr-cols-l">${B.cfg.cols.map((k,i)=>`<label class="qr-col"><span>${esc(k.title||"Spalte "+(i+1))}</span>
      <select data-rc="${k.id}" ${O.bFb?"disabled":""}><option value="w" ${O.rc.has(k.id)?"":"selected"}>✏️ Schreiben</option><option value="r" ${O.rc.has(k.id)||O.bFb?"selected":""}>👀 nur Lesen</option></select></label>`).join("")}${B.cfg.cols.length>3&&!O.bFb?`<div class="qr-cols-all"><button type="button" data-rcall="w">alle ✏️</button><button type="button" data-rcall="r">alle 👀</button></div>`:""}</div></details>`;
-  const bDesc=()=>{const t=[];if(readOnly())t.push("<b>Nur ansehen</b> – niemand kann etwas verändern.");else if(O.bFb)t.push("<b>Nur liken &amp; kommentieren.</b>");else{if(O.bAll)t.push("<b>Alle dürfen alle Karten bearbeiten.</b>");if(O.rc.size)t.push(`<b>${O.rc.size} Spalte${O.rc.size>1?"n":""} nur zum Lesen.</b>`);}
+  const bDesc=()=>{const t=[];if(readOnly())t.push("<b>Nur ansehen</b> – niemand kann etwas verändern.");else if(O.bFb)t.push("<b>Nur liken &amp; kommentieren.</b>");else{t.push(O.bAll?"<b>Alle dürfen alle Karten bearbeiten.</b>":"<b>Jeder legt eigene Karten an</b> und bearbeitet nur diese.");if(O.rc.size)t.push(`<b>${O.rc.size} Spalte${O.rc.size>1?"n":""} nur zum Lesen.</b>`);}
     if(O.bAnon)t.push("<b>Ohne Namen.</b>");if(O.bNolk&&!readOnly())t.push("<b>Likes &amp; Kommentare verdeckt</b> – nur du siehst die Ergebnisse.");return t.join(" ");};
   const CARDS={
     board:{cls:"",badge:"🌐 Gemeinsame Pinnwand",h:"Gesamtes Board teilen",
-      p:()=>"Alle sehen das Board und machen mit – für die Klasse, das Kollegium oder eine Arbeitsgruppe. "+bDesc(),
-      opts:()=>opt("bAnon","🙈 <b>ohne Namen</b> teilen")+opt("bAll","✏️ <b>alle dürfen alle Karten</b> bearbeiten",O.bFb||O.bRo)+colPick()+opt("bFb","💬 <b>nur liken &amp; kommentieren</b> – keine neuen Karten",O.bRo)+opt("bNolk","🤫 <b>Likes &amp; Kommentare verdeckt</b> – nur du siehst die Ergebnisse",O.bRo)+opt("bRo","👀 <b>nur ansehen</b> – nichts verändern"),
+      p:()=>"Alle sehen das ganze Board – für die Klasse, das Kollegium oder eine Arbeitsgruppe. "+bDesc(),
+      opts:()=>!B.teacher?"":`<label class="qr-right"><span>Was dürfen die anderen?</span><select data-right>
+          <option value="own" ${right()==="own"?"selected":""}>✏️ Mitmachen – eigene Karten anlegen</option>
+          <option value="all" ${right()==="all"?"selected":""}>✏️✏️ Alles bearbeiten – auch fremde Karten</option>
+          <option value="fb" ${right()==="fb"?"selected":""}>💬 Nur liken &amp; kommentieren</option>
+          <option value="ro" ${right()==="ro"?"selected":""}>👀 Nur ansehen</option></select></label>`+colPick()+opt("bAnon","🙈 <b>ohne Namen</b> teilen")+(O.bRo?"":opt("bNolk","🤫 <b>Likes &amp; Kommentare verdeckt</b> – nur du siehst die Ergebnisse")),
       cp:"🔗 Board-Link kopieren",
       solo:()=>(readOnly()?"Alle können das Board ansehen – aber nichts verändern.":O.bFb?"Alle sehen das Board und dürfen liken &amp; kommentieren.":"Alle sehen das gemeinsame Board und können mitmachen.")+" "+bDesc().replace(/<b>Nur ansehen<\/b> – niemand kann etwas verändern\./,"")},
     sub:{cls:"sub-card",badge:"✍️ Eigener Beitrag",h:"Jeder für sich",
@@ -1120,9 +1129,9 @@ function shareBig(){
       opts:()=>opt("sShow","👀 nach <b>„Fertig“</b> die Karten der anderen sehen (ohne Namen)"),cp:"🔗 Beitrags-Link kopieren",
       solo:()=>O.sShow?"Erst die eigenen Karten schreiben, dann auf „Fertig“ – danach die der anderen sehen (ohne Namen).":"Hier legt jeder seine eigenen Karten an – und sieht nur diese."},
     tpl:{cls:"tpl-card",badge:"⧉ Kopieren",h:"Eigene Kopie erlauben",
-      p:()=>"Wer den Link öffnet, legt sich mit einem Klick ein eigenes Board daraus an und kann es frei verändern – dein Original bleibt unberührt. Ohne Namen, Likes &amp; Kommentare.",
-      opts:()=>"",cp:"🔗 Kopier-Link kopieren",
-      solo:()=>"Wer diesen Link öffnet, kann sich eine eigene Kopie des Boards anlegen – ohne Namen, Likes und Kommentare. Das Original bleibt unverändert."},
+      p:()=>"Wer den Link öffnet, legt sich mit einem Klick ein eigenes Board daraus an und kann es frei verändern – dein Original bleibt unberührt."+(O.tNames?" <b>Mit Namen.</b>":" <b>Ohne Namen.</b>")+(O.tLk?" <b>Mit Likes &amp; Kommentaren.</b>":" <b>Ohne Likes &amp; Kommentare.</b>"),
+      opts:()=>B.teacher?`<label class="qr-opt ${!O.tNames?"on":""}"><input type="checkbox" data-neg="tNames" ${!O.tNames?"checked":""}><span>🙈 <b>ohne Namen</b> weitergeben</span></label><label class="qr-opt ${!O.tLk?"on":""}"><input type="checkbox" data-neg="tLk" ${!O.tLk?"checked":""}><span>🚫 <b>ohne Likes &amp; Kommentare</b> weitergeben</span></label>`:"",cp:"🔗 Kopier-Link kopieren",
+      solo:()=>"Wer diesen Link öffnet, kann sich eine eigene Kopie des Boards anlegen"+(O.tNames?" (mit Namen":" (ohne Namen")+(O.tLk?", mit Likes &amp; Kommentaren).":", Likes &amp; Kommentare).")+" Das Original bleibt unverändert."},
     ro:{cls:"ro-card",badge:"👀 Nur ansehen",h:"Nur ansehen",p:()=>"",opts:()=>"",cp:"🔗 Link kopieren",solo:()=>"Wer diesen Link öffnet, sieht das Board – kann aber nichts verändern."}};
   const hidesCode=k=>k==="tpl"||k==="ro"||(k==="board"&&bFlags().length);
   const paint=()=>{
@@ -1144,7 +1153,9 @@ function shareBig(){
       if(k==="bFb"&&cb.checked)O.bAll=false;
       if(k==="bRo"&&cb.checked)Object.assign(O,{bAll:false,bFb:false,bNolk:false});
       if(k==="bAll"&&cb.checked&&!B.cfg.ek){const key=Math.random().toString(36).slice(2,8)+Date.now().toString(36).slice(-4);await updCfg({ek:key},true);}paint();});
+    const rs=$("[data-right]",o);if(rs)rs.onchange=async()=>{setRight(rs.value);if(O.bRo)O.bNolk=false;if(O.bAll&&!B.cfg.ek){const key=Math.random().toString(36).slice(2,8)+Date.now().toString(36).slice(-4);await updCfg({ek:key},true);}paint();};
     $$("[data-rc]",o).forEach(sel=>sel.onchange=()=>{sel.value==="r"?O.rc.add(sel.dataset.rc):O.rc.delete(sel.dataset.rc);paint();});
+    $$("[data-neg]",o).forEach(cb=>cb.onchange=()=>{O[cb.dataset.neg]=!cb.checked;paint();});
     $$("[data-rcall]",o).forEach(b=>b.onclick=ev=>{ev.preventDefault();B.cfg.cols.forEach(k=>b.dataset.rcall==="r"?O.rc.add(k.id):O.rc.delete(k.id));paint();});
     const dt=$("details.qr-cols",o);if(dt)dt.addEventListener("toggle",()=>{O.colsOpen=dt.open;});
     const sc2=$(".qr-modal",o);if(sc2)sc2.scrollTop=top;
@@ -1193,7 +1204,7 @@ function settings(){const c=B.cfg;const m=modal(`<h2>⚙️ Einstellungen</h2>
 /* ---------- Vorlage: eigene Kopie für Kollegen ---------- */
 function takeTemplate(){const fs=folders();
   const m=modal(`<h2>⧉ Als eigenes Board übernehmen</h2>
-   <p style="color:var(--mut);margin-top:-4px">${B.leer?"Du bekommst den <b>Aufbau</b> dieses Boards – Spalten, Ansicht und Gestaltung, aber noch ohne Karten.":"Du bekommst eine eigene Kopie mit allen Spalten, Karten und der Gestaltung – <b>ohne</b> Namen, Likes und Kommentare."} Was du daran änderst, bleibt nur bei dir.</p>
+   <p style="color:var(--mut);margin-top:-4px">${B.leer?"Du bekommst den <b>Aufbau</b> dieses Boards – Spalten, Ansicht und Gestaltung, aber noch ohne Karten.":"Du bekommst eine eigene Kopie mit allen Spalten, Karten und der Gestaltung – "+(B.tNames?"mit":"<b>ohne</b>")+" Namen, "+(B.tLk?"mit":"<b>ohne</b>")+" Likes und Kommentare."} Was du daran änderst, bleibt nur bei dir.</p>
    <label>Titel deines Boards</label><input type="text" id="tt" value="${esc(B.cfg.title)}" maxlength="90">
    <label>In welchen Ordner?</label><select id="tf"><option value="">📂 ohne Ordner</option>${fs.map(f=>`<option value="${esc(f)}">📁 ${esc(f)}</option>`).join("")}<option value="__new">＋ Neuer Ordner …</option></select>
    <input type="text" id="tfn" placeholder="Name des neuen Ordners, z. B. Klasse 10b" maxlength="40" hidden style="margin-top:8px">
@@ -1207,10 +1218,10 @@ function takeTemplate(){const fs=folders();
     try{const j=await LW.tools("list",{code:B.code});
       const cfg=Object.assign({},j.config,{title,locked:false,hide:false,noAI:true,check:false,allowPost:true});["pages","ek","rx","ry"].forEach(k=>delete cfg[k]);
       const nb=await LW.tools("create",{kind:"board",config:cfg});
-      const es=B.leer?[]:j.entries.filter(e=>e.data.t==="card"||e.data.t==="ln");let n=0;
-      for(const e of es){n++;st.textContent=`⏳ Kopiere ${n} von ${es.length} …`;const d=Object.assign({},e.data);["name","tok","cov","from"].forEach(k=>delete d[k]);
+      const es=B.leer?[]:j.entries.filter(e=>e.data.t==="card"||e.data.t==="ln"||(B.tLk&&["lk","cm","rt"].includes(e.data.t)));let n=0;
+      for(const e of es){n++;st.textContent=`⏳ Kopiere ${n} von ${es.length} …`;const d=Object.assign({},e.data);["tok","cov","from"].concat(B.tNames?[]:["name"]).forEach(k=>delete d[k]);
         if(d.img===1){try{const g=await LW.tools("get",{code:B.code,id:e.id});d.img=g.data.img;}catch(err){delete d.img;}}
-        await LW.tools("submit",{code:nb.code,secret:nb.secret,id:e.id,name:"",data:d});}
+        await LW.tools("submit",{code:nb.code,secret:nb.secret,id:e.id,name:B.tNames?(e.name||""):"",data:d});}
       if(fo&&!folders().includes(fo))LW.save(FOLD,folders().concat(fo));
       const l=LW.load(MINE,[]);l.unshift({code:nb.code,secret:nb.secret,title,at:Date.now(),folder:fo||undefined});LW.save(MINE,l.slice(0,200));LW.save("pw-gast",1);
       ok.classList.remove("busy");ok.classList.add("done");$(".lb",ok).textContent="✅ Fertig – dein Board ist da!";await new Promise(r=>setTimeout(r,700));
