@@ -789,6 +789,55 @@ body.selmode .fab{display:none}
 /* Reiter oben, Seiten-Werkzeuge immer in einer eigenen Zeile darunter */
 .pages{flex-direction:column;align-items:flex-start;gap:8px}
 .pgtabs,.pgtools{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+/* ---------- neue Hintergründe ---------- */
+body.th-unterwasser{background:radial-gradient(900px 500px at 50% -10%,rgba(120,220,255,.35),transparent 60%),linear-gradient(180deg,#0b6a96 0%,#06456b 45%,#03243f 80%,#021a2e 100%) fixed}
+#bgfx .uwray{position:absolute;top:-10%;width:18vw;height:120%;background:linear-gradient(180deg,rgba(190,240,255,.22),transparent 75%);filter:blur(6px);transform-origin:top;animation:uwray 9s ease-in-out infinite alternate}
+#bgfx .uwray.r1{left:12%;transform:rotate(12deg)}#bgfx .uwray.r2{left:42%;transform:rotate(6deg);animation-delay:-3s;width:12vw}#bgfx .uwray.r3{left:70%;transform:rotate(-4deg);animation-delay:-6s}
+@keyframes uwray{from{opacity:.35}to{opacity:.9}}
+#bgfx .bub{position:absolute;bottom:-30px;border-radius:50%;border:1.5px solid rgba(220,250,255,.55);background:radial-gradient(circle at 30% 30%,rgba(255,255,255,.55),rgba(255,255,255,.06) 60%);animation:bubup linear infinite,bubwob ease-in-out infinite alternate}
+@keyframes bubup{to{transform:translateY(-115vh)}}@keyframes bubwob{from{margin-left:-8px}to{margin-left:8px}}
+#bgfx .fish{position:absolute;left:-10%;animation:fishswim linear infinite;filter:drop-shadow(0 4px 6px rgba(0,0,0,.25))}
+#bgfx .fish.rev{animation-name:fishswimr;transform:scaleX(-1)}
+@keyframes fishswim{from{left:110%}to{left:-12%}}@keyframes fishswimr{from{left:-12%}to{left:110%}}
+body.th-regen{background:radial-gradient(800px 500px at 70% 10%,rgba(160,190,230,.18),transparent 60%),linear-gradient(180deg,#34465e,#1c2737 60%,#11171f) fixed}
+#bgfx .fog{position:absolute;inset:auto 0 0 0;height:45%;background:linear-gradient(0deg,rgba(150,170,200,.22),transparent);animation:fogmove 14s ease-in-out infinite alternate}
+@keyframes fogmove{from{opacity:.6}to{opacity:1}}
+#bgfx .rain{position:absolute;top:-120px;width:1.5px;background:linear-gradient(180deg,transparent,rgba(200,220,255,.75));transform:rotate(12deg);animation:rainfall linear infinite}
+@keyframes rainfall{to{transform:translate(-22vh,118vh) rotate(12deg)}}
+#bgfx .rdrop{position:absolute;border-radius:50% 50% 50% 50%/60% 60% 40% 40%;background:radial-gradient(circle at 35% 28%,rgba(255,255,255,.5) 0 12%,rgba(255,255,255,.07) 40%,transparent 68%);border:1px solid rgba(255,255,255,.16);animation:dropslide ease-in infinite}
+@keyframes dropslide{0%,70%{transform:translateY(0);opacity:.9}100%{transform:translateY(40vh);opacity:0}}
+#bgfx .flash{position:absolute;inset:0;background:rgba(220,230,255,.0);animation:flash 16s infinite}
+@keyframes flash{0%,93%,100%{background:rgba(220,230,255,0)}94%{background:rgba(220,230,255,.18)}95%{background:rgba(220,230,255,0)}96%{background:rgba(220,230,255,.12)}}
+body.th-kamin{background:radial-gradient(1100px 600px at 50% 110%,rgba(255,120,40,.55),transparent 60%),linear-gradient(180deg,#1a0c08,#2e140b 55%,#5a2210) fixed}
+#bgfx .fireglow{position:absolute;left:0;right:0;bottom:-10%;height:60%;background:radial-gradient(ellipse at 50% 100%,rgba(255,150,60,.55),rgba(255,90,30,.18) 45%,transparent 70%);animation:flick .18s steps(2) infinite alternate,glow 3s ease-in-out infinite alternate}
+@keyframes flick{from{opacity:.85}to{opacity:1}}@keyframes glow{from{transform:scaleY(.95)}to{transform:scaleY(1.06)}}
+#bgfx .ember{position:absolute;bottom:-10px;border-radius:50%;background:#ffb347;box-shadow:0 0 8px 2px rgba(255,140,40,.8);animation:emberup ease-out infinite,emberwob ease-in-out infinite alternate}
+@keyframes emberup{0%{transform:translateY(0);opacity:1}100%{transform:translateY(-85vh);opacity:0}}@keyframes emberwob{from{margin-left:-14px}to{margin-left:14px}}
+#bgfx .flames{position:absolute;left:50%;bottom:-2vh;transform:translateX(-50%);display:flex;align-items:flex-end;gap:0;filter:blur(2px)}
+#bgfx .flames b{width:7vw;max-width:90px;height:16vh;margin:0 -1.5vw;border-radius:50% 50% 20% 20%/60% 60% 40% 40%;background:radial-gradient(ellipse at 50% 85%,#fff3b0 0 18%,#ffb347 35%,#ff6a1a 60%,rgba(200,40,10,0) 75%);transform-origin:bottom;animation:flame 1.2s ease-in-out infinite alternate;opacity:.85}
+#bgfx .flames b:nth-child(2){height:22vh;animation-delay:-.4s}#bgfx .flames b:nth-child(3){height:28vh;animation-delay:-.8s}#bgfx .flames b:nth-child(4){height:20vh;animation-delay:-.2s}#bgfx .flames b:nth-child(5){height:14vh;animation-delay:-.6s}
+@keyframes flame{0%{transform:scale(1,1) skewX(0)}50%{transform:scale(.92,1.08) skewX(4deg)}100%{transform:scale(1.05,.94) skewX(-4deg)}}
+body.th-berge{background:linear-gradient(180deg,#a85a72 0%,#d48a7c 28%,#a888b0 56%,#4f5b8c 100%) fixed}
+#bgfx .msun{position:absolute;left:62%;top:18%;width:22vmin;height:22vmin;border-radius:50%;background:radial-gradient(circle,#fff7e0 0 35%,rgba(255,220,170,.5) 55%,transparent 70%);animation:sunb 8s ease-in-out infinite alternate}
+@keyframes sunb{from{transform:scale(1)}to{transform:scale(1.06)}}
+#bgfx .mtn{position:absolute;left:-5%;right:-5%;bottom:0;clip-path:polygon(0 100%,0 55%,10% 35%,18% 50%,28% 20%,38% 45%,48% 28%,58% 50%,68% 15%,78% 42%,88% 30%,100% 48%,100% 100%)}
+#bgfx .m1{height:60%;background:linear-gradient(180deg,#8c86b0,#6f6f9e);opacity:.75}
+#bgfx .m2{height:46%;background:linear-gradient(180deg,#5e6596,#48507e);clip-path:polygon(0 100%,0 60%,12% 40%,24% 58%,36% 30%,50% 55%,62% 35%,76% 60%,90% 38%,100% 52%,100% 100%)}
+#bgfx .m3{height:30%;background:linear-gradient(180deg,#363d63,#262b47);clip-path:polygon(0 100%,0 50%,15% 35%,30% 55%,45% 38%,60% 60%,75% 40%,90% 58%,100% 45%,100% 100%)}
+#bgfx .mfog{position:absolute;left:-30%;width:160%;height:16%;border-radius:50%;background:radial-gradient(ellipse,rgba(255,255,255,.55),transparent 70%);filter:blur(8px);animation:mfog 40s linear infinite alternate}
+#bgfx .mfog.f1{bottom:24%}#bgfx .mfog.f2{bottom:10%;animation-duration:55s;animation-direction:alternate-reverse;opacity:.7}
+@keyframes mfog{from{transform:translateX(-8%)}to{transform:translateX(12%)}}
+body.th-laternen{background:radial-gradient(900px 500px at 50% 110%,rgba(255,150,80,.35),transparent 60%),linear-gradient(180deg,#070b22,#151245 55%,#3f2152) fixed}
+#bgfx .lant{position:absolute;bottom:-60px;width:calc(26px * var(--z));height:calc(34px * var(--z));border-radius:40% 40% 30% 30%;background:radial-gradient(ellipse at 50% 70%,#fff3c4 0 15%,#ffb347 45%,#e8571f 80%);box-shadow:0 0 calc(22px * var(--z)) calc(6px * var(--z)) rgba(255,160,70,.55);animation:lantup linear infinite,lantwob ease-in-out infinite alternate;opacity:.95}
+#bgfx .lant::after{content:"";position:absolute;left:30%;right:30%;bottom:-4px;height:5px;border-radius:2px;background:#5a2a10}
+@keyframes lantup{0%{transform:translateY(0) scale(1);opacity:0}8%{opacity:.95}100%{transform:translateY(-120vh) scale(.7);opacity:.2}}@keyframes lantwob{from{margin-left:-18px}to{margin-left:18px}}
+#bgfx .lakeglow{position:absolute;left:0;right:0;bottom:0;height:18%;background:linear-gradient(0deg,rgba(255,150,80,.25),transparent)}
+/* Einfarbig im Neu-Formular */
+#nth .farb{background:conic-gradient(#ff6b6b,#ffd36e,#5ce1a8,#5fd0ff,#b9a2ff,#ff6b6b)!important}
+.nbg{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:10px;padding:10px 12px;border-radius:12px;background:#f5f4fa}
+.nbg .sw{width:34px;height:34px;border-radius:50%;border:3px solid #fff;background:var(--c);box-shadow:0 0 0 1px rgba(0,0,0,.12);cursor:pointer}
+.nbg .sw[aria-pressed=true]{box-shadow:0 0 0 3px var(--acc2)}
+.nbg input[type=color]{width:44px;height:36px;border:0;background:none;cursor:pointer}
 /* Nur-Ansicht */
 .qr-card.ro-card{border-color:rgba(110,231,183,.45);background:rgba(110,231,183,.07)}
 .qr-card.ro-card .qr-badge{background:rgba(110,231,183,.22);color:#b7f5d9}
@@ -810,7 +859,9 @@ const THEMES=[["galaxie","🌌 Galaxie","linear-gradient(135deg,#120d2e,#3b2a8a)
  ["nordlicht","🌌 Nordlicht","linear-gradient(160deg,#020617,#0d5f5a 55%,#3b2a8a)"],["winter","❄️ Winterzauber","linear-gradient(180deg,#0b1d3a,#5b86c5)"],["kirsche","🌸 Kirschblüte","linear-gradient(160deg,#ffe4ef,#f9a8c9)"],
  ["wald","✨ Zauberwald","linear-gradient(160deg,#0b2a1c,#1f5a3a)"],["bonbon","🫧 Seifenblasen","linear-gradient(135deg,#ffd6f0,#d6e8ff,#d9ffe9)"],["regenbogen","🌈 Regenbogen","linear-gradient(90deg,#ff6b6b,#ffd36e,#5ce1a8,#5fd0ff,#b9a2ff)"],
  ["gaming","🎮 Videospiele","linear-gradient(180deg,#1a0638,#5b0f7a 60%,#ff3fa4)"],["autos","🏎️ Autos & Rennen","linear-gradient(180deg,#141821,#2b3140 60%,#e53935)"],["sport","⚽ Sport & Stadion","linear-gradient(180deg,#0c2440,#1f7a3a 55%,#2e9d4a)"],
- ["essen","🍕 Essen & Snacks","linear-gradient(135deg,#ff7a45,#ffb347,#ff5e62)"],["musik","🎵 Musik & Bühne","linear-gradient(180deg,#0d0a1f,#3a1060 60%,#ff2e88)"],["stadt","🏙️ Großstadt bei Nacht","linear-gradient(180deg,#0b1030,#27306b 60%,#ff9e5e)"],["strand","🏖️ Strand & Sommer","linear-gradient(180deg,#7fd8ff,#bff0ff 55%,#ffe3a3)"],["london","🇬🇧 London","linear-gradient(180deg,#1d2b4f,#4a5d8a 60%,#f2a65a)"],["herbst","🍂 Herbstwald","linear-gradient(160deg,#ffb347,#d9662b 55%,#7a3b1d)"]];
+ ["essen","🍕 Essen & Snacks","linear-gradient(135deg,#ff7a45,#ffb347,#ff5e62)"],["musik","🎵 Musik & Bühne","linear-gradient(180deg,#0d0a1f,#3a1060 60%,#ff2e88)"],["stadt","🏙️ Großstadt bei Nacht","linear-gradient(180deg,#0b1030,#27306b 60%,#ff9e5e)"],["strand","🏖️ Strand & Sommer","linear-gradient(180deg,#7fd8ff,#bff0ff 55%,#ffe3a3)"],["london","🇬🇧 London","linear-gradient(180deg,#1d2b4f,#4a5d8a 60%,#f2a65a)"],["herbst","🍂 Herbstwald","linear-gradient(160deg,#ffb347,#d9662b 55%,#7a3b1d)"],
+ ["unterwasser","🐠 Unterwasserwelt","linear-gradient(180deg,#0b5f8a,#063a5c 55%,#021a2e)"],["regen","🌧️ Regen am Fenster","linear-gradient(180deg,#2b3a4f,#1a2433 60%,#121821)"],["kamin","🔥 Kaminfeuer","linear-gradient(180deg,#1e0f0a,#3d1a0d 60%,#a8431a)"],
+ ["berge","🏔️ Berge im Morgennebel","linear-gradient(180deg,#a85a72,#d48a7c 45%,#5c6c9c)"],["laternen","🏮 Lichterfest","linear-gradient(180deg,#0a0f2c,#1c1650 60%,#5a2a5e)"]];
 const LAYOUTS=[["cols","🗂️ Spalten","wie TaskCards – Karten in Reitern/Spalten"],["free","📌 Pinnwand frei","Karten frei verschieben & verbinden"],["mind","🧠 Mindmap","Thema in der Mitte, Äste nach außen"],["grid","🧱 Kachel-Wand","alle Karten als Kacheln (Brainstorming)"],["time","⏳ Zeitstrahl","Karten nacheinander auf einer Zeitleiste"],["map","🗺️ Weltkarte","Karten auf der Weltkarte anpinnen"]];
 const MINE="pw-mine",TOK=(()=>{let t=LW.load("pw-tok",null);if(!t){t="t"+Date.now().toString(36)+Math.random().toString(36).slice(2,10);LW.save("pw-tok",t);}return t;})();
 const rid=p=>p+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
@@ -889,6 +940,17 @@ const setTheme=t=>{t=t||"galaxie";document.body.className=document.body.classNam
       <div class="bus"><b></b><b></b><b></b><b></b><b></b><i></i><i></i></div><i class="thames"></i>`;}
   if(t==="herbst"){h+=`<i class="haze"></i><i class="trees"></i>`;for(let i=0;i<30;i++)h+=`<span class="leaf" style="left:${R(-5,100)}%;font-size:${R(18,40)}px;animation-duration:${R(10,22)}s,${R(2,4)}s;animation-delay:${-R(0,22)}s,${-R(0,4)}s">${["🍂","🍁","🍃","🍂","🍁"][i%5]}</span>`;
     h+=`<span class="beach" style="left:8%;bottom:1vh;font-size:44px">🍄</span><span class="beach" style="right:18%;bottom:1vh;font-size:40px">🦔</span><span class="beach" style="left:40%;bottom:1vh;font-size:34px">🌰</span>`;}
+  if(t==="unterwasser"){h+=`<i class="uwray r1"></i><i class="uwray r2"></i><i class="uwray r3"></i>`;for(let i=0;i<34;i++){const z=R(5,18);h+=`<i class="bub" style="left:${R(0,100)}%;width:${z}px;height:${z}px;animation-duration:${R(9,20)}s,${R(2,4)}s;animation-delay:${-R(0,20)}s,${-R(0,4)}s"></i>`;}
+    for(let i=0;i<7;i++)h+=`<span class="fish ${i%2?"rev":""}" style="top:${R(12,82)}%;font-size:${R(26,50)}px;animation-duration:${R(28,55)}s;animation-delay:${-R(0,55)}s">${["🐠","🐟","🐡","🐠","🦈","🐟","🐢"][i]}</span>`;
+    h+=`<span class="beach" style="left:4%;bottom:0;font-size:60px">🪸</span><span class="beach" style="right:9%;bottom:0;font-size:52px">🌿</span><span class="beach" style="left:46%;bottom:0;font-size:34px">🐚</span>`;}
+  if(t==="regen"){h+=`<i class="fog"></i>`;for(let i=0;i<110;i++)h+=`<i class="rain" style="left:${R(-5,105)}%;height:${R(40,95)}px;animation-duration:${R(.45,.9)}s;animation-delay:${-R(0,1)}s;opacity:${R(.25,.6)}"></i>`;
+    for(let i=0;i<16;i++){const z=R(5,11);h+=`<i class="rdrop" style="left:${R(0,100)}%;top:${R(0,90)}%;width:${z}px;height:${z*1.25}px;animation-duration:${R(7,16)}s;animation-delay:${-R(0,16)}s"></i>`;}h+=`<i class="flash"></i>`;}
+  if(t==="kamin"){h+=`<i class="fireglow"></i>`;for(let i=0;i<46;i++){const z=R(2,6);h+=`<i class="ember" style="left:${R(10,90)}%;width:${z}px;height:${z}px;animation-duration:${R(5,12)}s,${R(1.5,3)}s;animation-delay:${-R(0,12)}s,${-R(0,3)}s"></i>`;}
+    h+=`<div class="flames"><b></b><b></b><b></b><b></b><b></b></div>`;}
+  if(t==="berge"){h+=`<i class="msun"></i><i class="mtn m1"></i><i class="mtn m2"></i><i class="mtn m3"></i><i class="mfog f1"></i><i class="mfog f2"></i>`;
+    for(let i=0;i<5;i++)h+=`<i class="bird" style="top:${R(10,32)}%;animation-duration:${R(26,44)}s;animation-delay:${-R(0,44)}s;transform:scale(${R(.5,1)})"></i>`;}
+  if(t==="laternen"){for(let i=0;i<50;i++){const z=R(1,2.4);h+=`<i class="st" style="left:${R(0,100)}%;top:${R(0,60)}%;width:${z}px;height:${z}px;animation-duration:${R(1.5,4.5)}s;animation-delay:${-R(0,4)}s"></i>`;}
+    for(let i=0;i<22;i++){const z=R(.55,1.25);h+=`<i class="lant" style="left:${R(0,96)}%;--z:${z};animation-duration:${R(22,46)}s,${R(3,6)}s;animation-delay:${-R(0,46)}s,${-R(0,6)}s"></i>`;}h+=`<i class="lakeglow"></i>`;}
   fx.innerHTML=h;};
 const FT=(name,mime)=>{const n=String(name||"").toLowerCase(),m=String(mime||"");if(/pdf/.test(m)||n.endsWith(".pdf"))return["📕","PDF"];if(/word|opendocument\.text|msword/.test(m)||/\.(docx?|odt|rtf)$/.test(n))return["📘","Word"];if(/sheet|excel|csv/.test(m)||/\.(xlsx?|ods|csv)$/.test(n))return["📗","Tabelle"];if(/presentation|powerpoint/.test(m)||/\.(pptx?|odp|key)$/.test(n))return["📙","Präsentation"];if(m.startsWith("video/"))return["🎬","Video"];if(m.startsWith("audio/"))return["🎵","Audio"];if(m.startsWith("image/"))return["🖼️","Bild"];if(/zip|rar|7z/.test(m+n))return["📦","Archiv"];if(m.startsWith("text/"))return["📄","Text"];return["📎","Datei"];};
 const fsize=b=>b>1048576?(b/1048576).toFixed(1).replace(".",",")+" MB":Math.max(1,Math.round(b/1024))+" KB";
@@ -971,14 +1033,17 @@ function teacherHome(folder){
    ${folder?"":`<label style="font-weight:800;display:block;margin-top:12px">Ordner</label><select id="nfo" style="font:16px Inter;padding:8px 10px;border-radius:10px;border:2px solid var(--line)"><option value="">📂 ohne Ordner</option>${fs.map(f=>`<option>${esc(f)}</option>`).join("")}</select>`}
    <label style="font-weight:800;display:block;margin-top:12px">Sprache / Rechtschreibprüfung</label><select id="nlang" style="font:16px Inter;padding:8px 10px;border-radius:10px;border:2px solid var(--line)"><option value="de">🇩🇪 Deutsch</option><option value="en">🇬🇧 Englisch</option></select>
    <label style="font-weight:800;display:block;margin-top:12px">Ansicht</label><div class="chooser" id="nl">${LAYOUTS.map(([k,t,s2],i)=>`<button data-l="${k}" aria-pressed="${i===0}"><b>${t}</b><small>${s2}</small></button>`).join("")}</div>
-   <label style="font-weight:800;display:block;margin-top:12px">Hintergrund</label><div class="thsw" id="nth">${THEMES.map(([k,t,bg],i)=>`<button data-t="${k}" style="background:${bg}" aria-pressed="${i===0}">${t}</button>`).join("")}</div>
+   <label style="font-weight:800;display:block;margin-top:12px">Hintergrund</label><div class="thsw" id="nth"><button data-t="farbe" class="farb" aria-pressed="false">🎨 Einfarbig</button>${THEMES.map(([k,t,bg],i)=>`<button data-t="${k}" style="background:${bg}" aria-pressed="${i===0}">${t}</button>`).join("")}</div>
+   <div class="nbg" id="nbg" hidden><b style="font-size:14px">Farbe:</b>${BGS.map((x,i)=>`<button class="sw" data-nbg="${x}" style="--c:${x}" aria-pressed="${i===0}" title="${x}"></button>`).join("")}<input type="color" id="nbgc" value="#5b4bd6" title="eigene Farbe"><small style="color:var(--mut)">Schlicht, ohne Animation und Klang</small></div>
    <div class="btns"><button class="btn go" id="mk"><span class="lb">📌 Board erstellen</span></button></div><div id="err" style="color:#c00;font-weight:700"></div></div>
   <p class="lede" style="font-size:14px;opacity:.7;margin-top:14px">Hinweis: Die Liste deiner Boards und Ordner wird auf diesem Gerät gespeichert.</p></div>`;
-  let lay="cols",th="galaxie";
+  let lay="cols",th="galaxie",nbg=BGS[0];
   $$("#nl [data-l]").forEach(b=>b.onclick=()=>{lay=b.dataset.l;$$("#nl [data-l]").forEach(x=>x.setAttribute("aria-pressed",x===b));});
-  $$("#nth [data-t]").forEach(b=>b.onclick=()=>{th=b.dataset.t;$$("#nth [data-t]").forEach(x=>x.setAttribute("aria-pressed",x===b));});
+  $$("#nth [data-t]").forEach(b=>b.onclick=()=>{th=b.dataset.t;$$("#nth [data-t]").forEach(x=>x.setAttribute("aria-pressed",x===b));$("#nbg").hidden=th!=="farbe";});
+  $$("#nbg [data-nbg]").forEach(b=>b.onclick=()=>{nbg=b.dataset.nbg;$$("#nbg [data-nbg]").forEach(x=>x.setAttribute("aria-pressed",x===b));});
+  $("#nbgc").oninput=ev=>{nbg=ev.target.value;$$("#nbg [data-nbg]").forEach(x=>x.setAttribute("aria-pressed",false));};
   $("#mk").onclick=async()=>{const title=$("#nt").value.trim()||"Unser Board",fo=folder||($("#nfo")?$("#nfo").value:""),lang=$("#nlang")?$("#nlang").value:"de";const mkb=$("#mk");mkb.disabled=true;mkb.classList.add("busy");mkb.querySelector(".lb").innerHTML='<i class="spin"></i>Board wird erstellt …';
-    const cfg={...(LW.load("pw-gast",0)?{noAI:true,check:false}:{}),title,desc:"",layout:lay,theme:th,lang,cols:[{id:rid("c"),title:""},{id:rid("c"),title:""},{id:rid("c"),title:""}],allowPost:true,showNames:true,likes:true,comments:true,locked:false,sort:"new"};
+    const cfg={...(LW.load("pw-gast",0)?{noAI:true,check:false}:{}),title,desc:"",layout:lay,theme:th,...(th==="farbe"?{bg:nbg}:{}),lang,cols:[{id:rid("c"),title:""},{id:rid("c"),title:""},{id:rid("c"),title:""}],allowPost:true,showNames:true,likes:true,comments:true,locked:false,sort:"new"};
     try{const j=await LW.tools("create",{kind:"board",config:cfg});const l=LW.load(MINE,[]);l.unshift({code:j.code,secret:j.secret,title,at:Date.now(),folder:fo||undefined});LW.save(MINE,l.slice(0,200));mkb.classList.remove("busy");mkb.classList.add("done");mkb.querySelector(".lb").textContent="✅ Fertig – los geht's!";await new Promise(r=>setTimeout(r,650));S.pop&&S.pop();location.hash="board/"+j.code;}
     catch(e){mkb.disabled=false;mkb.classList.remove("busy");mkb.querySelector(".lb").textContent="📌 Board erstellen";$("#err").textContent="⚠️ "+(e.message==="setup"?"Das Brian-Board braucht das Lerngalaxie-Script.":e.message);}};
   $$("[data-mv]").forEach(sel=>sel.onchange=()=>{const l=LW.load(MINE,[]),m=l.find(x=>x.code===sel.dataset.mv);if(!m)return;m.folder=sel.value||undefined;LW.save(MINE,l);toast(sel.value?"📁 nach „"+sel.value+"“ verschoben":"📂 aus dem Ordner genommen");teacherHome(folder);});
@@ -2429,6 +2494,11 @@ function ambPlay(theme){if(!AMB.on)return;if(!theme||theme==="farbe"){ambStop();
       every(5200,()=>{for(let i=0;i<3;i++)setTimeout(()=>burst("highpass",6800,3,.007,.11),i*130);},.5);
       break;}
     case "wald":case "herbst":noise("bandpass",350,.8,.035,[.06,.025,"g"]);every(3500,bird,.55);break;
+    case "unterwasser":noise("lowpass",220,.6,.06,[.07,.03,"g"]);pad([73.4,110,146.8],.018);every(900,()=>{for(let i=0;i<Math.floor(R(1,4));i++)tone(R(380,900),.12,.018,"sine",R(900,1500),i*R(.06,.14));},.6);every(9000,()=>tone(R(180,260),3,.012,"sine",R(140,200)),.35);break;
+    case "regen":noise("highpass",1800,.4,.05,[.13,.015,"g"]);noise("bandpass",800,.6,.03);every(1100,()=>tone(R(1800,3200),.05,.012,"sine",R(900,1400)),.5);every(16000,()=>burst("lowpass",120,.7,.09,4.5,60),.45);break;
+    case "kamin":noise("lowpass",160,.6,.07,[.25,.03,"g"]);every(140,()=>burst("bandpass",R(1500,4200),R(2,6),R(.01,.04),R(.02,.06)),.45);every(2600,()=>burst("bandpass",R(500,900),1,.05,.35),.35);break;
+    case "berge":noise("bandpass",420,.5,.03,[.04,.022,"g"]);every(4200,bird,.5);pad([196,246.9,293.7],.01);every(12000,()=>{[392,523.3,587.3].forEach((f,i)=>tone(f,2.5,.008,"sine",0,i*.3));},.4);break;
+    case "laternen":pad([130.8,196,261.6],.015);every(1600,()=>tone(PENTA[Math.floor(R(0,8))],2.8,.013,"triangle"),.6);every(5200,()=>tone(PENTA[Math.floor(R(3,8))]*2,3.5,.006,"sine"),.5);break;
     case "sunset":pad([110,138.6,164.8],.03);every(900,()=>{for(let i=0;i<3;i++)tone(4200,.03,.006,"sine",0,i*.05);},.35);break;
     case "kirsche":noise("bandpass",400,.7,.02,[.05,.015,"g"]);every(1800,()=>tone(PENTA[Math.floor(R(2,8))]*2,2.2,.012,"sine"),.55);break;
     case "bonbon":case "regenbogen":every(1300,()=>tone(PENTA[Math.floor(R(0,8))]*2,1.1,.012,"triangle"),.6);pad([261.6,329.6],.012);break;
