@@ -158,7 +158,7 @@
     var ttl = a.getAttribute("data-warp-title"), ico = a.getAttribute("data-warp-ico"), img = a.getAttribute("data-warp-img");
     var h3 = a.querySelector("h3"), ic = a.querySelector(".ico");
     if (!ttl && h3) ttl = h3.textContent.trim(); if (!ico && ic) ico = ic.textContent.trim();
-    if (isGalaxy(u)) { ttl = "Herr Jaegers Lerngalaxie" + (DEMO.test(u.pathname) ? " (Demo)" : ""); ico = ico || "🪐"; img = ""; }
+    if (isGalaxy(u)) { ttl = "Herrn Jaegers Lerngalaxie" + (DEMO.test(u.pathname) ? " (Demo)" : ""); ico = ico || "🪐"; img = ""; }
     var r = a.getBoundingClientRect();
     e.preventDefault();
     go(u.href, { ttl: ttl || clean(a.textContent) || "nächste Station", ico: ico || "🚀", img: img || "", x: r.left + r.width / 2, y: r.top + r.height / 2 });

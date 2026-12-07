@@ -1,5 +1,5 @@
 /* =====================================================================
-   Herr Jaegers Lerngalaxie – Timer (Kern + schwebendes Mini-Fenster)
+   Herrn Jaegers Lerngalaxie – Timer (Kern + schwebendes Mini-Fenster)
    Einbinden auf einer Seite:  <script src="/demo/timer-widget.js" defer></script>
    Der Timer-Zustand liegt im Browser (localStorage) und ist auf allen
    Seiten derselbe. Der Knopf erscheint auf Geräten, auf denen die
