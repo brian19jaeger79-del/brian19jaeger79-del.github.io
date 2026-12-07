@@ -786,6 +786,9 @@ body.selmode .fab{display:none}
 .home h1{line-height:1.18;padding:.04em .06em .16em 0;margin-bottom:0}
 .home h1.fh.tf-schwung{line-height:1.35}.home h1.fh.tf-pixel{line-height:1.45}
 .bhead h1{line-height:1.15;padding-bottom:.08em}
+/* Reiter oben, Seiten-Werkzeuge immer in einer eigenen Zeile darunter */
+.pages{flex-direction:column;align-items:flex-start;gap:8px}
+.pgtabs,.pgtools{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
 /* Nur-Ansicht */
 .qr-card.ro-card{border-color:rgba(110,231,183,.45);background:rgba(110,231,183,.07)}
 .qr-card.ro-card .qr-badge{background:rgba(110,231,183,.22);color:#b7f5d9}
@@ -1348,9 +1351,9 @@ const pageLabel=(p,i)=>{if((p.t||"").trim())return p.t.trim();if(p.c===B.code)re
 function syncPageTitle(title){const pg=pagesOf();if(!pg||!B.teacher)return;const me=pg.find(p=>p.c===B.code);if(!me||me.n===title)return;
   writeGroup(pg.map(p=>p.c===B.code?Object.assign({},p,{n:title}):p),[]).catch(()=>{});}
 function pagesBar(){const pg=pagesOf();if(!pg&&!B.teacher)return "";
-  return `<nav class="pages ${pg?"has":""}" aria-label="Seiten">${(pg||[]).map((p,i)=>p.c===B.code?`<span class="pg on" data-pc="${p.c}" aria-current="page"><span class="pgn">${i+1}</span>${esc(pageLabel(p,i))}</span>`:`<a class="pg" data-pc="${p.c}" href="${pageHref(p.c)}" draggable="false"><span class="pgn">${i+1}</span>${esc(pageLabel(p,i))}</a>`).join("")}
-   ${B.teacher&&pg?`<button class="pg tool" id="pgsync" title="Änderungen dieser Seite auf die anderen Seiten übertragen">🔄 Auf andere Seiten übertragen</button><button class="pg tool del" id="pgdel" title="Diese Seite aus dem Board entfernen">🗑 Seite entfernen</button>`:""}
-   ${B.teacher?`<button class="pg add" id="pgadd" title="Zweite Seite anlegen oder ein anderes Board verknüpfen"><span class="pgi">＋</span>${pg?"Seite hinzufügen / verwalten":"📑 Zweite Seite / Board verknüpfen"}</button>`:""}</nav>`;}
+  return `<nav class="pages ${pg?"has":""}" aria-label="Seiten">${pg?`<div class="pgtabs">`:""}${(pg||[]).map((p,i)=>p.c===B.code?`<span class="pg on" data-pc="${p.c}" aria-current="page"><span class="pgn">${i+1}</span>${esc(pageLabel(p,i))}</span>`:`<a class="pg" data-pc="${p.c}" href="${pageHref(p.c)}" draggable="false"><span class="pgn">${i+1}</span>${esc(pageLabel(p,i))}</a>`).join("")}${pg?`</div>`:""}
+   ${B.teacher?`<div class="pgtools">`:""}${B.teacher&&pg?`<button class="pg tool" id="pgsync" title="Änderungen dieser Seite auf die anderen Seiten übertragen">🔄 Auf andere Seiten übertragen</button><button class="pg tool del" id="pgdel" title="Diese Seite aus dem Board entfernen">🗑 Seite entfernen</button>`:""}
+   ${B.teacher?`<button class="pg add" id="pgadd" title="Zweite Seite anlegen oder ein anderes Board verknüpfen"><span class="pgi">＋</span>${pg?"Seite hinzufügen / verwalten":"📑 Zweite Seite / Board verknüpfen"}</button></div>`:""}</nav>`;}
 /* ---------- Spalten-Menü (⋯) ---------- */
 function colMenu(btn,c,cs){const old=$(".colpop");if(old){const same=old.dataset.for===btn.dataset.cmenu;old.remove();if(same)return;}
   const id=btn.dataset.cmenu,i=c.cols.findIndex(k=>k.id===id),col=c.cols[i],vis=col.vis||"w";
