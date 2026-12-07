@@ -69,6 +69,9 @@ h2{font:700 30px/1.2 Fraunces,serif;margin:34px 0 6px}
 .step b{display:block;font:700 19px Fraunces,serif;color:var(--gold)}
 .step span{font-size:15px;color:var(--mut)}
 .foot{margin-top:30px;color:var(--mut);font-size:15px;text-align:center}
+h2 .soon{font:700 15px "Nunito Sans",sans-serif;color:var(--gold);vertical-align:4px;margin-left:6px;white-space:nowrap}
+.soonbox{display:flex;gap:16px;align-items:center;padding:18px 20px;border-radius:20px;border:2px dashed rgba(255,211,107,.55);background:rgba(255,255,255,.05);margin-top:10px}
+.soonbox .bow{font-size:40px;filter:grayscale(.2)}.soonbox h3{margin:0 0 4px}.soonbox p{margin:0;opacity:.9}
 h2 small.opt{font:800 12px "Nunito Sans";letter-spacing:.15em;text-transform:uppercase;color:#2a1a08;background:var(--gold);border-radius:999px;padding:3px 10px;vertical-align:6px;margin-left:6px}
 [hidden]{display:none!important}.file.must{border-color:rgba(255,211,107,.6);box-shadow:0 0 0 2px rgba(255,211,107,.18),0 18px 40px -24px rgba(0,0,0,.7)}.files.two{grid-template-columns:repeat(2,1fr)}
 .steps.five{grid-template-columns:repeat(5,1fr)}.step.gift{border-color:rgba(255,211,107,.6);background:rgba(255,211,107,.08)}
@@ -134,7 +137,9 @@ h2 small.opt{font:800 12px "Nunito Sans";letter-spacing:.15em;text-transform:upp
     </article>
   </div>
 
-  <h2>🎓 In der Fortbildung: die Unterlagen</h2>
+  <h2>🎓 In der Fortbildung: die Unterlagen <span class="soon" data-soon>(wird am 15.12. freigeschaltet)</span></h2>
+  <div class="soonbox" data-soon><div class="bow">🔒</div><div><h3>Noch etwas Geduld …</h3><p>Präsentation, Handout und Vorlagen-Paket gibt's ab dem <b>15. Dezember</b> – dann gehen wir das in der Fortbildung gemeinsam durch. Bis dahin reicht die Einrichtung oben. 🙂</p></div></div>
+  <div data-later hidden>
   <p class="lede">Alles, was ihr in der Fortbildung braucht – zum Ansehen und Herunterladen.</p>
   <div class="files">
     <article class="file">
@@ -160,9 +165,11 @@ h2 small.opt{font:800 12px "Nunito Sans";letter-spacing:.15em;text-transform:upp
         <div class="btns"><a class="btn" href="Vorlagen-Paket.zip" download>⬇ Herunterladen</a></div></div>
     </article>
   </div>
+  </div>
 
-  <h2 id="bonus">🎁 Zum Schluss: Eure eigene Lerngalaxie</h2>
-  <div class="giftbox" id="gift">
+  <h2 id="bonus">🎁 Zum Schluss: Eure eigene Lerngalaxie <span class="soon" data-soon>(wird am 15.12. freigeschaltet)</span></h2>
+  <div class="soonbox" data-soon><div class="bow">🎁</div><div><h3>Noch eingepackt …</h3><p>Das Geschenk gibt's zum Schluss der Fortbildung – ab dem <b>15. Dezember</b> könnt ihr es hier mit dem Codewort auspacken.</p></div></div>
+  <div class="giftbox" id="gift" data-later hidden>
     <div class="locked">
       <div class="bow">🎁</div>
       <div><h3>Noch eingepackt …</h3><p>Das Geschenk gibt's am Ende der Fortbildung – mit dem Codewort, das ihr dort bekommt.</p>
@@ -193,6 +200,10 @@ h2 small.opt{font:800 12px "Nunito Sans";letter-spacing:.15em;text-transform:upp
 </div>
 <script>
 (function(){
+  /* Unterlagen & Geschenk erst ab 15.12. sichtbar (Vorschau für Brian: ?vorschau) */
+  var UNLOCK=new Date("2026-12-15T00:00:00+01:00"),pv=false;
+  try{if(/[?&]vorschau\b/.test(location.search))localStorage.setItem("lw-fb-vorschau","1");pv=localStorage.getItem("lw-fb-vorschau")==="1";}catch(e){}
+  if(Date.now()>=UNLOCK||pv){document.querySelectorAll("[data-soon]").forEach(function(x){x.remove();});document.querySelectorAll("[data-later]").forEach(function(x){x.hidden=false;});}
   /* Geschenk: öffnet mit dem Codewort aus der Fortbildung – nach dem 2. Termin automatisch */
   var CODE="GALAXIE",OPEN_AFTER=new Date("2026-12-18T16:00:00+01:00"),g=document.getElementById("gift");
   var key="lw-fortbildung-geschenk";
