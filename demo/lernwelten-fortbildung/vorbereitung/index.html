@@ -65,6 +65,8 @@ code{background:rgba(255,255,255,.1);border-radius:6px;padding:1px 6px;font-size
 .btn.ok{background:linear-gradient(90deg,#5ce1a8,#2fbf86);color:#0d2a1c;box-shadow:0 6px 16px -8px rgba(92,225,168,.7)}
 .btn.sm{min-height:34px;padding:0 10px;font-size:13px;border-radius:10px}
 .link{display:inline-flex;margin-top:8px}
+.gate{margin-top:8px;padding:10px 12px;border-radius:12px;background:rgba(255,203,92,.16);border:2px solid rgba(255,203,92,.8);color:#fff3d6;font-size:15px}.gate b{color:#ffd76b}
+.check.nudge{animation:nudge .5s 2;border-color:#ffd76b;box-shadow:0 0 0 3px rgba(255,215,107,.45)}@keyframes nudge{0%,100%{transform:translateX(0)}25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
 .check{display:flex;gap:10px;align-items:flex-start;padding:10px 12px;border-radius:14px;border:1px solid var(--line);background:rgba(255,255,255,.04);cursor:pointer;margin-top:8px;font-weight:700}
 .check input{width:22px;height:22px;accent-color:#5ce1a8;margin-top:2px;flex:0 0 22px}
 .done-card{text-align:center}
@@ -192,17 +194,25 @@ code{background:rgba(255,255,255,.1);border-radius:6px;padding:1px 6px;font-size
       document.getElementById("fsub").textContent=all?"Mehr müsst ihr vorab nicht tun. Bringt zur Fortbildung mit:":"Es fehlt noch: "+need.filter(function(k){return!st.ck[k];}).map(function(k){return{claude:"Claude",github:"GitHub",google:"Google"}[k];}).join(", ")+" – tippt oben auf den Schritt. Bringt zur Fortbildung mit:";
       if(all&&!st.party){st.party=1;save();confetti();}}
     if(scroll)window.scrollTo({top:0,behavior:"smooth"});}
-  document.querySelectorAll("[data-next]").forEach(function(b){b.onclick=function(){show(Math.min(4,st.s+1),true);};});
+  var names={claude:"Claude-Konto",github:"GitHub-Konto",google:"Google-Konto"};
+  function gate(k){var c=steps[k].querySelector("[data-ck]");if(!c)return;var lab=c.closest(".check");
+    var n=steps[k].querySelector(".gate");if(!n){n=document.createElement("div");n.className="gate";lab.parentNode.insertBefore(n,lab.nextSibling);}
+    n.innerHTML="☝️ <b>Erst abhaken, dann geht's weiter:</b> Hast du dein "+names[c.dataset.ck]+" schon eingerichtet? Dann setz oben den Haken.";
+    lab.classList.remove("nudge");void lab.offsetWidth;lab.classList.add("nudge");
+    lab.scrollIntoView({behavior:"smooth",block:"center"});}
+  function firstOpen(t){for(var k=1;k<t&&k<4;k++)if(!st.ck[need[k-1]])return k;return -1;}
+  function go(t){var f=firstOpen(t);if(f<0){show(t,true);return;}if(f!==st.s)show(f,false);gate(f);}
+  document.querySelectorAll("[data-next]").forEach(function(b){b.onclick=function(){go(Math.min(4,st.s+1));};});
   document.querySelectorAll("[data-prev]").forEach(function(b){b.onclick=function(){show(Math.max(0,st.s-1),true);};});
-  dots.forEach(function(d){d.onclick=function(){show(+d.dataset.go,true);};});
-  document.querySelectorAll("[data-ck]").forEach(function(c){c.checked=!!st.ck[c.dataset.ck];c.onchange=function(){st.ck[c.dataset.ck]=c.checked;if(!c.checked)st.party=0;save();show(st.s);if(c.checked)toast("✅ Super – abgehakt!");};});
+  dots.forEach(function(d){d.onclick=function(){var t=+d.dataset.go;if(t<=st.s)show(t,true);else go(t);};});
+  document.querySelectorAll("[data-ck]").forEach(function(c){c.checked=!!st.ck[c.dataset.ck];c.onchange=function(){st.ck[c.dataset.ck]=c.checked;var g=c.closest(".step").querySelector(".gate");if(g&&c.checked)g.remove();if(!c.checked)st.party=0;save();show(st.s);if(c.checked)toast("✅ Super – abgehakt!");};});
   document.querySelectorAll("[data-copy]").forEach(function(b){b.onclick=function(){var t=b.parentNode.firstChild.textContent.trim();
     var done=function(){var o=b.textContent;b.textContent="✅ Kopiert";setTimeout(function(){b.textContent=o;},1500);toast("Jetzt in Claude einfügen: Strg/⌘ + V");};
     if(navigator.clipboard&&window.isSecureContext)navigator.clipboard.writeText(t).then(done,function(){prompt("Kopieren:",t);});else prompt("Kopieren:",t);};});
   var ai=document.getElementById("addr"),clean=function(v){return String(v||"").trim().toLowerCase().replace(/^https?:\/\//,"").replace(/\.github\.io.*$/,"").replace(/[^a-z0-9-]/g,"");};
   ai.value=st.addr||"";ai.oninput=function(){st.addr=clean(ai.value);save();show(st.s);};ai.onblur=function(){ai.value=st.addr||"";};
   var _show=show;show=function(i,sc){_show(i,sc);var a=st.addr,box=document.getElementById("myaddr");box.hidden=!a;if(a)document.getElementById("myaddrv").textContent=a+".github.io";};
-  show(st.s||0);
+  var f0=firstOpen(st.s||0);show(f0<0?(st.s||0):f0);
 })();
 </script>
 </body>
