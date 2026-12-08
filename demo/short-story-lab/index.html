@@ -43,7 +43,9 @@ input:focus,textarea:focus{outline:none;border-color:var(--fire)}
 .ok-box{background:#e4f5ea;color:#1d5e36;border-radius:12px;padding:10px 14px;margin:12px 0;font-weight:700}
 .tip{background:#fff1e3;border-radius:12px;padding:10px 14px}
 /* Stationsleiste */
-.rail{display:flex;gap:6px;overflow-x:auto;padding:10px 2px;margin-top:8px;scrollbar-width:none}
+.rail{display:flex;flex-direction:column;gap:6px;padding:10px 2px;margin-top:8px}
+.rail .rrow{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+.rail .rlab{flex:0 0 auto;min-width:74px;font:800 12px "Nunito Sans";letter-spacing:.04em;text-transform:uppercase;color:rgba(255,255,255,.55)}
 .rail button{flex:0 0 auto;display:flex;align-items:center;gap:6px;border:2px solid rgba(255,255,255,.18);background:rgba(255,255,255,.06);color:#fff;border-radius:999px;padding:7px 12px;font:800 14px "Nunito Sans";cursor:pointer;white-space:nowrap}
 .rail button.cur{background:var(--fire);border-color:var(--fire);color:#2a1204}
 .rail button.done{border-color:rgba(255,179,71,.6)}
@@ -498,7 +500,9 @@ function studentStart(msg){
     }catch(e){$("#m").innerHTML='<p class="err">'+(e.message==="setup"?"This page is not set up yet – please tell your teacher.":"Code not found – please check it.")+"</p>";$("#go").disabled=false;$("#go").textContent="Start the lab 🐉";}};
 }
 function rail(){
-  return `<div class="rail">${STATIONS.map((s,i)=>{const lock=!allowed(i)||i>S0.max;return `<button data-go="${i}" class="${i===S0.st?"cur":""} ${i<S0.max?"done":""} ${lock?"lock":""}">${lock&&!allowed(i)?"🔒":s.ico} ${s.t}</button>${s.cp?'<span class="cpd" title="Checkpoint">🚩</span>':""}`;}).join("")}</div>`;}
+  const btn=(s,i)=>{const lock=!allowed(i)||i>S0.max;return `<button data-go="${i}" class="${i===S0.st?"cur":""} ${i<S0.max?"done":""} ${lock?"lock":""}">${lock&&!allowed(i)?"🔒":s.ico} ${s.t}</button>${s.cp?'<span class="cpd" title="Checkpoint">🚩</span>':""}`;};
+  const ls=[...new Set(STATIONS.map(s=>s.ds))];
+  return `<div class="rail">${ls.map(d=>`<div class="rrow"><span class="rlab">Lesson ${d}</span>${STATIONS.map((s,i)=>s.ds===d?btn(s,i):"").join("")}</div>`).join("")}</div>`;}
 function head(i){const s=STATIONS[i];
   return `<div class="shead"><div><span class="badge ds">Lesson ${s.ds} · Station ${i+1}/${STATIONS.length}</span><h2 style="margin-top:8px">${s.ico} ${s.t}</h2><p class="mut" style="margin:0">${s.sub}</p></div><span class="time">⏱ about ${s.min} min</span></div>`;}
 function stopped(msg){storyFab(false);nextbar.hidden=true;clearInterval(pollT);app.innerHTML=`<h1>Short Story Lab: <span>The Dragon</span></h1><div class="card cp"><div class="big">${msg[0]}</div><h2>${msg[1]}</h2><p>${msg[2]}</p></div>`;}
