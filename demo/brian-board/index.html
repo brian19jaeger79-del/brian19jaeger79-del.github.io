@@ -751,6 +751,11 @@ body.selmode .card .menu{display:none}
 #selbar .sbdel:not(:disabled){background:#b42318;border-color:#b42318}
 #selbar .sbdone{background:#16a34a;border-color:#16a34a}
 #selbar .sbsep{width:1px;height:24px;background:rgba(255,255,255,.2)}
+
+.fab{background:linear-gradient(135deg,#ff9a3d,#ff4f8b);border:3px solid #fff;animation:fabPulse 1.8s ease-out infinite}
+.fab:hover{animation-play-state:paused}
+@keyframes fabPulse{0%{box-shadow:0 10px 28px rgba(0,0,0,.4),0 0 0 0 rgba(255,255,255,.85)}70%{box-shadow:0 10px 28px rgba(0,0,0,.4),0 0 0 22px rgba(255,255,255,0)}100%{box-shadow:0 10px 28px rgba(0,0,0,.4),0 0 0 0 rgba(255,255,255,0)}}
+@media(prefers-reduced-motion:reduce){.fab{animation:none}}
 body.selmode .fab{display:none}
 .cbtn{opacity:1!important}
 .col .ch .cmore{width:32px;height:28px;border-radius:9px;background:rgba(255,255,255,.92);color:#1d1b2f;font:900 17px/1 Inter,sans-serif;letter-spacing:1px;box-shadow:0 2px 6px rgba(0,0,0,.15);transition:transform .12s,background .15s}
@@ -862,6 +867,7 @@ const THEMES=[["galaxie","🌌 Galaxie","linear-gradient(135deg,#120d2e,#3b2a8a)
  ["essen","🍕 Essen & Snacks","linear-gradient(135deg,#ff7a45,#ffb347,#ff5e62)"],["musik","🎵 Musik & Bühne","linear-gradient(180deg,#0d0a1f,#3a1060 60%,#ff2e88)"],["stadt","🏙️ Großstadt bei Nacht","linear-gradient(180deg,#0b1030,#27306b 60%,#ff9e5e)"],["strand","🏖️ Strand & Sommer","linear-gradient(180deg,#7fd8ff,#bff0ff 55%,#ffe3a3)"],["london","🇬🇧 London","linear-gradient(180deg,#1d2b4f,#4a5d8a 60%,#f2a65a)"],["herbst","🍂 Herbstwald","linear-gradient(160deg,#ffb347,#d9662b 55%,#7a3b1d)"],
  ["unterwasser","🐠 Unterwasserwelt","linear-gradient(180deg,#0b5f8a,#063a5c 55%,#021a2e)"],["regen","🌧️ Regen am Fenster","linear-gradient(180deg,#2b3a4f,#1a2433 60%,#121821)"],["kamin","🔥 Kaminfeuer","linear-gradient(180deg,#1e0f0a,#3d1a0d 60%,#a8431a)"],
  ["berge","🏔️ Berge im Morgennebel","linear-gradient(180deg,#a85a72,#d48a7c 45%,#5c6c9c)"],["laternen","🏮 Lichterfest","linear-gradient(180deg,#0a0f2c,#1c1650 60%,#5a2a5e)"]];
+THEMES.sort((a,b)=>a[1].replace(/^[^A-Za-zÄÖÜäöü]+/,"").localeCompare(b[1].replace(/^[^A-Za-zÄÖÜäöü]+/,""),"de"));
 const LAYOUTS=[["cols","🗂️ Spalten","wie TaskCards – Karten in Reitern/Spalten"],["free","📌 Pinnwand frei","Karten frei verschieben & verbinden"],["mind","🧠 Mindmap","Thema in der Mitte, Äste nach außen"],["grid","🧱 Kachel-Wand","alle Karten als Kacheln (Brainstorming)"],["time","⏳ Zeitstrahl","Karten nacheinander auf einer Zeitleiste"],["map","🗺️ Weltkarte","Karten auf der Weltkarte anpinnen"]];
 const MINE="pw-mine",TOK=(()=>{let t=LW.load("pw-tok",null);if(!t){t="t"+Date.now().toString(36)+Math.random().toString(36).slice(2,10);LW.save("pw-tok",t);}return t;})();
 const rid=p=>p+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
@@ -1033,7 +1039,7 @@ function teacherHome(folder){
    ${folder?"":`<label style="font-weight:800;display:block;margin-top:12px">Ordner</label><select id="nfo" style="font:16px Inter;padding:8px 10px;border-radius:10px;border:2px solid var(--line)"><option value="">📂 ohne Ordner</option>${fs.map(f=>`<option>${esc(f)}</option>`).join("")}</select>`}
    <label style="font-weight:800;display:block;margin-top:12px">Sprache / Rechtschreibprüfung</label><select id="nlang" style="font:16px Inter;padding:8px 10px;border-radius:10px;border:2px solid var(--line)"><option value="de">🇩🇪 Deutsch</option><option value="en">🇬🇧 Englisch</option></select>
    <label style="font-weight:800;display:block;margin-top:12px">Ansicht</label><div class="chooser" id="nl">${LAYOUTS.map(([k,t,s2],i)=>`<button data-l="${k}" aria-pressed="${i===0}"><b>${t}</b><small>${s2}</small></button>`).join("")}</div>
-   <label style="font-weight:800;display:block;margin-top:12px">Hintergrund</label><div class="thsw" id="nth"><button data-t="farbe" class="farb" aria-pressed="false">🎨 Einfarbig</button>${THEMES.map(([k,t,bg],i)=>`<button data-t="${k}" style="background:${bg}" aria-pressed="${i===0}">${t}</button>`).join("")}</div>
+   <label style="font-weight:800;display:block;margin-top:12px">Hintergrund</label><div class="thsw" id="nth"><button data-t="farbe" class="farb" aria-pressed="false">🎨 Einfarbig</button>${THEMES.map(([k,t,bg],i)=>`<button data-t="${k}" style="background:${bg}" aria-pressed="${k==="galaxie"}">${t}</button>`).join("")}</div>
    <div class="nbg" id="nbg" hidden><b style="font-size:14px">Farbe:</b>${BGS.map((x,i)=>`<button class="sw" data-nbg="${x}" style="--c:${x}" aria-pressed="${i===0}" title="${x}"></button>`).join("")}<input type="color" id="nbgc" value="#5b4bd6" title="eigene Farbe"><small style="color:var(--mut)">Schlicht, ohne Animation und Klang</small></div>
    <div class="btns"><button class="btn go" id="mk"><span class="lb">📌 Board erstellen</span></button></div><div id="err" style="color:#c00;font-weight:700"></div></div>
   <p class="lede" style="font-size:14px;opacity:.7;margin-top:14px">Hinweis: Die Liste deiner Boards und Ordner wird auf diesem Gerät gespeichert.</p></div>`;
