@@ -9,7 +9,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&family=Playfair+Display:wght@700&family=Permanent+Marker&family=Pacifico&family=Bungee&family=Press+Start+2P&family=Fredoka:wght@500;600;700&family=Inter:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
 <style>
 /* VOICE: bunte Ideenwerkstatt – alle pinnen mit, nichts geht verloren
-   IDEA: Pinnwand wie Padlet/TaskCards: Spalten, freie Wand mit Verbindungen, Mindmap, Kachel-Wand – live für die ganze Klasse
+   IDEA: Pinnwand wie Padlet/TaskCards: Spalten, freie Wand mit Verbindungen, Mindmap, Blog – live für die ganze Klasse
    COLOUR/TYPE: wählbare Hintergründe (Kork, Tafel, Galaxie, Sonnenuntergang, Papier, Ozean), Pastell-Karten; var(--fh) + Inter */
 :root{--ink:#24203a;--mut:#6e6a85;--line:#e6e1f2;--acc:#ff6b4a;--acc2:#7a5cff;--card:#fff;--hdr:#fff;--hdrmut:rgba(255,255,255,.8)}
 *{box-sizing:border-box;min-width:0}
@@ -76,11 +76,37 @@ body.th-winter{background:linear-gradient(180deg,#0b1d3a 0%,#1e3f73 60%,#5b86c5 
 #bgfx .snow{position:absolute;top:-20px;border-radius:50%;background:#fff;box-shadow:0 0 6px rgba(255,255,255,.8);animation:snow linear infinite}
 @keyframes snow{0%{transform:translate(0,0)}25%{transform:translate(18px,28vh)}50%{transform:translate(-12px,56vh)}75%{transform:translate(14px,84vh)}100%{transform:translate(0,112vh)}}
 #bgfx .hills{position:absolute;left:-5%;right:-5%;bottom:-8vh;height:22vh;background:radial-gradient(60% 100% at 25% 100%,#eef5ff 60%,transparent 61%),radial-gradient(55% 90% at 75% 100%,#dfeaff 60%,transparent 61%)}
-#bgfx .xmas{position:absolute;left:0;right:0;bottom:0;width:100%;height:34vh;pointer-events:none}
+#bgfx .xmas{position:absolute;bottom:0;height:34vh;max-width:47vw;pointer-events:none;overflow:hidden}
+#bgfx .xmas.l{left:0;aspect-ratio:330/290}#bgfx .xmas.r{right:0;aspect-ratio:290/290}
 #bgfx .xmas .xl{animation:tw 2.2s ease-in-out infinite alternate}
 #bgfx .xmas .xl:nth-of-type(2n){animation-delay:-.7s;animation-duration:2.7s}
 #bgfx .xmas .xl:nth-of-type(3n){animation-delay:-1.3s;animation-duration:1.9s}
 #bgfx .xmas .xstar{transform-box:fill-box;transform-origin:center;animation:tw 2.5s ease-in-out infinite alternate}
+/* --- Winterzauber 2 (Weihnachten) --- */
+body.th-weihnacht{background:radial-gradient(1000px 420px at 50% 112%,rgba(255,170,90,.38),transparent 65%),linear-gradient(180deg,#081230 0%,#1b2457 50%,#3a2a66 80%,#6a2f4a 100%) fixed}
+#bgfx .moon{position:absolute;top:9vh;right:9vw;width:13vh;height:13vh;border-radius:50%;background:radial-gradient(circle at 38% 36%,#fffdf0,#fff1c2 55%,#f2d58a);box-shadow:0 0 50px 18px rgba(255,236,170,.28),0 0 120px 50px rgba(255,220,150,.12)}
+#bgfx .moon::after{content:"";position:absolute;left:24%;top:52%;width:16%;height:16%;border-radius:50%;background:rgba(214,186,120,.45);box-shadow:3.2vh -2.6vh 0 -.4vh rgba(214,186,120,.35),1.6vh 1.4vh 0 -.6vh rgba(214,186,120,.3)}
+#bgfx .gar{position:absolute;left:0;top:0;width:100%;height:46px;overflow:visible}
+#bgfx .bulb{position:absolute;width:10px;height:15px;margin-left:-5px;border-radius:50% 50% 46% 46%;background:currentColor;box-shadow:0 0 12px 4px currentColor;animation:bulb 1.7s ease-in-out infinite alternate}
+#bgfx .bulb::before{content:"";position:absolute;left:2px;top:-4px;width:6px;height:5px;border-radius:1px;background:#3b3f4a}
+@keyframes bulb{from{opacity:.3;box-shadow:0 0 3px 1px currentColor}to{opacity:1;box-shadow:0 0 14px 5px currentColor}}
+#bgfx .sleigh{position:absolute;top:15vh;left:-420px;width:min(380px,42vw);opacity:.95;filter:drop-shadow(0 0 8px rgba(255,220,140,.55));animation:sleigh 34s linear infinite;animation-delay:-9s}
+@keyframes sleigh{0%{translate:0 0}25%{translate:40vw -3vh}50%{translate:80vw 1vh}75%{translate:120vw -2vh}100%{translate:calc(100vw + 900px) 0}}
+#bgfx .sleigh .spark{animation:tw 1s ease-in-out infinite alternate}
+#bgfx .xm2{position:absolute;bottom:0;height:38vh;max-width:47vw;pointer-events:none}
+#bgfx .xm2.l{left:0;aspect-ratio:420/360}#bgfx .xm2.r{right:0;aspect-ratio:440/360}
+#bgfx .xm2 .xl{animation:tw 2.2s ease-in-out infinite alternate}
+#bgfx .xm2 .xl:nth-of-type(2n){animation-delay:-.7s;animation-duration:2.7s}
+#bgfx .xm2 .xl:nth-of-type(3n){animation-delay:-1.3s;animation-duration:1.9s}
+#bgfx .xm2 .xstar{transform-box:fill-box;transform-origin:center;animation:starspin 3s ease-in-out infinite alternate}
+@keyframes starspin{from{transform:scale(.92) rotate(-6deg);filter:brightness(1)}to{transform:scale(1.08) rotate(6deg);filter:brightness(1.35)}}
+#bgfx .xm2 .win{animation:winglow 3.5s ease-in-out infinite alternate}
+#bgfx .xm2 .win:nth-of-type(2n){animation-delay:-1.6s}
+@keyframes winglow{from{opacity:.78}to{opacity:1}}
+#bgfx .xm2 .smk{transform-box:fill-box;transform-origin:center;animation:smoke 6s ease-out infinite;opacity:0}
+#bgfx .xm2 .smk:nth-of-type(2){animation-delay:-2s}#bgfx .xm2 .smk:nth-of-type(3){animation-delay:-4s}
+@keyframes smoke{0%{transform:translate(0,0) scale(.6);opacity:0}15%{opacity:.55}100%{transform:translate(26px,-90px) scale(2.2);opacity:0}}
+#bgfx .snowbank{position:absolute;left:-5%;right:-5%;bottom:-7vh;height:17vh;background:radial-gradient(60% 100% at 22% 100%,#f4f8ff 60%,transparent 61%),radial-gradient(55% 90% at 78% 100%,#e6eeff 60%,transparent 61%),radial-gradient(40% 70% at 50% 100%,#edf3ff 60%,transparent 61%)}
 body.th-kirsche{background:linear-gradient(160deg,#fff0f6 0%,#ffd1e3 50%,#f7a9c8 100%) fixed;--hdr:#5a2348;--hdrmut:#7d4b6b}
 body.th-kirsche .bhead h1,body.th-kirsche .col .ch h2{text-shadow:none}
 #bgfx .petal{position:absolute;top:-30px;border-radius:70% 0 70% 0;background:linear-gradient(135deg,#ffc2d6,#ff8fb3);opacity:.85;animation:petal linear infinite}
@@ -353,8 +379,8 @@ body.th-papier .col .ch h2{text-shadow:none}
 body.th-papier .addc{border-color:rgba(122,92,255,.4);background:rgba(255,255,255,.6)}
 .addcol{flex:0 0 220px;border:2px dashed rgba(255,255,255,.7);background:rgba(255,255,255,.15);color:var(--hdr);border-radius:20px;padding:16px;font:700 17px var(--fh);cursor:pointer;min-height:90px}
 .dropmark{height:6px;border-radius:6px;background:var(--acc2);box-shadow:0 0 10px var(--acc2)}
-.grid{columns:280px;column-gap:16px}
-.grid .card{break-inside:avoid;margin-bottom:16px;display:block}
+.grid{max-width:880px;margin:0 auto;display:flex;flex-direction:column;gap:16px}
+.grid .card{margin:0;display:block;width:100%;box-sizing:border-box}
 .canvasWrap{position:relative;overflow:auto;height:calc(100vh - 180px);border-radius:18px;background:rgba(255,255,255,.06);box-shadow:inset 0 0 0 2px rgba(255,255,255,.18)}
 .canvasWrap.mapw{background:#7fc4ea}
 body.full .canvasWrap{height:calc(100vh - 110px)}
@@ -610,7 +636,7 @@ body{font-family:Inter,system-ui,sans-serif;-webkit-font-smoothing:antialiased;-
 .card .menu{border-radius:7px}
 .card .lp b{font:600 15px/1.3 var(--fh)}
 .card.mine{outline:1.5px dashed rgba(79,70,229,.5)}
-.grid{column-gap:14px}.grid .card{margin-bottom:14px}
+.grid{gap:16px}.grid .card{margin:0}
 .fab{width:60px;height:60px;font:500 32px/1 Inter,sans-serif;background:var(--acc2);box-shadow:0 10px 28px rgba(49,46,129,.45)}
 /* Werkzeugleisten */
 .ctb,.itb{font-family:Inter,sans-serif}
@@ -861,14 +887,14 @@ const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelecto
 /* ================= Daten & Grundlagen ================= */
 const COLORS=[["#ffffff","Weiß"],["#fff3a8","Gelb"],["#ffd6e0","Rosa"],["#cdf5df","Mint"],["#cfe8ff","Himmel"],["#e4dbff","Lavendel"],["#ffe0c2","Orange"],["#ffc9c2","Rot"]];
 const THEMES=[["galaxie","🌌 Galaxie","linear-gradient(135deg,#120d2e,#3b2a8a)"],["kork","📌 Kork","linear-gradient(135deg,#d6a46a,#b97f45)"],["tafel","🧑‍🏫 Tafel","linear-gradient(135deg,#3a6d53,#2f5d46)"],["sunset","🌅 Sonnenuntergang","linear-gradient(135deg,#ffd36e,#ff6b8b,#a764ff)"],["ozean","🌊 Ozean","linear-gradient(180deg,#5fd0ff,#2753b8)"],["papier","📄 Karopapier","linear-gradient(135deg,#fbfaf6,#e9e4ff)"],
- ["nordlicht","🌌 Nordlicht","linear-gradient(160deg,#020617,#0d5f5a 55%,#3b2a8a)"],["winter","❄️ Winterzauber","linear-gradient(180deg,#0b1d3a,#5b86c5)"],["kirsche","🌸 Kirschblüte","linear-gradient(160deg,#ffe4ef,#f9a8c9)"],
+ ["nordlicht","🌌 Nordlicht","linear-gradient(160deg,#020617,#0d5f5a 55%,#3b2a8a)"],["winter","❄️ Winterzauber","linear-gradient(180deg,#0b1d3a,#5b86c5)"],["weihnacht","🎄 Winterzauber 2","linear-gradient(180deg,#0a1430,#2a2a66 60%,#7a2f45)"],["kirsche","🌸 Kirschblüte","linear-gradient(160deg,#ffe4ef,#f9a8c9)"],
  ["wald","✨ Zauberwald","linear-gradient(160deg,#0b2a1c,#1f5a3a)"],["bonbon","🫧 Seifenblasen","linear-gradient(135deg,#ffd6f0,#d6e8ff,#d9ffe9)"],["regenbogen","🌈 Regenbogen","linear-gradient(90deg,#ff6b6b,#ffd36e,#5ce1a8,#5fd0ff,#b9a2ff)"],
  ["gaming","🎮 Videospiele","linear-gradient(180deg,#1a0638,#5b0f7a 60%,#ff3fa4)"],["autos","🏎️ Autos & Rennen","linear-gradient(180deg,#141821,#2b3140 60%,#e53935)"],["sport","⚽ Sport & Stadion","linear-gradient(180deg,#0c2440,#1f7a3a 55%,#2e9d4a)"],
  ["essen","🍕 Essen & Snacks","linear-gradient(135deg,#ff7a45,#ffb347,#ff5e62)"],["musik","🎵 Musik & Bühne","linear-gradient(180deg,#0d0a1f,#3a1060 60%,#ff2e88)"],["stadt","🏙️ Großstadt bei Nacht","linear-gradient(180deg,#0b1030,#27306b 60%,#ff9e5e)"],["strand","🏖️ Strand & Sommer","linear-gradient(180deg,#7fd8ff,#bff0ff 55%,#ffe3a3)"],["london","🇬🇧 London","linear-gradient(180deg,#1d2b4f,#4a5d8a 60%,#f2a65a)"],["herbst","🍂 Herbstwald","linear-gradient(160deg,#ffb347,#d9662b 55%,#7a3b1d)"],
  ["unterwasser","🐠 Unterwasserwelt","linear-gradient(180deg,#0b5f8a,#063a5c 55%,#021a2e)"],["regen","🌧️ Regen am Fenster","linear-gradient(180deg,#2b3a4f,#1a2433 60%,#121821)"],["kamin","🔥 Kaminfeuer","linear-gradient(180deg,#1e0f0a,#3d1a0d 60%,#a8431a)"],
  ["berge","🏔️ Berge im Morgennebel","linear-gradient(180deg,#a85a72,#d48a7c 45%,#5c6c9c)"],["laternen","🏮 Lichterfest","linear-gradient(180deg,#0a0f2c,#1c1650 60%,#5a2a5e)"]];
 THEMES.sort((a,b)=>a[1].replace(/^[^A-Za-zÄÖÜäöü]+/,"").localeCompare(b[1].replace(/^[^A-Za-zÄÖÜäöü]+/,""),"de"));
-const LAYOUTS=[["cols","🗂️ Spalten","wie TaskCards – Karten in Reitern/Spalten"],["free","📌 Pinnwand frei","Karten frei verschieben & verbinden"],["mind","🧠 Mindmap","Thema in der Mitte, Äste nach außen"],["grid","🧱 Kachel-Wand","alle Karten als Kacheln (Brainstorming)"],["time","⏳ Zeitstrahl","Karten nacheinander auf einer Zeitleiste"],["map","🗺️ Weltkarte","Karten auf der Weltkarte anpinnen"]];
+const LAYOUTS=[["cols","🗂️ Spalten","wie TaskCards – Karten in Reitern/Spalten"],["free","📌 Pinnwand frei","Karten frei verschieben & verbinden"],["mind","🧠 Mindmap","Thema in der Mitte, Äste nach außen"],["grid","📰 Blog","alle Beiträge untereinander in einer breiten Spalte in der Mitte"],["time","⏳ Zeitstrahl","Karten nacheinander auf einer Zeitleiste"],["map","🗺️ Weltkarte","Karten auf der Weltkarte anpinnen"]];
 const MINE="pw-mine",TOK=(()=>{let t=LW.load("pw-tok",null);if(!t){t="t"+Date.now().toString(36)+Math.random().toString(36).slice(2,10);LW.save("pw-tok",t);}return t;})();
 const rid=p=>p+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
 const toast=t=>{const d=document.createElement("div");d.className="toast";d.textContent=t;document.body.append(d);setTimeout(()=>d.remove(),2600);};
@@ -883,7 +909,7 @@ const setTheme=t=>{t=t||"galaxie";document.body.className=document.body.classNam
   if(t==="nordlicht"){h+=`<i class="aur a1"></i><i class="aur a2"></i><i class="aur a3"></i>`;for(let i=0;i<60;i++){const z=R(1,2.6);h+=`<i class="st" style="left:${R(0,100)}%;top:${R(0,70)}%;width:${z}px;height:${z}px;animation-duration:${R(1.5,4.5)}s;animation-delay:${-R(0,4)}s"></i>`;}}
   if(t==="winter"){for(let i=0;i<24;i++){const z=R(1.2,2.6);h+=`<i class="st" style="left:${R(0,100)}%;top:${R(0,48)}%;width:${z}px;height:${z}px;animation-duration:${R(2,5)}s;animation-delay:${-R(0,4)}s"></i>`;}
     for(let i=0;i<65;i++){const z=R(3,8.5);h+=`<i class="snow" style="left:${R(0,100)}%;width:${z}px;height:${z}px;animation-duration:${R(10,24)}s;animation-delay:${-R(0,24)}s;opacity:${R(.45,.92)}"></i>`;}
-    h+=`<i class="hills"></i><svg class="xmas" viewBox="0 0 1440 340" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+    h+=`<i class="hills"></i><svg class="xmas l" viewBox="40 52 330 290" preserveAspectRatio="xMinYMax meet" aria-hidden="true">
       <g fill="#123a3c"><path d="M58 310 L96 205 L134 310Z"/><path d="M68 250 L96 170 L124 250Z"/><path d="M78 200 L96 142 L114 200Z"/>
         <path d="M128 320 L176 182 L224 320Z"/><path d="M140 245 L176 144 L212 245Z"/><path d="M154 185 L176 112 L198 185Z"/>
         <path d="M230 322 L262 232 L294 322Z"/><path d="M240 272 L262 204 L284 272Z"/>
@@ -906,6 +932,70 @@ const setTheme=t=>{t=t||"galaxie";document.body.className=document.body.classNam
         <circle cx="-4" cy="-21" r="1.5" fill="#1b2638"/><circle cx="4" cy="-21" r="1.5" fill="#1b2638"/><path d="M0 -18 l11 2 l-11 3z" fill="#ff8c42"/>
         <rect x="-12" y="-31" width="24" height="4" rx="2" fill="#1b2638"/><rect x="-8" y="-42" width="16" height="12" rx="2" fill="#1b2638"/><rect x="-8" y="-34" width="16" height="3" fill="#e53935"/>
       </g>
+    </svg><svg class="xmas r" viewBox="1130 52 290 290" preserveAspectRatio="xMaxYMax meet" aria-hidden="true">
+      <g fill="#123a3c"><path d="M58 310 L96 205 L134 310Z"/><path d="M68 250 L96 170 L124 250Z"/><path d="M78 200 L96 142 L114 200Z"/>
+        <path d="M128 320 L176 182 L224 320Z"/><path d="M140 245 L176 144 L212 245Z"/><path d="M154 185 L176 112 L198 185Z"/>
+        <path d="M230 322 L262 232 L294 322Z"/><path d="M240 272 L262 204 L284 272Z"/>
+        <path d="M1140 322 L1176 226 L1212 322Z"/><path d="M1150 268 L1176 196 L1202 268Z"/>
+        <path d="M1210 318 L1266 160 L1322 318Z"/><path d="M1224 238 L1266 120 L1308 238Z"/><path d="M1240 174 L1266 86 L1292 174Z"/>
+        <path d="M1320 312 L1362 198 L1404 312Z"/><path d="M1332 250 L1362 162 L1392 250Z"/></g>
+      <g fill="#eef6ff" opacity=".92">
+        <path d="M96 142 L84 166 Q96 172 108 166Z"/><path d="M176 112 L160 146 Q176 154 192 146Z"/><path d="M148 186 Q176 198 204 186 L196 172 Q176 182 156 172Z"/>
+        <path d="M262 204 L249 230 Q262 236 275 230Z"/><path d="M1176 196 L1162 224 Q1176 230 1190 224Z"/>
+        <path d="M1266 86 L1248 124 Q1266 134 1284 124Z"/><path d="M1234 176 Q1266 190 1298 176 L1289 160 Q1266 172 1243 160Z"/><path d="M1362 162 L1347 192 Q1362 199 1377 192Z"/></g>
+      <g fill="#6b4226"><rect x="91" y="308" width="10" height="22"/><rect x="170" y="316" width="12" height="22"/><rect x="1259" y="314" width="14" height="24"/><rect x="1357" y="310" width="10" height="22"/></g>
+      <g>
+        <circle class="xl" cx="164" cy="176" r="4" fill="#ffd36e"/><circle class="xl" cx="188" cy="182" r="4" fill="#ff5d73"/><circle class="xl" cx="154" cy="222" r="4.2" fill="#6ee7ff"/><circle class="xl" cx="178" cy="232" r="4" fill="#ffd36e"/><circle class="xl" cx="198" cy="226" r="4" fill="#7bf7a8"/><circle class="xl" cx="148" cy="276" r="4.5" fill="#ff5d73"/><circle class="xl" cx="176" cy="284" r="4.5" fill="#6ee7ff"/><circle class="xl" cx="204" cy="274" r="4.5" fill="#ffd36e"/>
+        <circle class="xl" cx="1252" cy="152" r="4.5" fill="#ffd36e"/><circle class="xl" cx="1280" cy="160" r="4.5" fill="#ff5d73"/><circle class="xl" cx="1240" cy="206" r="4.5" fill="#6ee7ff"/><circle class="xl" cx="1268" cy="216" r="4.5" fill="#ffd36e"/><circle class="xl" cx="1294" cy="208" r="4.5" fill="#7bf7a8"/><circle class="xl" cx="1228" cy="266" r="5" fill="#ff5d73"/><circle class="xl" cx="1264" cy="278" r="5" fill="#ffd36e"/><circle class="xl" cx="1302" cy="264" r="5" fill="#6ee7ff"/>
+        <path class="xstar" d="M176 96 l3 8 8 3-8 3-3 8-3-8-8-3 8-3z" fill="#ffe580"/><path class="xstar" d="M1266 68 l4 10 10 4-10 4-4 10-4-10-10-4 10-4z" fill="#ffe580"/>
+      </g>
+      <g transform="translate(330 278)">
+        <circle cx="0" cy="30" r="22" fill="#f7fbff"/><circle cx="0" cy="2" r="16" fill="#f7fbff"/><circle cx="0" cy="-18" r="11" fill="#f7fbff"/>
+        <rect x="-12" y="-7" width="24" height="5" rx="2.5" fill="#e53935"/><path d="M6 -4 l7 12 l-5 2 l-6 -12z" fill="#e53935"/>
+        <circle cx="-4" cy="-21" r="1.5" fill="#1b2638"/><circle cx="4" cy="-21" r="1.5" fill="#1b2638"/><path d="M0 -18 l11 2 l-11 3z" fill="#ff8c42"/>
+        <rect x="-12" y="-31" width="24" height="4" rx="2" fill="#1b2638"/><rect x="-8" y="-42" width="16" height="12" rx="2" fill="#1b2638"/><rect x="-8" y="-34" width="16" height="3" fill="#e53935"/>
+      </g>
+    </svg>`;}
+  if(t==="weihnacht"){h+=`<i class="moon"></i>`;for(let i=0;i<55;i++){const z=R(1,2.6);h+=`<i class="st" style="left:${R(0,100)}%;top:${R(4,55)}%;width:${z}px;height:${z}px;animation-duration:${R(1.5,4.5)}s;animation-delay:${-R(0,4)}s"></i>`;}
+    for(let i=0;i<70;i++){const z=R(3,8);h+=`<i class="snow" style="left:${R(0,100)}%;width:${z}px;height:${z}px;animation-duration:${R(11,25)}s;animation-delay:${-R(0,25)}s;opacity:${R(.45,.92)}"></i>`;}
+    const SW=7,BC=["#ff4d5e","#ffd34d","#4dd8ff","#6dff9b","#ff8ae0","#ffa64d"];let w="";for(let k=0;k<SW;k++){const a=k*1440/SW,b=(k+1)*1440/SW;w+=`M${a} 4 Q${(a+b)/2} 58 ${b} 4 `;}
+    h+=`<svg class="gar" viewBox="0 0 1440 46" preserveAspectRatio="none" aria-hidden="true"><path d="${w}" fill="none" stroke="#1d3b2a" stroke-width="3" vector-effect="non-scaling-stroke"/></svg>`;
+    const NB=56;for(let k=0;k<NB;k++){const x=(k+.5)/NB,tt=(x*SW)%1,y=4+54*tt*(1-tt);h+=`<i class="bulb" style="left:${x*100}%;top:${y}px;color:${BC[k%BC.length]};animation-delay:${-R(0,1.7)}s;animation-duration:${R(1.2,2.2)}s"></i>`;}
+    h+=`<svg class="sleigh" viewBox="0 0 380 90" aria-hidden="true"><g fill="#ffd98a">
+      <g class="spark"><circle cx="-6" cy="58" r="2"/><circle cx="-22" cy="50" r="1.5"/><circle cx="-38" cy="62" r="1.8"/><circle cx="-54" cy="54" r="1.3"/></g>
+      <path d="M8 52 Q10 74 34 74 L92 74 Q104 74 108 64 L112 54 Q100 60 88 58 L80 40 L22 40 Z"/><path d="M14 80 L104 80 Q116 80 118 70" stroke="#ffd98a" stroke-width="3" fill="none"/><path d="M30 74 L28 80 M86 74 L88 80" stroke="#ffd98a" stroke-width="3"/>
+      <rect x="22" y="24" width="20" height="18" rx="3" fill="#ff6b6b"/><rect x="30" y="24" width="4" height="18" fill="#ffe7a0"/>
+      <circle cx="62" cy="28" r="14" fill="#ff5a5a"/><circle cx="64" cy="16" r="8" fill="#ffe2c4"/><path d="M56 12 Q64 -4 76 10 Z" fill="#ff5a5a"/><circle cx="77" cy="10" r="3" fill="#fff"/><path d="M58 18 Q64 30 72 18 Z" fill="#fff"/>
+      <path d="M112 56 L150 50 L190 52 L230 50 L270 52 L300 48" stroke="#ffd98a" stroke-width="1.5" fill="none"/></g>
+      ${[150,210,270,330].map((x,n)=>`<g fill="#e9b872" transform="translate(${x} ${n===3?36:44})"><path d="M-18 6 Q0 -4 18 4 L20 14 L-16 14 Z"/><path d="M-14 13 L-20 30 M-8 13 L-6 30 M10 13 L6 30 M16 13 L22 28" stroke="#e9b872" stroke-width="3"/><path d="M16 4 L24 -10 L30 -8 L26 6 Z"/><circle cx="29" cy="-9" r="5"/><path d="M26 -14 L22 -26 M22 -20 L16 -24 M30 -14 L34 -26 M33 -21 L39 -24" stroke="#e9b872" stroke-width="2"/>${n===3?'<circle cx="34" cy="-8" r="2.6" fill="#ff3b3b"/>':""}</g>`).join("")}</svg>`;
+    h+=`<i class="snowbank"></i>
+    <svg class="xm2 l" viewBox="0 0 420 360" preserveAspectRatio="xMinYMax meet" aria-hidden="true">
+      <ellipse cx="200" cy="352" rx="230" ry="34" fill="#f4f8ff"/>
+      <rect x="188" y="300" width="26" height="34" fill="#6b4226"/>
+      <g fill="#14583a"><path d="M200 46 L250 130 Q226 124 200 132 Q174 124 150 130Z"/><path d="M200 92 L276 200 Q240 190 200 200 Q160 190 124 200Z"/><path d="M200 150 L300 270 Q252 258 200 270 Q148 258 100 270Z"/><path d="M200 210 L326 316 Q264 304 200 318 Q136 304 74 316Z"/></g>
+      <g fill="#1d7a4e" opacity=".55"><path d="M200 46 L222 130 Q210 128 200 132Z"/><path d="M200 92 L236 198 Q218 196 200 200Z"/><path d="M200 150 L246 266 Q222 264 200 270Z"/><path d="M200 210 L256 314 Q228 312 200 318Z"/></g>
+      <g fill="none" stroke="#ffd34d" stroke-width="3" opacity=".9"><path d="M162 124 Q200 150 240 118"/><path d="M140 190 Q200 222 262 184"/><path d="M118 258 Q200 296 286 252"/></g>
+      <g fill="#fff" opacity=".85"><path d="M168 128 Q200 118 232 128 Q214 132 200 130 Q186 132 168 128Z"/><path d="M134 196 Q200 182 266 196 Q232 202 200 200 Q168 202 134 196Z"/></g>
+      ${[[180,112,"#ff4d5e"],[222,106,"#4dd8ff"],[160,170,"#ffd34d"],[214,176,"#ff8ae0"],[248,160,"#ff4d5e"],[136,234,"#4dd8ff"],[184,240,"#ff4d5e"],[234,232,"#ffd34d"],[270,226,"#6dff9b"],[110,296,"#ffd34d"],[156,300,"#6dff9b"],[206,296,"#4dd8ff"],[252,302,"#ff4d5e"],[296,294,"#ffd34d"],[200,150,"#6dff9b"]].map(([x,y,c],n)=>`<circle class="xl" cx="${x}" cy="${y}" r="${n<5?6:7.5}" fill="${c}"/><circle cx="${x-2}" cy="${y-2}" r="2" fill="#fff" opacity=".7"/>`).join("")}
+      <path class="xstar" d="M200 18 l7 16 17 1-13 11 4 17-15-9-15 9 4-17-13-11 17-1z" fill="#ffe066"/>
+      <g><rect x="92" y="306" width="54" height="40" rx="3" fill="#e53950"/><rect x="114" y="306" width="10" height="40" fill="#ffd34d"/><rect x="92" y="320" width="54" height="9" fill="#ffd34d"/><path d="M119 306 Q104 288 112 300 Q100 296 119 306 Q138 288 128 300 Q140 296 119 306Z" fill="#ffd34d"/>
+        <rect x="150" y="318" width="38" height="28" rx="3" fill="#3aa0ff"/><rect x="165" y="318" width="8" height="28" fill="#fff"/><rect x="150" y="328" width="38" height="7" fill="#fff"/>
+        <rect x="236" y="300" width="60" height="46" rx="3" fill="#7a4dff"/><rect x="262" y="300" width="9" height="46" fill="#6dff9b"/><rect x="236" y="317" width="60" height="9" fill="#6dff9b"/><path d="M266 300 Q252 282 258 294 Q246 290 266 300 Q282 282 274 294 Q286 290 266 300Z" fill="#6dff9b"/>
+        <rect x="300" y="322" width="36" height="24" rx="3" fill="#ffb02e"/><rect x="314" y="322" width="7" height="24" fill="#e53950"/></g>
+      <g transform="translate(372 340)"><path d="M0 0 L0 -54 Q0 -70 14 -70 Q28 -70 28 -56" fill="none" stroke="#fff" stroke-width="9" stroke-linecap="round"/><path d="M0 0 L0 -54 Q0 -70 14 -70 Q28 -70 28 -56" fill="none" stroke="#e53950" stroke-width="9" stroke-linecap="round" stroke-dasharray="7 7"/></g>
+    </svg>
+    <svg class="xm2 r" viewBox="0 0 440 360" preserveAspectRatio="xMaxYMax meet" aria-hidden="true">
+      <rect x="40" y="226" width="150" height="110" fill="#8a4b3a"/><path d="M26 232 L115 156 L204 232Z" fill="#5a2e2a"/><path d="M22 234 Q60 222 115 152 Q170 222 208 234 Q200 244 186 238 Q150 246 115 236 Q80 246 44 238 Q30 244 22 234Z" fill="#f4f8ff"/>
+      <rect class="win" x="58" y="250" width="40" height="34" rx="3" fill="#ffcf6b"/><path d="M78 250 V284 M58 267 H98" stroke="#8a4b3a" stroke-width="3"/>
+      <rect x="124" y="268" width="38" height="68" rx="16" fill="#4a2a20"/><circle cx="143" cy="286" r="11" fill="none" stroke="#1d7a4e" stroke-width="6"/><path d="M137 296 L143 290 L149 296" fill="#e53950"/><circle cx="155" cy="306" r="2.4" fill="#ffd34d"/>
+      <rect x="214" y="196" width="200" height="140" fill="#3f5a8a"/><path d="M200 204 L314 112 L428 204Z" fill="#2b3a5c"/><path d="M196 206 Q250 190 314 108 Q378 190 432 206 Q420 218 404 210 Q360 220 314 208 Q268 220 224 210 Q208 218 196 206Z" fill="#f4f8ff"/>
+      <rect class="win" x="234" y="222" width="44" height="40" rx="3" fill="#ffd77a"/><rect class="win" x="350" y="222" width="44" height="40" rx="3" fill="#ffd77a"/><rect class="win" x="234" y="278" width="44" height="40" rx="3" fill="#ffc35a"/><rect class="win" x="350" y="278" width="44" height="40" rx="3" fill="#ffd77a"/>
+      <path d="M256 222 V262 M234 242 H278 M372 222 V262 M350 242 H394 M256 278 V318 M234 298 H278 M372 278 V318 M350 298 H394" stroke="#3f5a8a" stroke-width="3"/>
+      <rect x="356" y="128" width="24" height="44" fill="#7a3b2e"/><rect x="352" y="122" width="32" height="10" rx="4" fill="#f4f8ff"/>
+      <g fill="#d9e2f2" opacity=".7"><circle class="smk" cx="368" cy="118" r="9"/><circle class="smk" cx="368" cy="118" r="9"/><circle class="smk" cx="368" cy="118" r="9"/></g>
+      ${[0,1,2,3,4,5,6,7,8].map(k=>`<circle class="xl" cx="${206+k*27}" cy="${200+Math.sin(k)*3}" r="3.6" fill="${["#ff4d5e","#ffd34d","#4dd8ff","#6dff9b"][k%4]}"/>`).join("")}
+      <ellipse cx="220" cy="350" rx="260" ry="26" fill="#f4f8ff"/>
+      <g transform="translate(26 344)"><rect x="-3" y="-96" width="6" height="96" fill="#2b3140"/><rect x="-12" y="-118" width="24" height="24" rx="4" fill="#2b3140"/><rect class="win" x="-8" y="-114" width="16" height="16" rx="3" fill="#ffd77a"/><circle cx="0" cy="-106" r="22" fill="#ffd77a" opacity=".18"/><path d="M-12 -120 L0 -132 L12 -120Z" fill="#f4f8ff"/></g>
     </svg>`;}
   if(t==="kirsche"){for(let i=0;i<34;i++){const z=R(9,18);h+=`<i class="petal" style="left:${R(-10,100)}%;width:${z}px;height:${z*.7}px;animation-duration:${R(10,22)}s;animation-delay:${-R(0,22)}s"></i>`;}}
   if(t==="wald"){h+=`<i class="beam b1"></i><i class="beam b2"></i>`;for(let i=0;i<40;i++)h+=`<i class="fly" style="left:${R(0,100)}%;top:${R(10,100)}%;animation-duration:${R(6,14)}s,${R(1.5,4)}s;animation-delay:${-R(0,14)}s,${-R(0,4)}s"></i>`;}
@@ -2019,7 +2109,7 @@ function dragCols(st){
   });
 }
 
-/* ================= Layout: Kachel-Wand ================= */
+/* ================= Layout: Blog (eine breite Spalte) ================= */
 function rGrid(st){
   const cs=cards().sort((a,b)=>B.cfg.sort==="top"&&!B.nolk?(score(b.id)-score(a.id))||((b.data.at||b.time)-(a.data.at||a.time)):B.cfg.sort==="old"?(a.data.at||a.time)-(b.data.at||b.time):(b.data.at||b.time)-(a.data.at||a.time));
   st.innerHTML=cs.length?`<div class="grid">${cs.map(x=>cardHtml(x)).join("")}</div>`:`<div class="empty">Noch keine Karten. ${canPost()?"Tippe unten rechts auf ＋":""}</div>`;
@@ -2499,6 +2589,17 @@ function ambPlay(theme){if(!AMB.on)return;if(!theme||theme==="farbe"){ambStop();
       every(480,()=>{const seq=MEL[ph%MEL.length],f=seq[st++];if(f)playBox(f);if(st>=seq.length){st=0;ph++;}},1);
       every(5200,()=>{for(let i=0;i<3;i++)setTimeout(()=>burst("highpass",6800,3,.007,.11),i*130);},.5);
       break;}
+    case "weihnacht":{
+      noise("lowpass",260,.5,.008,[.05,.004,"g"]);
+      pad([98,146.8,196,246.9],.012,"sine");
+      const E=659.25,G=783.99,C=523.25,D=587.33,F=698.46;
+      const JB=[E,E,E,0,E,E,E,0,E,G,C,D,E,0,0,0,F,F,F,F,F,E,E,E,E,D,D,E,D,0,G,0,0,0,0,0,0,0,0,0];
+      let st=0;
+      const bell=(f)=>{tone(f,1.3,.017,"triangle");tone(f*2,.9,.006,"sine");tone(f*3.01,.5,.003,"sine");};
+      every(300,()=>{const f=JB[st++%JB.length];if(f)bell(f);},1);
+      every(600,()=>burst("highpass",7600,4,.004,.07),.9);
+      every(6400,()=>{for(let i=0;i<6;i++)setTimeout(()=>burst("highpass",R(6500,8200),4,.006,.09),i*90);},.45);
+      break;}
     case "wald":case "herbst":noise("bandpass",350,.8,.035,[.06,.025,"g"]);every(3500,bird,.55);break;
     case "unterwasser":noise("lowpass",220,.6,.06,[.07,.03,"g"]);pad([73.4,110,146.8],.018);every(900,()=>{for(let i=0;i<Math.floor(R(1,4));i++)tone(R(380,900),.12,.018,"sine",R(900,1500),i*R(.06,.14));},.6);every(9000,()=>tone(R(180,260),3,.012,"sine",R(140,200)),.35);break;
     case "regen":noise("highpass",1800,.4,.05,[.13,.015,"g"]);noise("bandpass",800,.6,.03);every(1100,()=>tone(R(1800,3200),.05,.012,"sine",R(900,1400)),.5);every(16000,()=>burst("lowpass",120,.7,.09,4.5,60),.45);break;
@@ -2530,7 +2631,7 @@ function ambBind(theme){const b=$("#amb");
   }else if(theme==="farbe")ambStop();}
 
 route();
-LW.help("Brian-Board – so geht's","Eine Pinnwand wie Padlet oder TaskCards – für Brainstorming, Ergebnissicherung, Linksammlungen und Mindmaps.",LW.steps([["Board anlegen","Ordner (z. B. Klasse) öffnen → Titel, Ansicht und Hintergrund wählen → „Board erstellen“. In der Board-Liste: „↪ Verschieben“ in einen anderen Ordner oder „⧉ Kopieren“ – z. B. dasselbe Board zusätzlich für eine andere Klasse."],["Teilen","Oben auf „Board teilen“: gemeinsame Pinnwand, eigener Beitrag oder Kopie – jeweils mit Link und großem QR-Code für den Beamer."],["Mitmachen","Teilnehmende scannen den QR-Code, geben ihren Vornamen ein und pinnen Karten: Text, Farbe, Link/YouTube, Bild."],["Gestalten","Über „Ansicht ▾“ jederzeit zwischen Spalten, freier Pinnwand, Mindmap und Kachel-Wand wechseln – die Karten bleiben erhalten."]])+`<h3>Ansichten</h3><ul><li><b>🗂️ Spalten:</b> wie TaskCards. Neue Boards starten mit leeren Spalten. Überschrift anklicken → Text tippen, darunter Schriftart, A−/A+, Schriftfarbe und Spaltenfarbe wählen. Spalten am Griff ⠿ ziehen = umsortieren; am rechten Rand ⇔ ziehen = breiter/schmaler. Karten per Ziehen umsortieren.</li><li><b>📌 Pinnwand frei:</b> Karten frei verschieben; als Lehrkraft mit „🔗 Verbinden“ zwei Karten antippen = Pfeil. Pfeil antippen → Richtung, gestrichelt, animiert, Farbe, Dicke, Beschriftung.</li><li><b>🧠 Mindmap:</b> Karten frei ziehen – auf eine andere Karte fallen lassen = dort anhängen. ＋ = neuer Ast. Ast antippen → gestalten wie Pfeile. „✨ Ordnen“ sortiert alles wieder automatisch.</li><li><b>🧱 Kachel-Wand:</b> alle Karten als Kacheln, neueste oder älteste zuerst.</li><li><b>⏳ Zeitstrahl:</b> Karten frei ziehen – die Abstände bestimmst du selbst. 📍 = Karte sitzt mit Punkt auf dem Zeitstrahl, 🎈 = Karte schwebt frei darüber oder darunter. ＋ an einer Karte = neue Karte daran hängen (gestrichelte Verbindung), ✂ löst sie wieder. Mit „➰ Verbinden“ beliebige Karten mit Pfeilen verbinden. Doppelklick nah an der Linie = neue Karte auf dem Zeitstrahl, weiter weg = freie Karte.</li><li><b>🗺️ Weltkarte:</b> startet mit der ganzen Welt; mit ＋/− oder zwei Fingern hineinzoomen. Doppelklick = Karte an dieser Stelle anpinnen.</li></ul><h3>Extras (Knopf „✨ Extras“)</h3><ul><li><b>🎲 Zufallskarte:</b> holt eine Karte groß auf den Beamer – der Verfasser stellt sie vor.</li><li><b>🙈 Verdeckt sammeln:</b> Alle anderen sehen nur ihre eigenen Karten. Mit „🎉 Aufdecken“ erscheinen alle gleichzeitig.</li><li><b>🖨️ Drucken / PDF</b> und <b>📄 Word-Datei:</b> alle Karten als Ergebnissicherung.</li><li><b>📲 Board teilen:</b> zwei getrennte QR-Codes – <b>🌐 Gesamtes Board</b> (alle sehen alles; auf Wunsch <b>ohne Namen</b>) und <b>✍️ Eigener Beitrag</b> (jeder sieht nur seine eigenen Karten, du siehst alle).</li><li><b>🙈 / 👁 auf jeder Karte:</b> einzelne Karten ab- oder aufdecken – oder oben alle auf einmal.</li><li><b>🎤 Aufnahme</b> und <b>✓ Sprachcheck</b> findest du beim Bearbeiten einer Karte.</li></ul><h3>Tipps</h3><ul><li><b>Ordner sortieren:</b> Ordner auf der Startseite einfach an eine andere Stelle ziehen.</li><li><b>Ordner gestalten:</b> Auf der Startseite mit der Maus über einen Ordner fahren → 🎨 (iPad: immer sichtbar). Symbol, Farbe, eigenes Bild, Schrift, Textfarbe und große Kachel wählen.</li><li><b>Board-Titel:</b> einfach oben auf den Titel klicken – umbenennen und Schriftart, Größe, Farbe (auch Farbverläufe), Effekt und Ausrichtung wählen.</li><li><b>Hintergründe:</b> unter ⚙️ Einstellungen – u. a. Galaxie, Sonnenuntergang, Videospiele, Autos, Sport, Essen, Musik, Großstadt, Strand (alle animiert).</li><li><b>⚙️ Einstellungen:</b> Arbeitsauftrag, Hintergrund, Likes/Kommentare, Namen, Board sperren.</li><li>Teilnehmende können nur ihre <b>eigenen</b> Karten bearbeiten, verschieben und löschen – du alle.</li><li>„⛶ Beamer“ blendet die Menüleiste aus.</li><li><b>Direkt bearbeiten:</b> In eine eigene Karte klicken und lostippen – unten erscheinen Kartenfarbe, Schriftart/-größe/-farbe der Überschrift, 📎 Bild/Datei, 🔗 Link, ➰ Verbinden, ⤢ großer Editor und ✓ Fertig. Daneben klicken speichert, Esc bricht ab.</li><li><b>Größe ändern:</b> Auf der freien Pinnwand und in der Mindmap an der Ecke unten rechts ziehen.</li><li><b>Zoomen & Verschieben:</b> zwei Finger auseinander/zusammen (iPad, Trackpad) oder Strg + Mausrad; leere Fläche ziehen = Ansicht verschieben.</li><li><b>Linien:</b> mit der Maus drüberfahren → „Bearbeiten“; anklicken → Richtung, gestrichelt, animiert, Farbe, Dicke, Text. 💾 schließt und speichert.</li><li><b>Hineinziehen:</b> Bilder, PDFs, Word-/PowerPoint-Dateien, Videos, Links oder Text einfach aufs Board ziehen (oder mit Strg+V einfügen) – an der Stelle, wo du loslässt. Dateien landen in deinem Google Drive (Ordner „Lerngalaxie – Brian-Board Uploads“) und bekommen eine Vorschau.</li><li>Bilder werden automatisch verkleinert.</li></ul>`);
+LW.help("Brian-Board – so geht's","Eine Pinnwand wie Padlet oder TaskCards – für Brainstorming, Ergebnissicherung, Linksammlungen und Mindmaps.",LW.steps([["Board anlegen","Ordner (z. B. Klasse) öffnen → Titel, Ansicht und Hintergrund wählen → „Board erstellen“. In der Board-Liste: „↪ Verschieben“ in einen anderen Ordner oder „⧉ Kopieren“ – z. B. dasselbe Board zusätzlich für eine andere Klasse."],["Teilen","Oben auf „Board teilen“: gemeinsame Pinnwand, eigener Beitrag oder Kopie – jeweils mit Link und großem QR-Code für den Beamer."],["Mitmachen","Teilnehmende scannen den QR-Code, geben ihren Vornamen ein und pinnen Karten: Text, Farbe, Link/YouTube, Bild."],["Gestalten","Über „Ansicht ▾“ jederzeit zwischen Spalten, freier Pinnwand, Mindmap und Blog wechseln – die Karten bleiben erhalten."]])+`<h3>Ansichten</h3><ul><li><b>🗂️ Spalten:</b> wie TaskCards. Neue Boards starten mit leeren Spalten. Überschrift anklicken → Text tippen, darunter Schriftart, A−/A+, Schriftfarbe und Spaltenfarbe wählen. Spalten am Griff ⠿ ziehen = umsortieren; am rechten Rand ⇔ ziehen = breiter/schmaler. Karten per Ziehen umsortieren.</li><li><b>📌 Pinnwand frei:</b> Karten frei verschieben; als Lehrkraft mit „🔗 Verbinden“ zwei Karten antippen = Pfeil. Pfeil antippen → Richtung, gestrichelt, animiert, Farbe, Dicke, Beschriftung.</li><li><b>🧠 Mindmap:</b> Karten frei ziehen – auf eine andere Karte fallen lassen = dort anhängen. ＋ = neuer Ast. Ast antippen → gestalten wie Pfeile. „✨ Ordnen“ sortiert alles wieder automatisch.</li><li><b>📰 Blog:</b> alle Beiträge untereinander in einer breiten Spalte in der Mitte, neueste oder älteste zuerst.</li><li><b>⏳ Zeitstrahl:</b> Karten frei ziehen – die Abstände bestimmst du selbst. 📍 = Karte sitzt mit Punkt auf dem Zeitstrahl, 🎈 = Karte schwebt frei darüber oder darunter. ＋ an einer Karte = neue Karte daran hängen (gestrichelte Verbindung), ✂ löst sie wieder. Mit „➰ Verbinden“ beliebige Karten mit Pfeilen verbinden. Doppelklick nah an der Linie = neue Karte auf dem Zeitstrahl, weiter weg = freie Karte.</li><li><b>🗺️ Weltkarte:</b> startet mit der ganzen Welt; mit ＋/− oder zwei Fingern hineinzoomen. Doppelklick = Karte an dieser Stelle anpinnen.</li></ul><h3>Extras (Knopf „✨ Extras“)</h3><ul><li><b>🎲 Zufallskarte:</b> holt eine Karte groß auf den Beamer – der Verfasser stellt sie vor.</li><li><b>🙈 Verdeckt sammeln:</b> Alle anderen sehen nur ihre eigenen Karten. Mit „🎉 Aufdecken“ erscheinen alle gleichzeitig.</li><li><b>🖨️ Drucken / PDF</b> und <b>📄 Word-Datei:</b> alle Karten als Ergebnissicherung.</li><li><b>📲 Board teilen:</b> zwei getrennte QR-Codes – <b>🌐 Gesamtes Board</b> (alle sehen alles; auf Wunsch <b>ohne Namen</b>) und <b>✍️ Eigener Beitrag</b> (jeder sieht nur seine eigenen Karten, du siehst alle).</li><li><b>🙈 / 👁 auf jeder Karte:</b> einzelne Karten ab- oder aufdecken – oder oben alle auf einmal.</li><li><b>🎤 Aufnahme</b> und <b>✓ Sprachcheck</b> findest du beim Bearbeiten einer Karte.</li></ul><h3>Tipps</h3><ul><li><b>Ordner sortieren:</b> Ordner auf der Startseite einfach an eine andere Stelle ziehen.</li><li><b>Ordner gestalten:</b> Auf der Startseite mit der Maus über einen Ordner fahren → 🎨 (iPad: immer sichtbar). Symbol, Farbe, eigenes Bild, Schrift, Textfarbe und große Kachel wählen.</li><li><b>Board-Titel:</b> einfach oben auf den Titel klicken – umbenennen und Schriftart, Größe, Farbe (auch Farbverläufe), Effekt und Ausrichtung wählen.</li><li><b>Hintergründe:</b> unter ⚙️ Einstellungen – u. a. Galaxie, Sonnenuntergang, Videospiele, Autos, Sport, Essen, Musik, Großstadt, Strand (alle animiert).</li><li><b>⚙️ Einstellungen:</b> Arbeitsauftrag, Hintergrund, Likes/Kommentare, Namen, Board sperren.</li><li>Teilnehmende können nur ihre <b>eigenen</b> Karten bearbeiten, verschieben und löschen – du alle.</li><li>„⛶ Beamer“ blendet die Menüleiste aus.</li><li><b>Direkt bearbeiten:</b> In eine eigene Karte klicken und lostippen – unten erscheinen Kartenfarbe, Schriftart/-größe/-farbe der Überschrift, 📎 Bild/Datei, 🔗 Link, ➰ Verbinden, ⤢ großer Editor und ✓ Fertig. Daneben klicken speichert, Esc bricht ab.</li><li><b>Größe ändern:</b> Auf der freien Pinnwand und in der Mindmap an der Ecke unten rechts ziehen.</li><li><b>Zoomen & Verschieben:</b> zwei Finger auseinander/zusammen (iPad, Trackpad) oder Strg + Mausrad; leere Fläche ziehen = Ansicht verschieben.</li><li><b>Linien:</b> mit der Maus drüberfahren → „Bearbeiten“; anklicken → Richtung, gestrichelt, animiert, Farbe, Dicke, Text. 💾 schließt und speichert.</li><li><b>Hineinziehen:</b> Bilder, PDFs, Word-/PowerPoint-Dateien, Videos, Links oder Text einfach aufs Board ziehen (oder mit Strg+V einfügen) – an der Stelle, wo du loslässt. Dateien landen in deinem Google Drive (Ordner „Lerngalaxie – Brian-Board Uploads“) und bekommen eine Vorschau.</li><li>Bilder werden automatisch verkleinert.</li></ul>`);
 }
 </script>
 <script src="/demo/timer-widget.js?v=20261202-2" defer></script>
