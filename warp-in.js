@@ -57,7 +57,7 @@
     cs.forEach(function (c) { rot.appendChild(c); });
     var lab = D.createElement("div"); lab.className = "lab";
     var ico = D.createElement("div"); ico.className = "ico";
-    if (t.img) { var im = D.createElement("img"); im.src = t.img; im.alt = ""; im.style.cssText = "width:100%;height:100%;object-fit:cover;border-radius:50%;display:block"; ico.appendChild(im); } else ico.textContent = t.ico || "🪐";
+    if (t.img) { var im = D.createElement("img"); im.src = t.img; im.alt = ""; im.style.cssText = "width:84%;height:84%;object-fit:contain;border-radius:24%;display:block"; ico.appendChild(im); } else ico.textContent = t.ico || "🪐";
     var l = D.createElement("div"); l.className = "l"; l.textContent = "Reise zu …";
     var h = D.createElement("div"); h.className = "t"; h.textContent = t.ttl || "nächste Station";
     lab.appendChild(ico); lab.appendChild(l); lab.appendChild(h);

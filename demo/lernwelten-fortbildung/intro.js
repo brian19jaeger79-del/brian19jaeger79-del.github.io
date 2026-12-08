@@ -118,7 +118,7 @@
     '<circle cx="100" cy="100" r="98.5" fill="none" stroke="rgba(215,255,248,.55)" stroke-width="3"/>' +
     '</g></svg>';
 
-  var SATS = [["🔐", "Escape Rooms"], ["📝", "Übungsseiten"], ["🎓", "Prüfungstrainer"], ["💬", "KI-Rückmeldung"], ["🏆", "Live-Quiz"], ["🔧", "Fachbegriffe"], ["🧠", "Brian-Board", "/demo/brian-board/brian-icon.png"]];
+  var SATS = [["🔐", "Escape Rooms"], ["📝", "Übungsseiten"], ["🎓", "Prüfungstrainer"], ["💬", "KI-Rückmeldung"], ["🏆", "Live-Quiz"], ["🔧", "Fachbegriffe"], ["💡", "Ideen-Board", "/demo/ideen-board/ideen-icon.png"]];
   var root = document.createElement("div"); root.id = "lwi"; root.setAttribute("role", "dialog"); root.setAttribute("aria-label", "Willkommen zur Fortbildung Lernwelten selbst gestalten");
   root.innerHTML =
     '<canvas class="lw-bg"></canvas><div class="lw-aur"><i></i><i></i><i></i></div>' +
