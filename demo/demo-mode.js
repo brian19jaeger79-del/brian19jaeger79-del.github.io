@@ -164,11 +164,44 @@
     if (sc.type === "object") { var o = {}; Object.keys(sc.properties || {}).forEach(function (k) { o[k] = fromSchema(sc.properties[k], k); }); return o; }
     return null;
   }
+  var DEMO_LISTEN = {
+    script: { title: "(Demo) A Tricky Customer at the Garage", situation: "Tom works at a car repair shop. A customer, Mrs Clarke, calls about her car.", intro_de: "Demo-Beispiel: Telefonat in einer Kfz-Werkstatt (B1). Im echten Studio schreibt die KI einen neuen Hörtext zu deinem Thema.",
+      speakers: [{ name: "Tom", gender: "male", role: "mechanic" }, { name: "Mrs Clarke", gender: "female", role: "customer" }],
+      script: [{ speaker: "Tom", text: "Good morning, Miller's Garage, Tom speaking. How can I help you?" },
+        { speaker: "Mrs Clarke", text: "Hello, this is Sarah Clarke. I brought my Ford Focus in on Monday for its service. I wanted to know if it's ready." },
+        { speaker: "Tom", text: "Let me check. Ah yes, the blue Focus. We found a problem with the brakes, I'm afraid. The front brake pads are almost gone." },
+        { speaker: "Mrs Clarke", text: "Oh no. How much will that cost? I really need the car by Thursday, I'm driving to Leeds for my sister's wedding." },
+        { speaker: "Tom", text: "The brake pads are a hundred and twenty pounds, plus one hour of work, that's another sixty-five. So a hundred and eighty-five pounds in total. We can finish it by Wednesday afternoon, around four." },
+        { speaker: "Mrs Clarke", text: "Wednesday at four is fine. Can I pay by card when I pick it up?" },
+        { speaker: "Tom", text: "Of course. And we'll wash the car for free because you had to wait." }] },
+    tasks: { pre: "What can go wrong with a car? Collect ideas with a partner.", vocab: [{ en: "brake pads", de: "Bremsbeläge" }, { en: "service", de: "Inspektion" }, { en: "to pick up", de: "abholen" }],
+      tasks: [{ type: "mc", title: "Multiple choice", instructions: "Tick the correct answer.", points: 3, items: [{ q: "What car does Mrs Clarke have?", options: ["A Ford Fiesta", "A Ford Focus", "A VW Golf", "A Toyota"], answer: 1 }, { q: "Why does she need the car?", options: ["for work", "for a holiday", "for a wedding", "for a test"], answer: 2 }, { q: "When will the car be ready?", options: ["Monday", "Tuesday", "Wednesday", "Thursday"], answer: 2 }] },
+        { type: "tfng", title: "True, false or not given?", instructions: "Tick T, F or NG.", points: 4, items: [{ s: "The back brakes are broken.", answer: "F", why: "front brake pads" }, { s: "Mrs Clarke lives in Leeds.", answer: "NG", why: "not mentioned" }, { s: "She wants to pay by card.", answer: "T", why: "Can I pay by card" }, { s: "The garage washes the car for free.", answer: "T", why: "wash the car for free" }] },
+        { type: "gap", title: "Complete the notes", instructions: "Write 1–3 words.", points: 3, items: [{ text: "The brake pads cost ___ pounds.", answer: "120" }, { text: "One hour of work costs ___ pounds.", answer: "65" }, { text: "The car is ready at ___ on Wednesday.", answer: "four (o'clock)" }] },
+        { type: "short", title: "Answer the questions", instructions: "Answer in a few words.", points: 4, items: [{ q: "What is the total price?", answer: "185 pounds", points: 2 }, { q: "What is the name of the garage?", answer: "Miller's Garage", points: 2 }] },
+        { type: "notes", title: "Take notes", instructions: "Complete the job card.", points: 6, items: [{ label: "Customer", answer: "Sarah Clarke" }, { label: "Car", answer: "blue Ford Focus" }, { label: "Problem", answer: "front brake pads" }, { label: "Ready", answer: "Wednesday, 4 pm" }, { label: "Price", answer: "185 pounds" }, { label: "Payment", answer: "card" }] }],
+      post: "Role play: phone the garage and ask about your car.", total: 20 },
+    find: { results: [{ title: "(Demo) 6 Minute English – Beispiel", source: "BBC Learning English", url: "https://www.bbc.co.uk/learningenglish/english/features/6-minute-english", mp3: "", minutes: 6, level: "B2", transcript: true, summary_de: "Demo-Beispiel: Im echten Studio sucht die KI passende Aufnahmen zu deinem Thema.", license_de: "Kostenlos für Lernende, Transkript auf der Seite." },
+      { title: "(Demo) VOA Learning English – Beispiel", source: "VOA Learning English", url: "https://learningenglish.voanews.com/", mp3: "", minutes: 4, level: "B1", transcript: true, summary_de: "Demo-Beispiel für eine gemeinfreie Aufnahme.", license_de: "VOA Learning English ist gemeinfrei (public domain)." }] }
+  };
   function fakeAI(url, opt) {
     var resp = function (code, obj) { var txt = JSON.stringify(obj); return { getResponseCode: function () { return code; }, getContentText: function () { return txt; }, getHeaders: function () { return {}; } }; };
     if (!/anthropic\.com/.test(String(url))) return resp(404, { error: { message: "Im Demo-Modus nicht verfügbar" } });
     if (/\/models/.test(url)) return resp(200, { data: [{ id: "demo" }] });
     var body = {}; try { body = JSON.parse(opt && opt.payload || "{}"); } catch (e) {}
+    var sys0 = String(body.system || ""), txt = function (o) { return resp(200, { content: [{ type: "text", text: JSON.stringify(o) }] }); };
+    var user0 = ""; try { user0 = String(((body.messages || [])[0].content || []).map(function (c) { return c.text || ""; }).join(" ")); } catch (e) {}
+    if (/^LISTEN_SCRIPT/.test(sys0)) return txt(DEMO_LISTEN.script);
+    if (/^LISTEN_TASKS/.test(sys0)) return txt(DEMO_LISTEN.tasks);
+    if (/^AUDIO_FIND/.test(sys0)) return txt(DEMO_LISTEN.find);
+    if (/^LANGCHECK/.test(sys0)) return txt({ errors: [{ wrong: "he go", right: "he goes", rule: "he/she/it → -s" }], tip: "(Demo-Modus) Hier stünde ein Tipp der KI zu deinem Text." });
+    if (/^PINBOARD_GEN/.test(sys0)) {
+      var n = Math.max(3, Math.min(12, +((user0.match(/Number of cards:\s*(\d+)/) || [])[1] || 6))), geo = /latitude/.test(sys0);
+      var places = [["London", 51.5, -0.13], ["New York", 40.7, -74], ["Sydney", -33.9, 151.2], ["Cape Town", -33.9, 18.4], ["Toronto", 43.7, -79.4], ["Dublin", 53.3, -6.3], ["Mumbai", 19.1, 72.9], ["Wellington", -41.3, 174.8], ["Edinburgh", 55.95, -3.19], ["Singapore", 1.35, 103.8], ["Nairobi", -1.29, 36.8], ["Kingston", 18, -76.8]];
+      var cards = []; for (var i = 0; i < n; i++) { var c = { group: i % 2 ? "(Demo) Gruppe B" : "(Demo) Gruppe A", title: geo ? places[i % places.length][0] : "(Demo) Idee " + (i + 1), text: "(Demo-Modus) Hier stünde ein KI-Vorschlag passend zu deinem Thema." }; if (geo) { c.lat = places[i % places.length][1]; c.lon = places[i % places.length][2]; } cards.push(c); }
+      return txt({ groups: ["(Demo) Gruppe A", "(Demo) Gruppe B"], cards: cards });
+    }
+    if (/^TEXT_GEN/.test(sys0)) { var de0 = /realistic German/.test(sys0); return txt(de0 ? { title: "(Demo) Wenn die Maschine mitschreibt", source: "Von Lena Hartmann, Westfälische Rundschau (fiktiv), 3. Dezember", text: "Im echten Werkzeug schreibt die KI hier einen neuen, passenden Text zu deinem Thema – in der gewählten Länge, Textsorte und Sprache.\n\nDieser kurze Demo-Text zeigt nur, wie das Ergebnis aussieht: Überschrift, Autor und Quelle, dann der Text in Absätzen. Die Schüler sehen ihn später direkt unter ihrer Aufgabe.\n\nDu kannst ihn vor dem Freigeben frei bearbeiten oder einfach neu erstellen lassen.", note_de: "Demo-Modus – im echten Werkzeug steht hier, worauf es im Text ankommt." } : { title: "(Demo) Who Is Really Doing the Work?", source: "By Sarah Collins, The Northern Courier (fictional), 3 December", text: "In the real tool, the AI writes a brand-new text on your topic here – in the length, text type and language you chose.\n\nThis short demo text only shows what the result looks like: a headline, an author and source line, and the text in paragraphs. Students will see it right below their task.\n\nYou can edit it freely before sharing, or simply generate a new one.", note_de: "Demo-Modus – im echten Werkzeug steht hier, worauf es im Text ankommt (Intention, Stilmittel, Kernaussagen)." }); }
     if (body.tools && body.tools.length) {
       var t = body.tools[0], input = fromSchema(t.input_schema);
       if (t.name === "transcription") input = { text: "(Demo-Modus) Hier stünde der abgetippte Text deines Fotos. Im echten Raum liest die KI die Handschrift Wort für Wort ab.", unreadable: 0 };

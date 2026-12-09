@@ -45,6 +45,7 @@ function doPost(e) {
     if (a === "boardgen") return out_(boardgen_(b));
     if (a === "langcheck") return out_(langcheck_(b));
     if (a === "bulk") return out_(bulk_(b));
+    if (a === "textgen") return out_(textGen_(b));
     if (a === "listenscript") return out_(listenScript_(b));
     if (a === "listentasks") return out_(listenTasks_(b));
     if (a === "audiofind") return out_(audioFind_(b));
@@ -395,6 +396,22 @@ function lsAudience_(b) {
   return String(b.audience || "German vocational school (Berufskolleg) students aged 16–20").slice(0, 200) +
     (b.field ? ". Their vocational field / interests: " + String(b.field).slice(0, 120) : "");
 }
+/* Schreibwerkstatt: Bezugstext für eine Schreibaufgabe erzeugen (Textanalyse, Zusammenfassung, Kommentar …) */
+function textGen_(b) {
+  var de = b.lang === "de", words = Math.max(150, Math.min(1400, Number(b.words) || 500));
+  var sys = "TEXT_GEN. You are an experienced materials writer for German schools (Berufskolleg / gymnasiale Oberstufe). " +
+    "Write ONE ORIGINAL, realistic " + (de ? "German" : "English") + " text that students will read and then work with in a writing task. Never copy existing articles. " +
+    "Text type: " + String(b.textType || "newspaper article").slice(0, 80) + ". Topic: " + String(b.topic || "").slice(0, 300) + ". " +
+    "Level: " + String(b.level || "B2").slice(0, 60) + "; class / group: " + String(b.cls || "").slice(0, 60) + ". Length: about " + words + " words. " +
+    "The text must fit the students' writing task (" + String(b.taskType || "").slice(0, 80) + ": \"" + String(b.task || "").slice(0, 600) + "\") – " +
+    "e.g. for an analysis: a clear intention/position, noticeable stylistic and rhetorical devices, structure with paragraphs; for a summary: clear main points; " +
+    "for a comment/discussion: a debatable claim with arguments. Give the text a headline, an invented but plausible author and source line, and paragraphs (blank line between paragraphs). " +
+    "Use fictional people and organisations or clearly general facts; no fake quotes from real persons. " +
+    'Answer ONLY with JSON: {"title":"headline","source":"author, invented publication, date","text":"full text with \\n\\n between paragraphs","note_de":"1–2 Sätze für die Lehrkraft: Worauf es in diesem Text ankommt (Intention, Stilmittel, Kernaussagen)"}';
+  var j = json_(claude_(sys, [{ type: "text", text: "Teacher notes: " + String(b.notes || "-").slice(0, 600) }], 4000));
+  return { ok: true, title: j.title || "", source: j.source || "", text: j.text || "", note: j.note_de || "" };
+}
+
 function listenScript_(b) {
   var level = lsLevel_(b.level), min = Math.max(0.5, Math.min(8, Number(b.minutes) || 3)), words = Math.round(min * LS_WPM[level]);
   var n = Math.max(1, Math.min(4, Number(b.speakers) || 2)), accent = b.accent === "us" ? "American English" : b.accent === "mixed" ? "a mix of British and American speakers" : "British English";
