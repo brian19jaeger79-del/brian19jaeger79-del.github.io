@@ -289,7 +289,36 @@ function claude_(system, content, maxTokens, tools) {
   if (res.getResponseCode() !== 200) throw new Error((j.error && j.error.message) || ("KI-Fehler " + res.getResponseCode()));
   return j.content.map(function (c) { return c.text || ""; }).join("");
 }
-function json_(t) { var a = t.indexOf("{"), z = t.lastIndexOf("}"); return JSON.parse(t.slice(a, z + 1)); }
+function json_(t) {
+  var a = t.indexOf("{"), z = t.lastIndexOf("}"), raw = t.slice(a, z + 1);
+  try { return JSON.parse(raw); } catch (e) {}
+  /* kleine Reparaturen: Steuerzeichen in Texten, Kommas vor ] oder } */
+  var fixed = "", inStr = false, esc = false;
+  for (var i = 0; i < raw.length; i++) {
+    var ch = raw.charAt(i);
+    if (inStr) {
+      if (esc) { esc = false; fixed += ch; continue; }
+      if (ch === "\\") { esc = true; fixed += ch; continue; }
+      if (ch === '"') { inStr = false; fixed += ch; continue; }
+      if (ch === "\n") { fixed += "\\n"; continue; }
+      if (ch === "\r") { continue; }
+      if (ch === "\t") { fixed += " "; continue; }
+      fixed += ch;
+    } else { if (ch === '"') inStr = true; fixed += ch; }
+  }
+  fixed = fixed.replace(/,\s*([}\]])/g, "$1");
+  return JSON.parse(fixed);
+}
+/* KI-Antwort als JSON – ist sie kaputt (z. B. ein Anführungszeichen aus dem Schülertext), lässt die KI sie einmal reparieren */
+function jsonAI_(system, content, maxTokens, tools) {
+  var t = claude_(system, content, maxTokens, tools);
+  try { return json_(t); } catch (e) {
+    var fix = claude_("You repair broken JSON. Return the SAME content as strictly valid JSON (escape every double quote inside strings as \\\" , no trailing commas, no comments). " +
+      "If the JSON was cut off at the end, close all open strings, arrays and objects sensibly. Answer ONLY with the JSON.",
+      [{ type: "text", text: t.slice(0, 30000) }], Math.max(4000, maxTokens || 0));
+    return json_(fix);
+  }
+}
 function images_(list) {
   return (list || []).slice(0, MAX_IMAGES).map(function (d) {
     var m = String(d).match(/^data:(image\/[a-z]+);base64,(.+)$/);
@@ -313,7 +342,7 @@ function transcribe_(b) {
     "If a word is unreadable write [?]. Ignore crossed-out words. If there are several pages, join them in order. " +
     'Answer only with JSON: {"text":"...","unreadable":<number of [?]>}';
   var c = imgs.concat([{ type: "text", text: "Transcribe this handwritten text." }]);
-  var j = json_(claude_(sys, c, 4000));
+  var j = jsonAI_(sys, c, 4000);
   return { ok: true, text: String(j.text || ""), unreadable: Number(j.unreadable || 0) };
 }
 
@@ -335,10 +364,11 @@ function feedback_(b) {
     "\n\nWrite all comments in " + lang + ". Error corrections (wrong → right) in " + (isEn ? "English" : "German") + ", with a very short rule label." +
     "\nList at most 12 language errors, the most important first. Status per criterion: green = done well, yellow = partly, red = missing or weak." +
     "\nAlso estimate a German grade for the teacher only (Oberstufe: Notenpunkte 0–15; otherwise Note 1–6) – this is a rough orientation." +
+    '\nIMPORTANT for valid JSON: when you quote the student inside a string, use single quotation marks (\'...\') or typographic quotes (“…”), never unescaped double quotes.' +
     '\nAnswer ONLY with JSON in exactly this shape:\n{"summary":"2 sentences overall impression","criteria":[{"label":"...","status":"green|yellow|red","comment":"1–2 sentences with a quote"}],' +
     '"strengths":["..."],"next_steps":["concrete step 1","step 2","step 3"],"errors":[{"wrong":"...","right":"...","rule":"..."}],' +
     '"model_sentence":"one improved model sentence based on the student\'s text","language_level":"e.g. B1+","grade":{"scale":"NP|Note","value":"...","reason":"1 sentence"}}';
-  var j = json_(claude_(sys, [{ type: "text", text: "STUDENT TEXT:\n\n" + text }], 3500));
+  var j = jsonAI_(sys, [{ type: "text", text: "STUDENT TEXT:\n\n" + text }], 6000);
   j.words = text.split(/\s+/).filter(String).length;
   return { ok: true, feedback: j };
 }
@@ -358,7 +388,7 @@ function boardgen_(b) {
     (lay === "time" ? " Order the cards chronologically / as steps; start each title with the date, year or step number." : "") +
     (lay === "map" ? " Every card is about a real place: add its latitude and longitude (decimal degrees)." : "") +
     ' Answer ONLY with JSON: {"groups":["..."],"cards":[{"group":"...","title":"...","text":"..."' + (lay === "map" ? ',"lat":0,"lon":0' : "") + '}]}';
-  var j = json_(claude_(sys, [{ type: "text", text: "Topic / task: " + String(b.prompt || "").slice(0, 1500) + "\nNumber of cards: " + n }], 4000));
+  var j = jsonAI_(sys, [{ type: "text", text: "Topic / task: " + String(b.prompt || "").slice(0, 1500) + "\nNumber of cards: " + n }], 4000);
   return { ok: true, groups: j.groups || [], cards: (j.cards || []).slice(0, n) };
 }
 function langcheck_(b) {
@@ -374,7 +404,7 @@ function langcheck_(b) {
     "The target language is " + targetLang + ". Find real spelling, grammar and word-choice mistakes only – never invent mistakes, ignore style preferences. " +
     "Each error: the exact wrong words as they appear in the text (copy them exactly), the correction, and a very short rule in German (max 6 words). Max 10 errors. " +
     'Also one short encouraging tip in German (max 15 words). Answer ONLY with JSON: {"errors":[{"wrong":"...","right":"...","rule":"..."}],"tip":"..."}';
-  var j = json_(claude_(sys, [{ type: "text", text: text }], 1500));
+  var j = jsonAI_(sys, [{ type: "text", text: text }], 1500);
   return { ok: true, errors: j.errors || [], tip: String(j.tip || "") };
 }
 function bulk_(b) {
@@ -408,7 +438,7 @@ function textGen_(b) {
     "for a comment/discussion: a debatable claim with arguments. Give the text a headline, an invented but plausible author and source line, and paragraphs (blank line between paragraphs). " +
     "Use fictional people and organisations or clearly general facts; no fake quotes from real persons. " +
     'Answer ONLY with JSON: {"title":"headline","source":"author, invented publication, date","text":"full text with \\n\\n between paragraphs","note_de":"1–2 Sätze für die Lehrkraft: Worauf es in diesem Text ankommt (Intention, Stilmittel, Kernaussagen)"}';
-  var j = json_(claude_(sys, [{ type: "text", text: "Teacher notes: " + String(b.notes || "-").slice(0, 600) }], 4000));
+  var j = jsonAI_(sys, [{ type: "text", text: "Teacher notes: " + String(b.notes || "-").slice(0, 600) }], 4000);
   return { ok: true, title: j.title || "", source: j.source || "", text: j.text || "", note: j.note_de || "" };
 }
 
@@ -423,7 +453,7 @@ function listenScript_(b) {
     "Give the speakers realistic first names that fit the accent; gender male or female. Keep each turn under 90 words. No stage directions, no sound effects in the text. " +
     'Answer ONLY with JSON: {"title":"short catchy English title","situation":"1 sentence context for students (English)","intro_de":"1 Satz für die Lehrkraft (Deutsch)",' +
     '"speakers":[{"name":"...","gender":"female|male","role":"..."}],"script":[{"speaker":"name","text":"..."}]}';
-  var j = json_(claude_(sys, [{ type: "text", text: "Topic: " + String(b.topic || "").slice(0, 600) + (b.notes ? "\nTeacher notes: " + String(b.notes).slice(0, 600) : "") }], 4000));
+  var j = jsonAI_(sys, [{ type: "text", text: "Topic: " + String(b.topic || "").slice(0, 600) + (b.notes ? "\nTeacher notes: " + String(b.notes).slice(0, 600) : "") }], 4000);
   return { ok: true, set: { title: j.title || "", situation: j.situation || "", intro_de: j.intro_de || "", speakers: j.speakers || [], script: j.script || [], level: level, minutes: min } };
 }
 function listenTasks_(b) {
@@ -444,7 +474,7 @@ function listenTasks_(b) {
     '{"q":"...","options":["...","...","..."],"answer":0}]},{"type":"tf|tfng","items":[{"s":"statement","answer":"T|F|NG","why":"short evidence"}]},' +
     '{"type":"gap","items":[{"text":"... ___ ...","answer":"..."}]},{"type":"match","items":[{"left":"...","right":"..."}]},' +
     '{"type":"short","items":[{"q":"...","answer":"...","points":1}]},{"type":"notes","items":[{"label":"...","answer":"..."}]}],"post":"...","total":' + total + "}";
-  var j = json_(claude_(sys, [{ type: "text", text: "TITLE: " + String(b.title || "") + "\nTRANSCRIPT:\n" + text }], 5000));
+  var j = jsonAI_(sys, [{ type: "text", text: "TITLE: " + String(b.title || "") + "\nTRANSCRIPT:\n" + text }], 5000);
   return { ok: true, pre: j.pre || "", vocab: j.vocab || [], tasks: j.tasks || [], post: j.post || "", total: total };
 }
 function audioFind_(b) {
