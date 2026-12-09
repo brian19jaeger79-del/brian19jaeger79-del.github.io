@@ -437,9 +437,13 @@ function textGen_(b) {
     "e.g. for an analysis: a clear intention/position, noticeable stylistic and rhetorical devices, structure with paragraphs; for a summary: clear main points; " +
     "for a comment/discussion: a debatable claim with arguments. Give the text a headline, an invented but plausible author and source line, and paragraphs (blank line between paragraphs). " +
     "Use fictional people and organisations or clearly general facts; no fake quotes from real persons. " +
-    'Answer ONLY with JSON: {"title":"headline","source":"author, invented publication, date","text":"full text with \\n\\n between paragraphs","note_de":"1–2 Sätze für die Lehrkraft: Worauf es in diesem Text ankommt (Intention, Stilmittel, Kernaussagen)"}';
+    "Also suggest 3 different writing tasks that fit EXACTLY this text and the chosen task type, phrased like German Abitur/Berufskolleg tasks with a clear operator " +
+    (de ? "(z. B. Analysiere …, Charakterisiere …, Erörtere …, Fasse … zusammen, Nimm Stellung …)" : "(e.g. Analyse how the author … with reference to language and/or content, Characterise …, Outline …, Comment on …, Discuss …)") +
+    ", written in " + (de ? "German" : "English") + " and referring to concrete aspects of the text (e.g. the author's opinion, the means of persuasion, a character, the atmosphere). " +
+    "Match the text type: a short story → e.g. characterisation of a named character or analysis of narrative technique; an opinion piece/speech → analysis of the author's/speaker's view and how language supports it; a news article/report → outline + analysis of presentation. " +
+    'Answer ONLY with JSON: {"title":"headline","source":"author, invented publication, date","text":"full text with \\n\\n between paragraphs","note_de":"1–2 Sätze für die Lehrkraft: Worauf es in diesem Text ankommt (Intention, Stilmittel, Kernaussagen)","tasks":[{"task":"full task wording for students","focus_de":"2–5 Wörter, z. B. Sprache & Meinung"}]}';
   var j = jsonAI_(sys, [{ type: "text", text: "Teacher notes: " + String(b.notes || "-").slice(0, 600) }], 4000);
-  return { ok: true, title: j.title || "", source: j.source || "", text: j.text || "", note: j.note_de || "" };
+  return { ok: true, title: j.title || "", source: j.source || "", text: j.text || "", note: j.note_de || "", tasks: (j.tasks || []).slice(0, 4) };
 }
 
 function listenScript_(b) {
