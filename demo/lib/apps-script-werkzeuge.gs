@@ -12,6 +12,9 @@
  * 4. Die URL an Claude geben (oder selbst in /lib/tools-config.js eintragen).
  * Die Daten landen automatisch in einer Tabelle „Lernwelt-Werkzeuge – Daten“ in deinem Google Drive.
  * Nach Code-Änderungen: „Bereitstellen“ → „Bereitstellungen verwalten“ → Stift → Version „Neu“.
+ * SEIT DEZEMBER 2026: Die KI-Anweisungen stehen in den Webseiten (lib/lw-ai.js). Neue oder geänderte KI-Funktionen
+ *   brauchen darum KEIN neues Einfügen dieses Scripts mehr – Claude erledigt das über GitHub.
+ *   Kostenbremse: Script-Eigenschaft AI_DAILY_LIMIT (Standard 400 KI-Anfragen pro Tag).
  * Listening Studio (Hörverstehen): funktioniert sofort mit dem ANTHROPIC_API_KEY.
  *   Optional für MP3-Dateien mit natürlichen Stimmen: Script-Eigenschaft GOOGLE_TTS_KEY = API-Schlüssel der
  *   Google „Cloud Text-to-Speech API“ (console.cloud.google.com → API aktivieren → Anmeldedaten → API-Schlüssel).
@@ -50,7 +53,8 @@ function doPost(e) {
     if (a === "listentasks") return out_(b.exam ? listenExam_(b) : listenTasks_(b));
     if (a === "audiofind") return out_(audioFind_(b));
     if (a === "tts") return out_(tts_(b));
-    if (a === "ping") return out_({ ok: true });
+    if (a === "ai") return out_(aiRelay_(b));
+    if (a === "ping") return out_({ ok: true, ai: true, v: 2 });
     return out_({ ok: false, error: "unknown action" });
   } catch (err) {
     return out_({ ok: false, error: String(err && err.message || err) });
@@ -101,7 +105,7 @@ function session_(b) {
   if (s.config.closed) return { ok: false, error: "Diese Sitzung ist beendet." };
   return { ok: true, kind: s.kind, config: publicConfig_(s.config) };
 }
-function publicConfig_(c) { var o = {}; for (var k in c) if (k !== "teacherNotes" && k !== "ek") o[k] = c[k]; return o; }
+function publicConfig_(c) { var o = {}; for (var k in c) if (k !== "teacherNotes" && k !== "ek" && k !== "aiSys") o[k] = c[k]; return o; }
 
 function submit_(b) {
   var code = clean_(b.code, 10).toUpperCase(), s = findSession_(code);
@@ -192,6 +196,8 @@ function upload_(b) {
   return { ok: true, id: f.getId(), name: name, size: bytes.length, mime: f.getMimeType(), shared: shared };
 }
 /* EINMAL IM EDITOR AUSFÜHREN: erteilt die Google-Drive-Berechtigung für Datei-Uploads im Ideen-Board */
+/* Einmal ausführen (Funktionsauswahl oben → „setup“ → Ausführen → Zulassen): legt Tabelle und Drive-Ordner an. */
+function setup() { book_(); driveEinrichten(); Logger.log("Fertig! Jetzt: Bereitstellen → Neue Bereitstellung → Web-App."); }
 function driveEinrichten() {
   var f = boardFolder_(), t = f.createFile("test.txt", "Ideen-Board Test");
   try { t.setSharing(DriveApp.Access.ANYONE_WITH_LINK, DriveApp.Permission.VIEW); } catch (e) { Logger.log("Hinweis: Freigabe per Link ist in deinem Konto gesperrt – Dateien werden trotzdem gespeichert."); }
@@ -319,6 +325,84 @@ function jsonAI_(system, content, maxTokens, tools) {
     return json_(fix);
   }
 }
+/* ===== KI-Weiterleitung (seit Dezember 2026) =====
+   Die KI-Anweisungen liegen jetzt in den Webseiten (lib/lw-ai.js auf GitHub). Dieses Script reicht sie nur noch
+   an die KI weiter – darum muss es bei neuen KI-Funktionen NICHT mehr geändert werden.
+   Schutz: Tageslimit (Script-Eigenschaft AI_DAILY_LIMIT, Standard 400 Anfragen pro Tag), max. 8000 Antwort-Tokens,
+   begrenzte Textlänge, Websuche nur auf Wunsch und gedeckelt. Geheime Lehrer-Angaben (z. B. Erwartungshorizont)
+   setzt das Script selbst ein – sie gehen nie an die Schülergeräte. */
+var AI_MAX_TOKENS = 8000, AI_MAX_CHARS = 60000;
+function aiBudget_() {
+  var props = PropertiesService.getScriptProperties();
+  var limit = Number(props.getProperty("AI_DAILY_LIMIT")) || 400;
+  var day = Utilities.formatDate(new Date(), "Europe/Berlin", "yyyyMMdd"), key = "AI_COUNT_" + day;
+  var lock = LockService.getScriptLock(); lock.waitLock(10000);
+  try {
+    var n = Number(props.getProperty(key)) || 0;
+    if (n >= limit) throw new Error("Tageslimit für KI-Anfragen erreicht (" + limit + "). Morgen geht es weiter – oder die Lehrkraft erhöht AI_DAILY_LIMIT in den Script-Eigenschaften.");
+    props.setProperty(key, String(n + 1));
+    if (n === 0) props.getKeys().forEach(function (k) { if (/^AI_COUNT_/.test(k) && k !== key) props.deleteProperty(k); });
+  } finally { lock.releaseLock(); }
+}
+/* Mini-Vorlagen: {{cfg.x}} oder {{cfg.x|Ersatz}}, {{#cfg.x}}…{{/cfg.x}} (wenn vorhanden), {{^cfg.x}}…{{/cfg.x}} (wenn leer),
+   {{#cfg.x=wert}}…{{/cfg.x=wert}}, {{#cfg.x~REGEX}}…{{/cfg.x~REGEX}} (passt zum Muster). Geheime Felder (teacherNotes, ek)
+   werden nur in Anweisungen eingesetzt, die die Lehrkraft selbst gespeichert hat oder die die Lehrkraft selbst schickt. */
+var AI_SECRET_KEYS = { teacherNotes: 1, ek: 1 };
+function aiFill_(t, cfg, secrets) {
+  var val = function (k) {
+    if (AI_SECRET_KEYS[k] && !secrets) return "";
+    var v = cfg[k]; if (Array.isArray(v)) return v.map(function (x, i) { return (i + 1) + ". " + x; }).join("\n");
+    return v == null ? "" : String(v);
+  };
+  var test = function (expr) {
+    var m = expr.match(/^cfg\.(\w+)(?:([=~])([\s\S]*))?$/); if (!m) return false;
+    var v = val(m[1]); if (!m[2]) return !!v.trim(); if (m[2] === "=") return v === m[3];
+    try { return new RegExp(m[3], "i").test(v); } catch (e) { return false; }
+  };
+  for (var guard = 0; guard < 60; guard++) {
+    var m = t.match(/\{\{([#^])(cfg\.[^}]+)\}\}([\s\S]*?)\{\{\/\2\}\}/); if (!m) break;
+    var ok = test(m[2]); if (m[1] === "^") ok = !ok;
+    t = t.replace(m[0], function () { return ok ? m[3] : ""; });
+  }
+  return t.replace(/\{\{cfg\.(\w+)(?:\|([^}]*))?\}\}/g, function (_, k, d) { var v = val(k); return v || d || ""; });
+}
+function aiRelay_(b) {
+  var system = String(b.system || ""), content = Array.isArray(b.content) ? b.content : [{ type: "text", text: String(b.content || "") }];
+  var ctx = b.ctx || null;
+  if (ctx) {
+    if (ctx.kind === "write") {
+      var s = allowed_(ctx), teacher = !!(ctx.secret && ctx.secret === s.secret), cfg = s.config || {}, stored = false;
+      // Schülerinnen und Schüler: Es gilt die Anweisung, die die Lehrkraft beim Anlegen gespeichert hat (nicht veränderbar).
+      if (!teacher && ctx.prompt) {
+        var sv = cfg.aiSys && cfg.aiSys[ctx.prompt];
+        if (!sv) return { ok: false, error: "noprompt" };
+        system = String(sv); stored = true;
+      }
+      system = aiFill_(system, cfg, teacher || stored);
+    }
+    else if (ctx.kind === "board") {
+      var bs = findSession_(clean_(ctx.code, 10).toUpperCase());
+      if (!bs || bs.kind !== "board") throw new Error("Kein Zugriff");
+      var bt = !!(ctx.secret && ctx.secret === bs.secret);
+      if (bs.config.noAI) throw new Error("KI-Funktionen sind auf diesem Board ausgeschaltet.");
+      if (ctx.teacher && !bt) throw new Error("Kein Zugriff");
+      if (ctx.check && !bt && bs.config.check === false) throw new Error("Der Sprachcheck ist ausgeschaltet.");
+    } else throw new Error("Unbekannter Zusammenhang");
+  }
+  var chars = system.length, imgs = [];
+  var blocks = content.slice(0, 12).map(function (c) {
+    if (c && c.type === "image") { imgs.push(c.data); return null; }
+    var tx = String(c && c.text || ""); chars += tx.length; return { type: "text", text: tx };
+  }).filter(Boolean);
+  if (chars > AI_MAX_CHARS) throw new Error("Zu viel Text für eine KI-Anfrage.");
+  if (imgs.length) blocks = images_(imgs).concat(blocks);
+  var max = Math.max(200, Math.min(AI_MAX_TOKENS, Number(b.maxTokens) || 3000));
+  var tools = b.web ? [{ type: "web_search_20250305", name: "web_search", max_uses: Math.max(1, Math.min(6, Number(b.web) || 4)) }] : null;
+  aiBudget_();
+  if (b.json) return { ok: true, json: jsonAI_(system, blocks, max, tools) };
+  return { ok: true, text: claude_(system, blocks, max, tools) };
+}
+
 function images_(list) {
   return (list || []).slice(0, MAX_IMAGES).map(function (d) {
     var m = String(d).match(/^data:(image\/[a-z]+);base64,(.+)$/);

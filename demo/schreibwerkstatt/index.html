@@ -157,7 +157,7 @@ textarea.essay{min-height:340px;font-size:18px;background:#fff linear-gradient(t
 </div>
 <script src="/demo/lib/tools-config.js"></script>
 <script src="/demo/lib/qr.js"></script>
-<script src="/demo/lib/lw-kit.js"></script>
+<script src="/demo/lib/lw-kit.js?v=20261209"></script>
 <script>
 {
 const $=(s,r=document)=>r.querySelector(s), app=$("#app"), esc=LW.esc, S=LW.sfx;
@@ -438,6 +438,7 @@ function newForm(ed){
     if(mat)noteParts.push("BEREITGESTELLTES MATERIAL / BEZUGSTEXT / ERWARTUNGSHORIZONT (prüfe den Schülertext gezielt inhaltlich anhand dieses Materials auf Richtigkeit, Belege und Vollständigkeit):\n---\n"+mat+"\n---");
     const config={title:$("#fTitle").value.trim()||"Writing task",subject:subj,task:$("#fTask").value.trim(),type:TYPES[$("#fType").value].label,level:$("#fLevel").value,words:$("#fWords").value.trim(),
       fbLang:$("#fLang").value,tries:+$("#fTries").value,criteria:crit,teacherNotes:noteParts.join("\n\n").slice(0,32000),studentMaterial:showMat&&mat?mat:(ed?"":undefined),showGrade:$("#fGrade").checked};
+    try{if(LW.aiSys)config.aiSys=await LW.aiSys();}catch(e){}
     if(!config.task){$("#fMsg").innerHTML='<p class="err">Bitte eine Aufgabenstellung eintragen.</p>';return;}
     const gb=$("#fGo"),lb=t=>{$(".lb",gb).innerHTML=t;};
     if(ed){gb.disabled=true;gb.classList.add("busy");lb('<i class="spin"></i>Wird gespeichert …');
@@ -479,9 +480,10 @@ async function teacherSession(code){
     LW.save(MINE,mine().filter(x=>x.code!==code));location.hash="lehrer";};
   let closed=false;const paintCls=()=>$("#cls").textContent=closed?"🔓 Wieder öffnen":"🔒 Abgabe beenden";paintCls();
   $("#cls").onclick=async()=>{closed=!closed;paintCls();try{await LW.tools("update",{code,secret:m.secret,config:{closed}});toast(closed?"Keine neuen Abgaben mehr":"Abgabe wieder offen");}catch(e){toast(e.message);}};
-  let known=0;
+  let known=0,aiUp=0;
   const load=async()=>{
     try{const j=await LW.tools("list",{code,secret:m.secret});closed=!!j.config.closed;paintCls();
+      if(!aiUp&&LW.aiSys){aiUp=1;LW.aiSys().then(a=>{if(JSON.stringify(a)!==JSON.stringify(j.config.aiSys||null))return LW.tools("update",{code,secret:m.secret,config:{aiSys:a}});}).catch(()=>{});}
       const es=j.entries.sort((a,b)=>a.name.localeCompare(b.name,"de"));
       if(es.length>known&&known)S.pop();known=es.length;
       $("#cnt").textContent="("+es.length+")";$("#upd").textContent="aktualisiert "+new Date().toLocaleTimeString("de-DE",{hour:"2-digit",minute:"2-digit"});
