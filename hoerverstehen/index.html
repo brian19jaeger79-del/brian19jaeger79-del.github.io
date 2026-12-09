@@ -155,15 +155,58 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--teal);bo
 @media(max-width:600px){.sheet{padding:26px 18px}.sheet .head{grid-template-columns:1fr}.sheet .opts{grid-template-columns:1fr}.cost{margin-left:0}}
 @media(prefers-reduced-motion:reduce){.onair i,.player.playing .eq i,.busy .eq i{animation:none}}
 @media print{
-  body *{visibility:hidden}
-  #printArea,#printArea *{visibility:visible}
-  #printArea{position:absolute;left:0;top:0;width:100%}
+  body>*:not(#printArea){display:none!important}
+  #printArea{position:static;width:100%}
   #printArea .sheet{box-shadow:none;max-width:none;padding:0;margin:0}
   #printArea .pg{break-after:page}
   #printArea .pg:last-child{break-after:auto}
   html,body{background:#fff}
   @page{size:A4;margin:16mm 16mm}
 }
+.chips.mode button[aria-pressed=true]{background:#2a4d7a;border-color:#2a4d7a}
+.ownbox{margin-top:16px;padding:16px;border:2px dashed var(--line);border-radius:18px;background:#fffaf3}
+.ownbox h3{margin-bottom:4px}
+.exbar{display:flex;flex-wrap:wrap;gap:10px;align-items:end;background:#eef3fa;border:1px solid #cdd9ea;border-radius:14px;padding:10px 12px;margin-bottom:12px}
+.exbar b{align-self:center;color:#1f3f66}
+.exbar label{display:flex;flex-direction:column;font-size:12.5px;font-weight:800;color:#3b4a63;gap:3px}
+.exbar label.grow{flex:1;min-width:220px}
+.exbar select,.exbar input{min-height:38px;font-size:14px;padding:4px 10px}
+/* Klausur-Layout (Prüfungsformat) */
+.sheet.exam{font:14.5px/1.5 Arial,Helvetica,sans-serif;color:#111;padding:40px 48px}
+.sheet .ex-t{text-align:center;font:400 29px/1.2 Arial,Helvetica,sans-serif;margin:0;padding-bottom:10px;border-bottom:2px solid #2e6da4}
+.sheet .ex-st{text-align:center;font:700 18px/1.3 Arial,Helvetica,sans-serif;margin:12px 0 8px}
+.sheet .ex-img{display:block;width:100%;max-height:430px;object-fit:cover;margin:4px 0 6px}
+.sheet .ex-link{font-size:13.5px;margin:4px 0 10px;word-break:break-all}
+.sheet .ex-link a{color:#1155cc}
+.sheet .ex-nm{display:flex;align-items:center;gap:12px;margin:12px 0 14px}
+.sheet .ex-bar{flex:1;display:grid;grid-template-columns:2.2fr 1.3fr 1fr;gap:14px;background:#eaf0f6;padding:9px 12px;font-size:13px}
+.sheet .ex-qr{width:66px;height:66px;flex:none}
+.sheet .ex-bar span{display:flex;align-items:flex-end;gap:6px;white-space:nowrap}
+.sheet .ex-bar i{flex:1;border-bottom:1px solid #333;height:1em;min-width:30px}
+.sheet .ex-h{font:700 16px Arial,Helvetica,sans-serif;margin:16px 0 4px}
+.sheet .ex-h2{font:700 21px Arial,Helvetica,sans-serif;margin:18px 0 6px}
+.sheet .ex-p{margin:0 0 8px}
+.sheet .ex-tot{font-weight:700;margin:12px 0 4px}
+.sheet .ex-it{margin:14px 0 6px;break-inside:avoid}
+.sheet .ex-ih{font-weight:700;margin:0}
+.sheet .ex-in{font-style:italic;font-size:13px;margin:1px 0 4px;color:#222}
+.sheet .ex-q{margin:2px 0 4px}
+.sheet .ex-op{list-style:none;margin:2px 0 0;padding:0 0 0 22px}
+.sheet .ex-op li{margin:2px 0;font-family:"Courier New",Consolas,monospace;font-size:14px;letter-spacing:-.2px}
+.sheet .ex-gap{line-height:2.1}
+.sheet .ex-gl{display:inline-block;min-width:150px;border-bottom:1px solid #222;height:1.1em;vertical-align:-2px}
+.sheet table.ex-nt{width:100%;border-collapse:collapse;margin:6px 0 2px}
+.sheet table.ex-nt td{border:1px solid #333;height:46px;padding:6px 8px;vertical-align:middle}
+.sheet table.ex-nt td.lb{width:34%;background:#eaf0f6;font-weight:700;font-size:13.5px}
+.sheet .ex-mk{margin-top:10px;font-size:13.5px}
+.sheet table.ex-key{width:100%;border-collapse:collapse;font-size:13px}
+.sheet table.ex-key th{background:#1f4e79;color:#fff;text-align:left;padding:7px 8px;border:1px solid #1f4e79}
+.sheet table.ex-key td{border:1px solid #555;padding:6px 8px;vertical-align:middle}
+.sheet table.ex-key tr:nth-child(odd) td{background:#dce6f1}
+.sheet table.ex-key td.no{text-align:center;width:42px}
+.sheet table.ex-key td.tp{width:32%}
+.sheet .ex-pts{color:#555;font-size:12.5px;white-space:nowrap}
+@media print{.sheet.exam{padding:0}.sheet .ex-it{break-inside:avoid}}
 </style>
 </head>
 <body>
@@ -201,7 +244,8 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--teal);bo
       <div class="f"><label class="l">Länge des Hörtexts</label><div class="chips" id="len"></div></div>
       <div class="f"><label class="l">Sprecher</label><div class="chips" id="spk"></div></div>
       <div class="f"><label class="l">Akzent</label><div class="chips" id="acc"></div></div>
-      <div class="f w"><label class="l">Aufgabentypen <small>(Reihenfolge wie angeklickt)</small></label><div class="chips ty" id="types"></div></div>
+      <div class="f w"><label class="l">Format</label><div class="chips mode" id="mode"></div><p class="hint" id="modeHint" style="margin:6px 0 0"></p></div>
+      <div class="f w" id="typesF"><label class="l">Aufgabentypen <small>(Reihenfolge wie angeklickt)</small></label><div class="chips ty" id="types"></div></div>
       <div class="f xs"><label class="l" for="total">Gesamtpunkte</label><input type="number" id="total" min="5" max="100" value="20"></div>
       <div class="f" style="grid-column:span 9"><label class="l" for="notes">Wünsche an die KI <small>(optional)</small></label><input type="text" id="notes" placeholder="z. B. mit Zahlen und Uhrzeiten · eine Person ist unfreundlich · Fachwörter aus der Kfz-Technik" maxlength="300"></div>
     </div>
@@ -209,7 +253,19 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--teal);bo
       <button class="btn t big" id="findBtn">🔎 Echte Aufnahme suchen</button>
       <span class="or">oder</span>
       <button class="btn p big" id="makeBtn">✨ Eigenen Hörtext + Arbeitsblatt erstellen</button>
+      <span class="or">oder</span>
+      <button class="btn big" id="ownBtn">📎 Eigene Aufnahme (Link + Transkript)</button>
       <span class="cost">Beides nutzt die KI in deinem Apps Script (wenige Cent).</span>
+    </div>
+    <div class="ownbox" id="ownBox" hidden>
+      <h3>📎 Eigene Aufnahme verwenden</h3>
+      <p class="hint">z. B. ein YouTube-Video, ein Podcast oder eine BBC-Folge. Den Link drucken wir als QR-Code aufs Blatt. Das Transkript bekommst du bei YouTube unter „…mehr“ → „Transkript anzeigen“ (Zeitstempel dürfen mit rein).</p>
+      <div class="grid">
+        <div class="f"><label class="l" for="ownLink">Link zur Aufnahme</label><input type="text" id="ownLink" placeholder="https://www.youtube.com/watch?v=…"></div>
+        <div class="f"><label class="l" for="ownTitle">Titel <small>(optional)</small></label><input type="text" id="ownTitle" placeholder="z. B. William Shakespeare – Life, Work and Times"></div>
+        <div class="f w"><label class="l" for="ownTx">Transkript</label><textarea id="ownTx" style="min-height:160px" placeholder="Transkript hier einfügen …"></textarea></div>
+      </div>
+      <button class="btn p" id="ownGo" style="margin-top:10px">✨ Aufgaben aus diesem Transkript erstellen</button>
     </div>
     <div class="err" id="formErr" hidden></div>
   </section>
@@ -244,6 +300,13 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--teal);bo
       </aside>
       <div>
         <div class="tabs" role="tablist"><button role="tab" data-v="ws" aria-selected="true">📝 Arbeitsblatt</button><button role="tab" data-v="key" aria-selected="false">✅ Lösung & Notenschlüssel</button><button role="tab" data-v="tr" aria-selected="false">📜 Transkript</button></div>
+        <div class="exbar" id="exBar" hidden>
+          <b>🎓 Klausur-Kopf</b>
+          <label>Version <select id="exVer"><option value="">–</option><option>A</option><option>B</option><option>C</option><option>D</option></select></label>
+          <label class="grow">Link / QR-Code <input type="text" id="exLink" placeholder="Link zur Aufnahme (wird als Link + QR-Code gedruckt)"></label>
+          <button class="btn sm" id="exImgBtn">🖼️ Titelbild wählen</button><button class="btn sm" id="exImgDel" hidden>✕ Bild entfernen</button>
+          <input type="file" id="exImg" accept="image/*" hidden>
+        </div>
         <div class="toolbar"><button class="btn sm" id="editWs" aria-pressed="false">✏️ Direkt bearbeiten</button><span class="sp"></span><button class="btn sm t" id="printBtn">🖨️ Drucken / PDF</button><button class="btn sm" id="wordBtn">📄 Word</button></div>
         <div class="paper"><div class="sheet" id="sheet"></div></div>
       </div>
@@ -259,6 +322,7 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--teal);bo
 
 
 <script src="/lib/tools-config.js"></script>
+<script src="/lib/qr.js"></script>
 <script src="/lib/lw-kit.js?v=20261206"></script><script>LW.spell.mount({def:"en"});</script>
 <script>
 {
@@ -275,7 +339,7 @@ const SPK = [[1, "1 · Monolog"], [2, "2 · Dialog"], [3, "3 · Diskussion"]];
 const ACC = [["gb", "🇬🇧 British"], ["us", "🇺🇸 American"], ["mixed", "🌍 gemischt"]];
 const TYPES = [["mc", "Multiple Choice"], ["tfng", "True / False / Not given"], ["tf", "True / False"], ["gap", "Lückentext"], ["match", "Zuordnen"], ["short", "Kurze Antworten"], ["notes", "Notizen-Tabelle"]];
 const AUD = { bs: "German vocational school students (Berufsschule, apprentices aged 17–25)", bfs: "German full-time vocational school students aged 16–19 (Berufsfachschule)", fos: "German upper secondary vocational students aged 17–20 (Fachoberschule / Höhere Berufsfachschule)", gk: "German upper secondary students aged 17–19 (gymnasiale Oberstufe, basic course)", lk: "German upper secondary students aged 17–19 (gymnasiale Oberstufe, advanced course)" };
-const F = Object.assign({ topic: "", aud: "bs", field: "", level: "B1", minutes: 3, speakers: 2, accent: "gb", types: ["mc", "tfng", "gap", "short"], total: 20, notes: "" }, load("ls-form", {}));
+const F = Object.assign({ topic: "", aud: "bs", field: "", level: "B1", minutes: 3, speakers: 2, accent: "gb", types: ["mc", "tfng", "gap", "short"], total: 20, notes: "", mode: "ws" }, load("ls-form", {}));
 function chips(id, list, get, set, multi) {
   const el = $(id);
   el.innerHTML = list.map(([v, t]) => `<button type="button" data-v="${v}">${t}</button>`).join("");
@@ -290,6 +354,24 @@ chips("len", LENS, () => F.minutes, v => F.minutes = v);
 chips("spk", SPK, () => F.speakers, v => F.speakers = v);
 chips("acc", ACC, () => F.accent, v => F.accent = v);
 chips("types", TYPES, () => F.types, v => F.types = v, true);
+const MODES = [["ws", "📝 Übungsblatt"], ["exam", "🎓 Klausur (Prüfungsformat)"]];
+function paintMode() {
+  $("typesF").hidden = F.mode === "exam";
+  $("modeHint").innerHTML = F.mode === "exam" ? "Klausur wie im Abitur-Format: nummerierte Aufgaben im Wechsel <b>Ankreuzen · Lückentext · Notizen-Tabelle</b>, Punkte pro Aufgabe, Namenszeile, „Before you listen“, Link + QR-Code zur Aufnahme, optional Titelbild und Version A/B – dazu ein Erwartungshorizont mit Lösung, Bewertungshinweisen und Transkriptstelle." : "Übungsblatt mit Vor- und Nachbereitung, Vokabelhilfe und frei wählbaren Aufgabentypen.";
+  $("makeBtn").textContent = F.mode === "exam" ? "✨ Eigenen Hörtext + Klausur erstellen" : "✨ Eigenen Hörtext + Arbeitsblatt erstellen";
+}
+chips("mode", MODES, () => F.mode, v => { F.mode = v; if (v === "exam" && F.total === 20) { F.total = 24; $("total").value = 24; } paintMode(); });
+paintMode();
+$("ownBtn").onclick = () => { $("ownBox").hidden = !$("ownBox").hidden; if (!$("ownBox").hidden) { $("ownBox").scrollIntoView({ behavior: "smooth", block: "center" }); $("ownLink").focus(); } };
+$("ownGo").onclick = async () => {
+  formErr("");
+  const tx = $("ownTx").value.replace(/^\s*\d{1,2}:\d{2}(:\d{2})?\s*$/gm, "").replace(/^\s*\d{1,2}:\d{2}(:\d{2})?\s+/gm, "").trim();
+  if (tx.split(/\s+/).length < 60) { formErr("Bitte das Transkript einfügen (mindestens ein paar Absätze)."); $("ownTx").focus(); return; }
+  const link = safeUrl($("ownLink").value.trim()), title = $("ownTitle").value.trim() || F.topic || "Listening comprehension";
+  const set = { id: "s" + Date.now().toString(36), at: Date.now(), title, situation: "", intro_de: "", level: F.level, minutes: F.minutes, speakers: [],
+    script: splitTranscript(tx.replace(/\n{2,}/g, "\n")), source: link !== "#" ? { name: "eigene Aufnahme", url: link, title } : { name: "eigene Aufnahme", url: "", title }, link: link !== "#" ? link : "", form: Object.assign({}, F) };
+  await makeTasks(set);
+};
 ["topic", "aud", "field", "total", "notes"].forEach(k => { const el = $(k); el.value = F[k]; el.addEventListener("input", () => { F[k] = k === "total" ? +el.value : el.value; saveForm(); }); });
 const audience = () => AUD[F.aud] || AUD.bs;
 const isOS = () => F.aud === "gk" || F.aud === "lk";
@@ -358,8 +440,16 @@ async function makeScript(keepId) {
 }
 async function makeTasks(set) {
   const f = set.form || F;
-  busy("Arbeitsblatt wird erstellt …", "Aufgaben, Punkte, Lösungen und Vokabelhilfe (ca. 20–40 Sekunden)");
+  const exam = f.mode === "exam";
+  busy(exam ? "Klausur wird erstellt …" : "Arbeitsblatt wird erstellt …", exam ? "Aufgaben im Prüfungsformat, Punkte und Erwartungshorizont (ca. 30–60 Sekunden)" : "Aufgaben, Punkte, Lösungen und Vokabelhilfe (ca. 20–40 Sekunden)");
   try {
+    if (exam) {
+      const j = await call("listentasks", { exam: true, transcript: plain(set), title: set.title, level: f.level, total: f.total, audience: (AUD[f.aud] || AUD.bs), field: f.field }, 180000);
+      set.mode = "exam"; set.exam = { title: j.title || set.title, before: j.before || "", items: j.items || [], marking: j.marking || "" }; set.total = j.total;
+      if (!set.link && set.source && set.source.url && set.source.url !== "#") set.link = set.source.url;
+      CUR = set; edited = null; openStudio(); busy(); return;
+    }
+    set.mode = "ws";
     const j = await call("listentasks", { transcript: plain(set), title: set.title, level: f.level, total: f.total, types: f.types, audience: (AUD[f.aud] || AUD.bs), field: f.field });
     Object.assign(set, { pre: j.pre, vocab: j.vocab || [], tasks: j.tasks || [], post: j.post, total: j.total });
     prepareMatch(set); CUR = set; edited = null; openStudio();
@@ -376,8 +466,10 @@ function prepareMatch(set) {
 let CUR = null, VIEW = "ws", edited = null;
 function openStudio() {
   $("studio").hidden = false; $("stTitle").textContent = CUR.title || "Dein Hörverstehen";
-  $("srcBox").hidden = !CUR.source; if (CUR.source) $("srcLink").href = CUR.source.url;
+  $("srcBox").hidden = !(CUR.source && CUR.source.url); if (CUR.source && CUR.source.url) $("srcLink").href = CUR.source.url;
   $("ttsBox").hidden = !!CUR.source; $("newScript").hidden = !!CUR.source;
+  $("exBar").hidden = CUR.mode !== "exam";
+  if (CUR.mode === "exam") { $("exVer").value = CUR.version || ""; $("exLink").value = CUR.link || ""; $("exImgDel").hidden = !CUR.img; }
   resetMp3(); drawLines(); drawVoices(); drawSheet(); stopSpeak();
   $("studio").scrollIntoView({ behavior: "smooth", block: "start" });
 }
@@ -459,9 +551,58 @@ function trHtml(s) {
   return headHtml(s, "Transkript") + `<div class="tr">${(s.script || []).map(t => `<p>${t.speaker ? `<b>${esc(t.speaker)}:</b> ` : ""}${esc(t.text)}</p>`).join("")}</div>` +
     (s.source ? `<p style="font-size:12px;color:#666">Quelle: ${esc(s.source.name)} – ${esc(s.source.url)}</p>` : "") + `<div class="foot">Herrn Jaegers Lerngalaxie · Listening Studio</div>`;
 }
-const PART = { ws: wsHtml, key: keyHtml, tr: trHtml };
+/* ---------- Klausur im Prüfungsformat ---------- */
+function qrSvg(link) {
+  try { const qr = new window.RoomQRCode(-1, 1); qr.addData(link); qr.make(); const n = qr.getModuleCount(), size = n + 4; let p = "";
+    for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) if (qr.isDark(y, x)) p += `M${x + 2},${y + 2}h1v1h-1z`;
+    return `<svg class="ex-qr" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${size} ${size}" shape-rendering="crispEdges"><path fill="#fff" d="M0 0h${size}v${size}H0z"/><path fill="#000" d="${p}"/></svg>`; } catch (e) { return ""; }
+}
+const exSub = s => `Listening Comprehension ${esc(s.level || (s.form || F).level)}${s.version ? " – Version " + esc(s.version) : ""}`;
+const exFoot = s => `${(s.exam && s.exam.title) || s.title || ""} Listening Comprehension ${s.level || (s.form || F).level}`;
+const GAP = '<span class="ex-gl"></span>';
+const ptsTxt = p => `(${p} point${p === 1 ? "" : "s"})`;
+function examHtml(s) {
+  const e = s.exam || {}, items = e.items || [], total = items.reduce((a, t) => a + tpts(t), 0) || s.total;
+  let h = `<h1 class="ex-t">${esc(e.title || s.title)}</h1><div class="ex-st">${exSub(s)}</div>`;
+  if (s.img) h += `<img class="ex-img" src="${s.img}" alt="">`;
+  if (s.link) h += `<div class="ex-link"><a href="${esc(s.link)}">${esc(s.link)}</a></div>`;
+  h += `<div class="ex-nm"><div class="ex-bar"><span>Name:<i></i></span><span>Course:<i></i></span><span>Date:<i></i></span></div>${s.link ? qrSvg(s.link) : ""}</div>`;
+  h += `<div class="ex-h">Before You Listen</div>` + String(e.before || "").split(/\n\s*\n|\n/).filter(Boolean).map(p => `<p class="ex-p">${esc(p)}</p>`).join("");
+  h += `<p class="ex-tot">Total: _____ / ${total} points.</p><div class="ex-h2">Tasks</div>`;
+  items.forEach((t, n) => {
+    const p = tpts(t);
+    h += `<div class="ex-it"><p class="ex-ih">${n + 1}. ${esc(t.heading || ({ mc: "Tick the best answer.", gap: "Fill in the missing words.", notes: "Complete the notes." }[t.type] || ""))}</p>`;
+    h += `<p class="ex-in">${esc(t.instruction || "")} ${ptsTxt(p)}</p>`;
+    if (t.type === "mc") h += `<p class="ex-q">${esc(t.q)}</p><ul class="ex-op">${(t.options || []).map((o, i) => `<li>☐ ${L[i]} ${esc(o)}</li>`).join("")}</ul>`;
+    else if (t.type === "gap") h += `<p class="ex-q ex-gap">${esc(t.text || "").replace(/_{2,}/g, GAP)}</p>`;
+    else h += `<table class="ex-nt">${(t.rows || []).map(r => `<tr><td class="lb">${esc(r.label)}</td><td></td></tr>`).join("")}</table>`;
+    h += `</div>`;
+  });
+  if (e.marking) h += `<p class="ex-mk">${esc(e.marking)}${/total/i.test(e.marking) ? "" : ` Total: ${total} points.`}</p>`;
+  return h;
+}
+function examKeyHtml(s) {
+  const e = s.exam || {}, items = e.items || [], total = items.reduce((a, t) => a + tpts(t), 0) || s.total;
+  const ans = t => t.key || (t.type === "mc" ? (L[t.answer] || "?") + ". " + ((t.options || [])[t.answer] || "") : t.type === "gap" ? (t.answers || []).join("; ") : (t.rows || []).map(r => r.answer).join("; "));
+  return `<h1 class="ex-t" style="font-size:24px">${esc(e.title || s.title)}</h1><div class="ex-st">${exSub(s)} · Answer key</div>
+    <table class="ex-key"><tr><th>No.</th><th>Answer and marking guidance</th><th>Transcript point</th></tr>
+    ${items.map((t, n) => `<tr><td class="no">${n + 1}</td><td>${esc(ans(t))} <span class="ex-pts">(${tpts(t)} P.)</span></td><td class="tp">${esc(t.tp || "")}</td></tr>`).join("")}</table>
+    ${e.marking ? `<p class="ex-mk">${esc(e.marking)}</p>` : ""}
+    <div class="task" style="margin-top:22px"><div class="th"><b>Notenschlüssel</b><span class="pts">${total} P.</span></div>${scaleHtml(total)}</div>`;
+}
+const PART = { ws: s => s.mode === "exam" ? examHtml(s) : wsHtml(s), key: s => s.mode === "exam" ? examKeyHtml(s) : keyHtml(s), tr: trHtml };
 function part(v) { return edited && edited[v] ? edited[v] : PART[v](CUR); }
-function drawSheet() { $("sheet").innerHTML = CUR ? part(VIEW) : ""; }
+function drawSheet() { $("sheet").innerHTML = CUR ? part(VIEW) : ""; $("sheet").classList.toggle("exam", !!(CUR && CUR.mode === "exam" && VIEW !== "tr")); }
+$("exVer").onchange = () => { if (!CUR) return; CUR.version = $("exVer").value; if (edited) edited = null; drawSheet(); };
+$("exLink").onchange = () => { if (!CUR) return; const u = safeUrl($("exLink").value.trim()); CUR.link = u === "#" ? "" : u; if (edited) edited = null; drawSheet(); };
+$("exImgBtn").onclick = () => $("exImg").click();
+$("exImgDel").onclick = () => { if (!CUR || !confirm("Titelbild entfernen?")) return; CUR.img = ""; $("exImgDel").hidden = true; drawSheet(); };
+$("exImg").onchange = () => {
+  const f = $("exImg").files[0]; if (!f || !CUR) return; const r = new FileReader();
+  r.onload = () => { const im = new Image(); im.onload = () => { const W = Math.min(1400, im.width), H = Math.round(im.height * W / im.width), c = document.createElement("canvas"); c.width = W; c.height = H; c.getContext("2d").drawImage(im, 0, 0, W, H);
+    CUR.img = c.toDataURL("image/jpeg", .82); $("exImgDel").hidden = false; edited = null; drawSheet(); toast("🖼️ Titelbild eingefügt"); }; im.src = r.result; };
+  r.readAsDataURL(f); $("exImg").value = "";
+};
 
 /* ---------- Drucken & Word ---------- */
 function askParts(done) {
@@ -475,10 +616,16 @@ function askParts(done) {
   d.querySelector("#pNo").onclick = () => d.remove();
   d.querySelector("#pOk").onclick = () => { const v = [...d.querySelectorAll("input:checked")].map(x => x.value); d.remove(); if (v.length) done(v); };
 }
-$("printBtn").onclick = () => { if (!CUR) return; captureEdit(); askParts(v => { $("printArea").innerHTML = v.map(p => `<div class="pg"><div class="sheet">${part(p)}</div></div>`).join(""); setTimeout(() => window.print(), 60); }); };
+$("printBtn").onclick = () => { if (!CUR) return; captureEdit(); askParts(v => {
+  const ex = CUR.mode === "exam";
+  $("printArea").innerHTML = v.map(p => `<div class="pg"><div class="sheet${ex && p !== "tr" ? " exam" : ""}">${part(p)}</div></div>`).join("");
+  let st = document.getElementById("pgFoot"); if (!st) { st = document.createElement("style"); st.id = "pgFoot"; document.head.append(st); }
+  const q = x => '"' + String(x).replace(/["\\]/g, "") + '"';
+  st.textContent = ex ? `@page{size:A4;margin:16mm 16mm 18mm;@bottom-center{content:${q(exFoot(CUR))};font:9pt Arial,sans-serif;color:#666}@bottom-right{content:"Page " counter(page);font:10pt Arial,sans-serif}}` : "";
+  setTimeout(() => window.print(), 60); }); };
 $("wordBtn").onclick = () => { if (!CUR) return; captureEdit(); askParts(v => {
   const css = [...document.styleSheets].map(ss => { try { return [...ss.cssRules].map(r => r.cssText).filter(t => t.startsWith(".sheet")).join("\n"); } catch (e) { return ""; } }).join("\n");
-  const html = `<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word"><head><meta charset="utf-8"><style>body{font-family:Arial,sans-serif;font-size:11pt}${css}.sheet{box-shadow:none;padding:0}</style></head><body>${v.map((p, i) => `<div class="sheet">${part(p)}</div>${i < v.length - 1 ? '<br style="page-break-before:always">' : ""}`).join("")}</body></html>`;
+  const html = `<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word"><head><meta charset="utf-8"><style>body{font-family:Arial,sans-serif;font-size:11pt}${css}.sheet{box-shadow:none;padding:0}</style></head><body>${v.map((p, i) => `<div class="sheet${CUR.mode === "exam" && p !== "tr" ? " exam" : ""}">${part(p)}</div>${i < v.length - 1 ? '<br style="page-break-before:always">' : ""}`).join("")}</body></html>`;
   const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob(["﻿" + html], { type: "application/msword" }));
   a.download = (CUR.title || "Hoerverstehen").replace(/[^\wäöüÄÖÜß -]+/g, "").trim().replace(/\s+/g, "_") + ".doc"; document.body.append(a); a.click(); a.remove();
   toast("📄 Word-Datei wird heruntergeladen"); }); };
@@ -589,7 +736,7 @@ $("ttsGuide").onclick = ttsGuide;
 let delArm = null;
 function drawSets() {
   const all = load("ls-sets", []);
-  $("sets").innerHTML = all.length ? all.map(s => `<div class="si"><b>${esc(s.title)}</b><small>${esc(s.level)} · ${esc((s.form && s.form.field) || "")} ${s.source ? "· 🎧 " + esc(s.source.name) : "· ✨ eigener Hörtext"} · ${new Date(s.at).toLocaleDateString("de-DE")}</small>
+  $("sets").innerHTML = all.length ? all.map(s => `<div class="si"><b>${esc(s.title)}</b><small>${esc(s.level)} · ${esc((s.form && s.form.field) || "")} ${s.mode === "exam" ? "· 🎓 Klausur" : ""} ${s.source ? "· 🎧 " + esc(s.source.name) : "· ✨ eigener Hörtext"} · ${new Date(s.at).toLocaleDateString("de-DE")}</small>
     <div class="row"><button class="btn sm t" data-open="${s.id}">Öffnen</button><button class="btn sm" data-del="${s.id}">${delArm === s.id ? "Wirklich löschen?" : "🗑 Löschen"}</button></div></div>`).join("") : `<p class="empty">Noch nichts gespeichert. Erstelle oben dein erstes Hörverstehen und tippe auf „💾 Speichern“.</p>`;
 }
 $("sets").onclick = e => {
@@ -606,6 +753,7 @@ const HELP = `<h3>So entsteht ein Hörverstehen</h3>
 <li><b>Echte Aufnahme suchen:</b> Die KI sucht passende, frei verfügbare Aufnahmen (z. B. BBC Learning English, VOA, British Council). Anhören/Herunterladen beim Anbieter, dann „📝 Arbeitsblatt dazu“ → Transkript von der Seite kopieren und einfügen.</li>
 <li><b>…oder eigenen Hörtext erstellen:</b> Die KI schreibt einen neuen, passenden Hörtext und direkt das Arbeitsblatt dazu.</li>
 <li><b>Fertig:</b> Arbeitsblatt, Lösung mit Punkten, Notenschlüssel (Oberstufe: Notenpunkte, sonst Noten 1–6) und Transkript. „✏️ Direkt bearbeiten“ ändert Texte vor dem Drucken. „🖨️ Drucken / PDF“ oder „📄 Word“.</li>
+<li><b>🎓 Klausur:</b> Unter „Format“ auf „Klausur (Prüfungsformat)“ stellen. Dann entstehen nummerierte Aufgaben im Wechsel Ankreuzen · Lückentext · Notizen-Tabelle mit Punkten, Namenszeile, „Before you listen“ und ein Erwartungshorizont (Lösung, Bewertungshinweis, Transkriptstelle) samt Notenschlüssel. Im Studio oben: Version (A/B …), Link zur Aufnahme (wird als Link + QR-Code gedruckt) und optional ein Titelbild. Für YouTube-Videos & Co.: „📎 Eigene Aufnahme“ → Link und Transkript einfügen.</li>
 <li><b>Abspielen:</b> „▶ Abspielen“ liest mit den Stimmen des Geräts vor (pro Sprecher eine eigene Stimme, Tempo einstellbar). Für eine MP3-Datei mit natürlichen Stimmen siehe Schritt 2 unten.</li></ol>
 <h3>Einrichtung (einmalig)</h3>
 <ol><li><b>Apps Script aktualisieren:</b> Den Code aus <a href="/lib/apps-script-werkzeuge.gs" target="_blank">apps-script-werkzeuge.gs</a> komplett in dein Werkzeuge-Apps-Script einfügen → speichern → „Bereitstellen“ → „Bereitstellungen verwalten“ → Stift → Version „Neu“ → Bereitstellen.</li>

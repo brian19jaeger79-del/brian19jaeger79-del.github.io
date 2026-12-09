@@ -47,7 +47,7 @@ function doPost(e) {
     if (a === "bulk") return out_(bulk_(b));
     if (a === "textgen") return out_(textGen_(b));
     if (a === "listenscript") return out_(listenScript_(b));
-    if (a === "listentasks") return out_(listenTasks_(b));
+    if (a === "listentasks") return out_(b.exam ? listenExam_(b) : listenTasks_(b));
     if (a === "audiofind") return out_(audioFind_(b));
     if (a === "tts") return out_(tts_(b));
     if (a === "ping") return out_({ ok: true });
@@ -466,6 +466,37 @@ function listenScript_(b) {
   var j = jsonAI_(sys, [{ type: "text", text: "Topic: " + String(b.topic || "").slice(0, 600) + (b.notes ? "\nTeacher notes: " + String(b.notes).slice(0, 600) : "") }], 4000);
   return { ok: true, set: { title: j.title || "", situation: j.situation || "", intro_de: j.intro_de || "", speakers: j.speakers || [], script: j.script || [], level: level, minutes: min } };
 }
+/* Listening Studio – Klausur im Prüfungsformat (Items im Wechsel: Ankreuzen, Lückentext, Notizen; Erwartungshorizont mit Transkriptstelle) */
+function listenExam_(b) {
+  var level = lsLevel_(b.level), total = Math.max(10, Math.min(60, Number(b.total) || 24));
+  var text = String(b.transcript || "").slice(0, 20000);
+  if (text.split(/\s+/).length < 60) return { ok: false, error: "Der Hörtext ist zu kurz für eine Klausur." };
+  var hard = /C1|C2/.test(level), mid = /B2/.test(level);
+  var sys = "LISTEN_EXAM. You are an experienced examiner writing a listening-comprehension TEST (Klausur) for German students. Audience: " + lsAudience_(b) + ". CEFR " + level + ". " +
+    "Students hear the recording twice. Use ONLY information clearly stated in the transcript; every answer must be unambiguous and checkable. Items follow the order of the recording exactly. " +
+    "Write about " + (total >= 30 ? "12–15" : total >= 20 ? "10–13" : "7–10") + " numbered items and ROTATE the item types in this pattern: mc → gap → notes → mc → gap → notes … " +
+    "Item types: " +
+    "(1) mc: heading 'Tick the best answer.', instruction 'Choose the answer best supported by the recording', ONE question, exactly 4 options A–D, 1 point. " +
+    (hard ? "At " + level + " the questions must require interpretation, inference or connecting details (e.g. what the speaker can or cannot establish, why something is mentioned), not just recognising a word. Distractors must be plausible paraphrases that are wrong in one detail. " :
+      mid ? "At B2 mix factual and some inferential questions; distractors plausible. " : "Keep questions clear and factual; distractors plausible but clearly wrong. ") +
+    "(2) gap: heading 'Fill in the missing words.' (or 'Fill in the missing words or figures.' if numbers are involved), instruction 'Use the exact words or figures from the recording', 1–3 sentences that closely paraphrase the recording with 1–3 gaps written as ___ ; " +
+    "every gap = 1 point; each answer is the exact word(s)/figure(s) from the recording (max. 3 words per gap). " +
+    "(3) notes: heading 'Complete the notes.', an instruction that states exactly what to note (e.g. 'Give one detail per line about …' or 'List the two … the speaker names under each …'), 1–4 rows with a short label each, every row = 1 point. " +
+    "Distribute EXACTLY " + total + " points (sum of all items). Use clear, formal exam English. " +
+    "For EVERY item give the answer key and marking guidance (state the correct letter plus a short justification for mc; for notes accept equivalent wording; say if order does not matter) and a short 'transcript point' (where in the recording the answer comes, 3–8 words). " +
+    "Also write: a title for the test, and a 'Before you listen' text: 2–3 sentences describing what the students will hear (without giving answers) plus a second paragraph with listening instructions (read each instruction, some questions ask you to interpret or connect details, for gap-fill items use the words or figures stated in the recording). " +
+    "Finally one general marking note (e.g. 'Award one point for each correct choice, gap or requested detail. Accept equivalent wording for notes. In item 6, accept either order …')." +
+    'Answer ONLY with JSON: {"title":"...","before":"paragraph 1\\n\\nparagraph 2","items":[' +
+    '{"type":"mc","heading":"Tick the best answer.","instruction":"Choose the answer best supported by the recording","points":1,"q":"...","options":["...","...","...","..."],"answer":2,"key":"C. ...","tp":"..."},' +
+    '{"type":"gap","heading":"Fill in the missing words.","instruction":"Use the exact words or figures from the recording","points":2,"text":"... ___ ... ___ ...","answers":["...","..."],"key":"...; ...","tp":"..."},' +
+    '{"type":"notes","heading":"Complete the notes.","instruction":"...","points":3,"rows":[{"label":"...","answer":"..."}],"key":"...","tp":"..."}],' +
+    '"marking":"...","total":' + total + "}";
+  var j = jsonAI_(sys, [{ type: "text", text: "TITLE / TOPIC: " + String(b.title || "") + "\nTRANSCRIPT:\n" + text }], 7000);
+  var items = (j.items || []).slice(0, 20), sum = 0;
+  items.forEach(function (it) { it.points = Math.max(0, Math.round(Number(it.points) || 0)); sum += it.points; });
+  return { ok: true, exam: true, title: j.title || "", before: j.before || "", items: items, marking: j.marking || "", total: sum || total };
+}
+
 function listenTasks_(b) {
   var level = lsLevel_(b.level), total = Math.max(5, Math.min(100, Number(b.total) || 20));
   var types = (b.types && b.types.length ? b.types : ["mc", "tfng", "gap", "short"]).filter(function (t) { return /^(mc|tf|tfng|gap|match|short|notes)$/.test(t); }).slice(0, 6);
