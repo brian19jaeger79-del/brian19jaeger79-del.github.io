@@ -166,7 +166,7 @@ h2 small.opt{font:800 12px "Nunito Sans";letter-spacing:.15em;text-transform:upp
         <div class="btns"><a class="btn" href="Vorlagen-Paket.zip" download>⬇ Herunterladen</a></div></div>
     </article>
   </div>
-  <div class="warn" style="margin-top:16px;padding:14px 18px;font-size:15px;line-height:1.5;background:#eefbf3;border-color:#8fd6a8">🚀 <b>Ab morgen: nur noch sagen, was ihr wollt.</b> Nach der Fortbildung erledigt Claude fast alles. Für euch bleibt:
+  <div class="warn" style="margin-top:16px;padding:14px 18px;font-size:15px;line-height:1.5;background:rgba(110,231,170,.10);border:1px dashed rgba(110,231,170,.55);color:#dcfbe9">🚀 <b>Ab morgen: nur noch sagen, was ihr wollt.</b> Nach der Fortbildung erledigt Claude fast alles. Für euch bleibt:
     <ul style="margin:6px 0 0 18px;padding:0">
       <li><b>Immer:</b> im Claude-Projekt „Meine Lernwelten“ sagen, was ihr wollt · Link kurz testen · QR-Code zeigen.</li>
       <li><b>Einmalig (in der Fortbildung erledigt):</b> GitHub verbinden · ein Google-Script einrichten · Claude-Projekt anlegen · Lehrer-Passwort ändern.</li>
@@ -218,7 +218,7 @@ h2 small.opt{font:800 12px "Nunito Sans";letter-spacing:.15em;text-transform:upp
 (function(){
   /* Unterlagen & Geschenk erst ab 15.12. sichtbar (Vorschau für Brian: ?vorschau) */
   var UNLOCK=new Date("2026-12-15T00:00:00+01:00"),pv=false;
-  try{if(/[?&]vorschau\b/.test(location.search))localStorage.setItem("lw-fb-vorschau","1");pv=localStorage.getItem("lw-fb-vorschau")==="1";}catch(e){}
+  try{if(/[?&]vorschau=aus\b/.test(location.search))localStorage.removeItem("lw-fb-vorschau");else if(/[?&]vorschau\b/.test(location.search))localStorage.setItem("lw-fb-vorschau","1");pv=localStorage.getItem("lw-fb-vorschau")==="1";}catch(e){}
   if(Date.now()>=UNLOCK||pv){document.querySelectorAll("[data-soon]").forEach(function(x){x.remove();});document.querySelectorAll("[data-later]").forEach(function(x){x.hidden=false;});}
   /* Geschenk: öffnet mit dem Codewort aus der Fortbildung – nach dem 2. Termin automatisch */
   var CODE="GALAXIE",OPEN_AFTER=new Date("2026-12-18T16:00:00+01:00"),g=document.getElementById("gift");
