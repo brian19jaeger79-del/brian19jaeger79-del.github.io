@@ -86,7 +86,15 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--teal)}
 </div>
 <script src="/demo/lib/tools-config.js"></script>
 <script src="/demo/lib/qr.js"></script>
-<script src="/demo/lib/lw-kit.js?v=20261209"></script><script>LW.spell.mount({def:"en"});</script>
+<script src="/demo/lib/lw-kit.js?v=20261209"></script><script>
+/* Abfrage-Schleife: nächste Abfrage erst, wenn die vorige fertig ist; bei Problemen seltener (bis 1×/min) */
+function lwLoop(fn,base,wait){let on=true,fails=0,t=null;
+  const tick=async first=>{if(!on)return;if(!first&&document.hidden){t=setTimeout(tick,3000);return;}
+    let ok=false;try{ok=(await fn())!==false;}catch(e){}
+    if(!on)return;fails=ok?0:fails+1;t=setTimeout(tick,fails?Math.min(60000,base*Math.pow(2,fails)):base);};
+  if(wait)t=setTimeout(tick,base);else tick(true);return{stop(){on=false;clearTimeout(t);}};}
+function lwStop(l){if(l&&l.stop)l.stop();else if(l)clearInterval(l);}
+LW.spell.mount({def:"en"});</script>
 <script>
 {
 const $=(s,r=document)=>r.querySelector(s),app=$("#app"),esc=LW.esc,S=LW.sfx,MINE="pf-mine";
@@ -151,20 +159,25 @@ async function tSession(code){
   app.innerHTML=`<p><a href="#lehrer">← Neue Runde</a></p>
   <div class="card"><div class="codebox"><div class="qr">${LW.qr(link)}</div><div><h2>${esc(m.title)}</h2><div class="bigcode">${code}</div><p class="muted">Scannen oder Code eingeben auf <b>${location.host+location.pathname}</b></p>
   <div class="btns"><button class="btn ghost" id="big">🔍 Zuteilung groß</button><button class="btn ghost" id="del">🗑 Löschen</button></div></div></div><div id="pairs"></div></div>
-  <div class="card"><h2>Rückmeldungen <span id="n"></span></h2><div id="res"><p class="muted">Lade …</p></div></div>`;
+  <div class="card"><h2>Rückmeldungen <span id="n"></span> <small id="upd" class="muted" style="font-size:14px;font-weight:600;margin-left:6px"></small></h2><div id="res"><p class="muted">Lade …</p></div></div>`;
   $("#big").onclick=()=>$("#pairs").classList.toggle("big");
   $("#del").onclick=async()=>{if(!confirm("Runde und alle Rückmeldungen löschen?"))return;try{await LW.tools("remove",{code,secret:m.secret,all:true});}catch(e){}LW.save(MINE,LW.load(MINE,[]).filter(x=>x.code!==code));location.hash="lehrer";};
-  const load=async()=>{try{
-    const j=await LW.tools("list",{code,secret:m.secret}),es=j.entries,c=j.config;
+  let busy=false,again=false,fails=0,loaded=false;
+  const load=async()=>{if(busy){again=true;return true;}busy=true;try{
+    const j=await LW.tools("list",{code,secret:m.secret},60000),es=j.entries,c=j.config;fails=0;loaded=true;
     if(c.pairs&&!$("#pairs").innerHTML)$("#pairs").innerHTML=`<h3>Wer gibt wem Feedback?</h3><div class="pairs">${Object.entries(c.pairs).map(([a,b])=>`<div>${esc(a)} → ${b.map(esc).join(" & ")}</div>`).join("")}</div>`;
-    if(es.length>known&&known)S.pop();known=es.length;$("#n").textContent="("+es.length+")";
+    if(es.length>known&&known)S.pop();known=es.length;$("#n").textContent="("+es.length+")";$("#upd").textContent="aktualisiert "+new Date().toLocaleTimeString("de-DE",{hour:"2-digit",minute:"2-digit"});
     const by={};(c.names||[]).forEach(n=>by[n]=[]);es.forEach(e=>{(by[e.data.to]=by[e.data.to]||[]).push(e);});
     $("#res").innerHTML=`<div class="authors">${Object.entries(by).sort((a,b)=>a[0].localeCompare(b[0],"de")).map(([n,l])=>`<div class="author ${l.length?"":"none"}"><b>${esc(n)}</b> <small class="muted">· ${l.length} Rückmeldung${l.length===1?"":"en"}</small>
       ${l.length?`<div class="mini">${c.crit.map((k,i)=>{const v=l.map(e=>e.data.rate[i]).filter(x=>x!=null);if(!v.length)return"";const a=v.reduce((s,x)=>s+x,0)/v.length;return `<i class="v${a>=1.5?2:a>=.75?1:0}" title="${esc(k)}">${i+1}</i>`;}).join("")}</div>
       <details><summary style="cursor:pointer;font-weight:800">Ansehen</summary>${l.map(e=>fbHtml(e.data,true)).join("")}</details>`:""}</div>`).join("")||'<p class="muted">Noch nichts da.</p>'}</div>
       <p class="muted" style="margin-top:12px">Zahlen = Kriterien (grün erfüllt · gelb teilweise · rot noch nicht), Durchschnitt aller Rückmeldungen.</p>`;
-  }catch(e){$("#res").innerHTML='<p class="err">'+esc(e.message)+"</p>";}};
-  clearInterval(poll);load();poll=setInterval(()=>{if(!document.hidden)load();},8000);
+  }catch(e){fails++;
+    if(e.message==="setup")$("#res").innerHTML='<p class="err">Apps Script noch nicht eingerichtet.</p>';
+    else if(loaded)$("#upd").textContent="⏳ Server gerade langsam – neuer Versuch läuft automatisch";
+    else $("#res").innerHTML=fails<3?'<p class="muted mut">⏳ Der Server antwortet gerade langsam – ich versuche es automatisch noch einmal …</p>':'<p class="err">'+esc(e.message)+' Es wird weiter automatisch versucht.</p>';
+    return false;}finally{busy=false;if(again){again=false;setTimeout(load,0);}}};
+  lwStop(poll);poll=lwLoop(load,10000);
 }
 function fbHtml(d,teacher){return `<div class="fbk">${teacher?`<small class="muted">von ${esc(d.from)}</small>`:""}
   ${(d.crit||[]).length?`<div>${d.crit.map((k,i)=>`<div style="font-size:15px">${RATE.find(r=>+r[0]===d.rate[i])?.[1]||"·"} ${esc(k)}</div>`).join("")}</div>`:""}
@@ -220,7 +233,7 @@ async function sGet(code,cfg,me){
     $("#re").onclick=()=>sGet(code,cfg,me);$("#bk").onclick=()=>sMenu(code,cfg);
   }catch(e){$("#box").innerHTML='<p class="err">'+esc(e.message)+'</p><button class="btn ghost" id="bk">← Back</button>';$("#bk").onclick=()=>sMenu(code,cfg);}
 }
-function route(){clearInterval(poll);$("#who").textContent=isT()?"🎒 Lernenden-Ansicht":"👩‍🏫 Lehrkraft";document.documentElement.lang=isT()?"de":"en";
+function route(){lwStop(poll);$("#who").textContent=isT()?"🎒 Lernenden-Ansicht":"👩‍🏫 Lehrkraft";document.documentElement.lang=isT()?"de":"en";
   if(isT()){const c=location.hash.split("/")[1];return c?tSession(c):tHome();}
   if(location.hash==="#schueler"||new URLSearchParams(location.search).get("code"))return sStart();chooser();}
 route();

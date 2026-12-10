@@ -287,7 +287,15 @@ input:focus,textarea:focus{outline:none;border-color:var(--fire)}
 <div class="nextbar" id="nextbar" hidden></div>
 <script src="/lib/tools-config.js"></script>
 <script src="/lib/qr.js"></script>
-<script src="/lib/lw-kit.js?v=20261209"></script><script>LW.spell.mount({def:"en"});</script>
+<script src="/lib/lw-kit.js?v=20261209"></script><script>
+/* Abfrage-Schleife: nächste Abfrage erst, wenn die vorige fertig ist; bei Problemen seltener (bis 1×/min) */
+function lwLoop(fn,base,wait){let on=true,fails=0,t=null;
+  const tick=async first=>{if(!on)return;if(!first&&document.hidden){t=setTimeout(tick,3000);return;}
+    let ok=false;try{ok=(await fn())!==false;}catch(e){}
+    if(!on)return;fails=ok?0:fails+1;t=setTimeout(tick,fails?Math.min(60000,base*Math.pow(2,fails)):base);};
+  if(wait)t=setTimeout(tick,base);else tick(true);return{stop(){on=false;clearTimeout(t);}};}
+function lwStop(l){if(l&&l.stop)l.stop();else if(l)clearInterval(l);}
+LW.spell.mount({def:"en"});</script>
 <script>
 {
 const STORY={"story": ["It was a porch-sitting night, so Bob and I moved out to the swing. Bob", "liked the swing, and sometimes he rocked it so hard that I felt seasick.", "We could see the city from the porch. At night, the lights made it look", "beautiful. The oil refineries looked like castles from a children's", "book. Some even breathed fire, as if dragons were inside.", "Bob wasn't looking at the view. Things like that didn't interest him. He", "was talking about his relatives. He could be so boring. I didn't really", "hate him. He couldn't help it if he was boring and stupid.", "My mother and Bob's mother were friends. That gave Bob a reason to come", "to see me every night. My mother liked Bob a lot. So I had to sit on the", "swing getting seasick. I watched the dragon in the refinery breathing", "fire. Bob was talking about his cousin Jimmy, who played bridge. Bob had", "a habit of repeating himself. I was glad when he came to the end. \"Do", "you play bridge, Kay?\"", "\"No,\" I said. I tried to make sure we had very little in common.", "\"How about going to the movies Saturday night?\" he asked.", "\"I'm going to be busy then. Sorry.\"", "\"What are you doing?\"", "\"I have some important poetry to write.\"", "\"You've been busy a lot lately, Kay.\"", "I almost said, \"Did you ever wonder why?\" But I didn't.", "Bob sighed. \"I'm worried. It's April, and I haven't heard from a single", "college.\"", "\"Everything will work out,\" I said.", "\"You can say that because you're smart. College will be a breeze for", "you. But I want to be a lawyer, and it will be tough.\"", "\"You worry too much.\" I felt strange saying this. I felt law school", "would be tough for Bob. But I didn't want to be cruel.", "He touched my shoulder. \"You really don't like me, do you, Kay?\"", "\"Bob, that's not a nice thing to say!\" Suddenly, I felt guilty.", "\"But it's true. I'm not as stupid as you think.\"", "\"Have I ever said I didn't like you?\" It bothered me that Bob might see", "through me.", "\"You didn't have to say. I know.\"", "\"Bob, you know I think you're a great guy.\"", "\"I'm not a great guy. We both know I'm not. You think I'm stupid because", "you're smart. You think you're too good for me. I used to be happy here.", "Now I come because my mother makes me. You think I come here because I", "love you or something. Well, it isn't that. Not at all.\"", "I felt wounded. I never thought Bob would see the truth.", "\"Kay, I'm going and I'm not coming back.\"", "Suddenly, I was speaking. \"Well, leave then! You are boring and dull. I", "only sit here because our mothers are friends.\"", "I expected his eyes to look hurt. But they flashed with excitement.", "\"I think that is the first time you've told me the truth. You're a", "phony, Kay. And that's worse than being stupid.\" He touched my shoulder", "again, gently. \"I could like you, Kay. I really could. But the truth", "isn't important to you.\"", "He smiled. To my horror, my eyes were filling with tears. The orange", "flame of the refinery blurred.", "\"Well, I'd better be going,\" Bob said. \"I'm going to miss the swing.\"", "I heard his car drive away. I got up and wiped my eyes on my sleeve. I", "went inside. My parents were watching TV.", "\"Where did Bob go?\" my mother asked.", "\"He... he had some poetry to write.\"", "I stumbled into my room. From the bed, I watched the dragon's orange-", "and-red flame - until the colors melted and were washed away."], "paras": [1, 6, 9, 15, 16, 17, 18, 19, 20, 21, 22, 24, 25, 27, 29, 30, 31, 32, 34, 35, 36, 40, 41, 42, 44, 45, 49, 51, 52, 54, 55, 56], "vocab": [["porch", 1, "Veranda"], ["swing", 1, "Hollywoodschaukel"], ["to rock", 2, "schaukeln"], ["seasick", 2, "seekrank"], ["oil refinery", 4, "Ölraffinerie"], ["to breathe fire", 5, "Feuer speien"], ["relatives", 7, "Verwandte"], ["he couldn't help it", 8, "er konnte nichts dafür"], ["bridge", 12, "Bridge (Kartenspiel)"], ["to have a habit of", 12, "die Angewohnheit haben, …"], ["to have sth in common", 15, "etw. gemeinsam haben"], ["lately", 20, "in letzter Zeit"], ["to wonder", 21, "sich fragen"], ["to sigh", 22, "seufzen"], ["to work out", 24, "gut ausgehen, klappen"], ["a breeze", 25, "ein Kinderspiel"], ["lawyer", 26, "Anwalt / Anwältin"], ["tough", 26, "schwierig, hart"], ["law school", 27, "Jurastudium"], ["cruel", 28, "grausam"], ["guilty", 30, "schuldig"], ["to bother sb", 32, "jdn. beunruhigen, stören"], ["to see through sb", 32, "jdn. durchschauen"], ["wounded", 40, "verletzt, gekränkt"], ["dull", 42, "langweilig, öde"], ["to flash with excitement", 44, "vor Aufregung aufblitzen"], ["phony (AE)", 46, "Heuchler/in, Blender/in"], ["gently", 47, "sanft, behutsam"], ["to my horror", 49, "zu meinem Entsetzen"], ["to blur", 50, "verschwimmen"], ["I'd better be going", 51, "ich gehe jetzt besser"], ["to wipe", 52, "(ab)wischen"], ["sleeve", 52, "Ärmel"], ["to stumble", 56, "stolpern, wanken"], ["to melt", 57, "schmelzen, zerfließen"], ["to be washed away", 57, "weggespült werden"]]};/* ================= Inhalte ================= */
@@ -505,7 +513,7 @@ function rail(){
   return `<div class="rail">${ls.map(d=>`<div class="rrow"><span class="rlab">Lesson ${d}</span>${STATIONS.map((s,i)=>s.ds===d?btn(s,i):"").join("")}</div>`).join("")}</div>`;}
 function head(i){const s=STATIONS[i];
   return `<div class="shead"><div><span class="badge ds">Lesson ${s.ds} · Station ${i+1}/${STATIONS.length}</span><h2 style="margin-top:8px">${s.ico} ${s.t}</h2><p class="mut" style="margin:0">${s.sub}</p></div><span class="time">⏱ about ${s.min} min</span></div>`;}
-function stopped(msg){storyFab(false);nextbar.hidden=true;clearInterval(pollT);app.innerHTML=`<h1>Short Story Lab: <span>The Dragon</span></h1><div class="card cp"><div class="big">${msg[0]}</div><h2>${msg[1]}</h2><p>${msg[2]}</p></div>`;}
+function stopped(msg){storyFab(false);nextbar.hidden=true;lwStop(pollT);app.innerHTML=`<h1>Short Story Lab: <span>The Dragon</span></h1><div class="card cp"><div class="big">${msg[0]}</div><h2>${msg[1]}</h2><p>${msg[2]}</p></div>`;}
 function checkSession(){if(!S0||S0.preview)return;LW.tools("session",{code:S0.code}).then(j=>{CFG=j.config;if((CFG.kicked||[]).includes(S0.id)){LW.save(KEY(S0.code),null);LW.save("ssl-last","");S0=null;stopped(["👋","You have been removed from this round.","Please ask your teacher."]);}}).catch(e=>{if(/beendet/.test(e.message)){S0=null;stopped(["🏁","This round has ended.","Thank you for working so well! 🐉"]);}});}
 function show(i){
   storyFab(true);
@@ -532,8 +540,8 @@ function checkpoint(i){
   <p class="mut" style="margin-top:14px">While you wait: look back at your answers – you can still open the earlier stations above.</p></div><div class="card" id="gHub"></div>`;
   gameHub($("#gHub"));
   $$("[data-go]").forEach(b=>b.onclick=()=>{const k=+b.dataset.go;if(allowed(k)&&k<=S0.max)show(k);});
-  S.bell();clearInterval(pollT);
-  pollT=setInterval(async()=>{try{const j=await LW.tools("session",{code:S0.code});CFG=j.config;if((CFG.kicked||[]).includes(S0.id))return checkSession();if(allowed(i+1)){clearInterval(pollT);S.fanfare();if(GAMEON){unlockBar(i+1);return;}toast("🔓 Unlocked – let's go on!");show(i+1);}}catch(e){}},7000);
+  S.bell();lwStop(pollT);
+  pollT=lwLoop(async()=>{try{const j=await LW.tools("session",{code:S0.code});CFG=j.config;if((CFG.kicked||[]).includes(S0.id))return checkSession();if(allowed(i+1)){lwStop(pollT);S.fanfare();if(GAMEON){unlockBar(i+1);return;}toast("🔓 Unlocked – let's go on!");show(i+1);}}catch(e){return false;}},7000,true);
 }
 
 /* ---------- 1 Warm-up ---------- */
@@ -778,7 +786,7 @@ const CPS=[
  {after:6,unlock:3,t:"Checkpoint 3 · Plot curve & Evidence",tab:"det",prompts:["Which stages are missing on the curve – and why is that typical? (no exposition, no resolution)","Which features were hardest to prove? Compare the evidence for the turning point and the open ending.","Symbol: What could the dragon / the flame stand for at the beginning and at the end?"]},
 ];
 function teacher(){
-  nextbar.hidden=true;clearInterval(pollT);
+  nextbar.hidden=true;lwStop(pollT);
   const T=LW.load("ssl-host",null);
   const preview=`<div class="card"><h2>👀 Alle Stationen ansehen</h2><p class="mut">Spring in jede Station und sieh sie mit den Augen der Lernenden – alles ist frei, nichts wird an die Klasse übertragen.</p>
     <div class="chips" style="margin-top:8px">${STATIONS.map((s,i)=>`<button data-pv="${i}">${s.ico} ${s.t}</button>`).join("")}</div></div>`;
@@ -796,7 +804,7 @@ function teacher(){
   <div class="btns"><button class="btn ghost" id="beam">🔍 Code groß für Beamer</button><button class="btn ghost" id="endr"></button><button class="btn ghost" id="newc" title="Startet einen neuen Code für eine andere Klasse – die bisherige Runde bleibt erhalten">🆕 Weitere Klasse starten</button></div></div></div></div>
   <div class="bigqr" id="bigqr" hidden><div><div class="qr">${LW.qr(link)}</div><div class="bigcode">${T.code}</div><p>Scannen oder Code eingeben auf <b>${location.host+location.pathname}</b></p><button class="btn" id="bigx">✕ Verkleinern</button></div></div>
   <div class="card"><h2>🚦 Ablauf & Checkpoints</h2><p class="mut">So sieht die Stunde aus: Die Lernenden arbeiten bis zum 🚩, dort warten sie. Du tippst auf <b>„📊 Besprechen“</b> (Auswertung erscheint unten, groß für den Beamer) und danach auf <b>„▶ Weiter freigeben“</b>.</p><div id="flow"></div></div>
-  <div class="card" id="evalcard"><div style="display:flex;justify-content:flex-end"><button class="btn ghost" id="ebeam" style="min-height:38px;font-size:14px">🔍 Auswertung groß</button></div><div class="tabs" id="tabs">${[["prog","👥 Fortschritt"],["warm","🔥 Warm-up vs. Re-check"],["comp","📖 Verständnis & Story-Map"],["det","🔍 Kurve & Detektive"],["texts","✍️ Texte & Feedback"]].map(([k,t])=>`<button data-t="${k}" class="${k===tTab?"on":""}">${t}</button>`).join("")}</div><div id="prompts"></div><div id="tb"><p class="mut">Lade …</p></div></div>
+  <div class="card" id="evalcard"><div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap"><small id="upd" class="mut"></small><button class="btn ghost" id="ebeam" style="min-height:38px;font-size:14px">🔍 Auswertung groß</button></div><div class="tabs" id="tabs">${[["prog","👥 Fortschritt"],["warm","🔥 Warm-up vs. Re-check"],["comp","📖 Verständnis & Story-Map"],["det","🔍 Kurve & Detektive"],["texts","✍️ Texte & Feedback"]].map(([k,t])=>`<button data-t="${k}" class="${k===tTab?"on":""}">${t}</button>`).join("")}</div><div id="prompts"></div><div id="tb"><p class="mut">Lade …</p></div></div>
   ${preview}`;
   bindPv();
   $("#beam").onclick=()=>{$("#bigqr").hidden=false;try{document.documentElement.requestFullscreen&&document.documentElement.requestFullscreen().catch(()=>{});}catch(e){}};
@@ -818,7 +826,12 @@ function teacher(){
     $("#flow").innerHTML=h;
     $$("[data-g]").forEach(b=>b.onclick=async()=>{const k=+b.dataset.g;try{const j=await LW.tools("update",{code:T.code,secret:T.secret,config:{gate:k}});cfg=j.config||Object.assign({},cfg,{gate:k});S.fanfare();flow();toast("Block "+(k+1)+" freigegeben");}catch(e){toast(e.message);}});
     $$("[data-cp]").forEach(b=>b.onclick=()=>{const cp=CPS[+b.dataset.cp];setTab(cp.tab,cp);$("#evalcard").scrollIntoView({behavior:"smooth"});});};
-  const load=async()=>{try{const j=await LW.tools("list",{code:T.code,secret:T.secret});cfg=j.config;const kick=cfg.kicked||[];data=j.entries.filter(e=>e.data&&e.data.app==="ssl"&&!kick.includes(e.id)).sort((a,b)=>a.name.localeCompare(b.name,"de"));paintEnd();flow();draw();}catch(e){$("#tb").innerHTML='<p class="err">'+esc(e.message)+"</p>";}};
+  let busy=false,again=false,fails=0,loaded=false;
+  const load=async()=>{if(busy){again=true;return true;}busy=true;try{const j=await LW.tools("list",{code:T.code,secret:T.secret},60000);fails=0;loaded=true;$("#upd").textContent="aktualisiert "+new Date().toLocaleTimeString("de-DE",{hour:"2-digit",minute:"2-digit"});cfg=j.config;const kick=cfg.kicked||[];data=j.entries.filter(e=>e.data&&e.data.app==="ssl"&&!kick.includes(e.id)).sort((a,b)=>a.name.localeCompare(b.name,"de"));paintEnd();flow();draw();}catch(e){fails++;
+    if(e.message==="setup")$("#tb").innerHTML='<p class="err">Das Lerngalaxie-Script ist noch nicht eingerichtet.</p>';
+    else if(loaded)$("#upd").textContent="⏳ Server gerade langsam – neuer Versuch läuft automatisch";
+    else $("#tb").innerHTML=fails<3?'<p class="muted mut">⏳ Der Server antwortet gerade langsam – ich versuche es automatisch noch einmal …</p>':'<p class="err">'+esc(e.message)+' Es wird weiter automatisch versucht.</p>';
+    return false;}finally{busy=false;if(again){again=false;setTimeout(load,0);}}};
   const pct=(a,b)=>b?Math.round(a/b*100):0;
   const qBars=(items,key,label)=>{const got=data.filter(e=>e.data[key]);return `<h3>${label} <small class="mut">(${got.length} Antworten)</small></h3><div class="bars">${items.map((q,k)=>{const ans=got.filter(e=>e.data[key][k]!==undefined),r=ans.filter(e=>e.data[key][k]===q.a).length;return `<div class="bar"><span>${esc(q.q)}</span><i class="post"><b style="width:${pct(r,ans.length)}%"></b></i><span>${r}/${ans.length} richtig</span></div>`;}).join("")}</div>`;};
   const draw=()=>{if(!data)return;const el=$("#tb"),n=data.length;
@@ -841,7 +854,7 @@ function teacher(){
     if(tTab==="texts"){const open=new Set($$("#tb details[open]").map(d=>d.dataset.id));el.innerHTML=data.filter(e=>e.data.text).map(e=>{const d=e.data,f=d.feedback;return `<details class="fbbox" style="margin:8px 0" data-id="${esc(e.id)}" ${open.has(e.id)?"open":""}><summary style="cursor:pointer;font-weight:800">${esc(e.name)} · ${d.words} Wörter · ${d.final?"✅ Endfassung":f?"📝 Entwurf mit Feedback":"✏️ schreibt noch"} ${f&&f.grade?`· <span class="badge">Notenvorschlag ${esc(f.grade.value)} ${f.grade.scale==="NP"?"NP":""}</span>`:""} ${f?`<span style="display:inline-flex;gap:3px;vertical-align:middle">${(f.criteria||[]).map(c=>`<i class="dot ${c.status}" style="width:12px;height:12px;display:inline-block"></i>`).join("")}</span>`:""}</summary>
       <div style="white-space:pre-wrap;background:#fffdf7;border-radius:10px;padding:10px;margin:10px 0;font-size:15px">${esc(d.text)}</div>${f&&f.grade?`<p><b>Notenvorschlag (KI, nur Orientierung):</b> ${esc(f.grade.value)} – ${esc(f.grade.reason||"")}</p>`:""}${fbHtml(f)}${d.bonus?`<h3>⭐ Bonus</h3><div style="white-space:pre-wrap">${esc(d.bonus)}</div>`:""}</details>`;}).join("")||'<p class="mut">Noch keine Texte.</p>';}
   };
-  clearInterval(tPoll);load();tPoll=setInterval(()=>{if(!document.hidden)load();},8000);
+  lwStop(tPoll);tPoll=lwLoop(load,10000);
 }
 function bindPv(){$$("[data-pv]").forEach(b=>b.onclick=()=>{location.hash="vorschau/"+b.dataset.pv;});}
 function preview(i){
@@ -851,7 +864,7 @@ function preview(i){
 }
 function route(){
   storyFab(false);
-  clearInterval(tPoll);clearInterval(pollT);$("#who").textContent=isT()?"🎒 Lernenden-Ansicht":"👩‍🏫 Lehrkraft";document.documentElement.lang=isT()?"de":"en";
+  lwStop(tPoll);lwStop(pollT);$("#who").textContent=isT()?"🎒 Lernenden-Ansicht":"👩‍🏫 Lehrkraft";document.documentElement.lang=isT()?"de":"en";
   if(isT())return teacher();
   if(location.hash.startsWith("#vorschau")){return preview(+(location.hash.split("/")[1]||0));}
   nextbar.hidden=true;

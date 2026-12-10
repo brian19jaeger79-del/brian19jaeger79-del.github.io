@@ -87,7 +87,15 @@ input:focus,textarea:focus,select:focus{outline:none;border-color:var(--green)}
 </div>
 <script src="/lib/tools-config.js"></script>
 <script src="/lib/qr.js"></script>
-<script src="/lib/lw-kit.js?v=20261209"></script><script>LW.spell.mount({def:"en"});</script>
+<script src="/lib/lw-kit.js?v=20261209"></script><script>
+/* Abfrage-Schleife: nächste Abfrage erst, wenn die vorige fertig ist; bei Problemen seltener (bis 1×/min) */
+function lwLoop(fn,base,wait){let on=true,fails=0,t=null;
+  const tick=async first=>{if(!on)return;if(!first&&document.hidden){t=setTimeout(tick,3000);return;}
+    let ok=false;try{ok=(await fn())!==false;}catch(e){}
+    if(!on)return;fails=ok?0:fails+1;t=setTimeout(tick,fails?Math.min(60000,base*Math.pow(2,fails)):base);};
+  if(wait)t=setTimeout(tick,base);else tick(true);return{stop(){on=false;clearTimeout(t);}};}
+function lwStop(l){if(l&&l.stop)l.stop();else if(l)clearInterval(l);}
+LW.spell.mount({def:"en"});</script>
 <script>
 {
 const $=(s,r=document)=>r.querySelector(s),app=$("#app"),esc=LW.esc,S=LW.sfx,MINE="et-mine";
@@ -161,9 +169,10 @@ async function tSession(code){
   $("#hide").onclick=()=>{hide=!hide;$("#hide").textContent=hide?"👀 Namen zeigen":"🙈 Namen ausblenden";load();};
   $("#big").onclick=()=>{big=!big;$("#res").classList.toggle("big",big);};
   $("#del").onclick=async()=>{if(!confirm("Ticket und alle Antworten löschen?"))return;try{await LW.tools("remove",{code,secret:m.secret,all:true});}catch(e){}LW.save(MINE,LW.load(MINE,[]).filter(x=>x.code!==code));location.hash="lehrer";};
-  const load=async()=>{try{
-    const j=await LW.tools("list",{code,secret:m.secret}),es=j.entries,Q=j.config.questions;
-    if(es.length>known&&known)S.punch();known=es.length;$("#n").textContent=es.length;$("#upd").textContent=new Date().toLocaleTimeString("de-DE",{hour:"2-digit",minute:"2-digit"});
+  let busy=false,again=false,fails=0,loaded=false;
+  const load=async()=>{if(busy){again=true;return true;}busy=true;try{
+    const j=await LW.tools("list",{code,secret:m.secret},60000),es=j.entries,Q=j.config.questions;fails=0;loaded=true;
+    if(es.length>known&&known)S.punch();known=es.length;$("#n").textContent=es.length;$("#upd").textContent="aktualisiert "+new Date().toLocaleTimeString("de-DE",{hour:"2-digit",minute:"2-digit"});
     if(!es.length)return;
     $("#res").innerHTML=Q.map((q,i)=>{const ans=es.map(e=>({a:(e.data.answers||[])[i],n:e.name})).filter(x=>x.a!==undefined&&x.a!==""&&x.a!==null);
       if(q.type==="scale"){const c=[0,0,0,0,0];ans.forEach(x=>c[x.a-1]++);const avg=ans.length?(ans.reduce((s,x)=>s+ +x.a,0)/ans.length):0,mx=Math.max(1,...c);
@@ -173,8 +182,12 @@ async function tSession(code){
         return `<div><h3>${esc(q.text)} <small style="color:var(--green)">${right}% richtig</small></h3><div class="bars">${q.options.map((o,k)=>`<div class="bar" style="grid-template-columns:minmax(120px,40%) 1fr 40px"><small style="font-size:15px">${k===q.correct?"✅ ":""}${esc(o)}</small><i style="width:${c[k]/mx*100}%;background:${k===q.correct?"var(--green)":"#d9cfae"}"></i>${c[k]}</div>`).join("")}</div>
         ${!hide&&ans.some(x=>x.a!==q.correct)?`<p><small>Falsch: ${ans.filter(x=>x.a!==q.correct).map(x=>esc(x.n)).join(", ")}</small></p>`:""}</div>`;}
       return `<div><h3>${esc(q.text)}</h3>${cloud(ans.map(x=>x.a))}<div class="cards">${ans.map(x=>`<div class="card">${hide||j.config.anon?"":`<small>${esc(x.n)}</small>`}${esc(x.a)}</div>`).join("")}</div></div>`;}).join("");
-  }catch(e){$("#res").innerHTML='<p class="err">'+esc(e.message)+"</p>";}};
-  clearInterval(poll);load();poll=setInterval(()=>{if(!document.hidden)load();},6000);
+  }catch(e){fails++;
+    if(e.message==="setup")$("#res").innerHTML='<p class="err">Apps Script noch nicht eingerichtet.</p>';
+    else if(loaded)$("#upd").textContent="⏳ Server gerade langsam – neuer Versuch läuft automatisch";
+    else $("#res").innerHTML=fails<3?'<p class="muted mut">⏳ Der Server antwortet gerade langsam – ich versuche es automatisch noch einmal …</p>':'<p class="err">'+esc(e.message)+' Es wird weiter automatisch versucht.</p>';
+    return false;}finally{busy=false;if(again){again=false;setTimeout(load,0);}}};
+  lwStop(poll);poll=lwLoop(load,10000);
 }
 const STOP=new Set("i me my the a an and or to of in on at is are was were be been it that this today what how we you they he she can will would i'm don't do did for with about not but so learned learn have has had there".split(" "));
 function cloud(list){const c={};list.join(" ").toLowerCase().replace(/[^a-zäöüß' -]/g," ").split(/\s+/).filter(w=>w.length>2&&!STOP.has(w)).forEach(w=>c[w]=(c[w]||0)+1);
@@ -215,7 +228,7 @@ function sDone(cfg,again){
   <h2 style="margin-top:24px">${again?"You've already handed in your ticket.":"Thanks – see you next time!"}</h2><p>👋 You may now leave the building.</p></div>`;
   if(!again)setTimeout(()=>S.applause(),300);
 }
-function route(){clearInterval(poll);$("#who").textContent=isT()?"🎒 Lernenden-Ansicht":"👩‍🏫 Lehrkraft";document.documentElement.lang=isT()?"de":"en";
+function route(){lwStop(poll);$("#who").textContent=isT()?"🎒 Lernenden-Ansicht":"👩‍🏫 Lehrkraft";document.documentElement.lang=isT()?"de":"en";
   if(isT()){const c=location.hash.split("/")[1];return c?tSession(c):tHome();}
   if(location.hash==="#schueler"||new URLSearchParams(location.search).get("code"))return sStart();chooser();}
 route();

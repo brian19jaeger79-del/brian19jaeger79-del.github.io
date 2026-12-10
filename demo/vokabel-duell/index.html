@@ -226,6 +226,13 @@ details.pgrp{background:#1a0f38;border:2px solid #4a3586;border-radius:12px;padd
 
 <script src="/demo/lib/tools-config.js"></script><script src="/demo/lib/qr.js"></script><script src="/demo/lib/lw-kit.js?v=20261209"></script>
 <script>
+/* Abfrage-Schleife: nächste Abfrage erst, wenn die vorige fertig ist; bei Problemen seltener (bis 1×/min) */
+function lwLoop(fn,base,wait){let on=true,fails=0,t=null;
+  const tick=async first=>{if(!on)return;if(!first&&document.hidden){t=setTimeout(tick,3000);return;}
+    let ok=false;try{ok=(await fn())!==false;}catch(e){}
+    if(!on)return;fails=ok?0:fails+1;t=setTimeout(tick,fails?Math.min(60000,base*Math.pow(2,fails)):base);};
+  if(wait)t=setTimeout(tick,base);else tick(true);return{stop(){on=false;clearTimeout(t);}};}
+function lwStop(l){if(l&&l.stop)l.stop();else if(l)clearInterval(l);}
 {
 const $=s=>document.querySelector(s),S=LW.sfx,esc=LW.esc;
 const P=(s)=>s.trim().split("\n").map(l=>l.split(";").map(x=>x.trim())).filter(x=>x.length===2&&x[0]&&x[1]);
@@ -1725,7 +1732,8 @@ $("#tcode").onkeydown=e=>{if(e.key==="Enter")joinTour($("#tcode").value);};
 $("#tnew").onclick=()=>{location.hash="lehrer";};
 /* --- Warteraum auf dem iPad der Lernenden --- */
 let TWN=LW.load("vd-tour-names",["",""]),twState="wait";
-function beat(state){if(!TOUR)return;if(state)twState=state;LW.tools("submit",{code:TOUR.code,id:"dev-"+DEV.id,name:devLabel(),data:{lobby:1,dev:DEV.id,label:devLabel(),state:twState,round:TOUR.last||0,at:Date.now(),p1:TWN[0]||"",p2:TWN[1]||""}}).catch(()=>{});}
+let beatBusy=false,beatAgain=false;
+function beat(state){if(!TOUR)return;if(state)twState=state;if(beatBusy){beatAgain=true;return;}beatBusy=true;LW.tools("submit",{code:TOUR.code,id:"dev-"+DEV.id,name:devLabel(),data:{lobby:1,dev:DEV.id,label:devLabel(),state:twState,round:TOUR.last||0,at:Date.now(),p1:TWN[0]||"",p2:TWN[1]||""}}).catch(()=>{}).finally(()=>{beatBusy=false;if(beatAgain){beatAgain=false;beat();}});}
 function twNames(){$("#twp1").value=TWN[0]||"";$("#twp2").value=TWN[1]||"";$("#twns").textContent=TWN[0]&&TWN[1]?"✅ Eingetragen: "+TWN[0]+" (Rot) gegen "+TWN[1]+" (Blau)":"";}
 $("#twok").onclick=()=>{const a=$("#twp1").value.trim(),b=$("#twp2").value.trim();if(!a||!b){$("#twns").textContent="⚠️ Bitte beide Namen eintragen.";return;}
   TWN=[a,b];LW.save("vd-tour-names",TWN);twNames();beat();S.tap&&S.tap();};
@@ -1737,19 +1745,19 @@ function twShow(state){
   if(!TOUR)return;$("#setup").style.display="none";$("#tw").classList.add("on");
   $("#twa").textContent=DEV.a[0];$("#twl").textContent=DEV.a[1].toUpperCase();$("#twc").textContent=TOUR.code;twLay();
   twMsg(state==="done"?"Super gekämpft! 🎉<br>Warte auf die nächste Runde …":"Du bist im Turnier! Deine Lehrkraft sieht dieses iPad als <b>"+esc(devLabel())+"</b>.<br>Tragt eure Namen ein – dann wartet auf den Start …",true);twNames();
-  clearInterval(twPoll);clearInterval(twBeat);beat(state||"wait");
+  lwStop(twPoll);clearInterval(twBeat);beat(state||"wait");
   twBeat=setInterval(()=>beat(state||"wait"),15000);
   const poll=async()=>{try{const j=await LW.tools("session",{code:TOUR.code});const c=j.config;TOUR.cfg=c;LW.save("vd-tour-join2",TOUR);
       if(c.closed)throw new Error("beendet");
       if((c.kicked||[]).includes(DEV.id)){leaveTour("Dieses iPad wurde aus dem Turnier entfernt.");return;}
       const mine=c.assign&&c.assign[DEV.id];
       if((c.round||0)>(TOUR.last||0)){TOUR.last=c.round;LW.save("vd-tour-join2",TOUR);
-        if(mine&&mine[0]&&mine[1]){clearInterval(twPoll);clearInterval(twBeat);beat("fight");startGame(mine[0],mine[1]);return;}
+        if(mine&&mine[0]&&mine[1]){lwStop(twPoll);clearInterval(twBeat);beat("fight");startGame(mine[0],mine[1]);return;}
         twMsg("Diese Runde spielt dieses iPad nicht mit. 🙂<br>Warte auf die nächste Runde …",true);}
-    }catch(e){if(/beendet/.test(e.message)){clearInterval(twPoll);clearInterval(twBeat);twMsg("🏁 Das Turnier ist beendet.<br>Schaut auf den Beamer für den Endstand!",false);}}};
-  poll();twPoll=setInterval(()=>{if(!document.hidden)poll();},3000);
+    }catch(e){if(/beendet/.test(e.message)){lwStop(twPoll);clearInterval(twBeat);twMsg("🏁 Das Turnier ist beendet.<br>Schaut auf den Beamer für den Endstand!",false);}else return false;}};
+  twPoll=lwLoop(poll,3000);
 }
-function leaveTour(msg){clearInterval(twPoll);clearInterval(twBeat);TOUR=null;LW.save("vd-tour-join2",null);$("#tw").classList.remove("on");$("#setup").style.display="";paintTour();if(msg)$("#tinfo").textContent="ℹ️ "+msg;}
+function leaveTour(msg){lwStop(twPoll);clearInterval(twBeat);TOUR=null;LW.save("vd-tour-join2",null);$("#tw").classList.remove("on");$("#setup").style.display="";paintTour();if(msg)$("#tinfo").textContent="ℹ️ "+msg;}
 $("#twleave").onclick=e=>{e.preventDefault();if(confirm("Turnier auf diesem iPad verlassen?"))leaveTour();};
 $("#tback").onclick=()=>{$("#ko").classList.remove("on");$("#arena").className="arena";Music.stop();LW.wake(false);twShow("done");};
 function report(final){
@@ -1782,8 +1790,8 @@ async function boardView(){
   $("#bcode").textContent=HT.code;$("#bqr").innerHTML=LW.qr(link);
   $("#bcls").innerHTML=cls.length?cls.map((c,i)=>`<option value="${i}">${esc(c.name)}</option>`).join(""):'<option value="">(keine Klasse im Freiwilligen-Automat)</option>';
   bsetPaint();bState();
-  const load=async()=>{try{const j=await LW.tools("list",{code:HT.code,secret:HT.secret});lastEs=j.entries;drawDevs(j.entries);drawBoard(j.entries.filter(e=>!e.data.lobby));}catch(e){}};
-  clearInterval(bpoll);load();bpoll=setInterval(()=>{if(!document.hidden)load();},3000);
+  const load=async()=>{try{const j=await LW.tools("list",{code:HT.code,secret:HT.secret});lastEs=j.entries;drawDevs(j.entries);drawBoard(j.entries.filter(e=>!e.data.lobby));}catch(e){return false;}};
+  lwStop(bpoll);bpoll=lwLoop(load,3000);
 }
 function bState(){
   $("#bgo").textContent=HT.closed?"🏁 TURNIER BEENDET":HT.round?"▶ NÄCHSTE RUNDE ("+(HT.round+1)+")":"▶ LOS! (RUNDE 1)";$("#bgo").disabled=!!HT.closed;
@@ -1862,7 +1870,7 @@ $("#bfull").onclick=()=>{try{!document.fullscreenElement?document.documentElemen
 $("#bmus").onclick=()=>{if(Music.on)Music.stop();else{st.music=true;save();pm();Music.play("title");}};
 function route(){
   if(location.hash==="#lehrer"){Music.stop();boardView();}
-  else{clearInterval(bpoll);$("#board").hidden=true;paintTour();if(TOUR&&!$("#arena").classList.contains("on"))twShow();else if(!$("#arena").classList.contains("on"))$("#setup").style.display="";}}
+  else{lwStop(bpoll);$("#board").hidden=true;paintTour();if(TOUR&&!$("#arena").classList.contains("on"))twShow();else if(!$("#arena").classList.contains("on"))$("#setup").style.display="";}}
 addEventListener("hashchange",route);
 const qc=new URLSearchParams(location.search).get("code");
 paintTour();
