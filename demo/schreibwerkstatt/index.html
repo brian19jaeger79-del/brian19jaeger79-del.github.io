@@ -303,7 +303,10 @@ function setTab(id){document.querySelectorAll(".tabs button").forEach(b=>b.setAt
 function mineList(){
   const list=mine(), clsList=getClasses();
   if(activeClass&&activeClass!=="__none"&&!clsList.includes(activeClass))activeClass="";
-  const filtered=activeClass==="__none"?list.filter(m=>!m.cls||!clsList.includes(m.cls)):activeClass?list.filter(m=>m.cls===activeClass):list;
+  const sortBy=LW.load("sw_sort","new");
+  const filtered0=activeClass==="__none"?list.filter(m=>!m.cls||!clsList.includes(m.cls)):activeClass?list.filter(m=>m.cls===activeClass):list;
+  const ttl=m=>String(m.title||""),ts=m=>+new Date(m.at)||0;
+  const filtered=[...filtered0].sort(sortBy==="az"?(a,b)=>ttl(a).localeCompare(ttl(b),"de",{sensitivity:"base",numeric:true}):sortBy==="za"?(a,b)=>ttl(b).localeCompare(ttl(a),"de",{sensitivity:"base",numeric:true}):sortBy==="old"?(a,b)=>ts(a)-ts(b):(a,b)=>ts(b)-ts(a));
   const cnt=c=>list.filter(m=>m.cls===c).length;
   const noClsCnt=list.filter(m=>!m.cls||!clsList.includes(m.cls)).length;
   const randCls=LW.classes().map(g=>g.name).filter(n=>n&&!clsList.includes(n));
@@ -316,8 +319,14 @@ function mineList(){
       ${randCls.length?`<button type="button" class="clsp add" id="impCls" title="Klassen aus dem Freiwilligen-Automaten übernehmen">📥 Aus Automat (${randCls.length})</button>`:""}
     </div>
     ${activeClass&&activeClass!=="__none"?`<div class="cls-actions"><button type="button" class="pill" id="renCls">✏️ Klasse umbenennen</button><button type="button" class="pill" id="delCls">🗑 Klasse löschen</button></div>`:""}
+    ${filtered.length>1?`<div class="sortbar" style="display:flex;justify-content:flex-end;align-items:center;gap:8px;margin:6px 0 4px"><label for="sortSel" style="margin:0;font-weight:700">↕️ Sortieren:</label><select id="sortSel" style="width:auto;max-width:230px">
+      <option value="new" ${sortBy==="new"?"selected":""}>📅 Datum – neueste zuerst</option>
+      <option value="old" ${sortBy==="old"?"selected":""}>📅 Datum – älteste zuerst</option>
+      <option value="az" ${sortBy==="az"?"selected":""}>🔤 Alphabetisch A–Z</option>
+      <option value="za" ${sortBy==="za"?"selected":""}>🔤 Alphabetisch Z–A</option>
+    </select></div>`:""}
     ${filtered.length?`<div class="mine">${filtered.map(m=>`<div class="mine-row">
-      <button type="button" class="btn ghost mine-open" data-code="${esc(m.code)}">📝 ${esc(m.title)}${m.cls&&clsList.includes(m.cls)?`<span class="cls-tag">📁 ${esc(m.cls)}</span>`:""} <small>· Code ${m.code} · ${new Date(m.at).toLocaleDateString("de-DE")}</small></button>
+      <button type="button" class="btn ghost mine-open" data-code="${esc(m.code)}">📝 ${esc(m.title)}${m.cls&&clsList.includes(m.cls)?`<span class="cls-tag">📁 ${esc(m.cls)}</span>`:""} <small>· ${new Date(m.at).toLocaleDateString("de-DE")}</small></button>
       <select data-mcls="${esc(m.code)}" aria-label="Klasse zuordnen" title="Klasse zuordnen">
         <option value="" ${!m.cls||!clsList.includes(m.cls)?"selected":""}>📂 Ohne Klasse</option>
         ${clsList.map(c=>`<option value="${esc(c)}" ${m.cls===c?"selected":""}>📁 ${esc(c)}</option>`).join("")}
@@ -325,6 +334,7 @@ function mineList(){
       <button type="button" class="mine-del" data-mdel="${esc(m.code)}" title="Aufgabe löschen" aria-label="Aufgabe „${esc(m.title)}“ löschen">🗑</button>
     </div>`).join("")}</div>`:`<p class="muted">${activeClass&&activeClass!=="__none"?"Noch keine Aufgaben in Klasse „"+esc(activeClass)+"“ – unter „Neue Aufgabe“ anlegen oder oben zuordnen.":"Noch keine Aufgaben angelegt."}</p>`}
   </div>`;
+  if($("#sortSel"))$("#sortSel").onchange=e=>{LW.save("sw_sort",e.target.value);mineList();};
   $("#tbody").querySelectorAll("[data-cf]").forEach(b=>b.onclick=()=>{activeClass=b.dataset.cf;mineList();});
   $("#tbody").querySelectorAll("[data-mdel]").forEach(b=>b.onclick=async()=>{
     const it=mine().find(x=>x.code===b.dataset.mdel);if(!it)return;
