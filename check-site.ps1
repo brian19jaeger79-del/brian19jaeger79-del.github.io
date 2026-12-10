@@ -20,7 +20,7 @@ $checkedLocal = 0
 foreach ($m in $hrefMatches) {
   $href = $m.Groups[1].Value
   if ($href -match '^https?://') { continue }
-  $rel = $href.TrimStart('/').TrimEnd('/')
+  $rel = ($href -replace '[#?].*$','').TrimStart('/').TrimEnd('/')
   $target = Join-Path $root ($rel -replace '/', '\')
   if ((Test-Path $target -PathType Container) -and (Test-Path (Join-Path $target 'index.html'))) {
     $checkedLocal++

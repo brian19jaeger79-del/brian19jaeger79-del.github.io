@@ -319,7 +319,7 @@ function mineList(){
       ${randCls.length?`<button type="button" class="clsp add" id="impCls" title="Klassen aus dem Freiwilligen-Automaten übernehmen">📥 Aus Automat (${randCls.length})</button>`:""}
     </div>
     ${activeClass&&activeClass!=="__none"?`<div class="cls-actions"><button type="button" class="pill" id="renCls">✏️ Klasse umbenennen</button><button type="button" class="pill" id="delCls">🗑 Klasse löschen</button></div>`:""}
-    ${filtered.length>1?`<div class="sortbar" style="display:flex;justify-content:flex-end;align-items:center;gap:8px;margin:6px 0 4px;flex-wrap:wrap"><label for="sortSel" style="margin:0;font-weight:700">↕️ Sortieren:</label><select id="sortSel" style="width:auto;min-width:290px;max-width:100%;flex:0 0 auto;padding-right:36px">
+    ${filtered.length>1?`<div class="sortbar" style="display:flex;justify-content:flex-end;align-items:center;gap:8px;margin:6px 0 4px;flex-wrap:wrap"><label for="sortSel" style="margin:0;font-weight:700">↕️ Sortieren:</label><select id="sortSel" style="width:auto;max-width:100%;flex:0 0 auto;padding-right:34px">
       <option value="new" ${sortBy==="new"?"selected":""}>📅 Datum – neueste zuerst</option>
       <option value="old" ${sortBy==="old"?"selected":""}>📅 Datum – älteste zuerst</option>
       <option value="az" ${sortBy==="az"?"selected":""}>🔤 Alphabetisch A–Z</option>
@@ -334,6 +334,8 @@ function mineList(){
       <button type="button" class="mine-del" data-mdel="${esc(m.code)}" title="Aufgabe löschen" aria-label="Aufgabe „${esc(m.title)}“ löschen">🗑</button>
     </div>`).join("")}</div>`:`<p class="muted">${activeClass&&activeClass!=="__none"?"Noch keine Aufgaben in Klasse „"+esc(activeClass)+"“ – unter „Neue Aufgabe“ anlegen oder oben zuordnen.":"Noch keine Aufgaben angelegt."}</p>`}
   </div>`;
+  if($("#sortSel")){const sel=$("#sortSel"),cs=getComputedStyle(sel),cx=document.createElement("canvas").getContext("2d");cx.font=cs.fontWeight+" "+cs.fontSize+" "+cs.fontFamily;
+    const w=Math.max(...[...sel.options].map(o=>cx.measureText(o.text).width));sel.style.width=Math.ceil(w+parseFloat(cs.paddingLeft)+parseFloat(cs.paddingRight)+parseFloat(cs.borderLeftWidth)+parseFloat(cs.borderRightWidth)+8)+"px";}
   if($("#sortSel"))$("#sortSel").onchange=e=>{LW.save("sw_sort",e.target.value);mineList();};
   $("#tbody").querySelectorAll("[data-cf]").forEach(b=>b.onclick=()=>{activeClass=b.dataset.cf;mineList();});
   $("#tbody").querySelectorAll("[data-mdel]").forEach(b=>b.onclick=async()=>{
