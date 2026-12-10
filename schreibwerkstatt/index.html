@@ -111,6 +111,14 @@ textarea.essay{min-height:340px;font-size:18px;background:#fff linear-gradient(t
 .lang-toggle{display:inline-flex;align-items:center;gap:6px;margin-left:auto}
 .matbox{background:#f7f4ec;border:2px dashed var(--line);border-radius:14px;padding:12px 14px;margin:12px 0}
 .matbox summary{cursor:pointer;font-weight:800;display:flex;align-items:center;gap:8px}
+.dropz{display:flex;align-items:center;gap:12px;border:2.5px dashed #b9a6ff;background:#faf8ff;border-radius:12px;padding:12px 14px;margin:0 0 8px;cursor:pointer;transition:background .15s,border-color .15s,transform .15s}
+.dropz:hover,.dropz:focus-visible{background:#f3efff;border-color:#8f74ff;outline:none}
+.dropz .dzi{font-size:28px;line-height:1}
+.dropz b{display:block;font-size:15px}
+.dropz small{color:#6b6880;font-size:13px}
+.matbox.dragon .dropz,.dropz.dragon{background:#ece6ff;border-color:#6d4cff;transform:scale(1.01)}
+.matbox.dragon{border-color:#8f74ff}
+.dropz.busy{opacity:.7;cursor:progress}
 .matview{white-space:pre-wrap;background:#fff;border:2px solid var(--line);border-radius:12px;padding:12px 14px;margin-top:8px;max-height:65vh;overflow:auto;font-size:15.5px;line-height:1.55}
 .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 18px;border-radius:999px;font-weight:800;z-index:50}
 @media (max-width:640px){.codebox{grid-template-columns:1fr}.qr{width:170px}}
@@ -336,7 +344,7 @@ function newForm(ed){
   <label>Aufgabenstellung</label><textarea id="fTask" placeholder="z. B. Analyse how the author tries to convince the reader that … / Erörtere … / Löse die Aufgabe und begründe deinen Rechenweg …"></textarea>
   <details class="matbox" open>
     <summary>📄 Material / Bezugstext / Erwartungshorizont für die KI <small class="muted" style="font-weight:600">(optional – für genaue inhaltliche Prüfung)</small></summary>
-    <p class="muted" style="margin:6px 0 8px;font-size:14.5px">Hier kannst du den zu analysierenden Text, eine Quelle, eine Mathe-Aufgabe inkl. Musterlösung oder Stichpunkte zum Erwartungshorizont einfügen. Die KI prüft die Schülerabgaben dann gezielt inhaltlich dagegen.</p>
+    <p class="muted" style="margin:6px 0 8px;font-size:14.5px">Hier kannst du den zu analysierenden Text, eine Quelle (auch als Word- oder PDF-Datei per Drag &amp; Drop), eine Mathe-Aufgabe inkl. Musterlösung oder Stichpunkte zum Erwartungshorizont einfügen. Die KI prüft die Schülerabgaben dann gezielt inhaltlich dagegen.</p>
     <div class="tgen">
       <div class="tgh">✨ <b>Keinen Text zur Hand?</b> Die KI schreibt einen passenden Bezugstext und schlägt dir dazu passende Aufgabenstellungen vor – die Schüler bekommen den Text mit der Aufgabe zu lesen.</div>
       <div class="tgr">
@@ -351,9 +359,10 @@ function newForm(ed){
       <div id="tgTasks" hidden></div>
       <small class="muted" id="tgInfo">Sprache, Niveau und Aufgabe werden aus deinen Angaben übernommen. Den Text kannst du danach frei ändern oder neu erstellen lassen.</small>
     </div>
+    <div class="dropz" id="fMatDrop" tabindex="0" role="button" aria-label="Material-Dateien hochladen"><span class="dzi">📥</span><span><b id="fMatDropTx">Dateien hierher ziehen oder antippen zum Auswählen</b><small>Word (.docx), PDF, .txt oder .md – auch mehrere auf einmal. Der Text landet unten im Feld und kann dort noch bearbeitet werden.</small></span></div>
+    <input type="file" accept=".txt,.md,.csv,.docx,.pdf,text/plain,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document" multiple hidden id="fMatFile">
     <textarea id="fMat" style="min-height:130px" maxlength="25000" placeholder="Bezugstext, Artikel, Quelle, Fallbeispiel oder Musterlösung hier einfügen …"></textarea>
     <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:8px">
-      <label class="btn ghost" style="margin:0;min-height:38px;padding:0 14px;font-size:14px">📂 Textdatei laden (.txt/.md)<input type="file" accept=".txt,.md,.csv,text/plain" hidden id="fMatFile"></label>
       <label style="display:inline-flex;gap:8px;align-items:center;margin:0;font-weight:700;font-size:14.5px;cursor:pointer"><input type="checkbox" id="fMatShow" style="width:auto"> 👁 Material auch den Schülern anzeigen <small class="muted">(aus lassen, wenn es z. B. eine Musterlösung ist)</small></label>
       <small id="fMatCnt" class="muted" style="margin-left:auto">0 / 25.000 Zeichen</small>
     </div>
@@ -406,7 +415,54 @@ function newForm(ed){
       $("#tgInfo").innerHTML=/unknown action/i.test(String(e&&e.message||e))?"⚠️ Dein Werkzeuge-Script ist noch nicht aktuell. Bitte den neuen Code ins Google-Script einsetzen und unter „Bereitstellungen verwalten“ eine neue Version bereitstellen.":"⚠️ Das hat nicht geklappt ("+esc(String(e&&e.message||e))+"). Ist im Werkzeuge-Script ein KI-Schlüssel (ANTHROPIC_API_KEY) eingetragen?";
     }finally{b.disabled=false;b.textContent=old;}
   };
-  $("#fMatFile").onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const txt=await f.text();$("#fMat").value=txt.slice(0,25000);updMatCnt();toast("📄 Datei übernommen ("+f.name+")");}catch(err){toast("Datei konnte nicht gelesen werden.");}e.target.value="";};
+  /* Material-Dateien: Drag & Drop oder Auswahl (.docx, .pdf, .txt, .md) */
+  const loadLib=(src,test)=>test()?Promise.resolve():new Promise((ok,no)=>{const sc=document.createElement("script");sc.src=src;sc.onload=()=>test()?ok():no(new Error("lib"));sc.onerror=()=>no(new Error("lib"));document.head.append(sc);});
+  const PDFJS="https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/";
+  const readMatFile=async f=>{
+    const n=(f.name||"").toLowerCase();
+    if(/\.docx$/.test(n)){
+      await loadLib("https://cdn.jsdelivr.net/npm/mammoth@1.8.0/mammoth.browser.min.js",()=>!!window.mammoth);
+      const r=await mammoth.extractRawText({arrayBuffer:await f.arrayBuffer()});
+      return r.value.replace(/\n{3,}/g,"\n\n").trim();
+    }
+    if(/\.pdf$/.test(n)||f.type==="application/pdf"){
+      await loadLib(PDFJS+"pdf.min.js",()=>!!window.pdfjsLib);
+      pdfjsLib.GlobalWorkerOptions.workerSrc=PDFJS+"pdf.worker.min.js";
+      const pdf=await pdfjsLib.getDocument({data:new Uint8Array(await f.arrayBuffer())}).promise;const pages=[];
+      for(let p=1;p<=pdf.numPages;p++){const tc=await (await pdf.getPage(p)).getTextContent();let t="";
+        tc.items.forEach(it=>{t+=it.str;if(it.hasEOL)t+="\n";else if(it.str&&!/\s$/.test(it.str))t+=" ";});
+        pages.push(t.replace(/[ \t]+\n/g,"\n").replace(/ {2,}/g," ").trim());}
+      const txt=pages.filter(Boolean).join("\n\n").replace(/\n{3,}/g,"\n\n").trim();
+      if(!txt)throw new Error("scan");return txt;
+    }
+    if(/\.doc$/.test(n))throw new Error("doc");
+    if(/\.(txt|md|csv)$/.test(n)||/^text\//.test(f.type))return (await f.text()).trim();
+    throw new Error("typ");
+  };
+  const addMatFiles=async list=>{
+    const files=[...(list||[])];if(!files.length)return;
+    const dz=$("#fMatDrop"),tx=$("#fMatDropTx"),oldTx=tx.textContent;dz.classList.add("busy");
+    const parts=[],bad=[];
+    for(const f of files){tx.textContent="⏳ Lese „"+f.name+"“ …";
+      try{const t=await readMatFile(f);if(t)parts.push(files.length>1?"=== "+f.name+" ===\n"+t:t);else bad.push(f.name+" (leer)");}
+      catch(err){const m=err&&err.message;bad.push(f.name+(m==="scan"?" (PDF ohne lesbaren Text – wohl eingescannt)":m==="doc"?" (altes .doc-Format – bitte in Word als .docx speichern)":m==="typ"?" (Dateityp nicht unterstützt)":m==="lib"?" (Lese-Werkzeug konnte nicht geladen werden – Internet?)":" (konnte nicht gelesen werden)"));}}
+    dz.classList.remove("busy");tx.textContent=oldTx;
+    if(parts.length){const ta=$("#fMat"),cur=ta.value.trim();let all=(cur?cur+"\n\n":"")+parts.join("\n\n");
+      const cut=all.length>25000;ta.value=all.slice(0,25000);updMatCnt();
+      toast("📄 "+(parts.length===1?"Datei":parts.length+" Dateien")+" übernommen"+(cur?" (an vorhandenen Text angehängt)":"")+(cut?" – auf 25.000 Zeichen gekürzt":""));}
+    if(bad.length)setTimeout(()=>alert("Nicht übernommen:\n• "+bad.join("\n• ")),parts.length?400:0);
+  };
+  $("#fMatFile").onchange=async e=>{await addMatFiles(e.target.files);e.target.value="";};
+  $("#fMatDrop").onclick=()=>$("#fMatFile").click();
+  $("#fMatDrop").onkeydown=e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();$("#fMatFile").click();}};
+  {const box=$("#fMatDrop").closest(".matbox");let depth=0;
+    const hasFiles=e=>[...(e.dataTransfer&&e.dataTransfer.types||[])].includes("Files");
+    box.addEventListener("dragenter",e=>{if(!hasFiles(e))return;e.preventDefault();depth++;box.open=true;box.classList.add("dragon");});
+    box.addEventListener("dragover",e=>{if(!hasFiles(e))return;e.preventDefault();e.dataTransfer.dropEffect="copy";});
+    box.addEventListener("dragleave",()=>{if(--depth<=0){depth=0;box.classList.remove("dragon");}});
+    box.addEventListener("drop",e=>{if(!hasFiles(e))return;e.preventDefault();e.stopPropagation();depth=0;box.classList.remove("dragon");addMatFiles(e.dataTransfer.files);});
+    /* daneben fallen gelassene Dateien nicht im Browser öffnen */
+    if(!window.__swDropGuard){window.__swDropGuard=1;["dragover","drop"].forEach(ev=>window.addEventListener(ev,e=>{if([...(e.dataTransfer&&e.dataTransfer.types||[])].includes("Files")&&!e.defaultPrevented)e.preventDefault();}));}}
   $("#fType").onchange=paintCrit;paintCrit();updMatCnt();
   if(ed){const c=ed.config||{},v=(id,x)=>{const el=$(id);if(el&&x!=null&&x!=="")el.value=x;};
     /* versteckte Hinweise wieder in Fach-Hinweis / eigene Hinweise / Material zerlegen */
