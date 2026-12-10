@@ -108,11 +108,11 @@ const PRESETS={
   mc:{type:"mc",text:"",options:["","",""],correct:0},
   open:{type:"open",text:""}
 };
-const STEPS=[["Ticket anlegen","Du wählst 1–6 kurze Fragen (z. B. Selbsteinschätzung, Quizfrage) – Vorlagen sind schon drin."],["QR-Code zeigen","In den letzten 5 Minuten der Stunde den QR-Code an den Beamer werfen."],["Schüler antworten","Jeder scannt mit dem iPad und beantwortet die Fragen – dauert ca. 1–2 Minuten."],["Auswerten","Du siehst live, wie sicher sich die Klasse fühlt, wer die Quizfrage falsch hatte und welche Fragen noch offen sind."]];
+const STEPS=[["Ticket anlegen","Du wählst 1–6 kurze Fragen (z. B. Selbsteinschätzung, Quizfrage) – Vorlagen sind schon drin."],["QR-Code zeigen","In den letzten 5 Minuten der Stunde den QR-Code an den Beamer werfen."],["Lernende antworten","Alle scannen mit dem iPad und beantwortet die Fragen – dauert ca. 1–2 Minuten."],["Auswerten","Du siehst live, wie sicher sich die Klasse fühlt, wer die Quizfrage falsch hatte und welche Fragen noch offen sind."]];
 function chooser(){
-  app.innerHTML=`${sign}<p class="lede">Das digitale „Ticket zum Rausgehen“: Am Ende der Stunde beantworten die Schüler 2–3 kurze Fragen per QR-Code – du weißt sofort, was angekommen ist und wo du in der nächsten Stunde ansetzen solltest.</p>
+  app.innerHTML=`${sign}<p class="lede">Das digitale „Ticket zum Rausgehen“: Am Ende der Stunde beantworten die Lernenden 2–3 kurze Fragen per QR-Code – du weißt sofort, was angekommen ist und wo du in der nächsten Stunde ansetzen solltest.</p>
   ${LW.steps(STEPS)}
-  ${LW.chooser({t:"Ich bin Lehrkraft",ts:"Ticket erstellen, QR-Code zeigen und Antworten live auswerten.",s:"Ich bin Schüler/in",ss:"Ich habe einen Code oder QR-Code bekommen."})}`;
+  ${LW.chooser({t:"Ich bin Lehrkraft",ts:"Ticket erstellen, QR-Code zeigen und Antworten live auswerten.",s:"Ich bin in der Klasse",ss:"Ich habe einen Code oder QR-Code bekommen."})}`;
   $("#lwT").onclick=()=>{location.hash="lehrer";};$("#lwS").onclick=()=>{location.hash="schueler";};
 }
 const sign=`<div class="sign"><span class="run">🏃</span><h1>EXIT TICKET</h1></div>`;
@@ -122,13 +122,13 @@ let qs=null,poll=null;
 function tHome(){
   const list=LW.load(MINE,[]);
   qs=LW.load("et-last",[PRESETS.scale,PRESETS.learned,PRESETS.question].map(o=>JSON.parse(JSON.stringify(o))));
-  app.innerHTML=`${sign}<p class="lede"><b>Lehreransicht.</b> Stell unten dein Ticket zusammen (die drei Standardfragen sind schon drin – einfach anpassen oder weitere hinzufügen) und tippe auf „Ticket-QR erstellen“. Danach siehst du QR-Code und Live-Auswertung.</p>
+  app.innerHTML=`${sign}<p class="lede"><b>Lehrkraft-Ansicht.</b> Stell unten dein Ticket zusammen (die drei Standardfragen sind schon drin – einfach anpassen oder weitere hinzufügen) und tippe auf „Ticket-QR erstellen“. Danach siehst du QR-Code und Live-Auswertung.</p>
   ${LW.toolsReady()?"":LW.setupHint}
   <div class="ticket"><div class="stub"><span>Neues Ticket</span><span>Admit one</span></div>
   <label>Titel / Thema der Stunde</label><input id="tt" placeholder="z. B. Present Perfect vs. Simple Past" value="${esc(LW.load("et-title",""))}">
   <div id="qs"></div>
   <div class="add"><button data-a="scale">😐 Selbsteinschätzung</button><button data-a="learned">💡 Das habe ich gelernt</button><button data-a="question">❓ Offene Frage</button><button data-a="mc">✅ Quizfrage (Multiple Choice)</button><button data-a="open">✍️ Eigene offene Frage</button></div>
-  <label style="display:flex;gap:10px;align-items:center;font-weight:600"><input type="checkbox" id="anon" style="width:auto"> Anonym (Schüler geben keinen Namen ein)</label>
+  <label style="display:flex;gap:10px;align-items:center;font-weight:600"><input type="checkbox" id="anon" style="width:auto"> Anonym (Lernende geben keinen Namen ein)</label>
   <label>Rechtschreibprüfung für die Antworten</label>${LW.spell.select("lang",LW.load("et-lang","en"))}
   <div class="btns"><button class="btn" id="go">🎟 Ticket-QR erstellen</button></div><div id="msg"></div></div>
   ${list.length?`<div class="ticket"><div class="stub"><span>Frühere Tickets</span></div>${list.map((m,i)=>`<p><a style="color:#127a4a;font-weight:700" href="#lehrer/${m.code}">🎟 ${esc(m.title)} · ${m.code}</a> <small class="muted">${new Date(m.at).toLocaleDateString("de-DE")}</small> <button class="delt" data-delt="${m.code}" title="Ticket löschen">🗑</button></p>`).join("")}<p style="margin-top:10px"><button class="delt all" data-delt="*">🗑 Alle löschen</button></p></div>`:""}`;
@@ -181,11 +181,11 @@ function cloud(list){const c={};list.join(" ").toLowerCase().replace(/[^a-zäö�
   const top=Object.entries(c).filter(x=>x[1]>1).sort((a,b)=>b[1]-a[1]).slice(0,18);if(!top.length)return "";const mx=top[0][1];
   return `<div class="cloud">${LW.shuffle(top).map(([w,n])=>`<span style="font-size:${16+n/mx*26}px;opacity:${.55+n/mx*.45}">${esc(w)}</span>`).join("")}</div>`;}
 
-/* ============ Schüler ============ */
+/* ============ Lernende ============ */
 function sStart(msg){
   const pre=new URLSearchParams(location.search).get("code")||"";
   app.innerHTML=`${sign}<p class="lede">Before you leave: answer a few quick questions. Your teacher reads every ticket! 🎟</p>
-  <div class="lw-tnote" style="margin:14px 0;padding:12px 16px;border-radius:14px;background:rgba(255,255,255,.92);color:#1b2638;font:15px/1.5 system-ui,-apple-system,sans-serif;display:flex;gap:12px;align-items:center;flex-wrap:wrap"><span style="font-size:26px">👩‍🏫</span><span style="flex:1;min-width:220px"><b>Sie sind Lehrkraft?</b> Den Code bekommen die Schüler von Ihnen: Sie legen in der <b>Lehreransicht</b> eine Aufgabe an – dann erscheinen Code und QR-Code zum Zeigen am Beamer.</span><a href="#lehrer" style="background:#1b2638;color:#fff;text-decoration:none;font-weight:800;padding:10px 16px;border-radius:12px">Zur Lehreransicht →</a></div><div class="ticket"><div class="stub"><span>Your ticket</span><span>Admit one</span></div>${msg?`<p class="err">${esc(msg)}</p>`:""}
+  <div class="lw-tnote" style="margin:14px 0;padding:12px 16px;border-radius:14px;background:rgba(255,255,255,.92);color:#1b2638;font:15px/1.5 system-ui,-apple-system,sans-serif;display:flex;gap:12px;align-items:center;flex-wrap:wrap"><span style="font-size:26px">👩‍🏫</span><span style="flex:1;min-width:220px"><b>Sie sind Lehrkraft?</b> Den Code bekommen die Lernenden von Ihnen: Sie legen in der <b>Lehrkraft-Ansicht</b> eine Aufgabe an – dann erscheinen Code und QR-Code zum Zeigen am Beamer.</span><a href="#lehrer" style="background:#1b2638;color:#fff;text-decoration:none;font-weight:800;padding:10px 16px;border-radius:12px">Zur Lehrkraft-Ansicht →</a></div><div class="ticket"><div class="stub"><span>Your ticket</span><span>Admit one</span></div>${msg?`<p class="err">${esc(msg)}</p>`:""}
   <label>Code</label><input id="c" value="${esc(pre)}" maxlength="6" style="text-transform:uppercase;font:400 30px 'Archivo Black';letter-spacing:.15em" autocomplete="off">
   <div class="btns"><button class="btn" id="go">Get my ticket →</button></div><div id="msg"></div></div>`;
   $("#go").onclick=async()=>{const code=$("#c").value.trim().toUpperCase();if(!code)return;$("#go").disabled=true;
@@ -215,12 +215,12 @@ function sDone(cfg,again){
   <h2 style="margin-top:24px">${again?"You've already handed in your ticket.":"Thanks – see you next time!"}</h2><p>👋 You may now leave the building.</p></div>`;
   if(!again)setTimeout(()=>S.applause(),300);
 }
-function route(){clearInterval(poll);$("#who").textContent=isT()?"🎒 Schüleransicht":"👩‍🏫 Lehrkraft";document.documentElement.lang=isT()?"de":"en";
+function route(){clearInterval(poll);$("#who").textContent=isT()?"🎒 Lernenden-Ansicht":"👩‍🏫 Lehrkraft";document.documentElement.lang=isT()?"de":"en";
   if(isT()){const c=location.hash.split("/")[1];return c?tSession(c):tHome();}
   if(location.hash==="#schueler"||new URLSearchParams(location.search).get("code"))return sStart();chooser();}
 route();
-LW.help("Exit Ticket – so geht's","Kurze Rückmeldung am Stundenende, in 2 Minuten erledigt.",LW.steps(STEPS)+`<h3>Was die Fragetypen bringen</h3><ul><li><b>😐 Selbsteinschätzung:</b> Schüler tippen ein Gesicht (1–5). Du siehst den Klassenschnitt und wer sich unsicher fühlt.</li><li><b>✅ Quizfrage:</b> Eine Multiple-Choice-Frage zum Stundenthema. Du siehst, wie viel Prozent richtig lagen – und wer nicht.</li><li><b>💡/❓ Offene Fragen:</b> „Das habe ich gelernt“ und „Das ist noch unklar“ – die häufigsten Wörter erscheinen als Wortwolke.</li></ul>
-<h3>Tipps</h3><ul><li><b>„Namen ausblenden“</b>, bevor du die Auswertung am Beamer zeigst.</li><li><b>„Groß für Beamer“</b> vergrößert die Antworten.</li><li>Frühere Tickets findest du unten in der Lehreransicht wieder (auf diesem Gerät gespeichert).</li><li>„Anonym“ anhaken, wenn ehrliche Einschätzungen wichtiger sind als Namen.</li></ul>`);
+LW.help("Exit Ticket – so geht's","Kurze Rückmeldung am Stundenende, in 2 Minuten erledigt.",LW.steps(STEPS)+`<h3>Was die Fragetypen bringen</h3><ul><li><b>😐 Selbsteinschätzung:</b> Lernende tippen ein Gesicht (1–5). Du siehst den Klassenschnitt und wer sich unsicher fühlt.</li><li><b>✅ Quizfrage:</b> Eine Multiple-Choice-Frage zum Stundenthema. Du siehst, wie viel Prozent richtig lagen – und wer nicht.</li><li><b>💡/❓ Offene Fragen:</b> „Das habe ich gelernt“ und „Das ist noch unklar“ – die häufigsten Wörter erscheinen als Wortwolke.</li></ul>
+<h3>Tipps</h3><ul><li><b>„Namen ausblenden“</b>, bevor du die Auswertung am Beamer zeigst.</li><li><b>„Groß für Beamer“</b> vergrößert die Antworten.</li><li>Frühere Tickets findest du unten in der Lehrkraft-Ansicht wieder (auf diesem Gerät gespeichert).</li><li>„Anonym“ anhaken, wenn ehrliche Einschätzungen wichtiger sind als Namen.</li></ul>`);
 }
 </script>
 <script src="/timer-widget.js?v=20261202-2" defer></script>

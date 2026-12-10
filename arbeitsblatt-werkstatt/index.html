@@ -163,7 +163,7 @@ details.prompt textarea{min-height:240px;font:13px/1.45 ui-monospace,Consolas,mo
       <div class="f"><span class="lab">Niveau</span><div class="chips" data-one="niveau"><button class="chip">leicht</button><button class="chip" aria-pressed="true">mittel</button><button class="chip">anspruchsvoll</button></div></div>
       <div class="f" id="gerBox"><span class="lab">Sprachniveau (GER) <i>– für Fremdsprachen</i></span><div class="chips" data-one="ger"><button class="chip">A2</button><button class="chip">B1</button><button class="chip">B2</button><button class="chip">C1</button></div></div>
       <div class="f"><label for="thema">Thema *</label><input type="text" id="thema" placeholder="z. B. Appropriation in der Kunst · Bremsanlage · Prozentrechnung im Betrieb"></div>
-      <div class="f"><label for="ziel">Schwerpunkt / Lernziel <i style="font-weight:600;color:var(--mut)">(optional)</i></label><textarea id="ziel" placeholder="z. B. Die Schüler analysieren rhetorische Mittel in einem Zeitungsartikel."></textarea></div>
+      <div class="f"><label for="ziel">Schwerpunkt / Lernziel <i style="font-weight:600;color:var(--mut)">(optional)</i></label><textarea id="ziel" placeholder="z. B. Die Lernenden analysieren rhetorische Mittel in einem Zeitungsartikel."></textarea></div>
       <div class="f"><span class="lab">Sprache des Arbeitsblatts</span><div class="chips" data-one="sprache"><button class="chip" aria-pressed="true">passend zum Fach</button><button class="chip">Deutsch</button><button class="chip">Englisch</button></div></div>
     </section>
 
@@ -302,7 +302,7 @@ var LANGS=["Englisch","Spanisch","Französisch"];
 function buildPrompt(o){
   var sty=STYLES.filter(function(s){return s.id===o.stil})[0]||STYLES[0], reihe=/Reihe/.test(o.umfang), L=[];
   var spr=o.sprache==="passend zum Fach"?(LANGS.indexOf(o.fach)>=0?o.fach+" (Arbeitsaufträge in der Zielsprache, bei Bedarf deutsche Hilfen)":"Deutsch"):o.sprache;
-  L.push("Du bist ein erfahrener Lehrer und Unterrichtsdesigner an einem Berufskolleg in NRW (Technische Schulen Steinfurt) und erstellst professionelle, druckfertige Unterrichtsmaterialien.");
+  L.push("Du bist eine erfahrene Lehrkraft und Unterrichtsdesignerin bzw. -designer an einem Berufskolleg in NRW (Technische Schulen Steinfurt) und erstellst professionelle, druckfertige Unterrichtsmaterialien.");
   L.push("");
   L.push("## Auftrag");
   if(reihe)L.push("Plane eine Unterrichtsreihe mit "+o.stunden+" Stunden à "+o.dauer+" und erstelle dazu die Arbeitsblätter.");
@@ -318,12 +318,12 @@ function buildPrompt(o){
   if(o.typen.length)L.push("- Aufgabenarten (sinnvoll kombinieren, klare Progression vom Leichten zum Schweren): "+o.typen.join(", ")+".");
   else L.push("- Wähle passende, abwechslungsreiche Aufgabenarten mit klarer Progression (Einstieg → Erarbeitung → Sicherung/Transfer).");
   L.push("- Arbeitsaufträge mit passenden Operatoren (z. B. nennen, erklären, analysieren, beurteilen) und realistischen Zeitangaben.");
-  if(o.net)L.push("- Recherchiere zuerst im Internet nach aktuellen, verlässlichen Fakten, Zahlen und Beispielen (Fachseiten, Hersteller, seriöse Medien) und nutze sie. Nenne die Quellen auf dem Blatt (kurz) bzw. im Lehrermaterial.");
+  if(o.net)L.push("- Recherchiere zuerst im Internet nach aktuellen, verlässlichen Fakten, Zahlen und Beispielen (Fachseiten, Hersteller, seriöse Medien) und nutze sie. Nenne die Quellen auf dem Blatt (kurz) bzw. im Material für die Lehrkraft.");
   if(o.text)L.push("- Baue einen Sachtext/Artikel ein: gekürzt bzw. didaktisch angepasst (max. ca. 1 Seite), mit Quellenangabe, Zeilennummern in 5er-Schritten"+(o.glossar?" und Worterklärungen als Fußnoten":"")+". Urheberrecht beachten: lieber eigene Zusammenfassung oder kurze Auszüge als lange Originaltexte.");
   if(o.bilder)L.push("- Nutze passende Abbildungen, Schemazeichnungen, Diagramme oder Tabellen (selbst erstellt oder frei lizenziert, mit Quelle). Wo kein passendes Bild verfügbar ist: eine saubere, selbst gezeichnete Grafik/Skizze oder ein beschrifteter Platzhalterrahmen.");
   if(o.glossar&&!o.text)L.push("- Ergänze eine kurze Vokabel-/Fachbegriffliste.");
   if(o.qr)L.push("- Füge einen QR-Code mit Link zur wichtigsten Quelle ein.");
-  var dif=[];if(o.dBasis)dif.push("eine Basis- und eine Plus-Version des Blatts (gleiche Inhalte, unterschiedliche Hilfen/Anforderungen, als getrennte Dateien)");if(o.dStern)dif.push("⭐-Zusatzaufgaben für schnelle Schülerinnen und Schüler");if(o.dTipp)dif.push("Tippkarten zum Ausschneiden (gestufte Hilfen)");if(o.dSatz)dif.push("einen Wortspeicher mit Satzanfängen");if(o.dDaz)dif.push("Sprachhilfen für DaZ-Lernende (einfache Sprache, Bilder, Fachwortliste)");
+  var dif=[];if(o.dBasis)dif.push("eine Basis- und eine Plus-Version des Blatts (gleiche Inhalte, unterschiedliche Hilfen/Anforderungen, als getrennte Dateien)");if(o.dStern)dif.push("⭐-Zusatzaufgaben für schnelle Lernende");if(o.dTipp)dif.push("Tippkarten zum Ausschneiden (gestufte Hilfen)");if(o.dSatz)dif.push("einen Wortspeicher mit Satzanfängen");if(o.dDaz)dif.push("Sprachhilfen für DaZ-Lernende (einfache Sprache, Bilder, Fachwortliste)");
   if(dif.length){L.push("");L.push("## Differenzierung");dif.forEach(function(d){L.push("- "+d.charAt(0).toUpperCase()+d.slice(1)+".")});}
   var ex=[];if(o.loesung)ex.push("ein Lösungsblatt");if(o.ewh)ex.push("einen Erwartungshorizont mit Bewertungskriterien und Punkteverteilung");if(o.tafel)ex.push("ein Tafelbild (übersichtlich, als eigene Seite, so gestaltet, dass man es abzeichnen oder per Beamer zeigen kann)");if(o.verlauf)ex.push("einen tabellarischen Stundenverlauf (Phase, Zeit, Inhalt, Sozialform, Medien)");if(o.haus)ex.push("eine Hausaufgabe");if(o.test)ex.push("einen kurzen Test / eine Lernkontrolle mit Lösung");
   if(ex.length){L.push("");L.push("## Zusätzlich für die Lehrkraft"+(reihe?" (jeweils pro Stunde, wo sinnvoll)":""));ex.forEach(function(e){L.push("- "+e.charAt(0).toUpperCase()+e.slice(1)+".")});}
@@ -342,10 +342,10 @@ function buildPrompt(o){
   if(reihe)L.push("1. Zeig mir zuerst den Reihenplan als Tabelle (Stunde, Thema, Lernziel, Material) und warte auf mein OK. Erst danach erstellst du die Dateien – Stunde für Stunde.");
   else L.push("1. Leg direkt los – frag nur nach, wenn etwas Wichtiges wirklich unklar ist.");
   var fmt=o.format==="PDF"?"als PDF":o.format==="Word"?"als Word-Datei (.docx)":"als Word-Datei (.docx) und zusätzlich als PDF";
-  L.push("2. Erstelle das Arbeitsblatt "+fmt+" zum Herunterladen. Das Lehrermaterial (Lösungen, Erwartungshorizont, Tafelbild, Verlauf) kommt in eine eigene Datei.");
+  L.push("2. Erstelle das Arbeitsblatt "+fmt+" zum Herunterladen. Das Material für die Lehrkraft (Lösungen, Erwartungshorizont, Tafelbild, Verlauf) kommt in eine eigene Datei.");
   L.push("3. Prüfe vor der Ausgabe das Layout (Seitenumbrüche, Bilder, Lesbarkeit) und die fachliche Richtigkeit.");
   L.push("4. Fasse am Ende in 2–3 Sätzen zusammen, was drin ist, und schlag mir eine sinnvolle Erweiterung vor.");
-  L.push("Bitte keine echten Schülernamen verwenden.");
+  L.push("Bitte keine echten Namen von Lernenden verwenden.");
   return L.join("\n");
 }
 /* ---------- Vorschau ---------- */

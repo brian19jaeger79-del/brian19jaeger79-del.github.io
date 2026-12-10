@@ -108,9 +108,9 @@ function body(g){
   ${g.kids.map((k,i)=>{const v=k.v[st.test],gr=grade(t,v,k.tab);return `<tr><td><b>${esc(k.n)}</b></td><td><select data-tab="${i}"><option value="A" ${k.tab==="A"?"selected":""}>A</option><option value="B" ${k.tab==="B"?"selected":""}>B</option></select></td>
     <td><input data-v="${i}" inputmode="decimal" value="${v??""}"></td><td><span class="gr ${gr?"g"+gr:""}" id="g${i}">${show(gr)}</span></td>
     <td class="noprint" style="font:500 13px 'JetBrains Mono';color:var(--mut)">${Object.entries(st.tests).filter(([key])=>k.v[key]!=null&&k.v[key]!=="").map(([key,x])=>`${esc(x.name.split(" ")[0])}: ${show(grade(x,k.v[key],k.tab))}`).join(" · ")}</td></tr>`;}).join("")}</table></div>
-  <p style="font-size:13px;color:var(--mut)">Tabelle A / B = zwei Wertungstabellen (z. B. männlich / weiblich). Pro Schüler einstellbar.</p>
+  <p style="font-size:13px;color:var(--mut)">Tabelle A / B = zwei Wertungstabellen (z. B. männlich / weiblich). Pro Person einstellbar.</p>
   <div class="stats" id="stats"></div><div class="dist" id="dist"></div>
-  <div class="btns noprint"><button class="btn ghost" id="csv">⬇ CSV (Excel)</button><button class="btn ghost" id="pr">🖨 Drucken</button><button class="btn ghost" id="thr">⚙️ Bewertungstabelle</button><button class="btn ghost" id="add">+ Schüler</button><button class="btn ghost" id="delg">🗑 Gruppe löschen</button></div></div>
+  <div class="btns noprint"><button class="btn ghost" id="csv">⬇ CSV (Excel)</button><button class="btn ghost" id="pr">🖨 Drucken</button><button class="btn ghost" id="thr">⚙️ Bewertungstabelle</button><button class="btn ghost" id="add">+ Person</button><button class="btn ghost" id="delg">🗑 Gruppe löschen</button></div></div>
   <div id="cfg"></div>`;
   document.querySelectorAll("[data-v]").forEach(x=>x.oninput=()=>{const i=+x.dataset.v,raw=x.value.replace(",",".").trim(),k=g.kids[i];k.v[st.test]=raw===""?null:+raw;save();
     const gr=grade(t,k.v[st.test],k.tab),el=$("#g"+i);el.className="gr "+(gr?"g"+gr:"");el.textContent=show(gr);stats(g);});

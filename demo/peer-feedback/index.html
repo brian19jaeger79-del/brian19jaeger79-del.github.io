@@ -111,12 +111,12 @@ const TPL={
   free:{label:"Nur Sterne & Wunsch",crit:[]}
 };
 
-const STEPS=[["Runde anlegen","Du wählst eine Checkliste (z. B. PEEL-Absatz) und auf Wunsch deine Klasse – dann kann das Tool Partner auslosen."],["QR-Code zeigen","Die Schüler scannen ihn, wählen ihren Namen und „Give feedback“."],["Feedback geben","Jeder liest den Text eines Mitschülers (auf Papier oder iPad), hakt die Checkliste ab und schreibt zwei Stärken ⭐⭐ und einen Tipp 🪄."],["Feedback abholen","Unter „My feedback“ sieht jeder, was er bekommen hat. Du siehst alles gesammelt – auch, wer noch nichts bekommen hat."]];
+const STEPS=[["Runde anlegen","Du wählst eine Checkliste (z. B. PEEL-Absatz) und auf Wunsch deine Klasse – dann kann das Tool Feedback-Paare auslosen."],["QR-Code zeigen","Die Lernenden scannen ihn, wählen ihren Namen und „Give feedback“."],["Feedback geben","Alle lesen den Text einer anderen Person (auf Papier oder iPad), hakt die Checkliste ab und schreibt zwei Stärken ⭐⭐ und einen Tipp 🪄."],["Feedback abholen","Unter „My feedback“ sieht jeder, was er bekommen hat. Du siehst alles gesammelt – auch, wer noch nichts bekommen hat."]];
 function chooser(){
   app.innerHTML=`<h1><span class="s">Two Stars</span> & <span class="w">a Wish</span></h1>
-  <p class="lede">Peer-Feedback zu Schülertexten: Die Schüler bewerten gegenseitig ihre Texte mit einer Checkliste und schreiben zwei Stärken und einen Verbesserungstipp. Die Texte selbst bleiben auf Papier oder im Heft – das Tool sammelt nur die Rückmeldungen.</p>
+  <p class="lede">Peer-Feedback zu Texten von Lernenden: Die Lernenden bewerten gegenseitig ihre Texte mit einer Checkliste und schreiben zwei Stärken und einen Verbesserungstipp. Die Texte selbst bleiben auf Papier oder im Heft – das Tool sammelt nur die Rückmeldungen.</p>
   ${LW.steps(STEPS)}
-  ${LW.chooser({t:"Ich bin Lehrkraft",ts:"Feedback-Runde anlegen, QR-Code zeigen und Rückmeldungen einsehen.",s:"Ich bin Schüler/in",ss:"Feedback geben oder mein Feedback abholen."})}`;
+  ${LW.chooser({t:"Ich bin Lehrkraft",ts:"Feedback-Runde anlegen, QR-Code zeigen und Rückmeldungen einsehen.",s:"Ich bin in der Klasse",ss:"Feedback geben oder mein Feedback abholen."})}`;
   $("#lwT").onclick=()=>{location.hash="lehrer";};$("#lwS").onclick=()=>{location.hash="schueler";};
 }
 /* ============ Lehrkraft ============ */
@@ -124,7 +124,7 @@ let poll=null;
 function tHome(){
   const cls=LW.classes(),list=LW.load(MINE,[]);
   app.innerHTML=`<h1><span class="s">Two Stars</span> & <span class="w">a Wish</span></h1>
-  <p class="lede"><b>Lehreransicht.</b> Titel eingeben, Checkliste wählen (die Kriterien kannst du anpassen), optional Klasse und Partner-Zuteilung – dann „Runde starten“. Danach siehst du QR-Code und alle Rückmeldungen.</p>
+  <p class="lede"><b>Lehrkraft-Ansicht.</b> Titel eingeben, Checkliste wählen (die Kriterien kannst du anpassen), optional Klasse und Paar-Zuteilung – dann „Runde starten“. Danach siehst du QR-Code und alle Rückmeldungen.</p>
   ${LW.toolsReady()?"":LW.setupHint}
   <div class="card"><h2>Neue Feedback-Runde</h2>
   <div class="row"><div><label>Titel</label><input id="ti" placeholder="z. B. PEEL paragraph – The Dragon"></div>
@@ -132,7 +132,7 @@ function tHome(){
   <label>Kriterien <small class="muted">(eins pro Zeile, Englisch)</small></label><textarea id="cr" style="min-height:130px"></textarea>
   <label>Rechtschreibprüfung für Texte & Feedback</label>${LW.spell.select("lg","en")}
   <div class="row"><div><label>Klasse <small class="muted">(aus dem Freiwilligen-Automaten)</small></label><select id="cl"><option value="">– freie Namenseingabe –</option>${cls.map((c,i)=>`<option value="${i}">${esc(c.name)} (${c.names.length})</option>`).join("")}</select></div>
-  <div><label>Partner zuteilen</label><select id="pa"><option value="0">Schüler wählen selbst</option><option value="1">Zufällig: jeder bekommt 1 Text</option><option value="2">Zufällig: jeder bekommt 2 Texte</option></select></div></div>
+  <div><label>Feedback-Paare</label><select id="pa"><option value="0">Lernende wählen selbst</option><option value="1">Zufällig: jeder bekommt 1 Text</option><option value="2">Zufällig: jeder bekommt 2 Texte</option></select></div></div>
   <div class="btns"><button class="btn" id="go">⭐ Runde starten</button></div><div id="msg"></div></div>
   ${list.length?`<div class="card"><h3>Frühere Runden</h3>${list.map(m=>`<p><a style="color:var(--bg2)" href="#lehrer/${m.code}">⭐ ${esc(m.title)} · ${m.code}</a> <small class="muted">${new Date(m.at).toLocaleDateString("de-DE")}</small> <button class="delt" data-delt="${m.code}" title="Runde löschen">🗑</button></p>`).join("")}<p style="margin-top:10px"><button class="delt all" data-delt="*">🗑 Alle löschen</button></p></div>`:""}`;
   const fill=()=>$("#cr").value=TPL[$("#tp").value].crit.join("\n");$("#tp").onchange=fill;fill();
@@ -170,11 +170,11 @@ function fbHtml(d,teacher){return `<div class="fbk">${teacher?`<small class="mut
   ${(d.crit||[]).length?`<div>${d.crit.map((k,i)=>`<div style="font-size:15px">${RATE.find(r=>+r[0]===d.rate[i])?.[1]||"·"} ${esc(k)}</div>`).join("")}</div>`:""}
   <p><span class="st">⭐ ${esc(d.star1)}</span><br><span class="st">⭐ ${esc(d.star2)}</span><br><span class="wi">🪄 ${esc(d.wish)}</span></p></div>`;}
 
-/* ============ Schüler ============ */
+/* ============ Lernende ============ */
 function sStart(){
   const pre=new URLSearchParams(location.search).get("code")||"";
   app.innerHTML=`<h1><span class="s">Two Stars</span> & <span class="w">a Wish</span></h1><p class="lede">Give kind, helpful feedback – and collect the feedback others gave you.</p>
-  <div class="lw-tnote" style="margin:14px 0;padding:12px 16px;border-radius:14px;background:rgba(255,255,255,.92);color:#1b2638;font:15px/1.5 system-ui,-apple-system,sans-serif;display:flex;gap:12px;align-items:center;flex-wrap:wrap"><span style="font-size:26px">👩‍🏫</span><span style="flex:1;min-width:220px"><b>Sie sind Lehrkraft?</b> Den Code bekommen die Schüler von Ihnen: Sie legen in der <b>Lehreransicht</b> eine Aufgabe an – dann erscheinen Code und QR-Code zum Zeigen am Beamer.</span><a href="#lehrer" style="background:#1b2638;color:#fff;text-decoration:none;font-weight:800;padding:10px 16px;border-radius:12px">Zur Lehreransicht →</a></div><div class="card"><label>Code from your teacher</label><input id="c" value="${esc(pre||LW.load("pf-code",""))}" maxlength="6" style="text-transform:uppercase;font:800 30px 'Baloo 2';letter-spacing:.15em" autocomplete="off">
+  <div class="lw-tnote" style="margin:14px 0;padding:12px 16px;border-radius:14px;background:rgba(255,255,255,.92);color:#1b2638;font:15px/1.5 system-ui,-apple-system,sans-serif;display:flex;gap:12px;align-items:center;flex-wrap:wrap"><span style="font-size:26px">👩‍🏫</span><span style="flex:1;min-width:220px"><b>Sie sind Lehrkraft?</b> Den Code bekommen die Lernenden von Ihnen: Sie legen in der <b>Lehrkraft-Ansicht</b> eine Aufgabe an – dann erscheinen Code und QR-Code zum Zeigen am Beamer.</span><a href="#lehrer" style="background:#1b2638;color:#fff;text-decoration:none;font-weight:800;padding:10px 16px;border-radius:12px">Zur Lehrkraft-Ansicht →</a></div><div class="card"><label>Code from your teacher</label><input id="c" value="${esc(pre||LW.load("pf-code",""))}" maxlength="6" style="text-transform:uppercase;font:800 30px 'Baloo 2';letter-spacing:.15em" autocomplete="off">
   <div class="btns"><button class="btn" id="go">Continue →</button></div><div id="msg"></div></div>`;
   $("#go").onclick=async()=>{const code=$("#c").value.trim().toUpperCase();if(!code)return;$("#go").disabled=true;
     try{const j=await LW.tools("session",{code});if(j.kind!=="peer")throw new Error("x");if(j.config.lang)LW.spell.cfg(j.config.lang);LW.save("pf-code",code);sMenu(code,j.config);}
@@ -220,12 +220,12 @@ async function sGet(code,cfg,me){
     $("#re").onclick=()=>sGet(code,cfg,me);$("#bk").onclick=()=>sMenu(code,cfg);
   }catch(e){$("#box").innerHTML='<p class="err">'+esc(e.message)+'</p><button class="btn ghost" id="bk">← Back</button>';$("#bk").onclick=()=>sMenu(code,cfg);}
 }
-function route(){clearInterval(poll);$("#who").textContent=isT()?"🎒 Schüleransicht":"👩‍🏫 Lehrkraft";document.documentElement.lang=isT()?"de":"en";
+function route(){clearInterval(poll);$("#who").textContent=isT()?"🎒 Lernenden-Ansicht":"👩‍🏫 Lehrkraft";document.documentElement.lang=isT()?"de":"en";
   if(isT()){const c=location.hash.split("/")[1];return c?tSession(c):tHome();}
   if(location.hash==="#schueler"||new URLSearchParams(location.search).get("code"))return sStart();chooser();}
 route();
-LW.help("Two Stars and a Wish – so geht's","Gegenseitiges Feedback zu Schülertexten, z. B. nach dem Schreiben eines Analyse-Absatzes.",LW.steps(STEPS)+`<h3>Ablauf in der Stunde</h3><ul><li>Schüler schreiben ihren Text (Heft, Blatt oder Dokument).</li><li>Texte werden getauscht – entweder frei oder nach der ausgelosten Zuteilung (am Beamer zeigen mit „Zuteilung groß“).</li><li>Jeder gibt über das iPad Feedback und holt danach unter <b>„My feedback“</b> seine eigenen Rückmeldungen ab – dann überarbeiten.</li></ul>
-<h3>Gut zu wissen</h3><ul><li>Die Schüler sehen <b>nicht</b>, von wem das Feedback kommt – du schon.</li><li>Mit einer Klasse aus dem <b>Freiwilligen-Automaten</b> wählen die Schüler ihren Namen aus einer Liste (keine Tippfehler).</li><li>In deiner Ansicht zeigen die farbigen Zahlen, welche Kriterien die Klasse schon gut erfüllt (grün) und wo es hakt (rot).</li></ul>`);
+LW.help("Two Stars and a Wish – so geht's","Gegenseitiges Feedback zu Texten von Lernenden, z. B. nach dem Schreiben eines Analyse-Absatzes.",LW.steps(STEPS)+`<h3>Ablauf in der Stunde</h3><ul><li>Lernende schreiben ihren Text (Heft, Blatt oder Dokument).</li><li>Texte werden getauscht – entweder frei oder nach der ausgelosten Zuteilung (am Beamer zeigen mit „Zuteilung groß“).</li><li>Jeder gibt über das iPad Feedback und holt danach unter <b>„My feedback“</b> seine eigenen Rückmeldungen ab – dann überarbeiten.</li></ul>
+<h3>Gut zu wissen</h3><ul><li>Die Lernenden sehen <b>nicht</b>, von wem das Feedback kommt – du schon.</li><li>Mit einer Klasse aus dem <b>Freiwilligen-Automaten</b> wählen die Lernenden ihren Namen aus einer Liste (keine Tippfehler).</li><li>In deiner Ansicht zeigen die farbigen Zahlen, welche Kriterien die Klasse schon gut erfüllt (grün) und wo es hakt (rot).</li></ul>`);
 }
 </script>
 <script src="/demo/timer-widget.js?v=20261202-2" defer></script>

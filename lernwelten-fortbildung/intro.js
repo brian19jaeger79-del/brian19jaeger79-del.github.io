@@ -277,7 +277,7 @@
           g.texParameteri(g.TEXTURE_2D, g.TEXTURE_MAG_FILTER, g.LINEAR);
           g.texImage2D(g.TEXTURE_2D, 0, g.RGBA, g.RGBA, g.UNSIGNED_BYTE, r.img);
           r.ready = true;
-          /* Shader & GPU-Textur sofort vorwärmen, bevor der Nutzer klickt -> 0 ms Klick-Verzögerung! */
+          /* Shader & GPU-Textur sofort vorwärmen, bevor jemand klickt -> 0 ms Klick-Verzögerung! */
           r.draw(0);
         } catch (e) { r.gl = null; r.ctx2d = canvas.getContext("2d"); r.ready = true; }
       } else { r.ready = true; }

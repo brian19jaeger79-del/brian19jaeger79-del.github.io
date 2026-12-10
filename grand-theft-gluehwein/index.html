@@ -437,7 +437,7 @@ body[data-screen="end"] .wrap{padding-top:90px!important}
 .letter{background:linear-gradient(#fff3c4,#e8b04a)!important;border-color:#7a4e00!important}
 
 
-/* ===== Lehreransicht festlich ===== */
+/* ===== Lehrkraft-Ansicht festlich ===== */
 #tOv{background:radial-gradient(ellipse at 50% 115%,rgba(255,170,80,.3),transparent 55%),radial-gradient(ellipse at 50% -10%,#3a6aae,#132a52 50%,#070e22)}
 #tOv:before{content:"";position:fixed;inset:-200px 0 0 0;pointer-events:none;z-index:0;opacity:.85;
   background-image:radial-gradient(2px 2px at 20px 30px,#fff,transparent),radial-gradient(3px 3px at 120px 80px,#fff,transparent),radial-gradient(2px 2px at 200px 160px,#fff,transparent),radial-gradient(3px 3px at 300px 40px,#fff,transparent),radial-gradient(2px 2px at 380px 120px,#fff,transparent),radial-gradient(2.5px 2.5px at 60px 200px,#fff,transparent);
@@ -652,7 +652,7 @@ body.coaching .hud{z-index:42}body.coaching .hud>*:not(.lift){opacity:.3;pointer
 .sub b.guido{color:#ffcf9a}.sub b.markus{color:#9fe3b0}
 /* Figuren: weicher Kontaktschatten & Konturglanz */
 
-/* Lehreransicht: Pausensteuerung ordentlich */
+/* Lehrkraft-Ansicht: Pausensteuerung ordentlich */
 .brkCtl select{width:auto!important;min-width:110px}
 .actions.chkRight{justify-content:flex-end}.actions.chkRight .btn{font-size:20px;padding:12px 30px;min-height:48px}
 .hudRow2{flex-basis:100%;display:flex;justify-content:center;gap:14px;margin-top:4px}
@@ -759,7 +759,7 @@ body.fs .fsBtn{opacity:.35}body[data-screen="film"] .fsBtn,body[data-screen="dis
     <span class="lettersBar" id="hLetters" title="Buchstaben für den Tresor"></span>
     <span class="sp"></span>
     <button class="btn small ghost" id="rankBtn" title="Live-Ranking">🏆</button>
-    <button class="btn small ghost tBtn" title="Lehreransicht">🔑</button>
+    <button class="btn small ghost tBtn" title="Lehrkraft-Ansicht">🔑</button>
     <button class="btn small ghost" id="musicBtn" title="Weihnachtsmusik an/aus">🎵</button>
     <button class="btn small ghost" id="muteBtn" title="Ton an/aus">🔊</button>
     <div class="hudRow2"><button class="btn small gold" id="hintBtn">💡 Tipp</button><button class="btn small ghost" id="skipBtn">⏭ Überspringen</button></div>
@@ -822,7 +822,7 @@ function show(id){$$(".screen").forEach(s=>s.classList.toggle("on",s.id===id));w
 function toast(t,bad){const e=$("#toast");e.textContent=t;e.className="toast on"+(bad?" bad":"");clearTimeout(e._t);e._t=setTimeout(()=>e.className="toast",2600);}
 function modal(html,cls){const m=$("#modal");m.className="modal"+(cls?" "+cls:"");m.innerHTML=html;$("#ov").classList.add("on");}
 function closeModal(){$("#ov").classList.remove("on");}
-/* eigenes Bestätigungsfenster (Browser-Dialoge können vom Nutzer blockiert werden) */
+/* eigenes Bestätigungsfenster (Browser-Dialoge können von Nutzenden blockiert werden) */
 function askConfirm(text,ok="Ja"){return new Promise(res=>{modal(`<h3>${text}</h3><div class="actions"><button class="btn" id="cfYes">${ok}</button><button class="btn line" id="cfNo">Abbrechen</button></div>`);
   $("#cfYes").onclick=()=>{closeModal();res(true);};$("#cfNo").onclick=()=>{closeModal();res(false);};});}
 function fmt(ms){ms=Math.max(0,ms|0);const s=Math.floor(ms/1000);return String(Math.floor(s/60)).padStart(2,"0")+":"+String(s%60).padStart(2,"0");}
@@ -1895,7 +1895,7 @@ document.addEventListener("visibilitychange",()=>{if(document.hidden)Away.leave(
 addEventListener("pagehide",()=>Away.leave());
 addEventListener("pageshow",()=>Away.tick());
 addEventListener("focus",()=>Away.tick());
-// Lebenszeichen fürs Live-Ranking (nur wenn die Seite sichtbar ist) – ohne Lebenszeichen zeigt die Lehreransicht „inaktiv · Zeit steht“
+// Lebenszeichen fürs Live-Ranking (nur wenn die Seite sichtbar ist) – ohne Lebenszeichen zeigt die Lehrkraft-Ansicht „inaktiv · Zeit steht“
 setInterval(()=>{if(S&&S.teamId&&!S.test&&S.startedAt&&!S.finishedAt&&!S.pausedAt&&!document.hidden)Sync.push();},30000);
 
 /* ============ TEST MODE (teacher) ============ */
@@ -1905,7 +1905,7 @@ function endTest(){leaveRoom();RUN++;Voice.stop();Sfx.stopLoop();Music.stop();cl
   if(S.teamId){toStart();}else{show("transmission");$("#txStep1").style.display="";$("#txStep2").style.display="none";}}
 function testBar(){const b=$("#testbar");if(!S.test){b.classList.remove("on");b.innerHTML="";return;}
   b.innerHTML=`<span>🧪 TESTMODUS – nichts wird im Ranking gespeichert</span><select id="tbJump">${FLOW.map((f,i)=>`<option value="${i}" ${i===S.stage?"selected":""}>${esc(flowLabel(f))}</option>`).join("")}</select>
-    <button class="btn green small" id="tbSolve">✨ Lösung einsetzen</button><button class="btn line small" id="tbT">🔑 Lehreransicht</button><button class="btn small" id="tbEnd">✕ Test beenden</button>`;b.classList.add("on");
+    <button class="btn green small" id="tbSolve">✨ Lösung einsetzen</button><button class="btn line small" id="tbT">🔑 Lehrkraft-Ansicht</button><button class="btn small" id="tbEnd">✕ Test beenden</button>`;b.classList.add("on");
   $("#tbJump").onchange=e=>{const v=+e.target.value;closeModal();S.finishedAt=0;S.stage=v;if(FLOW[v].t==="end"){ROOMS.forEach(r=>S.done[r.id]=S.done[r.id]||"ok");finishGame();}save(false);run();};
   $("#tbSolve").onclick=()=>{if(curApi&&!$("#ov").classList.contains("on"))curApi.solved();else if(FLOW[S.stage].t==="film"||FLOW[S.stage].t==="disclaimer"){RUN++;Voice.stop();Sfx.stopLoop();next();}else toast("Hier gibt es gerade nichts zu lösen.",true);};
   $("#tbT").onclick=()=>teacher();$("#tbEnd").onclick=endTest;}
@@ -1921,7 +1921,7 @@ async function renderEnd(){show("end");clearInterval(timerIv);Sfx.stopLoop();Mus
     <p class="story">Team <b>${esc(S.team)}</b> hat den heiligen Glühwein zurückgeholt – und Jens feiert als Engel-Jens 😇 mit.</p>
     <div class="actions" style="justify-content:center">${chip("⭐ "+S.points+" Punkte","background:#ffcf4d;color:#4a2c00;font-size:20px")}${chip("⏱ "+fmt(S.finishedAt-S.startedAt))}${chip(`✔ ${solved}/${ROOMS.length} Türchen`)}${chip("💡 "+S.hints+" Tipps")}${S.bombs?chip("💥 "+S.bombs+"× explodiert"):""}
     ${S.finishBonus?chip(`🏁 Abschlussbonus +${S.finishBonus}`,"background:#e6f6ec;color:#0b4a2c"):""}${S.timeBonus?chip(`⚡ Zeitbonus +${S.timeBonus}`,"background:#e6f6ec;color:#0b4a2c"):""}</div>${ledgerHtml()}
-    <div class="actions" style="justify-content:center"><button class="btn line small tBtn">🔑 Lehreransicht</button><button class="btn line small" id="endMusic">🎵 Musik an/aus</button></div></div>
+    <div class="actions" style="justify-content:center"><button class="btn line small tBtn">🔑 Lehrkraft-Ansicht</button><button class="btn line small" id="endMusic">🎵 Musik an/aus</button></div></div>
    <div class="card green" id="bonusCard" style="margin-top:22px;${S.bonusSeen?"":"display:none"}"><span class="corner">🍾</span><div class="door">Bonusmission</div><h2 class="xmas">Engel-Jens' Getränkelager</h2><p class="story">Engel-Jens hat verraten: In den Technischen Schulen Steinfurt sind noch mehr Getränke versteckt. Jedes gefundene Getränk bringt <b>+${PTS.bonus} Punkte</b> (Tipps kosten hier ${PTS.bonusHint}). Gefunden: <b>${bon}/${BONUS.length}</b></p>
     <div class="bonusGrid">${BONUS.map(b=>`<button class="bonusTile ${S.bonusDone[b.id]?"done":""}" data-b="${b.id}"><div class="ic">${b.ic}</div><b>${b.title}</b><div style="font-size:13px;opacity:.7">${b.where}${S.bonusDone[b.id]?" · ✔ gefunden":""}</div></button>`).join("")}</div></div>
    <div class="card" style="margin-top:22px"><h2 class="xmas" style="font-size:34px">🏆 Live-Ranking</h2><div id="endRank">Lade …</div></div>`;
@@ -1955,13 +1955,13 @@ const BSOL={b6:"Jens 1 · Agent Jäger 2 · Naëmi 3 · Andrea 4",b5:"⭐🎄�
 function studentUrl(){return location.href.split("#")[0];}
 function closeTeacher(){$("#tOv").classList.remove("on","big");tBig=false;clearInterval(tIv);if(document.fullscreenElement)try{document.exitFullscreen();}catch(e){}if(location.hash==="#lehrer")history.replaceState(null,"",location.pathname+location.search);}
 async function teacher(){const o=$("#tOv"),w=$("#teacherWrap");o.classList.add("on");o.scrollTop=0;clearInterval(tIv);
-  if(!tPin){w.innerHTML=`<div class="card" style="max-width:440px;margin:60px auto"><h2 class="xmas" style="font-size:36px">🔑 Lehreransicht</h2><p>Passwort eingeben:</p><form id="pinF"><input id="pin" type="password" autocomplete="off"><div class="actions"><button class="btn gold">Anmelden</button><button type="button" class="btn line" id="tBack">Zurück</button></div></form><div class="fb bad" id="pfb"></div></div>`;
+  if(!tPin){w.innerHTML=`<div class="card" style="max-width:440px;margin:60px auto"><h2 class="xmas" style="font-size:36px">🔑 Lehrkraft-Ansicht</h2><p>Passwort eingeben:</p><form id="pinF"><input id="pin" type="password" autocomplete="off"><div class="actions"><button class="btn gold">Anmelden</button><button type="button" class="btn line" id="tBack">Zurück</button></div></form><div class="fb bad" id="pfb"></div></div>`;
     $("#tBack").onclick=closeTeacher;setTimeout(()=>{const p=$("#pin");if(p)p.focus();},50);
     $("#pinF").onsubmit=async e=>{e.preventDefault();const p=$("#pin").value;let ok=false;
       if(Sync.mode==="api"){try{const r=await fetch(Sync.url("action=config"),{cache:"no-store"});const j=await r.json();ok=j.pinHash&&(await hashPin(p))===j.pinHash;}catch(x){}}else ok=norm(p)===OFFLINE_PIN;
       if(ok){tPin=p;teacher();}else $("#pfb").textContent="Falsches Passwort.";};return;}
   const inGame=S.teamId&&!$("#transmission").classList.contains("on")&&!$("#start").classList.contains("on");
-  w.innerHTML=`<div class="bigBar"><span class="bbT"><span class="dStar">★</span> Grand Theft Glühwein · Live-Ranking <span class="dStar">★</span></span><button class="btn gold small" id="tBigOff">✕ Beamer-Modus beenden</button></div><div class="tHero"><div class="sleigh">✨🦌🦌🛷🎅</div><div class="dossier"><div class="dLights"></div><div class="dTop"><span class="dStar">★</span> MISSIONSAKTE · KONTROLLRAUM TSST <span class="dStar">★</span></div><div class="dTitle">Grand Theft Glühwein</div><div class="dSub">Live-Ranking der Agententeams · Weihnachtsfeier der Technischen Schulen Steinfurt</div><div class="stamp">STRENG<br>GEHEIM</div><div class="dHolly"></div></div></div><div class="card"><span class="bow">🎀</span><div class="actions" style="justify-content:space-between;margin-top:0"><h2 class="xmas" style="font-size:38px;margin:0">Lehreransicht</h2>
+  w.innerHTML=`<div class="bigBar"><span class="bbT"><span class="dStar">★</span> Grand Theft Glühwein · Live-Ranking <span class="dStar">★</span></span><button class="btn gold small" id="tBigOff">✕ Beamer-Modus beenden</button></div><div class="tHero"><div class="sleigh">✨🦌🦌🛷🎅</div><div class="dossier"><div class="dLights"></div><div class="dTop"><span class="dStar">★</span> MISSIONSAKTE · KONTROLLRAUM TSST <span class="dStar">★</span></div><div class="dTitle">Grand Theft Glühwein</div><div class="dSub">Live-Ranking der Agententeams · Weihnachtsfeier der Technischen Schulen Steinfurt</div><div class="stamp">STRENG<br>GEHEIM</div><div class="dHolly"></div></div></div><div class="card"><span class="bow">🎀</span><div class="actions" style="justify-content:space-between;margin-top:0"><h2 class="xmas" style="font-size:38px;margin:0">Lehrkraft-Ansicht</h2>
    <div class="actions" style="margin:0"><button class="btn line small" id="tBig">${tBig?"Normale Größe":"⛶ Beamer-Modus"}</button>${S.test?`<button class="btn small" id="tEndTest">✕ Test beenden</button>`:""}<button class="btn line small" id="tOut">🔒 Abmelden</button><button class="btn gold small" id="tClose">✕ ${inGame?(S.test?"Zurück zum Test":"Zurück zum Spiel"):"Schließen"}</button></div></div>
    <div class="tabs">${[["rank","🏆 Live-Ranking"],["play","🧪 Türchen testen"],["sol","🗝️ Lösungen"],["set","⚙ Einstellungen"]].map(t=>`<button class="tab ${tTab===t[0]?"on":""}" data-tab="${t[0]}">${t[1]}</button>`).join("")}</div><div id="tBody"></div></div>`;
   $$("[data-tab]").forEach(b=>b.onclick=()=>{tTab=b.dataset.tab;teacher();});
@@ -2018,7 +2018,7 @@ async function teacher(){const o=$("#tOv"),w=$("#teacherWrap");o.classList.add("
       ${BONUS.map(b=>`<tr><td><b>Bonus: ${b.ic} ${esc(b.title)}</b></td><td>${esc(BSOL[b.id]||"")}</td></tr>`).join("")}</table>
       <p style="font-size:14px;opacity:.75">Punkte: Türchen +${PTS.room} · Tipp −${PTS.hint} · Fehler −${PTS.wrong} (4 s Sperre) · Bombe (startet nach dem Warnfenster): Explosionen nach ${BOMB.seq.join(", ")} s, danach alle ${BOMB.then} s – die ersten zwei je −${BOMB.penFirst}, dann je −${BOMB.pen}, höchstens −${BOMB.cap} · Überspringen 0 · Abschlussbonus +${PTS.finishAll} (alles gelöst) bzw. +${PTS.finishSome} · Zeitbonus +${PTS.timePerMin} pro Minute unter ${PTS.targetMin} Minuten · Bonusgetränk +${PTS.bonus} (Tipp −${PTS.bonusHint}).</p>`;}
   if(tTab==="set"){
-    tb.innerHTML=`<div style="max-width:460px"><h3>🔑 Passwort der Lehreransicht ändern</h3><p style="font-size:14px;opacity:.75">Gilt für alle Geräte (mind. 4 Zeichen). Start-Passwort: gluehwein.</p><input id="np1" type="password" placeholder="Neues Passwort"><div style="height:8px"></div><input id="np2" type="password" placeholder="Neues Passwort wiederholen"><div class="actions"><button class="btn gold small" id="npGo">Speichern</button></div>
+    tb.innerHTML=`<div style="max-width:460px"><h3>🔑 Passwort der Lehrkraft-Ansicht ändern</h3><p style="font-size:14px;opacity:.75">Gilt für alle Geräte (mind. 4 Zeichen). Start-Passwort: gluehwein.</p><input id="np1" type="password" placeholder="Neues Passwort"><div style="height:8px"></div><input id="np2" type="password" placeholder="Neues Passwort wiederholen"><div class="actions"><button class="btn gold small" id="npGo">Speichern</button></div>
       <h3 style="margin-top:22px">🔊 Dieses Gerät</h3><div class="actions"><button class="btn line small" id="sMus">🎵 Musik: ${Music.on?"an":"aus"}</button><button class="btn line small" id="sSnd">🔊 Ton: ${Sfx.muted?"aus":"an"}</button><button class="btn line small" id="sTaunt">😈 Jens-Spruch testen</button></div>
       <h3 style="margin-top:22px">♻️ Dieses Gerät zurücksetzen</h3><p style="font-size:14px;opacity:.75">Löscht das gespeicherte Team auf <b>diesem</b> Gerät (z. B. bevor das nächste Team hier spielt). Das Ranking bleibt.</p><div class="actions"><button class="btn small" id="sReset">Gerät zurücksetzen</button></div></div>`;
     $("#npGo").onclick=async()=>{const a=$("#np1").value.trim(),b=$("#np2").value.trim();if(a.length<4)return toast("Mindestens 4 Zeichen.",true);if(a!==b)return toast("Die Passwörter stimmen nicht überein.",true);

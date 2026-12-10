@@ -108,7 +108,7 @@ function setup(){
   $("#cl").onchange=$("#nt").onchange=()=>{drawn=null;$("#drawn").innerHTML="";if($("#cl").value==="")$("#names").value=Array.from({length:+$("#nt").value},(_,i)=>"Team "+(i+1)).join("\n");};
   $("#draw").onclick=()=>{const ci=$("#cl").value,n=+$("#nt").value;
     if(ci===""){const l=LW.shuffle(FUN).slice(0,n);$("#names").value=l.join("\n");S.dice();return;}
-    const names=LW.shuffle(cls[+ci].names);if(names.length<n){$("#drawn").innerHTML='<p style="color:#b3261e;font-weight:800">Zu wenige Schüler für so viele Teams.</p>';return;}
+    const names=LW.shuffle(cls[+ci].names);if(names.length<n){$("#drawn").innerHTML='<p style="color:#b3261e;font-weight:800">Zu wenige Lernende für so viele Teams.</p>';return;}
     const tn=LW.shuffle(FUN).slice(0,n);drawn=tn.map((t,i)=>({name:t,members:names.filter((_,k)=>k%n===i)}));
     $("#names").value=tn.join("\n");$("#drawn").innerHTML=`<div class="teams" style="margin-top:12px">${drawn.map(t=>`<div class="team"><b>${esc(t.name)}</b><br><small>${t.members.map(esc).join(", ")}</small></div>`).join("")}</div>`;S.dice();};
   $("#go").onclick=()=>{const names=$("#names").value.split("\n").map(s=>s.trim()).filter(Boolean);
@@ -154,7 +154,7 @@ function show(){
 const nm=i=>i<0?"Freilos":esc(T.teams[i].name);
 function matchHtml(g,k,lbl){return `<div class="m ${g.sh!=null&&g.sa!=null?"done":""} ${g.bye?"bye":""}"><span class="h">${nm(g.h)}</span><input inputmode="numeric" data-g="${k}" data-s="sh" value="${g.sh??""}" ${g.bye?"disabled":""}><span style="text-align:center;font-weight:800">:</span><input inputmode="numeric" data-g="${k}" data-s="sa" value="${g.sa??""}" ${g.bye?"disabled":""}><span class="a">${nm(g.a)}</span>${lbl?`<span class="f">${lbl}</span>`:""}</div>`;}
 function bind(){app.querySelectorAll("[data-g]").forEach(x=>x.onchange=()=>{const g=T.games[+x.dataset.g],v=x.value.trim();g[x.dataset.s]=v===""?null:Math.max(0,parseInt(v)||0);
-  if(T.mode==="ko"){if(g.sh!=null&&g.sa!=null&&g.sh===g.sa){alert("Im K.-o.-System braucht jedes Spiel einen Sieger (z. B. Verlängerung/Elfmeter).");g[x.dataset.s]=null;x.value="";return;}
+  if(T.mode==="ko"){if(g.sh!=null&&g.sa!=null&&g.sh===g.sa){alert("Im K.-o.-System braucht jedes Spiel eine Entscheidung (z. B. Verlängerung/Elfmeter).");g[x.dataset.s]=null;x.value="";return;}
     const r=g.r;T.games=T.games.filter(z=>z.r<=r);koAdvance();}
   save();if(g.sh!=null&&g.sa!=null)S.whistle();checkChamp();if(T.mode==="ko")show();else{x.closest(".m").classList.toggle("done",g.sh!=null&&g.sa!=null);}});}
 function plan(){
@@ -180,7 +180,7 @@ function clock(){if(!ck.run&&!ck.left)ck.left=T.mins*60;
   const draw=()=>{const d=$("#ckD");if(d)d.textContent=Math.floor(ck.left/60)+":"+String(ck.left%60).padStart(2,"0");const b=$("#ckS");if(b)b.textContent=ck.run?"⏸ Pause":"▶ Anpfiff";};
   $("#ckS").onclick=()=>{ck.run=!ck.run;if(ck.run){S.whistle();LW._wantWake=true;LW.wake(true);clearInterval(ck.t);ck.t=setInterval(()=>{if(!ck.run)return;ck.left--;if(ck.left<=5&&ck.left>0)S.beep(880);if(ck.left<=0){ck.run=false;clearInterval(ck.t);S.horn();LW.wake(false);ck.left=0;}draw();},1000);}draw();};
   $("#ckR").onclick=()=>{ck.run=false;clearInterval(ck.t);ck.left=T.mins*60;draw();};draw();}
-/* Sieger */
+/* Siegerteam */
 let shown=false;
 function checkChamp(){let champ=null;
   if(T.mode==="ko"){const f=T.games.filter(g=>g.r===Math.max(...T.games.map(x=>x.r)));if(f.length===1&&winner(f[0])!=null)champ=T.teams[winner(f[0])].name;}

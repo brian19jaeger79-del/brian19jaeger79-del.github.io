@@ -91,7 +91,7 @@ button.grade{border:0;font:inherit;font-weight:800;cursor:pointer}
 .gcov:hover{background:#e2e7f2;border-color:#6c7a99}
 .fbq{display:inline-block;margin-left:8px;font-size:13.5px;font-weight:800;padding:2px 10px;border-radius:999px;background:#eef1f7;color:#4a5570;vertical-align:middle}
 .fbq.full{background:#fde8e8;color:#a32222}
-/* Lehreransicht */
+/* Lehrkraft-Ansicht */
 .subs{display:grid;gap:10px}
 .sub{background:#fff;border:2px solid var(--line);border-radius:14px;padding:12px 14px}
 .sub summary{display:flex;justify-content:space-between;gap:10px;align-items:center;cursor:pointer;list-style:none;font-weight:800}
@@ -183,7 +183,7 @@ const words=t=>(t.trim().match(/\S+/g)||[]).length;
 $("#sound").onclick=()=>{LW.setSound(!LW.soundOn);paintSound();if(LW.soundOn)S.pop();};
 const paintSound=()=>$("#sound").textContent=LW.soundOn?"🔊 Sound":"🔇 Sound";paintSound();
 const isTeacher=()=>location.hash.startsWith("#lehrer");
-const paintWho=()=>{$("#who").textContent=isTeacher()?"🎒 Schüleransicht":"👩‍🏫 Lehrkraft";};
+const paintWho=()=>{$("#who").textContent=isTeacher()?"🎒 Lernenden-Ansicht":"👩‍🏫 Lehrkraft";};
 $("#who").onclick=()=>{location.hash=isTeacher()?"":"lehrer";};
 addEventListener("hashchange",route);
 
@@ -275,12 +275,12 @@ const SUBJECTS=[
 ];
 const LEVELS=["Klasse 9/10 (A2/B1)","Klasse 11 (B1/B2)","Oberstufe GK (B2)","Oberstufe LK (B2/C1)","Berufsschule (A2/B1)","Berufsschule (B1/B2)","Allgemein / Sek II"];
 
-const STEPS=[["Aufgabe anlegen","Titel, Aufgabenstellung und Textsorte eingeben – passende Bewertungskriterien sind schon vorausgewählt."],["QR-Code zeigen","Die Schüler scannen ihn und geben ihren Vornamen ein."],["Schreiben oder fotografieren","Text direkt am iPad tippen oder den handschriftlichen Text fotografieren – die KI liest die Schrift."],["Rückmeldung & Überarbeitung","Jeder bekommt Ampel-Feedback, Fehlerliste und nächste Schritte – und kann (je nach Einstellung) überarbeiten und neu abgeben. Du siehst alles mit Notenvorschlag."]];
+const STEPS=[["Aufgabe anlegen","Titel, Aufgabenstellung und Textsorte eingeben – passende Bewertungskriterien sind schon vorausgewählt."],["QR-Code zeigen","Die Lernenden scannen ihn und geben ihren Vornamen ein."],["Schreiben oder fotografieren","Text direkt am iPad tippen oder den handschriftlichen Text fotografieren – die KI liest die Schrift."],["Rückmeldung & Überarbeitung","Jeder bekommt Ampel-Feedback, Fehlerliste und nächste Schritte – und kann (je nach Einstellung) überarbeiten und neu abgeben. Du siehst alles mit Notenvorschlag."]];
 function chooser(){
   app.innerHTML=`<h1>Schreibwerkstatt <span class="hand">mit KI-Feedback</span></h1>
-  <p class="lede">Schüler schreiben einen Text (getippt oder handschriftlich fotografiert) und bekommen in ca. 30 Sekunden eine persönliche Rückmeldung nach deinen Kriterien. Du siehst alle Abgaben gesammelt – inklusive Notenvorschlag nur für dich.</p>
+  <p class="lede">Lernende schreiben einen Text (getippt oder handschriftlich fotografiert) und bekommen in ca. 30 Sekunden eine persönliche Rückmeldung nach deinen Kriterien. Du siehst alle Abgaben gesammelt – inklusive Notenvorschlag nur für dich.</p>
   ${LW.steps(STEPS)}
-  ${LW.chooser({t:"Ich bin Lehrkraft",ts:"Schreibaufgabe anlegen, Abgaben ansehen oder Papier-Texte selbst fotografieren.",s:"Ich bin Schüler/in",ss:"I have a code from my teacher."})}`;
+  ${LW.chooser({t:"Ich bin Lehrkraft",ts:"Schreibaufgabe anlegen, Abgaben ansehen oder Papier-Texte selbst fotografieren.",s:"Ich bin in der Klasse",ss:"I have a code from my teacher."})}`;
   $("#lwT").onclick=()=>{location.hash="lehrer";};$("#lwS").onclick=()=>{location.hash="schueler";};
 }
 /* ================= Lehrkraft ================= */
@@ -288,7 +288,7 @@ const mine=()=>LW.load(MINE,[]);
 function teacherHome(){
   const list=mine();
   app.innerHTML=`<h1>Schreibwerkstatt <span class="hand">mit KI-Feedback</span></h1>
-  <p class="lede"><b>Lehreransicht.</b> Unter „Neue Aufgabe“ legst du eine Schreibaufgabe an, unter „Meine Aufgaben“ findest du frühere Aufgaben mit allen Abgaben. Handschriftliche Texte, die auf Papier abgegeben wurden, kannst du in einer Aufgabe über „Selbst korrigieren lassen“ abfotografieren.</p>
+  <p class="lede"><b>Lehrkraft-Ansicht.</b> Unter „Neue Aufgabe“ legst du eine Schreibaufgabe an, unter „Meine Aufgaben“ findest du frühere Aufgaben mit allen Abgaben. Handschriftliche Texte, die auf Papier abgegeben wurden, kannst du in einer Aufgabe über „Selbst korrigieren lassen“ abfotografieren.</p>
   ${LW.toolsReady()?"":LW.setupHint}
   <div class="tabs" role="tablist"><button aria-selected="true" id="tNew">✍️ Neue Aufgabe</button><button aria-selected="false" id="tMine">📂 Meine Aufgaben (${list.length})</button></div>
   <div id="tbody"></div>`;
@@ -342,16 +342,16 @@ function newForm(ed){
   const clsList=getClasses(), preCls=(activeClass&&activeClass!=="__none"&&clsList.includes(activeClass))?activeClass:"";
   $("#tbody").innerHTML=`<div class="sheet plain">
   <h2>${ed?"✏️ Aufgabe bearbeiten":"Neue Schreibaufgabe"}</h2>${ed?`<p class="muted" style="margin:-4px 0 10px;font-size:14.5px">Code und QR-Code bleiben gleich. Bisherige Abgaben behalten ihr Feedback – neue Abgaben und Überarbeitungen werden mit der geänderten Fassung bewertet.</p>`:""}
-  <div class="row"><div><label>Titel (sehen die Schüler)</label><input id="fTitle" placeholder="z. B. Analysis: The climate doom loop"></div>
+  <div class="row"><div><label>Titel (sehen die Lernenden)</label><input id="fTitle" placeholder="z. B. Analysis: The climate doom loop"></div>
   <div><label>Fach</label><select id="fSubj">${SUBJECTS.map(([s])=>`<option value="${esc(s)}">${esc(s)}</option>`).join("")}</select></div>
   <div><label>Klasse <small>(zur Sortierung)</small></label><div style="display:flex;gap:6px"><select id="fClass"><option value="">📂 Ohne Klasse</option>${clsList.map(c=>`<option value="${esc(c)}" ${c===preCls?"selected":""}>📁 ${esc(c)}</option>`).join("")}</select><button type="button" class="btn ghost" id="fAddCls" style="min-height:42px;padding:0 12px" title="Neue Klasse anlegen">＋</button></div></div>
   <div><label>Aufgabenart / Textsorte</label><select id="fType">${opt}</select></div></div>
   <label>Aufgabenstellung</label><textarea id="fTask" placeholder="z. B. Analyse how the author tries to convince the reader that … / Erörtere … / Löse die Aufgabe und begründe deinen Rechenweg …"></textarea>
   <details class="matbox" open>
     <summary>📄 Material / Bezugstext / Erwartungshorizont für die KI <small class="muted" style="font-weight:600">(optional – für genaue inhaltliche Prüfung)</small></summary>
-    <p class="muted" style="margin:6px 0 8px;font-size:14.5px">Hier kannst du den zu analysierenden Text, eine Quelle (auch als Word- oder PDF-Datei per Drag &amp; Drop), eine Mathe-Aufgabe inkl. Musterlösung oder Stichpunkte zum Erwartungshorizont einfügen. Die KI prüft die Schülerabgaben dann gezielt inhaltlich dagegen.</p>
+    <p class="muted" style="margin:6px 0 8px;font-size:14.5px">Hier kannst du den zu analysierenden Text, eine Quelle (auch als Word- oder PDF-Datei per Drag &amp; Drop), eine Mathe-Aufgabe inkl. Musterlösung oder Stichpunkte zum Erwartungshorizont einfügen. Die KI prüft die Abgaben der Lernenden dann gezielt inhaltlich dagegen.</p>
     <div class="tgen">
-      <div class="tgh">✨ <b>Keinen Text zur Hand?</b> Die KI schreibt einen passenden Bezugstext und schlägt dir dazu passende Aufgabenstellungen vor – die Schüler bekommen den Text mit der Aufgabe zu lesen.</div>
+      <div class="tgh">✨ <b>Keinen Text zur Hand?</b> Die KI schreibt einen passenden Bezugstext und schlägt dir dazu passende Aufgabenstellungen vor – die Lernenden bekommen den Text mit der Aufgabe zu lesen.</div>
       <div class="tgr">
         <label>Thema<input id="tgTopic" placeholder="z. B. Artificial Intelligence at work"></label>
         <label>Textsorte<select id="tgType">
@@ -368,7 +368,7 @@ function newForm(ed){
     <input type="file" accept=".txt,.md,.csv,.docx,.pdf,text/plain,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document" multiple hidden id="fMatFile">
     <textarea id="fMat" style="min-height:130px" maxlength="25000" placeholder="Bezugstext, Artikel, Quelle, Fallbeispiel oder Musterlösung hier einfügen …"></textarea>
     <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:8px">
-      <label style="display:inline-flex;gap:8px;align-items:center;margin:0;font-weight:700;font-size:14.5px;cursor:pointer"><input type="checkbox" id="fMatShow" style="width:auto"> 👁 Material auch den Schülern anzeigen <small class="muted">(aus lassen, wenn es z. B. eine Musterlösung ist)</small></label>
+      <label style="display:inline-flex;gap:8px;align-items:center;margin:0;font-weight:700;font-size:14.5px;cursor:pointer"><input type="checkbox" id="fMatShow" style="width:auto"> 👁 Material auch den Lernenden anzeigen <small class="muted">(aus lassen, wenn es z. B. eine Musterlösung ist)</small></label>
       <small id="fMatCnt" class="muted" style="margin-left:auto">0 / 25.000 Zeichen</small>
     </div>
   </details>
@@ -376,14 +376,14 @@ function newForm(ed){
    <div><label>Niveau</label><select id="fLevel">${LEVELS.map(l=>`<option>${l}</option>`).join("")}</select></div>
    <div><label>Zielumfang</label><input id="fWords" placeholder="z. B. 250–300 Wörter / optional"></div>
    <div><label>Sprache der Rückmeldung</label><select id="fLang"><option value="en">Englisch</option><option value="de">Deutsch</option></select></div>
-   <div><label>Abgaben pro Schüler</label><select id="fTries"><option value="1">1 (nur Endabgabe)</option><option value="2" selected>2 (Entwurf + Überarbeitung)</option><option value="3">3</option></select></div>
+   <div><label>Abgaben pro Person</label><select id="fTries"><option value="1">1 (nur Endabgabe)</option><option value="2" selected>2 (Entwurf + Überarbeitung)</option><option value="3">3</option></select></div>
   </div>
-  <label>Rückmeldungen insgesamt <small>(alle Schüler zusammen – leer = unbegrenzt)</small></label><div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap"><input id="fMaxFb" type="number" min="1" max="999" step="1" inputmode="numeric" placeholder="unbegrenzt" style="max-width:170px"><small class="muted" style="flex:1;min-width:220px">Kostenbremse: So viele KI-Rückmeldungen darf diese Aufgabe insgesamt verbrauchen. Danach bekommen Schüler einen Hinweis. Deine eigenen Korrekturen (📷) zählen nicht mit.</small></div>
+  <label>Rückmeldungen insgesamt <small>(alle Lernenden zusammen – leer = unbegrenzt)</small></label><div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap"><input id="fMaxFb" type="number" min="1" max="999" step="1" inputmode="numeric" placeholder="unbegrenzt" style="max-width:170px"><small class="muted" style="flex:1;min-width:220px">Kostenbremse: So viele KI-Rückmeldungen darf diese Aufgabe insgesamt verbrauchen. Danach bekommen Lernende einen Hinweis. Deine eigenen Korrekturen (📷) zählen nicht mit.</small></div>
   <label>Kriterien <small>(an-/abwählen oder unten eigene ergänzen)</small></label><div class="crits" id="fCrit"></div>
   <div class="crits" id="fCritMatBox" hidden style="margin-top:6px"><label style="background:#fff8e6;border-color:#f3c969"><input type="checkbox" id="fCritMat" checked><span id="fCritMatTx"></span></label></div>
   <label>Eigene Kriterien <small>(eins pro Zeile)</small></label><textarea id="fOwn" style="min-height:70px" placeholder="z. B. Uses at least three phrases from our word bank / Bezieht sich auf Zeile 12–18"></textarea>
-  <label>Zusätzliche Hinweise an die KI <small>(sehen die Schüler nicht)</small></label><textarea id="fNotes" style="min-height:70px" placeholder="z. B. Wir haben gerade Konditionalsätze geübt – darauf besonders achten."></textarea>
-  <label style="display:flex;gap:10px;align-items:center;font-weight:600"><input type="checkbox" id="fGrade" style="width:auto" checked> Notenvorschlag auch den SchülerInnen zeigen <small>(sonst nur in deiner Ansicht)</small></label>
+  <label>Zusätzliche Hinweise an die KI <small>(sehen die Lernenden nicht)</small></label><textarea id="fNotes" style="min-height:70px" placeholder="z. B. Wir haben gerade Konditionalsätze geübt – darauf besonders achten."></textarea>
+  <label style="display:flex;gap:10px;align-items:center;font-weight:600"><input type="checkbox" id="fGrade" style="width:auto" checked> Notenvorschlag auch den Lernenden zeigen <small>(sonst nur in deiner Ansicht)</small></label>
   <div class="btns">${ed?`<a class="btn ghost" href="#lehrer/${esc(ed.code)}" style="text-decoration:none">Abbrechen</a>`:""}<button class="btn go" id="fGo"><span class="lb">${ed?"💾 Änderungen speichern":"✅ Aufgabe erstellen"}</span></button></div><div id="fMsg"></div></div>`;
   $("#fAddCls").onclick=()=>{const n=(prompt("Name der neuen Klasse (z. B. 10b, GG24):")||"").trim();if(!n)return;const cs=getClasses();if(!cs.includes(n)){cs.push(n);saveClasses(cs);}const sel=$("#fClass");if(![...sel.options].some(o=>o.value===n)){const o=document.createElement("option");o.value=n;o.textContent="📁 "+n;sel.append(o);}sel.value=n;toast("📁 Klasse „"+n+"“ angelegt");};
   const paintCrit=()=>{const tk=$("#fType").value;$("#fCrit").innerHTML=TYPES[tk].crit.map(c=>`<label><input type="checkbox" ${tk==="analysis"&&/^Conclusion/.test(c)?"":"checked"} value="${esc(c)}"><span>${esc(c)}</span></label>`).join("");};
@@ -406,7 +406,7 @@ function newForm(ed){
       if(!j||!j.ok||!j.text)throw new Error(j&&j.error||"leer");
       $("#fMat").value=(j.title?j.title+"\n":"")+(j.source?j.source+"\n":"")+"\n"+j.text;
       $("#fMatShow").checked=true;updMatCnt();
-      $("#tgInfo").innerHTML="✅ Text erstellt und für die Schüler freigegeben (👁 unten)."+(j.note?" <b>Hinweis:</b> "+esc(j.note):"");
+      $("#tgInfo").innerHTML="✅ Text erstellt und für die Lernenden freigegeben (👁 unten)."+(j.note?" <b>Hinweis:</b> "+esc(j.note):"");
       const tk=(j.tasks||[]).map(x=>typeof x==="string"?{task:x}:x).filter(x=>x&&x.task);
       const box=$("#tgTasks");box.hidden=!tk.length;
       if(tk.length){
@@ -497,7 +497,7 @@ function newForm(ed){
     const noteParts=[];
     if(subj&&subj!=="Englisch")noteParts.push("WICHTIG – FACH: "+subj+" (nicht Englisch!). Prüfe fachlich-inhaltlich passend zu diesem Fach und gib Rückmeldung sowie Fehlerkorrekturen (wrong → right) komplett auf Deutsch aus.");
     if(rawNotes)noteParts.push(rawNotes);
-    if(mat)noteParts.push("BEREITGESTELLTES MATERIAL / BEZUGSTEXT / ERWARTUNGSHORIZONT (prüfe den Schülertext gezielt inhaltlich anhand dieses Materials auf Richtigkeit, Belege und Vollständigkeit):\n---\n"+mat+"\n---");
+    if(mat)noteParts.push("BEREITGESTELLTES MATERIAL / BEZUGSTEXT / ERWARTUNGSHORIZONT (prüfe den Text der lernenden Person gezielt inhaltlich anhand dieses Materials auf Richtigkeit, Belege und Vollständigkeit):\n---\n"+mat+"\n---");
     const config={title:$("#fTitle").value.trim()||"Writing task",subject:subj,task:$("#fTask").value.trim(),type:TYPES[$("#fType").value].label,level:$("#fLevel").value,words:$("#fWords").value.trim(),
       fbLang:$("#fLang").value,tries:+$("#fTries").value,criteria:crit,teacherNotes:noteParts.join("\n\n").slice(0,32000),studentMaterial:showMat&&mat?mat:(ed?"":undefined),showGrade:$("#fGrade").checked,quota:Object.assign({},ed&&ed.config&&ed.config.quota||{},{feedback:Math.max(0,Math.min(999,parseInt($("#fMaxFb").value,10)||0))})};
     try{if(LW.aiSys)config.aiSys=await LW.aiSys();}catch(e){}
@@ -606,7 +606,7 @@ function feedbackHtml(f,teacher,showGrade){
   <div class="box"><h3>🖋️ ${L.model}</h3><p class="model">${esc(f.model_sentence||"")}</p>${f.language_level?`<p class="muted">${L.level}: <b>${esc(f.language_level)}</b></p>`:""}${showGrade&&f.grade?`<p><span class="grade">${esc(f.grade.value)} ${f.grade.scale==="NP"?"NP":""}</span></p>`:""}</div></div>`;
 }
 
-/* ================= Schüler ================= */
+/* ============ Lernende ================= */
 let cfgNow=null;
 function studentStart(msg){
   const pre=new URLSearchParams(location.search).get("code")||"";
@@ -614,7 +614,7 @@ function studentStart(msg){
   app.innerHTML=`<h1>The Writing Workshop <span class="hand">get feedback!</span></h1>
   <p class="lede">Type your text or take a photo of your handwritten text – you'll get personal feedback in a few seconds.</p>
   ${msg?`<p class="err">${esc(msg)}</p>`:""}
-  <div class="lw-tnote" style="margin:14px 0;padding:12px 16px;border-radius:14px;background:rgba(255,255,255,.92);color:#1b2638;font:15px/1.5 system-ui,-apple-system,sans-serif;display:flex;gap:12px;align-items:center;flex-wrap:wrap"><span style="font-size:26px">👩‍🏫</span><span style="flex:1;min-width:220px"><b>Sie sind Lehrkraft?</b> Den Code bekommen die Schüler von Ihnen: Sie legen in der <b>Lehreransicht</b> eine Aufgabe an – dann erscheinen Code und QR-Code zum Zeigen am Beamer.</span><a href="#lehrer" style="background:#1b2638;color:#fff;text-decoration:none;font-weight:800;padding:10px 16px;border-radius:12px">Zur Lehreransicht →</a></div><div class="sheet"><div class="row"><div><label>Code from your teacher</label><input id="cCode" value="${esc(pre||(d&&d.code)||"")}" maxlength="6" style="text-transform:uppercase;font-size:24px;letter-spacing:.15em;font-weight:800" autocomplete="off"></div>
+  <div class="lw-tnote" style="margin:14px 0;padding:12px 16px;border-radius:14px;background:rgba(255,255,255,.92);color:#1b2638;font:15px/1.5 system-ui,-apple-system,sans-serif;display:flex;gap:12px;align-items:center;flex-wrap:wrap"><span style="font-size:26px">👩‍🏫</span><span style="flex:1;min-width:220px"><b>Sie sind Lehrkraft?</b> Den Code bekommen die Lernenden von Ihnen: Sie legen in der <b>Lehrkraft-Ansicht</b> eine Aufgabe an – dann erscheinen Code und QR-Code zum Zeigen am Beamer.</span><a href="#lehrer" style="background:#1b2638;color:#fff;text-decoration:none;font-weight:800;padding:10px 16px;border-radius:12px">Zur Lehrkraft-Ansicht →</a></div><div class="sheet"><div class="row"><div><label>Code from your teacher</label><input id="cCode" value="${esc(pre||(d&&d.code)||"")}" maxlength="6" style="text-transform:uppercase;font-size:24px;letter-spacing:.15em;font-weight:800" autocomplete="off"></div>
   <div><label>Your first name</label><input id="cName" value="${esc((d&&d.name)||"")}" maxlength="40" autocomplete="off"></div></div>
   <div class="btns"><button class="btn" id="cGo">Let's write ✍️</button></div><div id="cMsg"></div></div>`;
   $("#cGo").onclick=async()=>{const code=$("#cCode").value.trim().toUpperCase(),name=$("#cName").value.trim();
@@ -671,7 +671,7 @@ function route(){
   $("#who").hidden=true;document.documentElement.lang="de";chooser();
 }
 route();
-LW.help("Schreibwerkstatt – so geht's","KI-Rückmeldung zu Schülertexten – wie FelloFish, nur in deiner Lerngalaxie.",LW.steps(STEPS)+`<h3>Einstellungen beim Anlegen</h3><ul><li><b>Textsorte:</b> wählt passende Kriterien vor (bei „Analysis“ z. B. These ohne Titel/Autor/Jahr, PEEL, kein I/we/you).</li><li><b>Abgaben pro Schüler:</b> „2“ = Entwurf mit Feedback + überarbeitete Endfassung.</li><li><b>Rückmeldungen insgesamt:</b> begrenzt die KI-Rückmeldungen der ganzen Aufgabe (alle Schüler zusammen). Den Stand siehst du bei den Abgaben (🎟); erhöhen kannst du über „Aufgabe bearbeiten“.</li><li><b>Noten in deiner Ansicht:</b> sind erst verdeckt (🙈 Note) – antippen deckt sie einzeln auf, „👁 Alle Noten aufdecken“ alle auf einmal. Beim nächsten Öffnen sind sie wieder verdeckt.</li><li><b>Hinweise an die KI:</b> z. B. „Achte besonders auf if-clauses“ – sehen die Schüler nicht.</li><li><b>Notenvorschlag:</b> sieht standardmäßig nur du (grobe Orientierung, keine Note!).</li></ul>
+LW.help("Schreibwerkstatt – so geht's","KI-Rückmeldung zu Texten von Lernenden – wie FelloFish, nur in deiner Lerngalaxie.",LW.steps(STEPS)+`<h3>Einstellungen beim Anlegen</h3><ul><li><b>Textsorte:</b> wählt passende Kriterien vor (bei „Analysis“ z. B. These ohne Titel/Autor/Jahr, PEEL, kein I/we/you).</li><li><b>Abgaben pro Person:</b> „2“ = Entwurf mit Feedback + überarbeitete Endfassung.</li><li><b>Rückmeldungen insgesamt:</b> begrenzt die KI-Rückmeldungen der ganzen Aufgabe (alle Lernenden zusammen). Den Stand siehst du bei den Abgaben (🎟); erhöhen kannst du über „Aufgabe bearbeiten“.</li><li><b>Noten in deiner Ansicht:</b> sind erst verdeckt (🙈 Note) – antippen deckt sie einzeln auf, „👁 Alle Noten aufdecken“ alle auf einmal. Beim nächsten Öffnen sind sie wieder verdeckt.</li><li><b>Hinweise an die KI:</b> z. B. „Achte besonders auf if-clauses“ – sehen die Lernenden nicht.</li><li><b>Notenvorschlag:</b> sieht standardmäßig nur du (grobe Orientierung, keine Note!).</li></ul>
 <h3>Gut zu wissen</h3><ul><li>Eine Rückmeldung kostet grob 2–4 Cent über deinen Claude-Schlüssel.</li><li>Datenschutz: nur Vornamen verwenden, keine persönlichen Inhalte.</li><li>„🔒 Abgabe beenden“ schließt die Aufgabe für neue Abgaben.</li><li>„🖨 Drucken“ druckt alle Texte mit Feedback.</li></ul>`);
 }
 </script>

@@ -464,7 +464,7 @@ $("#who").onclick=()=>{location.hash=isT()?"":"lehrer";};
 addEventListener("hashchange",route);
 const nextbar=$("#nextbar");
 
-/* ================= Schüler: Zustand & Sync ================= */
+/* ============ Lernende: Zustand & Sync ================= */
 let S0=null,CFG=null,pollT=null,syncT=null,lastSync=0;
 const KEY=c=>"ssl-"+c;
 const save=()=>{LW.save(S0.preview?"ssl-preview":KEY(S0.code),S0);sync();};
@@ -484,7 +484,7 @@ function studentStart(msg){
   const pre=(new URLSearchParams(location.search).get("code")||LW.load("ssl-last","")).toUpperCase();
   app.innerHTML=`<h1>Short Story Lab: <span>The Dragon</span> 🐉</h1>
   <p class="lede">Find out what makes a short story – and prove that “The Dragon” by Cynthia Forder is a typical one. Step by step, station by station.</p>
-  <div class="lw-tnote" style="margin:14px 0;padding:12px 16px;border-radius:14px;background:rgba(255,255,255,.92);color:#1b2638;font:15px/1.5 system-ui,-apple-system,sans-serif;display:flex;gap:12px;align-items:center;flex-wrap:wrap"><span style="font-size:26px">👩‍🏫</span><span style="flex:1;min-width:220px"><b>Sie sind Lehrkraft?</b> Den Code erzeugen Sie in der <b>Lehreransicht</b> – dort sehen Sie auch den Fortschritt der Klasse und geben die Phasen frei.</span><a href="#lehrer" style="background:#1b2638;color:#fff;text-decoration:none;font-weight:800;padding:10px 16px;border-radius:12px">Zur Lehreransicht →</a></div>
+  <div class="lw-tnote" style="margin:14px 0;padding:12px 16px;border-radius:14px;background:rgba(255,255,255,.92);color:#1b2638;font:15px/1.5 system-ui,-apple-system,sans-serif;display:flex;gap:12px;align-items:center;flex-wrap:wrap"><span style="font-size:26px">👩‍🏫</span><span style="flex:1;min-width:220px"><b>Sie sind Lehrkraft?</b> Den Code erzeugen Sie in der <b>Lehrkraft-Ansicht</b> – dort sehen Sie auch den Fortschritt der Klasse und geben die Phasen frei.</span><a href="#lehrer" style="background:#1b2638;color:#fff;text-decoration:none;font-weight:800;padding:10px 16px;border-radius:12px">Zur Lehrkraft-Ansicht →</a></div>
   <div class="card"><h2>Let's start</h2>${msg?`<p class="err">${esc(msg)}</p>`:""}
   <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px"><div><label>Code from your teacher</label><input id="c" value="${esc(pre)}" maxlength="6" style="text-transform:uppercase;font-size:24px;letter-spacing:.15em;font-weight:800" autocomplete="off"></div>
   <div><label>Your first name</label><input id="n" maxlength="30" value="${esc(LW.load("ssl-name",""))}" autocomplete="off"></div></div>
@@ -512,7 +512,7 @@ function show(i){
   if(!allowed(i)){i=Math.min(i,gateTo());}
   setTimeout(checkSession,300);
   S0.st=i;S0.max=Math.max(S0.max,i);save();
-  app.innerHTML=`${S0.preview?`<div class="prevbar">👀 <b>Vorschau für die Lehrkraft</b> – alles ist frei, nichts wird an die Klasse übertragen. <a href="#lehrer">← Zurück zur Lehreransicht</a></div>`:""}<h1 style="font-size:clamp(26px,4vw,38px)">Short Story Lab: <span>The Dragon</span></h1>${rail()}<div class="card" id="sc">${head(i)}<div id="body"></div></div>`;
+  app.innerHTML=`${S0.preview?`<div class="prevbar">👀 <b>Vorschau für die Lehrkraft</b> – alles ist frei, nichts wird an die Klasse übertragen. <a href="#lehrer">← Zurück zur Lehrkraft-Ansicht</a></div>`:""}<h1 style="font-size:clamp(26px,4vw,38px)">Short Story Lab: <span>The Dragon</span></h1>${rail()}<div class="card" id="sc">${head(i)}<div id="body"></div></div>`;
   $$("[data-go]").forEach(b=>b.onclick=()=>{const k=+b.dataset.go;if(S0.preview){location.hash="vorschau/"+k;return;}if(allowed(k)&&k<=S0.max){S.tap();show(k);}else if(!allowed(k))toast("🔒 Your teacher will unlock this soon.");});
   ({warm,info,recheck,read,map,plot,detect,write,bonus})[STATIONS[i].id]($("#body"));
   scrollTo({top:0,behavior:"smooth"});
@@ -746,7 +746,7 @@ function write(el){
     ["dragleave","drop"].forEach(ev=>drop.addEventListener(ev,e=>{e.preventDefault();drop.classList.remove("over");}));
     drop.addEventListener("drop",e=>{if(e.dataTransfer&&e.dataTransfer.files.length)addFiles(e.dataTransfer.files);});
     const readImgs=async()=>{const H=LW.load("ssl-host",null);$("#ocr",el).innerHTML=`<div class="working" style="padding:12px"><div class="flame">🔥</div><p><b>Reading your handwriting …</b></p></div>`;
-      try{if(S0.preview&&!H)throw new Error("Für die Vorschau zuerst in der Lehreransicht eine Klasse starten.");
+      try{if(S0.preview&&!H)throw new Error("Für die Vorschau zuerst in der Lehrkraft-Ansicht eine Klasse starten.");
         const j=await LW.tools("transcribe",S0.preview?{code:H.code,secret:H.secret,images:imgs}:{code:S0.code,images:imgs},120000);
         tx.value=tx.value.trim()?tx.value.trim()+"\n\n"+j.text:j.text;tx.oninput();imgs=[];paintTh();S.pop();
         $("#ocr",el).innerHTML=`<p class="ok-box">✍️ Done! Please <b>read the text in the box carefully</b> and correct reading mistakes (not your own mistakes 😉).${j.unreadable?" "+j.unreadable+" word(s) could not be read – marked [?].":""}</p>`;}
@@ -754,7 +754,7 @@ function write(el){
   }
   const fb=$("#fbB",el);if(fb)fb.onclick=async()=>{const text=tx.value.trim();if(words(text)<60){$("#wm",el).innerHTML='<p class="err">Write at least 60 words before you ask for feedback.</p>';return;}
     fb.disabled=true;$("#wm",el).innerHTML=`<div class="working"><div class="flame">🔥</div><p><b>The dragon is reading your text …</b><br><span class="mut">about 20–40 seconds</span></p></div>`;
-    try{const H=LW.load("ssl-host",null);if(S0.preview&&!H)throw new Error("Für die Vorschau zuerst in der Lehreransicht eine Klasse starten.");const j=await LW.tools("feedback",S0.preview?{code:H.code,secret:H.secret,text}:{code:S0.code,text},120000);S0.text=text;S0.last=j.feedback;S0.attempts.push({at:Date.now(),words:j.feedback.words});
+    try{const H=LW.load("ssl-host",null);if(S0.preview&&!H)throw new Error("Für die Vorschau zuerst in der Lehrkraft-Ansicht eine Klasse starten.");const j=await LW.tools("feedback",S0.preview?{code:H.code,secret:H.secret,text}:{code:S0.code,text},120000);S0.text=text;S0.last=j.feedback;S0.attempts.push({at:Date.now(),words:j.feedback.words});
       if(S0.attempts.length>=tries)S0.final=true;save();sync(true);S.fanfare();write(el);el.scrollIntoView({behavior:"smooth"});}
     catch(e){$("#wm",el).innerHTML='<p class="err">'+esc(e.message)+"</p>";fb.disabled=false;}};
   nextBtn("Bonus station ⭐",S0.attempts.length>0,"Get feedback first");
@@ -780,22 +780,22 @@ const CPS=[
 function teacher(){
   nextbar.hidden=true;clearInterval(pollT);
   const T=LW.load("ssl-host",null);
-  const preview=`<div class="card"><h2>👀 Alle Stationen ansehen</h2><p class="mut">Spring in jede Station und sieh sie mit den Augen der Schüler – alles ist frei, nichts wird an die Klasse übertragen.</p>
+  const preview=`<div class="card"><h2>👀 Alle Stationen ansehen</h2><p class="mut">Spring in jede Station und sieh sie mit den Augen der Lernenden – alles ist frei, nichts wird an die Klasse übertragen.</p>
     <div class="chips" style="margin-top:8px">${STATIONS.map((s,i)=>`<button data-pv="${i}">${s.ico} ${s.t}</button>`).join("")}</div></div>`;
   if(!T){app.innerHTML=`<h1>Short Story Lab: <span>The Dragon</span> 🐉</h1>
-    <p class="lede"><b>Lehreransicht.</b> Ein Lernpfad für 2 Doppelstunden (Klasse 11, B2): Warm-up → Info → Re-check → Lesen → Story-Map | Spannungskurve → Merkmal-Detektive → Schreiben mit KI-Feedback → Bonus.</p>
+    <p class="lede"><b>Lehrkraft-Ansicht.</b> Ein Lernpfad für 2 Doppelstunden (Klasse 11, B2): Warm-up → Info → Re-check → Lesen → Story-Map | Spannungskurve → Merkmal-Detektive → Schreiben mit KI-Feedback → Bonus.</p>
     ${LW.toolsReady()?"":LW.setupHint}
-    <div class="card"><h2>So läuft's</h2>${LW.steps([["Durchgang starten","Tippe unten auf „Klasse starten“ – es erscheinen Code und QR-Code."],["Schüler starten","Alle scannen den QR-Code, geben ihren Vornamen ein und arbeiten allein am iPad."],["Checkpoints","An jedem 🚩 stoppen alle. Hier in der Lehreransicht tippst du auf „📊 Besprechen“ – die passende Auswertung erscheint groß für den Beamer, mit Gesprächsimpulsen. Danach gibst du den nächsten Block frei."],["Schreiben & Feedback","Am Ende schreiben alle ihren Text, bekommen KI-Feedback, überarbeiten und geben ab. Du siehst alle Texte mit Notenvorschlag."]])}
+    <div class="card"><h2>So läuft's</h2>${LW.steps([["Durchgang starten","Tippe unten auf „Klasse starten“ – es erscheinen Code und QR-Code."],["Lernende starten","Alle scannen den QR-Code, geben ihren Vornamen ein und arbeiten allein am iPad."],["Checkpoints","An jedem 🚩 stoppen alle. Hier in der Lehrkraft-Ansicht tippst du auf „📊 Besprechen“ – die passende Auswertung erscheint groß für den Beamer, mit Gesprächsimpulsen. Danach gibst du den nächsten Block frei."],["Schreiben & Feedback","Am Ende schreiben alle ihren Text, bekommen KI-Feedback, überarbeiten und geben ab. Du siehst alle Texte mit Notenvorschlag."]])}
     <div class="btns"><button class="btn" id="mk">🐉 Klasse starten</button></div><div id="mm"></div></div>${preview}`;
     $("#mk").onclick=async()=>{$("#mk").disabled=true;try{const j=await LW.tools("create",{kind:"write",config:Object.assign({},WRITE_CFG,{app:"ssl",gate:0,free:false})});
       LW.save("ssl-host",{code:j.code,secret:j.secret,at:Date.now()});S.jingle();teacher();}catch(e){$("#mm").innerHTML='<p class="err">'+esc(e.message==="setup"?"Das Lerngalaxie-Script ist noch nicht eingerichtet.":e.message)+"</p>";$("#mk").disabled=false;}};
     bindPv();return;}
   const link=location.origin+location.pathname+"?code="+T.code;
-  app.innerHTML=`<h1 style="font-size:clamp(28px,4vw,44px)">Short Story Lab · <span>Lehreransicht</span></h1>
+  app.innerHTML=`<h1 style="font-size:clamp(28px,4vw,44px)">Short Story Lab · <span>Lehrkraft-Ansicht</span></h1>
   <div class="card"><div class="codebox"><div class="qr">${LW.qr(link)}</div><div><span class="badge">Code für die Klasse</span><div class="bigcode">${T.code}</div><p class="mut">Scannen oder Code eingeben auf <b>${location.host+location.pathname}</b></p>
   <div class="btns"><button class="btn ghost" id="beam">🔍 Code groß für Beamer</button><button class="btn ghost" id="endr"></button><button class="btn ghost" id="newc" title="Startet einen neuen Code für eine andere Klasse – die bisherige Runde bleibt erhalten">🆕 Weitere Klasse starten</button></div></div></div></div>
   <div class="bigqr" id="bigqr" hidden><div><div class="qr">${LW.qr(link)}</div><div class="bigcode">${T.code}</div><p>Scannen oder Code eingeben auf <b>${location.host+location.pathname}</b></p><button class="btn" id="bigx">✕ Verkleinern</button></div></div>
-  <div class="card"><h2>🚦 Ablauf & Checkpoints</h2><p class="mut">So sieht die Stunde aus: Die Schüler arbeiten bis zum 🚩, dort warten sie. Du tippst auf <b>„📊 Besprechen“</b> (Auswertung erscheint unten, groß für den Beamer) und danach auf <b>„▶ Weiter freigeben“</b>.</p><div id="flow"></div></div>
+  <div class="card"><h2>🚦 Ablauf & Checkpoints</h2><p class="mut">So sieht die Stunde aus: Die Lernenden arbeiten bis zum 🚩, dort warten sie. Du tippst auf <b>„📊 Besprechen“</b> (Auswertung erscheint unten, groß für den Beamer) und danach auf <b>„▶ Weiter freigeben“</b>.</p><div id="flow"></div></div>
   <div class="card" id="evalcard"><div style="display:flex;justify-content:flex-end"><button class="btn ghost" id="ebeam" style="min-height:38px;font-size:14px">🔍 Auswertung groß</button></div><div class="tabs" id="tabs">${[["prog","👥 Fortschritt"],["warm","🔥 Warm-up vs. Re-check"],["comp","📖 Verständnis & Story-Map"],["det","🔍 Kurve & Detektive"],["texts","✍️ Texte & Feedback"]].map(([k,t])=>`<button data-t="${k}" class="${k===tTab?"on":""}">${t}</button>`).join("")}</div><div id="prompts"></div><div id="tb"><p class="mut">Lade …</p></div></div>
   ${preview}`;
   bindPv();
@@ -804,7 +804,7 @@ function teacher(){
   addEventListener("keydown",e=>{if(e.key==="Escape")$("#bigqr").hidden=true;});
   $("#newc").onclick=()=>{if(confirm("Einen neuen Code für eine andere Klasse starten? Die bisherige Runde wird hier dann nicht mehr angezeigt (sie läuft aber weiter, bis du sie beendest).")){LW.save("ssl-host",null);teacher();}};
   const paintEnd=()=>{$("#endr").textContent=cfg&&cfg.closed?"▶ Runde wieder öffnen":"⏹ Runde beenden";};
-  $("#endr").onclick=async()=>{const close=!(cfg&&cfg.closed);if(close&&!confirm("Runde beenden? Die Schüler können dann nicht mehr weiterarbeiten und keine Texte mehr abgeben. Ergebnisse bleiben hier sichtbar."))return;
+  $("#endr").onclick=async()=>{const close=!(cfg&&cfg.closed);if(close&&!confirm("Runde beenden? Die Lernenden können dann nicht mehr weiterarbeiten und keine Texte mehr abgeben. Ergebnisse bleiben hier sichtbar."))return;
     try{const j=await LW.tools("update",{code:T.code,secret:T.secret,config:{closed:close}});cfg=j.config||Object.assign({},cfg,{closed:close});paintEnd();toast(close?"Runde beendet":"Runde wieder offen");}catch(e){toast(e.message);}};
   let data=null,cfg=null,prm=null;
   $("#ebeam").onclick=()=>{const on=document.body.classList.toggle("beam");$("#ebeam").textContent=on?"↩︎ Normale Größe":"🔍 Auswertung groß";};
@@ -826,7 +826,7 @@ function teacher(){
     if(!n){el.innerHTML='<p class="mut">Noch niemand dabei. Die Liste aktualisiert sich von selbst.</p>';return;}
     if(tTab==="prog"){const ranked=data.map(e=>({e,p:sslPts(e.data)})).sort((a,b)=>b.p-a.p||(b.e.data.max||0)-(a.e.data.max||0)||a.e.name.localeCompare(b.e.name,"de"));let rk=0,lastP=null;ranked.forEach((r,k)=>{if(r.p!==lastP){rk=k+1;lastP=r.p;}r.rk=rk;});
       el.innerHTML=`<table class="tgrid rank"><tr><th>Rang</th><th>Name</th><th>Punkte</th><th>Station</th><th>Warm-up → Re-check</th><th>Quiz</th><th>Verständnis</th><th>Kurve</th><th>Detektive</th><th>Text</th><th></th></tr>${ranked.map(({e,p,rk})=>{const d=e.data;
-      return `<tr class="${rk<=3?"rk"+rk:""}"><td class="rk">${["🥇","🥈","🥉"][rk-1]||rk+"."}</td><td><b>${esc(e.name)}</b></td><td class="pts">${p}</td><td>${STATIONS[d.st]?STATIONS[d.st].ico+" "+STATIONS[d.st].t:""}</td><td>${d.preChk?nRight(d.pre||[]):"–"} → ${d.postChk?nRight(d.post||[]):"–"} /12</td><td>${d.quiz??"–"}/8</td><td>${d.comp??"–"}/8</td><td>${d.plot??"–"}/7</td><td>${d.detOk||0}/8</td><td>${d.words||0} W. ${d.feedback?(d.final?"✅ final":"📝 Entwurf"):""}</td><td><button class="kick" data-kick="${esc(e.id)}" data-nm="${esc(e.name)}" title="Aus der Runde entfernen">✕</button></td></tr>`;}).join("")}</table><p class="mut" style="font-size:13px">🏆 <b>Punkte:</b> je richtige Antwort 1 Punkt (Re-check, Quiz, Verständnis, Story-Map, Kurve) · je gelöster Detektiv-Fall 2 · erstes KI-Feedback 5, Endfassung +10 · je erreichte Station 2. Bei Gleichstand zählt, wer weiter ist.<br>✕ = Schüler aus der Runde entfernen (z. B. doppelt angemeldet oder Testeintrag). Das iPad zeigt dann „removed“ an.</p>`;
+      return `<tr class="${rk<=3?"rk"+rk:""}"><td class="rk">${["🥇","🥈","🥉"][rk-1]||rk+"."}</td><td><b>${esc(e.name)}</b></td><td class="pts">${p}</td><td>${STATIONS[d.st]?STATIONS[d.st].ico+" "+STATIONS[d.st].t:""}</td><td>${d.preChk?nRight(d.pre||[]):"–"} → ${d.postChk?nRight(d.post||[]):"–"} /12</td><td>${d.quiz??"–"}/8</td><td>${d.comp??"–"}/8</td><td>${d.plot??"–"}/7</td><td>${d.detOk||0}/8</td><td>${d.words||0} W. ${d.feedback?(d.final?"✅ final":"📝 Entwurf"):""}</td><td><button class="kick" data-kick="${esc(e.id)}" data-nm="${esc(e.name)}" title="Aus der Runde entfernen">✕</button></td></tr>`;}).join("")}</table><p class="mut" style="font-size:13px">🏆 <b>Punkte:</b> je richtige Antwort 1 Punkt (Re-check, Quiz, Verständnis, Story-Map, Kurve) · je gelöster Detektiv-Fall 2 · erstes KI-Feedback 5, Endfassung +10 · je erreichte Station 2. Bei Gleichstand zählt, wer weiter ist.<br>✕ = Person aus der Runde entfernen (z. B. doppelt angemeldet oder Testeintrag). Das iPad zeigt dann „removed“ an.</p>`;
       $$("[data-kick]").forEach(b=>b.onclick=async()=>{if(!confirm(b.dataset.nm+" aus der Runde entfernen?"))return;const kicked=(cfg.kicked||[]).concat(b.dataset.kick);
         try{const j=await LW.tools("update",{code:T.code,secret:T.secret,config:{kicked}});cfg=j.config||Object.assign({},cfg,{kicked});LW.tools("remove",{code:T.code,secret:T.secret,id:b.dataset.kick}).catch(()=>{});data=data.filter(x=>x.id!==b.dataset.kick);draw();flow();toast(b.dataset.nm+" entfernt");}catch(e){toast(e.message);}});}
     if(tTab==="warm"){const P=data.filter(e=>e.data.preChk),Q=data.filter(e=>e.data.postChk);
@@ -851,7 +851,7 @@ function preview(i){
 }
 function route(){
   storyFab(false);
-  clearInterval(tPoll);clearInterval(pollT);$("#who").textContent=isT()?"🎒 Schüleransicht":"👩‍🏫 Lehrkraft";document.documentElement.lang=isT()?"de":"en";
+  clearInterval(tPoll);clearInterval(pollT);$("#who").textContent=isT()?"🎒 Lernenden-Ansicht":"👩‍🏫 Lehrkraft";document.documentElement.lang=isT()?"de":"en";
   if(isT())return teacher();
   if(location.hash.startsWith("#vorschau")){return preview(+(location.hash.split("/")[1]||0));}
   nextbar.hidden=true;
@@ -975,7 +975,7 @@ function openInfo(){
   readerModal("📄 Short stories – the info text",`<div class="infodoc">${body}</div>`,`<div class="voc">${INFO_VOC.map(v=>`<div><span><b>${esc(v[0])}</b> – ${esc(v[1])}</span></div>`).join("")}</div>`,INFO_VOC.length);
 }
 route();
-LW.help("Short Story Lab – so geht's","Lernpfad zur Kurzgeschichte „The Dragon“ (Klasse 11, B2) für 2 Doppelstunden.",LW.steps([["Lehreransicht","„👩‍🏫 Lehrkraft“ → „Klasse starten“ → QR-Code zeigen."],["Allein am iPad","Jeder Schüler gibt Code + Vornamen ein. Der Fortschritt wird gespeichert – auch über die Doppelstunden hinweg."],["Checkpoints 🚩","Nach Re-check, Story-Map und Detektiven warten alle. In der Lehreransicht: „📊 Besprechen“ (Auswertung + Gesprächsimpulse) → „▶ Weiter freigeben“."],["Schreiben","Text mit Evidence Board und Satzanfängen schreiben → KI-Feedback → überarbeiten → Endfassung."]])+`<h3>Ablauf & Zeiten</h3><ul><li><b>Doppelstunde 1:</b> Warm-up (10) · Info + Quiz (20) · Re-check (5) · 🚩 Plenum · Lesen + Fragen (25) · Story-Map (10) · 🚩 Plenum</li><li><b>Doppelstunde 2:</b> Spannungskurve (15) · Detektive (25) · 🚩 Plenum · Schreiben mit KI-Feedback (40) · Bonus</li></ul><h3>Für das Plenum</h3><ul><li>Unter <b>„Alle Stationen ansehen“</b> springst du in jede Station (Vorschau, nichts wird übertragen).</li><li><b>„Groß für Beamer“</b> vergrößert die Auswertung.</li><li>Die Schüler sehen nur ihren eigenen Fortschritt; Namen siehst nur du.</li></ul>`);
+LW.help("Short Story Lab – so geht's","Lernpfad zur Kurzgeschichte „The Dragon“ (Klasse 11, B2) für 2 Doppelstunden.",LW.steps([["Lehrkraft-Ansicht","„👩‍🏫 Lehrkraft“ → „Klasse starten“ → QR-Code zeigen."],["Allein am iPad","Alle geben Code + Vornamen ein. Der Fortschritt wird gespeichert – auch über die Doppelstunden hinweg."],["Checkpoints 🚩","Nach Re-check, Story-Map und Detektiven warten alle. In der Lehrkraft-Ansicht: „📊 Besprechen“ (Auswertung + Gesprächsimpulse) → „▶ Weiter freigeben“."],["Schreiben","Text mit Evidence Board und Satzanfängen schreiben → KI-Feedback → überarbeiten → Endfassung."]])+`<h3>Ablauf & Zeiten</h3><ul><li><b>Doppelstunde 1:</b> Warm-up (10) · Info + Quiz (20) · Re-check (5) · 🚩 Plenum · Lesen + Fragen (25) · Story-Map (10) · 🚩 Plenum</li><li><b>Doppelstunde 2:</b> Spannungskurve (15) · Detektive (25) · 🚩 Plenum · Schreiben mit KI-Feedback (40) · Bonus</li></ul><h3>Für das Plenum</h3><ul><li>Unter <b>„Alle Stationen ansehen“</b> springst du in jede Station (Vorschau, nichts wird übertragen).</li><li><b>„Groß für Beamer“</b> vergrößert die Auswertung.</li><li>Die Lernenden sehen nur ihren eigenen Fortschritt; Namen siehst nur du.</li></ul>`);
 }
 </script>
 <script src="/timer-widget.js?v=20261202-2" defer></script>

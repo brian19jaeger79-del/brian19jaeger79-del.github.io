@@ -8,7 +8,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Rubik:wght@500;700;900&display=swap" rel="stylesheet">
 <style>
 /* VOICE: Arcade-Prügelspiel der 90er – aber gekämpft wird mit Vokabeln
-   IDEA: Zwei Spieler oder Teams an EINEM iPad (gegenüber oder nebeneinander), Lebensbalken, K.O.
+   IDEA: Zwei Personen oder Teams an EINEM iPad (gegenüber oder nebeneinander), Lebensbalken, K.O.
    COLOUR/TYPE: Neonrot vs. Neonblau auf Nachtlila, Gold für K.O.; Press Start 2P + Rubik */
 :root{--bg:#160b2e;--p1:#ff3d6e;--p1d:#a3133b;--p2:#2fb8ff;--p2d:#0e6aa3;--gold:#ffd23f;--txt:#fff;--mut:#b9a9e0;--panel:#24154a}
 *{box-sizing:border-box;min-width:0}
@@ -181,12 +181,12 @@ details.pgrp{background:#1a0f38;border:2px solid #4a3586;border-radius:12px;padd
 
 <div class="setup" id="setup">
   <div class="top"><a class="back" href="/demo/#englisch">← Herrn Jaegers Lerngalaxie</a><div style="display:flex;gap:8px"><button class="pill" id="mus2"></button><button class="pill" id="sound"></button></div></div>
-  <div class="logo"><h1>WORD<br>FIGHTERS</h1><p>Das Vokabel-Duell: zwei Spieler oder Teams, ein iPad. Wer zuerst richtig tippt, trifft!</p></div>
+  <div class="logo"><h1>WORD<br>FIGHTERS</h1><p>Das Vokabel-Duell: zwei Personen oder Teams, ein iPad. Wer zuerst richtig tippt, trifft!</p></div>
   <div class="box tour" id="tourBox"><h3>🏆 KLASSEN-TURNIER · MEHRERE iPADS</h3>
-    <div class="tour2"><div><h4>👩‍🏫 Lehrkraft</h4><p>Öffnet deine Spielleitung (für den Beamer) mit Code und QR-Code. Dort siehst du die iPads, verteilst die Spieler und gibst das Startsignal.</p><button class="tbtn" id="tnew">👩‍🏫 Spielleitung öffnen</button></div>
-    <div><h4>🎮 Schüler-iPad</h4><p>Code vom Beamer eingeben (oder QR-Code scannen).</p><div class="tourrow" id="tjoinrow"><input id="tcode" maxlength="6" placeholder="CODE" autocomplete="off"><button id="tjoin">Beitreten</button></div></div></div>
+    <div class="tour2"><div><h4>👩‍🏫 Lehrkraft</h4><p>Öffnet deine Spielleitung (für den Beamer) mit Code und QR-Code. Dort siehst du die iPads, verteilst die Lernenden und gibst das Startsignal.</p><button class="tbtn" id="tnew">👩‍🏫 Spielleitung öffnen</button></div>
+    <div><h4>🎮 iPad der Lernenden</h4><p>Code vom Beamer eingeben (oder QR-Code scannen).</p><div class="tourrow" id="tjoinrow"><input id="tcode" maxlength="6" placeholder="CODE" autocomplete="off"><button id="tjoin">Beitreten</button></div></div></div>
     <div class="tinfo" id="tinfo"></div>
-    <p class="solo">Nur <b>ein</b> Gerät, zwei Spieler? Dann einfach hier unten einstellen und <b>PRESS START</b>.</p></div>
+    <p class="solo">Nur <b>ein</b> Gerät, zwei Personen? Dann einfach hier unten einstellen und <b>PRESS START</b>.</p></div>
   <div class="box"><h3>1P VS 2P</h3><div class="names"><input id="n1" maxlength="18" placeholder="Team Rot"><div class="vs">VS</div><input id="n2" maxlength="18" placeholder="Team Blau"></div>
     <div class="chips" style="margin-top:10px"><button id="rnd">🎲 Namen aus Klasse losen</button><select id="cls" style="width:auto"></select></div></div>
   <div class="box"><h3>WORD PACK</h3><div id="packs"></div>
@@ -194,7 +194,7 @@ details.pgrp{background:#1a0f38;border:2px solid #4a3586;border-radius:12px;padd
   <div class="box"><h3>SETTINGS</h3>
     <div class="chips" id="dir"><button data-d="de">🇩🇪 → 🇬🇧</button><button data-d="en">🇬🇧 → 🇩🇪</button><button data-d="mix">🔀 gemischt</button></div>
     <div class="chips" id="hp" style="margin-top:8px"><button data-h="5">Bis 5 Treffer</button><button data-h="7">Bis 7</button><button data-h="10">Bis 10</button></div>
-    <div class="chips" id="lay" style="margin-top:8px"><button data-l="face">📱 iPad liegt – Spieler gegenüber</button><button data-l="side">💻 Nebeneinander (Beamer / Laptop)</button></div>
+    <div class="chips" id="lay" style="margin-top:8px"><button data-l="face">📱 iPad liegt – gegenüber sitzen</button><button data-l="side">💻 Nebeneinander (Beamer / Laptop)</button></div>
   </div>
   <button class="go" id="go">PRESS START</button>
 </div>
@@ -204,7 +204,7 @@ details.pgrp{background:#1a0f38;border:2px solid #4a3586;border-radius:12px;padd
   <div class="panel" style="margin-top:16px"><h3>① WÖRTER &amp; REGELN</h3><div class="bset" id="bset"></div></div>
   <div class="panel" style="margin-top:16px"><h3>② iPADS IM RAUM <span id="bdevn"></span></h3>
     <div class="drow"><select id="bcls"></select><button class="tbtn" id="bdraw">🎲 Paarungen auslosen</button><button class="tbtn dark" id="bclear">Namen leeren</button><span class="bhint" id="bpause"></span></div>
-    <div class="devs" id="bdevs"></div><p class="bhint" id="bnodev">Noch kein iPad im Raum. Die Schüler scannen den QR-Code oben (oder öffnen Word Fighters und geben den Code ein).</p>
+    <div class="devs" id="bdevs"></div><p class="bhint" id="bnodev">Noch kein iPad im Raum. Die Lernenden scannen den QR-Code oben (oder öffnen Word Fighters und geben den Code ein).</p>
     <button class="bgo" id="bgo">▶ LOS!</button><div class="bstate" id="bstate"></div></div>
   <div class="bgrid"><div class="panel"><h3>③ RANGLISTE</h3><table class="rank" id="brank"></table><p id="bempty" style="color:var(--mut)">Noch keine Kämpfe.</p><button class="tbtn dark" id="brclr" style="margin-top:10px">🗑 Rangliste löschen</button></div>
   <div class="panel"><h3>LIVE-KÄMPFE</h3><div class="live" id="blive"></div></div></div>
@@ -213,7 +213,7 @@ details.pgrp{background:#1a0f38;border:2px solid #4a3586;border-radius:12px;padd
 </div>
 <div class="tw" id="tw"><div><div class="ani" id="twa"></div><h2 id="twl"></h2><p class="msg" id="twm"></p><div class="dots" id="twd"><i></i><i></i><i></i></div>
   <div class="twn" id="twn"><p class="twnh">Wer spielt an diesem iPad?</p>
-    <div class="twnr"><label class="pr">🔴 Rot<input id="twp1" maxlength="24" placeholder="Name Spieler Rot" autocomplete="off" spellcheck="false"></label><span class="vsx">VS</span><label class="pb">🔵 Blau<input id="twp2" maxlength="24" placeholder="Name Spieler Blau" autocomplete="off" spellcheck="false"></label></div>
+    <div class="twnr"><label class="pr">🔴 Rot<input id="twp1" maxlength="24" placeholder="Name Rot" autocomplete="off" spellcheck="false"></label><span class="vsx">VS</span><label class="pb">🔵 Blau<input id="twp2" maxlength="24" placeholder="Name Blau" autocomplete="off" spellcheck="false"></label></div>
     <button class="twok" id="twok">✔ Namen eintragen</button><p class="twns" id="twns"></p></div>
   <div class="chips" id="twlay"><button data-tl="face">📱 iPad liegt – gegenüber</button><button data-tl="side">💻 Nebeneinander</button></div>
   <p class="small">Turnier-Code <b id="twc"></b> · <a href="#" id="twleave" style="color:var(--mut)">Turnier verlassen</a></p></div></div>
@@ -719,8 +719,8 @@ order;Auftrag / Bestellung
 delivery;Lieferung
 invoice;Rechnung
 deadline;Frist
-colleague;Kollege
-supervisor;Vorgesetzter
+colleague;Kollege/Kollegin
+supervisor;Vorgesetzte/r
 shift;Schicht
 working hours;Arbeitszeit
 overtime;Überstunden
@@ -763,7 +763,7 @@ enumeration;Aufzählung
 contrast;Gegensatz
 to imply;andeuten
 irony;Ironie
-reader;Leser
+reader;Leser/in
 to illustrate;veranschaulichen
 to highlight;hervorheben
 immigrant;Einwanderer
@@ -1723,7 +1723,7 @@ async function joinTour(code){
 $("#tjoin").onclick=()=>joinTour($("#tcode").value);
 $("#tcode").onkeydown=e=>{if(e.key==="Enter")joinTour($("#tcode").value);};
 $("#tnew").onclick=()=>{location.hash="lehrer";};
-/* --- Warteraum auf dem Schüler-iPad --- */
+/* --- Warteraum auf dem iPad der Lernenden --- */
 let TWN=LW.load("vd-tour-names",["",""]),twState="wait";
 function beat(state){if(!TOUR)return;if(state)twState=state;LW.tools("submit",{code:TOUR.code,id:"dev-"+DEV.id,name:devLabel(),data:{lobby:1,dev:DEV.id,label:devLabel(),state:twState,round:TOUR.last||0,at:Date.now(),p1:TWN[0]||"",p2:TWN[1]||""}}).catch(()=>{});}
 function twNames(){$("#twp1").value=TWN[0]||"";$("#twp2").value=TWN[1]||"";$("#twns").textContent=TWN[0]&&TWN[1]?"✅ Eingetragen: "+TWN[0]+" (Rot) gegen "+TWN[1]+" (Blau)":"";}
@@ -1787,7 +1787,7 @@ async function boardView(){
 }
 function bState(){
   $("#bgo").textContent=HT.closed?"🏁 TURNIER BEENDET":HT.round?"▶ NÄCHSTE RUNDE ("+(HT.round+1)+")":"▶ LOS! (RUNDE 1)";$("#bgo").disabled=!!HT.closed;
-  $("#bstate").textContent=HT.closed?"Das Turnier ist beendet – der Endstand bleibt stehen.":HT.round?"Runde "+HT.round+" läuft. Wenn alle fertig sind: neu auslosen und weiter.":"Die Schüler tragen ihre Namen am iPad ein (erscheinen hier automatisch) – oder du trägst sie ein bzw. lost aus. Dann LOS!";
+  $("#bstate").textContent=HT.closed?"Das Turnier ist beendet – der Endstand bleibt stehen.":HT.round?"Runde "+HT.round+" läuft. Wenn alle fertig sind: neu auslosen und weiter.":"Die Lernenden tragen ihre Namen am iPad ein (erscheinen hier automatisch) – oder du trägst sie ein bzw. lost aus. Dann LOS!";
   $("#bend").hidden=!!HT.closed;}
 function liveDevs(es){const now=Date.now();return es.filter(e=>e.data.lobby&&(!e.time||now-e.time<75000||now-(e.data.at||0)<75000)).sort((a,b)=>a.data.label.localeCompare(b.data.label));}
 function drawDevs(es){
@@ -1797,13 +1797,13 @@ function drawDevs(es){
   box.querySelectorAll(".dev").forEach(r=>{if(!ids.has(r.dataset.dev))r.remove();});
   ds.forEach(e=>{const d=e.data;let r=box.querySelector(`.dev[data-dev="${d.dev}"]`);
     if(!r){r=document.createElement("div");r.className="dev";r.dataset.dev=d.dev;const a=HT.assign[d.dev]||["",""];
-      r.innerHTML=`<span class="lb">${esc(d.label)}</span><input class="p1" placeholder="Spieler 1 (Rot)" value="${esc(a[0])}"><span class="vsx">VS</span><input class="p2" placeholder="Spieler 2 (Blau)" value="${esc(a[1])}"><span class="stt"></span><button class="x" title="iPad entfernen">✕</button>`;
+      r.innerHTML=`<span class="lb">${esc(d.label)}</span><input class="p1" placeholder="Person 1 (Rot)" value="${esc(a[0])}"><span class="vsx">VS</span><input class="p2" placeholder="Person 2 (Blau)" value="${esc(a[1])}"><span class="stt"></span><button class="x" title="iPad entfernen">✕</button>`;
       const upd=()=>{r.dataset.manual="1";HT.assign[d.dev]=[r.querySelector(".p1").value.trim(),r.querySelector(".p2").value.trim()];saveHT();};
       r.querySelector(".p1").oninput=upd;r.querySelector(".p2").oninput=upd;
       r.querySelector(".x").onclick=async()=>{if(!confirm(d.label+" aus dem Turnier entfernen?"))return;HT.kicked=(HT.kicked||[]).concat(d.dev);delete HT.assign[d.dev];saveHT();r.remove();
         try{await LW.tools("update",{code:HT.code,secret:HT.secret,config:{kicked:HT.kicked}});await LW.tools("remove",{code:HT.code,secret:HT.secret,id:"dev-"+d.dev});}catch(e){}};
       box.appendChild(r);S.pop&&S.pop();}
-    /* Namen, die die Schüler am iPad eingetragen haben, automatisch übernehmen (solange du sie hier nicht selbst änderst) */
+    /* Namen, die die Lernenden am iPad eingetragen haben, automatisch übernehmen (solange du sie hier nicht selbst änderst) */
     if(d.p1&&d.p2&&!r.dataset.manual&&(r.dataset.np!==d.p1+"|"+d.p2)){r.dataset.np=d.p1+"|"+d.p2;const i1=r.querySelector(".p1"),i2=r.querySelector(".p2");
       if(document.activeElement!==i1&&document.activeElement!==i2){i1.value=d.p1;i2.value=d.p2;HT.assign[d.dev]=[d.p1,d.p2];saveHT();}}
     const s=r.querySelector(".stt"),fight=d.state==="fight"&&d.round===HT.round;
@@ -1823,7 +1823,7 @@ $("#bclear").onclick=()=>{document.querySelectorAll("#bdevs .dev").forEach(r=>{r
 $("#bgo").onclick=async()=>{
   const rows=[...document.querySelectorAll("#bdevs .dev")],assign={};let miss=0;
   rows.forEach(r=>{const a=[r.querySelector(".p1").value.trim(),r.querySelector(".p2").value.trim()];if(a[0]&&a[1])assign[r.dataset.dev]=a;else miss++;});
-  if(!Object.keys(assign).length){alert("Bitte für mindestens ein iPad beide Spieler eintragen (oder 🎲 auslosen).");return;}
+  if(!Object.keys(assign).length){alert("Bitte für mindestens ein iPad beide Namen eintragen (oder 🎲 auslosen).");return;}
   if(miss&&!confirm(miss+" iPad(s) ohne zwei Namen spielen diese Runde nicht mit. Trotzdem starten?"))return;
   if(build().length<6){alert("Bitte mindestens 6 Wortpaare auswählen.");return;}
   const r=(HT.round||0)+1;$("#bgo").disabled=true;
@@ -1868,7 +1868,7 @@ const qc=new URLSearchParams(location.search).get("code");
 paintTour();
 if(qc&&(!TOUR||TOUR.code!==qc.toUpperCase())){route();joinTour(qc);}else route();
 
-LW.help("Word Fighters – so geht's","Vokabel-Duell für zwei Spieler oder zwei Teams an EINEM Gerät.",LW.steps([["Spieler eintragen","Zwei Namen oder Teams – oder per 🎲 aus deiner Klasse losen."],["Wortpaket wählen","z. B. Technik & Beruf, Abi-Wortschatz – oder eigene Liste (englisch ; deutsch)."],["Aufstellung wählen","„iPad liegt“: Spieler sitzen sich gegenüber, die obere Hälfte steht auf dem Kopf. „Nebeneinander“: für Laptop/Beamer."],["Kämpfen!","Wer zuerst die richtige Übersetzung tippt, trifft. Falsch getippt = diese Runde gesperrt. Wer zuerst die eingestellten Treffer hat, gewinnt (K.O.)."]])+`<h3>🏆 Klassen-Turnier mit mehreren iPads</h3><ul><li><b>Du (Laptop/Beamer):</b> „👩‍🏫 Spielleitung öffnen“ → Code und QR-Code erscheinen.</li><li><b>Schüler-iPads:</b> QR-Code scannen oder Code eingeben → „Beitreten“. Jedes iPad bekommt ein Tier (z. B. 🦊 Fuchs). Die beiden Spieler tragen dort gleich ihre Namen für <b style="color:var(--p1)">Rot</b> und <b style="color:var(--p2)">Blau</b> ein – die erscheinen automatisch bei dir.</li><li><b>Du:</b> Wortpaket & Regeln wählen, Namen bei Bedarf ändern oder „🎲 Paarungen auslosen“ → <b>„▶ LOS!“</b> – alle iPads starten gleichzeitig.</li><li>Nach dem K.O. gehen die iPads zurück in den Warteraum. Neu auslosen → „▶ Nächste Runde“. Sieg = 3 Punkte, Treffer = 1 Punkt.</li><li><b>Rematch:</b> Unter „Wörter &amp; Regeln“ stellst du ein, ob die Schüler nach dem K.O. sofort ein Rematch spielen dürfen oder warten, bis du die nächste Runde startest.</li><li><b>🗑 Rangliste löschen:</b> setzt Punkte und Kämpfe zurück – die iPads bleiben im Turnier.</li></ul><h3>Ideen für den Unterricht</h3><ul><li><b>Wortschatz zu deinen Texten:</b> The Dragon, Doom Loop, Richard Prince, Romeo + Juliet und Analyse-Begriffe als eigene Pakete.</li><li><b>Team-Modus am Beamer:</b> zwei Teamkapitäne an Laptop/Tablet, die Teams rufen rein.</li><li><b>Wiederholung:</b> Nach dem K.O. zeigt eine Liste alle Wörter der Runde.</li></ul>`,true);
+LW.help("Word Fighters – so geht's","Vokabel-Duell für zwei Personen oder zwei Teams an EINEM Gerät.",LW.steps([["Namen eintragen","Zwei Namen oder Teams – oder per 🎲 aus deiner Klasse losen."],["Wortpaket wählen","z. B. Technik & Beruf, Abi-Wortschatz – oder eigene Liste (englisch ; deutsch)."],["Aufstellung wählen","„iPad liegt“: beide sitzen sich gegenüber, die obere Hälfte steht auf dem Kopf. „Nebeneinander“: für Laptop/Beamer."],["Kämpfen!","Wer zuerst die richtige Übersetzung tippt, trifft. Falsch getippt = diese Runde gesperrt. Wer zuerst die eingestellten Treffer hat, gewinnt (K.O.)."]])+`<h3>🏆 Klassen-Turnier mit mehreren iPads</h3><ul><li><b>Du (Laptop/Beamer):</b> „👩‍🏫 Spielleitung öffnen“ → Code und QR-Code erscheinen.</li><li><b>iPads der Lernenden:</b> QR-Code scannen oder Code eingeben → „Beitreten“. Jedes iPad bekommt ein Tier (z. B. 🦊 Fuchs). Die beiden tragen dort gleich ihre Namen für <b style="color:var(--p1)">Rot</b> und <b style="color:var(--p2)">Blau</b> ein – die erscheinen automatisch bei dir.</li><li><b>Du:</b> Wortpaket & Regeln wählen, Namen bei Bedarf ändern oder „🎲 Paarungen auslosen“ → <b>„▶ LOS!“</b> – alle iPads starten gleichzeitig.</li><li>Nach dem K.O. gehen die iPads zurück in den Warteraum. Neu auslosen → „▶ Nächste Runde“. Sieg = 3 Punkte, Treffer = 1 Punkt.</li><li><b>Rematch:</b> Unter „Wörter &amp; Regeln“ stellst du ein, ob die Lernenden nach dem K.O. sofort ein Rematch spielen dürfen oder warten, bis du die nächste Runde startest.</li><li><b>🗑 Rangliste löschen:</b> setzt Punkte und Kämpfe zurück – die iPads bleiben im Turnier.</li></ul><h3>Ideen für den Unterricht</h3><ul><li><b>Wortschatz zu deinen Texten:</b> The Dragon, Doom Loop, Richard Prince, Romeo + Juliet und Analyse-Begriffe als eigene Pakete.</li><li><b>Team-Modus am Beamer:</b> zwei Teamkapitäne an Laptop/Tablet, die Teams rufen rein.</li><li><b>Wiederholung:</b> Nach dem K.O. zeigt eine Liste alle Wörter der Runde.</li></ul>`,true);
 }
 </script>
 </body>

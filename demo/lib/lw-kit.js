@@ -233,12 +233,12 @@
     const k = "lw-help-seen" + location.pathname;
     if (auto && !LW.load(k, false)) { LW.save(k, true); setTimeout(open, 500); }
   };
-  LW.setupHint = '<div class="lw-setup"><b>⚙️ Diese Seite ist noch nicht freigeschaltet.</b> Sie braucht einmalig dein Google-Script (ca. 10 Minuten, kostenlos), damit die Antworten der Schüler bei dir ankommen. Am einfachsten sagst du Claude: <i>„Hilf mir, mein Lerngalaxie-Script einzurichten.“</i>' +
+  LW.setupHint = '<div class="lw-setup"><b>⚙️ Diese Seite ist noch nicht freigeschaltet.</b> Sie braucht einmalig dein Google-Script (ca. 10 Minuten, kostenlos), damit die Antworten der Lernenden bei dir ankommen. Am einfachsten sagst du Claude: <i>„Hilf mir, mein Lerngalaxie-Script einzurichten.“</i>' +
     '<ol><li>Den Code aus <a href="/demo/lib/apps-script-werkzeuge.gs" target="_blank">apps-script-werkzeuge.gs</a> auf <b>script.google.com</b> in ein neues Projekt einfügen → speichern → Funktion <b>setup</b> ausführen → Zulassen.</li>' +
     '<li>„Bereitstellen“ → Web-App (Ausführen als: Ich · Zugriff: Jeder) → die Adresse (endet auf /exec) an Claude schicken.</li>' +
     '<li>Nur für KI-Funktionen (freiwillig): Projekteinstellungen → Script-Eigenschaft <b>ANTHROPIC_API_KEY</b> selbst eintragen – nie in einen Chat.</li></ol></div>';
 
-  /* Startauswahl Lehrkraft / Schüler + Ablauf in Schritten */
+  /* Startauswahl Lehrkraft / Lernende + Ablauf in Schritten */
   LW.steps = (steps) => '<div class="lw-steps' + (steps.length === 4 ? " lw-steps-4" : "") + '">' + steps.map((x, i) => "<div><b>" + (i + 1) + ". " + x[0] + "</b>" + x[1] + "</div>").join("") + "</div>";
   LW.chooser = (o) => '<div class="lw-choose"><button id="lwT"><big>👩‍🏫</big><b>' + o.t + "</b><span>" + o.ts + '</span></button><button id="lwS"><big>🎒</big><b>' + o.s + "</b><span>" + o.ss + "</span></button></div>";
 
