@@ -86,6 +86,11 @@ textarea.essay{min-height:340px;font-size:18px;background:#fff linear-gradient(t
 .errs small{display:block}
 .model{font-family:Caveat,cursive;font-size:24px;line-height:1.3;color:var(--blue)}
 .grade{display:inline-block;background:var(--ink);color:#fff;border-radius:10px;padding:4px 12px;font-weight:800}
+button.grade{border:0;font:inherit;font-weight:800;cursor:pointer}
+.gcov{display:inline-block;border:1.5px dashed #9aa3b8;background:#eef1f7;color:#4a5570;border-radius:10px;padding:3px 11px;font:inherit;font-size:13.5px;font-weight:800;cursor:pointer;white-space:nowrap}
+.gcov:hover{background:#e2e7f2;border-color:#6c7a99}
+.fbq{display:inline-block;margin-left:8px;font-size:13.5px;font-weight:800;padding:2px 10px;border-radius:999px;background:#eef1f7;color:#4a5570;vertical-align:middle}
+.fbq.full{background:#fde8e8;color:#a32222}
 /* Lehreransicht */
 .subs{display:grid;gap:10px}
 .sub{background:#fff;border:2px solid var(--line);border-radius:14px;padding:12px 14px}
@@ -373,6 +378,7 @@ function newForm(ed){
    <div><label>Sprache der Rückmeldung</label><select id="fLang"><option value="en">Englisch</option><option value="de">Deutsch</option></select></div>
    <div><label>Abgaben pro Schüler</label><select id="fTries"><option value="1">1 (nur Endabgabe)</option><option value="2" selected>2 (Entwurf + Überarbeitung)</option><option value="3">3</option></select></div>
   </div>
+  <label>Rückmeldungen insgesamt <small>(alle Schüler zusammen – leer = unbegrenzt)</small></label><div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap"><input id="fMaxFb" type="number" min="1" max="999" step="1" inputmode="numeric" placeholder="unbegrenzt" style="max-width:170px"><small class="muted" style="flex:1;min-width:220px">Kostenbremse: So viele KI-Rückmeldungen darf diese Aufgabe insgesamt verbrauchen. Danach bekommen Schüler einen Hinweis. Deine eigenen Korrekturen (📷) zählen nicht mit.</small></div>
   <label>Kriterien <small>(an-/abwählen oder unten eigene ergänzen)</small></label><div class="crits" id="fCrit"></div>
   <div class="crits" id="fCritMatBox" hidden style="margin-top:6px"><label style="background:#fff8e6;border-color:#f3c969"><input type="checkbox" id="fCritMat" checked><span id="fCritMatTx"></span></label></div>
   <label>Eigene Kriterien <small>(eins pro Zeile)</small></label><textarea id="fOwn" style="min-height:70px" placeholder="z. B. Uses at least three phrases from our word bank / Bezieht sich auf Zeile 12–18"></textarea>
@@ -474,7 +480,7 @@ function newForm(ed){
     const tk=Object.keys(TYPES).find(k=>TYPES[k].label===c.type);if(tk)$("#fType").value=tk;paintCrit();
     v("#fTask",c.task);v("#fMat",mat);$("#fMatShow").checked=!!c.studentMaterial;
     if(c.level&&[...$("#fLevel").options].some(o=>o.value===c.level))$("#fLevel").value=c.level;v("#fWords",c.words);
-    if(c.fbLang)$("#fLang").value=c.fbLang;if(c.tries)$("#fTries").value=String(c.tries);$("#fGrade").checked=!!c.showGrade;
+    if(c.fbLang)$("#fLang").value=c.fbLang;if(c.tries)$("#fTries").value=String(c.tries);$("#fGrade").checked=!!c.showGrade;if(c.maxFb)$("#fMaxFb").value=String(c.maxFb);
     const crit=c.criteria||[],isMat=x=>/^(Content \(material\)|Inhalt laut Material):/.test(x);
     const typeCrit=[...$("#fCrit").querySelectorAll("input")];typeCrit.forEach(i=>i.checked=crit.includes(i.value));
     $("#fOwn").value=crit.filter(x=>!isMat(x)&&!typeCrit.some(i=>i.value===x)).join("\n");
@@ -493,7 +499,7 @@ function newForm(ed){
     if(rawNotes)noteParts.push(rawNotes);
     if(mat)noteParts.push("BEREITGESTELLTES MATERIAL / BEZUGSTEXT / ERWARTUNGSHORIZONT (prüfe den Schülertext gezielt inhaltlich anhand dieses Materials auf Richtigkeit, Belege und Vollständigkeit):\n---\n"+mat+"\n---");
     const config={title:$("#fTitle").value.trim()||"Writing task",subject:subj,task:$("#fTask").value.trim(),type:TYPES[$("#fType").value].label,level:$("#fLevel").value,words:$("#fWords").value.trim(),
-      fbLang:$("#fLang").value,tries:+$("#fTries").value,criteria:crit,teacherNotes:noteParts.join("\n\n").slice(0,32000),studentMaterial:showMat&&mat?mat:(ed?"":undefined),showGrade:$("#fGrade").checked};
+      fbLang:$("#fLang").value,tries:+$("#fTries").value,criteria:crit,teacherNotes:noteParts.join("\n\n").slice(0,32000),studentMaterial:showMat&&mat?mat:(ed?"":undefined),showGrade:$("#fGrade").checked,maxFb:Math.max(0,Math.min(999,parseInt($("#fMaxFb").value,10)||0))};
     try{if(LW.aiSys)config.aiSys=await LW.aiSys();}catch(e){}
     if(!config.task){$("#fMsg").innerHTML='<p class="err">Bitte eine Aufgabenstellung eintragen.</p>';return;}
     const gb=$("#fGo"),lb=t=>{$(".lb",gb).innerHTML=t;};
@@ -528,7 +534,7 @@ async function teacherSession(code){
   <div><h2>${esc(m.title)}</h2><div class="bigcode">${code}</div><p class="muted">Code auf <b>${location.host+location.pathname}</b> eingeben oder QR-Code scannen.</p>
   <div class="btns noprint"><button class="btn" id="edT">✏️ Aufgabe bearbeiten</button><button class="btn ghost" id="cp">🔗 Link kopieren</button><button class="btn ghost" id="selfB">📷 Selbst korrigieren lassen</button><button class="btn ghost" id="pr">🖨 Drucken</button><button class="btn ghost" id="cls"></button><button class="btn ghost" id="del">🗑 Löschen</button></div></div></div></div>
   <div id="self"></div>
-  <div class="sheet plain"><div class="fb-head"><h2>Abgaben <span id="cnt"></span></h2><small id="upd" class="muted"></small></div><div class="subs" id="subs"><p class="muted">Lade …</p></div></div>`;
+  <div class="sheet plain"><div class="fb-head"><h2>Abgaben <span id="cnt"></span><span id="fbq" class="fbq" hidden></span></h2><span style="display:flex;gap:10px;align-items:center"><button class="btn ghost noprint" id="gAll" style="min-height:36px;padding:0 12px;font-size:14px">👁 Alle Noten aufdecken</button><small id="upd" class="muted"></small></span></div><div class="subs" id="subs"><p class="muted">Lade …</p></div></div>`;
   $("#cp").onclick=()=>{navigator.clipboard&&navigator.clipboard.writeText(link).then(()=>toast("Link kopiert"));};
   $("#pr").onclick=()=>{document.querySelectorAll("details").forEach(d=>d.open=true);print();};
   $("#selfB").onclick=()=>selfCorrect(m);$("#edT").onclick=()=>{location.hash="lehrer/"+code+"/bearbeiten";};
@@ -536,25 +542,33 @@ async function teacherSession(code){
     LW.save(MINE,mine().filter(x=>x.code!==code));location.hash="lehrer";};
   let closed=false;const paintCls=()=>$("#cls").textContent=closed?"🔓 Wieder öffnen":"🔒 Abgabe beenden";paintCls();
   $("#cls").onclick=async()=>{closed=!closed;paintCls();try{await LW.tools("update",{code,secret:m.secret,config:{closed}});toast(closed?"Keine neuen Abgaben mehr":"Abgabe wieder offen");}catch(e){toast(e.message);}};
-  let known=0,aiUp=0;
+  let known=0,aiUp=0,lastEs=[];gradesAll=false;gradesShown.clear();
+  const paintSubs=()=>{const open=new Set([...document.querySelectorAll("#subs details[open]")].map(d=>d.dataset.id));
+    $("#subs").innerHTML=lastEs.length?lastEs.map(e=>subCard(e,open.has(e.id))).join(""):'<p class="muted">Noch keine Abgaben. Die Liste aktualisiert sich von selbst.</p>';
+    $("#gAll").textContent=gradesAll?"🙈 Alle Noten verdecken":"👁 Alle Noten aufdecken";};
+  $("#gAll").onclick=()=>{gradesAll=!gradesAll;gradesShown.clear();paintSubs();};
+  $("#subs").addEventListener("click",ev=>{const b=ev.target.closest("[data-g]");if(!b)return;ev.preventDefault();ev.stopPropagation();
+    const id=b.dataset.g;if(gradesAll){gradesAll=false;lastEs.forEach(e=>{if(e.id!==id)gradesShown.add(e.id);});}else if(gradesShown.has(id))gradesShown.delete(id);else gradesShown.add(id);paintSubs();});
   const load=async()=>{
     try{const j=await LW.tools("list",{code,secret:m.secret});closed=!!j.config.closed;paintCls();
       if(!aiUp&&LW.aiSys){aiUp=1;LW.aiSys().then(a=>{if(JSON.stringify(a)!==JSON.stringify(j.config.aiSys||null))return LW.tools("update",{code,secret:m.secret,config:{aiSys:a}});}).catch(()=>{});}
       const es=j.entries.sort((a,b)=>a.name.localeCompare(b.name,"de"));
       if(es.length>known&&known)S.pop();known=es.length;
       $("#cnt").textContent="("+es.length+")";$("#upd").textContent="aktualisiert "+new Date().toLocaleTimeString("de-DE",{hour:"2-digit",minute:"2-digit"});
-      const open=new Set([...document.querySelectorAll("#subs details[open]")].map(d=>d.dataset.id));
-      $("#subs").innerHTML=es.length?es.map(e=>subCard(e,open.has(e.id))).join(""):'<p class="muted">Noch keine Abgaben. Die Liste aktualisiert sich von selbst.</p>';
+      const mx=+j.config.maxFb||0,used=+j.config.fbUsed||0,q=$("#fbq");q.hidden=!mx;if(mx){q.textContent="🎟 "+used+" / "+mx+" Rückmeldungen";q.classList.toggle("full",used>=mx);q.title=used>=mx?"Kontingent aufgebraucht – unter „Aufgabe bearbeiten“ erhöhen":"So viele KI-Rückmeldungen hat diese Aufgabe schon verbraucht";}
+      lastEs=es;paintSubs();
     }catch(e){$("#subs").innerHTML='<p class="err">'+esc(e.message==="setup"?"Apps Script noch nicht eingerichtet.":e.message)+"</p>";}
   };
   clearInterval(poll);load();poll=setInterval(()=>{if(!document.hidden)load();},12000);
 }
+let gradesAll=false;const gradesShown=new Set();
 function subCard(e,open){
   const d=e.data||{},f=d.feedback||{},tries=d.attempts?d.attempts.length:0;
   const lights=(f.criteria||[]).map(c=>`<i class="${c.status}"></i>`).join("");
-  const g=f.grade?`<span class="grade">${esc(f.grade.value)} ${f.grade.scale==="NP"?"NP":""}</span>`:"";
+  const show=gradesAll||gradesShown.has(e.id);
+  const g=f.grade?(show?`<button type="button" class="grade" data-g="${esc(e.id)}" title="Note wieder verdecken">${esc(f.grade.value)} ${f.grade.scale==="NP"?"NP":""}</button>`:`<button type="button" class="gcov" data-g="${esc(e.id)}" title="Notenvorschlag aufdecken">🙈 Note</button>`):"";
   return `<details class="sub" data-id="${esc(e.id)}" ${open?"open":""}><summary><span>${esc(e.name)} <small class="muted">· ${d.words||0} Wörter · ${tries} Abgabe${tries===1?"":"n"}${d.handwritten?" · ✍️ Foto":""}</small></span><span style="display:flex;gap:10px;align-items:center"><span class="lights">${lights}</span>${g}</span></summary>
-  ${f.grade?`<p><b>Notenvorschlag (KI, nur Orientierung):</b> ${esc(f.grade.value)} ${f.grade.scale==="NP"?"Notenpunkte":""} – ${esc(f.grade.reason||"")}</p>`:""}
+  ${f.grade&&show?`<p><b>Notenvorschlag (KI, nur Orientierung):</b> ${esc(f.grade.value)} ${f.grade.scale==="NP"?"Notenpunkte":""} – ${esc(f.grade.reason||"")}</p>`:""}
   <h3>Text</h3><div class="stu-text">${esc(d.text||"")}</div>${f.summary?feedbackHtml(f,true):""}</details>`;
 }
 /* Lehrkraft fotografiert selbst handschriftliche Texte */
@@ -657,7 +671,7 @@ function route(){
   $("#who").hidden=true;document.documentElement.lang="de";chooser();
 }
 route();
-LW.help("Schreibwerkstatt – so geht's","KI-Rückmeldung zu Schülertexten – wie FelloFish, nur in deiner Lerngalaxie.",LW.steps(STEPS)+`<h3>Einstellungen beim Anlegen</h3><ul><li><b>Textsorte:</b> wählt passende Kriterien vor (bei „Analysis“ z. B. These ohne Titel/Autor/Jahr, PEEL, kein I/we/you).</li><li><b>Abgaben pro Schüler:</b> „2“ = Entwurf mit Feedback + überarbeitete Endfassung.</li><li><b>Hinweise an die KI:</b> z. B. „Achte besonders auf if-clauses“ – sehen die Schüler nicht.</li><li><b>Notenvorschlag:</b> sieht standardmäßig nur du (grobe Orientierung, keine Note!).</li></ul>
+LW.help("Schreibwerkstatt – so geht's","KI-Rückmeldung zu Schülertexten – wie FelloFish, nur in deiner Lerngalaxie.",LW.steps(STEPS)+`<h3>Einstellungen beim Anlegen</h3><ul><li><b>Textsorte:</b> wählt passende Kriterien vor (bei „Analysis“ z. B. These ohne Titel/Autor/Jahr, PEEL, kein I/we/you).</li><li><b>Abgaben pro Schüler:</b> „2“ = Entwurf mit Feedback + überarbeitete Endfassung.</li><li><b>Rückmeldungen insgesamt:</b> begrenzt die KI-Rückmeldungen der ganzen Aufgabe (alle Schüler zusammen). Den Stand siehst du bei den Abgaben (🎟); erhöhen kannst du über „Aufgabe bearbeiten“.</li><li><b>Noten in deiner Ansicht:</b> sind erst verdeckt (🙈 Note) – antippen deckt sie einzeln auf, „👁 Alle Noten aufdecken“ alle auf einmal. Beim nächsten Öffnen sind sie wieder verdeckt.</li><li><b>Hinweise an die KI:</b> z. B. „Achte besonders auf if-clauses“ – sehen die Schüler nicht.</li><li><b>Notenvorschlag:</b> sieht standardmäßig nur du (grobe Orientierung, keine Note!).</li></ul>
 <h3>Gut zu wissen</h3><ul><li>Eine Rückmeldung kostet grob 2–4 Cent über deinen Claude-Schlüssel.</li><li>Datenschutz: nur Vornamen verwenden, keine persönlichen Inhalte.</li><li>„🔒 Abgabe beenden“ schließt die Aufgabe für neue Abgaben.</li><li>„🖨 Drucken“ druckt alle Texte mit Feedback.</li></ul>`);
 }
 </script>

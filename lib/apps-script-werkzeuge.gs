@@ -54,7 +54,7 @@ function doPost(e) {
     if (a === "audiofind") return out_(audioFind_(b));
     if (a === "tts") return out_(tts_(b));
     if (a === "ai") return out_(aiRelay_(b));
-    if (a === "ping") return out_({ ok: true, ai: true, v: 2 });
+    if (a === "ping") return out_({ ok: true, ai: true, v: 3 });
     return out_({ ok: false, error: "unknown action" });
   } catch (err) {
     return out_({ ok: false, error: String(err && err.message || err) });
@@ -79,7 +79,7 @@ function sh_(n) { return book_().getSheetByName(n); }
 function rows_(n) { var s = sh_(n), v = s.getDataRange().getValues(); return { s: s, v: v }; }
 function findSession_(code) {
   var r = rows_("sessions");
-  for (var i = 1; i < r.v.length; i++) if (String(r.v[i][0]) === code) return { row: i + 1, kind: r.v[i][1], secret: String(r.v[i][2]), config: JSON.parse(r.v[i][3] || "{}") };
+  for (var i = 1; i < r.v.length; i++) if (String(r.v[i][0]) === code) return { row: i + 1, code: code, kind: r.v[i][1], secret: String(r.v[i][2]), config: JSON.parse(r.v[i][3] || "{}") };
   return null;
 }
 function clean_(s, n) { return String(s == null ? "" : s).slice(0, n || 200); }
@@ -368,7 +368,7 @@ function aiFill_(t, cfg, secrets) {
 }
 function aiRelay_(b) {
   var system = String(b.system || ""), content = Array.isArray(b.content) ? b.content : [{ type: "text", text: String(b.content || "") }];
-  var ctx = b.ctx || null;
+  var ctx = b.ctx || null, quota = null;
   if (ctx) {
     if (ctx.kind === "write") {
       var s = allowed_(ctx), teacher = !!(ctx.secret && ctx.secret === s.secret), cfg = s.config || {}, stored = false;
@@ -379,6 +379,7 @@ function aiRelay_(b) {
         system = String(sv); stored = true;
       }
       system = aiFill_(system, cfg, teacher || stored);
+      if (!teacher && ctx.prompt === "feedback") quota = s;
     }
     else if (ctx.kind === "board") {
       var bs = findSession_(clean_(ctx.code, 10).toUpperCase());
@@ -398,9 +399,12 @@ function aiRelay_(b) {
   if (imgs.length) blocks = images_(imgs).concat(blocks);
   var max = Math.max(200, Math.min(AI_MAX_TOKENS, Number(b.maxTokens) || 3000));
   var tools = b.web ? [{ type: "web_search_20250305", name: "web_search", max_uses: Math.max(1, Math.min(6, Number(b.web) || 4)) }] : null;
-  aiBudget_();
-  if (b.json) return { ok: true, json: jsonAI_(system, blocks, max, tools) };
-  return { ok: true, text: claude_(system, blocks, max, tools) };
+  if (quota && !fbTake_(quota)) quota = null;
+  try {
+    aiBudget_();
+    if (b.json) return { ok: true, json: jsonAI_(system, blocks, max, tools) };
+    return { ok: true, text: claude_(system, blocks, max, tools) };
+  } catch (err) { if (quota) fbGive_(quota); throw err; }
 }
 
 function images_(list) {
@@ -416,6 +420,26 @@ function allowed_(b) {
   if (!s || s.kind !== "write") throw new Error("Code nicht gefunden");
   if (s.config.closed) throw new Error("Diese Sitzung ist beendet.");
   return s;
+}
+
+/* Begrenzung der KI-Rückmeldungen pro Aufgabe (config.maxFb, 0/leer = unbegrenzt). Zählt nur Schüler-Anfragen. */
+function fbTake_(s) {
+  if (!(Number(s.config.maxFb) > 0)) return false;
+  var lock = LockService.getScriptLock(); lock.waitLock(15000);
+  try {
+    var f = findSession_(s.code) || s;
+    var c = f.config, used = Number(c.fbUsed) || 0;
+    if (used >= Number(c.maxFb)) throw new Error("All feedback for this task has been used up – please ask your teacher. (Alle Rückmeldungen für diese Aufgabe sind aufgebraucht.)");
+    c.fbUsed = used + 1; sh_("sessions").getRange(f.row, 4).setValue(JSON.stringify(c).slice(0, 45000));
+    return true;
+  } finally { lock.releaseLock(); }
+}
+function fbGive_(s) {
+  var lock = LockService.getScriptLock(); lock.waitLock(15000);
+  try {
+    var f = findSession_(s.code); if (!f) return;
+    f.config.fbUsed = Math.max(0, (Number(f.config.fbUsed) || 0) - 1); sh_("sessions").getRange(f.row, 4).setValue(JSON.stringify(f.config).slice(0, 45000));
+  } finally { lock.releaseLock(); }
 }
 
 function transcribe_(b) {
@@ -458,7 +482,9 @@ function feedback_(b) {
     '\nAnswer ONLY with JSON in exactly this shape:\n{"off_topic":false,"summary":"2 sentences overall impression","criteria":[{"label":"...","status":"green|yellow|red","comment":"1–2 sentences with a quote"}],' +
     '"strengths":["..."],"next_steps":["concrete step 1","step 2","step 3"],"errors":[{"wrong":"...","right":"...","rule":"..."}],' +
     '"model_sentence":"one improved model sentence based on the student\'s text","language_level":"e.g. B1+","grade":{"scale":"NP|Note","value":"...","reason":"1 sentence"}}';
-  var j = jsonAI_(sys, [{ type: "text", text: "STUDENT TEXT:\n\n" + text }], 6000);
+  var counted = !(b.secret && b.secret === s.secret) && fbTake_(s), j;
+  try { j = jsonAI_(sys, [{ type: "text", text: "STUDENT TEXT:\n\n" + text }], 6000); }
+  catch (err) { if (counted) fbGive_(s); throw err; }
   j.words = text.split(/\s+/).filter(String).length;
   return { ok: true, feedback: j };
 }
