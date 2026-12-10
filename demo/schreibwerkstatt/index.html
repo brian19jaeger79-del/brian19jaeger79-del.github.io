@@ -562,7 +562,7 @@ function newForm(ed){
     }catch(e){$("#fMsg").innerHTML='<p class="err">'+esc(e.message==="setup"?"Das Apps Script ist noch nicht eingerichtet (siehe Hinweis oben).":e.message)+"</p>";gb.disabled=false;gb.classList.remove("busy");lb("✅ Aufgabe erstellen");}
   };
 }
-let poll=null;
+let poll=null,pollT=null;
 async function editTask(code){const m=mine().find(x=>x.code===code);
   if(!m){app.innerHTML=`<p class="err">Diese Aufgabe ist auf diesem Gerät nicht gespeichert.</p><a href="#lehrer">← zurück</a>`;return;}
   app.innerHTML=`<p><a href="#lehrer/${esc(code)}">← zurück zur Aufgabe</a></p><div id="tbody"><p class="muted">Lade die Aufgabe …</p></div>`;
@@ -592,17 +592,24 @@ async function teacherSession(code){
   $("#gAll").onclick=()=>{gradesAll=!gradesAll;gradesShown.clear();paintSubs();};
   $("#subs").addEventListener("click",ev=>{const b=ev.target.closest("[data-g]");if(!b)return;ev.preventDefault();ev.stopPropagation();
     const id=b.dataset.g;if(gradesAll){gradesAll=false;lastEs.forEach(e=>{if(e.id!==id)gradesShown.add(e.id);});}else if(gradesShown.has(id))gradesShown.delete(id);else gradesShown.add(id);paintSubs();});
+  let busy=false,fails=0,loaded=false;const me=poll=Symbol();
   const load=async()=>{
-    try{const j=await LW.tools("list",{code,secret:m.secret});closed=!!j.config.closed;paintCls();
+    if(busy)return;busy=true;
+    try{const j=await LW.tools("list",{code,secret:m.secret},60000);if(poll!==me)return;fails=0;loaded=true;closed=!!j.config.closed;paintCls();
       if(!aiUp&&LW.aiSys){aiUp=1;LW.aiSys().then(a=>{if(JSON.stringify(a)!==JSON.stringify(j.config.aiSys||null))return LW.tools("update",{code,secret:m.secret,config:{aiSys:a}});}).catch(()=>{});}
       const es=j.entries.sort((a,b)=>a.name.localeCompare(b.name,"de"));
       if(es.length>known&&known)S.pop();known=es.length;
       $("#cnt").textContent="("+es.length+")";$("#upd").textContent="aktualisiert "+new Date().toLocaleTimeString("de-DE",{hour:"2-digit",minute:"2-digit"});
       const mx=+(j.config.quota&&j.config.quota.feedback)||0,used=+(j.config.used&&j.config.used.feedback)||0,q=$("#fbq");q.hidden=!mx;if(mx){q.textContent="🎟 "+used+" / "+mx+" Rückmeldungen";q.classList.toggle("full",used>=mx);q.title=used>=mx?"Kontingent aufgebraucht – unter „Aufgabe bearbeiten“ erhöhen":"So viele KI-Rückmeldungen hat diese Aufgabe schon verbraucht";}
       lastEs=es;paintSubs();
-    }catch(e){$("#subs").innerHTML='<p class="err">'+esc(e.message==="setup"?"Apps Script noch nicht eingerichtet.":e.message)+"</p>";}
+    }catch(e){if(poll!==me)return;fails++;
+      if(e.message==="setup")$("#subs").innerHTML='<p class="err">Apps Script noch nicht eingerichtet.</p>';
+      else if(loaded)$("#upd").textContent="⏳ Server gerade langsam – neuer Versuch läuft automatisch";
+      else $("#subs").innerHTML=fails<3?'<p class="muted">⏳ Der Server antwortet gerade langsam – ich versuche es automatisch noch einmal …</p>':'<p class="err">'+esc(e.message)+' Es wird weiter automatisch versucht.</p>';
+    }finally{if(poll===me){busy=false;clearTimeout(pollT);pollT=setTimeout(tick,fails?Math.min(60000,15000*fails):15000);}}
   };
-  clearInterval(poll);load();poll=setInterval(()=>{if(!document.hidden)load();},12000);
+  const tick=()=>{if(poll!==me)return;if(document.hidden){pollT=setTimeout(tick,5000);return;}load();};
+  clearTimeout(pollT);load();
 }
 let gradesAll=false;const gradesShown=new Set();
 function subCard(e,open){
@@ -778,7 +785,7 @@ function writeView(){
 }
 
 function route(){
-  clearInterval(poll);paintWho();
+  poll=null;clearTimeout(pollT);paintWho();
   if(isTeacher()){$("#who").hidden=false;document.documentElement.lang="de";const hp=location.hash.split("/"),code=hp[1];return code?(hp[2]==="bearbeiten"?editTask(code):teacherSession(code)):teacherHome();}
   document.documentElement.lang="en";
   if(location.hash==="#schueler"||new URLSearchParams(location.search).get("code")||LW.load(DRAFT,null)){$("#who").hidden=false;return studentStart();}
