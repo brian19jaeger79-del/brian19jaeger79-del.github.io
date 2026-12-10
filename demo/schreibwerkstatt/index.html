@@ -480,7 +480,7 @@ function newForm(ed){
     const tk=Object.keys(TYPES).find(k=>TYPES[k].label===c.type);if(tk)$("#fType").value=tk;paintCrit();
     v("#fTask",c.task);v("#fMat",mat);$("#fMatShow").checked=!!c.studentMaterial;
     if(c.level&&[...$("#fLevel").options].some(o=>o.value===c.level))$("#fLevel").value=c.level;v("#fWords",c.words);
-    if(c.fbLang)$("#fLang").value=c.fbLang;if(c.tries)$("#fTries").value=String(c.tries);$("#fGrade").checked=!!c.showGrade;if(c.maxFb)$("#fMaxFb").value=String(c.maxFb);
+    if(c.fbLang)$("#fLang").value=c.fbLang;if(c.tries)$("#fTries").value=String(c.tries);$("#fGrade").checked=!!c.showGrade;{const mq=c.quota&&c.quota.feedback;if(mq)$("#fMaxFb").value=String(mq);}
     const crit=c.criteria||[],isMat=x=>/^(Content \(material\)|Inhalt laut Material):/.test(x);
     const typeCrit=[...$("#fCrit").querySelectorAll("input")];typeCrit.forEach(i=>i.checked=crit.includes(i.value));
     $("#fOwn").value=crit.filter(x=>!isMat(x)&&!typeCrit.some(i=>i.value===x)).join("\n");
@@ -499,7 +499,7 @@ function newForm(ed){
     if(rawNotes)noteParts.push(rawNotes);
     if(mat)noteParts.push("BEREITGESTELLTES MATERIAL / BEZUGSTEXT / ERWARTUNGSHORIZONT (prüfe den Schülertext gezielt inhaltlich anhand dieses Materials auf Richtigkeit, Belege und Vollständigkeit):\n---\n"+mat+"\n---");
     const config={title:$("#fTitle").value.trim()||"Writing task",subject:subj,task:$("#fTask").value.trim(),type:TYPES[$("#fType").value].label,level:$("#fLevel").value,words:$("#fWords").value.trim(),
-      fbLang:$("#fLang").value,tries:+$("#fTries").value,criteria:crit,teacherNotes:noteParts.join("\n\n").slice(0,32000),studentMaterial:showMat&&mat?mat:(ed?"":undefined),showGrade:$("#fGrade").checked,maxFb:Math.max(0,Math.min(999,parseInt($("#fMaxFb").value,10)||0))};
+      fbLang:$("#fLang").value,tries:+$("#fTries").value,criteria:crit,teacherNotes:noteParts.join("\n\n").slice(0,32000),studentMaterial:showMat&&mat?mat:(ed?"":undefined),showGrade:$("#fGrade").checked,quota:Object.assign({},ed&&ed.config&&ed.config.quota||{},{feedback:Math.max(0,Math.min(999,parseInt($("#fMaxFb").value,10)||0))})};
     try{if(LW.aiSys)config.aiSys=await LW.aiSys();}catch(e){}
     if(!config.task){$("#fMsg").innerHTML='<p class="err">Bitte eine Aufgabenstellung eintragen.</p>';return;}
     const gb=$("#fGo"),lb=t=>{$(".lb",gb).innerHTML=t;};
@@ -555,7 +555,7 @@ async function teacherSession(code){
       const es=j.entries.sort((a,b)=>a.name.localeCompare(b.name,"de"));
       if(es.length>known&&known)S.pop();known=es.length;
       $("#cnt").textContent="("+es.length+")";$("#upd").textContent="aktualisiert "+new Date().toLocaleTimeString("de-DE",{hour:"2-digit",minute:"2-digit"});
-      const mx=+j.config.maxFb||0,used=+j.config.fbUsed||0,q=$("#fbq");q.hidden=!mx;if(mx){q.textContent="🎟 "+used+" / "+mx+" Rückmeldungen";q.classList.toggle("full",used>=mx);q.title=used>=mx?"Kontingent aufgebraucht – unter „Aufgabe bearbeiten“ erhöhen":"So viele KI-Rückmeldungen hat diese Aufgabe schon verbraucht";}
+      const mx=+(j.config.quota&&j.config.quota.feedback)||0,used=+(j.config.used&&j.config.used.feedback)||0,q=$("#fbq");q.hidden=!mx;if(mx){q.textContent="🎟 "+used+" / "+mx+" Rückmeldungen";q.classList.toggle("full",used>=mx);q.title=used>=mx?"Kontingent aufgebraucht – unter „Aufgabe bearbeiten“ erhöhen":"So viele KI-Rückmeldungen hat diese Aufgabe schon verbraucht";}
       lastEs=es;paintSubs();
     }catch(e){$("#subs").innerHTML='<p class="err">'+esc(e.message==="setup"?"Apps Script noch nicht eingerichtet.":e.message)+"</p>";}
   };
