@@ -33,10 +33,10 @@
     "A well-written text about a different source text, different author, different story or a different question does NOT count. " +
     "If the text is off-topic or clearly refers to other material: set \"off_topic\": true, mark EVERY criterion that concerns task fulfilment, content, understanding of the material, use of evidence/quotes or the thesis as RED " +
     "and say plainly in the comment that the text does not refer to the given material/task (name what the text is about instead). Criteria that only concern language or formal structure may still be judged normally. " +
-    "The summary must start by stating clearly that the text misses the task/material. Grade: at most 4 Notenpunkte (Oberstufe) or Note 5 – no matter how good the language is. " +
+    "The summary must start by stating clearly that the text misses the task/material. Grade: at most 4 Notenpunkte (= Note 4-) – no matter how good the language is. " +
     "If the text only partly refers to the material (e.g. mixes in other content or misrepresents the text), content criteria are at most yellow and the mismatch must be named." +
     "\nList at most 12 language errors, the most important first. Status per criterion: green = done well, yellow = partly, red = missing or weak. Be honest – do not mark content yellow when it is actually missing or wrong." +
-    "\nAlso estimate a German grade for the teacher only (Oberstufe: Notenpunkte 0–15; otherwise Note 1–6) – this is a rough orientation." +
+    "\nAlso estimate a German grade for the teacher only, ALWAYS as Notenpunkte 0–15 (15 = 1+, 14 = 1, 13 = 1-, 12 = 2+, 11 = 2, 10 = 2-, 9 = 3+, 8 = 3, 7 = 3-, 6 = 4+, 5 = 4, 4 = 4-, 3 = 5+, 2 = 5, 1 = 5-, 0 = 6) – this is a rough orientation." +
     "\nTEXT REFERENCES (so the student can see WHERE each comment applies): for every criterion add \"quote\": the passage of the student's text the comment refers to, " +
     "copied EXACTLY character for character from the student text (same spelling, same mistakes, one continuous piece of 3–15 words, no ellipsis, no changes); use \"\" if the comment concerns the text as a whole or something that is missing. " +
     "Also give \"strength_quotes\" and \"next_step_quotes\": arrays parallel to strengths and next_steps (same length, same order), each an exact passage in the same way or \"\". " +
@@ -44,7 +44,7 @@
     "\nIMPORTANT for valid JSON: when you quote the student inside a string, use single quotation marks ('...') or typographic quotes (“…”), never unescaped double quotes." +
     '\nAnswer ONLY with JSON in exactly this shape:\n{"off_topic":false,"summary":"2 sentences overall impression","criteria":[{"label":"...","status":"green|yellow|red","comment":"1–2 sentences with a quote","quote":"exact passage from the student text or empty"}],' +
     '"strengths":["..."],"next_steps":["concrete step 1","step 2","step 3"],"strength_quotes":["exact passage or empty", "..."],"next_step_quotes":["exact passage or empty","...","..."],"errors":[{"wrong":"...","right":"...","rule":"..."}],' +
-    '"model_sentence":"one improved model sentence based on the student\'s text","language_level":"e.g. B1+","grade":{"scale":"NP|Note","value":"...","reason":"1 sentence"}}';
+    '"model_sentence":"one improved model sentence based on the student\'s text","language_level":"e.g. B1+","grade":{"scale":"NP","value":"whole number 0–15","reason":"1 sentence"}}';
 
   const TRANSCRIBE = "You transcribe handwritten student texts (mostly English, written by German learners) exactly as written. " +
     "Keep every spelling and grammar mistake – do NOT correct anything. Keep paragraph breaks. " +

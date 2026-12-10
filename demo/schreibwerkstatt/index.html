@@ -203,6 +203,14 @@ button.grade{border:0;font:inherit;font-weight:800;cursor:pointer}
 <script src="/demo/lib/qr.js"></script>
 <script src="/demo/lib/lw-kit.js?v=20261210"></script>
 <script>
+/* Notenvorschlag: immer Notenpunkte + Note (1–6 mit +/-), egal in welcher Form die KI ihn liefert */
+function gradeNP(g){if(!g)return null;const v=String(g.value??"").trim();
+  if(g.scale!=="Note"||/NP|punkt/i.test(v)){const m=v.match(/\d{1,2}/);if(m)return Math.max(0,Math.min(15,+m[0]));}
+  const n=v.replace(",",".").match(/([1-6])\s*([+\-–−])?/);if(!n)return null;const b=+n[1];
+  return b===6?0:Math.max(0,Math.min(15,17-3*b+(n[2]?(n[2]==="+"?1:-1):0)));}
+function npNote(p){return p===0?"6":(6-Math.ceil(p/3))+["+","-",""][p%3];}
+function gradeShort(g){const p=gradeNP(g);return p==null?String(g&&g.value||""):p+" NP · "+npNote(p);}
+function gradeLong(g){const p=gradeNP(g);return p==null?String(g&&g.value||""):p+" Notenpunkte · Note "+npNote(p);}
 {
 const $=(s,r=document)=>r.querySelector(s), app=$("#app"), esc=LW.esc, S=LW.sfx;
 const MINE="sw-mine", DRAFT="sw-draft", CLASSES="sw-classes";
@@ -616,9 +624,9 @@ function subCard(e,open){
   const d=e.data||{},f=d.feedback||{},tries=d.attempts?d.attempts.length:0;
   const lights=(f.criteria||[]).map(c=>`<i class="${c.status}"></i>`).join("");
   const show=gradesAll||gradesShown.has(e.id);
-  const g=f.grade?(show?`<button type="button" class="grade" data-g="${esc(e.id)}" title="Note wieder verdecken">${esc(f.grade.value)} ${f.grade.scale==="NP"?"NP":""}</button>`:`<button type="button" class="gcov" data-g="${esc(e.id)}" title="Notenvorschlag aufdecken">🙈 Note</button>`):"";
+  const g=f.grade?(show?`<button type="button" class="grade" data-g="${esc(e.id)}" title="Note wieder verdecken">${esc(gradeShort(f.grade))}</button>`:`<button type="button" class="gcov" data-g="${esc(e.id)}" title="Notenvorschlag aufdecken">🙈 Note</button>`):"";
   return `<details class="sub" data-id="${esc(e.id)}" ${open?"open":""}><summary><span>${esc(e.name)} <small class="muted">· ${d.words||0} Wörter · ${tries} Abgabe${tries===1?"":"n"}${d.handwritten?" · ✍️ Foto":""}</small></span><span style="display:flex;gap:10px;align-items:center"><span class="lights">${lights}</span>${g}</span></summary>
-  ${f.grade&&show?`<p><b>Notenvorschlag (KI, nur Orientierung):</b> ${esc(f.grade.value)} ${f.grade.scale==="NP"?"Notenpunkte":""} – ${esc(f.grade.reason||"")}</p>`:""}
+  ${f.grade&&show?`<p><b>Notenvorschlag (KI, nur Orientierung):</b> ${esc(gradeLong(f.grade))} – ${esc(f.grade.reason||"")}</p>`:""}
   ${f.summary?feedbackHtml(f,true,false,d.text||""):`<h3>Text</h3><div class="stu-text">${esc(d.text||"")}</div>`}</details>`;
 }
 /* Lehrkraft fotografiert selbst handschriftliche Texte */
@@ -695,7 +703,7 @@ function feedbackHtml(f,teacher,showGrade,text){
   <div class="cols"><div class="box good" data-sec="good"><h3>💪 ${L.good}</h3><ul>${good}</ul></div>
   <div class="box next" data-sec="next"><h3>➡️ ${L.next}</h3><ul>${next}</ul></div></div>
   <div class="cols"><div class="box" data-sec="err"><h3>✏️ ${L.err}</h3>${nE?`<ul class="errs">${errs}</ul>`:`<p>${L.none}</p>`}</div>
-  <div class="box" data-sec="model"><h3>🖋️ ${L.model}</h3><p class="model">${esc(f.model_sentence||"")}</p>${f.language_level?`<p class="muted">${L.level}: <b>${esc(f.language_level)}</b></p>`:""}${showGrade&&f.grade?`<p><span class="grade">${esc(f.grade.value)} ${f.grade.scale==="NP"?"NP":""}</span></p>`:""}</div></div>`;
+  <div class="box" data-sec="model"><h3>🖋️ ${L.model}</h3><p class="model">${esc(f.model_sentence||"")}</p>${f.language_level?`<p class="muted">${L.level}: <b>${esc(f.language_level)}</b></p>`:""}${showGrade&&f.grade?`<p><span class="grade">${esc(gradeShort(f.grade))}</span></p>`:""}</div></div>`;
   if(!text)return `<div class="fbgrid">${main}</div>`;
   return `<div class="fbgrid two"><aside class="fbtext"><div class="fbtext-h"><h3>📄 ${L.yt}</h3>${anchors.length?`<small class="muted">${L.tip}</small>`:""}</div><div class="fbtext-b">${fbMarkup(text,anchors)}</div></aside><div class="fbmain">${main}</div></div>`;
 }

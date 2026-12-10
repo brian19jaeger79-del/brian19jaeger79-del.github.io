@@ -288,6 +288,14 @@ input:focus,textarea:focus{outline:none;border-color:var(--fire)}
 <script src="/demo/lib/tools-config.js"></script>
 <script src="/demo/lib/qr.js"></script>
 <script src="/demo/lib/lw-kit.js?v=20261209"></script><script>
+/* Notenvorschlag: immer Notenpunkte + Note (1–6 mit +/-), egal in welcher Form die KI ihn liefert */
+function gradeNP(g){if(!g)return null;const v=String(g.value??"").trim();
+  if(g.scale!=="Note"||/NP|punkt/i.test(v)){const m=v.match(/\d{1,2}/);if(m)return Math.max(0,Math.min(15,+m[0]));}
+  const n=v.replace(",",".").match(/([1-6])\s*([+\-–−])?/);if(!n)return null;const b=+n[1];
+  return b===6?0:Math.max(0,Math.min(15,17-3*b+(n[2]?(n[2]==="+"?1:-1):0)));}
+function npNote(p){return p===0?"6":(6-Math.ceil(p/3))+["+","-",""][p%3];}
+function gradeShort(g){const p=gradeNP(g);return p==null?String(g&&g.value||""):p+" NP · "+npNote(p);}
+function gradeLong(g){const p=gradeNP(g);return p==null?String(g&&g.value||""):p+" Notenpunkte · Note "+npNote(p);}
 /* Abfrage-Schleife: nächste Abfrage erst, wenn die vorige fertig ist; bei Problemen seltener (bis 1×/min) */
 function lwLoop(fn,base,wait){let on=true,fails=0,t=null;
   const tick=async first=>{if(!on)return;if(!first&&document.hidden){t=setTimeout(tick,3000);return;}
@@ -851,8 +859,8 @@ function teacher(){
     if(tTab==="det"){const pl=data.filter(e=>e.data.plotA);
       el.innerHTML=`<h3>📈 Spannungskurve <small class="mut">(${pl.length} geprüft)</small></h3><div class="bars">${PLOT.map((p,k)=>{const r=pl.filter(e=>e.data.plotA[k]===p.a).length;return `<div class="bar"><span>${k+1}. ${esc(p.e)} → <b>${PLOT_STAGES[p.a][0]}</b></span><i class="post"><b style="width:${pct(r,pl.length)}%"></b></i><span>${r}/${pl.length}</span></div>`;}).join("")}</div>
       <h3>🔍 Merkmal-Detektive <small class="mut">(gelöst mit Beleg)</small></h3><div class="bars">${DETECT.map((d,k)=>{const c=data.filter(e=>e.data.det&&e.data.det[k]).length;return `<div class="bar"><span>${esc(d.f)} <small class="mut">(Zeilen ${d.ok.join(", ")})</small></span><i class="post"><b style="width:${pct(c,n)}%"></b></i><span>${c}/${n}</span></div>`;}).join("")}</div>`;}
-    if(tTab==="texts"){const open=new Set($$("#tb details[open]").map(d=>d.dataset.id));el.innerHTML=data.filter(e=>e.data.text).map(e=>{const d=e.data,f=d.feedback;return `<details class="fbbox" style="margin:8px 0" data-id="${esc(e.id)}" ${open.has(e.id)?"open":""}><summary style="cursor:pointer;font-weight:800">${esc(e.name)} · ${d.words} Wörter · ${d.final?"✅ Endfassung":f?"📝 Entwurf mit Feedback":"✏️ schreibt noch"} ${f&&f.grade?`· <span class="badge">Notenvorschlag ${esc(f.grade.value)} ${f.grade.scale==="NP"?"NP":""}</span>`:""} ${f?`<span style="display:inline-flex;gap:3px;vertical-align:middle">${(f.criteria||[]).map(c=>`<i class="dot ${c.status}" style="width:12px;height:12px;display:inline-block"></i>`).join("")}</span>`:""}</summary>
-      <div style="white-space:pre-wrap;background:#fffdf7;border-radius:10px;padding:10px;margin:10px 0;font-size:15px">${esc(d.text)}</div>${f&&f.grade?`<p><b>Notenvorschlag (KI, nur Orientierung):</b> ${esc(f.grade.value)} – ${esc(f.grade.reason||"")}</p>`:""}${fbHtml(f)}${d.bonus?`<h3>⭐ Bonus</h3><div style="white-space:pre-wrap">${esc(d.bonus)}</div>`:""}</details>`;}).join("")||'<p class="mut">Noch keine Texte.</p>';}
+    if(tTab==="texts"){const open=new Set($$("#tb details[open]").map(d=>d.dataset.id));el.innerHTML=data.filter(e=>e.data.text).map(e=>{const d=e.data,f=d.feedback;return `<details class="fbbox" style="margin:8px 0" data-id="${esc(e.id)}" ${open.has(e.id)?"open":""}><summary style="cursor:pointer;font-weight:800">${esc(e.name)} · ${d.words} Wörter · ${d.final?"✅ Endfassung":f?"📝 Entwurf mit Feedback":"✏️ schreibt noch"} ${f&&f.grade?`· <span class="badge">Notenvorschlag ${esc(gradeShort(f.grade))}</span>`:""} ${f?`<span style="display:inline-flex;gap:3px;vertical-align:middle">${(f.criteria||[]).map(c=>`<i class="dot ${c.status}" style="width:12px;height:12px;display:inline-block"></i>`).join("")}</span>`:""}</summary>
+      <div style="white-space:pre-wrap;background:#fffdf7;border-radius:10px;padding:10px;margin:10px 0;font-size:15px">${esc(d.text)}</div>${f&&f.grade?`<p><b>Notenvorschlag (KI, nur Orientierung):</b> ${esc(gradeLong(f.grade))} – ${esc(f.grade.reason||"")}</p>`:""}${fbHtml(f)}${d.bonus?`<h3>⭐ Bonus</h3><div style="white-space:pre-wrap">${esc(d.bonus)}</div>`:""}</details>`;}).join("")||'<p class="mut">Noch keine Texte.</p>';}
   };
   lwStop(tPoll);tPoll=lwLoop(load,10000);
 }
