@@ -173,6 +173,7 @@ details.pgrp{background:#1a0f38;border:2px solid #4a3586;border-radius:12px;padd
 .bstate{margin-top:8px;font-weight:800;color:var(--mut)}
 .bhint{color:var(--mut);font-size:15px}
 .tbtn[hidden]{display:none}
+.go[hidden]{display:none}
 @media(max-width:900px){.dev{grid-template-columns:1fr 1fr}.dev .vsx{display:none}}
 </style>
 </head>
@@ -205,7 +206,7 @@ details.pgrp{background:#1a0f38;border:2px solid #4a3586;border-radius:12px;padd
     <div class="drow"><select id="bcls"></select><button class="tbtn" id="bdraw">🎲 Paarungen auslosen</button><button class="tbtn dark" id="bclear">Namen leeren</button><span class="bhint" id="bpause"></span></div>
     <div class="devs" id="bdevs"></div><p class="bhint" id="bnodev">Noch kein iPad im Raum. Die Schüler scannen den QR-Code oben (oder öffnen Word Fighters und geben den Code ein).</p>
     <button class="bgo" id="bgo">▶ LOS!</button><div class="bstate" id="bstate"></div></div>
-  <div class="bgrid"><div class="panel"><h3>③ RANGLISTE</h3><table class="rank" id="brank"></table><p id="bempty" style="color:var(--mut)">Noch keine Kämpfe.</p></div>
+  <div class="bgrid"><div class="panel"><h3>③ RANGLISTE</h3><table class="rank" id="brank"></table><p id="bempty" style="color:var(--mut)">Noch keine Kämpfe.</p><button class="tbtn dark" id="brclr" style="margin-top:10px">🗑 Rangliste löschen</button></div>
   <div class="panel"><h3>LIVE-KÄMPFE</h3><div class="live" id="blive"></div></div></div>
   <div class="bfoot"><button class="tbtn dark" id="bfull">⛶ Vollbild</button><button class="tbtn dark" id="bmus">🎵 Musik</button><button class="tbtn dark" id="bend">⏹ Turnier beenden</button><button class="tbtn dark" id="bnew">🆕 Neues Turnier</button><button class="tbtn dark" id="bclose">← Zurück zum Menü</button></div>
   <p style="color:var(--mut);font-size:14px">Punkte: Sieg = 3 · jeder Treffer = 1. Beim Auslosen setzen zuerst die aus, die schon öfter gespielt haben.</p>
@@ -1660,7 +1661,7 @@ function startGame(n1,n2){words=build();if(words.length<6){alert("Bitte mindeste
   sc=[0,0];round=0;log=[];deck=LW.shuffle(words);
   const a=$("#arena");a.className="arena on "+st.lay;$("#setup").style.display="none";$("#tw").classList.remove("on");
   $("#a1").textContent=n1;$("#a2").textContent=n2;
-  $("#again").hidden=!!TOUR;$("#tback").hidden=!TOUR;
+  $("#tback").hidden=!TOUR;
   try{document.documentElement.requestFullscreen&&document.documentElement.requestFullscreen().catch(()=>{});}catch(e){}
   LW._wantWake=true;LW.wake(true);hud();Music.stop();ARC.coin();introFight();}
 function introFight(){busy=true;[1,2].forEach(p=>{$("#q"+p).innerHTML="";$("#o"+p).innerHTML="";});
@@ -1696,16 +1697,16 @@ function answer(p,b){
 }
 function ko(p){$("#win").innerHTML=esc(p?($("#a2").textContent):($("#a1").textContent))+"<br>WINS!";
   $("#review").innerHTML="<b>Die Wörter dieser Runde:</b><br>"+log.map(l=>`${l[2]<0?"❔":l[2]?"🔵":"🔴"} ${esc(l[0])} → <b>${esc(l[1])}</b>`).join("<br>");
-  $("#ko").classList.add("on");Music.stop();ARC.ko();ARC.win();if(st.music)setTimeout(()=>Music.play("title"),3500);}
+  $("#again").hidden=!!TOUR&&!eff().rematch;$("#ko").classList.add("on");Music.stop();ARC.ko();ARC.win();if(st.music)setTimeout(()=>Music.play("title"),3500);}
 $("#skip").onclick=()=>{if(!busy){log.push([cur.q,cur.a,-1]);next();}};
 $("#quit").onclick=()=>{if(confirm("Spiel beenden?"))menu();};
-$("#again").onclick=()=>{$("#ko").classList.remove("on");Music.stop();$("#go").click();};
+$("#again").onclick=()=>{$("#ko").classList.remove("on");Music.stop();if(TOUR){if(!eff().rematch)return twShow("done");beat("fight");startGame($("#a1").textContent,$("#a2").textContent);}else $("#go").click();};
 $("#mus").onclick=()=>{st.music=!st.music;save();pm();if(st.music)Music.play($("#arena").classList.contains("on")?"fight":"title");else Music.stop();};
 const pm=()=>{$("#mus").textContent=st.music?"🎵 Musik an":"🔇 Musik aus";$("#mus2").textContent=$("#mus").textContent;};pm();
 $("#mus2").onclick=()=>$("#mus").click();
 document.addEventListener("pointerdown",function first(){document.removeEventListener("pointerdown",first);setTimeout(()=>{if(st.music&&!$("#arena").classList.contains("on")&&!Music.on)Music.play("title");},150);});
 $("#menu").onclick=e=>{e.preventDefault();menu();};
-function menu(){if(TOUR){$("#ko").classList.remove("on");$("#arena").className="arena";Music.stop();LW.wake(false);return twShow();}Music.stop();if(st.music)setTimeout(()=>Music.play("title"),300);$("#ko").classList.remove("on");$("#arena").className="arena";$("#setup").style.display="";LW.wake(false);try{document.fullscreenElement&&document.exitFullscreen();}catch(e){}}
+function menu(){if(TOUR){const wasKo=$("#ko").classList.contains("on");$("#ko").classList.remove("on");$("#arena").className="arena";Music.stop();LW.wake(false);return twShow(wasKo?"done":undefined);}Music.stop();if(st.music)setTimeout(()=>Music.play("title"),300);$("#ko").classList.remove("on");$("#arena").className="arena";$("#setup").style.display="";LW.wake(false);try{document.fullscreenElement&&document.exitFullscreen();}catch(e){}}
 /* ================= Klassen-Turnier: Spielleitung (Lehrkraft) + Warteraum (iPads) ================= */
 const ANIMALS=[["🦊","Fuchs"],["🐼","Panda"],["🦁","Löwe"],["🐸","Frosch"],["🐙","Krake"],["🦉","Eule"],["🐯","Tiger"],["🐧","Pinguin"],["🦄","Einhorn"],["🐳","Wal"],["🦖","Dino"],["🐝","Biene"],["🦒","Giraffe"],["🐨","Koala"],["🦩","Flamingo"],["🐢","Schildkröte"],["🦔","Igel"],["🐬","Delfin"],["🦜","Papagei"],["🐻","Bär"]];
 let DEV=LW.load("vd-dev",null);if(!DEV){DEV={id:"d"+Date.now().toString(36)+Math.random().toString(36).slice(2,6),a:LW.pick(ANIMALS)};LW.save("vd-dev",DEV);}
@@ -1762,17 +1763,18 @@ let bpoll=null,lastRank="",doneSeen=new Set(),HT=null,lastEs=[];
 const saveHT=()=>LW.save("vd-tour-host",HT);
 function bsetPaint(){
   $("#bset").innerHTML=packChips("bp")+`<div class="chips"><button data-bd="de">🇩🇪 → 🇬🇧</button><button data-bd="en">🇬🇧 → 🇩🇪</button><button data-bd="mix">🔀 gemischt</button></div>
-  <div class="chips"><button data-bh="5">Bis 5 Treffer</button><button data-bh="7">Bis 7</button><button data-bh="10">Bis 10</button></div><p class="bhint">Eigene Wortliste: im Menü unter „Word Pack → ✏️ Eigene“ eintragen. Änderungen gelten ab dem nächsten „LOS!“.</p>`;
-  const t=()=>{document.querySelectorAll("[data-bp]").forEach(b=>b.setAttribute("aria-pressed",st.packs.includes(b.dataset.bp)));document.querySelectorAll("[data-bd]").forEach(b=>b.setAttribute("aria-pressed",st.dir===b.dataset.bd));document.querySelectorAll("[data-bh]").forEach(b=>b.setAttribute("aria-pressed",String(st.hp)===b.dataset.bh));};
+  <div class="chips"><button data-bh="5">Bis 5 Treffer</button><button data-bh="7">Bis 7</button><button data-bh="10">Bis 10</button></div><div class="chips"><button data-br="0">⏸ Kein Rematch – nach dem K.O. warten</button><button data-br="1">🔁 Rematch erlaubt</button></div><p class="bhint">Eigene Wortliste: im Menü unter „Word Pack → ✏️ Eigene“ eintragen. Änderungen gelten ab dem nächsten „LOS!“.</p>`;
+  const t=()=>{document.querySelectorAll("[data-bp]").forEach(b=>b.setAttribute("aria-pressed",st.packs.includes(b.dataset.bp)));document.querySelectorAll("[data-bd]").forEach(b=>b.setAttribute("aria-pressed",st.dir===b.dataset.bd));document.querySelectorAll("[data-bh]").forEach(b=>b.setAttribute("aria-pressed",String(st.hp)===b.dataset.bh));document.querySelectorAll("[data-br]").forEach(b=>b.setAttribute("aria-pressed",String(+!!st.rematch)===b.dataset.br));};
   document.querySelectorAll("[data-bp]").forEach(b=>b.onclick=()=>{const v=b.dataset.bp;st.packs=st.packs.includes(v)?st.packs.filter(x=>x!==v):st.packs.concat(v);if(!st.packs.length)st.packs=[v];save();t();paint();ARC.blip();});
   document.querySelectorAll("[data-bd]").forEach(b=>b.onclick=()=>{st.dir=b.dataset.bd;save();t();paint();S.tap();});
   document.querySelectorAll("[data-bh]").forEach(b=>b.onclick=()=>{st.hp=+b.dataset.bh;save();t();paint();S.tap();});
+  document.querySelectorAll("[data-br]").forEach(b=>b.onclick=()=>{st.rematch=b.dataset.br==="1";save();t();S.tap();if(HT&&HT.code)LW.tools("update",{code:HT.code,secret:HT.secret,config:{rematch:st.rematch}}).catch(()=>{});});
   t();}
 async function boardView(){
   $("#setup").style.display="none";$("#board").hidden=false;
   HT=LW.load("vd-tour-host",null);
   if(!HT){$("#blive").innerHTML="";$("#brank").innerHTML="";$("#bdevs").innerHTML="";$("#bcode").textContent="…";
-    const cfg={packs:st.packs.slice(),own:st.own,dir:st.dir,hp:st.hp,round:0,assign:{}};
+    const cfg={packs:st.packs.slice(),own:st.own,dir:st.dir,hp:st.hp,rematch:!!st.rematch,round:0,assign:{}};
     try{const j=await LW.tools("create",{kind:"duel",config:cfg});HT={code:j.code,secret:j.secret,round:0,assign:{},played:{},closed:false};saveHT();ARC.coin();}
     catch(e){$("#bnodev").textContent="⚠️ "+(e.message==="setup"?"Die Turnier-Funktion braucht das Lerngalaxie-Script (wie Exit Ticket).":e.message);return;}}
   HT.assign=HT.assign||{};HT.played=HT.played||{};
@@ -1825,12 +1827,21 @@ $("#bgo").onclick=async()=>{
   if(miss&&!confirm(miss+" iPad(s) ohne zwei Namen spielen diese Runde nicht mit. Trotzdem starten?"))return;
   if(build().length<6){alert("Bitte mindestens 6 Wortpaare auswählen.");return;}
   const r=(HT.round||0)+1;$("#bgo").disabled=true;
-  try{await LW.tools("update",{code:HT.code,secret:HT.secret,config:{round:r,assign,packs:st.packs.slice(),own:st.own,dir:st.dir,hp:st.hp}});
+  try{await LW.tools("update",{code:HT.code,secret:HT.secret,config:{round:r,assign,packs:st.packs.slice(),own:st.own,dir:st.dir,hp:st.hp,rematch:!!st.rematch}});
     HT.round=r;Object.values(assign).flat().forEach(n=>HT.played[n]=(HT.played[n]||0)+1);saveHT();ARC.fight&&ARC.fight();bState();}
   catch(e){alert("Start fehlgeschlagen: "+e.message);}
   $("#bgo").disabled=!!HT.closed;};
 $("#bend").onclick=async()=>{if(!confirm("Turnier beenden? Die iPads zeigen dann „Schaut auf den Beamer“. Die Rangliste bleibt hier stehen."))return;
   try{await LW.tools("update",{code:HT.code,secret:HT.secret,config:{closed:true}});HT.closed=true;saveHT();bState();ARC.win&&ARC.win();}catch(e){alert(e.message);}};
+$("#brclr").onclick=async()=>{if(!HT||!HT.code)return;
+  if(!confirm("Rangliste wirklich löschen? Alle bisherigen Kämpfe und Punkte dieses Turniers werden entfernt. Das kann nicht rückgängig gemacht werden."))return;
+  const b=$("#brclr");b.disabled=true;b.textContent="⏳ Lösche …";
+  try{const keep=lastEs.filter(e=>e.data&&e.data.lobby);
+    await LW.tools("remove",{code:HT.code,secret:HT.secret});
+    for(const e of keep)await LW.tools("submit",{code:HT.code,secret:HT.secret,id:e.id,name:e.name,data:e.data}).catch(()=>{});
+    HT.played={};saveHT();doneSeen.clear();lastRank="";lastEs=keep;drawBoard([]);}
+  catch(e){alert("Löschen fehlgeschlagen: "+e.message);}
+  b.disabled=false;b.textContent="🗑 Rangliste löschen";};
 function drawBoard(es){
   const P={},key=n=>n.trim().toLowerCase();
   const add=(n,win,hits,done)=>{const k=key(n);if(!k)return;const o=P[k]||(P[k]={n:n.trim(),w:0,l:0,h:0,m:0});o.h+=hits;if(done){o.m++;win?o.w++:o.l++;}};
@@ -1857,7 +1868,7 @@ const qc=new URLSearchParams(location.search).get("code");
 paintTour();
 if(qc&&(!TOUR||TOUR.code!==qc.toUpperCase())){route();joinTour(qc);}else route();
 
-LW.help("Word Fighters – so geht's","Vokabel-Duell für zwei Spieler oder zwei Teams an EINEM Gerät.",LW.steps([["Spieler eintragen","Zwei Namen oder Teams – oder per 🎲 aus deiner Klasse losen."],["Wortpaket wählen","z. B. Technik & Beruf, Abi-Wortschatz – oder eigene Liste (englisch ; deutsch)."],["Aufstellung wählen","„iPad liegt“: Spieler sitzen sich gegenüber, die obere Hälfte steht auf dem Kopf. „Nebeneinander“: für Laptop/Beamer."],["Kämpfen!","Wer zuerst die richtige Übersetzung tippt, trifft. Falsch getippt = diese Runde gesperrt. Wer zuerst die eingestellten Treffer hat, gewinnt (K.O.)."]])+`<h3>🏆 Klassen-Turnier mit mehreren iPads</h3><ul><li><b>Du (Laptop/Beamer):</b> „👩‍🏫 Spielleitung öffnen“ → Code und QR-Code erscheinen.</li><li><b>Schüler-iPads:</b> QR-Code scannen oder Code eingeben → „Beitreten“. Jedes iPad bekommt ein Tier (z. B. 🦊 Fuchs). Die beiden Spieler tragen dort gleich ihre Namen für <b style="color:var(--p1)">Rot</b> und <b style="color:var(--p2)">Blau</b> ein – die erscheinen automatisch bei dir.</li><li><b>Du:</b> Wortpaket & Regeln wählen, Namen bei Bedarf ändern oder „🎲 Paarungen auslosen“ → <b>„▶ LOS!“</b> – alle iPads starten gleichzeitig.</li><li>Nach dem K.O. gehen die iPads zurück in den Warteraum. Neu auslosen → „▶ Nächste Runde“. Sieg = 3 Punkte, Treffer = 1 Punkt.</li></ul><h3>Ideen für den Unterricht</h3><ul><li><b>Wortschatz zu deinen Texten:</b> The Dragon, Doom Loop, Richard Prince, Romeo + Juliet und Analyse-Begriffe als eigene Pakete.</li><li><b>Team-Modus am Beamer:</b> zwei Teamkapitäne an Laptop/Tablet, die Teams rufen rein.</li><li><b>Wiederholung:</b> Nach dem K.O. zeigt eine Liste alle Wörter der Runde.</li></ul>`,true);
+LW.help("Word Fighters – so geht's","Vokabel-Duell für zwei Spieler oder zwei Teams an EINEM Gerät.",LW.steps([["Spieler eintragen","Zwei Namen oder Teams – oder per 🎲 aus deiner Klasse losen."],["Wortpaket wählen","z. B. Technik & Beruf, Abi-Wortschatz – oder eigene Liste (englisch ; deutsch)."],["Aufstellung wählen","„iPad liegt“: Spieler sitzen sich gegenüber, die obere Hälfte steht auf dem Kopf. „Nebeneinander“: für Laptop/Beamer."],["Kämpfen!","Wer zuerst die richtige Übersetzung tippt, trifft. Falsch getippt = diese Runde gesperrt. Wer zuerst die eingestellten Treffer hat, gewinnt (K.O.)."]])+`<h3>🏆 Klassen-Turnier mit mehreren iPads</h3><ul><li><b>Du (Laptop/Beamer):</b> „👩‍🏫 Spielleitung öffnen“ → Code und QR-Code erscheinen.</li><li><b>Schüler-iPads:</b> QR-Code scannen oder Code eingeben → „Beitreten“. Jedes iPad bekommt ein Tier (z. B. 🦊 Fuchs). Die beiden Spieler tragen dort gleich ihre Namen für <b style="color:var(--p1)">Rot</b> und <b style="color:var(--p2)">Blau</b> ein – die erscheinen automatisch bei dir.</li><li><b>Du:</b> Wortpaket & Regeln wählen, Namen bei Bedarf ändern oder „🎲 Paarungen auslosen“ → <b>„▶ LOS!“</b> – alle iPads starten gleichzeitig.</li><li>Nach dem K.O. gehen die iPads zurück in den Warteraum. Neu auslosen → „▶ Nächste Runde“. Sieg = 3 Punkte, Treffer = 1 Punkt.</li><li><b>Rematch:</b> Unter „Wörter &amp; Regeln“ stellst du ein, ob die Schüler nach dem K.O. sofort ein Rematch spielen dürfen oder warten, bis du die nächste Runde startest.</li><li><b>🗑 Rangliste löschen:</b> setzt Punkte und Kämpfe zurück – die iPads bleiben im Turnier.</li></ul><h3>Ideen für den Unterricht</h3><ul><li><b>Wortschatz zu deinen Texten:</b> The Dragon, Doom Loop, Richard Prince, Romeo + Juliet und Analyse-Begriffe als eigene Pakete.</li><li><b>Team-Modus am Beamer:</b> zwei Teamkapitäne an Laptop/Tablet, die Teams rufen rein.</li><li><b>Wiederholung:</b> Nach dem K.O. zeigt eine Liste alle Wörter der Runde.</li></ul>`,true);
 }
 </script>
 </body>
