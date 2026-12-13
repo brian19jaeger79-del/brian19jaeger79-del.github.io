@@ -15,6 +15,8 @@
  * SEIT DEZEMBER 2026: Die KI-Anweisungen stehen in den Webseiten (lib/lw-ai.js). Neue oder geänderte KI-Funktionen
  *   brauchen darum KEIN neues Einfügen dieses Scripts mehr – Claude erledigt das über GitHub.
  *   Kostenbremse: Script-Eigenschaft AI_DAILY_LIMIT (Standard 400 KI-Anfragen pro Tag).
+ *   Kontingente pro Aufgabe (z. B. „max. 30 Rückmeldungen“) stellen die Webseiten selbst ein (config.quota) – auch dafür
+ *   muss dieses Script nicht mehr geändert werden.
  * Listening Studio (Hörverstehen): funktioniert sofort mit dem ANTHROPIC_API_KEY.
  *   Optional für MP3-Dateien mit natürlichen Stimmen: Script-Eigenschaft GOOGLE_TTS_KEY = API-Schlüssel der
  *   Google „Cloud Text-to-Speech API“ (console.cloud.google.com → API aktivieren → Anmeldedaten → API-Schlüssel).
@@ -54,7 +56,7 @@ function doPost(e) {
     if (a === "audiofind") return out_(audioFind_(b));
     if (a === "tts") return out_(tts_(b));
     if (a === "ai") return out_(aiRelay_(b));
-    if (a === "ping") return out_({ ok: true, ai: true, v: 2 });
+    if (a === "ping") return out_({ ok: true, ai: true, v: 3 });
     return out_({ ok: false, error: "unknown action" });
   } catch (err) {
     return out_({ ok: false, error: String(err && err.message || err) });
@@ -79,7 +81,7 @@ function sh_(n) { return book_().getSheetByName(n); }
 function rows_(n) { var s = sh_(n), v = s.getDataRange().getValues(); return { s: s, v: v }; }
 function findSession_(code) {
   var r = rows_("sessions");
-  for (var i = 1; i < r.v.length; i++) if (String(r.v[i][0]) === code) return { row: i + 1, kind: r.v[i][1], secret: String(r.v[i][2]), config: JSON.parse(r.v[i][3] || "{}") };
+  for (var i = 1; i < r.v.length; i++) if (String(r.v[i][0]) === code) return { row: i + 1, code: code, kind: r.v[i][1], secret: String(r.v[i][2]), config: JSON.parse(r.v[i][3] || "{}") };
   return null;
 }
 function clean_(s, n) { return String(s == null ? "" : s).slice(0, n || 200); }
@@ -368,7 +370,7 @@ function aiFill_(t, cfg, secrets) {
 }
 function aiRelay_(b) {
   var system = String(b.system || ""), content = Array.isArray(b.content) ? b.content : [{ type: "text", text: String(b.content || "") }];
-  var ctx = b.ctx || null;
+  var ctx = b.ctx || null, qSess = null, taken = null;
   if (ctx) {
     if (ctx.kind === "write") {
       var s = allowed_(ctx), teacher = !!(ctx.secret && ctx.secret === s.secret), cfg = s.config || {}, stored = false;
@@ -379,6 +381,7 @@ function aiRelay_(b) {
         system = String(sv); stored = true;
       }
       system = aiFill_(system, cfg, teacher || stored);
+      if (!teacher) qSess = s;
     }
     else if (ctx.kind === "board") {
       var bs = findSession_(clean_(ctx.code, 10).toUpperCase());
@@ -387,6 +390,7 @@ function aiRelay_(b) {
       if (bs.config.noAI) throw new Error("KI-Funktionen sind auf diesem Board ausgeschaltet.");
       if (ctx.teacher && !bt) throw new Error("Kein Zugriff");
       if (ctx.check && !bt && bs.config.check === false) throw new Error("Der Sprachcheck ist ausgeschaltet.");
+      if (!bt) qSess = bs;
     } else throw new Error("Unbekannter Zusammenhang");
   }
   var chars = system.length, imgs = [];
@@ -398,9 +402,12 @@ function aiRelay_(b) {
   if (imgs.length) blocks = images_(imgs).concat(blocks);
   var max = Math.max(200, Math.min(AI_MAX_TOKENS, Number(b.maxTokens) || 3000));
   var tools = b.web ? [{ type: "web_search_20250305", name: "web_search", max_uses: Math.max(1, Math.min(6, Number(b.web) || 4)) }] : null;
-  aiBudget_();
-  if (b.json) return { ok: true, json: jsonAI_(system, blocks, max, tools) };
-  return { ok: true, text: claude_(system, blocks, max, tools) };
+  if (qSess) taken = quotaTake_(qSess, String(ctx.quota || ctx.prompt || (ctx.check ? "check" : "ai")).slice(0, 40));
+  try {
+    aiBudget_();
+    if (b.json) return { ok: true, json: jsonAI_(system, blocks, max, tools) };
+    return { ok: true, text: claude_(system, blocks, max, tools) };
+  } catch (err) { quotaGive_(taken); throw err; }
 }
 
 function images_(list) {
@@ -416,6 +423,42 @@ function allowed_(b) {
   if (!s || s.kind !== "write") throw new Error("Code nicht gefunden");
   if (s.config.closed) throw new Error("Diese Sitzung ist beendet.");
   return s;
+}
+
+/* Allgemeine Kontingente pro Sitzung/Aufgabe – von den Webseiten aus einstellbar, ohne dass dieses Script je wieder
+   geändert werden muss: config.quota = { "<schlüssel>": max, "*": max (alle KI-Anfragen zusammen) },
+   der Zählerstand steht in config.used. Zählt nur Anfragen ohne Lehrer-Schlüssel. Schlüssel = ctx.quota || ctx.prompt || "ai". */
+function quotaKeys_(cfg, key) {
+  var q = cfg && cfg.quota, ks = [];
+  if (!q || typeof q !== "object") return ks;
+  if (Number(q[key]) > 0) ks.push(key);
+  if (key !== "*" && Number(q["*"]) > 0) ks.push("*");
+  return ks;
+}
+function quotaTake_(s, key) {
+  if (!s || !quotaKeys_(s.config, key).length) return null;
+  var lock = LockService.getScriptLock(); lock.waitLock(15000);
+  try {
+    var f = findSession_(s.code) || s, c = f.config, ks = quotaKeys_(c, key), u = c.used && typeof c.used === "object" ? c.used : {};
+    ks.forEach(function (k) {
+      if ((Number(u[k]) || 0) >= Number(c.quota[k]))
+        throw new Error(key === "feedback" ? "All feedback for this task has been used up – please ask your teacher. (Alle Rückmeldungen für diese Aufgabe sind aufgebraucht.)"
+          : "Das Kontingent für diese Aufgabe ist aufgebraucht – bitte die Lehrkraft fragen. (Limit reached – please ask your teacher.)");
+    });
+    ks.forEach(function (k) { u[k] = (Number(u[k]) || 0) + 1; });
+    c.used = u; sh_("sessions").getRange(f.row, 4).setValue(JSON.stringify(c).slice(0, 45000));
+    if (f.kind === "board") bust_(f.code);
+    return { code: f.code, keys: ks };
+  } finally { lock.releaseLock(); }
+}
+function quotaGive_(t) {
+  if (!t) return;
+  var lock = LockService.getScriptLock(); lock.waitLock(15000);
+  try {
+    var f = findSession_(t.code); if (!f || !f.config.used) return;
+    t.keys.forEach(function (k) { f.config.used[k] = Math.max(0, (Number(f.config.used[k]) || 0) - 1); });
+    sh_("sessions").getRange(f.row, 4).setValue(JSON.stringify(f.config).slice(0, 45000));
+  } finally { lock.releaseLock(); }
 }
 
 function transcribe_(b) {
@@ -458,7 +501,9 @@ function feedback_(b) {
     '\nAnswer ONLY with JSON in exactly this shape:\n{"off_topic":false,"summary":"2 sentences overall impression","criteria":[{"label":"...","status":"green|yellow|red","comment":"1–2 sentences with a quote"}],' +
     '"strengths":["..."],"next_steps":["concrete step 1","step 2","step 3"],"errors":[{"wrong":"...","right":"...","rule":"..."}],' +
     '"model_sentence":"one improved model sentence based on the student\'s text","language_level":"e.g. B1+","grade":{"scale":"NP","value":"whole number 0–15","reason":"1 sentence"}}';
-  var j = jsonAI_(sys, [{ type: "text", text: "STUDENT TEXT:\n\n" + text }], 6000);
+  var taken = (b.secret && b.secret === s.secret) ? null : quotaTake_(s, "feedback"), j;
+  try { j = jsonAI_(sys, [{ type: "text", text: "STUDENT TEXT:\n\n" + text }], 6000); }
+  catch (err) { quotaGive_(taken); throw err; }
   j.words = text.split(/\s+/).filter(String).length;
   return { ok: true, feedback: j };
 }

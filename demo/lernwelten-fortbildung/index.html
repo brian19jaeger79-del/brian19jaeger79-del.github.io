@@ -61,6 +61,8 @@ h2{font:700 30px/1.2 Fraunces,serif;margin:34px 0 6px}
 .btn.ghost{background:transparent;color:var(--txt);border:1px solid var(--line);box-shadow:none}
 .btn.ghost::after{background:linear-gradient(100deg,transparent,rgba(255,211,107,.25),transparent)}
 .btn.ghost:hover{border-color:var(--gold);color:var(--gold);box-shadow:0 10px 22px -10px rgba(255,211,107,.5)}
+.btn.word{background:linear-gradient(90deg,#5b9bff,#2f6fe8);color:#fff;box-shadow:0 6px 16px -8px rgba(80,140,255,.7)}
+.btn.word:hover,.btn.word:focus-visible{box-shadow:0 12px 26px -8px rgba(80,140,255,.9),0 0 0 3px rgba(91,155,255,.3)}
 @media (prefers-reduced-motion:reduce){.btn::after{animation:none}}
 .warn{background:rgba(255,211,107,.1);border:1px dashed rgba(255,211,107,.5);border-radius:12px;padding:8px 12px;font-size:14px;color:#ffe7b0}
 /* Ablauf */
@@ -84,6 +86,8 @@ h2 small.opt{font:800 12px "Nunito Sans";letter-spacing:.15em;text-transform:upp
 .giftbox.shake{animation:shake .4s}@keyframes shake{25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
 .giftbox.pop .open{animation:popin .7s cubic-bezier(.2,1.4,.4,1)}@keyframes popin{from{transform:scale(.85);opacity:0}to{transform:none;opacity:1}}
 .cf{position:fixed;top:-20px;width:10px;height:14px;border-radius:3px;z-index:99;animation:cff linear forwards;pointer-events:none}@keyframes cff{to{top:105vh;margin-left:60px;transform:rotate(720deg)}}
+.files.stack{grid-template-columns:1fr;gap:18px}.files.stack .file{flex-direction:row}.files.stack .thumb{width:340px;height:auto;min-height:210px;flex:none;position:relative}.files.stack .thumb img{position:absolute;inset:0}.files.stack .thumb img.fit{object-fit:contain;object-position:center}.files.stack .fb{padding:20px 24px}.files.stack .btns{margin-top:auto}
+@media (max-width:700px){.files.stack .file{flex-direction:column}.files.stack .thumb{width:auto;height:190px;min-height:0}.files.stack .thumb img.fit{object-fit:cover;object-position:top}}
 @media (max-width:900px){.steps.five{grid-template-columns:1fr 1fr}.bgrid{grid-template-columns:1fr}.feat{grid-template-columns:repeat(3,1fr);order:2}.feat.r{order:3}.mid{order:1}.files{grid-template-columns:1fr 1fr}.steps{grid-template-columns:1fr 1fr}}
 @media (max-width:620px){.files.two,.steps.five{grid-template-columns:1fr}.feat{grid-template-columns:1fr 1fr}.files,.steps{grid-template-columns:1fr}}
 .zt{display:inline-block;margin-top:6px;color:var(--gold);font-weight:700;font-size:14px}code{font-family:ui-monospace,Consolas,monospace;background:rgba(0,0,0,.06);padding:1px 5px;border-radius:5px;font-size:.92em}
@@ -142,28 +146,29 @@ h2 small.opt{font:800 12px "Nunito Sans";letter-spacing:.15em;text-transform:upp
   <div class="soonbox" data-soon><div class="bow">🔒</div><div><h3>Noch etwas Geduld …</h3><p>Präsentation, Handout und Vorlagen-Paket gibt's ab dem <b>15. Dezember</b> – dann gehen wir das in der Fortbildung gemeinsam durch. Bis dahin reicht die Einrichtung oben. 🙂</p></div></div>
   <div data-later hidden>
   <p class="lede">Alles, was ihr in der Fortbildung braucht – zum Ansehen und Herunterladen.</p>
-  <div class="files">
+  <div class="files stack">
+    <article class="file must">
+      <div class="thumb zip">🗂️</div>
+      <div class="fb"><span class="tag">① Zuerst herunterladen · Vorlagen-Paket</span><h3>Vorlagen für Claude</h3>
+        <p>Vorlagen für Übungsseiten und Escape Rooms samt <b>einem</b> Google-Script für alles (Ranking, Lehrkraft-Ansicht &amp; Werkzeuge) und der Vorlage für euer Claude-Projekt.</p>
+        <div class="warn">💡 <b>Nicht entpacken!</b> Die ganze Zip-Datei einfach in den Claude-Chat ziehen – Claude holt sich daraus, was es braucht.</div>
+        <span class="size">ZIP · 230 KB</span>
+        <div class="btns"><a class="btn" href="Vorlagen-Paket.zip?v=20261213" download="Vorlagen-Paket.zip">⬇ Herunterladen</a><a class="btn word" href="Saetze-fuer-Claude.docx?v=20261213" download="Saetze-fuer-Claude.docx">⬇ 📝 Sätze für Claude (Word)</a></div>
+        <span class="size">Alle „Sag Claude“-Sätze der Fortbildung in der richtigen Reihenfolge – zum Kopieren und Einfügen.</span></div>
+    </article>
     <article class="file">
-      <div class="thumb"><img src="slide.jpg" alt="Titelfolie der Präsentation"></div>
-      <div class="fb"><span class="tag">Präsentation</span><h3>Eigene Lernwelten bauen</h3>
-        <p>Die Folien der Fortbildung: Teil A (Vorbereitung), Teil B (Übungsseite, ein Google-Script für alles, eure eigene Lerngalaxie, Claude dauerhaft einrichten), Teil C (KI-Rückmeldung) und ein Anhang für Interessierte.</p>
-        <span class="size">PowerPoint · 26 Folien · 450 KB</span>
-        <div class="btns"><a class="btn" href="Praesentation-Eigene-Lernwelten-bauen.pptx" download>⬇ Herunterladen</a></div></div>
+      <div class="thumb"><img class="fit" src="slide.jpg" alt="Titelfolie der Präsentation"></div>
+      <div class="fb"><span class="tag">② Präsentation</span><h3>Eigene Lernwelten bauen</h3>
+        <p>Die Folien der Fortbildung: Teil A (Vorbereitung), Teil B (GitHub verbinden, Übungsseite, ein Google-Script für alles, euer Escape Room, eure eigene Lerngalaxie, Claude dauerhaft einrichten), Teil C (KI-Rückmeldung) und ein Anhang für Interessierte.</p>
+        <span class="size">PowerPoint · 33 Folien · 4,8 MB</span>
+        <div class="btns"><a class="btn" href="Praesentation-Eigene-Lernwelten-bauen.pptx?v=20261213c" download="Praesentation-Eigene-Lernwelten-bauen.pptx">⬇ Herunterladen</a></div></div>
     </article>
     <article class="file">
       <div class="thumb"><img src="handout.jpg" alt="Erste Seite des Handouts"></div>
-      <div class="fb"><span class="tag">Handout</span><h3>Lernwelten selbst bauen</h3>
+      <div class="fb"><span class="tag">③ Handout</span><h3>Lernwelten selbst bauen</h3>
         <p>Die drei Stufen, die Sätze für Claude zum Nachsprechen, was ihr danach noch selbst macht, Datenschutz &amp; Hilfe und ein Anhang für Interessierte – zum Ausdrucken.</p>
         <span class="size">PDF · 4 Seiten · 790 KB</span>
         <div class="btns"><a class="btn" href="Handout-Lernwelten-selbst-bauen.pdf" target="_blank" rel="noopener">👀 Ansehen</a><a class="btn ghost" href="Handout-Lernwelten-selbst-bauen.pdf" download>⬇ Herunterladen</a></div></div>
-    </article>
-    <article class="file">
-      <div class="thumb zip">🗂️</div>
-      <div class="fb"><span class="tag">Vorlagen-Paket</span><h3>Vorlagen für Claude</h3>
-        <p>Vorlagen für Übungsseiten und Escape Rooms samt <b>einem</b> Google-Script für alles (Ranking, Lehrkraft-Ansicht &amp; Werkzeuge) und der Vorlage für euer Claude-Projekt.</p>
-        <div class="warn">💡 <b>Nicht entpacken!</b> Die ganze Zip-Datei einfach in den Claude-Chat ziehen – Claude holt sich daraus, was es braucht.</div>
-        <span class="size">ZIP · 210 KB</span>
-        <div class="btns"><a class="btn" href="Vorlagen-Paket.zip" download>⬇ Herunterladen</a></div></div>
     </article>
   </div>
   <div class="warn" style="margin-top:16px;padding:14px 18px;font-size:15px;line-height:1.5;background:rgba(110,231,170,.10);border:1px dashed rgba(110,231,170,.55);color:#dcfbe9">🚀 <b>Ab morgen: nur noch sagen, was ihr wollt.</b> Nach der Fortbildung erledigt Claude fast alles. Für euch bleibt:
@@ -172,7 +177,7 @@ h2 small.opt{font:800 12px "Nunito Sans";letter-spacing:.15em;text-transform:upp
       <li><b>Einmalig (in der Fortbildung erledigt):</b> GitHub verbinden · ein Google-Script einrichten · Claude-Projekt anlegen · Lehrkraft-Passwort ändern.</li>
       <li><b>Selten oder freiwillig:</b> KI-Schlüssel selbst ins Script eintragen (nie in den Chat) · Script neu einfügen nur, wenn Claude es ausdrücklich sagt.</li>
     </ul>
-    Kostenlos bis auf den freiwilligen KI-Schlüssel (Cent-Beträge, mit eingebauter Kostenbremse).</div>
+    GitHub und Google sind kostenlos. Claude geht auch gratis, mit Claude Pro (ca. 20 € im Monat) arbeitet ihr aber deutlich entspannter. Dazu höchstens der freiwillige KI-Schlüssel (Cent-Beträge, mit eingebauter Kostenbremse).</div>
   <div class="warn" style="margin-top:16px;padding:14px 18px;font-size:15px;line-height:1.5">🔡 <b>Wichtig: Groß- und Kleinschreibung.</b> GitHub unterscheidet groß und klein – ein falscher Großbuchstabe führt zu „404 – Seite nicht gefunden“. Darum gilt überall:
     <ul style="margin:6px 0 0 18px;padding:0">
       <li>Jede Seite heißt <code>index.html</code> – alles klein (nicht <code>Index.html</code>).</li>
@@ -183,12 +188,12 @@ h2 small.opt{font:800 12px "Nunito Sans";letter-spacing:.15em;text-transform:upp
     Am einfachsten legt Claude alles selbst an. Müsst ihr doch etwas abtippen: genau so, wie Claude es zeigt. Seite zeigt „404“? Screenshot an Claude.</div>
   </div>
 
-  <h2 id="bonus">🎁 B3: Eure eigene Lerngalaxie <span class="soon" data-soon>(wird am 15.12. freigeschaltet)</span></h2>
+  <h2 id="bonus">🎁 B4: Eure eigene Lerngalaxie <span class="soon" data-soon>(wird am 15.12. freigeschaltet)</span></h2>
   <div class="soonbox" data-soon><div class="bow">🎁</div><div><h3>Noch eingepackt …</h3><p>Das Geschenk gibt's in der Fortbildung – ab dem <b>15. Dezember</b> könnt ihr es hier mit dem Codewort auspacken.</p></div></div>
   <div class="giftbox" id="gift" data-later hidden>
     <div class="locked">
       <div class="bow">🎁</div>
-      <div><h3>Noch eingepackt …</h3><p>Das Geschenk gibt's in der Fortbildung (Schritt B3) – mit dem Codewort, das ihr dort bekommt.</p>
+      <div><h3>Noch eingepackt …</h3><p>Das Geschenk gibt's in der Fortbildung (Schritt B4) – mit dem Codewort, das ihr dort bekommt.</p>
         <form id="gf" class="gform"><input id="gc" placeholder="Codewort" autocomplete="off" aria-label="Codewort"><button class="btn" type="submit">Auspacken</button></form><div id="gerr" class="gerr"></div></div>
     </div>
     <div class="open" hidden>
@@ -198,9 +203,9 @@ h2 small.opt{font:800 12px "Nunito Sans";letter-spacing:.15em;text-transform:upp
           <div class="thumb zip">🪐</div>
           <div class="fb"><span class="tag">Vorlage</span><h3>Eure eigene Lerngalaxie</h3>
             <p>Über 20 Seiten: Escape Rooms, Grammatik-Trainer, Englisch-Werkzeuge mit Listening Studio, Timer, Ideen-Board, Arbeitsblatt-Werkstatt, Freiwilligen-Automat … Namen der Lernenden sind durch Fantasienamen ersetzt.</p>
-            <div class="warn">💡 <b>Nicht entpacken!</b> Zip in einen neuen Claude-Chat ziehen und sagen: „Hier ist meine Lerngalaxie-Vorlage. Mach daraus meine eigene Lerngalaxie und stell sie auf meiner GitHub-Seite online.“ Claude fragt dann zuerst nach dem Namen eurer Lerngalaxie, eurer Anrede, euren Fächern und eurem GitHub-Namen.</div>
+            <div class="warn">💡 <b>Nicht entpacken!</b> Zip in einen neuen Claude-Chat ziehen und sagen: „Hier ist meine Lerngalaxie-Vorlage. Mach daraus meine eigene Lerngalaxie – nimm meine Übungsseite und meinen Escape Room mit auf – und stell sie auf meiner GitHub-Seite online.“ Claude fragt dann zuerst nach dem Namen eurer Lerngalaxie, eurer Anrede, euren Fächern und eurem GitHub-Namen.</div>
             <span class="size">ZIP · 14 MB</span>
-            <div class="btns"><a class="btn" href="Lerngalaxie-Vorlage.zip?v=20261209" download="Lerngalaxie-Vorlage.zip">⬇ Herunterladen</a></div></div>
+            <div class="btns"><a class="btn" href="/lernwelten-fortbildung/Lerngalaxie-Vorlage.zip?v=20261213" download="Lerngalaxie-Vorlage.zip">⬇ Herunterladen</a></div></div>
         </article>
         <article class="file">
           <div class="thumb"><img src="bonus.jpg" alt="Bonus-Handout"></div>
@@ -221,12 +226,12 @@ h2 small.opt{font:800 12px "Nunito Sans";letter-spacing:.15em;text-transform:upp
   try{if(/[?&]vorschau=aus\b/.test(location.search))localStorage.removeItem("lw-fb-vorschau");else if(/[?&]vorschau\b/.test(location.search))localStorage.setItem("lw-fb-vorschau","1");pv=localStorage.getItem("lw-fb-vorschau")==="1";}catch(e){}
   if(Date.now()>=UNLOCK||pv){document.querySelectorAll("[data-soon]").forEach(function(x){x.remove();});document.querySelectorAll("[data-later]").forEach(function(x){x.hidden=false;});}
   /* Geschenk: öffnet mit dem Codewort aus der Fortbildung – nach dem 2. Termin automatisch */
-  var CODE="GALAXIE",OPEN_AFTER=new Date("2026-12-18T16:00:00+01:00"),g=document.getElementById("gift");
+  var CODES=["GALAXIS","GALAXIE"],OPEN_AFTER=new Date("2026-12-18T16:00:00+01:00"),g=document.getElementById("gift");
   var key="lw-fortbildung-geschenk";
   function open(anim){g.querySelector(".locked").hidden=true;var o=g.querySelector(".open");o.hidden=false;if(anim){g.classList.add("pop");confetti();}}
   try{if(localStorage.getItem(key)==="1"||Date.now()>OPEN_AFTER)open(false);}catch(e){if(Date.now()>OPEN_AFTER)open(false);}
   document.getElementById("gf").onsubmit=function(e){e.preventDefault();var v=document.getElementById("gc").value.trim().toUpperCase().replace(/\s+/g,"");
-    if(v===CODE){try{localStorage.setItem(key,"1");}catch(err){}open(true);}else{var er=document.getElementById("gerr");er.textContent="Hmm, das ist es noch nicht 🙂";g.classList.remove("shake");void g.offsetWidth;g.classList.add("shake");}};
+    if(CODES.indexOf(v)>=0){try{localStorage.setItem(key,"1");}catch(err){}open(true);}else{var er=document.getElementById("gerr");er.textContent="Hmm, das ist es noch nicht 🙂";g.classList.remove("shake");void g.offsetWidth;g.classList.add("shake");}};
   function confetti(){var c=["#ffd36b","#ff8fc8","#a78bff","#5fd0ff","#5ce1a8"];for(var i=0;i<90;i++){var d=document.createElement("i");d.className="cf";d.style.left=Math.random()*100+"vw";d.style.background=c[i%c.length];
     d.style.animationDuration=(2+Math.random()*2.5)+"s";d.style.animationDelay=(Math.random()*.6)+"s";d.style.transform="rotate("+Math.random()*360+"deg)";document.body.appendChild(d);setTimeout(function(x){return function(){x.remove();};}(d),5500);}}
 })();
