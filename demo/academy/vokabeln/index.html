@@ -462,7 +462,8 @@ function addXp(n) {
 
 /* ---------- Hintergrundmusik: derselbe Sphärenklang wie in der Lerngalaxie Academy, standardmäßig an ---------- */
 let ac = null, bus = null, verb = null, bgmTimers = [], bgmOn = false, duckT = 0;
-let bgmWanted = (() => { try { return localStorage.getItem("aca-voc-bgm") !== "0"; } catch (e) { return true; } })();
+/* immer automatisch an – Ausschalten gilt nur für diesen Besuch (Tab) */
+let bgmWanted = (() => { try { return sessionStorage.getItem("aca-voc-bgm") !== "0"; } catch (e) { return true; } })();
 function audioCtx() {
   if (!ac) {
     const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return null;
@@ -503,8 +504,10 @@ function stopBgm() { if (!bgmOn) return; bgmOn = false; bgmTimers.forEach(clearT
 function duck() { if (!bgmOn) return; const t = ac.currentTime; bus.gain.cancelScheduledValues(t); bus.gain.setValueAtTime(bus.gain.value, t); bus.gain.linearRampToValueAtTime(.18, t + .25);
   clearTimeout(duckT); duckT = setTimeout(() => { if (!bgmOn) return; const t2 = ac.currentTime; bus.gain.cancelScheduledValues(t2); bus.gain.setValueAtTime(bus.gain.value, t2); bus.gain.linearRampToValueAtTime(BGV, t2 + 1.2); }, 2600); }
 const paintBgm = () => ["bgmBtn", "bgmBtn2"].forEach((id) => { const b = $(id); if (!b) return; b.setAttribute("aria-pressed", bgmWanted); b.title = bgmWanted ? "Musik ausschalten" : "Musik einschalten"; b.querySelector(".ic").textContent = bgmWanted ? "🎵" : "🔇"; b.querySelector(".bl").textContent = bgmWanted ? "Musik an" : "Musik aus"; });
-["bgmBtn", "bgmBtn2"].forEach((id) => { $(id).onclick = (e) => { e.stopPropagation(); bgmWanted = !bgmWanted; try { localStorage.setItem("aca-voc-bgm", bgmWanted ? "1" : "0"); } catch (er) {} paintBgm(); bgmWanted ? startBgm() : stopBgm(); }; });
+["bgmBtn", "bgmBtn2"].forEach((id) => { $(id).onclick = (e) => { e.stopPropagation(); bgmWanted = !bgmWanted; try { sessionStorage.setItem("aca-voc-bgm", bgmWanted ? "1" : "0"); } catch (er) {} paintBgm(); bgmWanted ? startBgm() : stopBgm(); }; });
 paintBgm();
+/* sofort starten, wenn der Browser es erlaubt */
+if (bgmWanted) { try { const c = audioCtx(); if (c) { if (c.state === "running") startBgm(); else c.resume().then(() => { if (bgmWanted && c.state === "running") startBgm(); }).catch(() => {}); } } catch (e) {} }
 /* Browser erlauben Ton erst nach dem ersten Tippen – dann startet die Musik automatisch */
 { const go = (e) => { if (e && e.target && e.target.closest && e.target.closest("#bgmBtn, #bgmBtn2")) return; ["pointerdown", "keydown", "touchstart"].forEach((x) => removeEventListener(x, go, true)); if (bgmWanted) startBgm(); };
   ["pointerdown", "keydown", "touchstart"].forEach((x) => addEventListener(x, go, true)); }

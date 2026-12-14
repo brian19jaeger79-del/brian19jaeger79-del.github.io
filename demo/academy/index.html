@@ -281,7 +281,7 @@ footer .tip{display:inline-block;background:#fff;border-radius:18px;padding:12px
   <div class="ufo" aria-hidden="true">🛸</div>
   <div class="wrap">
     <div class="topbar">
-      <div class="snd"><button class="bgm" id="bgm" type="button" aria-pressed="false"><span class="eq" aria-hidden="true"><b></b><b></b><b></b></span>Sphärenklang</button><button class="sfx" id="sfx" type="button" aria-pressed="true">🔔 Effekte an</button></div>
+      <div class="snd"><button class="bgm" id="bgm" type="button" aria-pressed="true"><span class="eq" aria-hidden="true"><b></b><b></b><b></b></span>Sphärenklang</button><button class="sfx" id="sfx" type="button" aria-pressed="true">🔔 Effekte an</button></div>
       <div class="progwrap">
         <button class="prog" id="prog" type="button" aria-expanded="false" aria-controls="progPanel">
           <span class="shine" aria-hidden="true"></span><i class="spk" aria-hidden="true">✦</i><i class="spk" aria-hidden="true">✦</i><i class="spk" aria-hidden="true">✧</i><i class="spk" aria-hidden="true">✦</i><i class="spk" aria-hidden="true">✧</i>
@@ -557,7 +557,8 @@ new MutationObserver(qSurface).observe($("grid"), { childList: true }); paintSur
 
 /* Sphärenklang – fröhlich & leise: sanfte Dur-Klangwolken (C–G–Am–F) + helle Glöckchen (Pentatonik) */
 let ac = null, bus = null, verb = null, bgmTimers = [], bgmOn = false;
-let bgmWanted = (() => { try { return localStorage.getItem("aca-bgm") === "1"; } catch (e) { return false; } })();
+/* immer automatisch an – Ausschalten gilt nur für diesen Besuch (Tab) */
+let bgmWanted = (() => { try { return sessionStorage.getItem("aca-bgm") !== "0"; } catch (e) { return true; } })();
 const bgmBtn = $("bgm");
 function audioCtx() {
   if (!ac) {
@@ -595,11 +596,15 @@ function startBgm() {
 function stopBgm() { if (!bgmOn) return; bgmOn = false; bgmTimers.forEach(clearTimeout);
   const t = ac.currentTime; bus.gain.cancelScheduledValues(t); bus.gain.setValueAtTime(bus.gain.value, t); bus.gain.linearRampToValueAtTime(0, t + .8); }
 const paintBgm = () => bgmBtn.setAttribute("aria-pressed", bgmWanted);
-bgmBtn.onclick = () => { bgmWanted = !bgmWanted; try { localStorage.setItem("aca-bgm", bgmWanted ? "1" : "0"); } catch (e) {} paintBgm(); bgmWanted ? startBgm() : stopBgm(); };
+bgmBtn.onclick = () => { bgmWanted = !bgmWanted; try { sessionStorage.setItem("aca-bgm", bgmWanted ? "1" : "0"); } catch (e) {} paintBgm(); bgmWanted ? startBgm() : stopBgm(); };
 paintBgm();
-/* Browser erlauben Ton erst nach dem ersten Tippen – dann automatisch weiterspielen, wenn eingeschaltet */
-if (bgmWanted) { const go = () => { ["pointerdown", "keydown", "touchstart"].forEach((e) => removeEventListener(e, go, true)); if (bgmWanted) startBgm(); };
-  ["pointerdown", "keydown", "touchstart"].forEach((e) => addEventListener(e, go, true)); }
+/* Sphärenklang startet automatisch: sofort, wenn der Browser es erlaubt – sonst beim ersten Tippen/Klicken/Tastendruck */
+if (bgmWanted) { try { const c = audioCtx(); if (c) { if (c.state === "running") startBgm(); else c.resume().then(() => { if (bgmWanted && c.state === "running") startBgm(); }).catch(() => {}); } } catch (e) {} }
+{ const evs = ["pointerdown", "keydown", "touchstart", "click"];
+  const go = (e) => { if (e && e.target && e.target.closest && e.target.closest("#bgm")) return; evs.forEach((x) => removeEventListener(x, go, true)); if (bgmWanted) startBgm(); };
+  evs.forEach((x) => addEventListener(x, go, true)); }
+document.addEventListener("visibilitychange", () => { if (document.hidden) stopBgm(); else if (bgmWanted && ac) startBgm(); });
+addEventListener("pageshow", (e) => { if (e.persisted && bgmWanted) startBgm(); });
 addEventListener("pagehide", () => { if (bgmOn) stopBgm(); });
 
 /* QR-Code für den Beamer: …/academy/#qr */
