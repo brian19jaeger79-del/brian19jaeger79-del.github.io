@@ -71,6 +71,11 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--teal);bo
 .rc p{margin:0;color:var(--mut);font-size:14px}
 .rc .lic{font-size:12.5px}
 .rc .row{display:flex;flex-wrap:wrap;gap:8px;margin-top:auto}
+.ytopt{display:inline-flex;align-items:center;gap:8px;font-weight:800;font-size:14.5px;cursor:pointer;background:#fff;border:1px solid var(--line);border-radius:999px;padding:8px 14px}
+.ytopt input{width:18px;height:18px;accent-color:#e03b2f;margin:0}
+.yt{position:relative;width:100%;aspect-ratio:16/9;border-radius:12px;overflow:hidden;background:#000;margin-top:8px}
+.yt iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+.ythint{font-size:12.5px;margin:6px 0 0;opacity:.9}
 .paste{margin-top:10px;display:grid;gap:8px}
 .studio{display:grid;grid-template-columns:minmax(0,380px) minmax(0,1fr);gap:22px;margin-top:22px;align-items:start}
 .side{position:sticky;top:14px;display:grid;gap:14px}
@@ -251,6 +256,7 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--teal);bo
     </div>
     <div class="actions">
       <button class="btn t big" id="findBtn">🔎 Echte Aufnahme suchen</button>
+      <label class="ytopt" title="Die Suche schlägt zusätzlich passende YouTube-Videos vor – mit passendem Ausschnitt"><input type="checkbox" id="ytOpt"> ▶️ YouTube mit durchsuchen</label>
       <span class="or">oder</span>
       <button class="btn p big" id="makeBtn">✨ Eigenen Hörtext + Arbeitsblatt erstellen</button>
       <span class="or">oder</span>
@@ -283,7 +289,7 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--teal);bo
           <h3>🎧 Hörtext abspielen</h3>
           <div class="eq" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
           <div class="prow"><button class="pb main" id="play">▶ Abspielen</button><button class="pb" id="stop" title="Stopp">⏹</button><span id="ptime" style="margin-left:auto;font-weight:800;font-variant-numeric:tabular-nums"></span></div>
-          <div id="srcBox" hidden><p style="margin:10px 0 0;font-size:14px;opacity:.9">Original-Aufnahme beim Anbieter:</p><a class="btn sm" id="srcLink" target="_blank" rel="noopener" style="margin-top:4px">↗ Zur Aufnahme</a></div>
+          <div id="srcBox" hidden><p style="margin:10px 0 0;font-size:14px;opacity:.9">Original-Aufnahme beim Anbieter:</p><a class="btn sm" id="srcLink" target="_blank" rel="noopener" style="margin-top:4px">↗ Zur Aufnahme</a><div id="ytBox"></div></div>
           <div id="ttsBox">
             <label for="rate">Tempo <span id="rateV"></span></label><input type="range" id="rate" min="0.7" max="1.2" step="0.05" value="1">
             <div id="voices"></div>
@@ -323,7 +329,7 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--teal);bo
 
 <script src="/demo/lib/tools-config.js"></script>
 <script src="/demo/lib/qr.js"></script>
-<script src="/demo/lib/lw-kit.js?v=20261209"></script><script>LW.spell.mount({def:"en"});</script>
+<script src="/demo/lib/lw-kit.js?v=20261214"></script><script>LW.spell.mount({def:"en"});</script>
 <script>
 {
 const $ = id => document.getElementById(id);
@@ -389,31 +395,45 @@ async function call(action, payload, ms) {
   return LW.tools(action, payload, ms || 150000);
 }
 
+/* ---------- YouTube (nur abspielen/verlinken, kein Download) ---------- */
+function ytId(u) { const m = String(u || "").match(/(?:youtube\.com\/(?:watch\?(?:[^#]*&)?v=|embed\/|shorts\/|live\/)|youtu\.be\/)([\w-]{11})/); return m ? m[1] : ""; }
+function secs(t) { if (t == null || t === "") return 0; if (typeof t === "number") return Math.max(0, Math.round(t)); const p = String(t).trim().split(":").map(Number); return p.some(isNaN) ? 0 : p.reduce((a, b) => a * 60 + b, 0); }
+const mmss = s => Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0");
+const ytUrl = (id, st) => "https://www.youtube.com/watch?v=" + id + (st ? "&t=" + st + "s" : "");
+const ytT = u => { const m = String(u || "").match(/[?&#]t=(\d+)/); return m ? +m[1] : 0; };
+const ytEmbed = (id, st, en) => `<div class="yt"><iframe src="https://www.youtube-nocookie.com/embed/${id}?rel=0${st ? "&start=" + st : ""}${en > st ? "&end=" + en : ""}" title="YouTube-Video" allow="encrypted-media; picture-in-picture; fullscreen" allowfullscreen loading="lazy"></iframe></div>`;
+$("ytOpt").checked = !!F.yt;
+$("ytOpt").onchange = () => { F.yt = $("ytOpt").checked; saveForm(); };
+
 /* ---------- A) Echte Aufnahme suchen ---------- */
 $("findBtn").onclick = async () => {
   formErr(""); if (!F.topic.trim()) { formErr("Bitte zuerst ein Thema eintragen."); $("topic").focus(); return; }
-  busy("Suche passende Aufnahmen …", "Die KI durchsucht BBC Learning English, VOA, British Council & Co. (ca. 30–60 Sekunden)");
+  busy("Suche passende Aufnahmen …", F.yt ? "Die KI durchsucht BBC Learning English, VOA, British Council & Co. und YouTube (ca. 40–90 Sekunden)" : "Die KI durchsucht BBC Learning English, VOA, British Council & Co. (ca. 30–60 Sekunden)");
   try {
-    const j = await call("audiofind", { topic: F.topic, level: F.level, minutes: F.minutes, audience: audience() + (F.field ? ", " + F.field : "") });
+    const j = await call("audiofind", { topic: F.topic, level: F.level, minutes: F.minutes, audience: audience() + (F.field ? ", " + F.field : ""), youtube: !!F.yt });
     showFound(j.results || []);
   } catch (e) { formErr(e.message === "unknown action" ? "Dein Apps Script ist noch nicht aktualisiert – siehe „So geht's“ (Schritt 1)." : /web_search|web search/i.test(e.message) ? "Die Websuche ist in deiner Claude Console noch nicht freigeschaltet (Settings → Privacy → Web search). Eigener Hörtext funktioniert trotzdem." : "Suche fehlgeschlagen: " + e.message); }
   busy();
 };
 function showFound(list) {
   $("foundSec").hidden = false;
+  list.forEach(r => { r._id = ytId(r.url); r._st = secs(r.start); r._en = secs(r.end); if (r._en && r._en <= r._st) r._en = 0; });
   $("res").innerHTML = list.length ? list.map((r, i) => `<article class="rc">
     <span class="src">${esc(r.source || "")}</span><h4>${esc(r.title || "Aufnahme")}</h4>
-    <div class="tags">${r.minutes ? `<span>⏱ ca. ${esc(r.minutes)} min</span>` : ""}${r.level ? `<span>${esc(r.level)}</span>` : ""}<span>${r.transcript ? "📜 mit Transkript" : "ohne Transkript"}</span></div>
+    <div class="tags">${r._id ? `<span>▶️ YouTube${r.channel ? " · " + esc(r.channel) : ""}</span>` : ""}${r._id && (r._st || r._en) ? `<span>✂️ Ausschnitt ${mmss(r._st)}–${r._en ? mmss(r._en) : "Ende"}</span>` : ""}${r.minutes ? `<span>⏱ ca. ${esc(r.minutes)} min</span>` : ""}${r.level ? `<span>${esc(r.level)}</span>` : ""}<span>${r.transcript ? "📜 mit Transkript" : "ohne Transkript"}</span></div>
     <p>${esc(r.summary_de || "")}</p>${r.license_de ? `<p class="lic">ℹ️ ${esc(r.license_de)}</p>` : ""}
-    <div class="row"><a class="btn sm t" href="${esc(safeUrl(r.url))}" target="_blank" rel="noopener">↗ Anhören / öffnen</a>${r.mp3 ? `<a class="btn sm" href="${esc(safeUrl(r.mp3))}" target="_blank" rel="noopener">⬇ MP3</a>` : ""}<button class="btn sm p" data-ws="${i}">📝 Arbeitsblatt dazu</button></div>
-    <div class="paste" id="paste${i}" hidden><label class="l" for="tx${i}">Transkript einfügen <small>(auf der Seite des Anbieters markieren, kopieren, hier einfügen)</small></label><textarea id="tx${i}" placeholder="Transkript hier einfügen …"></textarea><button class="btn p" data-go="${i}">✨ Arbeitsblatt erstellen</button></div>
+    <div class="row">${r._id ? `<button class="btn sm t" data-yt="${i}">▶️ Hier abspielen</button><a class="btn sm" href="${esc(ytUrl(r._id, r._st))}" target="_blank" rel="noopener">↗ Auf YouTube</a>` : `<a class="btn sm t" href="${esc(safeUrl(r.url))}" target="_blank" rel="noopener">↗ Anhören / öffnen</a>`}${r.mp3 ? `<a class="btn sm" href="${esc(safeUrl(r.mp3))}" target="_blank" rel="noopener">⬇ MP3</a>` : ""}<button class="btn sm p" data-ws="${i}">📝 Arbeitsblatt dazu</button></div>
+    <div id="ytp${i}" hidden></div><div class="paste" id="paste${i}" hidden><label class="l" for="tx${i}">Transkript einfügen <small>${r._id ? `(bei YouTube unter „…mehr“ → „Transkript anzeigen“ kopieren${r._st || r._en ? ` – nur den Teil ${mmss(r._st)}–${r._en ? mmss(r._en) : "Ende"}` : ""})` : "(auf der Seite des Anbieters markieren, kopieren, hier einfügen)"}</small></label><textarea id="tx${i}" placeholder="Transkript hier einfügen …"></textarea><button class="btn p" data-go="${i}">✨ Arbeitsblatt erstellen</button></div>
   </article>`).join("") : `<p class="empty">Leider nichts Passendes gefunden. Versuch ein allgemeineres Thema – oder lass einen eigenen Hörtext erstellen.</p>`;
   $("res").onclick = async e => {
+    const y = e.target.closest("[data-yt]"); if (y) { const r = list[+y.dataset.yt], box = $("ytp" + y.dataset.yt); if (!box.innerHTML) box.innerHTML = ytEmbed(r._id, r._st, r._en); box.hidden = !box.hidden; y.textContent = box.hidden ? "▶️ Hier abspielen" : "✕ Player schließen"; return; }
     const w = e.target.closest("[data-ws]"); if (w) { const p = $("paste" + w.dataset.ws); p.hidden = !p.hidden; if (!p.hidden) $("tx" + w.dataset.ws).focus(); return; }
     const g = e.target.closest("[data-go]"); if (!g) return; const i = +g.dataset.go, r = list[i], tx = $("tx" + i).value.trim();
-    if (tx.split(/\s+/).length < 40) return toast("Bitte das Transkript einfügen (mindestens ein paar Sätze).");
+    const txc = tx.replace(/^\s*\d{1,2}:\d{2}(:\d{2})?\s*$/gm, "").replace(/^\s*\d{1,2}:\d{2}(:\d{2})?\s+/gm, "").trim();
+    if (txc.split(/\s+/).length < 40) return toast("Bitte das Transkript einfügen (mindestens ein paar Sätze).");
     const set = { id: "s" + Date.now().toString(36), at: Date.now(), title: r.title || F.topic, situation: "", intro_de: r.summary_de || "", level: F.level, minutes: r.minutes || F.minutes,
-      speakers: [], script: splitTranscript(tx), source: { name: r.source || "", url: safeUrl(r.url), title: r.title || "" }, form: Object.assign({}, F) };
+      speakers: [], script: splitTranscript(txc.replace(/\n{2,}/g, "\n")), source: { name: r._id ? (r.channel ? "YouTube · " + r.channel : "YouTube") : (r.source || ""), url: r._id ? ytUrl(r._id, r._st) : safeUrl(r.url), title: r.title || "", start: r._st || 0, end: r._en || 0 }, form: Object.assign({}, F) };
+    if (r._id) set.link = set.source.url;
     await makeTasks(set);
   };
   $("foundSec").scrollIntoView({ behavior: "smooth", block: "start" });
@@ -469,6 +489,8 @@ let CUR = null, VIEW = "ws", edited = null;
 function openStudio() {
   $("studio").hidden = false; $("stTitle").textContent = CUR.title || "Dein Hörverstehen";
   $("srcBox").hidden = !(CUR.source && CUR.source.url); if (CUR.source && CUR.source.url) $("srcLink").href = CUR.source.url;
+  { const id = CUR.source ? ytId(CUR.source.url) : "", st = id ? (CUR.source.start || ytT(CUR.source.url)) : 0, en = id ? (CUR.source.end || 0) : 0;
+    $("ytBox").innerHTML = id ? ytEmbed(id, st, en) + (st || en ? `<p class="ythint">✂️ Spielt nur den Ausschnitt ${mmss(st)}–${en ? mmss(en) : "Ende"}. Nur hören statt sehen: Beamer kurz ausschalten.</p>` : `<p class="ythint">Nur hören statt sehen: Beamer kurz ausschalten.</p>`) : ""; }
   $("ttsBox").hidden = !!CUR.source; $("newScript").hidden = !!CUR.source;
   $("exBar").hidden = CUR.mode !== "exam";
   if (CUR.mode === "exam") { $("exVer").value = CUR.version || ""; $("exLink").value = CUR.link || ""; $("exImgDel").hidden = !CUR.img; }
@@ -753,6 +775,7 @@ drawSets();
 const HELP = `<h3>So entsteht ein Hörverstehen</h3>
 <ol><li><b>Einstellungen:</b> Thema, Klasse, Niveau (A1–C2), Länge, Sprechrollen, Akzent, Aufgabentypen und Gesamtpunkte wählen.</li>
 <li><b>Echte Aufnahme suchen:</b> Die KI sucht passende, frei verfügbare Aufnahmen (z. B. BBC Learning English, VOA, British Council). Anhören/Herunterladen beim Anbieter, dann „📝 Arbeitsblatt dazu“ → Transkript von der Seite kopieren und einfügen.</li>
+<li><b>▶️ YouTube mit durchsuchen:</b> Haken neben „Echte Aufnahme suchen“ setzen. Dann schlägt die KI auch passende YouTube-Videos vor (bevorzugt Lern-Kanäle) – bei längeren Videos mit passendem Ausschnitt. Abgespielt wird direkt im Studio über den YouTube-Player, der Link bzw. QR-Code auf dem Blatt startet genau beim Ausschnitt. Ein Herunterladen der Tonspur gibt es bewusst nicht (YouTube erlaubt das nicht) – für reines Hörverstehen einfach den Beamer ausschalten.</li>
 <li><b>…oder eigenen Hörtext erstellen:</b> Die KI schreibt einen neuen, passenden Hörtext und direkt das Arbeitsblatt dazu.</li>
 <li><b>Fertig:</b> Arbeitsblatt, Lösung mit Punkten, Notenschlüssel (Oberstufe: Notenpunkte, sonst Noten 1–6) und Transkript. „✏️ Direkt bearbeiten“ ändert Texte vor dem Drucken. „🖨️ Drucken / PDF“ oder „📄 Word“.</li>
 <li><b>🎓 Klausur:</b> Unter „Format“ auf „Klausur (Prüfungsformat)“ stellen. Dann entstehen nummerierte Aufgaben im Wechsel Ankreuzen · Lückentext · Notizen-Tabelle mit Punkten, Namenszeile, „Before you listen“ und ein Erwartungshorizont (Lösung, Bewertungshinweis, Transkriptstelle) samt Notenschlüssel. Im Studio oben: Version (A/B …), Link zur Aufnahme (wird als Link + QR-Code gedruckt) und optional ein Titelbild. Für YouTube-Videos & Co.: „📎 Eigene Aufnahme“ → Link und Transkript einfügen.</li>

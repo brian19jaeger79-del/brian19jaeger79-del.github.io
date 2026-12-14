@@ -198,8 +198,12 @@
         "VOA Learning English (public domain), British Council LearnEnglish / LearnEnglish Teens, Randall's ESL Cyber Listening Lab, ELLLO, official podcast pages). " +
         "NEVER suggest YouTube downloaders, converters or pirated copies. Prefer recordings that come with a transcript. " +
         "Match topic, CEFR level (" + level + ") and length (about " + min + " minutes, roughly 50–200 % is fine). Give 3–6 results; only real pages you found, with the exact page URL. " +
-        'Answer ONLY with JSON: {"results":[{"title":"...","source":"e.g. BBC Learning English","url":"page url","mp3":"direct mp3 url if visible, else empty","minutes":4,"level":"B1","transcript":true,"summary_de":"1 Satz Inhalt","license_de":"kurz: Nutzung im Unterricht laut Anbieter"}]}';
-      const j = await json(sys, "Topic: " + S(b.topic, 400) + (b.audience ? "\nClass: " + S(b.audience, 200) : ""), 3500, { web: 6 }, 180000);
+        (b.youtube ? "ALSO search YouTube (site:youtube.com) and include 2–4 suitable YouTube videos among the results – prefer learner and quality channels (BBC Learning English, VOA Learning English, British Council, TED-Ed, TED, BBC News, CNN 10, official channels of companies, universities or institutions). " +
+          "For YouTube results: url = the normal watch URL (https://www.youtube.com/watch?v=ID) exactly as found, source = \"YouTube\", channel = channel name, mp3 = empty (never link downloaders or converters). " +
+          "If the video is clearly longer than needed and a suitable self-contained part is identifiable (e.g. from chapters or the description), give start and end as \"m:ss\" for an excerpt of about " + min + " minutes and set minutes to the excerpt length; otherwise leave start/end empty. " +
+          "transcript = true if YouTube captions/transcript are likely available. " : "") +
+        'Answer ONLY with JSON: {"results":[{"title":"...","source":"e.g. BBC Learning English","channel":"","url":"page url","mp3":"direct mp3 url if visible, else empty","start":"","end":"","minutes":4,"level":"B1","transcript":true,"summary_de":"1 Satz Inhalt","license_de":"kurz: Nutzung im Unterricht laut Anbieter"}]}';
+      const j = await json(sys, "Topic: " + S(b.topic, 400) + (b.audience ? "\nClass: " + S(b.audience, 200) : ""), b.youtube ? 4500 : 3500, { web: 6 }, 180000);
       return { ok: true, results: (j.results || []).slice(0, 8) };
     },
   };
