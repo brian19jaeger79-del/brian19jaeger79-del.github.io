@@ -243,7 +243,7 @@
   LW.chooser = (o) => '<div class="lw-choose"><button id="lwT"><big>👩‍🏫</big><b>' + o.t + "</b><span>" + o.ts + '</span></button><button id="lwS"><big>🎒</big><b>' + o.s + "</b><span>" + o.ss + "</span></button></div>";
 
   /* Rechtschreibprüfung: Sprache wählbar (Deutsch / Englisch).
-     LW.spell.mount({def:"en"})  → kleiner Umschalter unten links, gilt für alle Textfelder der Seite
+     LW.spell.mount({def:"en"})  → kleiner Umschalter unten rechts (über „So geht’s“), gilt für alle Textfelder der Seite
      LW.spell.set("de")          → Sprache setzen (z. B. aus der Einstellung der Lehrkraft)
      LW.spell.select(id, val)    → <select> für Formulare der Lehrkraft
      Hinweis: Der Browser prüft nur Sprachen, deren Wörterbuch auf dem Gerät installiert ist. */
@@ -265,7 +265,7 @@
     const mount = (o) => {
       o = o || {};
       const css = document.createElement("style");
-      css.textContent = ".lw-spell{position:fixed;left:82px;bottom:22px;z-index:9990;border:0;border-radius:999px;padding:8px 14px;background:rgba(27,38,56,.86);color:#fff;font:600 13.5px system-ui,-apple-system,sans-serif;cursor:pointer;box-shadow:0 6px 18px rgba(0,0,0,.25);transition:transform .15s}.lw-spell:hover{transform:translateY(-2px)}.lw-spell b{font-weight:800}@media print{.lw-spell{display:none}}";
+      css.textContent = ".lw-spell{position:fixed;right:max(16px,env(safe-area-inset-right));bottom:calc(max(16px,env(safe-area-inset-bottom)) + 58px);z-index:9990;border:0;border-radius:999px;padding:8px 14px;background:rgba(27,38,56,.86);color:#fff;font:600 13.5px system-ui,-apple-system,sans-serif;cursor:pointer;box-shadow:0 6px 18px rgba(0,0,0,.25);transition:transform .15s}.lw-spell:hover{transform:translateY(-2px)}.lw-spell b{font-weight:800}body:not(:has(.lw-help-btn)) .lw-spell{bottom:max(16px,env(safe-area-inset-bottom))}@media print{.lw-spell{display:none}}";
       document.head.appendChild(css);
       btn = document.createElement("button"); btn.type = "button"; btn.className = "lw-spell";
       btn.onclick = () => set(lang === "de" ? "en" : "de", true);
