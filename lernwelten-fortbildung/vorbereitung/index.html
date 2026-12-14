@@ -282,7 +282,9 @@ ol.mini{margin:8px 0 0;padding-left:22px;color:var(--txt);font-size:15.5px}ol.mi
 </div>
 <script>
 (function(){
-  var KEY="lw-vorbereitung",st={s:0,ck:{},rv:{},z:{}};try{st=Object.assign(st,JSON.parse(localStorage.getItem(KEY)||"{}"));}catch(e){}
+  var KEY="lw-vorbereitung",st={s:0,ck:{},rv:{},z:{}};
+  /* Testlink ?neu: Fortschritt in diesem Browser zurücksetzen – wie beim ersten Besuch */
+  try{if(/[?&]neu\b/.test(location.search)){localStorage.removeItem(KEY);history.replaceState(null,"",location.pathname);}}catch(e){}try{st=Object.assign(st,JSON.parse(localStorage.getItem(KEY)||"{}"));}catch(e){}
   st.rv=st.rv||{};st.z=st.z||{};
   var steps=[].slice.call(document.querySelectorAll(".step")),dots=[].slice.call(document.querySelectorAll("#dots button")),need=["claude","github","google"];
   function save(){try{localStorage.setItem(KEY,JSON.stringify(st));}catch(e){}}
