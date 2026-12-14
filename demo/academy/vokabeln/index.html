@@ -164,7 +164,16 @@
 @keyframes shake{20%,60%{transform:translateX(-10px)}40%,80%{transform:translateX(10px)}}
 .opt.right{animation:pop .4s}@keyframes pop{50%{transform:scale(1.05)}}
 .opt.wrong{animation:shake .4s}
-.sheet:not([hidden]){animation:up .3s cubic-bezier(.2,1.2,.4,1)}@keyframes up{from{transform:translateY(100%)}}
+.sheet:not([hidden]){animation:up .3s cubic-bezier(.2,1.2,.4,1)}@keyframes up{from{transform:translateY(14px);opacity:0}}
+/* Aktionsleiste: fester Platz direkt unter der Übung */
+.stage{min-height:min(385px,55vh);padding-bottom:6px!important}
+.sheet{position:static!important;max-width:720px;width:calc(100% - 2*max(4vw,16px));margin:4px auto 40px;border:2px solid var(--line)!important;border-radius:22px;padding:14px 16px!important;box-shadow:0 10px 26px rgba(22,40,74,.1);background:#fff}
+.sheet .in{max-width:none!important;gap:12px!important}
+.sheet .msg:empty{display:none}
+.sheet .msg:empty~.btn{flex:1;width:100%}
+.sheet .btn{min-width:200px!important;padding:15px 26px;font-size:18px}
+.sheet .btn[disabled]{background:#e6dfd2;color:#8b8577;opacity:1}
+@media(max-width:600px){.sheet .btn{flex:1;min-width:0!important}}
 .sheet .ico{width:58px;height:58px;border-radius:50%;display:grid;place-items:center;font-size:30px;flex:none;color:#fff;animation:pop .5s}
 .sheet.good .ico{background:#21915b}.sheet.bad .ico{background:#d14b3d}.sheet.typo .ico{background:#d98b0b}
 .sheet .msg .sol{display:inline-block;font:700 24px/1.2 var(--serif);color:var(--navy);margin-top:2px}
@@ -182,14 +191,39 @@
 .pkbar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:4px 0 6px}
 .pkbar .testb{margin-left:auto;box-shadow:0 6px 16px rgba(185,135,79,.35)}
 .btn.homeb{background:#2f6fdb;color:#fff;box-shadow:0 6px 16px rgba(47,111,219,.3)}.btn.homeb:hover{background:#255cc0}
-@media(max-width:600px){.hero2{grid-template-columns:1fr}.mascot{display:none}.cont .btn{margin-left:0;width:100%}.pkbar .testb{margin-left:0;width:100%}.wl div{grid-template-columns:auto 1fr;}.wl div .lvl{display:none}.match .opt{font-size:15px}}
+/* ===== alles Klickbare schimmert leicht ===== */
+.btn,.pill,.favb,.spk,.stbtn,.favtile,.chip{position:relative;overflow:hidden}
+.btn::after,.pill::after,.favb::after,.spk::after,.stbtn::after,.favtile::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;background:linear-gradient(110deg,transparent 30%,rgba(255,255,255,.6) 48%,rgba(255,255,255,.15) 55%,transparent 68%);transform:translateX(-130%);animation:glint 4.2s ease-in-out infinite}
+.btn:nth-child(2n)::after,.pill:nth-child(2n)::after,.stbtn:nth-child(2n)::after{animation-delay:.7s}
+.btn:nth-child(3n)::after,.favb::after{animation-delay:1.4s}
+@keyframes glint{0%,50%{transform:translateX(-130%)}80%,100%{transform:translateX(130%)}}
+.btn,.pill,.favb,.stbtn,.favtile{transition:transform .15s,box-shadow .2s,background .2s}
+.btn:hover,.pill:hover,.favb:hover,.stbtn:hover{transform:translateY(-2px);box-shadow:0 8px 18px rgba(22,40,74,.15)}
+.btn.gold{box-shadow:0 4px 14px rgba(185,135,79,.3)}
+.spk{animation:spkglow 2.6s ease-in-out infinite;transition:transform .15s}
+.spk:hover{transform:scale(1.12)}
+@keyframes spkglow{0%,100%{box-shadow:0 2px 6px rgba(22,40,74,.12),0 0 0 0 rgba(216,173,116,.55)}50%{box-shadow:0 2px 6px rgba(22,40,74,.12),0 0 0 7px rgba(216,173,116,0)}}
+.stbtn{cursor:pointer;font-family:var(--f)}
+.stbtn:hover{border-color:var(--bronze2)}
+.cont .btn{animation:btnpulse 2.4s ease-in-out infinite}
+@keyframes btnpulse{50%{transform:scale(1.05);box-shadow:0 0 0 8px rgba(226,176,113,.25)}}
+/* Weiterüben + Merkliste nebeneinander */
+.toprow{display:grid;grid-template-columns:minmax(0,1fr) 190px;gap:12px;margin:16px 0;align-items:stretch}
+.toprow .cont{margin:0}
+.favtile{border:0;border-radius:24px;padding:14px 16px;cursor:pointer;font:inherit;text-align:left;display:flex;flex-direction:column;justify-content:center;gap:2px;color:#5a3708;background:linear-gradient(145deg,#ffe2b3,#f2b66a);box-shadow:0 14px 30px rgba(185,135,79,.3)}
+.favtile:hover{transform:translateY(-3px) rotate(-1deg)}
+.favtile .fi{font-size:30px;line-height:1;animation:flo 3.5s ease-in-out infinite}
+.favtile b{font:700 19px/1.15 var(--serif);color:#4a2c05}
+.favtile small{font-weight:800;opacity:.85}
+@media (prefers-reduced-motion:reduce){.btn::after,.pill::after,.favb::after,.spk::after,.stbtn::after,.favtile::after,.spk,.cont .btn,.favtile .fi{animation:none!important}}
+@media(max-width:600px){.toprow{grid-template-columns:1fr}.hero2{grid-template-columns:1fr}.mascot{display:none}.cont .btn{margin-left:0;width:100%}.pkbar .testb{margin-left:0;width:100%}.wl div{grid-template-columns:auto 1fr;}.wl div .lvl{display:none}.match .opt{font-size:15px}}
 </style>
 </head>
 <body>
 <div class="sky" id="sky" aria-hidden="true"></div>
 <div class="wrap">
   <div class="top"><a class="back" href="/demo/academy/#skills" id="backLink">← Galaxy Academy</a>
-    <div class="stats"><span class="stat" id="stStreak" title="Tage am Stück geübt">🔥 0</span><span class="stat" id="stXp" title="Tagesziel">⭐ 0/30 <span class="bar"><i></i></span></span><span class="stat" id="stWords" title="sicher gelernte Wörter">🧠 0</span><button class="pill" id="sfxBtn" type="button">🔔</button></div></div>
+    <div class="stats"><span class="stat" id="stStreak" title="Tage am Stück geübt">🔥 0</span><button class="stat stbtn" id="stXp" type="button" title="Tagesziel & Aussprache einstellen">⭐ 0/30 <span class="bar"><i></i></span></button><span class="stat" id="stWords" title="sicher gelernte Wörter">🧠 0</span><button class="stat stbtn" id="stVoice" type="button" title="Aussprache: British oder American">🇬🇧 British</button><button class="pill" id="sfxBtn" type="button">🔔</button></div></div>
 
   <!-- ================= START ================= -->
   <section id="vHome">
@@ -206,8 +240,6 @@
       <div id="packList"></div>
     </div>
 
-    <div class="box" id="favBox"></div>
-
     <div class="box listenbox">
       <h2>🎧 Hör-Training</h2>
       <p class="muted small" style="margin:0">Der Computer spricht ein englisches Wort vor – du wählst aus, welches Wort du gehört hast. Nur hier gibt es Ton, also am besten mit Kopfhörern.</p>
@@ -221,12 +253,6 @@
       <div class="packs" id="ownList"></div>
     </div>
 
-    <details class="help"><summary>⚙️ Einstellungen</summary>
-      <label class="lab">Tagesziel</label><div class="chips" id="goalChips"></div>
-      <label class="lab">Lernrichtung</label><div class="chips dirChips"></div>
-      <label class="lab">Aussprache (nur wenn du auf 🔊 tippst)</label><div class="chips" id="voiceChips"></div>
-      <p class="muted small">Dein Fortschritt wird nur auf diesem Gerät gespeichert. Auf einem anderen Gerät fängst du neu an.</p>
-    </details>
   </section>
 
   <!-- ================= THEMA ================= -->
@@ -249,8 +275,8 @@
 <div id="play" hidden>
   <div class="ptop"><button class="xbtn" id="quit" type="button" aria-label="Beenden">✕</button><div class="pprog"><i id="pbar"></i></div><span class="combo" id="combo"></span></div>
   <div class="stage" id="stage"></div>
+  <div class="sheet" id="sheet" hidden><div class="in"><div class="msg" id="sheetMsg"></div><button class="btn" id="sheetBtn" type="button">Weiter</button></div></div>
 </div>
-<div class="sheet" id="sheet" hidden><div class="in"><div class="msg" id="sheetMsg"></div><button class="btn" id="sheetBtn" type="button">Weiter</button></div></div>
 
 <div class="dlg" id="dlg" hidden><div class="box" id="dlgBox"></div></div>
 
@@ -346,13 +372,15 @@ function home() {
   if (d.length) h += `<div class="cont"><div><b>🔁 ${d.length} ${d.length === 1 ? "Wort wartet" : "Wörter warten"} auf Wiederholung</b><br><span>Kurz wiederholen, damit nichts vergessen wird.</span></div><button class="btn gold" type="button" data-go="due">Jetzt wiederholen</button></div>`;
   else if (lp) h += `<div class="cont"><div><b>▶ Weiter mit ${esc(lp.label)}</b><br><span>${seenN(lp.id, lp.w)} von ${lp.w.length} Wörtern kennengelernt · Fortschritt ${pct(lp.id, lp.w)} %</span></div><button class="btn gold" type="button" data-go="last">Weiterüben</button></div>`;
   else h += `<div class="cont"><div><b>👋 Willkommen an Bord!</b><br><span>Tipp: Starte mit einem Thema unten. Jede Lektion dauert nur 2–3 Minuten.</span></div></div>`;
-  $("contBox").innerHTML = h;
+  const fn = favItems().length;
+  $("contBox").innerHTML = `<div class="toprow">${h}<button class="favtile" type="button" id="favTile"><span class="fi">🔖</span><b>Meine Merkliste</b><small>${fn ? fn + (fn === 1 ? " Wort" : " Wörter") : "noch leer"}</small></button></div>`;
+  $("favTile").onclick = () => { S.tap(); favDlg(); };
   const card = (id, i) => { const p = pack(id); const b = ST.best[id], m = String(p.label).match(/^(\S+)\s+(.*)$/), c = COLORS[(i || 0) % COLORS.length], sn = seenN(id, p.w);
     return `<button class="pk" type="button" data-pk="${id}" style="--pc:${c};--pbg:${c}22">${b != null ? `<span class="best">🏅 ${b} %</span>` : ""}<span class="pe">${esc(m ? m[1] : "📘")}</span><b>${esc(m ? m[2] : p.label)}</b><small>${p.w.length} Wörter${sn ? ` · <span class="seen">${sn} gelernt</span>` : ""} · ${pct(id, p.w)} %</small><div class="pbar"><i style="width:${Math.max(pct(id, p.w), sn ? 3 : 0)}%"></i></div></button>`; };
   const used = new Set(VOC_GROUPS.flatMap((g) => g[1]));
   const extra = Object.keys(VOC_PACKS).filter((k) => !used.has(k));
   $("packList").innerHTML = VOC_GROUPS.map(([t, ks], i) => `<p class="gtitle">${esc(t)}</p><div class="packs">${ks.filter((k) => VOC_PACKS[k]).concat(i === 0 ? extra : []).map((k, j) => card(k, i * 3 + j)).join("")}</div>`).join("");
-  favBox(); listenSel();
+  listenSel();
   $("ownList").innerHTML = OWN.length ? OWN.map((o, j) => card(o.id, j + 2)).join("") : '<p class="muted" style="grid-column:1/-1;margin:0">Noch keine eigenen Themen. Leg oben los!</p>';
 }
 document.addEventListener("click", (e) => {
@@ -360,19 +388,22 @@ document.addEventListener("click", (e) => {
   const g = e.target.closest("[data-go]"); if (!g) return;
   if (g.dataset.go === "due") startLesson("_due", null); else if (g.dataset.go === "last") openPack(ST.lastPk);
 });
-function favBox() {
+function favDlg() {
   const f = favItems();
-  $("favBox").innerHTML = `<h2>🔖 Meine Merkliste${f.length ? " (" + f.length + ")" : ""}</h2>` + (f.length
+  dlg(`<h2>🔖 Meine Merkliste${f.length ? " (" + f.length + ")" : ""}</h2>` + (f.length
     ? `<p class="muted small" style="margin:0">Wörter, die du dir mit 🔖 gemerkt hast – aus allen Themen.</p>
-      <div class="row" style="margin-top:12px;flex-wrap:wrap;gap:8px"><button class="btn gold" type="button" id="fvGo">▶ Merkliste üben</button><button class="btn" type="button" id="fvTest">📝 Test</button><button class="btn ghost" type="button" id="fvOwn">➕ Als eigenes Thema speichern</button><button class="btn ghost" type="button" id="fvClr">🧹 Liste leeren</button></div>
-      <div class="favlist">${f.map((x) => `<span><b>${esc(x.w[0])}</b> ${esc(x.w[1])}<button type="button" data-unfav="${esc(key(x.pk, x.w))}" title="aus der Merkliste nehmen">✕</button></span>`).join("")}</div>`
-    : '<p class="muted" style="margin:0">Noch leer. Tippe beim Üben auf <b>🔖 Merken</b>, wenn dir ein Wort schwerfällt – dann sammelst du hier deine persönlichen Problemwörter.</p>');
+      <div class="row" style="margin-top:12px;gap:8px"><button class="btn gold" type="button" id="fvGo">▶ Merkliste üben</button><button class="btn" type="button" id="fvTest">📝 Test</button><button class="btn ghost" type="button" id="fvListen">🎧 Hören</button></div>
+      <div class="favlist">${f.map((x) => `<span><b>${esc(x.w[0])}</b> ${esc(x.w[1])}<button type="button" data-unfav="${esc(key(x.pk, x.w))}" title="aus der Merkliste nehmen">✕</button></span>`).join("")}</div>
+      <div class="row" style="margin-top:14px;gap:8px"><button class="btn ghost" type="button" id="fvOwn">➕ Als eigenes Thema speichern</button><button class="btn ghost" type="button" id="fvClr">🧹 Liste leeren</button><button class="btn ghost" type="button" id="fvX">Schließen</button></div>`
+    : '<p class="muted">Noch leer. Tippe beim Üben auf <b>🔖 Merken</b>, wenn dir ein Wort schwerfällt – dann sammelst du hier deine persönlichen Problemwörter.</p><div class="row"><button class="btn ghost" type="button" id="fvX">Schließen</button></div>'));
+  $("fvX").onclick = () => { closeDlg(); if (!$("vHome").hidden) home(); };
   if (!f.length) return;
-  $("fvGo").onclick = () => startLesson("_fav", null);
+  $("fvGo").onclick = () => { closeDlg(); startLesson("_fav", null); };
   $("fvTest").onclick = () => testSetup("_fav", null);
+  $("fvListen").onclick = () => { closeDlg(); startListen("_fav"); };
   $("fvOwn").onclick = () => { S.tap(); editor({ id: "", l: "Meine schwierigen Wörter", e: "🔖", w: [] }, f.map((x) => x.w)); };
-  $("fvClr").onclick = async () => { if (!(await ask("Merkliste leeren?", "Alle " + f.length + " gemerkten Wörter werden aus der Merkliste genommen. Dein Lernstand bleibt erhalten.", "Ja, leeren"))) return; ST.fav = []; save(); favBox(); };
-  $("favBox").querySelector(".favlist").onclick = (e) => { const b = e.target.closest("[data-unfav]"); if (!b) return; toggleFav(b.dataset.unfav); S.tap(); favBox(); };
+  $("fvClr").onclick = async () => { if (!(await ask("Merkliste leeren?", "Alle " + f.length + " gemerkten Wörter werden aus der Merkliste genommen. Dein Lernstand bleibt erhalten.", "Ja, leeren"))) return favDlg(); ST.fav = []; save(); home(); favDlg(); };
+  $("dlgBox").querySelector(".favlist").onclick = (e) => { const b = e.target.closest("[data-unfav]"); if (!b) return; toggleFav(b.dataset.unfav); S.tap(); favDlg(); };
 }
 function listenSel() {
   const ids = allPackIds(), f = favItems().length;
@@ -887,12 +918,23 @@ const obs = new MutationObserver(() => { const o = OWN.find((x) => x.id === PK);
 obs.observe($("pkTitle"), { childList: true });
 
 /* ---------- Einstellungen ---------- */
-$("goalChips").innerHTML = GOALS.map((g) => `<button class="chip" type="button" data-g="${g}" aria-pressed="${ST.goal === g}">${g} XP ${g === 20 ? "· locker" : g === 50 ? "· normal" : "· ehrgeizig"}</button>`).join("");
-$("goalChips").onclick = (e) => { const b = e.target.closest(".chip"); if (!b) return; ST.goal = +b.dataset.g; save(); stats(); $("goalChips").querySelectorAll(".chip").forEach((c) => c.setAttribute("aria-pressed", c === b)); };
-$("voiceChips").innerHTML = [["en-GB", "🇬🇧 British"], ["en-US", "🇺🇸 American"]].map(([v, t]) => `<button class="chip" type="button" data-vc="${v}" aria-pressed="${ST.voice === v}">${t}</button>`).join("");
-$("voiceChips").insertAdjacentHTML("afterend", '<button class="pill" type="button" id="voiceTry" style="margin-top:8px">🔊 Stimme anhören</button>');
-$("voiceChips").onclick = (e) => { const b = e.target.closest(".chip"); if (!b) return; ST.voice = b.dataset.vc; save(); S.tap(); $("voiceChips").querySelectorAll(".chip").forEach((c) => c.setAttribute("aria-pressed", c === b)); };
-$("voiceTry").onclick = () => say("Hello, cadet! Welcome on board.");
+const VOICES = [["en-GB", "🇬🇧 British"], ["en-US", "🇺🇸 American"]];
+const paintVoice = () => { $("stVoice").textContent = (VOICES.find((v) => v[0] === ST.voice) || VOICES[0])[1]; };
+$("stVoice").onclick = () => { ST.voice = ST.voice === "en-GB" ? "en-US" : "en-GB"; save(); paintVoice(); S.tap(); toast("Aussprache: " + (ST.voice === "en-GB" ? "🇬🇧 British English" : "🇺🇸 American English")); };
+paintVoice();
+function settingsDlg() {
+  const xp = ST.xp[today()] || 0;
+  dlg(`<h2>⭐ Tagesziel & Aussprache</h2><p class="muted" style="margin:0">Heute: <b>${xp} XP</b> ${xp >= ST.goal ? "· Tagesziel geschafft 🎉" : "· noch " + (ST.goal - xp) + " XP bis zum Ziel"}</p>
+    <label class="lab">Tagesziel</label><div class="chips" id="goalChips">${GOALS.map((g) => `<button class="chip" type="button" data-g="${g}" aria-pressed="${ST.goal === g}">${g} XP ${g === 20 ? "· locker" : g === 50 ? "· normal" : "· ehrgeizig"}</button>`).join("")}</div>
+    <label class="lab">Aussprache (nur wenn du auf 🔊 tippst)</label><div class="chips" id="voiceChips">${VOICES.map(([v, t]) => `<button class="chip" type="button" data-vc="${v}" aria-pressed="${ST.voice === v}">${t}</button>`).join("")}<button class="pill" type="button" id="voiceTry">🔊 Stimme anhören</button></div>
+    <p class="muted small" style="margin-top:14px">Dein Fortschritt wird nur auf diesem Gerät gespeichert. Auf einem anderen Gerät fängst du neu an.</p>
+    <div class="row"><button class="btn gold" type="button" id="setX">Fertig</button></div>`);
+  $("goalChips").onclick = (e) => { const b = e.target.closest(".chip"); if (!b) return; ST.goal = +b.dataset.g; save(); stats(); S.tap(); $("goalChips").querySelectorAll(".chip").forEach((c) => c.setAttribute("aria-pressed", c === b)); };
+  $("voiceChips").onclick = (e) => { const b = e.target.closest("[data-vc]"); if (!b) return; ST.voice = b.dataset.vc; save(); paintVoice(); S.tap(); $("voiceChips").querySelectorAll("[data-vc]").forEach((c) => c.setAttribute("aria-pressed", c === b)); };
+  $("voiceTry").onclick = () => say("Hello, cadet! Welcome on board.");
+  $("setX").onclick = closeDlg;
+}
+$("stXp").onclick = () => { S.tap(); settingsDlg(); };
 
 /* ---------- Start ---------- */
 /* aus der Lerngalaxie geöffnet (…/vokabeln/?lg) → Zurück führt dorthin (Lernende leitet warp-in.js trotzdem in die Academy) */
