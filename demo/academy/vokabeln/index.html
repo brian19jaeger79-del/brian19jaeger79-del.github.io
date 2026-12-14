@@ -1069,7 +1069,9 @@ $("newTxt").onclick = () => {
   const left = ACA.left("vocab"); let pics = [];
   const ch = (name, opts) => `<div class="chips" data-tx="${name}">${opts.map(([v, t]) => `<button class="chip" type="button" data-v="${v}" aria-pressed="${String(TXF[name]) === String(v)}">${t}</button>`).join("")}</div>`;
   dlg(`<h2>📄 Vokabeln aus einem Text</h2><p class="muted" style="margin:0">Sachtext, Kurzgeschichte, Zeitungsartikel … Die KI sucht die Wörter heraus, die du daraus lernen solltest. Heute noch <b>${left}</b> ${left === 1 ? "Liste" : "Listen"} auf diesem Gerät.</p>
-    <div class="txtsrc"><label class="lab" for="txT">Text einfügen</label><textarea id="txT" maxlength="15000" placeholder="Text hier hineinkopieren …"></textarea></div>
+    <label class="lab">Datei hochladen (Word oder PDF)</label>
+    <label class="btn ghost camb">📎 Word- oder PDF-Datei auswählen<input type="file" id="txD" accept=".docx,.pdf,.txt,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document,text/plain" hidden></label><span class="muted small" id="txDi" style="margin-left:8px"></span>
+    <div class="txtsrc"><label class="lab" for="txT">… oder Text einfügen</label><textarea id="txT" maxlength="15000" placeholder="Text hier hineinkopieren …"></textarea></div>
     <label class="lab">… oder Seiten fotografieren / hochladen</label>
     <label class="btn ghost camb">📷 Foto aufnehmen oder auswählen<input type="file" id="txF" accept="image/*" multiple hidden></label>
     <span class="muted small" style="margin-left:8px">bis zu 4 Seiten</span><div class="thumbs" id="txP"></div>
@@ -1085,6 +1087,41 @@ $("newTxt").onclick = () => {
     for (const f of fs) { try { pics.push(await LW.shrink(f, 1800)); } catch (er) { toast(er.message); } }
     if (e.target.files && pics.length >= 4) toast("Maximal 4 Seiten");
     paintPics(); S.pop();
+  };
+  /* Word / PDF: Text herauslesen und ins Textfeld setzen; eingescannte PDFs werden als Bilder (max. 4 Seiten) mitgeschickt */
+  const loadLib = (src, test) => test() ? Promise.resolve() : new Promise((ok, no) => { const sc = document.createElement("script"); sc.src = src; sc.onload = () => test() ? ok() : no(new Error("lib")); sc.onerror = () => no(new Error("lib")); document.head.append(sc); });
+  const PDFJS = "https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/";
+  $("txD").onchange = async (e) => {
+    const f = e.target.files[0]; e.target.value = ""; if (!f) return;
+    const n = (f.name || "").toLowerCase(), info = $("txDi");
+    info.textContent = "⏳ " + f.name + " wird gelesen …";
+    try {
+      let txt = "";
+      if (/\.docx$/.test(n)) {
+        await loadLib("https://cdn.jsdelivr.net/npm/mammoth@1.8.0/mammoth.browser.min.js", () => !!window.mammoth);
+        txt = (await mammoth.extractRawText({ arrayBuffer: await f.arrayBuffer() })).value;
+      } else if (/\.pdf$/.test(n) || f.type === "application/pdf") {
+        await loadLib(PDFJS + "pdf.min.js", () => !!window.pdfjsLib);
+        pdfjsLib.GlobalWorkerOptions.workerSrc = PDFJS + "pdf.worker.min.js";
+        const pdf = await pdfjsLib.getDocument({ data: new Uint8Array(await f.arrayBuffer()) }).promise, pages = [];
+        for (let k = 1; k <= pdf.numPages; k++) { const tc = await (await pdf.getPage(k)).getTextContent(); let t = "";
+          tc.items.forEach((it) => { t += it.str; if (it.hasEOL) t += "\n"; else if (it.str && !/\s$/.test(it.str)) t += " "; });
+          pages.push(t.replace(/[ \t]+\n/g, "\n").replace(/ {2,}/g, " ").trim()); }
+        txt = pages.filter(Boolean).join("\n\n");
+        if (txt.replace(/\s/g, "").length < 40) { /* eingescannt: Seiten als Bilder */
+          txt = ""; const max = Math.min(pdf.numPages, 4 - pics.length);
+          for (let k = 1; k <= max; k++) { const pg = await pdf.getPage(k), vp0 = pg.getViewport({ scale: 1 }), sc = Math.min(2, 1800 / Math.max(vp0.width, vp0.height)), vp = pg.getViewport({ scale: sc });
+            const c = document.createElement("canvas"); c.width = vp.width; c.height = vp.height; await pg.render({ canvasContext: c.getContext("2d"), viewport: vp }).promise; pics.push(c.toDataURL("image/jpeg", .82)); }
+          paintPics(); info.textContent = "📷 " + f.name + ": eingescannte Seiten erkannt – " + max + (max === 1 ? " Seite wird" : " Seiten werden") + " als Bild gelesen."; S.pop(); return;
+        }
+      } else if (/\.doc$/.test(n)) { throw new Error("Alte .doc-Dateien gehen leider nicht. Bitte in Word als .docx speichern oder den Text hineinkopieren.");
+      } else if (/\.txt$/.test(n) || /^text\//.test(f.type)) { txt = await f.text();
+      } else throw new Error("Bitte eine Word-Datei (.docx) oder ein PDF auswählen.");
+      txt = txt.replace(/\n{3,}/g, "\n\n").trim();
+      if (!txt) throw new Error("In der Datei wurde kein Text gefunden.");
+      const cut = txt.length > 15000; $("txT").value = txt.slice(0, 15000);
+      info.textContent = "✅ " + f.name + " geladen (" + txt.split(/\s+/).length + " Wörter" + (cut ? ", gekürzt auf den Anfang" : "") + ")"; S.pop();
+    } catch (er) { info.textContent = ""; toast(er.message === "lib" ? "Die Lese-Hilfe konnte nicht geladen werden – bitte Internet prüfen." : (er.message || "Datei konnte nicht gelesen werden.")); S.bad(); }
   };
   $("txN").onclick = closeDlg;
   $("txGo").onclick = async () => {
