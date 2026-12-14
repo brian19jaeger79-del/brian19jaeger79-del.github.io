@@ -33,7 +33,7 @@ header::after{content:"";position:absolute;left:-5%;right:-5%;bottom:-60px;heigh
 .cloud::before,.cloud::after{content:"";position:absolute;background:inherit;border-radius:50%}
 .cloud::before{width:44px;height:44px;left:18px;top:-20px}.cloud::after{width:30px;height:30px;left:52px;top:-12px}
 @keyframes cloud{from{translate:-200px 0}to{translate:calc(100vw + 200px) 0}}
-.topbar{position:relative;z-index:3;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.topbar{position:relative;z-index:3;display:flex;justify-content:flex-end;align-items:center;gap:12px;flex-wrap:wrap}
 .badge{display:inline-flex;align-items:center;gap:8px;font-weight:800;font-size:14px;color:var(--navy);background:rgba(255,255,255,.7);border:1px solid rgba(22,40,74,.1);border-radius:99px;padding:7px 14px;backdrop-filter:blur(6px)}
 .sfx{border:1px solid rgba(22,40,74,.15);background:rgba(255,255,255,.75);color:var(--navy);border-radius:99px;padding:8px 14px;font:800 14px "Nunito Sans",system-ui,sans-serif;cursor:pointer}
 .sfx[aria-pressed=false]{opacity:.65}
@@ -47,7 +47,7 @@ h1 em{font-style:italic;background:linear-gradient(100deg,#b9874f 0%,#e2a55a 30%
 h1 .h1a{display:block;font-size:clamp(30px,4.3vw,52px);line-height:1.05;letter-spacing:-.01em}
 h1 em{display:block;font-size:clamp(64px,10vw,124px);line-height:.98;padding:0 .08em .06em 0;margin-left:-.02em}
 /* Fortschritt oben rechts */
-.progwrap{position:relative;margin-left:auto}
+.progwrap{position:relative}
 .prog{display:inline-flex;align-items:center;gap:10px;border:1px solid rgba(185,135,79,.35);background:rgba(255,255,255,.85);color:var(--navy);border-radius:99px;padding:5px 16px 5px 6px;cursor:pointer;backdrop-filter:blur(6px);box-shadow:0 6px 18px rgba(22,40,74,.08);font-family:"Nunito Sans",system-ui,sans-serif;transition:transform .15s}
 .prog:hover{transform:translateY(-1px)}
 .prog .ring{width:42px;height:42px}
@@ -66,6 +66,20 @@ h1 em{display:block;font-size:clamp(64px,10vw,124px);line-height:.98;padding:0 .
 .pp-bar{height:9px;border-radius:99px;background:#f1ebe0;overflow:hidden;margin-top:4px}
 .pp-bar i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#d8ad74,#f2b84b);transition:width 1s ease-out}
 .pp-note{margin:12px 0 0;font-size:12.5px;color:var(--mut);line-height:1.45}
+.pp-note b{color:var(--navy);font-weight:900}
+/* Glitzer: Knopf schimmert und funkelt, damit man sieht, dass man ihn antippen kann */
+.prog{position:relative;overflow:visible;animation:progGlow 2.8s ease-in-out infinite}
+@keyframes progGlow{0%,100%{box-shadow:0 6px 18px rgba(22,40,74,.08),0 0 0 0 rgba(242,184,75,0)}50%{box-shadow:0 6px 18px rgba(22,40,74,.08),0 0 18px 4px rgba(242,184,75,.45)}}
+.prog .shine{position:absolute;inset:0;border-radius:inherit;overflow:hidden;pointer-events:none}
+.prog .shine::before{content:"";position:absolute;top:-20%;bottom:-20%;width:40%;left:-60%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.95),rgba(255,226,170,.6),transparent);transform:skewX(-20deg);animation:sweep 3.6s ease-in-out infinite}
+@keyframes sweep{0%,55%{left:-60%}100%{left:130%}}
+.prog .spk{position:absolute;pointer-events:none;color:#f2b84b;font-size:13px;line-height:1;text-shadow:0 0 6px rgba(255,210,120,.9);animation:spk 2.4s ease-in-out infinite}
+.prog .spk:nth-of-type(1){top:-9px;left:14px}
+.prog .spk:nth-of-type(2){top:-7px;right:8px;font-size:10px;animation-delay:-.8s;color:#ffd28f}
+.prog .spk:nth-of-type(3){bottom:-8px;right:30px;font-size:11px;animation-delay:-1.5s}
+.prog .spk:nth-of-type(4){bottom:-6px;left:-4px;font-size:9px;animation-delay:-2s;color:#c9b6f7}
+.prog .spk:nth-of-type(5){top:40%;right:-10px;font-size:10px;animation-delay:-.4s;color:#9fc8ee}
+@keyframes spk{0%,100%{opacity:0;transform:scale(.3) rotate(0)}40%,60%{opacity:1;transform:scale(1) rotate(45deg)}}
 .tags span.done{background:#3ec28f;color:#fff}
 .sub{margin:0 0 20px;font-size:18px;color:#34435e;max-width:32em}
 .search{position:relative;display:block;width:min(100%,420px)}
@@ -258,6 +272,7 @@ footer .tip{display:inline-block;background:#fff;border-radius:18px;padding:12px
       <div class="snd"><button class="bgm" id="bgm" type="button" aria-pressed="false"><span class="eq" aria-hidden="true"><b></b><b></b><b></b></span>Sphärenklang</button><button class="sfx" id="sfx" type="button" aria-pressed="true">🔔 Effekte an</button></div>
       <div class="progwrap">
         <button class="prog" id="prog" type="button" aria-expanded="false" aria-controls="progPanel">
+          <span class="shine" aria-hidden="true"></span><i class="spk" aria-hidden="true">✦</i><i class="spk" aria-hidden="true">✦</i><i class="spk" aria-hidden="true">✧</i><i class="spk" aria-hidden="true">✦</i><i class="spk" aria-hidden="true">✧</i>
           <svg class="ring" viewBox="0 0 44 44" aria-hidden="true"><circle cx="22" cy="22" r="18" class="rb"/><circle cx="22" cy="22" r="18" class="rf" id="progRing"/><text x="22" y="26.5" text-anchor="middle">🪐</text></svg>
           <span class="pt"><small>Galaxie bereist</small><b id="progPct">0 %</b></span>
         </button>
@@ -265,13 +280,12 @@ footer .tip{display:inline-block;background:#fff;border-radius:18px;padding:12px
           <p class="pp-h">🚀 Dein Reisetagebuch</p>
           <p class="pp-sum" id="progSum"></p>
           <div id="progRows"></div>
-          <p class="pp-note">Eine Mission gilt als <b>bereist</b>, wenn du mindestens 2 Minuten darin unterwegs warst. Jede Mission zählt gleich viel. Gespeichert wird nur auf diesem Gerät.</p>
+          <p class="pp-note">Eine Mission gilt als <b>bereist</b>, wenn du mindestens <b>5 Minuten</b> darin unterwegs warst. Jede Mission zählt gleich viel. Gespeichert wird nur auf diesem Gerät.</p>
         </div>
       </div>
     </div>
     <div class="hero">
       <div>
-        <p class="hello"><i>👋</i> Welcome aboard, cadet!</p>
         <h1><span class="h1a">Herrn Jaegers Lerngalaxie</span> <em>Academy</em></h1>
         <p class="sub">Deine Trainingsbasis für Englisch: Escape Rooms, Grammatik, Abi-Training und Listening. Such dir eine Mission aus – und los geht’s!</p>
         <label class="search"><input id="q" type="search" placeholder="Suchen, z. B. Simple Past oder Cartoon" autocomplete="off" aria-label="Suchen">

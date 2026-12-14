@@ -167,7 +167,7 @@
   window.LWWarp = { go: go };
 })();
 
-/* Lerngalaxie Academy – Reisetagebuch: Wer mindestens 2 Minuten auf einer Seite unterwegs war (Tab sichtbar),
+/* Lerngalaxie Academy – Reisetagebuch: Wer mindestens 5 Minuten auf einer Seite unterwegs war (Tab sichtbar),
    bekommt sie als „bereist“ eingetragen (localStorage „aca-progress“, nur auf diesem Gerät).
    Die Academy-Startseite zeigt daraus oben rechts „Galaxie bereist: … %“. */
 (function () {
@@ -177,7 +177,7 @@
     var K = "aca-progress", read = function () { try { return JSON.parse(localStorage.getItem(K) || "{}") || {}; } catch (e) { return {}; } };
     if (read()[p]) return;
     var t = 0, iv = setInterval(function () {
-      if (document.hidden) return; t += 5; if (t < 120) return;
+      if (document.hidden) return; t += 5; if (t < 300) return;
       clearInterval(iv); var o = read(); if (!o[p]) { o[p] = Date.now(); try { localStorage.setItem(K, JSON.stringify(o)); } catch (e) {} }
     }, 5000);
   } catch (e) {}
