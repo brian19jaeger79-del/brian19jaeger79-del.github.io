@@ -1,0 +1,327 @@
+<!DOCTYPE html>
+<html lang="de">
+<head><meta name="robots" content="noindex"><script src="/demo/demo-mode.js"></script><script src="/demo/warp-in.js?v=6"></script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>DEMO · Text Analysis Trainer · Galaxy Academy</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght,SOFT@9..144,600;9..144,700,100&family=Nunito+Sans:opsz,wght@6..12,400;6..12,700;6..12,800;6..12,900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/demo/academy/academy.css?v=1">
+<style>
+.paper{background:#fffdf8;border:1px solid var(--line);border-radius:18px;padding:18px 18px 18px 8px;font:16px/1.75 Georgia,"Times New Roman",serif;color:#1e2533;max-height:520px;overflow:auto}
+.paper .hd{padding-left:52px;margin-bottom:10px}
+.paper .hd b{display:block;font:700 22px/1.25 var(--serif);color:var(--navy)}
+.paper .hd span{font:14px var(--f);color:var(--mut)}
+.ln{display:grid;grid-template-columns:44px 1fr;gap:8px;white-space:pre-wrap}
+.ln.par{height:.7em}
+.ln i{font:12px/1.75 var(--f);font-style:normal;color:#a59a86;text-align:right;user-select:none}
+.taskline{margin:12px 0 0;padding:12px 14px;border-radius:14px;background:#16284a;color:#fff;font-weight:700}
+.taskline b{color:#f2c58a}
+.station.active{border-color:var(--bronze)}
+.quiz .sent{font:20px/1.5 Georgia,serif;background:#fffdf8;border:1px solid var(--line);border-radius:16px;padding:16px 18px;margin:10px 0}
+.quiz .ans{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:8px}
+.quiz .ans button{border:2px solid var(--line);background:#fff;border-radius:14px;padding:12px;font:800 16px var(--f);cursor:pointer;color:var(--navy);text-align:left}
+.quiz .ans button.r{border-color:#2fa56c;background:#e7f6ee}
+.quiz .ans button.w{border-color:#e07a6d;background:#ffeceb}
+.quiz .stat{display:flex;gap:14px;flex-wrap:wrap;font-weight:900;color:var(--navy)}
+.peel{display:grid;gap:10px}
+.peel div{display:grid;grid-template-columns:42px 1fr;gap:10px;align-items:start}
+.peel b{display:grid;place-items:center;width:42px;height:42px;border-radius:12px;color:#fff;font:900 20px var(--f)}
+.peel textarea{min-height:64px}
+.gl{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:10px}
+.gl div{background:#fff;border:1px solid var(--line);border-radius:14px;padding:10px 14px}
+.gl b{color:var(--navy)}
+.gl em{color:#5a6a85}
+.srcTabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:6px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top"><a class="back" href="/demo/academy/#abi">← Galaxy Academy</a><span class="pill" id="left"></span></div>
+  <h1>📰 Text Analysis <em>Trainer</em></h1>
+  <p class="lede">Trainiere die Analyse wie im Abi: These formulieren, Stilmittel erkennen, PEEL-Absätze schreiben – und am Ende eine ganze Analyse. Zu jedem Schritt bekommst du eine Rückmeldung.</p>
+
+  <!-- Text wählen -->
+  <section class="box" id="srcBox">
+    <h2>1 · Choose your text</h2>
+    <div class="srcTabs chips" id="srcTabs">
+      <button class="chip" data-m="gen" aria-pressed="true">✨ Neuen Übungstext erstellen</button>
+      <button class="chip" data-m="own" aria-pressed="false">📋 Text aus dem Unterricht einfügen</button>
+    </div>
+    <div id="mGen">
+      <label class="lab" for="topic">Thema</label>
+      <input type="text" id="topic" maxlength="140" placeholder="z. B. Should smartphones be banned at school?">
+      <div class="chips" id="ideas" style="margin-top:8px"></div>
+      <div class="grid2">
+        <div><label class="lab">Textsorte</label><div class="chips" id="ttype"></div></div>
+        <div><label class="lab">Kurs</label><div class="chips" id="course"></div></div>
+      </div>
+      <div class="row" style="margin-top:16px"><button class="btn gold" id="gen">✨ Text erstellen</button><span class="muted small">kostet 1 Rückmeldung · ca. 30 Sekunden</span></div>
+    </div>
+    <div id="mOwn" hidden>
+      <label class="lab" for="ownTitle">Titel & Quelle (optional)</label>
+      <input type="text" id="ownTitle" maxlength="200" placeholder="z. B. Why we should all slow down – The Guardian, 2025">
+      <label class="lab" for="ownText">Text</label>
+      <textarea id="ownText" style="min-height:220px" placeholder="Text hier einfügen (Absätze mit Leerzeile trennen)"></textarea>
+      <label class="lab" for="ownTask">Analyse-Aufgabe</label>
+      <input type="text" id="ownTask" value="Analyse how the author tries to convince the reader of his/her view. Focus on language and structure.">
+      <div class="row" style="margin-top:14px"><button class="btn" id="useOwn">✔ Text übernehmen</button></div>
+    </div>
+    <div id="srcMsg"></div>
+  </section>
+
+  <section id="main" hidden>
+    <div class="box">
+      <div class="row" style="justify-content:space-between"><h2 style="margin:0">📄 Your text</h2><div class="row"><button class="btn ghost" id="toggleText" style="padding:8px 14px">Text ein-/ausklappen</button><button class="btn ghost" id="changeText" style="padding:8px 14px">Anderer Text</button></div></div>
+      <div id="paperWrap" style="margin-top:12px"><div class="paper" id="paper"></div></div>
+      <div class="taskline" id="taskline"></div>
+    </div>
+
+    <div class="box">
+      <h2>2 · Training stations</h2>
+      <p class="muted" style="margin-top:0">Am besten der Reihe nach – du kannst aber auch direkt springen.</p>
+      <div class="grid2" id="stations"></div>
+    </div>
+    <section class="box" id="stage" hidden></section>
+  </section>
+</div>
+
+<script src="/demo/lib/tools-config.js"></script>
+<script src="/demo/lib/lw-kit.js"></script>
+<script src="/demo/academy/academy.js?v=2"></script>
+<script>
+{
+const $ = (id) => document.getElementById(id), esc = ACA.esc;
+const paintLeft = () => { $("left").textContent = "🤖 Heute noch " + ACA.left("feedback") + " Rückmeldungen"; };
+paintLeft(); setInterval(paintLeft, 4000);
+
+/* ---------- Text-Auswahl ---------- */
+const IDEAS = ["phone ban at school", "AI replacing apprentices", "four-day school week", "influencers as role models", "e-scooters in cities", "fast fashion", "video games and violence", "university vs. apprenticeship", "eating less meat", "surveillance cameras in public"];
+const G = Object.assign({ type: "opinion", course: "GK" }, LW.load("aca-ta-form", {}));
+const chip = (id, opts, k) => { $(id).innerHTML = opts.map(([v, t]) => `<button class="chip" data-v="${v}" aria-pressed="${G[k] === v}">${t}</button>`).join("");
+  $(id).onclick = (e) => { const b = e.target.closest(".chip"); if (!b) return; G[k] = b.dataset.v; LW.save("aca-ta-form", G); $(id).querySelectorAll(".chip").forEach((c) => c.setAttribute("aria-pressed", c === b)); LW.sfx.tap(); }; };
+chip("ttype", [["opinion", "Comment / opinion piece"], ["speech", "Speech"], ["column", "Column (humorous)"], ["blog", "Blog post"]], "type");
+chip("course", [["GK", "Grundkurs"], ["LK", "Leistungskurs"]], "course");
+$("ideas").innerHTML = IDEAS.map((t) => `<button class="chip">${t}</button>`).join("");
+$("ideas").onclick = (e) => { const b = e.target.closest(".chip"); if (b) { $("topic").value = b.textContent; LW.sfx.tap(); } };
+$("srcTabs").onclick = (e) => { const b = e.target.closest(".chip"); if (!b) return; $("srcTabs").querySelectorAll(".chip").forEach((c) => c.setAttribute("aria-pressed", c === b)); $("mGen").hidden = b.dataset.m !== "gen"; $("mOwn").hidden = b.dataset.m !== "own"; };
+
+let T = LW.load("aca-ta-text", null);
+$("gen").onclick = async () => {
+  const topic = $("topic").value.trim() || LW.pick(IDEAS), lk = G.course === "LK", words = lk ? 520 : 400;
+  const TT = { opinion: "a newspaper comment / opinion piece", speech: "a political or public speech (with audience address)", column: "a humorous, ironic newspaper column", blog: "a personal-opinion blog post" }[G.type];
+  $("srcMsg").innerHTML = '<div class="loader"><div class="orb"></div><div><b>Dein Übungstext wird geschrieben …</b><br><span class="muted small">ca. 20–40 Sekunden</span></div></div>'; $("gen").disabled = true;
+  try {
+    const sys = "You are an experienced materials writer for the German Abitur (NRW, English " + (lk ? "Leistungskurs, C1" : "Grundkurs, B2") + "). " +
+      "Write ONE ORIGINAL text (never copy existing articles) of the type: " + TT + ", about " + words + " words, for an ANALYSIS task. " +
+      "The author must have a clear, debatable view and use clearly noticeable means of persuasion: several stylistic/rhetorical devices (e.g. rhetorical questions, metaphors, anaphora, enumerations, contrast, irony, emotive language, statistics, expert references, direct address) and a recognisable structure (e.g. hook, thesis, arguments, counter-argument, appeal). " +
+      "Invent a plausible author name and publication (fictional) and a date in 2025/2026. Use fictional people and organisations; no fake quotes from real persons. Paragraphs separated by a blank line. " +
+      "Also write the analysis task as in the Abitur: 'Analyse how the author … Focus on …' (mention the author's view, e.g. 'tries to convince the reader that …' – but do not give away the devices). " +
+      'Answer ONLY with JSON: {"title":"headline","source":"Author, Publication, date","text":"full text with \\n\\n between paragraphs","task":"analysis task"}';
+    const j = await ACA.ai(sys, "Topic: " + topic, 3500);
+    if (!j.text) throw new Error("Der Text ist leer zurückgekommen – bitte nochmal versuchen.");
+    setText({ title: j.title || topic, source: j.source || "", text: j.text, task: j.task || "Analyse how the author tries to convince the reader of his/her view. Focus on language and structure.", gen: true });
+    $("srcMsg").innerHTML = ""; LW.sfx.jingle();
+  } catch (e) { $("srcMsg").innerHTML = '<div class="err">⚠️ ' + esc(e.message) + "</div>"; LW.sfx.bad(); }
+  finally { $("gen").disabled = false; paintLeft(); }
+};
+$("useOwn").onclick = () => {
+  const text = $("ownText").value.trim();
+  if (ACA.words(text) < 80) { $("srcMsg").innerHTML = '<div class="warn">Der Text ist zu kurz – füge den ganzen Text ein (mind. ca. 80 Wörter).</div>'; return; }
+  const [title, ...src] = $("ownTitle").value.split(/\s+[–-]\s+/);
+  setText({ title: title || "Your text", source: src.join(" – "), text, task: $("ownTask").value.trim() || "Analyse how the author tries to convince the reader of his/her view." });
+  $("srcMsg").innerHTML = "";
+};
+
+/* ---------- Zeilen nummerieren (wie im Abi) ---------- */
+function wrap(text, n) {
+  const lines = [];
+  String(text).replace(/\r/g, "").split(/\n\s*\n/).forEach((p) => {
+    let cur = ""; p.replace(/\s+/g, " ").trim().split(" ").forEach((w) => { if ((cur + " " + w).trim().length > n && cur) { lines.push(cur); cur = w; } else cur = (cur + " " + w).trim(); });
+    if (cur) lines.push(cur); lines.push({ par: true });
+  });
+  if (lines.length && lines[lines.length - 1].par) lines.pop();
+  return lines;
+}
+let LINES = [];
+function setText(t) {
+  T = t; LW.save("aca-ta-text", t); show();
+}
+function show() {
+  if (!T) { $("srcBox").hidden = false; $("main").hidden = true; return; }
+  $("srcBox").hidden = true; $("main").hidden = false;
+  const W0 = innerWidth < 560 ? 44 : 64; LINES = wrap(T.text, W0); LINES._w = W0;
+  let n = 0;
+  $("paper").innerHTML = `<div class="hd"><b>${esc(T.title)}</b><span>${esc(T.source || "")}</span></div>` +
+    LINES.map((l) => l.par ? '<div class="ln par"></div>' : (n++, `<div class="ln"><i>${n % 5 === 0 ? n : ""}</i><span>${esc(l)}</span></div>`)).join("");
+  $("taskline").innerHTML = "<b>Task:</b> " + esc(T.task);
+  drawStations();
+}
+const numbered = () => { let n = 0; return LINES.filter((l) => !l.par).map((l) => (++n) + "  " + l).join("\n"); };
+const material = () => "TEXT: " + T.title + (T.source ? " (" + T.source + ")" : "") + "\nNumbered lines:\n" + numbered() + "\n\nANALYSIS TASK OF THE TEXT: " + T.task;
+$("changeText").onclick = () => { if (!confirm("Einen anderen Text wählen? Deine Entwürfe zu diesem Text werden gelöscht.")) return; ["thesis", "peel", "full"].forEach((k) => { try { localStorage.removeItem("aca-draft-ta-" + k); } catch (e) {} }); T = null; LW.save("aca-ta-text", null); $("stage").hidden = true; show(); scrollTo({ top: 0, behavior: "smooth" }); };
+$("toggleText").onclick = () => { $("paperWrap").hidden = !$("paperWrap").hidden; };
+addEventListener("resize", () => { if (T && !$("main").hidden && LINES._w !== (innerWidth < 560 ? 44 : 64)) show(); });
+
+/* ---------- Stationen ---------- */
+const DONE = LW.load("aca-ta-done", {});
+const ST = [
+  { id: "tools", icon: "🧰", t: "Toolbox", s: "Regeln, Stilmittel-Lexikon & Formulierungen", tint: "#e6efff" },
+  { id: "detective", icon: "🔍", t: "Device Detective", s: "Stilmittel und ihre Wirkung erkennen – Quiz", tint: "#fff2c9" },
+  { id: "thesis", icon: "🎯", t: "Thesis Check", s: "Einleitung mit starker These (WAS + WIE)", tint: "#ffe3e0" },
+  { id: "peel", icon: "🧱", t: "PEEL Builder", s: "Einen Analyse-Absatz Schritt für Schritt bauen", tint: "#dff5e8" },
+  { id: "full", icon: "📝", t: "Full Analysis", s: "Die komplette Analyse mit Notenpunkte-Einschätzung", tint: "#ece4ff" },
+];
+function drawStations() {
+  $("stations").innerHTML = ST.map((s) => `<button class="station" data-id="${s.id}" style="--t:${s.tint}">${DONE[s.id] ? '<span class="done">✔ geschafft</span>' : ""}<big>${s.icon}</big><b>${s.t}</b><span>${s.s}</span></button>`).join("");
+}
+$("stations").onclick = (e) => { const b = e.target.closest(".station"); if (!b) return; LW.sfx.pop(); openStation(b.dataset.id); };
+const done = (id) => { DONE[id] = 1; LW.save("aca-ta-done", DONE); drawStations(); };
+
+const PHR = {
+  thesis: ["In the article, the author criticises …", "The author tries to convince the reader that …", "This intention becomes evident through …", "by means of …", "the use of emotive language and rhetorical questions", "the clear structure, moving from … to …", "The author's main intention is to …", "presents … as …"],
+  body: ["The author uses … in order to …", "The metaphor “…” (l. …) underlines …", "The rhetorical question “…” (ll. …) makes the reader reflect on …", "This emphasises …", "This conveys the impression that …", "As a result, the reader …", "Furthermore, …", "In addition, …", "By contrasting … with …, the author …", "Consequently, this supports the author's view that …", "Hence, …", "This is further supported by …"],
+  conclusion: ["All in all, …", "To sum up, the author successfully …", "In conclusion, it can be said that …", "Through the combination of … and …, the author …"],
+};
+const RULES = `<ul>
+<li><b>Keine TATT-Einleitung:</b> Titel, Autor, Datum gehören in die Comprehension – die Analyse startet direkt mit der <b>These</b>.</li>
+<li><b>Gute These = WAS + WIE:</b> Was denkt/will der Autor? Und wie wird das sichtbar (Sprache, Aufbau)?</li>
+<li><b>PEEL</b> für jeden Hauptteil-Absatz: <b>P</b>oint – <b>E</b>vidence (Zitat mit Zeile) – <b>E</b>xplanation (Wirkung!) – <b>L</b>ink (zurück zur These).</li>
+<li><b>Kein „I“, „we/our“, „you“:</b> nicht den Leser einschließen. Besser: <i>the reader, people, the author</i>.</li>
+<li><b>Zitieren:</b> kurz und in deinen Satz eingebaut: … the “hungry monster” (l. 12) … · mehrere Zeilen: (ll. 4–6) · Auslassung: […]</li>
+<li><b>Present tense</b> und neutraler, sachlicher Stil.</li>
+<li><b>Nicht nur benennen:</b> Ein Stilmittel zählt erst, wenn du seine <b>Wirkung</b> erklärst.</li></ul>`;
+const GLOSS = [["rhetorical question", "Frage ohne erwartete Antwort", "makes the reader reflect, implies the author's answer"], ["metaphor", "bildhafter Vergleich ohne „like/as“", "creates a vivid image, evaluates something"], ["simile", "Vergleich mit „like/as“", "makes an idea easier to imagine"], ["anaphora", "gleicher Satzanfang wiederholt", "emphasis, urgency, memorable rhythm"], ["enumeration / tricolon", "Aufzählung, oft in Dreiergruppen", "sounds complete, stresses a range of points"], ["hyperbole", "Übertreibung", "dramatises a problem, provokes"], ["antithesis / contrast", "Gegensätze nebeneinander", "highlights differences or injustice"], ["irony / sarcasm", "das Gegenteil sagen", "criticises in a humorous, biting way"], ["emotive language", "gefühlsgeladene Wörter", "evokes emotions such as pity or anger"], ["statistics / facts", "Zahlen, Daten", "make the argument seem objective and credible"], ["reference to experts", "Berufung auf Autoritäten", "adds credibility"], ["direct address / imperative", "Leser direkt ansprechen / auffordern", "involves the reader, calls to action"], ["personification", "Dinge handeln wie Menschen", "brings ideas to life, creates closeness or threat"], ["climax", "Steigerung", "builds tension towards the key point"], ["parallelism", "gleicher Satzbau", "creates rhythm, links ideas"], ["euphemism", "Beschönigung", "hides or softens an unpleasant reality"], ["inclusive „we“ (by the author)", "Autor schließt sich mit ein", "creates community and shared responsibility"], ["short sentences / ellipsis", "kurze, unvollständige Sätze", "speed, drama, emphasis"]];
+
+function openStation(id) {
+  const st = $("stage"); st.hidden = false; const s = ST.find((x) => x.id === id);
+  st.innerHTML = `<div class="row" style="justify-content:space-between"><h2 style="margin:0">${s.icon} ${s.t}</h2><button class="btn ghost" id="closeSt" style="padding:8px 14px">✕ schließen</button></div><div id="stBody" style="margin-top:10px"></div>`;
+  $("closeSt").onclick = () => { st.hidden = true; $("stations").scrollIntoView({ behavior: "smooth" }); };
+  const body = $("stBody");
+  if (id === "tools") {
+    body.innerHTML = "<h3>📏 Die Regeln</h3>" + RULES + "<h3>📚 Stilmittel-Lexikon</h3><div class='gl'>" + GLOSS.map((g) => `<div><b>${g[0]}</b> – ${g[1]}<br><em>→ ${g[2]}</em></div>`).join("") + "</div>" +
+      "<h3 style='margin-top:16px'>🧰 Formulierungen</h3><p class='small muted'>Einleitung / These</p><div class='phrases'>" + PHR.thesis.map((p) => `<button>${esc(p)}</button>`).join("") + "</div>" +
+      "<p class='small muted'>Hauptteil</p><div class='phrases'>" + PHR.body.map((p) => `<button>${esc(p)}</button>`).join("") + "</div>" +
+      "<p class='small muted'>Schluss</p><div class='phrases'>" + PHR.conclusion.map((p) => `<button>${esc(p)}</button>`).join("") + "</div>";
+    body.querySelectorAll(".phrases button").forEach((b) => b.onclick = async () => { try { await navigator.clipboard.writeText(b.textContent); b.textContent = "✅ kopiert"; } catch (e) {} });
+    done("tools");
+  }
+  if (id === "detective") quiz(body);
+  if (id === "thesis") ACA.writer(body, {
+    key: "ta-thesis", minWords: 30, task: "Write the <b>introduction</b> of your analysis (2–3 sentences): a thesis that says <b>WHAT</b> the author thinks/wants and <b>HOW</b> this becomes visible.",
+    hint: "<ol><li>Lies den Text: Was will der Autor? Wovon will er den Leser überzeugen?</li><li>Welche Mittel fallen dir am stärksten auf (Sprache, Aufbau)?</li><li>Verbinde beides in 1–2 Sätzen. <b>Kein</b> Titel/Autor/Datum am Anfang!</li></ol><p class='small'>Beispiel-Muster: <i>The author criticises … and tries to convince the reader that … – mainly by means of … and a structure that …</i></p>",
+    phrases: PHR.thesis, placeholder: "The author criticises …",
+    role: "You check ONLY the introduction / thesis of an analysis of the text in MATERIAL.",
+    criteria: ["No TATT – starts directly with the thesis", "WHAT: the author's view/intention is captured correctly and precisely", "HOW: the main means (language and/or structure) are named", "Analytical style: neutral, present tense, no I/we/you", "Language accuracy"],
+    model: "one strong model thesis for THIS text, max. 2 sentences", context: material, onDone: () => done("thesis"),
+  });
+  if (id === "peel") peel(body);
+  if (id === "full") ACA.writer(body, {
+    key: "ta-full", minWords: G.course === "LK" ? 450 : 350, grade: true, task: esc(T.task),
+    hint: "<ol><li><b>Introduction:</b> These (WAS + WIE) – ohne TATT.</li><li><b>Main part:</b> 3–4 PEEL-Absätze, vom Wichtigsten zum weniger Wichtigen – Sprache <i>und</i> Aufbau.</li><li><b>Conclusion:</b> Ergebnis knapp zusammenfassen – keine neuen Beispiele, keine eigene Meinung.</li></ol>",
+    checklist: ["These mit WAS + WIE, keine TATT", "jeder Absatz: Point – Evidence – Explanation – Link", "Zitate kurz, eingebaut, mit (l. …)", "Wirkung jedes Stilmittels erklärt", "Aufbau/Argumentation untersucht", "kein I / we / you, present tense", "Schluss ohne neue Argumente"],
+    phrases: PHR.thesis.concat(PHR.body, PHR.conclusion), placeholder: "Introduction …\n\nMain part …\n\nConclusion …",
+    role: "You assess a COMPLETE analysis (introduction, main part, conclusion) of the text in MATERIAL, as in the German Abitur. Check whether quotations and line numbers really match the numbered text.",
+    criteria: ["Introduction: precise thesis (WHAT + HOW), no TATT", "Structure: logical PEEL paragraphs, coherent links, conclusion without new points", "Analysis of language: relevant devices + explained effects, convincing evidence", "Analysis of structure / line of argument", "Quotation technique & correct line references", "Language: analytical style, vocabulary, accuracy (no I/we/you)"],
+    context: material, onDone: () => done("full"),
+  });
+  st.scrollIntoView({ behavior: "smooth", block: "start" });
+}
+
+/* ---------- PEEL Builder ---------- */
+function peel(body) {
+  const P = LW.load("aca-ta-peel", { p: "", e: "", x: "", l: "" });
+  body.innerHTML = `<p class="muted" style="margin-top:0">Fülle die vier Bausteine aus – dann „Zusammensetzen“. Danach kannst du den Absatz noch glätten und die Rückmeldung holen.</p>
+  <div class="peel">
+   <div><b style="background:#d14b3d">P</b><span><label class="lab" style="margin:0 0 4px">Point – deine Aussage zu einem Mittel</label><textarea data-k="p" placeholder="To begin with, the author uses emotive language to present … as …">${esc(P.p)}</textarea></span></div>
+   <div><b style="background:#d98b0b">E</b><span><label class="lab" style="margin:0 0 4px">Evidence – kurzes Zitat mit Zeile</label><textarea data-k="e" placeholder="This becomes clear when he describes … as “…” (l. 8).">${esc(P.e)}</textarea></span></div>
+   <div><b style="background:#21915b">E</b><span><label class="lab" style="margin:0 0 4px">Explanation – Wirkung auf den Leser</label><textarea data-k="x" placeholder="This metaphor emphasises … and makes the reader feel …">${esc(P.x)}</textarea></span></div>
+   <div><b style="background:#2f6fdb">L</b><span><label class="lab" style="margin:0 0 4px">Link – zurück zur These</label><textarea data-k="l" placeholder="Consequently, this supports the author's view that …">${esc(P.l)}</textarea></span></div>
+  </div>
+  <div class="row" style="margin:12px 0"><button class="btn" id="join">⬇ Zusammensetzen</button><span class="small muted" id="peelChk"></span></div><div id="peelW"></div>`;
+  const W = ACA.writer($("peelW"), {
+    key: "ta-peel", minWords: 60, task: "Write <b>one analysis paragraph</b> about one important device or structural feature of the text (PEEL).",
+    phrases: PHR.body, placeholder: "Your PEEL paragraph …",
+    role: "You check ONE analysis paragraph (PEEL) about the text in MATERIAL. Check whether the quotation and line numbers really match the numbered text.",
+    criteria: ["Point: clear topic sentence about one device / feature", "Evidence: short, well-integrated quotation with correct line reference", "Explanation: effect on the reader explained (not just named)", "Link: back to the author's intention / thesis", "Style & language: analytical vocabulary, no I/we/you, accuracy"],
+    context: material, onDone: () => done("peel"),
+  });
+  const chk = () => {
+    const v = (k) => body.querySelector(`[data-k=${k}]`).value, e = v("e"), m = [];
+    if (e && !/["“”„]/.test(e)) m.push("Evidence: Zitat in Anführungszeichen setzen");
+    if (e && !/\(l{1,2}\.\s*\d/.test(e)) m.push("Evidence: Zeilenangabe (l. …) fehlt");
+    const pr = ACA.pronouns(v("p") + " " + v("x") + " " + v("l")); if (pr.length) m.push("⚠️ " + [...new Set(pr)].join(", ") + " vermeiden");
+    $("peelChk").textContent = m.join(" · ");
+  };
+  body.querySelectorAll(".peel textarea").forEach((t) => t.oninput = () => { P[t.dataset.k] = t.value; LW.save("aca-ta-peel", P); chk(); });
+  chk();
+  $("join").onclick = () => { W.value = ["p", "e", "x", "l"].map((k) => P[k].trim()).filter(Boolean).join(" "); LW.sfx.pop(); $("peelW").scrollIntoView({ behavior: "smooth" }); };
+}
+
+/* ---------- Device Detective (ohne KI, unbegrenzt) ---------- */
+const BANK = [
+  ["Do we really want our children to grow up in a world without forests?", "rhetorical question", "It makes the reader reflect and agree with the obvious answer the author implies.", ["It gives the reader new factual information about forests.", "It shows that the author is unsure about the topic."]],
+  ["We must act now. We must act together. We must act before it is too late.", "anaphora", "The repetition creates urgency and makes the appeal memorable.", ["It slows the text down and creates a calm mood.", "It proves the claim with scientific evidence."]],
+  ["Social media is a hungry monster that feeds on our attention.", "metaphor", "It presents social media as dangerous and greedy, creating a negative image.", ["It describes social media neutrally and objectively.", "It shows that social media is good for young people."]],
+  ["Her new phone was as heavy as a brick.", "simile", "The comparison makes the weight easy to imagine.", ["It criticises the phone company's prices.", "It shows that the narrator loves technology."]],
+  ["Every teenager on the planet is glued to a screen 24 hours a day.", "hyperbole", "The exaggeration dramatises the problem and provokes the reader.", ["It gives exact, reliable data about screen time.", "It softens the criticism of teenagers."]],
+  ["According to a 2025 study, 68 per cent of apprentices feel stressed at work.", "statistics / facts", "The number makes the argument seem objective and credible.", ["It shows the author's personal feelings about work.", "It is meant to entertain the reader."]],
+  ["Professor Lena Hart, one of Europe's leading climate scientists, warns that the window for action is closing.", "reference to experts", "Quoting an authority adds credibility to the author's claim.", ["It shows that the issue is not important.", "It creates a funny, ironic tone."]],
+  ["Fast fashion is cheap, quick and disposable.", "enumeration / tricolon", "The rule of three sounds complete and stresses the negative qualities.", ["It contrasts two opposite ideas.", "It asks the reader a question."]],
+  ["Wonderful – another Monday morning meeting that could have been an email.", "irony / sarcasm", "Saying the opposite criticises the situation in a humorous, biting way.", ["It expresses honest enthusiasm for meetings.", "It gives the reader practical instructions."]],
+  ["The rich fly to space for fun, while the poor cannot afford the bus.", "antithesis / contrast", "Putting opposites side by side highlights social injustice.", ["It praises space travel as progress.", "It describes the bus system in detail."]],
+  ["The old factory groaned as the machines came back to life.", "personification", "Giving the factory human qualities makes the scene vivid and alive.", ["It gives technical facts about the machines.", "It addresses the reader directly."]],
+  ["Imagine waking up tomorrow without your smartphone.", "direct address / imperative", "Speaking to the reader directly involves them personally.", ["It reports what experts found out.", "It hides an unpleasant truth."]],
+  ["Innocent animals are brutally slaughtered for a cheap burger.", "emotive language", "Strong, loaded words evoke pity and anger in the reader.", ["Neutral words keep the description objective.", "It makes the topic seem funny."]],
+  ["First they took our jobs, then our data – and now they want our future.", "climax", "The rising order builds tension towards the most important point.", ["It lists things in random order.", "It calms the reader down."]],
+  ["Click. Swipe. Like. Repeat.", "short sentences / ellipsis", "The short, fragmentary rhythm imitates the fast, monotonous routine.", ["It explains the topic in great detail.", "It creates a long, flowing description."]],
+  ["The company is “rightsizing” its workforce.", "euphemism", "The soft word hides the harsh reality of people losing their jobs.", ["It exaggerates the number of job cuts.", "It praises the workers' performance."]],
+  ["We – teachers, parents and politicians – all share the responsibility.", "inclusive „we“ (by the author)", "The author includes himself and the audience, creating a sense of shared responsibility.", ["It excludes the reader from the debate.", "It quotes an expert."]],
+  ["Switch off your phone for one evening. Talk to your family. Go outside.", "direct address / imperative", "The imperatives appeal directly to the reader and call them to action.", ["They describe what the author did last weekend.", "They contrast two opposite lifestyles."]],
+  ["They promised us freedom; they delivered addiction.", "antithesis / contrast", "The contrast exposes the gap between the companies' promises and reality.", ["It agrees with the tech companies.", "It gives statistical evidence."]],
+  ["The city's streets were rivers of light and noise.", "metaphor", "The image conveys how busy, bright and overwhelming the city is.", ["It gives exact numbers of cars.", "It shows that the city is quiet."]],
+  ["Faster, cheaper, better – that is what we were promised.", "enumeration / tricolon", "The three adjectives sum up the promises in a catchy, emphatic way.", ["The words contradict each other.", "It is a question for the reader."]],
+  ["Is it fair that a footballer earns more in a week than a nurse in ten years?", "rhetorical question", "It provokes the reader to see the injustice and share the author's criticism.", ["It asks for the reader's salary.", "It neutrally compares two jobs."]],
+];
+const DEVS = [...new Set(BANK.map((b) => b[1]))];
+function quiz(body) {
+  const S = LW.load("aca-ta-quiz", { right: 0, total: 0, best: 0 });
+  let order = LW.shuffle(BANK.map((_, i) => i)), k = 0, streak = 0;
+  body.innerHTML = `<div class="quiz"><div class="stat"><span>✅ <span id="qR"></span></span><span>🔥 Serie: <span id="qS">0</span></span><span>🏆 Beste Serie: <span id="qB"></span></span></div><div id="qBox"></div></div>`;
+  const stat = () => { $("qR").textContent = S.right + " / " + S.total + " richtig"; $("qS").textContent = streak; $("qB").textContent = S.best; };
+  stat();
+  function next() {
+    if (k >= order.length) { order = LW.shuffle(order); k = 0; }
+    const b = BANK[order[k++]], devs = LW.shuffle([b[1]].concat(LW.shuffle(DEVS.filter((d) => d !== b[1])).slice(0, 3)));
+    $("qBox").innerHTML = `<p class="muted small" style="margin:10px 0 0">Schritt 1: Welches Stilmittel steckt hier drin?</p><div class="sent">${esc(b[0])}</div><div class="ans" id="a1">${devs.map((d) => `<button data-v="${esc(d)}">${esc(d)}</button>`).join("")}</div><div id="s2"></div>`;
+    $("a1").onclick = (e) => {
+      const x = e.target.closest("button"); if (!x || $("a1").dataset.done) return; $("a1").dataset.done = 1;
+      const ok = x.dataset.v === b[1]; x.classList.add(ok ? "r" : "w"); if (!ok) $("a1").querySelector(`[data-v="${CSS.escape(b[1])}"]`).classList.add("r");
+      ok ? LW.sfx.good() : LW.sfx.bad();
+      const fns = LW.shuffle([b[2]].concat(b[3]));
+      $("s2").innerHTML = `<p class="muted small" style="margin:16px 0 6px">Schritt 2: Welche <b>Wirkung</b> hat es hier?</p><div class="ans" id="a2" style="grid-template-columns:1fr">${fns.map((f) => `<button data-v="${esc(f)}" style="font-weight:700">${esc(f)}</button>`).join("")}</div>`;
+      $("a2").onclick = (ev) => {
+        const y = ev.target.closest("button"); if (!y || $("a2").dataset.done) return; $("a2").dataset.done = 1;
+        const ok2 = y.dataset.v === b[2]; y.classList.add(ok2 ? "r" : "w"); if (!ok2) [...$("a2").children].find((c) => c.dataset.v === b[2]).classList.add("r");
+        const both = ok && ok2; S.total++; if (both) { S.right++; streak++; S.best = Math.max(S.best, streak); } else streak = 0;
+        LW.save("aca-ta-quiz", S); stat(); both ? (streak % 5 === 0 ? LW.sfx.fanfare() : LW.sfx.good()) : LW.sfx.bad();
+        if (S.right >= 10) done("detective");
+        $("s2").insertAdjacentHTML("beforeend", `<div class="${both ? "ok" : "tip"}" style="margin-top:12px">${both ? "🎉 Perfekt – Stilmittel <b>und</b> Wirkung!" : "💡 Merke: <b>" + esc(b[1]) + "</b> → " + esc(b[2])}</div><button class="btn" id="qNext" style="margin-top:6px">Nächster Satz →</button>`);
+        $("qNext").onclick = next;
+      };
+    };
+  }
+  next();
+}
+
+show();
+LW.help("Text Analysis Trainer – so geht’s", "Abi-Training für die Analyse", LW.steps([
+  ["Text wählen", "Lass dir einen Übungstext schreiben oder füge einen Text aus dem Unterricht ein."],
+  ["Toolbox & Detective", "Regeln wiederholen und Stilmittel samt Wirkung trainieren (ohne Limit)."],
+  ["Thesis & PEEL", "These und einzelne Absätze schreiben – mit KI-Rückmeldung."],
+  ["Full Analysis", "Die ganze Analyse schreiben und eine Notenpunkte-Einschätzung bekommen."],
+]) + "<p class='small'>Pro Gerät gibt es täglich " + ACA.LIMITS.feedback + " KI-Rückmeldungen (gilt für alle Trainer zusammen). Deine Entwürfe werden auf diesem Gerät gespeichert.</p>", true);
+}
+</script>
+</body>
+</html>

@@ -6,24 +6,33 @@
      Andere Skripte können LWWarp.go(url, {ico, ttl, x, y}) aufrufen.
    - Ankunft: Die Zielseite zeigt sofort denselben Tunnel mit genau demselben Text (gleiche Schrift,
      gleiche Stelle), bremst sanft ab und blendet dann die Seite ein – ohne Zwischenbild. */
-/* Galaxy Academy: Auf Geräten von Lernenden (Academy genutzt, nicht als Lehrkraft entsperrt) führen
-   „Zurück zur Lerngalaxie“-Links in die Galaxy Academy statt zur Startseite der Lehrkräfte. */
+/* Galaxy Academy – abgeschlossenes System für Lernende:
+   Auf jedem Gerät, das NICHT als Lehrkraft entsperrt ist, führen alle Links zur Startseite der Lerngalaxie
+   („← Herrn Jaegers Lerngalaxie“, „/#escape“ …) in die Galaxy Academy. Lernende landen so nie auf der
+   Lehrkraft-Startseite – egal, ob sie über die Academy oder direkt per QR-Code/Link in einen Raum gekommen sind.
+   Entsperrte Lehrkraft-Geräte (Passwort, siehe /lib/lw-gate.js) bleiben unverändert. */
 (function () {
-  try {
-    if (localStorage.getItem("lw-academy") !== "1" || localStorage.getItem("lw-teacher")) return;
-  } catch (e) { return; }
-  var MAP = { grammatik: "grammatik", escape: "escape", englisch: "skills" };
+  try { if (localStorage.getItem("lw-teacher")) return; } catch (e) { return; }
+  var ABI = /^\/(operatoren-dojo|short-story-lab|whats-yours-is-mine|doom-loop|slay-the-dragon)(\/|$)/;
+  var MAP = { grammatik: "grammatik", escape: "escape", englisch: ABI.test(location.pathname) ? "abi" : "skills" };
+  var HOME = /^(https?:\/\/brian19jaeger79-del\.github\.io)?\/(index\.html)?(#[\w-]*)?$/i;
+  function swap(t) { return t.replace(/Herrn Jaegers Lerngalaxie|Herr Jaegers Lerngalaxie|Lerngalaxie/g, "Galaxy Academy"); }
   function fix(a) {
     var h = a && a.getAttribute && a.getAttribute("href");
-    if (h == null || !/^\/(#[\w-]*)?$/.test(h)) return;
+    if (h == null || !HOME.test(h)) return;
     var tab = MAP[(h.split("#")[1] || "")];
     a.setAttribute("href", "/academy/" + (tab ? "#" + tab : ""));
     a.setAttribute("data-warp-title", "Galaxy Academy"); a.setAttribute("data-warp-ico", "🚀");
-    if (/Lerngalaxie/.test(a.textContent) && a.children.length === 0) a.textContent = a.textContent.replace(/Herrn Jaegers Lerngalaxie|Lerngalaxie/, "Galaxy Academy");
+    if (a.title) a.title = swap(a.title);
+    var w = document.createTreeWalker(a, NodeFilter.SHOW_TEXT), n;
+    while ((n = w.nextNode())) if (/Lerngalaxie/.test(n.nodeValue)) n.nodeValue = swap(n.nodeValue);
   }
   addEventListener("click", function (e) { var a = e.target && e.target.closest && e.target.closest("a[href]"); if (a) fix(a); }, true);
-  function all() { var l = document.querySelectorAll('a[href="/"],a[href^="/#"]'); for (var i = 0; i < l.length; i++) fix(l[i]); }
+  function all() { var l = document.querySelectorAll("a[href]"); for (var i = 0; i < l.length; i++) fix(l[i]); }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", all); else all();
+  /* später per Script eingefügte Zurück-Links ebenfalls umbiegen */
+  var busy = false;
+  try { new MutationObserver(function () { if (busy) return; busy = true; setTimeout(function () { busy = false; all(); }, 300); }).observe(document.documentElement, { childList: true, subtree: true }); } catch (e) {}
 })();
 (function () {
   if (window.LWWarp) return;

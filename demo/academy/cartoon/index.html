@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="de">
+<head><meta name="robots" content="noindex"><script src="/demo/demo-mode.js"></script><script src="/demo/warp-in.js?v=6"></script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>DEMO · Cartoon Analysis Trainer · Galaxy Academy</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght,SOFT@9..144,600;9..144,700,100&family=Nunito+Sans:opsz,wght@6..12,400;6..12,700;6..12,800;6..12,900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/demo/academy/academy.css?v=1">
+<style>
+.picks{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:14px}
+.pick{border:3px solid transparent;border-radius:20px;background:#fff;padding:8px 8px 12px;cursor:pointer;text-align:left;font:inherit;color:inherit;box-shadow:0 8px 22px rgba(22,40,74,.08);transition:transform .15s,border-color .2s}
+.pick:hover{transform:translateY(-3px);border-color:var(--bronze2)}
+.pick svg,.pick img{display:block;width:100%;height:auto;border-radius:12px;border:1px solid var(--line);background:#fff}
+.pick b{display:block;margin:8px 4px 0;color:var(--navy)}
+.pick span{display:block;margin:0 4px;color:var(--mut);font-size:14px}
+.upload{display:grid;place-items:center;text-align:center;border:3px dashed #d6c9b1;background:#fffaf1;min-height:180px}
+.upload big{font-size:40px}
+.frame{background:#fff;border:1px solid var(--line);border-radius:18px;padding:10px;position:relative;z-index:2;box-shadow:0 10px 24px rgba(22,40,74,.08)}
+.frame svg,.frame img{display:block;width:100%;height:auto;max-height:52vh;object-fit:contain;border-radius:10px}
+.frame .cap{text-align:center;font-weight:800;color:var(--navy);margin-top:6px;font-style:italic}
+.frame.pin{position:sticky;top:8px}.frame.pin svg,.frame.pin img{max-height:26vh}
+.steps3{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0 4px}
+.steps3 span{font-weight:900;font-size:14px;border-radius:99px;padding:5px 12px;background:var(--soft);color:#4b566b}
+.mq{background:#fff;border:1px solid var(--line);border-radius:16px;padding:14px;margin:10px 0}
+.mq .ans{display:grid;gap:8px;margin-top:8px}
+.mq .ans button{text-align:left;border:2px solid var(--line);background:#fff;border-radius:12px;padding:10px 12px;font:700 15.5px var(--f);cursor:pointer;color:var(--ink)}
+.mq .ans button.r{border-color:#2fa56c;background:#e7f6ee}
+.mq .ans button.w{border-color:#e07a6d;background:#ffeceb}
+.gl{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:10px}
+.gl div{background:#fff;border:1px solid var(--line);border-radius:14px;padding:10px 14px}
+.gl b{color:var(--navy)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top"><a class="back" href="/demo/academy/#abi">← Galaxy Academy</a><span class="pill" id="left"></span></div>
+  <h1>🖼️ Cartoon Analysis <em>Trainer</em></h1>
+  <p class="lede">Describe – analyse – evaluate: So knackst du jeden Cartoon im Abi. Such dir einen Übungs-Cartoon aus oder lade ein Foto von einem Cartoon aus dem Unterricht hoch.</p>
+
+  <section class="box" id="pickBox">
+    <h2>1 · Choose a cartoon</h2>
+    <div class="picks" id="picks"></div>
+    <input type="file" id="file" accept="image/*" hidden>
+    <div id="pickMsg"></div>
+  </section>
+
+  <section id="main" hidden>
+    <div class="frame" id="frame"></div>
+    <div class="row" style="margin:10px 0 0;justify-content:flex-end"><button class="btn ghost" id="small" style="padding:8px 14px">📌 Bild beim Schreiben anheften</button><button class="btn ghost" id="other" style="padding:8px 14px">Anderer Cartoon</button></div>
+    <div class="box">
+      <h2>2 · Training stations</h2>
+      <div class="steps3"><span>① Describe</span><span>② Analyse</span><span>③ Evaluate</span></div>
+      <div class="grid2" id="stations" style="margin-top:10px"></div>
+    </div>
+    <section class="box" id="stage" hidden></section>
+  </section>
+</div>
+
+<script src="/demo/lib/tools-config.js"></script>
+<script src="/demo/lib/lw-kit.js"></script>
+<script src="/demo/academy/academy.js?v=2"></script>
+<script src="/demo/academy/cartoon/cartoons.js?v=1"></script>
+<script>
+{
+const $ = (id) => document.getElementById(id), esc = ACA.esc;
+const paintLeft = () => { $("left").textContent = "🤖 Heute noch " + ACA.left("feedback") + " Rückmeldungen"; };
+paintLeft(); setInterval(paintLeft, 4000);
+
+/* ---------- Auswahl ---------- */
+let C = null;  // aktueller Cartoon: {id,title,svg|img,desc,quiz,caption,own}
+function drawPicks() {
+  $("picks").innerHTML = CARTOONS.map((c) => `<button class="pick" data-id="${c.id}">${c.svg}<b>${esc(c.title)}</b><span>${esc(c.topic)}</span></button>`).join("") +
+    `<button class="pick upload" id="up"><span><big>📷</big><b>Eigenen Cartoon hochladen</b><span>Foto aus Buch oder Arbeitsblatt</span></span></button>`;
+}
+drawPicks();
+$("picks").onclick = (e) => {
+  const b = e.target.closest(".pick"); if (!b) return; LW.sfx.pop();
+  if (b.id === "up") { $("file").click(); return; }
+  const c = CARTOONS.find((x) => x.id === b.dataset.id); start(c);
+};
+$("file").onchange = async () => {
+  const f = $("file").files[0]; if (!f) return;
+  try { const img = await LW.shrink(f, 1500); start({ id: "own", title: "Your cartoon", img, own: true }); }
+  catch (e) { $("pickMsg").innerHTML = '<div class="err">⚠️ ' + esc(e.message) + "</div>"; }
+  $("file").value = "";
+};
+function start(c) {
+  C = c; try { sessionStorage.setItem("aca-ct", c.own ? "own" : c.id); if (c.own) sessionStorage.setItem("aca-ct-img", c.img); } catch (e) {}
+  $("pickBox").hidden = true; $("main").hidden = false; $("stage").hidden = true;
+  $("frame").innerHTML = (c.own ? `<img src="${c.img}" alt="Dein Cartoon">` : c.svg.replace(/(id="|url\(#)(\w+)/g, "$1f_$2")) + (c.caption ? `<div class="cap">${esc(c.caption.replace(/^Caption:\s*/, ""))}</div>` : "");
+  drawStations(); scrollTo({ top: 0, behavior: "smooth" });
+}
+$("other").onclick = () => { $("main").hidden = true; $("pickBox").hidden = false; C = null; try { sessionStorage.removeItem("aca-ct"); } catch (e) {} };
+$("small").onclick = () => { const on = $("frame").classList.toggle("pin"); $("small").textContent = on ? "📌 Bild lösen" : "📌 Bild beim Schreiben anheften"; };
+try { const k = sessionStorage.getItem("aca-ct"); if (k === "own") { const img = sessionStorage.getItem("aca-ct-img"); if (img) start({ id: "own", title: "Your cartoon", img, own: true }); } else if (k) { const c = CARTOONS.find((x) => x.id === k); if (c) start(c); } } catch (e) {}
+
+/* KI-Material: eingebaute Cartoons als Beschreibung, eigene als Bild */
+const material = () => C.own ? "The cartoon is attached as an image (photo taken by the student). Look at it carefully; if something is hard to read, say so." : "ORIGINAL PRACTICE CARTOON – detailed description for you (the student sees the picture):\n" + C.desc;
+const images = () => C.own ? [C.img] : [];
+
+/* ---------- Stationen ---------- */
+const ST = [
+  { id: "tools", icon: "🧰", t: "Toolbox", s: "So läuft eine Cartoon-Analyse + Techniken + Formulierungen", tint: "#e6efff" },
+  { id: "spot", icon: "🔍", t: "Spot it!", s: "Techniken & Botschaft erkennen – Quiz ohne Limit", tint: "#fff2c9" },
+  { id: "describe", icon: "👀", t: "① Describe", s: "Den Cartoon genau und geordnet beschreiben", tint: "#ffe3e0" },
+  { id: "analyse", icon: "🧠", t: "② Analyse", s: "Techniken erklären und die Botschaft herausarbeiten", tint: "#dff5e8" },
+  { id: "evaluate", icon: "💭", t: "③ Evaluate", s: "Wirkt der Cartoon? Deine begründete Meinung", tint: "#ece4ff" },
+  { id: "full", icon: "📝", t: "Full Task", s: "Alles in einem Text – mit Notenpunkte-Einschätzung", tint: "#d9f3f5" },
+];
+const DONE = LW.load("aca-ct-done", {});
+const dk = (id) => (C ? C.id : "") + ":" + id;
+function drawStations() {
+  $("stations").innerHTML = ST.filter((s) => !(s.id === "spot" && C.own)).map((s) => `<button class="station" data-id="${s.id}" style="--t:${s.tint}">${DONE[dk(s.id)] ? '<span class="done">✔ geschafft</span>' : ""}<big>${s.icon}</big><b>${s.t}</b><span>${s.s}</span></button>`).join("");
+}
+$("stations").onclick = (e) => { const b = e.target.closest(".station"); if (b) { LW.sfx.pop(); openStation(b.dataset.id); } };
+const done = (id) => { DONE[dk(id)] = 1; LW.save("aca-ct-done", DONE); drawStations(); };
+
+const PHR = {
+  describe: ["The cartoon shows …", "The cartoon deals with the topic of …", "In the foreground, …", "In the background, …", "In the middle / centre, …", "On the left-hand side, …", "On the right-hand side, …", "In the top right corner, …", "… is sitting / standing next to …", "… is holding …", "… is wearing …", "In the speech bubble, … says: “…”", "The caption reads: “…”", "The label “…” can be seen on …", "The cartoon is drawn in colour."],
+  analyse: ["The cartoonist criticises …", "The cartoonist's message is that …", "… symbolises / stands for …", "By exaggerating …, the cartoonist …", "The contrast between … and … highlights …", "The caption is ironic because …", "The speech bubble reveals that …", "The label “…” makes clear that …", "This is underlined by …", "The viewer is made to realise that …", "Thus, the cartoon draws attention to …"],
+  evaluate: ["In my opinion, the cartoon is effective because …", "The cartoonist convincingly shows …", "I agree with the message because …", "On the one hand, … On the other hand, …", "However, the cartoon simplifies …", "One could argue that …", "This reminds me of …", "All in all, …", "To conclude, …"],
+};
+const STEPS = `<ol>
+<li><b>Describe</b> (AFB I): Einleitungssatz – was für ein Cartoon, wenn bekannt von wem/wo/wann, und das <b>Thema</b> in einem Satz. Dann geordnet beschreiben: Vordergrund → Hintergrund oder links → rechts. Personen, Gegenstände, Sprechblasen, Bildunterschrift (wörtlich zitieren). <b>Present progressive</b> für Handlungen („is holding“). <b>Noch nicht deuten!</b></li>
+<li><b>Analyse</b> (AFB II): Welche <b>Techniken</b> nutzt der Zeichner (Symbole, Übertreibung, Ironie, Kontrast, Beschriftungen …)? <b>Wie</b> wirken sie? Was ist die <b>Botschaft</b> / Kritik? Immer vom Bild-Detail zur Bedeutung.</li>
+<li><b>Evaluate / Comment</b> (AFB III): Ist der Cartoon überzeugend? Stimmt die Botschaft? Hier ist <b>deine Meinung</b> gefragt – mit Argumenten und Beispielen. Hier darfst du „I“ benutzen.</li></ol>`;
+const TECH = [["exaggeration / caricature", "Übertreibung, verzerrte Körper", "makes a problem obvious, ridicules people"], ["symbol", "Gegenstand steht für etwas anderes", "e.g. dove = peace, ice floe = climate change"], ["label", "Beschriftung von Personen/Dingen", "makes clear who or what is meant"], ["speech / thought bubble", "was Figuren sagen/denken", "reveals attitudes, often ironic"], ["caption", "Bildunterschrift / Titel", "guides the interpretation, often ironic"], ["irony", "Bild und Text passen nicht zusammen", "criticises by showing the opposite"], ["contrast", "Gegensätze im Bild", "highlights injustice or a problem"], ["visual metaphor / analogy", "Situation als Bild für etwas anderes", "makes an abstract topic concrete"], ["allusion", "Anspielung (Film, Märchen, Ereignis)", "uses what viewers already know"], ["stereotype", "typische, vereinfachte Figuren", "makes groups easy to recognise – but simplifies"], ["role reversal", "Rollen werden vertauscht", "surprises and makes the viewer rethink"], ["facial expression / body language", "Mimik, Gestik, Haltung", "shows emotions and relationships"]];
+
+function openStation(id) {
+  const st = $("stage"); st.hidden = false; const s = ST.find((x) => x.id === id);
+  st.innerHTML = `<div class="row" style="justify-content:space-between"><h2 style="margin:0">${s.icon} ${s.t}</h2><button class="btn ghost" id="closeSt" style="padding:8px 14px">✕ schließen</button></div><div id="stBody" style="margin-top:10px"></div>`;
+  $("closeSt").onclick = () => { st.hidden = true; };
+  const body = $("stBody"), own = C.own;
+  const base = { context: material, images, key: "ct-" + C.id + "-" + id };
+  if (id === "tools") {
+    body.innerHTML = "<h3>🪜 Die drei Schritte</h3>" + STEPS + "<h3>🎨 Techniken von Cartoonists</h3><div class='gl'>" + TECH.map((t) => `<div><b>${t[0]}</b> – ${t[1]}<br><span class="muted small">→ ${t[2]}</span></div>`).join("") + "</div>" +
+      ["describe", "analyse", "evaluate"].map((k) => `<h3 style="margin-top:14px">🧰 ${k[0].toUpperCase() + k.slice(1)}</h3><div class="phrases">${PHR[k].map((p) => `<button>${esc(p)}</button>`).join("")}</div>`).join("");
+    body.querySelectorAll(".phrases button").forEach((b) => b.onclick = async () => { try { await navigator.clipboard.writeText(b.textContent); b.textContent = "✅ kopiert"; } catch (e) {} });
+    done("tools");
+  }
+  if (id === "spot") {
+    let right = 0, n = 0;
+    body.innerHTML = '<p class="muted" style="margin-top:0">Schau genau hin und beantworte die Fragen. Tipp: Danach fällt dir die Analyse viel leichter.</p>' +
+      C.quiz.map((q, i) => { const o = LW.shuffle(q[1].map((t, k) => [t, k === q[2]])); return `<div class="mq"><b>${i + 1}. ${esc(q[0])}</b><div class="ans">${o.map(([t, r]) => `<button data-r="${r ? 1 : 0}">${esc(t)}</button>`).join("")}</div></div>`; }).join("") + '<div id="spotRes"></div>';
+    body.querySelectorAll(".mq .ans").forEach((a) => a.onclick = (e) => {
+      const b = e.target.closest("button"); if (!b || a.dataset.done) return; a.dataset.done = 1; n++;
+      const ok = b.dataset.r === "1"; if (ok) right++; b.classList.add(ok ? "r" : "w"); if (!ok) a.querySelector("[data-r='1']").classList.add("r");
+      ok ? LW.sfx.good() : LW.sfx.bad();
+      if (n === C.quiz.length) { $("spotRes").innerHTML = `<div class="${right === n ? "ok" : "tip"}">${right} / ${n} richtig. ${right === n ? "🎉 Stark – jetzt ab zu ② Analyse!" : "💡 Schau dir die richtigen Antworten an – sie helfen dir bei der Analyse."}</div>`; if (right === n) LW.sfx.fanfare(); done("spot"); }
+    });
+  }
+  if (id === "describe") ACA.writer(body, Object.assign(base, {
+    minWords: 90, task: "<b>Describe</b> the cartoon.",
+    hint: "<ol><li>Einleitungssatz: The cartoon " + (own ? "(by …, published in …) " : "") + "shows / deals with …</li><li>Geordnet beschreiben: erst das Wichtigste in der Mitte, dann Vordergrund/Hintergrund oder links/rechts.</li><li>Sprechblasen und Bildunterschrift wörtlich zitieren.</li><li>Nur beschreiben – Deutung kommt erst in ② Analyse.</li></ol>",
+    checklist: ["Einleitungssatz mit Thema", "geordnete Reihenfolge (Ortsangaben!)", "alle wichtigen Personen/Dinge", "Sprechblasen/Bildunterschrift/Beschriftungen zitiert", "present progressive für Handlungen", "keine Deutung, keine Meinung"],
+    phrases: PHR.describe, placeholder: "The cartoon shows …",
+    role: "You check the DESCRIPTION part (AFB I) of a cartoon task. Compare it with the cartoon in MATERIAL: is everything important there and correct? Point out important missing elements and anything that is described wrongly.",
+    criteria: ["Introductory sentence (type of cartoon, topic)", "Completeness: all important people, objects, texts (speech bubbles, caption, labels)", "Accuracy: details correct", "Clear spatial order with prepositions (foreground, on the left …)", "Description only – no interpretation yet", "Language: present tense / present progressive, vocabulary, accuracy"],
+    onDone: () => done("describe"),
+  }));
+  if (id === "analyse") ACA.writer(body, Object.assign(base, {
+    minWords: 120, task: "<b>Analyse</b> the means the cartoonist uses and explain the message of the cartoon.",
+    hint: "<ol><li>Start mit der Botschaft: The cartoonist criticises …</li><li>Dann 2–3 Techniken: Detail im Bild → Technik → Wirkung → was sie zur Botschaft beiträgt (wie PEEL!).</li><li>Zum Schluss die Botschaft noch einmal auf den Punkt bringen.</li></ol>",
+    checklist: ["Botschaft/Kritik klar formuliert", "mind. 2–3 Techniken benannt", "jede Technik am Bild-Detail belegt", "Wirkung erklärt", "Verbindung zur Botschaft", "noch keine eigene Meinung"],
+    phrases: PHR.analyse, placeholder: "The cartoonist criticises …",
+    role: "You check the ANALYSIS part (AFB II) of a cartoon task about the cartoon in MATERIAL. Is the message interpreted plausibly? Are the cartoonist's techniques named, linked to concrete details and explained?",
+    criteria: ["Message / criticism of the cartoonist correctly and precisely identified", "Techniques named (symbols, exaggeration, irony, contrast, labels …)", "Techniques linked to concrete details of the cartoon", "Effects explained and linked to the message", "Analytical style: no personal opinion yet, no I/we/you", "Language: analytical vocabulary, accuracy"],
+    model: "a short model statement of the cartoon's message (1–2 sentences)",
+    onDone: () => done("analyse"),
+  }));
+  if (id === "evaluate") ACA.writer(body, Object.assign(base, {
+    minWords: 120, pronounCheck: false, task: "<b>Evaluate</b> the cartoon: Does it get its message across effectively? Do you agree with the cartoonist's view?",
+    hint: "<ol><li>Einleitung: Kurz die Frage aufgreifen.</li><li>Wirkung des Cartoons beurteilen (überzeugend? zu übertrieben? für wen?).</li><li>Zur Botschaft Stellung nehmen – mit Argumenten und Beispielen aus deinem Leben/dem Unterricht.</li><li>Fazit mit klarer Position.</li></ol>",
+    checklist: ["klare eigene Position", "Wirkung des Cartoons beurteilt", "Argumente mit Beispielen", "evtl. Gegenargument", "Fazit"],
+    phrases: PHR.evaluate, placeholder: "In my opinion, the cartoon …",
+    role: "You check the EVALUATION / COMMENT part (AFB III) of a cartoon task about the cartoon in MATERIAL. Here a personal opinion and 'I' are allowed and expected.",
+    criteria: ["Clear personal position", "Judgement of the cartoon's effectiveness (techniques, audience)", "Convincing arguments with examples", "Counter-argument / differentiation", "Structure with conclusion", "Language: range of vocabulary, linking words, accuracy"],
+    onDone: () => done("evaluate"),
+  }));
+  if (id === "full") ACA.writer(body, Object.assign(base, {
+    minWords: 350, grade: true, pronounCheck: false,
+    task: "1. <b>Describe</b> the cartoon. 2. <b>Analyse</b> the means the cartoonist uses to convey his/her message. 3. <b>Evaluate</b> whether the cartoon is effective and comment on its message.",
+    checklist: ["Describe: geordnet, vollständig, ohne Deutung", "Analyse: Botschaft + Techniken mit Wirkung", "Evaluate: eigene Position mit Argumenten", "Absätze für die drei Teile", "Sprache: abwechslungsreich, korrekt"],
+    phrases: PHR.describe.concat(PHR.analyse, PHR.evaluate), placeholder: "1. The cartoon shows …\n\n2. The cartoonist criticises …\n\n3. In my opinion, …",
+    role: "You assess a COMPLETE cartoon task (describe, analyse, evaluate) about the cartoon in MATERIAL, as in the German Abitur. In the description and analysis parts the style should be neutral (no I/we/you); in the evaluation 'I' is allowed.",
+    criteria: ["Describe: complete, accurate, ordered, no interpretation", "Analyse: message + techniques with evidence and effect", "Evaluate: clear, well-argued personal view on effectiveness and message", "Structure: three clear parts, coherence", "Language: vocabulary, linking, accuracy"],
+    onDone: () => done("full"),
+  }));
+  st.scrollIntoView({ behavior: "smooth", block: "start" });
+}
+
+LW.help("Cartoon Analysis Trainer – so geht’s", "Abi-Training: Cartoons beschreiben, analysieren, bewerten", LW.steps([
+  ["Cartoon wählen", "Einer der Übungs-Cartoons oder ein Foto aus dem Unterricht."],
+  ["Spot it! & Toolbox", "Techniken und Botschaft erkennen, Regeln und Formulierungen nachschlagen."],
+  ["① ② ③ einzeln", "Describe, Analyse, Evaluate – jeweils mit KI-Rückmeldung."],
+  ["Full Task", "Alles zusammen schreiben und eine Notenpunkte-Einschätzung bekommen."],
+]) + "<p class='small'>Pro Gerät gibt es täglich " + ACA.LIMITS.feedback + " KI-Rückmeldungen (für alle Trainer zusammen). Deine Entwürfe bleiben auf diesem Gerät gespeichert.</p>", true);
+}
+</script>
+</body>
+</html>

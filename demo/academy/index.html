@@ -1,0 +1,432 @@
+<!DOCTYPE html>
+<html lang="de">
+<head><meta name="robots" content="noindex"><script src="/demo/demo-mode.js"></script><script src="/demo/warp-in.js?v=6"></script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>DEMO · Galaxy Academy · Herrn Jaegers Lerngalaxie für Lernende</title>
+<meta name="description" content="Escape Rooms, Grammatik-Training, Abi-Training und Listening – zum selbstständigen Üben.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght,SOFT@9..144,600;9..144,700,100&family=Nunito+Sans:opsz,wght@6..12,400;6..12,600;6..12,700;6..12,800;6..12,900&display=swap" rel="stylesheet">
+<style>
+/* VOICE: fröhlich, motivierend, auf Augenhöhe – „Willkommen an Bord, Kadett!“
+   IDEA: eine Raumfahrt-Akademie am Taghimmel – helle Bahnen, Planet, Rakete, Astronaut als Begleiter
+   COLOUR/TYPE: Himmelblau → Pfirsich, Bronze-Akzente der Lerngalaxie, Pastell-Kacheln; Fraunces + Nunito Sans */
+:root{color-scheme:light;
+  --ink:#16233b;--mut:#5b6679;--line:#e7e0d3;--card:#fff;--navy:#16284a;--bronze:#b9874f;--bronze2:#d8ad74;--bronze3:#f6e2c0;
+  --sky1:#bfe0ff;--sky2:#e7f1ff;--peach:#fff1df;--bg:#fbf8f2}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html{background:var(--bg)}
+body{margin:0;color:var(--ink);font:16px/1.55 "Nunito Sans",system-ui,sans-serif;background:var(--bg);overflow-x:clip}
+.wrap{max-width:1200px;margin:0 auto;padding:0 max(4vw,16px)}
+a{color:inherit}
+
+/* ---------- Kopf: heller Himmel ---------- */
+header{position:relative;overflow:hidden;padding:26px 0 110px;
+  background:radial-gradient(600px 340px at 85% 10%,rgba(255,214,153,.55),transparent 70%),
+             radial-gradient(500px 300px at 8% 90%,rgba(200,180,255,.35),transparent 70%),
+             linear-gradient(175deg,var(--sky1) 0%,var(--sky2) 55%,var(--peach) 100%)}
+header::after{content:"";position:absolute;left:-5%;right:-5%;bottom:-60px;height:140px;background:var(--bg);border-radius:50% 50% 0 0/100% 100% 0 0}
+.stars i{position:absolute;width:6px;height:6px;background:#fff;border-radius:50%;opacity:.9;box-shadow:0 0 8px 2px rgba(255,255,255,.9);animation:tw var(--d,3s) ease-in-out infinite;animation-delay:var(--dl,0s)}
+@keyframes tw{50%{opacity:.25;transform:scale(.6)}}
+.cloud{position:absolute;height:34px;border-radius:40px;background:rgba(255,255,255,.85);filter:blur(.3px);animation:cloud linear infinite}
+.cloud::before,.cloud::after{content:"";position:absolute;background:inherit;border-radius:50%}
+.cloud::before{width:44px;height:44px;left:18px;top:-20px}.cloud::after{width:30px;height:30px;left:52px;top:-12px}
+@keyframes cloud{from{translate:-200px 0}to{translate:calc(100vw + 200px) 0}}
+.topbar{position:relative;z-index:3;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.badge{display:inline-flex;align-items:center;gap:8px;font-weight:800;font-size:14px;color:var(--navy);background:rgba(255,255,255,.7);border:1px solid rgba(22,40,74,.1);border-radius:99px;padding:7px 14px;backdrop-filter:blur(6px)}
+.sfx{border:1px solid rgba(22,40,74,.15);background:rgba(255,255,255,.75);color:var(--navy);border-radius:99px;padding:8px 14px;font:800 14px "Nunito Sans",system-ui,sans-serif;cursor:pointer}
+.sfx[aria-pressed=false]{opacity:.65}
+.hero{position:relative;z-index:2;display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);align-items:center;gap:24px;margin-top:22px}
+.hello{display:inline-flex;align-items:center;gap:8px;font-weight:800;font-size:15px;color:#8a5a22;background:rgba(255,255,255,.75);border:1px solid rgba(185,135,79,.35);border-radius:99px;padding:6px 14px;margin:0 0 14px}
+.hello i{font-style:normal;display:inline-block;animation:wave 2.6s ease-in-out infinite;transform-origin:70% 70%}
+@keyframes wave{0%,60%,100%{transform:rotate(0)}10%,30%{transform:rotate(16deg)}20%,40%{transform:rotate(-8deg)}}
+h1{font:700 clamp(44px,7vw,84px)/.98 Fraunces,Georgia,serif;font-variation-settings:"SOFT" 100;margin:0 0 14px;color:var(--navy);letter-spacing:-.015em}
+h1 em{font-style:italic;background:linear-gradient(100deg,#b9874f 0%,#e2a55a 30%,#ffd28f 45%,#e2a55a 60%,#b9874f 100%) 0 0/250% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:shimmer 6s ease-in-out infinite}
+@keyframes shimmer{0%,100%{background-position:100% 0}50%{background-position:0 0}}
+.sub{margin:0 0 20px;font-size:18px;color:#34435e;max-width:32em}
+.search{position:relative;display:block;width:min(100%,420px)}
+.search input{width:100%;font:16px "Nunito Sans",system-ui,sans-serif;padding:13px 44px 13px 46px;border-radius:99px;border:2px solid rgba(22,40,74,.12);background:#fff;color:var(--ink);min-height:52px;box-shadow:0 8px 24px rgba(22,40,74,.08)}
+.search input:focus{outline:none;border-color:var(--bronze2);box-shadow:0 0 0 4px rgba(216,173,116,.3)}
+.search svg{position:absolute;left:16px;top:50%;transform:translateY(-50%);width:20px;height:20px;pointer-events:none;stroke:var(--bronze)}
+.search .x{position:absolute;right:8px;top:50%;transform:translateY(-50%);width:34px;height:34px;border:0;border-radius:50%;background:#f1ebe0;color:var(--ink);font:800 16px "Nunito Sans",system-ui,sans-serif;cursor:pointer}
+
+/* Planet mit Umlaufbahn + Astronaut */
+.scene{position:relative;aspect-ratio:1;max-width:420px;width:100%;justify-self:center}
+.orbit{position:absolute;inset:6%;border-radius:50%;border:2px dashed rgba(22,40,74,.18);animation:spin 46s linear infinite}
+.orbit.o2{inset:20%;border-style:solid;border-color:rgba(185,135,79,.25);animation-duration:30s;animation-direction:reverse}
+@keyframes spin{to{rotate:360deg}}
+.orbit b{position:absolute;width:54px;height:54px;margin:-27px;border-radius:50%;display:grid;place-items:center;font-size:26px;background:#fff;box-shadow:0 8px 20px rgba(22,40,74,.15);animation:spin 46s linear infinite reverse}
+.orbit.o2 b{animation-duration:30s;animation-direction:normal}
+.planet{position:absolute;inset:31%;border-radius:50%;background:radial-gradient(circle at 34% 30%,#fff3dc 0 8%,#f3c58b 30%,#d9955a 62%,#b06c3a 100%);box-shadow:0 20px 50px rgba(176,108,58,.35),inset -14px -18px 30px rgba(120,60,20,.25);animation:bob 6s ease-in-out infinite}
+.planet::after{content:"";position:absolute;left:-26%;right:-26%;top:44%;height:16%;border-radius:50%;border:5px solid rgba(124,92,214,.55);border-top-color:transparent;transform:rotate(-14deg)}
+@keyframes bob{50%{translate:0 -8px}}
+.astro{position:absolute;right:-2%;bottom:4%;width:30%;animation:float 5s ease-in-out infinite;filter:drop-shadow(0 10px 18px rgba(22,40,74,.25));cursor:pointer}
+@keyframes float{0%,100%{translate:0 0;rotate:-6deg}50%{translate:-8px -14px;rotate:6deg}}
+.bubble{position:absolute;right:20%;bottom:36%;background:#fff;color:var(--navy);font:800 15px/1.3 "Nunito Sans",system-ui,sans-serif;padding:10px 14px;border-radius:16px 16px 4px 16px;box-shadow:0 10px 24px rgba(22,40,74,.15);max-width:200px;transition:opacity .35s,transform .35s}
+.bubble.out{opacity:0;transform:translateY(6px)}
+.rocket{position:absolute;left:-60px;top:28%;font-size:30px;animation:fly 20s linear infinite;animation-delay:2s;z-index:1}
+@keyframes fly{0%{translate:0 0;rotate:45deg;opacity:0}2%{opacity:1}24%{translate:calc(100vw + 120px) -120px;rotate:50deg;opacity:1}25%,100%{opacity:0;translate:calc(100vw + 120px) -120px}}
+.ufo{position:absolute;right:6%;top:18%;font-size:28px;animation:ufo 9s ease-in-out infinite;z-index:1}
+@keyframes ufo{0%,100%{translate:0 0}25%{translate:-30px 10px}50%{translate:-10px -12px}75%{translate:20px 6px}}
+
+/* ---------- Sphärenklang-Knopf ---------- */
+.snd{display:flex;gap:8px;flex-wrap:wrap}
+.bgm{display:inline-flex;align-items:center;gap:7px;border:1px solid rgba(22,40,74,.15);background:rgba(255,255,255,.75);color:var(--navy);border-radius:99px;padding:8px 14px;font:800 14px "Nunito Sans",system-ui,sans-serif;cursor:pointer}
+.bgm[aria-pressed=true]{background:var(--bronze2);border-color:var(--bronze2)}
+.bgm .eq{display:inline-flex;align-items:flex-end;gap:2px;height:13px}
+.bgm .eq b{width:3px;height:35%;background:currentColor;border-radius:2px}
+.bgm[aria-pressed=true] .eq b{animation:eq 1s ease-in-out infinite}
+.bgm[aria-pressed=true] .eq b:nth-child(2){animation-delay:-.35s}.bgm[aria-pressed=true] .eq b:nth-child(3){animation-delay:-.7s}
+@keyframes eq{0%,100%{height:30%}50%{height:100%}}
+
+/* ---------- Planetenoberfläche: blendet beim Runterscrollen ein ---------- */
+.surface{position:fixed;inset:0;z-index:0;pointer-events:none;opacity:0;will-change:opacity}
+.surface svg{position:absolute;inset:0;width:100%;height:100%}
+.surface .land{transform:translateY(calc((1 - var(--p,0)) * 60px));will-change:transform}
+.surface .blink{animation:blink 2.4s ease-in-out infinite}
+@keyframes blink{50%{opacity:.25}}
+.surface .rover{animation:rover 70s linear infinite}
+@keyframes rover{from{transform:translateX(-200px)}to{transform:translateX(1800px)}}
+.surface .wheel{transform-box:fill-box;transform-origin:center;animation:spin 2s linear infinite}
+.surface .spark{animation:tw 3.4s ease-in-out infinite;transform-box:fill-box;transform-origin:center}
+header,.tabbar,main,footer{position:relative;z-index:1}
+footer{background:transparent!important}
+.intro,.filters span{text-shadow:0 0 10px rgba(255,255,255,.9),0 0 3px rgba(255,255,255,.9)}
+
+/* ---------- Reiter + Filter ---------- */
+.tabbar{position:relative;z-index:4;margin-top:-62px}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;background:#fff;border-radius:26px;padding:8px;box-shadow:0 14px 40px rgba(22,40,74,.12)}
+.tab{flex:1 1 auto;display:inline-flex;align-items:center;justify-content:center;gap:8px;border:0;background:transparent;border-radius:20px;padding:12px 16px;font:800 16px "Nunito Sans",system-ui,sans-serif;color:#3a4863;cursor:pointer;transition:background .2s,color .2s,transform .15s}
+.tab:hover{background:#f6f0e6}
+.tab[aria-selected=true]{background:var(--navy);color:#fff;box-shadow:0 6px 16px rgba(22,40,74,.25)}
+.tab .n{font-size:12px;background:#efe7da;color:#6b4d2b;border-radius:99px;padding:1px 8px}
+.tab[aria-selected=true] .n{background:var(--bronze2);color:var(--navy)}
+.filters{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:22px 0 4px}
+.filters span{font-weight:800;color:var(--mut);margin-right:4px}
+.chip{border:2px solid var(--line);background:#fff;border-radius:99px;padding:6px 14px;font:800 14px "Nunito Sans",system-ui,sans-serif;color:#3a4863;cursor:pointer}
+.chip[aria-pressed=true]{border-color:var(--bronze);background:#fff3e0;color:#7a4f1c}
+.intro{display:flex;gap:10px;align-items:flex-start;color:var(--mut);font-size:17px;margin:12px 0 18px}
+.intro b{color:var(--bronze)}
+
+/* ---------- Kacheln ---------- */
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:20px;padding-bottom:20px}
+.card{position:relative;display:flex;flex-direction:column;background:var(--card);border-radius:24px;padding:22px 22px 20px;box-shadow:0 1px 0 var(--line),0 10px 30px rgba(22,40,74,.07);border:1px solid #efe8db;transition:transform .2s,box-shadow .2s;opacity:0;animation:pop .45s ease-out forwards;animation-delay:var(--dl,0s)}
+@keyframes pop{from{opacity:0;transform:translateY(14px) scale(.98)}to{opacity:1;transform:none}}
+.card:hover{transform:translateY(-4px);box-shadow:0 1px 0 var(--line),0 18px 40px rgba(22,40,74,.13)}
+.card .head{display:flex;align-items:center;gap:14px;margin-bottom:12px}
+.ico{flex:0 0 auto;width:62px;height:62px;border-radius:50%;display:grid;place-items:center;font-size:30px;background:var(--t,#fff2c9);box-shadow:inset 0 0 0 3px #fff,0 0 0 2px var(--line)}
+.card h3{margin:0;font:700 22px/1.15 Fraunces,Georgia,serif;font-variation-settings:"SOFT" 100}
+.card h3 a{text-decoration:none}
+.card h3 a::after{content:"";position:absolute;inset:0;border-radius:24px}
+.card p{margin:0 0 12px;color:#45526a}
+.tags{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 16px}
+.tags span{background:#f4efe6;border-radius:99px;padding:3px 11px;font-size:13.5px;font-weight:700;color:#4b566b}
+.tags span.lv{background:#e6efff;color:#284a8a}
+.tags span.ki{background:#e3f5ea;color:#226440}
+.tags span.new{background:#ffe7d6;color:#9a4210}
+.go{margin-top:auto;align-self:flex-start;display:inline-flex;align-items:center;gap:8px;background:var(--navy);color:#fff;border-radius:99px;padding:10px 18px;font-weight:900;font-size:15px;transition:background .2s}
+.card:hover .go{background:var(--bronze)}
+.ribbon{position:absolute;top:14px;right:-6px;background:#ff8a3d;color:#fff;font:900 12px "Nunito Sans",system-ui,sans-serif;letter-spacing:.06em;padding:4px 10px;border-radius:8px 0 0 8px;box-shadow:0 4px 10px rgba(255,138,61,.4)}
+.ribbon::after{content:"";position:absolute;right:0;bottom:-6px;border:3px solid #c25a1b;border-right-color:transparent;border-bottom-color:transparent}
+.empty{grid-column:1/-1;text-align:center;color:var(--mut);padding:40px 10px;font-size:18px}
+.sec-title{grid-column:1/-1;margin:14px 0 -4px;font:700 22px Fraunces,serif;color:var(--navy)}
+
+footer{margin:40px 0 0;padding:30px 0 40px;text-align:center;color:var(--mut);background:linear-gradient(#fbf8f2,#efe6d6)}
+footer .tip{display:inline-block;background:#fff;border-radius:18px;padding:12px 18px;box-shadow:0 6px 18px rgba(22,40,74,.07);color:#3a4863;font-weight:700}
+
+/* QR für den Beamer */
+#qr{position:fixed;inset:0;z-index:9999;display:flex;align-items:center;justify-content:center;padding:20px;background:rgba(10,20,40,.72);backdrop-filter:blur(6px)}
+#qr .box{background:#fff;border-radius:28px;padding:30px;text-align:center;max-width:560px;width:100%;box-shadow:0 30px 80px rgba(0,0,0,.4)}
+#qr .code{width:min(340px,70vw);margin:10px auto 14px}
+#qr .code svg{width:100%;height:auto;display:block}
+#qr .url{font:900 clamp(18px,3.4vw,28px)/1.2 "Nunito Sans",system-ui,sans-serif;color:var(--navy);word-break:break-all;background:#f4efe6;border-radius:14px;padding:10px 14px}
+#qr h2{font:700 30px Fraunces,serif;margin:0;color:var(--navy)}
+#qr .row{display:flex;gap:10px;justify-content:center;margin-top:16px;flex-wrap:wrap}
+#qr button{border:0;border-radius:99px;padding:12px 20px;font:900 15px "Nunito Sans",system-ui,sans-serif;cursor:pointer;background:#efe7da;color:var(--navy)}
+#qr button.pri{background:var(--navy);color:#fff}
+
+@media(max-width:860px){.hero{grid-template-columns:1fr}.scene{max-width:300px;order:-1;margin-bottom:-10px}.bubble{font-size:13px}}
+@media(max-width:560px){.snd .bgm,.snd .sfx{font-size:13px;padding:7px 11px}.tab{font-size:14px;padding:10px 10px}.grid{grid-template-columns:1fr}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.card{opacity:1}}
+</style>
+</head>
+<body>
+<div class="surface" id="surface" aria-hidden="true">
+<svg viewBox="0 0 1600 900" preserveAspectRatio="xMidYMax slice">
+  <defs>
+    <linearGradient id="sfSky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e6efff"/><stop offset=".45" stop-color="#f3ecff"/><stop offset=".8" stop-color="#fff0e2"/></linearGradient>
+    <radialGradient id="sfPl" cx="35%" cy="30%" r="75%"><stop offset="0" stop-color="#fff4e2"/><stop offset=".5" stop-color="#f3cfa6"/><stop offset="1" stop-color="#d9a57e"/></radialGradient>
+    <linearGradient id="sfG1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f1dcc8"/><stop offset="1" stop-color="#ead0b8"/></linearGradient>
+    <linearGradient id="sfG2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ecc9a7"/><stop offset="1" stop-color="#e2b993"/></linearGradient>
+    <linearGradient id="sfG3" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e0b28a"/><stop offset="1" stop-color="#d39f78"/></linearGradient>
+    <linearGradient id="sfDome" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f4f9ff"/><stop offset="1" stop-color="#d5e5fb"/></linearGradient>
+  </defs>
+  <rect width="1600" height="900" fill="url(#sfSky)"/>
+  <!-- Himmel: Ringplanet, Mond, Funkeln -->
+  <g opacity=".9"><circle cx="1010" cy="170" r="92" fill="url(#sfPl)"/>
+    <ellipse cx="1010" cy="178" rx="150" ry="30" fill="none" stroke="#b9a6e8" stroke-width="7" opacity=".55" transform="rotate(-12 1010 178)"/>
+    <path d="M918 160a92 92 0 0 0 184 0" fill="none"/></g>
+  <g opacity=".85"><circle cx="560" cy="120" r="34" fill="#fff8ec"/><circle cx="550" cy="112" r="7" fill="#f1e3cf"/><circle cx="572" cy="130" r="5" fill="#f1e3cf"/></g>
+  <g fill="#e2c08f"><path class="spark" d="M300 210l5 13 13 5-13 5-5 13-5-13-13-5 13-5z" opacity=".7"/><path class="spark" style="animation-delay:-1.2s" d="M1300 300l4 10 10 4-10 4-4 10-4-10-10-4 10-4z" opacity=".6"/><path class="spark" style="animation-delay:-2.1s" d="M760 260l3 8 8 3-8 3-3 8-3-8-8-3 8-3z" opacity=".6"/><path class="spark" style="animation-delay:-.6s" d="M1460 140l4 10 10 4-10 4-4 10-4-10-10-4 10-4z" opacity=".5"/></g>
+  <g class="land">
+    <!-- ferne Hügel -->
+    <path d="M0 600 C180 560 320 585 470 565 C640 540 760 580 900 560 C1060 538 1200 575 1340 555 C1460 540 1540 560 1600 552 V900 H0Z" fill="url(#sfG1)"/>
+    <!-- mittlere Dünen -->
+    <path d="M0 665 C150 640 300 668 450 650 C620 628 720 672 880 655 C1040 637 1180 668 1320 650 C1450 634 1540 650 1600 645 V900 H0Z" fill="url(#sfG2)"/>
+    <!-- Kuppel-Station -->
+    <g transform="translate(905 655)">
+      <rect x="-6" y="-120" width="4" height="62" fill="#b8c3d6"/><circle class="blink" cx="-4" cy="-124" r="6" fill="#ff9a5c"/>
+      <path d="M-80 0a80 80 0 0 1 160 0z" fill="url(#sfDome)" stroke="#c4d2e6" stroke-width="4"/>
+      <path d="M-50 -30q20-26 50-30" stroke="#fff" stroke-width="7" stroke-linecap="round" fill="none" opacity=".8"/>
+      <rect x="-14" y="-38" width="28" height="38" rx="14" fill="#c9d8ee"/>
+      <circle cx="-44" cy="-22" r="8" fill="#ffe3a8"/><circle cx="44" cy="-22" r="8" fill="#ffe3a8"/>
+      <rect x="80" y="-30" width="70" height="30" rx="15" fill="#eef4fc" stroke="#c4d2e6" stroke-width="3"/><circle cx="118" cy="-15" r="6" fill="#ffe3a8"/>
+    </g>
+    <!-- Flagge -->
+    <g transform="translate(650 655)"><rect x="0" y="-90" width="4" height="92" fill="#9aa6ba"/><path d="M4 -88h52l-12 16 12 16H4z" fill="#d8ad74"/><path d="M24 -76l3 7 7 1-5 5 1 7-6-3-6 3 1-7-5-5 7-1z" fill="#fff7e8"/></g>
+    <!-- Kristalle -->
+    <g opacity=".85"><path d="M520 662l14-46 12 46z" fill="#cbbcf2"/><path d="M540 664l10-30 10 30z" fill="#b5a3ea"/><path d="M1150 650l12-40 11 40z" fill="#cbbcf2"/><path d="M1168 652l8-24 9 24z" fill="#b5a3ea"/></g>
+    <!-- vorderer Boden mit Kratern -->
+    <path d="M0 730 C200 705 360 735 560 718 C760 700 880 738 1080 722 C1260 708 1420 732 1600 718 V900 H0Z" fill="url(#sfG3)"/>
+    <g fill="#c99674" opacity=".55"><ellipse cx="240" cy="790" rx="70" ry="14"/><ellipse cx="820" cy="820" rx="95" ry="17"/><ellipse cx="1380" cy="780" rx="60" ry="12"/><ellipse cx="1080" cy="860" rx="50" ry="10"/></g>
+    <g fill="#ebc39f" opacity=".7"><ellipse cx="240" cy="786" rx="56" ry="8"/><ellipse cx="820" cy="815" rx="78" ry="10"/><ellipse cx="1380" cy="777" rx="46" ry="7"/></g>
+    <g fill="#c48f6c"><ellipse cx="420" cy="752" rx="18" ry="9"/><ellipse cx="1240" cy="760" rx="22" ry="10"/><ellipse cx="610" cy="860" rx="14" ry="7"/></g>
+    <!-- kleiner Rover -->
+    <g class="rover"><g transform="translate(0 708)">
+      <rect x="0" y="-26" width="56" height="20" rx="8" fill="#fff" stroke="#c4d2e6" stroke-width="3"/>
+      <rect x="30" y="-40" width="4" height="16" fill="#9aa6ba"/><rect x="24" y="-46" width="18" height="8" rx="3" fill="#8fb8ec"/>
+      <circle class="wheel" cx="10" cy="-4" r="8" fill="#6d7a90" stroke="#fff" stroke-width="2" stroke-dasharray="4 3"/>
+      <circle class="wheel" cx="46" cy="-4" r="8" fill="#6d7a90" stroke="#fff" stroke-width="2" stroke-dasharray="4 3"/>
+    </g></g>
+  </g>
+</svg></div>
+<header>
+  <div class="stars" aria-hidden="true" id="stars"></div>
+  <div class="cloud" style="top:70px;width:110px;animation-duration:70s" aria-hidden="true"></div>
+  <div class="cloud" style="top:210px;width:80px;animation-duration:95s;animation-delay:-40s;opacity:.8" aria-hidden="true"></div>
+  <div class="rocket" aria-hidden="true">🚀</div>
+  <div class="ufo" aria-hidden="true">🛸</div>
+  <div class="wrap">
+    <div class="topbar">
+      <span class="badge">🪐 Herrn Jaegers Lerngalaxie · für Lernende</span>
+      <div class="snd"><button class="bgm" id="bgm" type="button" aria-pressed="false"><span class="eq" aria-hidden="true"><b></b><b></b><b></b></span>Sphärenklang</button><button class="sfx" id="sfx" type="button" aria-pressed="true">🔔 Effekte an</button></div>
+    </div>
+    <div class="hero">
+      <div>
+        <p class="hello"><i>👋</i> Welcome aboard, cadet!</p>
+        <h1>Galaxy <em>Academy</em></h1>
+        <p class="sub">Deine Trainingsbasis für Englisch: Escape Rooms, Grammatik, Abi-Training und Listening. Such dir eine Mission aus – und los geht’s!</p>
+        <label class="search"><input id="q" type="search" placeholder="Suchen, z. B. Simple Past oder Cartoon" autocomplete="off" aria-label="Suchen">
+          <svg viewBox="0 0 24 24" fill="none" stroke-width="2.4" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+          <button class="x" id="qx" type="button" aria-label="Suche löschen" hidden>✕</button></label>
+      </div>
+      <div class="scene" aria-hidden="true">
+        <div class="orbit"><b style="left:50%;top:0">🔐</b><b style="left:100%;top:50%">📚</b><b style="left:50%;top:100%">🎧</b><b style="left:0;top:50%">🥊</b></div>
+        <div class="orbit o2"><b style="left:85%;top:15%">🖼️</b><b style="left:15%;top:85%">📰</b></div>
+        <div class="planet"></div>
+        <div class="bubble" id="bubble">Ready for a mission?</div>
+        <svg class="astro" id="astro" viewBox="0 0 120 140">
+          <ellipse cx="60" cy="132" rx="28" ry="5" fill="rgba(22,40,74,.12)"/>
+          <rect x="30" y="62" width="60" height="56" rx="22" fill="#fff" stroke="#c9d3e3" stroke-width="3"/>
+          <rect x="22" y="70" width="16" height="34" rx="8" fill="#fff" stroke="#c9d3e3" stroke-width="3" transform="rotate(-28 30 87)"/>
+          <rect x="82" y="66" width="16" height="34" rx="8" fill="#fff" stroke="#c9d3e3" stroke-width="3" transform="rotate(34 90 83)"/>
+          <rect x="42" y="84" width="36" height="20" rx="6" fill="#e6efff"/><circle cx="51" cy="94" r="4" fill="#ff8a3d"/><circle cx="62" cy="94" r="4" fill="#3ec28f"/><rect x="69" y="90" width="6" height="8" rx="2" fill="#7c5cd6"/>
+          <circle cx="60" cy="44" r="34" fill="#fff" stroke="#c9d3e3" stroke-width="3"/>
+          <rect x="34" y="28" width="52" height="34" rx="17" fill="#16284a"/>
+          <path d="M44 36q6-5 14-3" stroke="#7fb6ff" stroke-width="4" stroke-linecap="round" fill="none" opacity=".8"/>
+          <circle cx="50" cy="46" r="3.2" fill="#fff"/><circle cx="70" cy="46" r="3.2" fill="#fff"/>
+          <path d="M53 54q7 6 14 0" stroke="#fff" stroke-width="2.6" fill="none" stroke-linecap="round"/>
+          <line x1="86" y1="22" x2="94" y2="8" stroke="#c9d3e3" stroke-width="3"/><circle cx="95" cy="7" r="5" fill="#ff8a3d"/>
+        </svg>
+      </div>
+    </div>
+  </div>
+</header>
+
+<div class="wrap tabbar"><div class="tabs" role="tablist" id="tabs"></div></div>
+<main class="wrap">
+  <div class="filters" id="filters" role="group" aria-label="Nach Klassenstufe filtern"><span>Meine Stufe:</span></div>
+  <p class="intro" id="intro"></p>
+  <div class="grid" id="grid"></div>
+</main>
+<footer><div class="tip">💡 Tipp: Leg dir diese Seite auf den Home-Bildschirm – dann bist du mit einem Tipp in der Academy.</div></footer>
+
+<div id="qr" hidden><div class="box">
+  <h2>🚀 Galaxy Academy</h2>
+  <p style="color:#5b6679;margin:4px 0 0">QR-Code scannen oder Adresse eingeben</p>
+  <div class="code" id="qrCode"></div>
+  <div class="url" id="qrUrl"></div>
+  <div class="row"><button id="qrCopy" type="button">📋 Link kopieren</button><button class="pri" id="qrClose" type="button">Schließen</button></div>
+</div></div>
+
+<script src="/demo/lib/qr.js"></script>
+<script src="/demo/lib/lw-kit.js"></script>
+<script src="/demo/academy/academy.js"></script>
+<script>
+{
+/* ======================================================================
+   INHALT der Galaxy Academy – nur Seiten für Lernende!
+   Neue Seite: { icon, title, info, href, lv:["10","11","13"], tags:[...], isNew }
+   lv: "10" = Klasse 9/10 · "11" = Klasse 11 · "13" = Klasse 12/13 & Abi · "all" = alle
+   ====================================================================== */
+const SECTIONS = [
+  { id: "escape", title: "🔐 Escape Rooms", intro: "Spielt im Team gegen die Zeit – Rätsel lösen, Codes knacken, Englisch nebenbei.", items: [
+    { icon: "🥙", title: "Grand Theft Döner", info: "Wer hat den Döner geklaut? Löse den Fall mit dem Simple Past.", href: "/demo/grand-theft-doener-1/", lv: ["10"], tags: ["Simple Past", "45 Minuten"] },
+    { icon: "🥙", title: "Grand Theft Döner 2: Undercover", info: "Undercover im Imbiss – Simple Present & Present Progressive.", href: "/demo/grand-theft-doener-2/", lv: ["10"], tags: ["Present Tenses", "45 Minuten"] },
+    { icon: "🥙", title: "Grand Theft Döner 3: Tomorrow Never Döners", info: "Pläne durchkreuzen mit will & going to.", href: "/demo/grand-theft-doener-3/", lv: ["10"], tags: ["Future", "45 Minuten"] },
+    { icon: "🥙", title: "Grand Theft Döner 4: Been There, Döner That", info: "Spurensuche mit Simple Past & Present Perfect.", href: "/demo/grand-theft-doener-4/", lv: ["10"], tags: ["Past vs. Present Perfect", "45 Minuten"] },
+    { icon: "🥙", title: "Grand Theft Döner 5: Back to the Döner", info: "Das große Finale – alle Zeiten gemischt.", href: "/demo/grand-theft-doener-5/", lv: ["10"], tags: ["alle Zeiten", "45 Minuten"] },
+    { icon: "🥙", title: "Grand Theft Döner 6: Smooth Operators", info: "Adjektive oder Adverbien? Nur wer’s weiß, kommt raus.", href: "/demo/grand-theft-doener-6/", lv: ["10"], tags: ["Adjektive & Adverbien", "45 Minuten"] },
+    { icon: "🐉", title: "Slay the Dragon", info: "Kurzgeschichte „The Dragon“: zusammenfassen und charakterisieren.", href: "/demo/slay-the-dragon/", lv: ["11"], tags: ["Short Story", "60 Minuten", "mit KI-Feedback"] },
+    { icon: "👁️", title: "The Circle Protocol", info: "Dystopie & Überwachung – Propaganda durchschauen, Passiv, Textanalyse.", href: "/demo/circle-protocol/", lv: ["11", "13"], tags: ["B2", "ca. 90 Minuten"] },
+    { icon: "🌱", title: "Doom Loop", info: "Sachtextanalyse: Wie kommt man raus aus dem Klima-Fatalismus?", href: "/demo/doom-loop/", lv: ["13"], tags: ["Textanalyse", "60–90 Minuten", "mit KI-Feedback"] },
+    { icon: "🖼", title: "What’s Yours Is Mine", info: "Kunst, Instagram und 100.000-Dollar-Selfies – Textanalyse im Kunstbetrieb.", href: "/demo/whats-yours-is-mine/", lv: ["13"], tags: ["Textanalyse", "LK", "mit KI-Feedback"] },
+    { icon: "🤖", title: "TSST Lockdown", info: "KI & Robotik: Das Labor ist abgeriegelt – findet den Ausweg.", href: "/demo/lab-lockdown/", lv: ["13"], tags: ["AI & Robotics", "ca. 90 Minuten"] },
+    { icon: "💌", title: "The Letter Must Arrive", info: "Romeo + Juliet in Verona Beach: Der Brief muss ankommen!", href: "/demo/romeo-and-juliet/", lv: ["13"], tags: ["Film", "LK"] },
+  ]},
+  { id: "grammatik", title: "📚 Grammatik", intro: "Erklärungen, Spickzettel und Übungen – in deinem Tempo, so oft du willst.", items: [
+    { icon: "⚽", title: "Simple Past Quest", info: "Regelmäßig, unregelmäßig, Verneinung & Fragen.", href: "/demo/simple-past-quest/", lv: ["10"], tags: ["Klasse 9/10", "Spickzettel"] },
+    { icon: "⏳", title: "Tense Quest", info: "Alle Zeiten bis Klasse 10 – Arcade mit Detektiv-Fällen & Boss-Kampf.", href: "/demo/tense-quest/", lv: ["10"], tags: ["alle Zeiten", "Arcade"] },
+    { icon: "⚙️", title: "Engineering Grammar Lab", info: "Alle Zeiten & Strukturen mit Technik-Themen.", href: "/demo/engineering-lab/", lv: ["13", "all"], tags: ["Berufskolleg", "Spickzettel"] },
+    { icon: "📚", title: "Abitur Grammar Lab", info: "Grammatik fürs Abi: Übungen und Spickzettel.", href: "https://jaegers-escaperooms.netlify.app/abitur-lab/", lv: ["11", "13"], tags: ["Oberstufe"] },
+  ]},
+  { id: "abi", title: "🎓 Abi-Training", intro: "Trainiere die Aufgaben, die im Abi drankommen – mit Tipps, Formulierungshilfen und KI-Rückmeldung.", items: [
+    { icon: "📰", title: "Text Analysis Trainer", info: "These, Stilmittel, PEEL-Absätze und komplette Analysen üben – mit Rückmeldung.", href: "/demo/academy/textanalyse/", lv: ["11", "13"], tags: ["Analysis", "mit KI-Feedback"], isNew: true },
+    { icon: "🖼️", title: "Cartoon Analysis Trainer", info: "Describe – analyse – evaluate: Cartoons Schritt für Schritt knacken.", href: "/demo/academy/cartoon/", lv: ["11", "13"], tags: ["Cartoon", "mit KI-Feedback"], isNew: true },
+    { icon: "🥋", title: "Operator Dojo", info: "Abi-Operatoren trainieren: Lernkarten, Anforderungsbereiche, Fehler finden.", href: "/demo/operatoren-dojo/", lv: ["11", "13"], tags: ["Gürtel-System"] },
+    { icon: "🐉", title: "Short Story Lab: The Dragon", info: "Lernpfad zur Kurzgeschichte – startet mit dem Code deiner Lehrkraft.", href: "/demo/short-story-lab/", lv: ["11"], tags: ["Short Story", "Code nötig", "mit KI-Feedback"] },
+  ]},
+  { id: "skills", title: "🎧 Hören & Wörter", intro: "Hörverstehen trainieren und Vokabeln im Duell festigen.", items: [
+    { icon: "🎧", title: "Listening Studio", info: "Erstelle dir deinen eigenen Hörtext – Thema und Niveau wählst du selbst. Mit Aufgaben und Lösung.", href: "/demo/academy/listening/", lv: ["10", "11", "13", "all"], tags: ["A2–C1", "mit KI"], isNew: true },
+    { icon: "🥊", title: "Word Fighters", info: "Vokabel-Duell zu zweit an einem iPad – wer zuerst richtig tippt, trifft.", href: "/demo/vokabel-duell/", lv: ["10", "11", "13", "all"], tags: ["zu zweit", "mit Sound"] },
+  ]},
+];
+const LEVELS = [["", "Alle"], ["10", "Klasse 9/10"], ["11", "Klasse 11"], ["13", "Klasse 12/13 · Abi"], ["all", "Berufsschule"]];
+const TINTS = ["#ffe3e0", "#dcebff", "#dff5e8", "#fff2c9", "#ece4ff", "#d9f3f5", "#ffe6cc"];
+const LVNAME = { "10": "Klasse 9/10", "11": "Klasse 11", "13": "Klasse 12/13", all: "Berufsschule" };
+
+const $ = (id) => document.getElementById(id), esc = ACA.esc;
+const S = { tab: SECTIONS[0].id, lv: "", q: "" };
+try { const s = JSON.parse(localStorage.getItem("aca-view") || "{}"); if (s.lv != null) S.lv = s.lv; if (s.tab) S.tab = s.tab; } catch (e) {}
+const h = location.hash.slice(1); if (SECTIONS.some((s) => s.id === h)) S.tab = h;
+const save = () => { try { localStorage.setItem("aca-view", JSON.stringify({ tab: S.tab, lv: S.lv })); } catch (e) {} };
+const fits = (i) => !S.lv || i.lv.includes(S.lv) || i.lv.includes("all") && S.lv === "all";
+const norm = (s) => s.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "");
+const match = (i) => { const n = norm(S.q.trim()); return !n || norm(i.title + " " + i.info + " " + (i.tags || []).join(" ")).includes(n); };
+
+function drawTabs() {
+  $("tabs").innerHTML = SECTIONS.map((s) => `<button class="tab" role="tab" data-id="${s.id}" aria-selected="${s.id === S.tab && !S.q}">${s.title}<span class="n">${s.items.filter(fits).length}</span></button>`).join("");
+}
+function card(i, k) {
+  const tags = (i.tags || []).map((t) => `<span class="${/KI/.test(t) ? "ki" : ""}">${esc(t)}</span>`).join("");
+  const lv = i.lv.filter((x) => x !== "all").map((x) => `<span class="lv">${LVNAME[x]}</span>`).join("");
+  return `<article class="card" style="--dl:${Math.min(k, 10) * 0.04}s">${i.isNew ? '<span class="ribbon">NEU</span>' : ""}
+    <div class="head"><div class="ico" style="--t:${TINTS[k % TINTS.length]}">${i.icon}</div>
+    <h3><a href="${i.href}" data-warp-title="${esc(i.title)}" data-warp-ico="${i.icon}">${esc(i.title)}</a></h3></div>
+    <p>${esc(i.info)}</p><div class="tags">${lv}${tags}</div><span class="go">Los geht’s <span aria-hidden="true">→</span></span></article>`;
+}
+function draw() {
+  drawTabs();
+  let html = "";
+  if (S.q.trim()) {
+    SECTIONS.forEach((s) => { const it = s.items.filter((i) => fits(i) && match(i)); if (it.length) html += `<h2 class="sec-title">${s.title}</h2>` + it.map(card).join(""); });
+    $("intro").innerHTML = "🔎 Suchergebnisse für <b>„" + esc(S.q.trim()) + "“</b>";
+  } else {
+    const s = SECTIONS.find((x) => x.id === S.tab), it = s.items.filter(fits);
+    html = it.map(card).join("");
+    $("intro").innerHTML = "<b>✦</b> " + esc(s.intro);
+  }
+  $("grid").innerHTML = html || `<p class="empty">🛰️ Hier ist für diese Auswahl noch nichts. Schau in einem anderen Reiter oder wähle „Alle“.</p>`;
+}
+$("filters").insertAdjacentHTML("beforeend", LEVELS.map(([v, t]) => `<button class="chip" type="button" data-lv="${v}" aria-pressed="${S.lv === v}">${t}</button>`).join(""));
+$("filters").onclick = (e) => { const b = e.target.closest(".chip"); if (!b) return; S.lv = b.dataset.lv; save(); LW.sfx.pop();
+  $("filters").querySelectorAll(".chip").forEach((c) => c.setAttribute("aria-pressed", c === b)); draw(); };
+$("tabs").onclick = (e) => { const b = e.target.closest(".tab"); if (!b) return; S.tab = b.dataset.id; S.q = ""; $("q").value = ""; $("qx").hidden = true; save(); LW.sfx.tap();
+  history.replaceState(null, "", "#" + S.tab); draw(); };
+$("q").oninput = () => { S.q = $("q").value; $("qx").hidden = !S.q; draw(); };
+$("qx").onclick = () => { $("q").value = ""; S.q = ""; $("qx").hidden = true; draw(); $("q").focus(); };
+$("grid").addEventListener("pointerenter", (e) => { if (e.target.closest && e.target.closest(".card")) LW.sfx.tap(); }, true);
+draw();
+
+/* Effekte an/aus */
+const sfxBtn = $("sfx");
+const paintSfx = () => { sfxBtn.setAttribute("aria-pressed", LW.soundOn); sfxBtn.textContent = LW.soundOn ? "🔔 Effekte an" : "🔕 Effekte aus"; };
+sfxBtn.onclick = () => { LW.setSound(!LW.soundOn); paintSfx(); LW.sfx.pop(); }; paintSfx();
+
+/* Sterne + Astronaut-Sprüche */
+const st = $("stars"); for (let i = 0; i < 26; i++) { const s = document.createElement("i"); s.style.cssText = `left:${Math.random() * 100}%;top:${Math.random() * 70}%;--d:${2 + Math.random() * 3}s;--dl:${-Math.random() * 3}s;scale:${0.4 + Math.random() * 0.8}`; st.append(s); }
+const LINES = ["Ready for a mission?", "Practice makes perfect! 💪", "Pick a tab – any tab!", "You’ve got this! 🚀", "Grammar is my superpower.", "Abi? Easy peasy. 🎓", "Tap me again! 😄"];
+let li = 0; const bub = $("bubble");
+const next = () => { bub.classList.add("out"); setTimeout(() => { li = (li + 1) % LINES.length; bub.textContent = LINES[li]; bub.classList.remove("out"); }, 350); };
+setInterval(next, 6000); $("astro").onclick = () => { next(); LW.sfx.jingle(); };
+
+/* Planetenoberfläche: oben Himmel, beim Runterscrollen blendet die Oberfläche ein */
+const surf = $("surface"), headEl = document.querySelector("header");
+let surfQ = false;
+const paintSurface = () => { surfQ = false;
+  const hh = headEl.offsetHeight, max = Math.max(1, document.documentElement.scrollHeight - innerHeight);
+  const a = Math.min(hh * 0.25, max * 0.3), b = Math.max(a + 1, Math.min(hh, max * 0.9));
+  const p = Math.max(0, Math.min(1, (scrollY - a) / (b - a)));
+  surf.style.opacity = p.toFixed(3); surf.style.setProperty("--p", p.toFixed(3)); };
+const qSurface = () => { if (!surfQ) { surfQ = true; requestAnimationFrame(paintSurface); } };
+addEventListener("scroll", qSurface, { passive: true }); addEventListener("resize", qSurface);
+new MutationObserver(qSurface).observe($("grid"), { childList: true }); paintSurface();
+
+/* Sphärenklang – fröhlich & leise: sanfte Dur-Klangwolken (C–G–Am–F) + helle Glöckchen (Pentatonik) */
+let ac = null, bus = null, verb = null, bgmTimers = [], bgmOn = false;
+let bgmWanted = (() => { try { return localStorage.getItem("aca-bgm") === "1"; } catch (e) { return false; } })();
+const bgmBtn = $("bgm");
+function audioCtx() {
+  if (!ac) {
+    const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return null;
+    ac = new AC(); bus = ac.createGain(); bus.gain.value = 0; bus.connect(ac.destination);
+    verb = ac.createConvolver(); const len = ac.sampleRate * 3, ir = ac.createBuffer(2, len, ac.sampleRate);
+    for (let c = 0; c < 2; c++) { const d = ir.getChannelData(c); for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 2.8); }
+    verb.buffer = ir; const vg = ac.createGain(); vg.gain.value = .6; verb.connect(vg).connect(bus);
+  }
+  if (ac.state === "suspended") ac.resume();
+  return ac;
+}
+function note(f, t0, dur, vol, type, atk) {
+  const o = ac.createOscillator(), g = ac.createGain(); o.type = type || "sine"; o.frequency.value = f;
+  g.gain.setValueAtTime(0, t0); g.gain.linearRampToValueAtTime(vol, t0 + (atk || .01)); g.gain.exponentialRampToValueAtTime(.0001, t0 + dur);
+  o.connect(g); g.connect(bus); g.connect(verb); o.start(t0); o.stop(t0 + dur + .05);
+}
+const CHORDS = [[523.25, 659.25, 783.99], [493.88, 587.33, 783.99], [523.25, 659.25, 880], [523.25, 698.46, 880]];
+const BELLS = [1046.5, 1174.66, 1318.5, 1567.98, 1760, 2093];
+function startBgm() {
+  if (bgmOn || !audioCtx()) return; bgmOn = true;
+  const t = ac.currentTime; bus.gain.cancelScheduledValues(t); bus.gain.setValueAtTime(bus.gain.value, t); bus.gain.linearRampToValueAtTime(.8, t + 1.5);
+  let ci = 0, bi = 2;
+  const chord = () => { if (!bgmOn) return; const t0 = ac.currentTime;
+    CHORDS[ci].forEach((f, k) => note(f, t0 + k * .18, 7, .011, "sine", 2.4));
+    CHORDS[ci].forEach((f, k) => note(f * 2, t0 + .4 + k * .22, 1.4, .007, "triangle", .01)); /* kleines Arpeggio */
+    ci = (ci + 1) % CHORDS.length; bgmTimers[0] = setTimeout(chord, 4800); };
+  const bell = () => { if (!bgmOn) return; const t0 = ac.currentTime;
+    bi = Math.max(0, Math.min(BELLS.length - 1, bi + [-2, -1, 1, 1, 2][Math.floor(Math.random() * 5)]));
+    note(BELLS[bi], t0, 1.8, .02, "sine", .006); note(BELLS[bi] * 2, t0, .6, .004, "sine", .004);
+    if (Math.random() < .3) { const j = Math.min(BELLS.length - 1, bi + 1); note(BELLS[j], t0 + .2, 1.6, .016, "sine", .006); }
+    bgmTimers[1] = setTimeout(bell, Math.random() < .2 ? 2600 + Math.random() * 1800 : 700 + Math.random() * 900); };
+  chord(); bgmTimers[1] = setTimeout(bell, 1200);
+}
+function stopBgm() { if (!bgmOn) return; bgmOn = false; bgmTimers.forEach(clearTimeout);
+  const t = ac.currentTime; bus.gain.cancelScheduledValues(t); bus.gain.setValueAtTime(bus.gain.value, t); bus.gain.linearRampToValueAtTime(0, t + .8); }
+const paintBgm = () => bgmBtn.setAttribute("aria-pressed", bgmWanted);
+bgmBtn.onclick = () => { bgmWanted = !bgmWanted; try { localStorage.setItem("aca-bgm", bgmWanted ? "1" : "0"); } catch (e) {} paintBgm(); bgmWanted ? startBgm() : stopBgm(); };
+paintBgm();
+/* Browser erlauben Ton erst nach dem ersten Tippen – dann automatisch weiterspielen, wenn eingeschaltet */
+if (bgmWanted) { const go = () => { ["pointerdown", "keydown", "touchstart"].forEach((e) => removeEventListener(e, go, true)); if (bgmWanted) startBgm(); };
+  ["pointerdown", "keydown", "touchstart"].forEach((e) => addEventListener(e, go, true)); }
+addEventListener("pagehide", () => { if (bgmOn) stopBgm(); });
+
+/* QR-Code für den Beamer: …/academy/#qr */
+const URL0 = location.origin + "/demo/academy/";
+function showQR() { $("qrCode").innerHTML = LW.qr(URL0); $("qrUrl").textContent = URL0.replace(/^https?:\/\//, ""); $("qr").hidden = false; }
+$("qrClose").onclick = () => { $("qr").hidden = true; history.replaceState(null, "", location.pathname); };
+$("qrCopy").onclick = async () => { try { await navigator.clipboard.writeText(URL0); $("qrCopy").textContent = "✅ Kopiert"; } catch (e) { $("qrCopy").textContent = URL0; } };
+if (location.hash === "#qr") showQR();
+}
+</script>
+</body>
+</html>

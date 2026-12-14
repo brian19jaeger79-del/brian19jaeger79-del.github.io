@@ -70,6 +70,30 @@ h1 em{font-style:italic;background:linear-gradient(100deg,#b9874f 0%,#e2a55a 30%
 .ufo{position:absolute;right:6%;top:18%;font-size:28px;animation:ufo 9s ease-in-out infinite;z-index:1}
 @keyframes ufo{0%,100%{translate:0 0}25%{translate:-30px 10px}50%{translate:-10px -12px}75%{translate:20px 6px}}
 
+/* ---------- Sphärenklang-Knopf ---------- */
+.snd{display:flex;gap:8px;flex-wrap:wrap}
+.bgm{display:inline-flex;align-items:center;gap:7px;border:1px solid rgba(22,40,74,.15);background:rgba(255,255,255,.75);color:var(--navy);border-radius:99px;padding:8px 14px;font:800 14px "Nunito Sans",system-ui,sans-serif;cursor:pointer}
+.bgm[aria-pressed=true]{background:var(--bronze2);border-color:var(--bronze2)}
+.bgm .eq{display:inline-flex;align-items:flex-end;gap:2px;height:13px}
+.bgm .eq b{width:3px;height:35%;background:currentColor;border-radius:2px}
+.bgm[aria-pressed=true] .eq b{animation:eq 1s ease-in-out infinite}
+.bgm[aria-pressed=true] .eq b:nth-child(2){animation-delay:-.35s}.bgm[aria-pressed=true] .eq b:nth-child(3){animation-delay:-.7s}
+@keyframes eq{0%,100%{height:30%}50%{height:100%}}
+
+/* ---------- Planetenoberfläche: blendet beim Runterscrollen ein ---------- */
+.surface{position:fixed;inset:0;z-index:0;pointer-events:none;opacity:0;will-change:opacity}
+.surface svg{position:absolute;inset:0;width:100%;height:100%}
+.surface .land{transform:translateY(calc((1 - var(--p,0)) * 60px));will-change:transform}
+.surface .blink{animation:blink 2.4s ease-in-out infinite}
+@keyframes blink{50%{opacity:.25}}
+.surface .rover{animation:rover 70s linear infinite}
+@keyframes rover{from{transform:translateX(-200px)}to{transform:translateX(1800px)}}
+.surface .wheel{transform-box:fill-box;transform-origin:center;animation:spin 2s linear infinite}
+.surface .spark{animation:tw 3.4s ease-in-out infinite;transform-box:fill-box;transform-origin:center}
+header,.tabbar,main,footer{position:relative;z-index:1}
+footer{background:transparent!important}
+.intro,.filters span{text-shadow:0 0 10px rgba(255,255,255,.9),0 0 3px rgba(255,255,255,.9)}
+
 /* ---------- Reiter + Filter ---------- */
 .tabbar{position:relative;z-index:4;margin-top:-62px}
 .tabs{display:flex;gap:6px;flex-wrap:wrap;background:#fff;border-radius:26px;padding:8px;box-shadow:0 14px 40px rgba(22,40,74,.12)}
@@ -123,11 +147,60 @@ footer .tip{display:inline-block;background:#fff;border-radius:18px;padding:12px
 #qr button.pri{background:var(--navy);color:#fff}
 
 @media(max-width:860px){.hero{grid-template-columns:1fr}.scene{max-width:300px;order:-1;margin-bottom:-10px}.bubble{font-size:13px}}
-@media(max-width:560px){.tab{font-size:14px;padding:10px 10px}.grid{grid-template-columns:1fr}}
+@media(max-width:560px){.snd .bgm,.snd .sfx{font-size:13px;padding:7px 11px}.tab{font-size:14px;padding:10px 10px}.grid{grid-template-columns:1fr}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.card{opacity:1}}
 </style>
 </head>
 <body>
+<div class="surface" id="surface" aria-hidden="true">
+<svg viewBox="0 0 1600 900" preserveAspectRatio="xMidYMax slice">
+  <defs>
+    <linearGradient id="sfSky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e6efff"/><stop offset=".45" stop-color="#f3ecff"/><stop offset=".8" stop-color="#fff0e2"/></linearGradient>
+    <radialGradient id="sfPl" cx="35%" cy="30%" r="75%"><stop offset="0" stop-color="#fff4e2"/><stop offset=".5" stop-color="#f3cfa6"/><stop offset="1" stop-color="#d9a57e"/></radialGradient>
+    <linearGradient id="sfG1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f1dcc8"/><stop offset="1" stop-color="#ead0b8"/></linearGradient>
+    <linearGradient id="sfG2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ecc9a7"/><stop offset="1" stop-color="#e2b993"/></linearGradient>
+    <linearGradient id="sfG3" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e0b28a"/><stop offset="1" stop-color="#d39f78"/></linearGradient>
+    <linearGradient id="sfDome" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f4f9ff"/><stop offset="1" stop-color="#d5e5fb"/></linearGradient>
+  </defs>
+  <rect width="1600" height="900" fill="url(#sfSky)"/>
+  <!-- Himmel: Ringplanet, Mond, Funkeln -->
+  <g opacity=".9"><circle cx="1010" cy="170" r="92" fill="url(#sfPl)"/>
+    <ellipse cx="1010" cy="178" rx="150" ry="30" fill="none" stroke="#b9a6e8" stroke-width="7" opacity=".55" transform="rotate(-12 1010 178)"/>
+    <path d="M918 160a92 92 0 0 0 184 0" fill="none"/></g>
+  <g opacity=".85"><circle cx="560" cy="120" r="34" fill="#fff8ec"/><circle cx="550" cy="112" r="7" fill="#f1e3cf"/><circle cx="572" cy="130" r="5" fill="#f1e3cf"/></g>
+  <g fill="#e2c08f"><path class="spark" d="M300 210l5 13 13 5-13 5-5 13-5-13-13-5 13-5z" opacity=".7"/><path class="spark" style="animation-delay:-1.2s" d="M1300 300l4 10 10 4-10 4-4 10-4-10-10-4 10-4z" opacity=".6"/><path class="spark" style="animation-delay:-2.1s" d="M760 260l3 8 8 3-8 3-3 8-3-8-8-3 8-3z" opacity=".6"/><path class="spark" style="animation-delay:-.6s" d="M1460 140l4 10 10 4-10 4-4 10-4-10-10-4 10-4z" opacity=".5"/></g>
+  <g class="land">
+    <!-- ferne Hügel -->
+    <path d="M0 600 C180 560 320 585 470 565 C640 540 760 580 900 560 C1060 538 1200 575 1340 555 C1460 540 1540 560 1600 552 V900 H0Z" fill="url(#sfG1)"/>
+    <!-- mittlere Dünen -->
+    <path d="M0 665 C150 640 300 668 450 650 C620 628 720 672 880 655 C1040 637 1180 668 1320 650 C1450 634 1540 650 1600 645 V900 H0Z" fill="url(#sfG2)"/>
+    <!-- Kuppel-Station -->
+    <g transform="translate(905 655)">
+      <rect x="-6" y="-120" width="4" height="62" fill="#b8c3d6"/><circle class="blink" cx="-4" cy="-124" r="6" fill="#ff9a5c"/>
+      <path d="M-80 0a80 80 0 0 1 160 0z" fill="url(#sfDome)" stroke="#c4d2e6" stroke-width="4"/>
+      <path d="M-50 -30q20-26 50-30" stroke="#fff" stroke-width="7" stroke-linecap="round" fill="none" opacity=".8"/>
+      <rect x="-14" y="-38" width="28" height="38" rx="14" fill="#c9d8ee"/>
+      <circle cx="-44" cy="-22" r="8" fill="#ffe3a8"/><circle cx="44" cy="-22" r="8" fill="#ffe3a8"/>
+      <rect x="80" y="-30" width="70" height="30" rx="15" fill="#eef4fc" stroke="#c4d2e6" stroke-width="3"/><circle cx="118" cy="-15" r="6" fill="#ffe3a8"/>
+    </g>
+    <!-- Flagge -->
+    <g transform="translate(650 655)"><rect x="0" y="-90" width="4" height="92" fill="#9aa6ba"/><path d="M4 -88h52l-12 16 12 16H4z" fill="#d8ad74"/><path d="M24 -76l3 7 7 1-5 5 1 7-6-3-6 3 1-7-5-5 7-1z" fill="#fff7e8"/></g>
+    <!-- Kristalle -->
+    <g opacity=".85"><path d="M520 662l14-46 12 46z" fill="#cbbcf2"/><path d="M540 664l10-30 10 30z" fill="#b5a3ea"/><path d="M1150 650l12-40 11 40z" fill="#cbbcf2"/><path d="M1168 652l8-24 9 24z" fill="#b5a3ea"/></g>
+    <!-- vorderer Boden mit Kratern -->
+    <path d="M0 730 C200 705 360 735 560 718 C760 700 880 738 1080 722 C1260 708 1420 732 1600 718 V900 H0Z" fill="url(#sfG3)"/>
+    <g fill="#c99674" opacity=".55"><ellipse cx="240" cy="790" rx="70" ry="14"/><ellipse cx="820" cy="820" rx="95" ry="17"/><ellipse cx="1380" cy="780" rx="60" ry="12"/><ellipse cx="1080" cy="860" rx="50" ry="10"/></g>
+    <g fill="#ebc39f" opacity=".7"><ellipse cx="240" cy="786" rx="56" ry="8"/><ellipse cx="820" cy="815" rx="78" ry="10"/><ellipse cx="1380" cy="777" rx="46" ry="7"/></g>
+    <g fill="#c48f6c"><ellipse cx="420" cy="752" rx="18" ry="9"/><ellipse cx="1240" cy="760" rx="22" ry="10"/><ellipse cx="610" cy="860" rx="14" ry="7"/></g>
+    <!-- kleiner Rover -->
+    <g class="rover"><g transform="translate(0 708)">
+      <rect x="0" y="-26" width="56" height="20" rx="8" fill="#fff" stroke="#c4d2e6" stroke-width="3"/>
+      <rect x="30" y="-40" width="4" height="16" fill="#9aa6ba"/><rect x="24" y="-46" width="18" height="8" rx="3" fill="#8fb8ec"/>
+      <circle class="wheel" cx="10" cy="-4" r="8" fill="#6d7a90" stroke="#fff" stroke-width="2" stroke-dasharray="4 3"/>
+      <circle class="wheel" cx="46" cy="-4" r="8" fill="#6d7a90" stroke="#fff" stroke-width="2" stroke-dasharray="4 3"/>
+    </g></g>
+  </g>
+</svg></div>
 <header>
   <div class="stars" aria-hidden="true" id="stars"></div>
   <div class="cloud" style="top:70px;width:110px;animation-duration:70s" aria-hidden="true"></div>
@@ -137,7 +210,7 @@ footer .tip{display:inline-block;background:#fff;border-radius:18px;padding:12px
   <div class="wrap">
     <div class="topbar">
       <span class="badge">🪐 Herrn Jaegers Lerngalaxie · für Lernende</span>
-      <button class="sfx" id="sfx" type="button" aria-pressed="true">🔔 Effekte an</button>
+      <div class="snd"><button class="bgm" id="bgm" type="button" aria-pressed="false"><span class="eq" aria-hidden="true"><b></b><b></b><b></b></span>Sphärenklang</button><button class="sfx" id="sfx" type="button" aria-pressed="true">🔔 Effekte an</button></div>
     </div>
     <div class="hero">
       <div>
@@ -287,6 +360,65 @@ const LINES = ["Ready for a mission?", "Practice makes perfect! 💪", "Pick a t
 let li = 0; const bub = $("bubble");
 const next = () => { bub.classList.add("out"); setTimeout(() => { li = (li + 1) % LINES.length; bub.textContent = LINES[li]; bub.classList.remove("out"); }, 350); };
 setInterval(next, 6000); $("astro").onclick = () => { next(); LW.sfx.jingle(); };
+
+/* Planetenoberfläche: oben Himmel, beim Runterscrollen blendet die Oberfläche ein */
+const surf = $("surface"), headEl = document.querySelector("header");
+let surfQ = false;
+const paintSurface = () => { surfQ = false;
+  const hh = headEl.offsetHeight, max = Math.max(1, document.documentElement.scrollHeight - innerHeight);
+  const a = Math.min(hh * 0.25, max * 0.3), b = Math.max(a + 1, Math.min(hh, max * 0.9));
+  const p = Math.max(0, Math.min(1, (scrollY - a) / (b - a)));
+  surf.style.opacity = p.toFixed(3); surf.style.setProperty("--p", p.toFixed(3)); };
+const qSurface = () => { if (!surfQ) { surfQ = true; requestAnimationFrame(paintSurface); } };
+addEventListener("scroll", qSurface, { passive: true }); addEventListener("resize", qSurface);
+new MutationObserver(qSurface).observe($("grid"), { childList: true }); paintSurface();
+
+/* Sphärenklang – fröhlich & leise: sanfte Dur-Klangwolken (C–G–Am–F) + helle Glöckchen (Pentatonik) */
+let ac = null, bus = null, verb = null, bgmTimers = [], bgmOn = false;
+let bgmWanted = (() => { try { return localStorage.getItem("aca-bgm") === "1"; } catch (e) { return false; } })();
+const bgmBtn = $("bgm");
+function audioCtx() {
+  if (!ac) {
+    const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return null;
+    ac = new AC(); bus = ac.createGain(); bus.gain.value = 0; bus.connect(ac.destination);
+    verb = ac.createConvolver(); const len = ac.sampleRate * 3, ir = ac.createBuffer(2, len, ac.sampleRate);
+    for (let c = 0; c < 2; c++) { const d = ir.getChannelData(c); for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 2.8); }
+    verb.buffer = ir; const vg = ac.createGain(); vg.gain.value = .6; verb.connect(vg).connect(bus);
+  }
+  if (ac.state === "suspended") ac.resume();
+  return ac;
+}
+function note(f, t0, dur, vol, type, atk) {
+  const o = ac.createOscillator(), g = ac.createGain(); o.type = type || "sine"; o.frequency.value = f;
+  g.gain.setValueAtTime(0, t0); g.gain.linearRampToValueAtTime(vol, t0 + (atk || .01)); g.gain.exponentialRampToValueAtTime(.0001, t0 + dur);
+  o.connect(g); g.connect(bus); g.connect(verb); o.start(t0); o.stop(t0 + dur + .05);
+}
+const CHORDS = [[523.25, 659.25, 783.99], [493.88, 587.33, 783.99], [523.25, 659.25, 880], [523.25, 698.46, 880]];
+const BELLS = [1046.5, 1174.66, 1318.5, 1567.98, 1760, 2093];
+function startBgm() {
+  if (bgmOn || !audioCtx()) return; bgmOn = true;
+  const t = ac.currentTime; bus.gain.cancelScheduledValues(t); bus.gain.setValueAtTime(bus.gain.value, t); bus.gain.linearRampToValueAtTime(.8, t + 1.5);
+  let ci = 0, bi = 2;
+  const chord = () => { if (!bgmOn) return; const t0 = ac.currentTime;
+    CHORDS[ci].forEach((f, k) => note(f, t0 + k * .18, 7, .011, "sine", 2.4));
+    CHORDS[ci].forEach((f, k) => note(f * 2, t0 + .4 + k * .22, 1.4, .007, "triangle", .01)); /* kleines Arpeggio */
+    ci = (ci + 1) % CHORDS.length; bgmTimers[0] = setTimeout(chord, 4800); };
+  const bell = () => { if (!bgmOn) return; const t0 = ac.currentTime;
+    bi = Math.max(0, Math.min(BELLS.length - 1, bi + [-2, -1, 1, 1, 2][Math.floor(Math.random() * 5)]));
+    note(BELLS[bi], t0, 1.8, .02, "sine", .006); note(BELLS[bi] * 2, t0, .6, .004, "sine", .004);
+    if (Math.random() < .3) { const j = Math.min(BELLS.length - 1, bi + 1); note(BELLS[j], t0 + .2, 1.6, .016, "sine", .006); }
+    bgmTimers[1] = setTimeout(bell, Math.random() < .2 ? 2600 + Math.random() * 1800 : 700 + Math.random() * 900); };
+  chord(); bgmTimers[1] = setTimeout(bell, 1200);
+}
+function stopBgm() { if (!bgmOn) return; bgmOn = false; bgmTimers.forEach(clearTimeout);
+  const t = ac.currentTime; bus.gain.cancelScheduledValues(t); bus.gain.setValueAtTime(bus.gain.value, t); bus.gain.linearRampToValueAtTime(0, t + .8); }
+const paintBgm = () => bgmBtn.setAttribute("aria-pressed", bgmWanted);
+bgmBtn.onclick = () => { bgmWanted = !bgmWanted; try { localStorage.setItem("aca-bgm", bgmWanted ? "1" : "0"); } catch (e) {} paintBgm(); bgmWanted ? startBgm() : stopBgm(); };
+paintBgm();
+/* Browser erlauben Ton erst nach dem ersten Tippen – dann automatisch weiterspielen, wenn eingeschaltet */
+if (bgmWanted) { const go = () => { ["pointerdown", "keydown", "touchstart"].forEach((e) => removeEventListener(e, go, true)); if (bgmWanted) startBgm(); };
+  ["pointerdown", "keydown", "touchstart"].forEach((e) => addEventListener(e, go, true)); }
+addEventListener("pagehide", () => { if (bgmOn) stopBgm(); });
 
 /* QR-Code für den Beamer: …/academy/#qr */
 const URL0 = location.origin + "/academy/";
