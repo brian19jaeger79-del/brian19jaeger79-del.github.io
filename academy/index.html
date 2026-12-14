@@ -37,15 +37,16 @@ header::after{content:"";position:absolute;left:-5%;right:-5%;bottom:-60px;heigh
 .badge{display:inline-flex;align-items:center;gap:8px;font-weight:800;font-size:14px;color:var(--navy);background:rgba(255,255,255,.7);border:1px solid rgba(22,40,74,.1);border-radius:99px;padding:7px 14px;backdrop-filter:blur(6px)}
 .sfx{border:1px solid rgba(22,40,74,.15);background:rgba(255,255,255,.75);color:var(--navy);border-radius:99px;padding:8px 14px;font:800 14px "Nunito Sans",system-ui,sans-serif;cursor:pointer}
 .sfx[aria-pressed=false]{opacity:.65}
-.hero{position:relative;z-index:2;display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);align-items:center;gap:24px;margin-top:22px}
+.hero{position:relative;z-index:2;display:grid;grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);align-items:center;gap:24px;margin-top:22px}
 .hello{display:inline-flex;align-items:center;gap:8px;font-weight:800;font-size:15px;color:#8a5a22;background:rgba(255,255,255,.75);border:1px solid rgba(185,135,79,.35);border-radius:99px;padding:6px 14px;margin:0 0 14px}
 .hello i{font-style:normal;display:inline-block;animation:wave 2.6s ease-in-out infinite;transform-origin:70% 70%}
 @keyframes wave{0%,60%,100%{transform:rotate(0)}10%,30%{transform:rotate(16deg)}20%,40%{transform:rotate(-8deg)}}
 h1{font:700 clamp(44px,7vw,84px)/.98 Fraunces,Georgia,serif;font-variation-settings:"SOFT" 100;margin:0 0 14px;color:var(--navy);letter-spacing:-.015em}
 h1 em{font-style:italic;background:linear-gradient(100deg,#b9874f 0%,#e2a55a 30%,#ffd28f 45%,#e2a55a 60%,#b9874f 100%) 0 0/250% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:shimmer 6s ease-in-out infinite}
 @keyframes shimmer{0%,100%{background-position:100% 0}50%{background-position:0 0}}
-h1 .h1a{display:block;font-size:clamp(30px,4.3vw,52px);line-height:1.05;letter-spacing:-.01em}
-h1 em{display:block;font-size:clamp(64px,10vw,124px);line-height:.98;padding:0 .08em .06em 0;margin-left:-.02em}
+h1 .h1a{display:block;white-space:nowrap;font-size:clamp(20px,3.6vw,46px);line-height:1.1;letter-spacing:-.01em}
+h1 .h1a.wrapok{white-space:normal}
+h1 em{display:inline-block;font-size:clamp(64px,10vw,124px);line-height:1.05;padding:0 .22em .24em .04em;margin:0 0 -.2em -.06em}
 /* Fortschritt oben rechts */
 .progwrap{position:relative}
 .prog{display:inline-flex;align-items:center;gap:10px;border:1px solid rgba(185,135,79,.35);background:rgba(255,255,255,.85);color:var(--navy);border-radius:99px;padding:5px 16px 5px 6px;cursor:pointer;backdrop-filter:blur(6px);box-shadow:0 6px 18px rgba(22,40,74,.08);font-family:"Nunito Sans",system-ui,sans-serif;transition:transform .15s}
@@ -99,6 +100,16 @@ h1 em{display:block;font-size:clamp(64px,10vw,124px);line-height:.98;padding:0 .
 .planet::after{content:"";position:absolute;left:-26%;right:-26%;top:44%;height:16%;border-radius:50%;border:5px solid rgba(124,92,214,.55);border-top-color:transparent;transform:rotate(-14deg)}
 @keyframes bob{50%{translate:0 -8px}}
 .astro{position:absolute;right:-2%;bottom:4%;width:30%;animation:float 5s ease-in-out infinite;filter:drop-shadow(0 10px 18px rgba(22,40,74,.25));cursor:pointer}
+.astro .aArm{transform-box:view-box;transform-origin:91px 70px;animation:aWave 4.5s ease-in-out infinite}
+@keyframes aWave{0%,46%,100%{transform:rotate(12deg)}6%,18%,30%{transform:rotate(-14deg)}12%,24%,36%{transform:rotate(24deg)}}
+.astro .aEye{transform-box:fill-box;transform-origin:center;animation:aBlink 5.2s infinite}
+@keyframes aBlink{0%,40%,44%,100%{transform:scaleY(1)}42%{transform:scaleY(.1)}}
+.astro .aWink{animation:aWinkEye 7s infinite}
+@keyframes aWinkEye{0%,70%,84%,100%{opacity:1}72%,82%{opacity:0}}
+.astro .aWinkLid{opacity:0;animation:aWinkL 7s infinite}
+@keyframes aWinkL{0%,70%,84%,100%{opacity:0}72%,82%{opacity:1}}
+.astro .aSmile{transform-box:fill-box;transform-origin:50% 0;animation:aSmile 7s infinite}
+@keyframes aSmile{0%,68%,86%,100%{transform:scale(1)}72%,82%{transform:scale(1.15,1.3)}}
 @keyframes float{0%,100%{translate:0 0;rotate:-6deg}50%{translate:-8px -14px;rotate:6deg}}
 .bubble{position:absolute;right:20%;bottom:36%;background:#fff;color:var(--navy);font:800 15px/1.3 "Nunito Sans",system-ui,sans-serif;padding:10px 14px;border-radius:16px 16px 4px 16px;box-shadow:0 10px 24px rgba(22,40,74,.15);max-width:200px;transition:opacity .35s,transform .35s}
 .bubble.out{opacity:0;transform:translateY(6px)}
@@ -286,7 +297,8 @@ footer .tip{display:inline-block;background:#fff;border-radius:18px;padding:12px
     </div>
     <div class="hero">
       <div>
-        <h1><span class="h1a">Herrn Jaegers Lerngalaxie</span> <em>Academy</em></h1>
+        <p class="hello"><i>👋</i> Welcome aboard, cadet!</p>
+        <h1><span class="h1a" id="h1a">Herrn Jaegers Lerngalaxie</span> <em>Academy</em></h1>
         <p class="sub">Deine Trainingsbasis für Englisch: Escape Rooms, Grammatik, Abi-Training und Listening. Such dir eine Mission aus – und los geht’s!</p>
         <label class="search"><input id="q" type="search" placeholder="Suchen, z. B. Simple Past oder Cartoon" autocomplete="off" aria-label="Suchen">
           <svg viewBox="0 0 24 24" fill="none" stroke-width="2.4" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
@@ -301,13 +313,13 @@ footer .tip{display:inline-block;background:#fff;border-radius:18px;padding:12px
           <ellipse cx="60" cy="132" rx="28" ry="5" fill="rgba(22,40,74,.12)"/>
           <rect x="30" y="62" width="60" height="56" rx="22" fill="#fff" stroke="#c9d3e3" stroke-width="3"/>
           <rect x="22" y="70" width="16" height="34" rx="8" fill="#fff" stroke="#c9d3e3" stroke-width="3" transform="rotate(-28 30 87)"/>
-          <rect x="82" y="66" width="16" height="34" rx="8" fill="#fff" stroke="#c9d3e3" stroke-width="3" transform="rotate(34 90 83)"/>
+          <g class="aArm"><rect x="83" y="36" width="16" height="36" rx="8" fill="#fff" stroke="#c9d3e3" stroke-width="3"/><circle cx="91" cy="36" r="8" fill="#fff" stroke="#c9d3e3" stroke-width="3"/></g>
           <rect x="42" y="84" width="36" height="20" rx="6" fill="#e6efff"/><circle cx="51" cy="94" r="4" fill="#ff8a3d"/><circle cx="62" cy="94" r="4" fill="#3ec28f"/><rect x="69" y="90" width="6" height="8" rx="2" fill="#7c5cd6"/>
           <circle cx="60" cy="44" r="34" fill="#fff" stroke="#c9d3e3" stroke-width="3"/>
           <rect x="34" y="28" width="52" height="34" rx="17" fill="#16284a"/>
           <path d="M44 36q6-5 14-3" stroke="#7fb6ff" stroke-width="4" stroke-linecap="round" fill="none" opacity=".8"/>
-          <circle cx="50" cy="46" r="3.2" fill="#fff"/><circle cx="70" cy="46" r="3.2" fill="#fff"/>
-          <path d="M53 54q7 6 14 0" stroke="#fff" stroke-width="2.6" fill="none" stroke-linecap="round"/>
+          <circle class="aEye" cx="50" cy="45" r="3.6" fill="#fff"/><circle class="aEye aWink" cx="70" cy="45" r="3.6" fill="#fff"/><path class="aWinkLid" d="M65 45q5 4 10 0" stroke="#fff" stroke-width="2.6" fill="none" stroke-linecap="round"/><circle cx="43" cy="52" r="3" fill="#ff8fa3" opacity=".55"/><circle cx="77" cy="52" r="3" fill="#ff8fa3" opacity=".55"/>
+          <path class="aSmile" d="M50 51q10 11 20 0z" fill="#fff"/><path d="M55 56.5q5 2.6 10 0" fill="#ff9fb4"/>
           <line x1="86" y1="22" x2="94" y2="8" stroke="#c9d3e3" stroke-width="3"/><circle cx="95" cy="7" r="5" fill="#ff8a3d"/>
         </svg>
       </div>
@@ -442,6 +454,13 @@ $("q").oninput = () => { S.q = $("q").value; $("qx").hidden = !S.q; draw(); };
 $("qx").onclick = () => { $("q").value = ""; S.q = ""; $("qx").hidden = true; draw(); $("q").focus(); };
 $("grid").addEventListener("pointerenter", (e) => { if (e.target.closest && e.target.closest(".card")) LW.sfx.tap(); }, true);
 draw(); setTimeout(drawProgress, 400);
+
+/* „Herrn Jaegers Lerngalaxie“ immer in einer Zeile: Schrift notfalls etwas verkleinern */
+{ const t = $("h1a");
+  const fit = () => { t.style.fontSize = ""; t.classList.remove("wrapok"); const box = t.parentElement.clientWidth; let fs = parseFloat(getComputedStyle(t).fontSize);
+    while (t.scrollWidth > box && fs > 20) { fs -= 1; t.style.fontSize = fs + "px"; }
+    if (t.scrollWidth > box) t.classList.add("wrapok"); };
+  fit(); if (document.fonts && document.fonts.ready) document.fonts.ready.then(fit); addEventListener("resize", fit); }
 
 /* Effekte an/aus */
 const sfxBtn = $("sfx");
