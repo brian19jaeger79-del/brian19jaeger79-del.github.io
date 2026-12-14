@@ -14,7 +14,7 @@
  * Nach Code-Änderungen: „Bereitstellen“ → „Bereitstellungen verwalten“ → Stift → Version „Neu“.
  * SEIT DEZEMBER 2026: Die KI-Anweisungen stehen in den Webseiten (lib/lw-ai.js). Neue oder geänderte KI-Funktionen
  *   brauchen darum KEIN neues Einfügen dieses Scripts mehr – Claude erledigt das über GitHub.
- *   Kostenbremse: Script-Eigenschaft AI_DAILY_LIMIT (Standard 400 KI-Anfragen pro Tag).
+ *   Kostenbremse: Script-Eigenschaft AI_DAILY_LIMIT (Standard 150 KI-Anfragen pro Tag).
  *   Kontingente pro Aufgabe (z. B. „max. 30 Rückmeldungen“) stellen die Webseiten selbst ein (config.quota) – auch dafür
  *   muss dieses Script nicht mehr geändert werden.
  * Listening Studio (Hörverstehen): funktioniert sofort mit dem ANTHROPIC_API_KEY.
@@ -285,6 +285,7 @@ function tidy_() {
 
 /* ---------------- Claude ---------------- */
 function claude_(system, content, maxTokens, tools) {
+  aiBudget_();   // jede KI-Anfrage zählt fürs Tageslimit (Kostenbremse)
   var key = PropertiesService.getScriptProperties().getProperty("ANTHROPIC_API_KEY");
   if (!key) throw new Error("ANTHROPIC_API_KEY fehlt in den Script-Eigenschaften");
   var body = { model: MODEL, max_tokens: maxTokens || 3000, system: system, messages: [{ role: "user", content: content }] };
@@ -331,13 +332,13 @@ function jsonAI_(system, content, maxTokens, tools) {
 /* ===== KI-Weiterleitung (seit Dezember 2026) =====
    Die KI-Anweisungen liegen jetzt in den Webseiten (lib/lw-ai.js auf GitHub). Dieses Script reicht sie nur noch
    an die KI weiter – darum muss es bei neuen KI-Funktionen NICHT mehr geändert werden.
-   Schutz: Tageslimit (Script-Eigenschaft AI_DAILY_LIMIT, Standard 400 Anfragen pro Tag), max. 8000 Antwort-Tokens,
+   Schutz: Tageslimit (Script-Eigenschaft AI_DAILY_LIMIT, Standard 150 Anfragen pro Tag), max. 8000 Antwort-Tokens,
    begrenzte Textlänge, Websuche nur auf Wunsch und gedeckelt. Geheime Lehrer-Angaben (z. B. Erwartungshorizont)
    setzt das Script selbst ein – sie gehen nie an die Schülergeräte. */
 var AI_MAX_TOKENS = 8000, AI_MAX_CHARS = 60000;
 function aiBudget_() {
   var props = PropertiesService.getScriptProperties();
-  var limit = Number(props.getProperty("AI_DAILY_LIMIT")) || 400;
+  var limit = Number(props.getProperty("AI_DAILY_LIMIT")) || 150;
   var day = Utilities.formatDate(new Date(), "Europe/Berlin", "yyyyMMdd"), key = "AI_COUNT_" + day;
   var lock = LockService.getScriptLock(); lock.waitLock(10000);
   try {
@@ -405,7 +406,6 @@ function aiRelay_(b) {
   var tools = b.web ? [{ type: "web_search_20250305", name: "web_search", max_uses: Math.max(1, Math.min(6, Number(b.web) || 4)) }] : null;
   if (qSess) taken = quotaTake_(qSess, String(ctx.quota || ctx.prompt || (ctx.check ? "check" : "ai")).slice(0, 40));
   try {
-    aiBudget_();
     if (b.json) return { ok: true, json: jsonAI_(system, blocks, max, tools) };
     return { ok: true, text: claude_(system, blocks, max, tools) };
   } catch (err) { quotaGive_(taken); throw err; }

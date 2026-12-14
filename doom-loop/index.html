@@ -3822,12 +3822,17 @@ function unpack(p){const b=atob(p),k="ATLAS-7",u=new Uint8Array(b.length);for(le
 const C=unpack(window.__PACK__);
 const MAIN=C.rooms, ALL=C.rooms.concat(C.bonus), NMAIN=MAIN.length,ALLFRAGS=[].concat(...MAIN.map(r=>[r.fragment].concat(r.stages.map(x=>x.fragment)).filter(Boolean))),NFRAG=ALLFRAGS.length,FINALROOM=MAIN.findIndex(r=>r.stages.some(x=>x.type==="final")),REPORTROOM=MAIN.findIndex(r=>r.report);
 function fragPerm(){const R=rng(String(S&&S.teamId||"doom"));let p;for(let k=0;k<20;k++){p=ALLFRAGS.map((_,i)=>i);for(let i=p.length-1;i>0;i--){const j=Math.floor(R()*(i+1));[p[i],p[j]]=[p[j],p[i]];}if(p.some((v,i)=>v!==i)&&p.map(i=>ALLFRAGS[i]).join("")!==ALLFRAGS.join(""))break;}return p;}
-const TEACHER_PIN="kestrel"; /* internal reset key for the Google sheet – NOT the teacher password */
+const LEGACY_KEY="kestrel"; /* nur für die alte Script-Version (vor Dezember 2026) */
+let TEACHER_PIN=(()=>{try{return sessionStorage.getItem("erTK:"+location.pathname)||"";}catch(e){return "";}})(); /* Schlüssel der angemeldeten Lehrkraft – nur in diesem Tab */
+const setTK=h=>{TEACHER_PIN=h;try{sessionStorage.setItem("erTK:"+location.pathname,h);}catch(e){}};
+const erKey=()=>window.__erV2?TEACHER_PIN:LEGACY_KEY;
 const DEFAULT_PW="shodan",DEFAULT_TNAME="Herr Jaegers Kontrollraum";
 function pwHash(pw){const str="lablockdown|"+String(pw||"").trim().toLowerCase();let h1=0xdeadbeef^7,h2=0x41c6ce57^7;for(let i=0;i<str.length;i++){const ch=str.charCodeAt(i);h1=Math.imul(h1^ch,2654435761);h2=Math.imul(h2^ch,1597334677);}
   h1=Math.imul(h1^(h1>>>16),2246822507)^Math.imul(h2^(h2>>>13),3266489909);h2=Math.imul(h2^(h2>>>16),2246822507)^Math.imul(h1^(h1>>>13),3266489909);return (h2>>>0).toString(16).padStart(8,"0")+(h1>>>0).toString(16).padStart(8,"0");}
-const TS_KEY="doomLoop.settings";
-let TS=(()=>{try{const o=JSON.parse(localStorage.getItem(TS_KEY)||"null");if(o&&o.pwHash)return o;}catch(e){}return{name:DEFAULT_TNAME,pwHash:pwHash(DEFAULT_PW),src:"default"};})();
+const pubH=h=>pwHash("pub|"+h); /* öffentliche Prüfsumme – daraus lässt sich der Schlüssel nicht zurückrechnen */
+const pwOk=h=>TS.pwHash===pubH(h)||(!window.__erV2&&TS.pwHash===h);
+const TS_KEY="doomLoop.settings2";
+let TS=(()=>{try{const o=JSON.parse(localStorage.getItem(TS_KEY)||"null");if(o&&o.pwHash)return o;}catch(e){}return{name:DEFAULT_TNAME,pwHash:pubH(pwHash(DEFAULT_PW)),src:"default"};})();
 const DEFAULT_SKIP="1701";
 const skEnc=t=>{try{return btoa([...String(t)].map((c,i)=>String.fromCharCode(c.charCodeAt(0)^"ATLAS-7".charCodeAt(i%7))).join(""));}catch(e){return "";}};
 const skDec=t=>{try{return [...atob(t||"")].map((c,i)=>String.fromCharCode(c.charCodeAt(0)^"ATLAS-7".charCodeAt(i%7))).join("");}catch(e){return "";}};
@@ -4100,28 +4105,28 @@ const Sync={mode:"local",db:null,listeners:[],poll:null,
     }catch(e){}return null;},
   async setPause(teamId,on){
     try{
-      if(this.mode==="api"){await this.post({action:"pause",teamId,on:!!on,key:TEACHER_PIN});return true;}
-      if(this.mode==="gas")return await new Promise(res=>google.script.run.withSuccessHandler(()=>res(true)).withFailureHandler(()=>res(false)).setPause(JSON.stringify({teamId,on:!!on,key:TEACHER_PIN})));
+      if(this.mode==="api"){await this.post({action:"pause",teamId,on:!!on,key:erKey()});return true;}
+      if(this.mode==="gas")return await new Promise(res=>google.script.run.withSuccessHandler(()=>res(true)).withFailureHandler(()=>res(false)).setPause(JSON.stringify({teamId,on:!!on,key:erKey()})));
       if(this.mode==="db"){const cur=(await this.getPaused())||{};if(on)cur[teamId]=Date.now();else delete cur[teamId];await this.db.doc("pause/main").set({map:cur});return true;}
     }catch(e){}return false;},
   async getSettings(){
     const ok=o=>o&&typeof o==="object"&&typeof o.pwHash==="string"?o:null;
     try{
-      if(this.mode==="api"){const r=await fetch(this.api+(this.api.includes("?")?"&":"?")+"action=settings&t="+Date.now(),{cache:"no-store"});const t=await r.text();const j=JSON.parse(t);return j&&j.pwHash===""?{none:true}:ok(j);}
+      if(this.mode==="api"){const r=await fetch(this.api+(this.api.includes("?")?"&":"?")+"action=settings&t="+Date.now(),{cache:"no-store"});const t=await r.text();const j=JSON.parse(t);if(j&&j.v===2)window.__erV2=true;return j&&j.pwHash===""?{none:true}:ok(j);}
       if(this.mode==="gas")return await new Promise(res=>google.script.run.withSuccessHandler(j=>{try{const o=JSON.parse(j);res(o&&o.pwHash===""?{none:true}:ok(o));}catch(e){res(null);}}).withFailureHandler(()=>res(null)).getSettings());
       if(this.mode==="db"){const d=await this.db.doc("settings/main").get();const v=d&&(typeof d.data==="function"?d.data():d);return v&&v.pwHash?ok(v):{none:true};}
     }catch(e){}
     return null;},
   async saveSettings(o){ /* resolves true when the backend stored it */
     try{
-      if(this.mode==="api"){await this.post({action:"settings",name:o.name,pwHash:o.pwHash,oldHash:o.oldHash,skip:o.skip||""});for(let i=0;i<4;i++){await wait(1200);const r=await this.getSettings();if(r&&r.pwHash===o.pwHash&&r.name===o.name&&(r.skip||"")===(o.skip||""))return true;}return false;}
+      if(this.mode==="api"){await this.post({action:"settings",name:o.name,pwHash:o.pwHash,oldHash:o.oldHash,skip:o.skip||""});for(let i=0;i<4;i++){await wait(1200);const r=await this.getSettings();if(r&&(r.pwHash===pubH(o.pwHash)||r.pwHash===o.pwHash)&&r.name===o.name&&(r.skip||"")===(o.skip||""))return true;}return false;}
       if(this.mode==="gas")return await new Promise(res=>google.script.run.withSuccessHandler(v=>res(!!v)).withFailureHandler(()=>res(false)).saveSettings(JSON.stringify(o)));
       if(this.mode==="db"){await this.db.doc("settings/main").set({name:o.name,pwHash:o.pwHash,skip:o.skip||"",updatedAt:Date.now()});return true;}
     }catch(e){}
     return false;},
   async reset(){
-    if(this.mode==="gas"){return new Promise((res,rej)=>google.script.run.withSuccessHandler(res).withFailureHandler(rej).resetAll(TEACHER_PIN));}
-    if(this.mode==="api"){await this.post({action:"reset",pin:TEACHER_PIN});await wait(1500);return;}
+    if(this.mode==="gas"){return new Promise((res,rej)=>google.script.run.withSuccessHandler(res).withFailureHandler(rej).resetAll(erKey()));}
+    if(this.mode==="api"){await this.post({action:"reset",pin:erKey()});await wait(1500);return;}
     if(this.mode==="db"){const s=await this.db.collection("teams").get();for(const d of s.docs){await this.db.collection("teams").doc(d.id).delete();}}
   }
 };
@@ -5472,11 +5477,11 @@ function downloadToolkit(){const A=C.article,T=C.toolbox,txt=S&&S.texts&&S.texts
 let tRoom=null,tStage=0,TW=null;
 document.addEventListener("fullscreenchange",()=>{if(!document.fullscreenElement&&tBig&&document.querySelector(".teacher.big")){tBig=false;showTeacher();}});
 document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest(".pzall");if(b&&!b.disabled)RK.pauseAll();});
-let tAuth=(()=>{try{return sessionStorage.getItem("doomT")==="1";}catch(e){return false;}})(),tTab="rank",tBig=false,lastTeams=null;
+let tAuth=(()=>{try{return sessionStorage.getItem("doomT")==="1"&&!!TEACHER_PIN;}catch(e){return false;}})(),tTab="rank",tBig=false,lastTeams=null;
 function showTeacher(){
   setBar("teacher");
   if(!tAuth){app().innerHTML='<form class="card hud pin" id="pinForm"><p class="eyebrow">Lehrkraft</p><h2 id="pinTitle">'+esc(TS.name)+'</h2><div class="field"><label for="pin">Passwort</label><input class="input" id="pin" type="password" autocomplete="off"></div><button class="btn">Öffnen</button><button type="button" class="linkbtn" id="back">Zurück zum Spiel</button><p class="feedback bad" id="pinFb"></p></form>';
-    $("#pinForm").onsubmit=async e=>{e.preventDefault();if(tsRemote)await Promise.race([tsRemote,wait(4000)]);if(pwHash($("#pin").value)===TS.pwHash){tAuth=true;Sfx.ac();try{sessionStorage.setItem("doomT","1");}catch(e){}showTeacher();}else $("#pinFb").textContent="Falsches Passwort.";};
+    $("#pinForm").onsubmit=async e=>{e.preventDefault();if(tsRemote)await Promise.race([tsRemote,wait(4000)]);if(pwOk(pwHash($("#pin").value))){setTK(pwHash($("#pin").value));tAuth=true;Sfx.ac();try{sessionStorage.setItem("doomT","1");}catch(e){}showTeacher();}else $("#pinFb").textContent="Falsches Passwort.";};
     $("#back").onclick=()=>{history.replaceState(null,"",location.pathname+location.search);location.hash="";route();};$("#pin").focus();return;}
   const modeTxt={gas:["live","Live-Sync aktiv: Google-Tabelle. Alle Geräte der Lernenden erscheinen hier."],api:["live","Live-Sync aktiv (Netlify). Alle Geräte der Lernenden erscheinen hier."],db:["part","Live-Sync über die Claude-Artifact-Datenbank: Hier erscheinen nur Geräte, die mit einem berechtigten Claude-Konto angemeldet sind. Für die Klasse die Netlify-Version nutzen."],local:["off","Kein Live-Sync auf diesem Gerät. Für das Klassen-Ranking die Netlify-Version mit eingetragener config.js nutzen."]}[Sync.mode];
   app().innerHTML='<section class="teacher '+(tBig?"big":"")+'"><div class="room-head"><div><p class="eyebrow">Doom Loop · Lehrkraft-Ansicht</p><h2 id="tName">'+esc(TS.name)+'</h2></div><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn small" id="fullRun">▶ Wie die Lernenden von vorne starten</button><button class="btn ghost small" id="codeBtn">🔑 Teacher Code</button><button class="btn ghost small" id="bigBtn">'+(tBig?"Normale Größe":"Beamer-Modus")+'</button>'+(tTab==="rank"&&Sync.mode!=="local"?'<button class="btn small pzall" id="pzAllTop">❚❚ Alle pausieren</button>':"")+''+(S&&S.test?'<button class="btn violet small" id="leave">Zurück zum Test</button><button class="btn ghost small" id="testBtn">Neuen Test starten</button>':'<button class="btn violet small" id="testBtn">Testmodus starten</button><button class="btn ghost small" id="leave">Zur Startseite</button>')+'</div></div>'+
@@ -5678,7 +5683,7 @@ function showSkipCode(){if(document.querySelector(".apop"))return;const m=docume
   '<div style="display:flex;gap:10px;flex-wrap:wrap;justify-content:center"><button type="button" class="btn ghost" id="scClose">Schließen</button><button class="btn" id="scSave">Code ändern</button></div></form>';
   document.body.appendChild(m);$("#scClose",m).onclick=()=>m.remove();
   $("form",m).onsubmit=async e=>{e.preventDefault();const v=$("#scNew",m).value.trim(),fb=$("#scFb",m);if(v.length<3){fb.className="feedback bad";fb.textContent="Mindestens 3 Zeichen.";Sfx.bad();return;}
-    const o={name:TS.name,pwHash:TS.pwHash,oldHash:TS.pwHash,skip:skEnc(v)};$("#scSave",m).disabled=true;fb.className="feedback";fb.textContent="Speichere …";
+    const o={name:TS.name,pwHash:TEACHER_PIN,oldHash:TEACHER_PIN,skip:skEnc(v)};$("#scSave",m).disabled=true;fb.className="feedback";fb.textContent="Speichere …";
     const remote=Sync.mode==="local"?false:await Sync.saveSettings(o);TS={name:TS.name,pwHash:TS.pwHash,skip:o.skip,src:remote?"remote":"local"};try{localStorage.setItem(TS_KEY,JSON.stringify(TS));}catch(x){}
     $("#scSave",m).disabled=false;$("#scNow",m).textContent=v;$("#scNew",m).value="";Sfx.ok();
     if(remote||Sync.mode==="local"){fb.className="feedback ok";fb.textContent=remote?"Gespeichert – gilt sofort auf allen Geräten der Lernenden.":"Gespeichert (nur auf diesem Gerät).";}
@@ -5695,12 +5700,12 @@ function wireCtrl(){
   $("#csSave").onclick=async()=>{const fb=$("#csFb"),name=$("#csName").value.trim().slice(0,60),old=$("#csOld").value,n1=$("#csNew").value,n2=$("#csNew2").value;
     const bad=t=>{fb.className="feedback bad";fb.textContent=t;Sfx.bad();};
     if(!name)return bad("Bitte einen Namen eingeben.");
-    if(pwHash(old)!==TS.pwHash)return bad("Das aktuelle Passwort stimmt nicht.");
+    if(!pwOk(pwHash(old)))return bad("Das aktuelle Passwort stimmt nicht.");
     if(n1||n2){if(n1!==n2)return bad("Die beiden neuen Passwörter sind nicht gleich.");if(n1.trim().length<4)return bad("Das neue Passwort braucht mindestens 4 Zeichen.");}
-    const o={name,pwHash:n1?pwHash(n1):TS.pwHash,oldHash:TS.pwHash,skip:TS.skip||""};
+    const o={name,pwHash:n1?pwHash(n1):pwHash(old),oldHash:pwHash(old),skip:TS.skip||""};
     $("#csSave").disabled=true;fb.className="feedback";fb.textContent="Speichere …";
     const remote=Sync.mode==="local"?false:await Sync.saveSettings(o);
-    TS={name:o.name,pwHash:o.pwHash,skip:o.skip,src:remote?"remote":"local"};try{localStorage.setItem(TS_KEY,JSON.stringify(TS));}catch(e){}
+    if(remote)setTK(o.pwHash);TS={name:o.name,pwHash:pubH(o.pwHash),skip:o.skip,src:remote?"remote":"local"};try{localStorage.setItem(TS_KEY,JSON.stringify(TS));}catch(e){}
     $("#csSave").disabled=false;$("#csOld").value=$("#csNew").value=$("#csNew2").value="";const h=$("#tName");if(h)h.textContent=TS.name;Sfx.ok();
     if(remote||Sync.mode==="local"){fb.className="feedback ok";fb.textContent="Gespeichert"+(remote?" – gilt auf allen Geräten.":" (nur auf diesem Gerät).")+(n1?" Neues Passwort ist aktiv.":"");}
     else{fb.className="feedback";fb.textContent="Auf diesem Gerät gespeichert. Der Server hat die Änderung nicht übernommen – vermutlich läuft dort noch die alte Code.gs. Unten den neuen Code einfügen und als neue Version bereitstellen, dann noch einmal speichern.";}
