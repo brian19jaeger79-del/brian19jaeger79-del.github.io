@@ -430,8 +430,8 @@
 <script>
 {
 const $ = (id) => document.getElementById(id), esc = ACA.esc, S = LW.sfx;
-const UNIT = 12, NEWMAX = 4, GOALS = [20, 50, 100, 150, 200, 300, 400];
-const GOALN = { 20: "locker", 50: "normal", 100: "ehrgeizig", 150: "🤓 Nerd", 200: "🧠 English Geek", 300: "🎭 Shakespeare", 400: "🫖 Teatime mit dem King" };
+const UNIT = 12, NEWMAX = 4, GOALS = [20, 50, 100, 150, 200, 300, 400, 600, 1000];
+const GOALN = { 20: "locker", 50: "normal", 100: "ehrgeizig", 150: "🤓 Nerd", 200: "🧠 English Geek", 300: "🎭 Shakespeare", 400: "🫖 Teatime mit dem King", 600: "🧑‍🚀 Captain Vocab", 1000: "🌌 Galaxy Boss" };
 const goalTitle = (g) => g >= 150 ? GOALN[g] : "";
 const COLORS = ["#7c8cf0", "#4fb3a9", "#e58f5b", "#b57ad8", "#5aa0e0", "#d9a441", "#66b86a", "#e2768f"];
 const today = () => { const d = new Date(); return Math.floor((d.getTime() - d.getTimezoneOffset() * 6e4) / 864e5); };
@@ -507,7 +507,7 @@ function goalWin() {
   S.fanfare(); confetti();
   dlg(`<div class="goalwin"><div class="gw-ico">🏆</div><h2>Tagesziel erreicht!</h2>
     <p style="margin:0">Stark! Du hast heute schon <b>${xp + live} XP</b> gesammelt – dein Ziel waren <b>${ST.goal} XP</b>.${goalTitle(ST.goal) ? " Heute bist du: <b>" + esc(goalTitle(ST.goal)) + "</b>" : ""} 🔥 ${ST.streak || 1} ${(ST.streak || 1) === 1 ? "Tag" : "Tage"} am Stück</p>
-    ${higher.length ? `<p class="gw-q">Möchtest du dir ein höheres Ziel setzen? 🚀</p><div class="chips" id="gwChips">${higher.map((g) => `<button class="chip goalc" type="button" data-g="${g}">${g} XP<small>${GOALN[g]}</small></button>`).join("")}</div>` : `<p class="gw-q">Höher geht’s nicht – Teatime mit dem King! 🫖</p>`}
+    ${higher.length ? `<p class="gw-q">Möchtest du dir ein höheres Ziel setzen? 🚀</p><div class="chips" id="gwChips">${higher.map((g) => `<button class="chip goalc" type="button" data-g="${g}">${g} XP<small>${GOALN[g]}</small></button>`).join("")}</div>` : `<p class="gw-q">Höher geht’s nicht – du bist der Galaxy Boss! 🌌</p>`}
     <div class="row" style="justify-content:center;margin-top:16px"><button class="btn ghost" type="button" id="gwNo">${higher.length ? "Nein danke – weiter" : "Weiter"}</button></div></div>`);
   if ($("gwChips")) $("gwChips").onclick = (e) => { const b = e.target.closest("[data-g]"); if (!b) return; ST.goal = +b.dataset.g; save(); stats(); S.tap(); closeDlg(); toast("🚀 Neues Tagesziel: " + ST.goal + " XP" + (goalTitle(ST.goal) ? " – " + goalTitle(ST.goal) : "")); };
   $("gwNo").onclick = () => { S.tap(); closeDlg(); };
