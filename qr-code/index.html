@@ -1,0 +1,433 @@
+<!DOCTYPE html>
+<html lang="de">
+<head><script src="/lib/lw-gate.js?v=2" data-mode="all"></script><script src="/warp-in.js?v=5"></script>
+<meta charset="utf-8">
+<meta name="theme-color" content="#e8f3ff">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>QR-Code-Generator · Herrn Jaegers Lerngalaxie</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Nunito+Sans:opsz,wght@6..12,400;6..12,600;6..12,700;6..12,800&display=swap" rel="stylesheet">
+<style>
+/*
+  QR-Code-Generator – Link oder Text eingeben, QR-Code erscheint sofort.
+  Läuft komplett im Browser (Bibliothek /lib/qr.js, MIT-Lizenz) – kein externer Dienst, kein Konto, kostenlos.
+  Die Codes sind statisch: Sie laufen nie ab und funktionieren, solange der Link selbst funktioniert.
+  „Zuletzt erstellt“ wird nur im Browser dieses Geräts gespeichert.
+*/
+:root{color-scheme:light;--card:#fff;--ink:#14223a;--mut:#5c6676;--line:#e3d9c8;--bronze:#b9874f;--bronze2:#d8ad74;--bronze3:#8f6232;--ok:#2fb47c;--bad:#e5484d}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html{background:radial-gradient(ellipse 70% 50% at 85% -5%,rgba(255,214,120,.55),transparent 70%) fixed,radial-gradient(ellipse 60% 50% at 5% 0%,rgba(150,205,255,.55),transparent 70%) fixed,linear-gradient(180deg,#e8f3ff 0%,#f8f4ec 55%,#f4ede0 100%) fixed}
+body{margin:0;color:var(--ink);font:16px/1.5 "Nunito Sans",system-ui,sans-serif;min-height:100vh;overflow-x:clip}
+a{color:var(--bronze3)}
+.band{max-width:1180px;margin:0 auto;padding:clamp(16px,2.5vw,30px) max(4vw,16px) 80px}
+.top{display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px}
+.back{font-weight:800;text-decoration:none}
+h1{font:700 clamp(28px,3.6vw,44px)/1.1 Fraunces,Georgia,serif;margin:18px 0 4px;color:var(--bronze3)}
+h1 small{display:block;font:600 16px/1.4 "Nunito Sans",sans-serif;color:var(--mut);margin-top:6px}
+h2{font:700 21px/1.2 Fraunces,Georgia,serif;margin:0 0 4px}
+.btn{display:inline-flex;align-items:center;gap:6px;min-height:42px;padding:0 15px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:700 15px "Nunito Sans",sans-serif;cursor:pointer;text-decoration:none;white-space:nowrap}
+.btn:hover{border-color:var(--bronze2)}
+.btn.p{background:var(--bronze2);border-color:var(--bronze2);color:#14223a}
+.btn.p:hover{background:#e2bb86}
+.btn.go{background:#2f6fd0;border-color:#2f6fd0;color:#fff}
+.btn.go:hover{background:#255fb7}
+.btn.sm{min-height:34px;padding:0 11px;font-size:14px;border-radius:10px}
+.btn:disabled{opacity:.4;cursor:default}
+:focus-visible{outline:3px solid #ffc93c;outline-offset:3px}
+input[type=text],textarea,select{width:100%;border:1px solid var(--line);border-radius:12px;background:#fff;color:var(--ink);font:600 16px/1.4 "Nunito Sans",sans-serif;padding:10px 12px;outline:none}
+input[type=text]:focus,textarea:focus,select:focus{border-color:var(--bronze2);box-shadow:0 0 0 3px rgba(216,173,116,.25)}
+textarea{resize:vertical;min-height:90px}
+label.l{display:block;font:800 13px "Nunito Sans",sans-serif;color:var(--mut);margin:16px 0 6px;text-transform:uppercase;letter-spacing:.04em}
+label.l:first-child{margin-top:0}
+.tabs{display:flex;gap:6px;margin:20px 0 14px;flex-wrap:wrap}
+.tab{border:1px solid var(--line);background:#fff;border-radius:99px;padding:8px 16px;font:800 15px "Nunito Sans",sans-serif;cursor:pointer;color:var(--ink)}
+.tab[aria-selected=true]{background:#14223a;color:#fff;border-color:#14223a}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,440px);gap:20px;align-items:start}
+@media(max-width:860px){.grid{grid-template-columns:1fr}}
+.card{background:#fff;border:1px solid var(--line);border-radius:20px;padding:20px;box-shadow:0 8px 24px rgba(20,34,58,.06)}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{border:1px solid var(--line);background:#fff;border-radius:99px;padding:6px 13px;font:700 14px "Nunito Sans",sans-serif;cursor:pointer;color:var(--ink);display:inline-flex;align-items:center;gap:6px}
+.chip[aria-pressed=true]{background:#14223a;color:#fff;border-color:#14223a}
+.dot{width:16px;height:16px;border-radius:50%;display:inline-block;border:2px solid #fff;box-shadow:0 0 0 1px rgba(0,0,0,.15)}
+.hint{font-size:14px;color:var(--mut);margin-top:6px;min-height:1.4em}
+.hint.warn{color:#8a5a00}
+.hint.bad{color:var(--bad)}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.emo{width:64px!important;text-align:center;font-size:20px!important;padding:6px!important}
+.pv{display:flex;flex-direction:column;align-items:center;gap:10px}
+.pv canvas{width:100%;max-width:380px;height:auto;border-radius:14px;border:1px solid var(--line);background:#fff}
+.pv .empty{width:100%;max-width:380px;aspect-ratio:1;border:2px dashed var(--line);border-radius:14px;display:flex;align-items:center;justify-content:center;text-align:center;color:var(--mut);padding:30px;font-weight:700}
+.acts{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:6px}
+.small{font-size:13.5px;color:var(--mut);text-align:center}
+.recent{margin-top:22px}
+.recent h3,.multi h3{font:800 14px "Nunito Sans",sans-serif;color:var(--mut);text-transform:uppercase;letter-spacing:.06em;margin:0 0 10px}
+.rlist{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:10px}
+.ri{display:flex;align-items:center;gap:10px;background:#fff;border:1px solid var(--line);border-radius:14px;padding:8px 10px;cursor:pointer}
+.ri:hover{border-color:var(--bronze2)}
+.ri .qr{width:46px;height:46px;flex:none}
+.ri .qr svg{width:100%;height:100%;display:block}
+.ri .tx{flex:1;overflow:hidden}
+.ri .tx b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:15px}
+.ri .tx span{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:12.5px;color:var(--mut)}
+.ri .x{border:0;background:none;font-size:16px;cursor:pointer;color:var(--mut);padding:4px 6px;border-radius:8px}
+.ri .x:hover{color:var(--bad);background:#fff0f0}
+.mgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:12px;margin-top:16px}
+.mt{background:#fff;border:1px solid var(--line);border-radius:14px;padding:10px;text-align:center;cursor:pointer}
+.mt:hover{border-color:var(--bronze2)}
+.mt img{width:100%;display:block}
+.mt b{display:block;font:700 15px/1.25 Fraunces,Georgia,serif;margin-top:6px;word-break:break-word}
+.mt.err{border-color:#f3b4b4;background:#fff6f6;color:var(--bad);font-weight:700;cursor:default;display:flex;align-items:center;justify-content:center;min-height:120px}
+.toast{position:fixed;left:50%;bottom:28px;transform:translateX(-50%);background:#14223a;color:#fff;padding:12px 20px;border-radius:14px;font-weight:800;z-index:60;box-shadow:0 10px 30px rgba(0,0,0,.2)}
+/* Beamer-Ansicht */
+#big{position:fixed;inset:0;z-index:50;background:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2vh;cursor:zoom-out;padding:3vh}
+#big canvas{width:min(78vh,90vw);height:min(78vh,90vw)}
+#big .cap{font:700 clamp(26px,5vh,60px)/1.15 Fraunces,Georgia,serif;color:#14223a;text-align:center}
+#big .sub{font:700 clamp(14px,2vh,22px) "Nunito Sans",sans-serif;color:var(--mut);text-align:center;word-break:break-all;max-width:90vw}
+#big .close{position:absolute;top:16px;right:16px}
+body:has(#big:not([hidden])) .lw-help-btn{display:none}
+/* Druck */
+#print{display:none}
+@media print{
+  @page{margin:12mm}
+  body{background:#fff}
+  body>*:not(#print){display:none!important}
+  #print{display:block!important}
+  .pp{display:grid;gap:8mm;page-break-after:always;break-after:page;height:270mm;align-content:start}
+  .pp:last-child{page-break-after:auto;break-after:auto}
+  .pp.c1{grid-template-columns:1fr;align-content:center}
+  .pp.c4{grid-template-columns:1fr 1fr}
+  .pp.c6{grid-template-columns:1fr 1fr}
+  .pp.c12{grid-template-columns:1fr 1fr 1fr}
+  .pi{text-align:center;break-inside:avoid;border:1px dashed #bbb;border-radius:4mm;padding:5mm}
+  .pp.c1 .pi{border:0}
+  .pi img{width:100%;max-width:150mm;display:block;margin:0 auto}
+  .pp.c6 .pi img{max-width:62mm}
+  .pp.c12 .pi img{max-width:44mm}
+  .pi b{display:block;font:700 15pt/1.2 Fraunces,Georgia,serif;margin-top:3mm;color:#000}
+  .pp.c1 .pi b{font-size:28pt}
+  .pi span{display:block;font:9pt/1.3 "Nunito Sans",sans-serif;color:#444;word-break:break-all;margin-top:1mm}
+}
+</style>
+</head>
+<body>
+<div class="band">
+  <div class="top"><a class="back" id="back" href="/#sonstiges">← Herrn Jaegers Lerngalaxie</a></div>
+  <h1>📱 QR-Code-Generator<small>Link oder Text einfügen – der QR-Code erscheint sofort. Kostenlos, ohne Anmeldung, und die Codes laufen nie ab.</small></h1>
+
+  <div class="tabs" role="tablist">
+    <button class="tab" role="tab" data-tab="one" aria-selected="true">🔳 Ein Code</button>
+    <button class="tab" role="tab" data-tab="multi" aria-selected="false">🗂️ Mehrere Codes (Druckblatt)</button>
+  </div>
+
+  <!-- ============ Ein Code ============ -->
+  <section id="one">
+    <div class="grid">
+      <div class="card">
+        <label class="l" for="txt">Link oder Text</label>
+        <textarea id="txt" placeholder="z. B. https://brian19jaeger79-del.github.io/academy/" spellcheck="false"></textarea>
+        <div class="hint" id="hint">Tipp: Link aus der Adresszeile kopieren und hier einfügen.</div>
+
+        <label class="l" for="cap">Beschriftung unter dem Code (freiwillig)</label>
+        <input type="text" id="cap" placeholder="z. B. „Escape Room – Team 1“ oder „Exit Ticket GI24a“" maxlength="80">
+
+        <label class="l">Farbe</label>
+        <div class="chips" id="colors"></div>
+
+        <label class="l">Stil</label>
+        <div class="chips" id="styles"></div>
+
+        <label class="l">In der Mitte</label>
+        <div class="row">
+          <div class="chips" id="centers"></div>
+          <input type="text" class="emo" id="emo" value="🚀" maxlength="4" aria-label="Emoji für die Mitte" hidden>
+          <input type="file" id="img" accept="image/*" hidden>
+        </div>
+        <div class="hint" id="chint"></div>
+      </div>
+
+      <div class="card">
+        <div class="pv" id="pv"></div>
+        <div class="acts">
+          <button class="btn go" id="bBig" disabled>🖥️ Groß am Beamer</button>
+          <button class="btn p" id="bPng" disabled>⬇️ Als Bild (PNG)</button>
+          <button class="btn" id="bCopy" disabled>📋 Kopieren</button>
+          <button class="btn" id="bSvg" disabled>⬇️ SVG</button>
+          <button class="btn" id="bPrint" disabled>🖨️ Drucken</button>
+        </div>
+        <p class="small">„Kopieren“ legt das Bild in die Zwischenablage – dann einfach in PowerPoint, Word oder ein Arbeitsblatt einfügen.</p>
+      </div>
+    </div>
+
+    <div class="recent" id="recentBox" hidden>
+      <h3>🕘 Zuletzt erstellt (nur auf diesem Gerät)</h3>
+      <div class="rlist" id="recent"></div>
+    </div>
+  </section>
+
+  <!-- ============ Mehrere Codes ============ -->
+  <section id="multi" class="multi" hidden>
+    <div class="card">
+      <label class="l" for="mtxt">Eine Zeile pro Code – Beschriftung und Link mit | trennen (Beschriftung freiwillig)</label>
+      <textarea id="mtxt" rows="7" spellcheck="false" placeholder="Team 1 | https://brian19jaeger79-del.github.io/grand-theft-doener-1/
+Team 2 | https://brian19jaeger79-del.github.io/grand-theft-doener-2/
+Exit Ticket | https://brian19jaeger79-del.github.io/exit-ticket/"></textarea>
+      <div class="row" style="margin-top:14px">
+        <label class="l" style="margin:0">Codes pro Seite</label>
+        <div class="chips" id="per"></div>
+        <span style="flex:1"></span>
+        <button class="btn p" id="mPrint" disabled>🖨️ Druckblatt drucken</button>
+      </div>
+      <div class="hint" id="mhint">Farbe und Stil werden aus „Ein Code“ übernommen. Ein Klick auf einen Code lädt ihn einzeln als Bild herunter.</div>
+    </div>
+    <div class="mgrid" id="mgrid"></div>
+  </section>
+</div>
+
+<div id="big" hidden><button class="btn sm close" type="button">✕ Schließen (Esc)</button><canvas></canvas><div class="cap"></div><div class="sub"></div></div>
+<div id="print"></div>
+
+<script src="/lib/qr.js"></script>
+<script src="/lib/lw-kit.js?v=20261209"></script>
+<script>
+{
+const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)],esc=LW.esc;
+const HOME="/#sonstiges",HOMENAME="Herrn Jaegers Lerngalaxie";
+$("#back").href=HOME;$("#back").textContent="← "+HOMENAME;
+const toast=t=>{$$(".toast").forEach(x=>x.remove());const d=document.createElement("div");d.className="toast";d.textContent=t;document.body.append(d);setTimeout(()=>d.remove(),2800);};
+
+/* ================= Einstellungen ================= */
+const COLORS=[["#000000","Schwarz"],["#14223a","Nachtblau"],["#1f5fbf","Blau"],["#1f7a55","Grün"],["#6b3fc9","Lila"],["#b3261e","Rot"],["#8f6232","Bronze"]];
+const STYLES=[["square","▪️ Klassisch"],["round","⚫ Rund"]];
+const CENTERS=[["none","Nichts"],["emoji","😀 Emoji"],["logo","🏫 TSST-Logo"],["image","🖼️ Eigenes Bild"]];
+const PER=[[1,"1 groß"],[4,"4"],[6,"6"],[12,"12"]];
+const S=Object.assign({color:"#000000",style:"square",center:"none",emoji:"🚀",per:4},LW.load("qr-opts",{}));
+let IMG=null; // eigenes Bild (nur in dieser Sitzung)
+// Schullogo (Datei tsst-emblem.png im selben Ordner – zum Austauschen einfach ersetzen)
+const LOGO=new Image();
+LOGO.onload=()=>{try{const c=document.createElement("canvas");c.width=LOGO.width;c.height=LOGO.height;c.getContext("2d").drawImage(LOGO,0,0);LOGO._url=c.toDataURL("image/png");}catch(e){}LOGO._ok=true;update();renderMulti();};
+LOGO.src="tsst-emblem.png";
+const centerImg=o=>o.center==="image"?IMG:o.center==="logo"?LOGO:null;
+const saveOpts=()=>LW.save("qr-opts",{color:S.color,style:S.style,center:S.center==="image"?"none":S.center,emoji:S.emoji,per:S.per});
+
+/* ================= QR-Matrix ================= */
+// Text als UTF-8 kodieren, damit auch Umlaute (ä, ö, ü, ß) und Emojis richtig ankommen
+const utf8=t=>unescape(encodeURIComponent(t));
+function matrix(text,strong){
+  // Fehlerkorrektur: M normal, H wenn etwas in der Mitte liegt (dann darf ein Teil verdeckt sein)
+  const q=new window.RoomQRCode(-1,strong?2:0);q.addData(utf8(text));q.make();
+  const n=q.getModuleCount();return{n,d:(y,x)=>q.isDark(y,x)};
+}
+const isFinder=(m,y,x)=>(y<7&&x<7)||(y<7&&x>=m.n-7)||(y>=m.n-7&&x<7);
+
+/* ---------- auf ein Canvas zeichnen ---------- */
+function rr(c,x,y,w,h,r){c.beginPath();c.moveTo(x+r,y);c.arcTo(x+w,y,x+w,y+h,r);c.arcTo(x+w,y+h,x,y+h,r);c.arcTo(x,y+h,x,y,r);c.arcTo(x,y,x+w,y,r);c.closePath();}
+function draw(cv,m,o){
+  const Q=4,tot=m.n+Q*2,px=o.px,cap=o.caption||"";
+  const capH=cap?Math.round(px*.13):0;
+  cv.width=px;cv.height=px+capH;
+  const c=cv.getContext("2d"),u=px/tot;
+  c.fillStyle="#fff";c.fillRect(0,0,cv.width,cv.height);
+  c.fillStyle=o.color;
+  // Bereich in der Mitte freihalten
+  const cw=o.center!=="none"?Math.ceil(m.n*.24)|1:0,c0=Math.floor((m.n-cw)/2);
+  const covered=(y,x)=>cw&&y>=c0-1&&y<c0+cw+1&&x>=c0-1&&x<c0+cw+1;
+  for(let y=0;y<m.n;y++)for(let x=0;x<m.n;x++){
+    if(!m.d(y,x)||covered(y,x))continue;
+    if(o.style==="round"){
+      if(isFinder(m,y,x))continue;
+      c.beginPath();c.arc((x+Q+.5)*u,(y+Q+.5)*u,u*.46,0,Math.PI*2);c.fill();
+    }else c.fillRect(Math.floor((x+Q)*u),Math.floor((y+Q)*u),Math.ceil(u),Math.ceil(u));
+  }
+  if(o.style==="round"){
+    [[0,0],[0,m.n-7],[m.n-7,0]].forEach(([fy,fx])=>{
+      const X=(fx+Q)*u,Y=(fy+Q)*u;
+      rr(c,X,Y,7*u,7*u,.9*u);c.fill();
+      c.fillStyle="#fff";rr(c,X+u,Y+u,5*u,5*u,.5*u);c.fill();
+      c.fillStyle=o.color;rr(c,X+2*u,Y+2*u,3*u,3*u,.35*u);c.fill();
+    });
+  }
+  if(cw){
+    const X=(c0+Q)*u,W=cw*u;
+    c.fillStyle="#fff";rr(c,X-u*.3,X-u*.3,W+u*.6,W+u*.6,u*1.4);c.fill();
+    const CI=centerImg(o);
+    if(CI){
+      const s=Math.min(CI.width,CI.height),pad=u*.5;
+      c.save();rr(c,X+pad,X+pad,W-pad*2,W-pad*2,u);c.clip();
+      c.drawImage(CI,(CI.width-s)/2,(CI.height-s)/2,s,s,X+pad,X+pad,W-pad*2,W-pad*2);c.restore();
+    }else if(o.center==="emoji"){
+      c.font=Math.round(W*.78)+"px 'Apple Color Emoji','Segoe UI Emoji','Noto Color Emoji',sans-serif";
+      c.textAlign="center";c.textBaseline="middle";c.fillText(o.emoji||"🚀",X+W/2,X+W/2+W*.05);
+    }
+  }
+  if(cap){
+    c.fillStyle="#14223a";c.textAlign="center";c.textBaseline="middle";
+    let fs=Math.round(capH*.62);c.font="700 "+fs+"px Fraunces, Georgia, serif";
+    while(c.measureText(cap).width>px*.92&&fs>10){fs--;c.font="700 "+fs+"px Fraunces, Georgia, serif";}
+    c.fillText(cap,px/2,px+capH*.32);
+  }
+  return cv;
+}
+/* ---------- als SVG ---------- */
+function svg(m,o){
+  const Q=4,tot=m.n+Q*2;let p="",dots="";
+  const cw=o.center!=="none"?Math.ceil(m.n*.24)|1:0,c0=Math.floor((m.n-cw)/2);
+  const covered=(y,x)=>cw&&y>=c0-1&&y<c0+cw+1&&x>=c0-1&&x<c0+cw+1;
+  for(let y=0;y<m.n;y++)for(let x=0;x<m.n;x++){
+    if(!m.d(y,x)||covered(y,x))continue;
+    if(o.style==="round"){if(!isFinder(m,y,x))dots+=`<circle cx="${x+Q+.5}" cy="${y+Q+.5}" r=".46"/>`;}
+    else p+=`M${x+Q},${y+Q}h1v1h-1z`;
+  }
+  let f="";
+  if(o.style==="round")[[0,0],[0,m.n-7],[m.n-7,0]].forEach(([fy,fx])=>{const X=fx+Q,Y=fy+Q;
+    f+=`<rect x="${X}" y="${Y}" width="7" height="7" rx=".9"/><rect x="${X+1}" y="${Y+1}" width="5" height="5" rx=".5" fill="#fff"/><rect x="${X+2}" y="${Y+2}" width="3" height="3" rx=".35"/>`;});
+  let mid="";
+  if(cw){const X=c0+Q;mid=`<rect x="${X-.3}" y="${X-.3}" width="${cw+.6}" height="${cw+.6}" rx="1.4" fill="#fff"/>`;
+    const CI=centerImg(o);
+    if(CI&&CI._url)mid+=`<image href="${CI._url}" x="${X+.5}" y="${X+.5}" width="${cw-1}" height="${cw-1}" preserveAspectRatio="xMidYMid slice"/>`;
+    else if(o.center==="emoji")mid+=`<text x="${X+cw/2}" y="${X+cw/2}" font-size="${cw*.78}" text-anchor="middle" dominant-baseline="central">${esc(o.emoji||"🚀")}</text>`;}
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${tot} ${tot}" width="1024" height="1024"${o.style==="round"?"":' shape-rendering="crispEdges"'}><rect width="${tot}" height="${tot}" fill="#fff"/><g fill="${o.color}">${p?`<path d="${p}"/>`:""}${dots}${f}</g>${mid}</svg>`;
+}
+
+/* ================= Hilfen ================= */
+const opts=extra=>Object.assign({color:S.color,style:S.style,center:(S.center==="image"&&!IMG)||(S.center==="logo"&&!LOGO._ok)?"none":S.center,emoji:S.emoji},extra||{});
+function fix(t){t=t.trim();if(/^(www\.)?[a-z0-9-]+(\.[a-z0-9-]+)+(\/\S*)?$/i.test(t)&&!/\s/.test(t))return"https://"+t;return t;}
+const short=t=>t.replace(/^https?:\/\//,"").replace(/\/$/,"");
+const fname=(cap,t)=>"QR-"+((cap||short(t)).replace(/[^\p{L}\p{N} _-]+/gu," ").trim().replace(/\s+/g,"-").slice(0,50)||"Code");
+function download(href,name){const a=document.createElement("a");a.href=href;a.download=name;document.body.append(a);a.click();a.remove();}
+function pngUrl(m,o){return draw(document.createElement("canvas"),m,Object.assign({px:1200},o)).toDataURL("image/png");}
+function tryMatrix(t,strong){try{return matrix(t,strong);}catch(e){return null;}}
+
+/* ================= Ein Code ================= */
+let CUR=null; // {t, cap, m}
+function chips(box,list,key,after){
+  box.innerHTML=list.map(([v,l])=>`<button type="button" class="chip" data-v="${v}" aria-pressed="${String(S[key])===String(v)}">${key==="color"?`<span class="dot" style="background:${v}"></span>`:""}${l}</button>`).join("");
+  $$(".chip",box).forEach(b=>b.onclick=()=>{S[key]=key==="per"?+b.dataset.v:b.dataset.v;$$(".chip",box).forEach(x=>x.setAttribute("aria-pressed",x===b));saveOpts();after&&after();});
+}
+function update(){
+  const raw=$("#txt").value,t=fix(raw),cap=$("#cap").value.trim(),h=$("#hint"),pv=$("#pv");
+  const on=!!t;["#bBig","#bPng","#bCopy","#bSvg","#bPrint"].forEach(s=>$(s).disabled=true);
+  h.className="hint";
+  $("#emo").hidden=S.center!=="emoji";
+  $("#chint").textContent=S.center==="logo"&&!LOGO._ok?"Das Logo wird geladen …":S.center==="image"&&!IMG?"Bitte ein Bild auswählen (z. B. Schullogo) – es bleibt auf diesem Gerät.":S.center!=="none"?"Mit Bild in der Mitte nutzt der Code die stärkste Fehlerkorrektur – er bleibt trotzdem gut lesbar. Vor dem Einsatz einmal mit dem Handy testen.":"";
+  if(!on){CUR=null;pv.innerHTML=`<div class="empty">Hier erscheint dein QR-Code,<br>sobald du links etwas einfügst.</div>`;h.textContent="Tipp: Link aus der Adresszeile kopieren und hier einfügen.";return;}
+  const m=tryMatrix(t,opts().center!=="none");
+  if(!m){CUR=null;pv.innerHTML=`<div class="empty">Zu lang für einen QR-Code.<br>Bitte kürzer fassen.</div>`;h.className="hint bad";h.textContent="Der Text ist zu lang (QR-Codes fassen höchstens ca. 2.000 Zeichen).";return;}
+  CUR={t,cap,m};
+  if(t!==raw.trim()){h.textContent="✓ „https://“ wurde automatisch ergänzt, damit Handys den Link öffnen.";}
+  else if(/^https?:\/\//i.test(t))h.textContent="✓ Link erkannt – beim Scannen öffnet sich direkt die Seite.";
+  else{h.className="hint warn";h.textContent="Kein Link erkannt – der Code zeigt beim Scannen einfach diesen Text an.";}
+  if(t.length>300&&h.className==="hint"){h.className="hint warn";h.textContent="Langer Inhalt → sehr feines Muster. Für den Beamer am besten groß zeigen.";}
+  const cv=document.createElement("canvas");draw(cv,m,opts({px:760,caption:cap}));
+  pv.innerHTML="";pv.append(cv);
+  ["#bBig","#bPng","#bCopy","#bSvg","#bPrint"].forEach(s=>$(s).disabled=false);
+  clearTimeout(idleT);idleT=setTimeout(remember,6000);
+}
+let idleT=null;
+let recT=null;
+function remember(){
+  clearTimeout(recT);recT=setTimeout(()=>{if(!CUR)return;
+    let R=LW.load("qr-recent",[]).filter(r=>!(r.t===CUR.t&&r.c===CUR.cap));
+    R.unshift({t:CUR.t,c:CUR.cap,ts:Date.now()});LW.save("qr-recent",R.slice(0,12));renderRecent();},400);
+}
+function renderRecent(){
+  const R=LW.load("qr-recent",[]);$("#recentBox").hidden=!R.length;
+  $("#recent").innerHTML=R.map((r,i)=>`<div class="ri" data-i="${i}" title="Wieder öffnen"><div class="qr">${LW.qr(utf8(r.t))}</div><div class="tx"><b>${esc(r.c||short(r.t))}</b><span>${esc(r.c?short(r.t):new Date(r.ts).toLocaleDateString("de-DE"))}</span></div><button class="x" type="button" data-x="${i}" title="Aus der Liste löschen">✕</button></div>`).join("");
+  $$("#recent .ri").forEach(el=>el.onclick=e=>{const r=R[+el.dataset.i];if(e.target.closest(".x")){
+      if(!confirm(`„${r.c||short(r.t)}“ aus „Zuletzt erstellt“ löschen?`))return;
+      R.splice(+el.dataset.i,1);LW.save("qr-recent",R);renderRecent();return;}
+    $("#txt").value=r.t;$("#cap").value=r.c||"";update();scrollTo({top:0,behavior:"smooth"});});
+}
+
+$("#txt").addEventListener("input",update);
+$("#cap").addEventListener("input",update);
+$("#emo").addEventListener("input",()=>{S.emoji=$("#emo").value.trim()||"🚀";saveOpts();update();});
+$("#img").addEventListener("change",()=>{const f=$("#img").files[0];if(!f)return;
+  const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{IMG=im;IMG._url=r.result;update();};im.src=r.result;};r.readAsDataURL(f);});
+chips($("#colors"),COLORS,"color",()=>{update();renderMulti();});
+chips($("#styles"),STYLES,"style",()=>{update();renderMulti();});
+chips($("#centers"),CENTERS,"center",()=>{if(S.center==="image"&&!IMG)$("#img").click();update();renderMulti();});
+$("#emo").value=S.emoji;
+
+$("#bPng").onclick=()=>{if(!CUR)return;download(pngUrl(CUR.m,opts({caption:CUR.cap})),fname(CUR.cap,CUR.t)+".png");remember();toast("⬇️ Bild wird heruntergeladen");};
+$("#bSvg").onclick=()=>{if(!CUR)return;const b=new Blob([svg(CUR.m,opts())],{type:"image/svg+xml"});const u=URL.createObjectURL(b);download(u,fname(CUR.cap,CUR.t)+".svg");setTimeout(()=>URL.revokeObjectURL(u),3000);remember();toast("⬇️ SVG wird heruntergeladen");};
+$("#bCopy").onclick=async()=>{if(!CUR)return;remember();
+  try{const cv=draw(document.createElement("canvas"),CUR.m,opts({px:800,caption:CUR.cap}));
+    const blob=await new Promise(r=>cv.toBlob(r,"image/png"));
+    await navigator.clipboard.write([new ClipboardItem({"image/png":blob})]);toast("📋 Bild kopiert – jetzt in PowerPoint/Word einfügen");}
+  catch(e){toast("Kopieren klappt in diesem Browser nicht – bitte „Als Bild (PNG)“ nutzen");}};
+$("#bPrint").onclick=()=>{if(!CUR)return;remember();printSheet([{t:CUR.t,c:CUR.cap,m:CUR.m}],1);};
+$("#bBig").onclick=()=>{if(!CUR)return;remember();showBig(CUR);};
+
+/* ---------- Beamer ---------- */
+const BIG=$("#big");
+function showBig(x){
+  const px=Math.min(1600,Math.round(Math.min(innerWidth,innerHeight)*(devicePixelRatio||1)));
+  draw($("canvas",BIG),x.m,opts({px}));
+  $(".cap",BIG).textContent=x.cap||"";$(".sub",BIG).textContent=short(x.t);
+  BIG.hidden=false;try{document.documentElement.requestFullscreen&&document.documentElement.requestFullscreen().catch(()=>{});}catch(e){}
+  LW.wake&&LW.wake(true);
+}
+function hideBig(){if(BIG.hidden)return;BIG.hidden=true;if(document.fullscreenElement)document.exitFullscreen().catch(()=>{});LW.wake&&LW.wake(false);}
+BIG.onclick=hideBig;
+addEventListener("keydown",e=>{if(e.key==="Escape")hideBig();});
+document.addEventListener("fullscreenchange",()=>{if(!document.fullscreenElement&&!BIG.hidden)BIG.hidden=true;});
+
+/* ================= Mehrere Codes ================= */
+let MLIST=[];
+function parseMulti(){
+  return $("#mtxt").value.split("\n").map(l=>l.trim()).filter(Boolean).map(l=>{
+    const i=l.lastIndexOf("|");let c="",t=l;
+    if(i>-1){c=l.slice(0,i).trim();t=l.slice(i+1).trim();
+      if(!t&&c){t=c;c="";}}
+    // auch „Link | Beschriftung“ erkennen
+    if(/^(https?:\/\/|www\.)/i.test(c)&&!/^(https?:\/\/|www\.)/i.test(t)){const s=c;c=t;t=s;}
+    return{c,t:fix(t)};
+  });
+}
+function renderMulti(){
+  if($("#multi").hidden)return;
+  const L=parseMulti();MLIST=[];
+  $("#mgrid").innerHTML=L.map((x,i)=>{const m=tryMatrix(x.t,opts().center!=="none");
+    if(!m)return`<div class="mt err">Zeile ${i+1}: zu lang</div>`;
+    MLIST.push({t:x.t,c:x.c,m});const k=MLIST.length-1;
+    return`<div class="mt" data-k="${k}" title="Als Bild herunterladen"><img alt="" src="${draw(document.createElement("canvas"),m,opts({px:360})).toDataURL()}"><b>${esc(x.c||short(x.t))}</b></div>`;}).join("");
+  $$("#mgrid .mt[data-k]").forEach(el=>el.onclick=()=>{const x=MLIST[+el.dataset.k];download(pngUrl(x.m,opts({caption:x.c})),fname(x.c,x.t)+".png");});
+  $("#mPrint").disabled=!MLIST.length;
+  $("#mhint").textContent=MLIST.length?`${MLIST.length} ${MLIST.length===1?"Code":"Codes"} · ${Math.ceil(MLIST.length/S.per)} ${Math.ceil(MLIST.length/S.per)===1?"Seite":"Seiten"} beim Drucken. Ein Klick auf einen Code lädt ihn einzeln als Bild herunter.`:"Farbe und Stil werden aus „Ein Code“ übernommen. Ein Klick auf einen Code lädt ihn einzeln als Bild herunter.";
+  LW.save("qr-multi",$("#mtxt").value);
+}
+let mT=null;$("#mtxt").addEventListener("input",()=>{clearTimeout(mT);mT=setTimeout(renderMulti,250);});
+chips($("#per"),PER,"per",renderMulti);
+$("#mtxt").value=LW.load("qr-multi","");
+$("#mPrint").onclick=()=>printSheet(MLIST,S.per);
+
+/* ---------- Druck ---------- */
+function printSheet(list,per){
+  const pages=[];for(let i=0;i<list.length;i+=per)pages.push(list.slice(i,i+per));
+  $("#print").innerHTML=pages.map(p=>`<div class="pp c${per}">${p.map(x=>`<div class="pi"><img alt="" src="${pngUrl(x.m,opts())}">${x.c?`<b>${esc(x.c)}</b>`:""}<span>${esc(short(x.t))}</span></div>`).join("")}</div>`).join("");
+  const imgs=$$("#print img");let n=imgs.length;const go=()=>setTimeout(()=>print(),60);
+  if(!n)return;imgs.forEach(im=>{if(im.complete){if(--n===0)go();}else im.onload=()=>{if(--n===0)go();};});
+}
+
+/* ---------- Reiter ---------- */
+$$(".tab").forEach(b=>b.onclick=()=>{$$(".tab").forEach(x=>x.setAttribute("aria-selected",x===b));
+  $("#one").hidden=b.dataset.tab!=="one";$("#multi").hidden=b.dataset.tab!=="multi";renderMulti();});
+
+/* ================= Start ================= */
+// Link direkt übergeben: /qr-code/#https://…  → Code erscheint sofort
+if(location.hash.length>1){try{$("#txt").value=decodeURIComponent(location.hash.slice(1));}catch(e){}history.replaceState(null,"",location.pathname);}
+update();renderRecent();
+
+LW.help("QR-Code-Generator – so geht's","Aus jedem Link einen QR-Code machen – kostenlos, ohne Anmeldung, die Codes laufen nie ab.",LW.steps([
+  ["Link einfügen","Adresse der Seite kopieren (Adresszeile oben im Browser) und links einfügen. Der Code erscheint sofort."],
+  ["Beschriften","Freiwillig: z. B. „Team 1“ oder „Exit Ticket GI24a“. Steht dann unter dem Code – auch im Bild und beim Drucken."],
+  ["Gestalten","Farbe, Stil (klassisch oder rund) und auf Wunsch ein Emoji, das TSST-Logo oder ein eigenes Bild in der Mitte."],
+  ["Verwenden","🖥️ groß am Beamer zeigen · ⬇️ als Bild für PowerPoint/Arbeitsblatt · 📋 kopieren und einfügen · 🖨️ drucken."]
+])+`<h3>Mehrere Codes auf einmal</h3><ul><li>Reiter <b>„🗂️ Mehrere Codes“</b>: eine Zeile pro Code, z. B. <code>Team 1 | https://…</code></li><li>Wähle 1, 4, 6 oder 12 Codes pro Seite und drucke das Blatt aus – praktisch für Stationen, Escape Rooms oder Gruppentische.</li></ul>
+<h3>Gut zu wissen</h3><ul><li><b>Kostenlos und dauerhaft:</b> Der Code wird direkt in deinem Browser berechnet – kein fremder Dienst, kein Abo. Er funktioniert, solange der Link selbst funktioniert.</li><li><b>Ändert sich der Link</b>, braucht es einen neuen Code – der alte zeigt weiter auf die alte Adresse.</li><li><b>„Zuletzt erstellt“</b> speichert nur auf diesem Gerät. Vor jedem Löschen kommt eine Rückfrage.</li><li>Vor dem Einsatz in der Klasse einmal mit dem eigenen Handy testen – besonders mit Bild in der Mitte.</li></ul>`,true);
+}
+</script>
+<script src="/timer-widget.js?v=20261202-2" defer></script>
+</body>
+</html>
