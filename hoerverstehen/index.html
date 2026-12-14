@@ -125,6 +125,18 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--teal);bo
 .terow .sum{font-size:13px;color:var(--mut);overflow:hidden;text-overflow:ellipsis;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
 .terow .bt{display:flex;gap:4px}.terow .bt button{min-height:34px;padding:0 9px}
 .terow.chg{border-color:var(--coral);background:#fff6f4}
+.tedit{position:relative}
+.tefoot{position:sticky;bottom:-30px;margin:14px -30px -26px;padding:12px 30px 16px;background:#fff;border-top:1px solid var(--line);display:flex;align-items:center;gap:10px;flex-wrap:wrap;z-index:2}
+.tecount{margin-left:auto;font-weight:800;font-size:16px;padding:8px 14px;border-radius:999px;background:var(--soft);color:var(--ink);white-space:nowrap}
+.tecount strong{font-size:22px;color:var(--teal2)}
+.tecount em{font-style:normal;font-weight:700;font-size:13px;color:var(--mut)}
+.tecount.chgd{background:#fff1c9;box-shadow:0 0 0 2px var(--sun)}
+.btn.teok{background:#2e9e5b;border-color:#2e9e5b;color:#fff;box-shadow:0 3px 0 #1f7a43}
+.tework{position:absolute;inset:0;z-index:5;background:rgba(255,255,255,.94);border-radius:22px;display:grid;place-content:center;justify-items:center;text-align:center;gap:4px;padding:20px}
+.tework[hidden]{display:none}
+.tework .eq{height:44px;width:180px;margin:0 auto 12px}
+.tedone{font-size:46px;animation:pop .45s ease}
+@keyframes pop{0%{transform:scale(.3);opacity:0}70%{transform:scale(1.15)}100%{transform:scale(1);opacity:1}}
 .teadd{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:12px;padding-top:12px;border-top:1px dashed var(--line)}
 .dlopt label{display:block;margin:6px 0}
 @media(max-width:700px){.terow{grid-template-columns:28px 1fr 56px;}.terow .sum{grid-column:1/-1}.terow .bt{grid-column:1/-1}}
@@ -770,20 +782,49 @@ function openTaskEditor() {
   const draw = () => {
     const list = itemsOf(CUR), TL = TLIST(CUR), opt = sel => TL.map(([v, t]) => `<option value="${v}" ${v === sel ? "selected" : ""}>${esc(t)}</option>`).join("");
     const total = list.reduce((a, t) => a + tpts(t), 0);
-    d.innerHTML = `<div class="bx tedit"><h3>✏️ Aufgaben bearbeiten</h3><p class="hint" style="margin:0 0 8px">Einzelne Aufgaben austauschen, entfernen oder hinzufügen – der Rest des Blatts bleibt, wie er ist. Typ oder Punkte ändern und dann „🔄 Neu“ klicken. Gesamt: <strong>${total} Punkte</strong>.</p>
+    d.innerHTML = `<div class="bx tedit"><h3>✏️ Aufgaben bearbeiten</h3><p class="hint" style="margin:0 0 8px">Einzelne Aufgaben austauschen, entfernen oder hinzufügen – der Rest des Blatts bleibt, wie er ist. Typ oder Punkte ändern und „✓ Fertig“ klicken – geänderte Aufgaben werden dann übernommen. „🔄 Neu“ erstellt eine Aufgabe sofort neu.</p>
       ${list.map((t, i) => `<div class="terow" data-i="${i}"><span class="no">${i + 1}.</span><select data-k="type">${opt(t.type)}</select><input type="number" data-k="pts" min="1" max="20" value="${tpts(t)}" title="Punkte"><span class="sum">${esc(itemSum(t))}</span>
         <span class="bt"><button class="btn sm p" data-a="re" title="Diese Aufgabe neu erstellen (mit gewähltem Typ und Punkten)">🔄 Neu</button><button class="btn sm" data-a="up" title="nach oben" ${i ? "" : "disabled"}>↑</button><button class="btn sm" data-a="dn" title="nach unten" ${i < list.length - 1 ? "" : "disabled"}>↓</button><button class="btn sm" data-a="del" title="Aufgabe entfernen">🗑</button></span></div>`).join("")}
       <div class="teadd"><b>➕ Neue Aufgabe:</b><select id="teType">${opt(TL[0][0])}</select><label style="display:flex;gap:6px;align-items:center;font-weight:700">Punkte <input type="number" id="tePts" min="1" max="20" value="${CUR.mode === "exam" ? 2 : 4}" style="width:70px"></label>
         <label style="display:flex;gap:6px;align-items:center;font-weight:700">an Stelle <select id="tePos">${list.map((_, i) => `<option value="${i}">${i + 1}</option>`).join("")}<option value="${list.length}" selected>${list.length + 1} (am Ende)</option></select></label><button class="btn sm p" id="teAdd">Hinzufügen</button></div>
-      <div class="prow" style="margin-top:14px;gap:8px;display:flex;flex-wrap:wrap"><button class="btn p" id="teOk">✓ Fertig</button><span style="flex:1"></span><button class="btn sm" id="teAll">🔄 Alle Aufgaben neu erstellen</button></div></div>`;
+      <div class="tefoot"><button class="btn sm" id="teAll">🔄 Alle Aufgaben neu erstellen</button><span class="tecount" id="teCount"></span><button class="btn teok" id="teOk">✓ Fertig</button></div>
+      <div class="tework" id="teWork" hidden></div></div>`;
+    sumUp();
   };
-  const work = async (msg, fn) => { const bx = d.querySelector(".bx"); bx.style.opacity = ".5"; bx.style.pointerEvents = "none"; toast(msg);
-    try { await fn(); afterItemsChange(); } catch (e) { toast("Das hat nicht geklappt: " + (e.message === "unknown action" ? "Apps Script / KI-Baustein noch nicht aktuell" : e.message)); } draw(); };
+  const EQ = `<div class="eq">${"<i></i>".repeat(14)}</div>`;
+  const showWork = (title, sub) => { const bx = d.querySelector(".bx"); bx.scrollTop = 0; bx.style.overflow = "hidden"; const w = d.querySelector("#teWork"); w.hidden = false; w.innerHTML = `${EQ}<b>${esc(title)}</b><small>${esc(sub || "")}</small>`; };
+  const showDone = async () => { const bx = d.querySelector(".bx"); bx.scrollTop = 0; bx.style.overflow = "hidden"; const w = d.querySelector("#teWork"); w.hidden = false; w.innerHTML = `<div class="tedone">✅</div><b>Abgeschlossen</b><small>Das Blatt ist aktualisiert.</small>`; await new Promise(r => setTimeout(r, 1100)); };
+  const errTxt = e => "Das hat nicht geklappt: " + (e.message === "unknown action" ? "Apps Script / KI-Baustein noch nicht aktuell" : e.message);
+  const work = async (msg, fn) => { showWork(msg, "ca. 10–30 Sekunden");
+    try { await fn(); afterItemsChange(); draw(); await showDone(); } catch (e) { toast(errTxt(e)); } draw(); };
+  /* Live-Zähler: Punkte aus den Eingabefeldern (auch noch nicht übernommene Änderungen) */
+  function sumUp() {
+    const list = itemsOf(CUR), inp = [...d.querySelectorAll('.terow [data-k="pts"]')];
+    const now = inp.reduce((a, x) => a + (Math.max(0, Math.round(+x.value || 0))), 0), before = list.reduce((a, t) => a + tpts(t), 0);
+    const el = d.querySelector("#teCount"); if (!el) return;
+    el.innerHTML = `Gesamt: <strong>${now}</strong> Punkte${now !== before ? ` <em>(vorher ${before})</em>` : ""}`; el.classList.toggle("chgd", now !== before);
+  }
+  d.addEventListener("input", e => { if (e.target.matches('[data-k="pts"]')) { e.target.closest(".terow").classList.add("chg"); sumUp(); } });
   draw();
   d.addEventListener("change", e => { const r = e.target.closest(".terow"); if (r) r.classList.add("chg"); });
   d.addEventListener("click", async e => {
     const b = e.target.closest("button"); if (!b) return;
-    if (b.id === "teOk") { d.remove(); return; }
+    if (b.id === "teOk") {
+      const list = itemsOf(CUR), jobs = [];
+      d.querySelectorAll(".terow").forEach(r => { const i = +r.dataset.i, t = list[i], type = r.querySelector('[data-k="type"]').value, pts = Math.max(1, Math.round(+r.querySelector('[data-k="pts"]').value || tpts(t)));
+        if (type !== t.type) jobs.push({ i, type, pts, re: true }); else if (pts !== tpts(t)) jobs.push({ i, pts }); });
+      if (!jobs.length) { d.remove(); return; }
+      const reN = jobs.filter(j => j.re).length; let k = 0;
+      showWork("In Bearbeitung …", reN ? `${reN} Aufgabe${reN > 1 ? "n werden" : " wird"} mit neuem Typ erstellt` : "Punkte werden übernommen");
+      try {
+        for (const j of jobs) {
+          if (j.re) { k++; showWork("In Bearbeitung …", `Aufgabe ${j.i + 1} wird neu erstellt (${k} von ${reN})`); await regenItem(j.i, j.type, j.pts, false); }
+          else list[j.i].points = j.pts;
+        }
+        afterItemsChange(); await showDone(); d.remove(); toast("✅ Aufgaben aktualisiert");
+      } catch (e) { afterItemsChange(); toast(errTxt(e)); draw(); }
+      return;
+    }
     if (b.id === "teAll") { if (!confirm("Wirklich ALLE Aufgaben neu erstellen? Deine Änderungen an den Aufgaben gehen dabei verloren.")) return; d.remove(); edited = null; makeTasks(CUR); return; }
     if (b.id === "teAdd") { const pos = +d.querySelector("#tePos").value, type = d.querySelector("#teType").value, pts = +d.querySelector("#tePts").value || 2;
       return work("➕ Neue Aufgabe wird erstellt …", () => regenItem(pos, type, pts, true)); }
