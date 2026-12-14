@@ -12,6 +12,11 @@
     return j.json || {};
   };
   const S = (v, n) => String(v == null ? "" : v).slice(0, n || 200);
+  const ORDER = (o) => o === "mixed"
+    ? "Items MOSTLY follow the order of the recording, but deliberately include 1–2 items (never item 1) that do not follow the sequence – e.g. a detail that was mentioned much earlier or a question that needs information from different parts of the recording. In the key, mark these items with '(not in order)'. "
+    : o === "gap"
+    ? "Items STRICTLY follow the order of the recording (the answer key 'mirrors the audio'). Leave enough time between items so students can write while listening: the answers of two consecutive items must be clearly apart in the recording (about 15–20 seconds, roughly 40–60 spoken words), never two answers from the same sentence or from directly neighbouring sentences – write fewer items rather than crowding them. "
+    : "Items STRICTLY follow the order of the recording (the answer key 'mirrors the audio'). ";
   const words = (t) => String(t || "").split(/\s+/).filter(String).length;
 
   /* ---------- Schreibwerkstatt: KI-Feedback ---------- */
@@ -181,7 +186,7 @@
       };
       const n = total >= 30 ? "12–15" : total >= 20 ? "10–13" : "7–10";
       const sys = "LISTEN_EXAM. You are an experienced examiner writing a listening-comprehension TEST (Klausur) for German students. Audience: " + audience(b) + ". CEFR " + level + ". " +
-        "Students hear the recording twice. Use ONLY information clearly stated in the transcript; every answer must be unambiguous and checkable. Items follow the order of the recording exactly (the answer key 'mirrors the audio'). " +
+        "Students hear the recording twice. Use ONLY information clearly stated in the transcript; every answer must be unambiguous and checkable. " + ORDER(b.order) +
         "Write about " + n + " numbered items. Use ONLY these item types: " + fm.join(", ") + ". Use every one of them at least once (unless the recording gives no material for it) and ROTATE them in exactly this order throughout the test: " + fm.join(" → ") + " → " + fm[0] + " … " +
         "Item types:\n" + fm.map((t) => "- " + D[t]).join("\n") + "\n" +
         "Distribute EXACTLY " + total + " points (sum of all items). Use clear, formal exam English (except the German mediation). " +
@@ -203,7 +208,7 @@
       if (text.split(/\s+/).length < 40) throw new Error("Der Hörtext ist zu kurz.");
       const sys = "LISTEN_TASKS. You create a complete listening-comprehension worksheet (English) for German students. Audience: " + audience(b) + ". CEFR " + level + ". " +
         "Students hear the recording twice. Use ONLY information that is clearly stated in the transcript; every answer must be checkable. " +
-        "Items follow the order of the recording. Distractors must be plausible (mentioned or close to the text) but clearly wrong. " +
+        ORDER(b.order) + "Distractors must be plausible (mentioned or close to the text) but clearly wrong. " +
         "Task types to use (in this order, one task per type): " + types.join(", ") + ". " +
         "Types: mc = multiple choice with 3 options (A1/A2) or 4 options (B1+); tf = true/false; tfng = true/false/not given (only B1+; otherwise use tf); gap = sentences from a summary with ONE gap (___), answer 1–3 words from the recording; " +
         "match = match 4–6 items (e.g. speakers/people to statements); short = short-answer questions (max. 6 words answers); notes = note-taking table (label → missing information). " +

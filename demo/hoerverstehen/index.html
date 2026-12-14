@@ -293,6 +293,7 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--teal);bo
         </select></div>
         <div class="f"><label class="l" for="field">Fachrichtung / Klasse <small>(optional)</small></label><input type="text" id="field" placeholder="z. B. GI24a, Kfz-Mechatronik, Holzbau, Informatik" maxlength="120"></div>
         <div class="f w"><label class="l">Niveau</label><div class="chips lv" id="lv"></div></div>
+        <div class="f w"><label class="l">Reihenfolge der Fragen</label><div class="chips" id="ord"></div><p class="hint" id="ordHint" style="margin:6px 0 0"></p></div>
       </div>
       <button class="btn sm nx" type="button">Weiter ›</button>
     </div>
@@ -414,7 +415,7 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--teal);bo
 
 <script src="/demo/lib/tools-config.js"></script>
 <script src="/demo/lib/qr.js"></script>
-<script src="/demo/lib/lw-kit.js?v=20261214b"></script><script>LW.spell.mount({def:"en"});</script>
+<script src="/demo/lib/lw-kit.js?v=20261214c"></script><script>LW.spell.mount({def:"en"});</script>
 <script>
 {
 const $ = id => document.getElementById(id);
@@ -441,6 +442,11 @@ function chips(id, list, get, set, multi) {
 }
 function saveForm() { store("ls-form", F); }
 chips("lv", LEVELS.map(l => [l, l]), () => F.level, v => F.level = v);
+const ORDS = [["gap", "⏱️ Chronologisch mit Zeit zum Antworten"], ["chrono", "➡️ Chronologisch"], ["mixed", "🔀 Chronologisch mit 1–2 Ausreißern"]];
+const ORDH = { gap: "Fragen genau in der Reihenfolge des Hörtexts – mit genug Abstand zwischen den Antwortstellen, damit die Lernenden mitschreiben können.", chrono: "Fragen genau in der Reihenfolge des Hörtexts.", mixed: "Überwiegend in der Reihenfolge des Hörtexts, aber 1–2 Fragen springen bewusst (z. B. zu einer früheren Stelle oder zum ganzen Text) – in der Lösung markiert." };
+if (!F.order) F.order = "gap";
+const paintOrd = () => { $("ordHint").textContent = ORDH[F.order] || ""; };
+chips("ord", ORDS, () => F.order, v => { F.order = v; paintOrd(); }); paintOrd();
 chips("len", LENS, () => F.minutes, v => F.minutes = v);
 chips("spk", SPK, () => F.speakers, v => F.speakers = v);
 chips("acc", ACC, () => F.accent, v => F.accent = v);
@@ -658,13 +664,13 @@ async function makeTasks(set) {
   busy(exam ? "Klausur wird erstellt …" : "Arbeitsblatt wird erstellt …", exam ? "Aufgaben im Prüfungsformat, Punkte und Erwartungshorizont (ca. 30–60 Sekunden)" : "Aufgaben, Punkte, Lösungen und Vokabelhilfe (ca. 20–40 Sekunden)");
   try {
     if (exam) {
-      const j = await call("listentasks", { exam: true, formats: (f.exfmt && f.exfmt.length ? f.exfmt : F.exfmt), transcript: plain(set), title: set.title, level: f.level, total: f.total, audience: (AUD[f.aud] || AUD.bs), field: f.field }, 180000);
+      const j = await call("listentasks", { exam: true, order: f.order || F.order, formats: (f.exfmt && f.exfmt.length ? f.exfmt : F.exfmt), transcript: plain(set), title: set.title, level: f.level, total: f.total, audience: (AUD[f.aud] || AUD.bs), field: f.field }, 180000);
       set.mode = "exam"; set.exam = { title: j.title || set.title, before: j.before || "", items: j.items || [], marking: j.marking || "" }; set.total = j.total;
       if (!set.link && set.source && set.source.url && set.source.url !== "#") set.link = set.source.url;
       CUR = set; edited = null; openStudio(); busy(); return;
     }
     set.mode = "ws";
-    const j = await call("listentasks", { transcript: plain(set), title: set.title, level: f.level, total: f.total, types: f.types, audience: (AUD[f.aud] || AUD.bs), field: f.field });
+    const j = await call("listentasks", { order: f.order || F.order, transcript: plain(set), title: set.title, level: f.level, total: f.total, types: f.types, audience: (AUD[f.aud] || AUD.bs), field: f.field });
     Object.assign(set, { pre: j.pre, vocab: j.vocab || [], tasks: j.tasks || [], post: j.post, total: j.total });
     prepareMatch(set); CUR = set; edited = null; openStudio();
   } catch (e) { formErr(e.message === "unknown action" ? "Dein Apps Script ist noch nicht aktualisiert – siehe „So geht's“ (Schritt 1)." : "Das Arbeitsblatt konnte nicht erstellt werden: " + e.message); if (set.script && set.script.length) { CUR = set; openStudio(); } }
@@ -1016,7 +1022,7 @@ drawSets();
 
 /* ---------- Hilfe ---------- */
 const HELP = `<h3>So entsteht ein Hörverstehen</h3>
-<ol><li><b>Auswahl:</b> Oben wählen, woher der Hörtext kommt – eigene MP3, eigene Aufnahme mit Tapescript, echte Aufnahme suchen oder eigenen Hörtext erstellen. Danach erscheinen Schritt für Schritt nur die passenden Einstellungen (Klasse & Niveau, ggf. Thema, Länge, Sprecher, Akzent, dann Format, Aufgabenformate und Punkte).</li>
+<ol><li><b>Auswahl:</b> Oben wählen, woher der Hörtext kommt – eigene MP3, eigene Aufnahme mit Tapescript, echte Aufnahme suchen oder eigenen Hörtext erstellen. Danach erscheinen Schritt für Schritt nur die passenden Einstellungen (Klasse & Niveau, Reihenfolge der Fragen, ggf. Thema, Länge, Sprecher, Akzent, dann Format, Aufgabenformate und Punkte).</li>
 <li><b>Echte Aufnahme suchen:</b> Die KI sucht passende, frei verfügbare Aufnahmen (z. B. BBC Learning English, VOA, British Council). Anhören/Herunterladen beim Anbieter, dann „📝 Arbeitsblatt dazu“ → Transkript von der Seite kopieren und einfügen.</li>
 <li><b>▶️ YouTube mit durchsuchen:</b> Haken neben „Echte Aufnahme suchen“ setzen. Dann schlägt die KI auch passende YouTube-Videos vor (bevorzugt Lern-Kanäle) – bei längeren Videos mit passendem Ausschnitt. Abgespielt wird direkt im Studio über den YouTube-Player, der Link bzw. QR-Code auf dem Blatt startet genau beim Ausschnitt. Ein Herunterladen der Tonspur gibt es bewusst nicht (YouTube erlaubt das nicht) – für reines Hörverstehen einfach den Beamer ausschalten.</li>
 <li><b>🎵 Eigene MP3 hochladen:</b> Datei wählen → „In Text umwandeln“. Die Umwandlung läuft kostenlos direkt im Browser (beim ersten Mal wird einmalig ein Spracherkennungs-Modell geladen). Transkript kurz prüfen → „Aufgaben erstellen“. Mit Haken bei „Google Drive“ landet die MP3 in deinem Drive-Ordner „Lerngalaxie – Listening Studio Audio“ – dann gibt es Link + QR-Code auf dem Blatt (kostenlos, nutzt deinen normalen Drive-Speicher).</li>
