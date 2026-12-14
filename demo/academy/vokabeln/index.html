@@ -196,16 +196,16 @@
 .pkbar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:4px 0 6px}
 .pkbar .testb{margin-left:auto;box-shadow:0 6px 16px rgba(185,135,79,.35)}
 .btn.homeb{background:#2f6fdb;color:#fff;box-shadow:0 6px 16px rgba(47,111,219,.3)}.btn.homeb:hover{background:#255cc0}
-/* ===== alles Klickbare schimmert leicht ===== */
+/* ===== nur die wichtigsten Knöpfe schimmern (goldene Hauptaktionen + „Weiter“ beim Üben) ===== */
 .btn,.pill,.favb,.spk,.stbtn,.favtile,.chip{position:relative;overflow:hidden}
-.btn::after,.pill::after,.favb::after,.spk::after,.stbtn::after,.favtile::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;background:linear-gradient(110deg,transparent 30%,rgba(255,255,255,.6) 48%,rgba(255,255,255,.15) 55%,transparent 68%);transform:translateX(-130%);animation:glint 4.2s ease-in-out infinite}
-.btn:nth-child(2n)::after,.pill:nth-child(2n)::after,.stbtn:nth-child(2n)::after{animation-delay:.7s}
-.btn:nth-child(3n)::after,.favb::after{animation-delay:1.4s}
+.btn.gold::after,#sheetBtn::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;background:linear-gradient(110deg,transparent 30%,rgba(255,255,255,.6) 48%,rgba(255,255,255,.15) 55%,transparent 68%);transform:translateX(-130%);animation:glint 4.2s ease-in-out infinite}
+.btn.gold:nth-child(2n)::after{animation-delay:.7s}
+.btn.gold:nth-child(3n)::after{animation-delay:1.4s}
 @keyframes glint{0%,50%{transform:translateX(-130%)}80%,100%{transform:translateX(130%)}}
 .btn,.pill,.favb,.stbtn,.favtile{transition:transform .15s,box-shadow .2s,background .2s}
 .btn:hover,.pill:hover,.favb:hover,.stbtn:hover{transform:translateY(-2px);box-shadow:0 8px 18px rgba(22,40,74,.15)}
 .btn.gold{box-shadow:0 4px 14px rgba(185,135,79,.3)}
-.spk{animation:spkglow 2.6s ease-in-out infinite;transition:transform .15s}
+.spk{transition:transform .15s}
 .spk:hover{transform:scale(1.12)}
 @keyframes spkglow{0%,100%{box-shadow:0 2px 6px rgba(22,40,74,.12),0 0 0 0 rgba(216,173,116,.55)}50%{box-shadow:0 2px 6px rgba(22,40,74,.12),0 0 0 7px rgba(216,173,116,0)}}
 .stbtn{cursor:pointer;font-family:var(--f)}
@@ -320,6 +320,20 @@
 @media (prefers-reduced-motion:reduce){.fog .gostart,.node.fresh .pl::after,.node.fresh .pl::before,#goHint .ar{animation:none!important}}
 .pbgm{flex:none;font-size:14px;padding:7px 13px}
 @media(max-width:600px){.pbgm .bl,.pbgm .eq{display:none}.pbgm{padding:8px 11px;font-size:18px}}
+
+/* ---------- Einführungstour beim ersten Besuch ---------- */
+.tourShade{position:fixed;inset:0;z-index:84;background:transparent}
+.tourSpot{position:fixed;z-index:85;border-radius:22px;box-shadow:0 0 0 4px #f2c58a,0 0 0 9999px rgba(16,30,56,.55);transition:all .45s cubic-bezier(.3,.8,.3,1);pointer-events:none}
+.tourSpot.none{width:0!important;height:0!important;left:50%!important;top:40%!important;box-shadow:0 0 0 9999px rgba(16,30,56,.55)}
+.tourCard{position:fixed;z-index:86;width:min(380px,calc(100vw - 28px));background:#fff;border-radius:22px;padding:18px 20px 16px;box-shadow:0 18px 40px rgba(16,30,56,.3);color:var(--navy);transition:top .45s cubic-bezier(.3,.8,.3,1),left .45s cubic-bezier(.3,.8,.3,1);animation:tIn .35s ease-out}
+@keyframes tIn{from{opacity:0;transform:translateY(8px)}}
+.tourCard h3{margin:0 0 6px;font:700 21px/1.2 var(--serif)}
+.tourCard p{margin:0;font-size:15.5px;line-height:1.5}
+.tourCard .tRow{display:flex;align-items:center;gap:10px;margin-top:14px}
+.tourCard .tDots{display:flex;gap:5px;margin-right:auto}
+.tourCard .tDots i{width:7px;height:7px;border-radius:50%;background:#e4d8c4}
+.tourCard .tDots i.on{background:#b9874f;width:18px;border-radius:9px}
+.tourCard .tSkip{background:none;border:0;color:#8a93a6;font:700 13px var(--f);cursor:pointer;padding:6px}
 </style>
 </head>
 <body>
@@ -1223,6 +1237,55 @@ $("sky").innerHTML = Array.from({ length: 34 }, () => `<i style="left:${Math.ran
 stats();
 if (!importFromHash()) { const h = decodeURIComponent(location.hash.slice(1)); if (h && pack(h)) openPack(h); else home(); }
 addEventListener("hashchange", () => { if (/^#t=/.test(location.hash)) importFromHash(); });
+
+/* ---------- Einführungstour: nur beim allerersten Besuch ---------- */
+function tour() {
+  const home0 = $("vHome"); if (!home0 || home0.hidden) return;
+  const boxOf = (id) => { const e = $(id); return e ? e.closest(".box") || e : null; };
+  const steps = [
+    { t: "👋 Willkommen an Bord!", p: "Hier trainierst du deine englischen Vokabeln – in kurzen Lektionen, mit schlauer Wiederholung und einem Vokabeltest am Ende. Ich zeige dir kurz, was es hier alles gibt." },
+    { el: () => $("stXp"), t: "⭐ Dein Tagesziel", p: "Hier oben setzt du dir jeden Tag ein Ziel. <b>Tippe jetzt auf ⭐ und such dir ein Tagesziel aus</b> – danach geht’s weiter.", goal: true },
+    { el: () => $("favTile"), t: "🔖 Meine Merkliste", p: "Wörter, die noch nicht sitzen, kannst du dir merken. Sie landen in deiner Merkliste – dort kannst du sie jederzeit gezielt üben." },
+    { el: () => boxOf("packList"), t: "🌌 Themen", p: "Hier suchst du dir ein Thema aus. Der Balken zeigt dir, wie weit du schon bist." },
+    { el: () => $("lsGo") && $("lsGo").closest(".box"), t: "🎧 Hör-Training", p: "Extra-Training für die Ohren: Du hörst ein englisches Wort und wählst aus, welches es war. Am besten mit Kopfhörern." },
+    { el: () => boxOf("ownList"), t: "✍️ Meine Themen", p: "Hier baust du dir eigene Vokabellisten: Wörter selbst eintippen – oder sogar einen Text hochladen, aus dem automatisch neue Vokabelkarten entstehen." },
+    { t: "🚀 Jetzt geht’s los!", p: "Das war’s schon. Such dir oben ein Thema aus und starte deine erste Lektion. Viel Spaß!", last: true }
+  ].filter((s) => !s.el || s.el());
+  const shade = document.createElement("div"), spot = document.createElement("div"), card = document.createElement("div");
+  shade.className = "tourShade"; spot.className = "tourSpot none"; card.className = "tourCard";
+  document.body.append(shade, spot, card);
+  let i = 0, waitDlg = false;
+  const place = () => {
+    const s = steps[i], el = s.el && s.el(); const W = innerWidth, H = innerHeight, cw = card.offsetWidth, ch = card.offsetHeight;
+    if (!el) { spot.classList.add("none"); card.style.left = (W - cw) / 2 + "px"; card.style.top = Math.max(14, (H - ch) / 2) + "px"; return; }
+    const r = el.getBoundingClientRect(), pad = 8; spot.classList.remove("none");
+    Object.assign(spot.style, { left: r.left - pad + "px", top: r.top - pad + "px", width: r.width + pad * 2 + "px", height: r.height + pad * 2 + "px" });
+    let top = r.bottom + pad + 14; if (top + ch > H - 10) top = Math.max(10, r.top - pad - 14 - ch);
+    if (r.height + ch + 50 > H || top < 10 || (top + ch > H - 10)) top = Math.max(10, H - ch - 14); /* großer Kasten → Karte unten */
+    card.style.left = Math.min(W - cw - 14, Math.max(14, r.left + r.width / 2 - cw / 2)) + "px"; card.style.top = top + "px";
+  };
+  const end = () => { try { localStorage.setItem("aca-voc-tour", "1"); } catch (e) {} removeEventListener("scroll", place); removeEventListener("resize", place); mo.disconnect(); shade.remove(); spot.remove(); card.remove(); };
+  const show = () => {
+    const s = steps[i];
+    card.innerHTML = `<h3>${s.t}</h3><p>${s.p}</p><div class="tRow"><span class="tDots">${steps.map((_, k) => `<i class="${k === i ? "on" : ""}"></i>`).join("")}</span>`
+      + (s.last ? "" : `<button class="tSkip" type="button" id="tSkip">überspringen</button>`)
+      + (s.goal ? `<button class="btn gold" type="button" id="tNext">⭐ Tagesziel wählen</button>` : `<button class="btn gold" type="button" id="tNext">${s.last ? "Los geht’s! 🚀" : "Weiter →"}</button>`) + `</div>`;
+    card.style.animation = "none"; void card.offsetWidth; card.style.animation = "";
+    const el = s.el && s.el();
+    if (el) { const r = el.getBoundingClientRect(); const tall = r.height + 260 > innerHeight; if (tall || r.top < 70 || r.bottom > innerHeight - 220) scrollTo({ top: scrollY + r.top - (tall ? 24 : Math.max(80, (innerHeight - r.height) / 2 - 90)), behavior: "smooth" }); }
+    else if (i === 0) scrollTo({ top: 0, behavior: "smooth" });
+    place(); setTimeout(place, 450); setTimeout(place, 900);
+    $("tNext").onclick = () => { S.tap && S.tap(); if (s.goal) { waitDlg = true; settingsDlg(); return; } if (s.last) { end(); scrollTo({ top: boxOf("packList").getBoundingClientRect().top + scrollY - 80, behavior: "smooth" }); return; } i++; show(); };
+    const sk = $("tSkip"); if (sk) sk.onclick = end;
+  };
+  /* Tagesziel: die Tour ist unter dem Dialog; erst nach „Fertig“ geht es weiter */
+  const mo = new MutationObserver(() => { if (waitDlg && $("dlg").hidden) { waitDlg = false; i++; show(); } });
+  mo.observe($("dlg"), { attributes: true, attributeFilter: ["hidden"] });
+  $("stXp").addEventListener("click", () => { if (card.isConnected && steps[i] && steps[i].goal) waitDlg = true; }, true);
+  addEventListener("scroll", place, { passive: true }); addEventListener("resize", place);
+  show();
+}
+try { if (localStorage.getItem("aca-voc-tour") !== "1") setTimeout(tour, 600); } catch (e) {}
 }
 </script>
 </body>
