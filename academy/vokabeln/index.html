@@ -305,6 +305,19 @@
 .bgm[aria-pressed=true] .eq b:nth-child(2){animation-delay:-.35s}.bgm[aria-pressed=true] .eq b:nth-child(3){animation-delay:-.7s}
 @keyframes eq{0%,100%{height:30%}50%{height:100%}}
 .goalc small{display:block;font-weight:800;opacity:.75;font-size:12px}
+/* ===== Start-Hinweise: Button in der Wolke, Pfeil, pulsierende Etappe ===== */
+.fog .gostart{display:inline-flex;margin-top:12px;font-size:16px;padding:12px 22px;animation:btnpulse 2.4s ease-in-out infinite}
+.node.fresh .pl::after{content:"";position:absolute;inset:-6px;border-radius:50%;border:4px solid #e2b071;animation:ripple 1.8s ease-out infinite;pointer-events:none}
+.node.fresh .pl::before{content:"";position:absolute;inset:-6px;border-radius:50%;border:4px solid #e2b071;animation:ripple 1.8s ease-out .9s infinite;pointer-events:none}
+@keyframes ripple{0%{transform:scale(.95);opacity:.9}100%{transform:scale(1.6);opacity:0}}
+#goHint{position:fixed;left:50%;bottom:calc(18px + env(safe-area-inset-bottom));z-index:40;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:2px;border:0;cursor:pointer;font:900 16px var(--f);color:#4a2c05;background:linear-gradient(135deg,#f3d3a3,#e2b071);border-radius:22px;padding:10px 22px 8px;box-shadow:0 10px 26px rgba(185,135,79,.4),0 0 0 4px rgba(255,255,255,.85);transition:opacity .3s,transform .3s}
+#goHint[hidden]{display:flex!important;opacity:0;pointer-events:none;transform:translate(-50%,20px)}
+#goHint .ar{font-size:26px;line-height:1;animation:hop 1.1s ease-in-out infinite}
+#goHint.up{bottom:auto;top:calc(18px + env(safe-area-inset-top));flex-direction:column-reverse}
+#goHint.up .ar{animation-name:hopup}
+@keyframes hop{50%{transform:translateY(7px)}}
+@keyframes hopup{50%{transform:translateY(-7px)}}
+@media (prefers-reduced-motion:reduce){.fog .gostart,.node.fresh .pl::after,.node.fresh .pl::before,#goHint .ar{animation:none!important}}
 </style>
 </head>
 <body>
@@ -365,6 +378,8 @@
   <div class="stage" id="stage"></div>
   <div class="sheet" id="sheet" hidden><div class="in"><div class="msg" id="sheetMsg"></div><button class="btn" id="sheetBtn" type="button">Weiter</button></div></div>
 </div>
+
+<button id="goHint" type="button" hidden><span class="tx">Hier geht's los</span><span class="ar">↓</span></button>
 
 <div class="dlg" id="dlg" hidden><div class="box" id="dlgBox"></div></div>
 
@@ -553,7 +568,7 @@ $("lsGo").onclick = () => startListen($("lsPack").value);
 function show(v) { ["vHome", "vPack"].forEach((x) => ($(x).hidden = x !== v)); scrollTo(0, 0); }
 
 /* ---------- Thema mit Route ---------- */
-let PK = null;
+let PK = null, PKCUR = 0, PKFRESH = false;
 function openPack(id) {
   const p = pack(id); if (!p) return home();
   PK = id; ST.lastPk = id; save(); show("vPack"); history.replaceState(null, "", "#" + encodeURIComponent(id));
@@ -570,7 +585,7 @@ function openPack(id) {
   U.forEach((u, i) => { if (seenN(id, u)) V = Math.max(V, i + 1); });
   const rows = U.slice(0, V).map((u, i) => {
     const pc = pct(id, u), sn = seenN(id, u), stars = pc >= 90 ? 3 : pc >= 50 ? 2 : sn === u.length ? 1 : 0;
-    const node = `<button class="node${i === cur ? " cur" : ""}" type="button" data-u="${i}"><span class="pl" style="--c:${sn ? COLORS[i % COLORS.length] : "#b9c3d6"}"><span class="ring" style="--p:${Math.max(pc, sn ? 4 : 0)}%"></span>${pc >= 100 ? "✓" : i + 1}</span><span class="st">${"⭐".repeat(stars)}${"☆".repeat(3 - stars)}</span><small>${esc(u[0][0])} …<br>${sn}/${u.length} · ${pc}&nbsp;%</small></button>`;
+    const node = `<button class="node${i === cur ? " cur" : ""}${i === cur && !sn ? " fresh" : ""}" type="button" data-u="${i}"><span class="pl" style="--c:${sn ? COLORS[i % COLORS.length] : "#b9c3d6"}"><span class="ring" style="--p:${Math.max(pc, sn ? 4 : 0)}%"></span>${pc >= 100 ? "✓" : i + 1}</span><span class="st">${"⭐".repeat(stars)}${"☆".repeat(3 - stars)}</span><small>${esc(u[0][0])} …<br>${sn}/${u.length} · ${pc}&nbsp;%</small></button>`;
     return { i, st: pc >= 90 ? 2 : sn === u.length ? 1 : 0, node };
   });
   const SC = VV_SCENE.info(id), done = U.every((u) => pct(id, u) >= 90);
@@ -579,10 +594,12 @@ function openPack(id) {
   if (before != null && V > before) setTimeout(() => { toast(SC.grow); S.fanfare(); }, 700);
   if (before !== V) { ST.grow[id] = V; save(); }
   const fin = V === U.length ? '<button class="node" type="button" data-final="1"><span class="pl" style="--c:linear-gradient(135deg,#e2b071,#b9874f)">🏆</span><small>Abschlusstest</small></button>' : null;
-  $("route").innerHTML = VV_SCENE.render({ id, rows, cur, done, grownFrom: gf, fin, fogText: `Lerne alle Wörter von Etappe ${V} kennen – dann wächst ${SC.my.replace(/^D/, "d")} weiter.` });
+  $("route").innerHTML = VV_SCENE.render({ id, rows, cur, done, grownFrom: gf, fin, fogText: `Lerne alle Wörter von Etappe ${V} kennen – dann wächst ${SC.my.replace(/^D/, "d")} weiter.</p><p><button class="btn gold gostart" type="button" data-start="1">${seenN(id, U[cur]) ? "▶ Weiter mit Etappe " + (cur + 1) : "▶ Los geht's – Etappe " + (cur + 1)}</button>` });
+  PKCUR = cur; PKFRESH = !seenN(id, U[cur]); updHint();
   if (V > 2) setTimeout(() => { const c = $("route").querySelector(".node.cur"); if (c) c.scrollIntoView({ block: "center", behavior: "smooth" }); }, 120);
 }
 $("route").onclick = (e) => {
+  if (e.target.closest("[data-start]")) { S.tap(); return goCur(true); }
   if (e.target.closest("[data-final]")) return testSetup(PK, null);
   const n = e.target.closest("[data-u]"); if (!n) return; S.tap(); unitDlg(+n.dataset.u);
 };
@@ -594,6 +611,24 @@ $("pkReset").onclick = async () => {
   if (!(await ask("Fortschritt zurücksetzen?", "Alle Lernstände in „" + esc(pack(PK).label) + "“ werden gelöscht. Das lässt sich nicht rückgängig machen.", "Ja, zurücksetzen"))) return;
   pack(PK).w.forEach((w) => delete ST.w[key(PK, w)]); delete ST.best[PK]; save(); openPack(PK);
 };
+/* ---------- Start-Hinweise: zur aktuellen Etappe führen ---------- */
+function curNode() { return $("route").querySelector(".node.cur"); }
+function goCur(open) {
+  const c = curNode(); if (!c) return;
+  c.scrollIntoView({ block: "center", behavior: "smooth" });
+  if (open) setTimeout(() => unitDlg(PKCUR), 650);
+}
+function updHint() {
+  const h = $("goHint"), c = curNode();
+  let on = !!c && !$("vPack").hidden && $("play").hidden && $("dlg").hidden, up = false;
+  if (on) { const r = c.querySelector(".pl").getBoundingClientRect(); up = r.bottom < 0; on = up || r.top > innerHeight - 70; const g = $("route").querySelector(".gostart"); if (on && !up && g) { const q = g.getBoundingClientRect(); if (q.top > 0 && q.bottom < innerHeight - 20) on = false; } }
+  h.hidden = !on; h.classList.toggle("up", up);
+  h.querySelector(".tx").textContent = PKFRESH ? "Hier geht's los" : "Zu Etappe " + (PKCUR + 1);
+  h.querySelector(".ar").textContent = up ? "↑" : "↓";
+}
+$("goHint").onclick = () => { S.tap(); goCur(false); };
+addEventListener("scroll", updHint, { passive: true }); addEventListener("resize", updHint);
+setInterval(updHint, 600);
 function unitDlg(i) {
   const p = pack(PK), u = units(p)[i];
   const lv = (w) => '<span class="lvl">' + [1, 2, 3, 4, 5].map((k) => `<i class="${box(PK, w) >= k ? "on" : ""}"></i>`).join("") + "</span>";
