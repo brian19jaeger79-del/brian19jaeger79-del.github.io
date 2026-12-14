@@ -14,6 +14,14 @@
 .pick svg,.pick img{display:block;width:100%;height:auto;border-radius:12px;border:1px solid var(--line);background:#fff}
 .pick b{display:block;margin:8px 4px 0;color:var(--navy)}
 .pick span{display:block;margin:0 4px;color:var(--mut);font-size:14px}
+.cats{display:flex;gap:8px;flex-wrap:wrap;margin:2px 0 6px}
+.cats button{border:2px solid var(--line);background:#fff;border-radius:99px;padding:7px 14px;font:800 14.5px var(--f);cursor:pointer;color:var(--navy)}
+.cats button.on{background:var(--navy);border-color:var(--navy);color:#fff}
+.cathead{display:flex;align-items:center;gap:8px;margin:20px 0 10px;font:900 18px var(--f);color:var(--navy)}
+.cathead small{font-weight:700;color:var(--mut);font-size:14px}
+.topl{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+button.back{font:inherit;font-weight:900;cursor:pointer;background:var(--navy);color:#fff;border-color:var(--navy)}
+.back[hidden]{display:none!important}
 .upload{display:grid;place-items:center;text-align:center;border:3px dashed #d6c9b1;background:#fffaf1;min-height:180px}
 .upload big{font-size:40px}
 .frame{background:#fff;border:1px solid var(--line);border-radius:18px;padding:10px;position:relative;z-index:2;box-shadow:0 10px 24px rgba(22,40,74,.08)}
@@ -34,13 +42,13 @@
 </head>
 <body>
 <div class="wrap">
-  <div class="top"><a class="back" href="/academy/#abi">← Lerngalaxie Academy</a><span class="pill" id="left"></span></div>
+  <div class="top"><div class="topl"><button class="back" id="backPick" hidden>← Anderer Cartoon</button><a class="back" id="backAca" href="/academy/#abi">← Lerngalaxie Academy</a></div><span class="pill" id="left"></span></div>
   <h1>🖼️ Cartoon Analysis <em>Trainer</em></h1>
   <p class="lede">Describe – analyse – evaluate: So knackst du jeden Cartoon im Abi. Such dir einen Übungs-Cartoon aus oder lade ein Foto von einem Cartoon aus dem Unterricht hoch.</p>
 
   <section class="box" id="pickBox">
     <h2>1 · Choose a cartoon</h2>
-    <div class="picks" id="picks"></div>
+    <div id="picks"></div>
     <input type="file" id="file" accept="image/*" hidden>
     <div id="pickMsg"></div>
   </section>
@@ -60,7 +68,7 @@
 <script src="/lib/tools-config.js"></script>
 <script src="/lib/lw-kit.js"></script>
 <script src="/academy/academy.js?v=2"></script>
-<script src="/academy/cartoon/cartoons.js?v=1"></script>
+<script src="/academy/cartoon/cartoons.js?v=2"></script>
 <script>
 {
 const $ = (id) => document.getElementById(id), esc = ACA.esc;
@@ -68,13 +76,20 @@ const paintLeft = () => { $("left").textContent = "🤖 Heute noch " + ACA.left(
 paintLeft(); setInterval(paintLeft, 4000);
 
 /* ---------- Auswahl ---------- */
-let C = null;  // aktueller Cartoon: {id,title,svg|img,desc,quiz,caption,own}
+let C = null;  // aktueller Cartoon: {id,cat,title,svg|img,desc,quiz,caption,own}
+let lastC = null;
+let FILTER = "all"; try { FILTER = sessionStorage.getItem("aca-ct-cat") || "all"; } catch (e) {}
+const card = (c) => `<button class="pick" data-id="${c.id}">${c.svg}<b>${esc(c.title)}</b><span>${esc(c.topic)}</span></button>`;
 function drawPicks() {
-  $("picks").innerHTML = CARTOONS.map((c) => `<button class="pick" data-id="${c.id}">${c.svg}<b>${esc(c.title)}</b><span>${esc(c.topic)}</span></button>`).join("") +
-    `<button class="pick upload" id="up"><span><big>📷</big><b>Eigenen Cartoon hochladen</b><span>Foto aus Buch oder Arbeitsblatt</span></span></button>`;
+  const cats = CARTOON_CATS.filter((k) => FILTER === "all" || k.id === FILTER);
+  $("picks").innerHTML = `<div class="cats">` + [["all", "✨ Alle Themen"]].concat(CARTOON_CATS.map((k) => [k.id, k.icon + " " + k.name])).map(([id, n]) => `<button data-cat="${id}" class="${FILTER === id ? "on" : ""}">${esc(n)}</button>`).join("") + `</div>` +
+    cats.map((k) => { const list = CARTOONS.filter((c) => c.cat === k.id); return `<div class="cathead">${k.icon} ${esc(k.name)} <small>· ${list.length} Cartoons</small></div><div class="picks">${list.map(card).join("")}</div>`; }).join("") +
+    `<div class="cathead">📷 Eigener Cartoon</div><div class="picks"><button class="pick upload" id="up"><span><big>📷</big><b>Eigenen Cartoon hochladen</b><span>Foto aus Buch oder Arbeitsblatt</span></span></button></div>`;
 }
 drawPicks();
 $("picks").onclick = (e) => {
+  const k = e.target.closest("[data-cat]");
+  if (k) { FILTER = k.dataset.cat; try { sessionStorage.setItem("aca-ct-cat", FILTER); } catch (er) {} LW.sfx.pop(); drawPicks(); return; }
   const b = e.target.closest(".pick"); if (!b) return; LW.sfx.pop();
   if (b.id === "up") { $("file").click(); return; }
   const c = CARTOONS.find((x) => x.id === b.dataset.id); start(c);
@@ -85,13 +100,25 @@ $("file").onchange = async () => {
   catch (e) { $("pickMsg").innerHTML = '<div class="err">⚠️ ' + esc(e.message) + "</div>"; }
   $("file").value = "";
 };
+/* Zurück-Taste des Browsers führt zur Cartoon-Auswahl statt aus dem Trainer heraus */
+const inCt = () => !!(history.state && history.state.aca_ct);
 function start(c) {
-  C = c; try { sessionStorage.setItem("aca-ct", c.own ? "own" : c.id); if (c.own) sessionStorage.setItem("aca-ct-img", c.img); } catch (e) {}
+  C = c; lastC = c; try { sessionStorage.setItem("aca-ct", c.own ? "own" : c.id); if (c.own) sessionStorage.setItem("aca-ct-img", c.img); } catch (e) {}
+  if (!inCt()) try { history.pushState({ aca_ct: 1 }, ""); } catch (e) {}
   $("pickBox").hidden = true; $("main").hidden = false; $("stage").hidden = true;
+  $("backPick").hidden = false; $("backAca").textContent = "🏠 Lerngalaxie Academy";
   $("frame").innerHTML = (c.own ? `<img src="${c.img}" alt="Dein Cartoon">` : c.svg.replace(/(id="|url\(#)(\w+)/g, "$1f_$2")) + (c.caption ? `<div class="cap">${esc(c.caption.replace(/^Caption:\s*/, ""))}</div>` : "");
   drawStations(); scrollTo({ top: 0, behavior: "smooth" });
 }
-$("other").onclick = () => { $("main").hidden = true; $("pickBox").hidden = false; C = null; try { sessionStorage.removeItem("aca-ct"); } catch (e) {} };
+function showPicker() {
+  $("main").hidden = true; $("pickBox").hidden = false; $("stage").hidden = true; C = null;
+  $("backPick").hidden = true; $("backAca").textContent = "← Lerngalaxie Academy";
+  try { sessionStorage.removeItem("aca-ct"); } catch (e) {}
+  scrollTo({ top: 0, behavior: "smooth" });
+}
+const toPicker = () => { LW.sfx.pop(); if (inCt()) history.back(); else showPicker(); };
+$("other").onclick = toPicker; $("backPick").onclick = toPicker;
+addEventListener("popstate", () => { if (inCt()) { if (!C && lastC) start(lastC); } else if (C) showPicker(); });
 $("small").onclick = () => { const on = $("frame").classList.toggle("pin"); $("small").textContent = on ? "📌 Bild lösen" : "📌 Bild beim Schreiben anheften"; };
 try { const k = sessionStorage.getItem("aca-ct"); if (k === "own") { const img = sessionStorage.getItem("aca-ct-img"); if (img) start({ id: "own", title: "Your cartoon", img, own: true }); } else if (k) { const c = CARTOONS.find((x) => x.id === k); if (c) start(c); } } catch (e) {}
 
@@ -191,7 +218,7 @@ function openStation(id) {
 }
 
 LW.help("Cartoon Analysis Trainer – so geht’s", "Abi-Training: Cartoons beschreiben, analysieren, bewerten", LW.steps([
-  ["Cartoon wählen", "Einer der Übungs-Cartoons oder ein Foto aus dem Unterricht."],
+  ["Cartoon wählen", "12 Übungs-Cartoons in 4 Themen (oben filtern) oder ein Foto aus dem Unterricht. Mit „← Anderer Cartoon“ oben links kommst du jederzeit zurück zur Auswahl."],
   ["Spot it! & Toolbox", "Techniken und Botschaft erkennen, Regeln und Formulierungen nachschlagen."],
   ["① ② ③ einzeln", "Describe, Analyse, Evaluate – jeweils mit KI-Rückmeldung."],
   ["Full Task", "Alles zusammen schreiben und eine Notenpunkte-Einschätzung bekommen."],
