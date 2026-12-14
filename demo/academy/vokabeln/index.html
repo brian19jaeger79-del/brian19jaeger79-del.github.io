@@ -613,7 +613,7 @@ function openPack(id) {
   if (before != null && V > before) setTimeout(() => { toast(SC.grow); S.fanfare(); }, 700);
   if (before !== V) { ST.grow[id] = V; save(); }
   const fin = V === U.length ? '<button class="node" type="button" data-final="1"><span class="pl" style="--c:linear-gradient(135deg,#e2b071,#b9874f)">🏆</span><small>Abschlusstest</small></button>' : null;
-  $("route").innerHTML = VV_SCENE.render({ id, rows, cur, done, grownFrom: gf, fin, fogText: `Lerne alle Wörter von Etappe ${V} kennen – dann wächst ${SC.my.replace(/^D/, "d")} weiter.</p><p><button class="btn gold gostart" type="button" data-start="1">${seenN(id, U[cur]) ? "▶ Weiter mit Etappe " + (cur + 1) : "▶ Los geht's – Etappe " + (cur + 1)}</button>` });
+  $("route").innerHTML = VV_SCENE.render({ id, rows, cur, done, grownFrom: gf, fin, fogText: `Lerne alle Wörter von Etappe ${V} kennen – dann wächst ${SC.my.replace(/^D/, "d")} weiter.</p><p><button class="btn gold gostart" type="button" data-start="1">${cur === 0 && !seenN(id, U[cur]) ? "▶ Beginne mit Etappe 1" : "▶ Weiter mit Etappe " + (cur + 1)}</button>` });
   PKCUR = cur; PKFRESH = !seenN(id, U[cur]); updHint();
   if (V > 2) setTimeout(() => { const c = $("route").querySelector(".node.cur"); if (c) c.scrollIntoView({ block: "center", behavior: "smooth" }); }, 120);
 }
@@ -632,16 +632,24 @@ $("pkReset").onclick = async () => {
 };
 /* ---------- Start-Hinweise: zur aktuellen Etappe führen ---------- */
 function curNode() { return $("route").querySelector(".node.cur"); }
+let glideRAF = 0;
 function goCur(open) {
   const c = curNode(); if (!c) return;
-  c.scrollIntoView({ block: "center", behavior: "smooth" });
-  if (open) setTimeout(() => unitDlg(PKCUR), 650);
+  const r = c.getBoundingClientRect(), from = scrollY;
+  const to = Math.max(0, Math.min(from + r.top + r.height / 2 - innerHeight / 2, document.documentElement.scrollHeight - innerHeight));
+  const dist = Math.abs(to - from), reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const dur = dist < 8 || reduce ? 0 : Math.min(1400, 600 + dist * .7);
+  cancelAnimationFrame(glideRAF);
+  if (dur) { const t0 = performance.now(), ease = (p) => p < .5 ? 4 * p * p * p : 1 - (-2 * p + 2) ** 3 / 2;
+    const step = (now) => { const p = Math.min(1, (now - t0) / dur); scrollTo(0, from + (to - from) * ease(p)); if (p < 1) glideRAF = requestAnimationFrame(step); };
+    glideRAF = requestAnimationFrame(step); } else scrollTo(0, to);
+  if (open) setTimeout(() => unitDlg(PKCUR), dur + 150);
 }
 function updHint() {
   const h = $("goHint"), c = curNode();
   let on = !!c && !$("vPack").hidden && $("play").hidden && $("dlg").hidden, up = false;
   if (on) { const r = c.querySelector(".pl").getBoundingClientRect(); up = r.bottom < 0; on = up || r.top > innerHeight - 70; const g = $("route").querySelector(".gostart"); if (on && !up && g) { const q = g.getBoundingClientRect(); if (q.top > 0 && q.bottom < innerHeight - 20) on = false; } }
-  h.hidden = !on; h.classList.toggle("up", up);
+  h.hidden = true; /* schwebender Pfeil-Hinweis abgeschaltet – der Etappen-Button reicht */
   h.querySelector(".tx").textContent = PKFRESH ? "Hier geht's los" : "Zu Etappe " + (PKCUR + 1);
   h.querySelector(".ar").textContent = up ? "↑" : "↓";
 }
