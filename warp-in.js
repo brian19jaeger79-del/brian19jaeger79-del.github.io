@@ -6,6 +6,25 @@
      Andere Skripte können LWWarp.go(url, {ico, ttl, x, y}) aufrufen.
    - Ankunft: Die Zielseite zeigt sofort denselben Tunnel mit genau demselben Text (gleiche Schrift,
      gleiche Stelle), bremst sanft ab und blendet dann die Seite ein – ohne Zwischenbild. */
+/* Galaxy Academy: Auf Geräten von Lernenden (Academy genutzt, nicht als Lehrkraft entsperrt) führen
+   „Zurück zur Lerngalaxie“-Links in die Galaxy Academy statt zur Startseite der Lehrkräfte. */
+(function () {
+  try {
+    if (localStorage.getItem("lw-academy") !== "1" || localStorage.getItem("lw-teacher")) return;
+  } catch (e) { return; }
+  var MAP = { grammatik: "grammatik", escape: "escape", englisch: "skills" };
+  function fix(a) {
+    var h = a && a.getAttribute && a.getAttribute("href");
+    if (h == null || !/^\/(#[\w-]*)?$/.test(h)) return;
+    var tab = MAP[(h.split("#")[1] || "")];
+    a.setAttribute("href", "/academy/" + (tab ? "#" + tab : ""));
+    a.setAttribute("data-warp-title", "Galaxy Academy"); a.setAttribute("data-warp-ico", "🚀");
+    if (/Lerngalaxie/.test(a.textContent) && a.children.length === 0) a.textContent = a.textContent.replace(/Herrn Jaegers Lerngalaxie|Lerngalaxie/, "Galaxy Academy");
+  }
+  addEventListener("click", function (e) { var a = e.target && e.target.closest && e.target.closest("a[href]"); if (a) fix(a); }, true);
+  function all() { var l = document.querySelectorAll('a[href="/"],a[href^="/#"]'); for (var i = 0; i < l.length; i++) fix(l[i]); }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", all); else all();
+})();
 (function () {
   if (window.LWWarp) return;
   var D = document, H = D.documentElement;
