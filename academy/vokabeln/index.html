@@ -217,13 +217,94 @@
 .favtile small{font-weight:800;opacity:.85}
 @media (prefers-reduced-motion:reduce){.btn::after,.pill::after,.favb::after,.spk::after,.stbtn::after,.favtile::after,.spk,.cont .btn,.favtile .fi{animation:none!important}}
 @media(max-width:600px){.toprow{grid-template-columns:1fr}.hero2{grid-template-columns:1fr}.mascot{display:none}.cont .btn{margin-left:0;width:100%}.pkbar .testb{margin-left:0;width:100%}.wl div{grid-template-columns:auto 1fr;}.wl div .lvl{display:none}.match .opt{font-size:15px}}
+
+/* ===== Wachsende Fortschrittsbilder (Etappe 1 unten, wächst nach oben) ===== */
+.scene{position:relative;overflow:hidden;border-radius:28px;padding:18px 0 0;box-shadow:0 10px 30px rgba(22,40,74,.1);border:1px solid rgba(22,40,74,.08);margin-top:10px}
+.scene .deco{position:absolute;inset:0;pointer-events:none;z-index:0}
+.scene>*:not(.deco){position:relative;z-index:1}
+.ssign{z-index:3!important;display:table;margin:0 auto 4px;background:rgba(255,255,255,.88);border:1px solid rgba(22,40,74,.1);border-radius:99px;padding:6px 16px;font-weight:900;color:var(--navy);font-size:15px;box-shadow:0 4px 12px rgba(22,40,74,.08)}
+.fog{text-align:center;margin:40px auto -10px;max-width:380px;width:calc(100% - 40px);padding:14px 22px 16px;border-radius:40px;background:#fff;box-shadow:0 8px 18px rgba(22,40,74,.08);animation:fogf 6s ease-in-out infinite}
+.fog::before,.fog::after{content:"";position:absolute;background:#fff;border-radius:50%;z-index:-1}
+.fog::before{width:70px;height:70px;left:18%;top:-26px}.fog::after{width:92px;height:92px;right:14%;top:-36px}
+.fog span{font-size:30px;display:block;margin-top:-30px}
+.fog p{margin:2px 0 0;font-weight:800;color:var(--mut);font-size:14.5px}
+@keyframes fogf{50%{transform:translateY(-6px)}}
+.sfin{display:flex;justify-content:center;margin-bottom:-6px}
+.stop{display:flex;justify-content:center;height:170px}
+.stop svg,.smid svg,.sground svg{display:block;overflow:visible}
+.srows{display:flex;flex-direction:column;z-index:2!important}
+.srow{display:grid;grid-template-columns:minmax(0,1fr) 140px minmax(0,1fr);height:190px}
+.smid{display:flex;justify-content:center}
+.scell{display:flex;align-items:flex-start;min-width:0}
+.scell.L{justify-content:flex-end}.scell.R{justify-content:flex-start}
+.scene .node{width:150px;margin-top:4px;z-index:2}
+.scene .node::before{content:"";position:absolute;top:60px;height:4px;border-radius:4px;background:var(--arm,#c9b79a);z-index:-1}
+.scell.L .node::before{left:50%;right:-2px}.scell.R .node::before{left:-2px;right:50%}
+.scene .node small{margin-top:4px;background:rgba(255,255,255,.82);border-radius:10px;padding:2px 8px;line-height:1.35;color:#4a5670}
+.scene .node .st{background:rgba(255,255,255,.7);border-radius:99px;padding:0 6px}
+.seg.sk{filter:grayscale(.85) opacity(.5)}
+.isnew .seg,.stop.isnew svg{transform-origin:50% 100%;animation:grow .9s cubic-bezier(.2,1.3,.4,1) var(--d,0s) both}
+.isnew .scell{animation:popin .5s ease-out calc(var(--d,0s) + .5s) both}
+@keyframes grow{from{transform:scaleY(0);opacity:0}}
+@keyframes popin{from{opacity:0;transform:scale(.6)}}
+.sground{height:130px;display:flex;justify-content:center}
+.deco i,.deco .dk{position:absolute}
+.deco .sun{right:8%;top:46px;width:70px;height:70px;border-radius:50%;background:radial-gradient(#fff6b0,#ffd36e);box-shadow:0 0 50px #ffe08a}
+.deco .moon{right:9%;top:46px;width:62px;height:62px;border-radius:50%;background:#fffbe8;box-shadow:0 0 40px #fff3c4}
+.deco .cloud{width:110px;height:34px;background:#fff;border-radius:40px;opacity:.85;animation:drift 18s ease-in-out infinite alternate}
+.deco .cloud::before{content:"";position:absolute;width:52px;height:52px;border-radius:50%;background:#fff;left:24px;top:-24px}
+.deco .c1{left:7%;top:90px}.deco .c2{right:16%;top:210px;animation-duration:24s}
+@keyframes drift{to{transform:translateX(40px)}}
+.deco .win{left:6%;top:50px;width:90px;height:120px;background:linear-gradient(#eaf6ff,#cde8ff);border:8px solid #fff;border-radius:10px;box-shadow:0 6px 18px rgba(22,40,74,.1)}
+.deco .rainbow{left:-70px;top:70px;width:280px;height:140px;background:radial-gradient(circle at 50% 100%,transparent 52%,#ff9fb4 52% 58%,#ffd36e 58% 64%,#9be2a0 64% 70%,#9cc9ff 70% 76%,transparent 76%);opacity:.45}
+.deco .dk{font-size:26px;opacity:.8}
+.deco .tw{color:#b9874f;animation:tw 3s ease-in-out infinite}
+.scene .bob{animation:bobs 3s ease-in-out infinite}
+@keyframes bobs{50%{transform:translateY(-8px)}}
+.scene .flame{transform-box:fill-box;transform-origin:50% 0;animation:flick .18s ease-in-out infinite alternate}
+@keyframes flick{to{transform:scaleY(1.25) scaleX(.9)}}
+.scene .beam{transform-origin:150px 116px;animation:beam 5s ease-in-out infinite alternate}
+@keyframes beam{from{transform:rotate(-9deg)}to{transform:rotate(9deg)}}
+.scene .blinkr{animation:blinkr 1.4s steps(2) infinite}@keyframes blinkr{50%{opacity:.15}}
+.scene .wave{transform-box:fill-box;transform-origin:0 50%;animation:wave 1.6s ease-in-out infinite alternate}@keyframes wave{to{transform:skewY(8deg) scaleX(.9)}}
+.scene .bee{animation:bee 4s ease-in-out infinite}.scene .b2{animation-delay:-2s}@keyframes bee{25%{transform:translate(14px,-10px)}50%{transform:translate(-6px,8px)}75%{transform:translate(10px,6px)}}
+.scene .crab{animation:crab 5s ease-in-out infinite}@keyframes crab{50%{transform:translateX(-30px)}}
+.scene .drive{animation:drive 9s linear infinite}@keyframes drive{from{transform:translateX(-60px)}to{transform:translateX(320px)}}
+.th-palm{background:linear-gradient(#a9dcf5,#d9f1fb 55%,#ffe9c7);--arm:#4fb36a}
+.th-palm .sground{background:linear-gradient(#7fd0e6 0 30%,#f3d9a4 30%)}
+.th-rocket{background:linear-gradient(#dfe7ff,#f4f7ff);--arm:#9aa6bd}
+.th-rocket .sground{background:linear-gradient(#e6e9f1 0 50%,#cfd5e1 50%)}
+.th-paint{background:linear-gradient(#fbf3e3,#f5e6cc);--arm:#c0c7d3}
+.th-paint .sground{background:repeating-linear-gradient(90deg,#dcbd92 0 70px,#cfae80 70px 72px)}
+.th-tree{background:linear-gradient(#bfe6ff,#e9f7ff 60%,#eef9e6);--arm:#9c6b3a}
+.th-tree .sground{background:linear-gradient(#8fd07a,#6fbf5f)}
+.th-flower{background:linear-gradient(#cdeaff,#fff6d8);--arm:#5fb85a}
+.th-flower .sground{background:linear-gradient(#a6dc8e,#86c86f)}
+.th-lighthouse{background:linear-gradient(#cfe9ff,#eef8ff);--arm:#9aa6bd}
+.th-lighthouse .sground{background:linear-gradient(#eef8ff 0 25%,#8cc8ea 25%,#6fb3dc)}
+.th-tower{background:linear-gradient(#e8defa,#ffe4d6);--arm:#5a6b85}
+.th-tower .sground{background:linear-gradient(#d9d2ea 0 30%,#b7bccb 30%)}
+.th-castle{background:linear-gradient(#ffe3ef,#dff0ff);--arm:#7a5028}
+.th-castle .sground{background:linear-gradient(#dff0ff 0 30%,#8fd07a 30%)}
+.alldone .ssign{background:linear-gradient(135deg,#fff3c4,#ffe0a3)}
+@media(max-width:560px){.scene .node{width:104px}.scene .node .pl{width:64px;height:64px;font-size:22px}.scene .node::before{top:50px}.scene .node small{font-size:12px}}
+@media (prefers-reduced-motion:reduce){.scene *,.fog{animation:none!important}}
+/* Musik-Knopf */
+.bgm{display:inline-flex;align-items:center;gap:7px}
+.bgm .eq{display:inline-flex;align-items:flex-end;gap:2px;height:13px}
+.bgm .eq b{width:3px;height:35%;background:currentColor;border-radius:2px}
+.bgm[aria-pressed=true]{background:var(--bronze2);border-color:var(--bronze2)}
+.bgm[aria-pressed=true] .eq b{animation:eq 1s ease-in-out infinite}
+.bgm[aria-pressed=true] .eq b:nth-child(2){animation-delay:-.35s}.bgm[aria-pressed=true] .eq b:nth-child(3){animation-delay:-.7s}
+@keyframes eq{0%,100%{height:30%}50%{height:100%}}
+.goalc small{display:block;font-weight:800;opacity:.75;font-size:12px}
 </style>
 </head>
 <body>
 <div class="sky" id="sky" aria-hidden="true"></div>
 <div class="wrap">
   <div class="top"><a class="back" href="/academy/#skills" id="backLink">← Lerngalaxie Academy</a>
-    <div class="stats"><span class="stat" id="stStreak" title="Tage am Stück geübt">🔥 0</span><button class="stat stbtn" id="stXp" type="button" title="Tagesziel & Aussprache einstellen">⭐ 0/30 <span class="bar"><i></i></span></button><span class="stat" id="stWords" title="sicher gelernte Wörter">🧠 0</span><button class="stat stbtn" id="stVoice" type="button" title="Aussprache: British oder American">🇬🇧 British</button><button class="pill" id="sfxBtn" type="button">🔔</button></div></div>
+    <div class="stats"><span class="stat" id="stStreak" title="Tage am Stück geübt">🔥 0</span><button class="stat stbtn" id="stXp" type="button" title="Tagesziel & Aussprache einstellen">⭐ 0/30 <span class="bar"><i></i></span></button><span class="stat" id="stWords" title="sicher gelernte Wörter">🧠 0</span><button class="stat stbtn" id="stVoice" type="button" title="Aussprache: British oder American">🇬🇧 British</button><button class="pill bgm" id="bgmBtn" type="button" aria-pressed="true" title="Hintergrundmusik an/aus"><span class="eq" aria-hidden="true"><b></b><b></b><b></b></span>Musik</button><button class="pill" id="sfxBtn" type="button">🔔</button></div></div>
 
   <!-- ================= START ================= -->
   <section id="vHome">
@@ -266,7 +347,7 @@
       <button class="btn gold testb" type="button" id="pkTest">📝 Vokabeltest zum ganzen Thema</button>
     </div>
     <div class="dirbar"><b>Lernrichtung:</b><span class="chips dirChips" style="margin:0"></span></div>
-    <div class="box"><div class="route" id="route"></div></div>
+    <div id="route"></div>
     <details class="help"><summary>🧹 Mehr</summary><div class="row" style="margin-top:8px"><button class="btn ghost" type="button" id="pkReset">Fortschritt in diesem Thema zurücksetzen</button></div></details>
   </section>
 </div>
@@ -284,11 +365,14 @@
 <script src="/lib/tools-config.js"></script>
 <script src="/lib/lw-kit.js"></script>
 <script src="/academy/academy.js"></script>
-<script src="/academy/vokabeln/packs.js"></script>
+<script src="/academy/vokabeln/packs.js?v=20261214"></script>
+<script src="/academy/vokabeln/scenes.js?v=20261214"></script>
 <script>
 {
 const $ = (id) => document.getElementById(id), esc = ACA.esc, S = LW.sfx;
-const UNIT = 12, NEWMAX = 4, GOALS = [20, 50, 100];
+const UNIT = 12, NEWMAX = 4, GOALS = [20, 50, 100, 150, 200, 300, 400];
+const GOALN = { 20: "locker", 50: "normal", 100: "ehrgeizig", 150: "🤓 Nerd", 200: "🧠 English Geek", 300: "🎭 Shakespeare", 400: "🫖 Teatime mit dem King" };
+const goalTitle = (g) => g >= 150 ? GOALN[g] : "";
 const COLORS = ["#7c8cf0", "#4fb3a9", "#e58f5b", "#b57ad8", "#5aa0e0", "#d9a441", "#66b86a", "#e2768f"];
 const today = () => { const d = new Date(); return Math.floor((d.getTime() - d.getTimezoneOffset() * 6e4) / 864e5); };
 const GAP = [0, 1, 2, 4, 7, 14];
@@ -341,7 +425,7 @@ function stats() {
   const streak = ST.last >= t - 1 ? ST.streak : 0;
   $("stStreak").textContent = "🔥 " + streak + (streak === 1 ? " Tag" : " Tage");
   const done = xp >= ST.goal;
-  $("stXp").innerHTML = done ? "⭐ " + xp + ' XP <span style="color:#21915b">· Tagesziel ✓</span>' : "⭐ " + xp + " von " + ST.goal + ' XP <span class="bar"><i style="width:' + Math.min(100, 100 * xp / ST.goal) + '%"></i></span>';
+  $("stXp").innerHTML = done ? "⭐ " + xp + ' XP <span style="color:#21915b">· ' + (goalTitle(ST.goal) ? esc(goalTitle(ST.goal)) + " ✓" : "Tagesziel ✓") + "</span>" : "⭐ " + xp + " von " + ST.goal + ' XP <span class="bar"><i style="width:' + Math.min(100, 100 * xp / ST.goal) + '%"></i></span>';
   $("stXp").title = "Tagesziel: " + ST.goal + " XP" + (done ? " – geschafft!" : "");
   $("stWords").textContent = "🧠 " + Object.values(ST.w).filter((r) => r.b >= 3).length + " sicher";
 }
@@ -354,12 +438,63 @@ function addXp(n) {
 const paintSfx = () => { $("sfxBtn").textContent = LW.soundOn ? "🔔" : "🔕"; $("sfxBtn").title = LW.soundOn ? "Ton aus" : "Ton an"; };
 $("sfxBtn").onclick = () => { LW.setSound(!LW.soundOn); paintSfx(); S.pop(); }; paintSfx();
 
+/* ---------- Hintergrundmusik: derselbe Sphärenklang wie in der Lerngalaxie Academy, standardmäßig an ---------- */
+let ac = null, bus = null, verb = null, bgmTimers = [], bgmOn = false, duckT = 0;
+let bgmWanted = (() => { try { return localStorage.getItem("aca-voc-bgm") !== "0"; } catch (e) { return true; } })();
+function audioCtx() {
+  if (!ac) {
+    const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return null;
+    ac = new AC(); bus = ac.createGain(); bus.gain.value = 0; bus.connect(ac.destination);
+    verb = ac.createConvolver(); const len = ac.sampleRate * 3, ir = ac.createBuffer(2, len, ac.sampleRate);
+    for (let c = 0; c < 2; c++) { const d = ir.getChannelData(c); for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 2.8); }
+    verb.buffer = ir; const vg = ac.createGain(); vg.gain.value = .6; verb.connect(vg).connect(bus);
+  }
+  if (ac.state === "suspended") ac.resume();
+  return ac;
+}
+function note(f, t0, dur, vol, type, atk) {
+  const o = ac.createOscillator(), g = ac.createGain(); o.type = type || "sine"; o.frequency.value = f;
+  g.gain.setValueAtTime(0, t0); g.gain.linearRampToValueAtTime(vol, t0 + (atk || .01)); g.gain.exponentialRampToValueAtTime(.0001, t0 + dur);
+  o.connect(g); g.connect(bus); g.connect(verb); o.start(t0); o.stop(t0 + dur + .05);
+}
+const CHORDS = [[523.25, 659.25, 783.99], [493.88, 587.33, 783.99], [523.25, 659.25, 880], [523.25, 698.46, 880]];
+const BELLS = [1046.5, 1174.66, 1318.5, 1567.98, 1760, 2093];
+const BGV = .8;
+function startBgm() {
+  if (bgmOn || !audioCtx()) return; bgmOn = true;
+  const t = ac.currentTime; bus.gain.cancelScheduledValues(t); bus.gain.setValueAtTime(bus.gain.value, t); bus.gain.linearRampToValueAtTime(BGV, t + 1.5);
+  let ci = 0, bi = 2;
+  const chord = () => { if (!bgmOn) return; const t0 = ac.currentTime;
+    CHORDS[ci].forEach((f, k) => note(f, t0 + k * .18, 7, .011, "sine", 2.4));
+    CHORDS[ci].forEach((f, k) => note(f * 2, t0 + .4 + k * .22, 1.4, .007, "triangle", .01));
+    ci = (ci + 1) % CHORDS.length; bgmTimers[0] = setTimeout(chord, 4800); };
+  const bell = () => { if (!bgmOn) return; const t0 = ac.currentTime;
+    bi = Math.max(0, Math.min(BELLS.length - 1, bi + [-2, -1, 1, 1, 2][Math.floor(Math.random() * 5)]));
+    note(BELLS[bi], t0, 1.8, .02, "sine", .006); note(BELLS[bi] * 2, t0, .6, .004, "sine", .004);
+    if (Math.random() < .3) { const j = Math.min(BELLS.length - 1, bi + 1); note(BELLS[j], t0 + .2, 1.6, .016, "sine", .006); }
+    bgmTimers[1] = setTimeout(bell, Math.random() < .2 ? 2600 + Math.random() * 1800 : 700 + Math.random() * 900); };
+  chord(); bgmTimers[1] = setTimeout(bell, 1200);
+}
+function stopBgm() { if (!bgmOn) return; bgmOn = false; bgmTimers.forEach(clearTimeout);
+  const t = ac.currentTime; bus.gain.cancelScheduledValues(t); bus.gain.setValueAtTime(bus.gain.value, t); bus.gain.linearRampToValueAtTime(0, t + .8); }
+/* beim Vorlesen wird die Musik kurz leiser, damit man das Wort gut hört */
+function duck() { if (!bgmOn) return; const t = ac.currentTime; bus.gain.cancelScheduledValues(t); bus.gain.setValueAtTime(bus.gain.value, t); bus.gain.linearRampToValueAtTime(.18, t + .25);
+  clearTimeout(duckT); duckT = setTimeout(() => { if (!bgmOn) return; const t2 = ac.currentTime; bus.gain.cancelScheduledValues(t2); bus.gain.setValueAtTime(bus.gain.value, t2); bus.gain.linearRampToValueAtTime(BGV, t2 + 1.2); }, 2600); }
+const paintBgm = () => { $("bgmBtn").setAttribute("aria-pressed", bgmWanted); $("bgmBtn").title = bgmWanted ? "Musik ausschalten" : "Musik einschalten"; };
+$("bgmBtn").onclick = (e) => { e.stopPropagation(); bgmWanted = !bgmWanted; try { localStorage.setItem("aca-voc-bgm", bgmWanted ? "1" : "0"); } catch (er) {} paintBgm(); bgmWanted ? startBgm() : stopBgm(); };
+paintBgm();
+/* Browser erlauben Ton erst nach dem ersten Tippen – dann startet die Musik automatisch */
+{ const go = (e) => { if (e && e.target && e.target.closest && e.target.closest("#bgmBtn")) return; ["pointerdown", "keydown", "touchstart"].forEach((x) => removeEventListener(x, go, true)); if (bgmWanted) startBgm(); };
+  ["pointerdown", "keydown", "touchstart"].forEach((x) => addEventListener(x, go, true)); }
+addEventListener("pagehide", () => { if (bgmOn) stopBgm(); });
+document.addEventListener("visibilitychange", () => { if (document.hidden) stopBgm(); else if (bgmWanted && ac) startBgm(); });
+
 /* ---------- Vorlesen ---------- */
 /* Ton gibt es NUR, wenn jemand bewusst auf 🔊 tippt – oder im eigenen Hör-Training */
 const canSpeak = () => "speechSynthesis" in window;
 const say = (t, slow) => { if (!canSpeak()) { toast("Dein Gerät kann leider nicht vorlesen."); return; }
   try { const txt = String(t).replace(/\s[–-]\s/g, ", ").replace(/\bsth\b\.?/g, "something").replace(/\bsb\b\.?/g, "somebody").replace(/\s*\/\s*/g, ", ");
-    speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(txt); u.lang = ST.voice; u.rate = slow ? .6 : .92;
+    speechSynthesis.cancel(); duck(); const u = new SpeechSynthesisUtterance(txt); u.lang = ST.voice; u.rate = slow ? .6 : .92;
     const vs = speechSynthesis.getVoices(); const v = vs.find((x) => x.lang === u.lang) || vs.find((x) => x.lang && x.lang.startsWith("en")); if (v) u.voice = v;
     speechSynthesis.speak(u); } catch (e) {} };
 
@@ -420,15 +555,27 @@ function openPack(id) {
   $("pkTitle").textContent = p.label;
   const U = units(p);
   const sn = seenN(id, p.w), su = p.w.filter((w) => sure(id, w)).length;
-  $("pkSub").innerHTML = `${p.w.length} Wörter in ${U.length} ${U.length === 1 ? "Etappe" : "Etappen"} · <b>${sn} kennengelernt</b> · Fortschritt <b>${pct(id, p.w)} %</b>` + (su ? ` · 🧠 ${su} sitzen sicher` : "") + (ST.best[id] != null ? ` · bester Test: <b>${ST.best[id]} %</b>` : "");
+  $("pkSub").innerHTML = `${p.w.length} Wörter · <b>${sn} kennengelernt</b> · Fortschritt <b>${pct(id, p.w)} %</b>` + (su ? ` · 🧠 ${su} sitzen sicher` : "") + (ST.best[id] != null ? ` · bester Test: <b>${ST.best[id]} %</b>` : "");
   paintDir();
   const weak = p.w.filter((w) => seen(id, w) && box(id, w) <= 1).length;
   $("pkWeak").hidden = !weak; $("pkWeak").textContent = "🔁 Schwache Wörter üben (" + weak + ")";
   let cur = U.findIndex((u) => seenN(id, u) < u.length); if (cur < 0) cur = U.findIndex((u) => pct(id, u) < 75); if (cur < 0) cur = U.length - 1;
-  $("route").innerHTML = U.map((u, i) => {
-    const pc = pct(id, u), sn = seenN(id, u), stars = pc >= 90 ? 3 : pc >= 50 ? 2 : sn === u.length ? 1 : 0, off = [0, 60, 90, 60, 0, -60, -90, -60][i % 8];
-    return (i ? '<div class="link"></div>' : "") + `<button class="node${i === cur ? " cur" : ""}" type="button" data-u="${i}" style="translate:${off}px 0"><span class="pl" style="--c:${sn ? COLORS[i % COLORS.length] : "#b9c3d6"}"><span class="ring" style="--p:${Math.max(pc, sn ? 4 : 0)}%"></span>${pc >= 100 ? "✓" : i + 1}</span><span class="st">${"⭐".repeat(stars)}${"☆".repeat(3 - stars)}</span><small>${esc(u[0][0])} … · ${sn}/${u.length} gelernt · ${pc} %</small></button>`;
-  }).join("") + '<div class="link"></div><button class="node" type="button" data-final="1"><span class="pl" style="--c:linear-gradient(135deg,#e2b071,#b9874f)">🏆</span><small>Abschlusstest</small></button>';
+  /* sichtbar: alle Etappen bis zur ersten, die noch nicht ganz kennengelernt ist – der Rest liegt im Nebel */
+  let V = U.findIndex((u) => seenN(id, u) < u.length); V = V < 0 ? U.length : V + 1;
+  U.forEach((u, i) => { if (seenN(id, u)) V = Math.max(V, i + 1); });
+  const rows = U.slice(0, V).map((u, i) => {
+    const pc = pct(id, u), sn = seenN(id, u), stars = pc >= 90 ? 3 : pc >= 50 ? 2 : sn === u.length ? 1 : 0;
+    const node = `<button class="node${i === cur ? " cur" : ""}" type="button" data-u="${i}"><span class="pl" style="--c:${sn ? COLORS[i % COLORS.length] : "#b9c3d6"}"><span class="ring" style="--p:${Math.max(pc, sn ? 4 : 0)}%"></span>${pc >= 100 ? "✓" : i + 1}</span><span class="st">${"⭐".repeat(stars)}${"☆".repeat(3 - stars)}</span><small>${esc(u[0][0])} …<br>${sn}/${u.length} · ${pc}&nbsp;%</small></button>`;
+    return { i, st: pc >= 90 ? 2 : sn === u.length ? 1 : 0, node };
+  });
+  const SC = VV_SCENE.info(id), done = U.every((u) => pct(id, u) >= 90);
+  if (!ST.grow) ST.grow = {};
+  const before = ST.grow[id], gf = before == null ? 0 : Math.min(before, V);
+  if (before != null && V > before) setTimeout(() => { toast(SC.grow); S.fanfare(); }, 700);
+  if (before !== V) { ST.grow[id] = V; save(); }
+  const fin = V === U.length ? '<button class="node" type="button" data-final="1"><span class="pl" style="--c:linear-gradient(135deg,#e2b071,#b9874f)">🏆</span><small>Abschlusstest</small></button>' : null;
+  $("route").innerHTML = VV_SCENE.render({ id, rows, cur, done, grownFrom: gf, fin, fogText: `Lerne alle Wörter von Etappe ${V} kennen – dann wächst ${SC.my.replace(/^D/, "d")} weiter.` });
+  if (V > 2) setTimeout(() => { const c = $("route").querySelector(".node.cur"); if (c) c.scrollIntoView({ block: "center", behavior: "smooth" }); }, 120);
 }
 $("route").onclick = (e) => {
   if (e.target.closest("[data-final]")) return testSetup(PK, null);
@@ -669,7 +816,7 @@ function lessonEnd() {
   addXp(xp); hideSheet(); S.fanfare(); if (acc >= 70) confetti();
   const goal = (ST.xp[today()] || 0) >= ST.goal && (ST.xp[today()] || 0) - xp < ST.goal;
   $("stage").innerHTML = `<div class="end"><div class="big">${acc >= 90 ? "🏆" : acc >= 70 ? "🚀" : "🌱"}</div><h2>${acc >= 90 ? "Mission complete!" : acc >= 70 ? "Well done!" : "Weiter so – Übung macht den Meister!"}</h2>
-    ${goal ? '<p class="ok" style="display:inline-block">🎉 Tagesziel geschafft! 🔥 ' + ST.streak + (ST.streak === 1 ? " Tag" : " Tage") + " am Stück</p>" : ""}
+    ${goal ? '<p class="ok" style="display:inline-block">🎉 Tagesziel geschafft!' + (goalTitle(ST.goal) ? " Heute bist du: <b>" + esc(goalTitle(ST.goal)) + "</b>" : "") + ' 🔥 ' + ST.streak + (ST.streak === 1 ? " Tag" : " Tage") + " am Stück</p>" : ""}
     <div class="kpis"><div class="kpi"><small>⭐ XP</small><b>+${xp}</b></div><div class="kpi"><small>🎯 Treffer</small><b>${acc} %</b></div><div class="kpi"><small>🔥 Beste Serie</small><b>${L.best}</b></div></div>
     ${L.wrong.size ? `<p class="muted">${L.listen ? "Diese Wörter hast du nicht gleich erkannt" : "Diese Wörter kommen bald nochmal"}: ${L.words.filter((x) => L.wrong.has(key(x.pk, x.w))).map((x) => "<b>" + esc(x.w[0]) + "</b>").join(", ")}</p><p><button class="btn ghost" type="button" id="favAll">🔖 Alle in die Merkliste</button></p>` : ""}
     <div class="row" style="justify-content:center;margin-top:16px"><button class="btn gold" id="again" type="button">${L.listen ? "🎧 Nochmal hören" : "▶ Nächste Lektion"}</button><button class="btn ghost" id="fin" type="button">Fertig</button></div></div>`;
@@ -925,7 +1072,7 @@ paintVoice();
 function settingsDlg() {
   const xp = ST.xp[today()] || 0;
   dlg(`<h2>⭐ Tagesziel & Aussprache</h2><p class="muted" style="margin:0">Heute: <b>${xp} XP</b> ${xp >= ST.goal ? "· Tagesziel geschafft 🎉" : "· noch " + (ST.goal - xp) + " XP bis zum Ziel"}</p>
-    <label class="lab">Tagesziel</label><div class="chips" id="goalChips">${GOALS.map((g) => `<button class="chip" type="button" data-g="${g}" aria-pressed="${ST.goal === g}">${g} XP ${g === 20 ? "· locker" : g === 50 ? "· normal" : "· ehrgeizig"}</button>`).join("")}</div>
+    <label class="lab">Tagesziel</label><div class="chips" id="goalChips">${GOALS.map((g) => `<button class="chip goalc" type="button" data-g="${g}" aria-pressed="${ST.goal === g}">${g} XP<small>${GOALN[g]}</small></button>`).join("")}</div>
     <label class="lab">Aussprache (nur wenn du auf 🔊 tippst)</label><div class="chips" id="voiceChips">${VOICES.map(([v, t]) => `<button class="chip" type="button" data-vc="${v}" aria-pressed="${ST.voice === v}">${t}</button>`).join("")}<button class="pill" type="button" id="voiceTry">🔊 Stimme anhören</button></div>
     <p class="muted small" style="margin-top:14px">Dein Fortschritt wird nur auf diesem Gerät gespeichert. Auf einem anderen Gerät fängst du neu an.</p>
     <div class="row"><button class="btn gold" type="button" id="setX">Fertig</button></div>`);
