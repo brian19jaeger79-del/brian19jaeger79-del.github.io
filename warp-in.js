@@ -6,9 +6,9 @@
      Andere Skripte können LWWarp.go(url, {ico, ttl, x, y}) aufrufen.
    - Ankunft: Die Zielseite zeigt sofort denselben Tunnel mit genau demselben Text (gleiche Schrift,
      gleiche Stelle), bremst sanft ab und blendet dann die Seite ein – ohne Zwischenbild. */
-/* Galaxy Academy – abgeschlossenes System für Lernende:
+/* Lerngalaxie Academy – abgeschlossenes System für Lernende:
    Auf jedem Gerät, das NICHT als Lehrkraft entsperrt ist, führen alle Links zur Startseite der Lerngalaxie
-   („← Herrn Jaegers Lerngalaxie“, „/#escape“ …) in die Galaxy Academy. Lernende landen so nie auf der
+   („← Herrn Jaegers Lerngalaxie“, „/#escape“ …) in die Lerngalaxie Academy. Lernende landen so nie auf der
    Lehrkraft-Startseite – egal, ob sie über die Academy oder direkt per QR-Code/Link in einen Raum gekommen sind.
    Entsperrte Lehrkraft-Geräte (Passwort, siehe /lib/lw-gate.js) bleiben unverändert. */
 (function () {
@@ -16,13 +16,13 @@
   var ABI = /^\/(operatoren-dojo|short-story-lab|whats-yours-is-mine|doom-loop|slay-the-dragon)(\/|$)/;
   var MAP = { grammatik: "grammatik", escape: "escape", englisch: ABI.test(location.pathname) ? "abi" : "skills" };
   var HOME = /^(https?:\/\/brian19jaeger79-del\.github\.io)?\/(index\.html)?(#[\w-]*)?$/i;
-  function swap(t) { return t.replace(/Herrn Jaegers Lerngalaxie|Herr Jaegers Lerngalaxie|Lerngalaxie/g, "Galaxy Academy"); }
+  function swap(t) { return t.replace(/Herrn Jaegers Lerngalaxie|Herr Jaegers Lerngalaxie|Lerngalaxie/g, "Lerngalaxie Academy"); }
   function fix(a) {
     var h = a && a.getAttribute && a.getAttribute("href");
     if (h == null || !HOME.test(h)) return;
     var tab = MAP[(h.split("#")[1] || "")];
     a.setAttribute("href", "/academy/" + (tab ? "#" + tab : ""));
-    a.setAttribute("data-warp-title", "Galaxy Academy"); a.setAttribute("data-warp-ico", "🚀");
+    a.setAttribute("data-warp-title", "Lerngalaxie Academy"); a.setAttribute("data-warp-ico", "🚀");
     if (a.title) a.title = swap(a.title);
     var w = document.createTreeWalker(a, NodeFilter.SHOW_TEXT), n;
     while ((n = w.nextNode())) if (/Lerngalaxie/.test(n.nodeValue)) n.nodeValue = swap(n.nodeValue);
@@ -193,4 +193,20 @@
   });
 
   window.LWWarp = { go: go };
+})();
+
+/* Lerngalaxie Academy – Reisetagebuch: Wer mindestens 2 Minuten auf einer Seite unterwegs war (Tab sichtbar),
+   bekommt sie als „bereist“ eingetragen (localStorage „aca-progress“, nur auf diesem Gerät).
+   Die Academy-Startseite zeigt daraus oben rechts „Galaxie bereist: … %“. */
+(function () {
+  try {
+    var p = location.pathname.replace(/index\.html$/, ""); if (p.slice(-1) !== "/") p += "/";
+    if (/^\/(demo\/)?(academy\/)?$/.test(p)) return;
+    var K = "aca-progress", read = function () { try { return JSON.parse(localStorage.getItem(K) || "{}") || {}; } catch (e) { return {}; } };
+    if (read()[p]) return;
+    var t = 0, iv = setInterval(function () {
+      if (document.hidden) return; t += 5; if (t < 120) return;
+      clearInterval(iv); var o = read(); if (!o[p]) { o[p] = Date.now(); try { localStorage.setItem(K, JSON.stringify(o)); } catch (e) {} }
+    }, 5000);
+  } catch (e) {}
 })();

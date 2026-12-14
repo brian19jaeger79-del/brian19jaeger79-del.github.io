@@ -1,4 +1,4 @@
-/* Galaxy Academy · Vocab Voyager – Wortpakete (aus Word Fighters übernommen)
+/* Lerngalaxie Academy · Vocab Voyager – Wortpakete (aus Word Fighters übernommen)
    Neues Paket: key:{label:"🧪 Name",w:[["english","deutsch"],…]} und unten in VOC_GROUPS eintragen. */
 window.VOC_PACKS={
  dystopia:{label:"🏙️ Utopia & Dystopia",w:[

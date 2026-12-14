@@ -1,4 +1,4 @@
-/* Galaxy Academy – gemeinsame Helfer für die Seiten der Lernenden
+/* Lerngalaxie Academy – gemeinsame Helfer für die Seiten der Lernenden
    Einbinden nach /lib/tools-config.js und /lib/lw-kit.js:
    <script src="/demo/academy/academy.js"></script>
    - merkt sich, dass dieses Gerät die Academy nutzt (Zurück-Knöpfe in Räumen führen dann hierher)

@@ -1,4 +1,4 @@
-/* Galaxy Academy – eigene Übungs-Cartoons (selbst gezeichnet, frei verwendbar)
+/* Lerngalaxie Academy – eigene Übungs-Cartoons (selbst gezeichnet, frei verwendbar)
    Jeder Cartoon: id, title, topic, svg, desc (für die KI), quiz (Fragen ohne KI) */
 (function () {
   const S = 'stroke="#1d2433" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"';
