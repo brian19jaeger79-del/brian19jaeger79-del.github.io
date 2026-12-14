@@ -70,11 +70,17 @@ label.l{display:block;font:800 13px "Nunito Sans",sans-serif;color:var(--mut);ma
 .slide{position:absolute;left:0;top:0;width:1600px;height:900px;transform-origin:0 0;overflow:hidden;font-family:"Nunito Sans",sans-serif;color:#14223a;background:var(--sbg,#fffaf0)}
 .slide::before{content:"";position:absolute;inset:0;background:radial-gradient(900px 500px at 88% -10%,rgba(255,255,255,.85),transparent 70%),radial-gradient(700px 420px at 0% 110%,rgba(255,255,255,.6),transparent 70%);pointer-events:none}
 .slide .txt{position:absolute;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;overflow:hidden}
-.slide .stmt{font:700 100px/1.14 Fraunces,Georgia,serif;letter-spacing:-.01em;overflow-wrap:break-word;hyphens:auto;max-width:100%;outline:none;white-space:pre-wrap}
+.slide .stmt{font:700 100px/1.14 Fraunces,Georgia,serif;letter-spacing:-.01em;overflow-wrap:normal;hyphens:manual;max-width:100%;outline:none;white-space:pre-wrap}
 .slide .stmt.ph{color:rgba(20,34,58,.3)}
 .slide .stmt[contenteditable=true]{background:rgba(255,255,255,.7);border-radius:18px;box-shadow:0 0 0 4px #ffc93c;padding:0 20px}
 .slide .sub{font:700 34px/1.3 "Nunito Sans",sans-serif;color:rgba(20,34,58,.62);margin-top:26px;white-space:pre-wrap}
 .slide .kick{position:absolute;left:0;right:0;top:54px;text-align:center;font:800 26px "Nunito Sans",sans-serif;letter-spacing:.14em;text-transform:uppercase;color:rgba(20,34,58,.45)}
+/* Titelkarte */
+.slide.ttl .tag{position:absolute;left:0;right:0;top:120px;text-align:center}
+.slide.ttl .tag span{display:inline-block;font:800 30px "Nunito Sans",sans-serif;letter-spacing:.16em;text-transform:uppercase;color:#8f6232;background:rgba(255,255,255,.75);border:2px solid rgba(185,135,79,.35);border-radius:99px;padding:10px 30px}
+.slide.ttl .stmt{color:#14223a}
+.slide.ttl .bar2{width:220px;height:10px;border-radius:99px;background:linear-gradient(90deg,#d8ad74,#ffd36e);margin:34px auto 0;flex:none}
+.slide.ttl .deco{position:absolute;border-radius:50%;opacity:.55}
 /* Meinungslinie */
 .slide .line{position:absolute;left:110px;right:110px;bottom:120px;height:150px}
 .slide .line .rail{position:absolute;left:0;right:0;top:20px;height:30px;border-radius:99px;background:linear-gradient(90deg,#ff7b72,#ffb86b 30%,#ffe27a 50%,#9be08a 70%,#36c47f);box-shadow:0 10px 30px rgba(20,34,58,.12),inset 0 -4px 0 rgba(0,0,0,.08)}
@@ -122,6 +128,12 @@ label.l{display:block;font:800 13px "Nunito Sans",sans-serif;color:var(--mut);ma
 .ec .side{display:flex;flex-direction:column;gap:8px}
 .ec .pv{aspect-ratio:16/9;border-radius:12px;overflow:hidden;border:1px solid var(--line);cursor:pointer}
 .ec .tools{display:flex;flex-wrap:wrap;gap:6px;justify-content:flex-end}
+.tcard{background:#fff;border:1px solid var(--line);border-radius:18px;padding:14px;margin-top:16px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,360px);gap:14px;box-shadow:0 6px 18px rgba(20,34,58,.05)}
+.tcard.off .tbody{opacity:.45}
+.tcard .pv{aspect-ratio:16/9;border-radius:12px;overflow:hidden;border:1px solid var(--line);cursor:pointer}
+.chk{display:flex;align-items:center;gap:10px;font:800 16px "Nunito Sans",sans-serif;cursor:pointer}
+.chk input{width:22px;height:22px;accent-color:#2f6fd0}
+@media (max-width:860px){.tcard{grid-template-columns:1fr}}
 .addrow{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
 .stick{position:sticky;top:0;z-index:20;background:rgba(240,246,252,.82);backdrop-filter:blur(8px);border-radius:0 0 16px 16px;padding:12px 0 16px;margin:0 -4px;padding-left:4px;padding-right:4px}
 .subt{color:var(--mut);font-size:14px}
@@ -201,7 +213,7 @@ const PRE={
 const KEY="sw-data",LINK="sw-link";
 let D=LW.load(KEY,null);
 const sample=()=>({sets:[
-  {id:rid("s"),title:"Beispiel: Meinungen im Raum",cls:"Beispiele",cards:[
+  {id:rid("s"),title:"Beispiel: Meinungen im Raum",cls:"Beispiele",tc:true,tsub:"Where do you stand?",cards:[
     {id:rid("c"),type:"linie",text:"Ich finde Ampeln blöd.",sub:"",l:"stimme gar nicht zu",r:"stimme voll zu",m:"",col:"#fff4c4"},
     {id:rid("c"),type:"linie",text:"Social media does more harm than good.",sub:"Find your place on the line – then explain why.",l:"strongly disagree",r:"strongly agree",m:"not sure",col:"#e3f1ff"},
     {id:rid("c"),type:"zwei",text:"Homework should be abolished.",sub:"",a:"No",b:"Yes",col:"#e2f7ec"},
@@ -272,7 +284,12 @@ async function joinFromHash(){
 document.addEventListener("visibilitychange",()=>{if(!document.hidden&&SHOW.hidden&&!dirty&&view.v==="home")pull();});
 
 /* ================= Folie zeichnen ================= */
+function titleCard(s){return {id:"__title",type:"title",text:s.title||"",sub:s.tsub||"",cls:s.cls||"",col:s.tcol||"#fff4c4"};}
+function deckOf(s){return (s.tc?[titleCard(s)]:[]).concat(s.cards);}
 function slideHTML(c,ph){
+  if(c.type==="title"){const t=c.text&&c.text.trim()?esc(c.text):(ph?"Titel der Sammlung":"");
+    return `<div class="slide ttl" style="--sbg:${esc(c.col||"#fff4c4")}"><i class="deco" style="left:-120px;top:-120px;width:420px;height:420px;background:radial-gradient(circle,#ffffff,transparent 70%)"></i><i class="deco" style="right:-160px;bottom:-200px;width:560px;height:560px;background:radial-gradient(circle,rgba(216,173,116,.45),transparent 70%)"></i>
+      ${c.cls?`<div class="tag"><span>${esc(c.cls)}</span></div>`:""}<div class="txt" style="left:120px;right:120px;top:${c.cls?220:90}px;bottom:90px"><div class="stmt${c.text&&c.text.trim()?"":" ph"}">${t}</div><div class="bar2"></div>${c.sub&&c.sub.trim()?`<div class="sub">${esc(c.sub)}</div>`:""}</div></div>`;}
   const t=c.text&&c.text.trim()?esc(c.text):`<span>${ph?"Dein Satz …":""}</span>`,sub=c.sub&&c.sub.trim()?`<div class="sub">${esc(c.sub)}</div>`:"";
   const st=`<div class="stmt${c.text&&c.text.trim()?"":" ph"}">${t}</div>${sub}`;
   let h="",box="left:110px;right:110px;top:70px;bottom:70px";
@@ -290,7 +307,7 @@ function fitText(slide){
   const box=slide.querySelector(".txt"),s=slide.querySelector(".stmt");if(!box||!s)return;
   const sub=slide.querySelector(".sub");let lo=34,hi=190,best=lo;
   for(let i=0;i<9;i++){const mid=(lo+hi)/2;s.style.fontSize=mid+"px";if(sub)sub.style.fontSize=Math.max(24,Math.min(44,mid*.36))+"px";
-    if(box.scrollHeight<=box.clientHeight+1&&s.scrollWidth<=box.clientWidth+1){best=mid;lo=mid;}else hi=mid;}
+    if(box.scrollHeight<=box.clientHeight+1&&s.scrollWidth<=s.clientWidth+1&&s.scrollWidth<=box.clientWidth+1){best=mid;lo=mid;}else hi=mid;}
   s.style.fontSize=best+"px";if(sub)sub.style.fontSize=Math.max(24,Math.min(44,best*.36))+"px";
 }
 function mount(el,c,ph){
@@ -317,14 +334,14 @@ function renderHome(){
       ${classes.length>1?`<div class="chips"><button class="chip" data-c="" aria-pressed="${!view.cls}">Alle</button>${classes.map(c=>`<button class="chip" data-c="${esc(c)}" aria-pressed="${view.cls===c}">${esc(c)}</button>`).join("")}</div>`:""}</div>
     ${groups.length?groups.map(([c,ss])=>`<div class="grp"><h3>📁 ${esc(c)}</h3><div class="grid">${ss.map(s=>`
       <div class="set" data-id="${s.id}"><div class="thumb" data-play="${s.id}" title="Präsentieren"></div>
-        <div class="meta"><b>${esc(s.title||"Ohne Titel")}</b><span>${s.cards.length} ${s.cards.length===1?"Karte":"Karten"}</span></div>
+        <div class="meta"><b>${esc(s.title||"Ohne Titel")}</b><span>${s.cards.length} ${s.cards.length===1?"Karte":"Karten"}${s.tc?" + Titelkarte":""}</span></div>
         <div class="acts"><button class="btn sm go" data-play="${s.id}">▶ Präsentieren</button><button class="btn sm" data-edit="${s.id}">✏️ Bearbeiten</button>
           <button class="btn sm ic" data-copy="${s.id}" title="Kopieren">⧉</button><button class="btn sm ic del" data-del="${s.id}" title="Löschen">🗑</button></div></div>`).join("")}</div></div>`).join("")
     :`<div class="empty" style="margin-top:20px"><b style="font-size:18px;color:var(--ink)">Noch keine Sammlung.</b><br>Leg mit „＋ Neue Sammlung“ los – z. B. „Warm-up GI24a“.</div>`}`;
-  fontsReady.then(()=>$$(".thumb").forEach(t=>{const s=setById(t.dataset.play);if(!s)return;mount(t,s.cards[0]||{type:"text",text:"(leer)"});t.insertAdjacentHTML("beforeend",`<div class="playov">▶</div>`);}));
-  $("#new").onclick=()=>{const s={id:rid("s"),title:"",cls:view.cls||"",cards:[blankCard()],upd:Date.now()};D.sets.unshift(s);save();go("edit",s.id);setTimeout(()=>$("#st")&&$("#st").focus(),50);};
+  fontsReady.then(()=>$$(".thumb").forEach(t=>{const s=setById(t.dataset.play);if(!s)return;mount(t,deckOf(s)[0]||{type:"text",text:"(leer)"});t.insertAdjacentHTML("beforeend",`<div class="playov">▶</div>`);}));
+  $("#new").onclick=()=>{const s={id:rid("s"),title:"",cls:view.cls||"",tc:true,tsub:"",cards:[blankCard()],upd:Date.now()};D.sets.unshift(s);save();go("edit",s.id);setTimeout(()=>$("#st")&&$("#st").focus(),50);};
   $$("[data-c]").forEach(b=>b.onclick=()=>{view.cls=b.dataset.c;renderHome();});
-  $$("[data-play]").forEach(b=>b.onclick=()=>{const s=setById(b.dataset.play);if(s)present(s,0);});
+  $$("[data-play]").forEach(b=>b.onclick=()=>{const s=setById(b.dataset.play);if(s)present(s,0,true);});
   $$("[data-edit]").forEach(b=>b.onclick=()=>go("edit",b.dataset.edit));
   $$("[data-copy]").forEach(b=>b.onclick=()=>{const s=setById(b.dataset.copy);if(!s)return;const n=JSON.parse(JSON.stringify(s));n.id=rid("s");n.title=(s.title||"Ohne Titel")+" (Kopie)";n.cards.forEach(c=>c.id=rid("c"));D.sets.splice(D.sets.indexOf(s)+1,0,n);save();renderHome();toast("⧉ Kopie angelegt");});
   $$("[data-del]").forEach(b=>b.onclick=()=>{const s=setById(b.dataset.del);if(!s)return;
@@ -339,12 +356,22 @@ function renderEdit(){
   app.innerHTML=`<div class="stick"><div class="top"><button class="btn sm" id="bk">← Alle Sammlungen</button><span class="sp"></span>${syncPill()}<button class="btn go" id="pl">▶ Präsentieren</button></div></div>
     <div class="edhead"><div><label class="l" for="st">Titel der Sammlung</label><input type="text" id="st" placeholder="z. B. Warm-up: Technology" value="${esc(s.title)}"></div>
       <div><label class="l" for="sc">Klasse / Ordner</label><input type="text" id="sc" list="cls" placeholder="z. B. GI24a" value="${esc(s.cls||"")}"><datalist id="cls">${classes.map(c=>`<option value="${esc(c)}">`).join("")}</datalist></div></div>
+    <div class="tcard ${s.tc?"":"off"}" id="tcard"><div><label class="chk"><input type="checkbox" id="tc" ${s.tc?"checked":""}> 🎬 Titelkarte am Anfang zeigen</label>
+      <div class="tbody"><p class="subt" style="margin:6px 0 8px">Zeigt den Titel der Sammlung (und die Klasse) als erste Folie – zum Einstieg ins Thema.</p>
+        <input type="text" id="tsub" placeholder="Unterzeile (optional), z. B. „Where do you stand?“ oder „Warm-up · 5 Minuten“" value="${esc(s.tsub||"")}" style="font-size:15px">
+        <div class="cols" id="tcols">${COLORS.map(k=>`<button class="sw" data-tcol="${k[0]}" title="${k[1]}" style="background:${k[0]}" aria-pressed="${(s.tcol||"#fff4c4")===k[0]}"></button>`).join("")}</div></div></div>
+      <div class="pv" id="tpv" title="Ab der Titelkarte präsentieren"></div></div>
     <div class="cards" id="cards"></div>
     <div class="addrow"><button class="btn p" id="add">＋ Karte</button><button class="btn" id="bulk">📋 Mehrere Sätze auf einmal</button></div>`;
   $("#bk").onclick=()=>go("home");
-  $("#pl").onclick=()=>present(s,0);
-  $("#st").oninput=e=>{s.title=e.target.value;save();};
-  $("#sc").oninput=e=>{s.cls=e.target.value.trim();save();};
+  $("#pl").onclick=()=>present(s,0,true);
+  const tpv=()=>{const el=$("#tpv");if(el)el._m=mount(el,titleCard(s),true);};fontsReady.then(tpv);
+  $("#st").oninput=e=>{s.title=e.target.value;save();tpv();};
+  $("#sc").oninput=e=>{s.cls=e.target.value.trim();save();tpv();};
+  $("#tc").onchange=e=>{s.tc=e.target.checked;$("#tcard").classList.toggle("off",!s.tc);save();};
+  $("#tsub").oninput=e=>{s.tsub=e.target.value;save();tpv();};
+  $$("[data-tcol]").forEach(b=>b.onclick=()=>{s.tcol=b.dataset.tcol;$$("[data-tcol]").forEach(x=>x.setAttribute("aria-pressed",x===b));save();tpv();});
+  $("#tpv").onclick=()=>{if(!s.tc){s.tc=true;$("#tc").checked=true;$("#tcard").classList.remove("off");save();}present(s,0,true);};
   $("#add").onclick=()=>{const c=blankCard(s.cards[s.cards.length-1]);s.cards.push(c);save();drawCards(s);const ta=$(`[data-card="${c.id}"] textarea`);if(ta){ta.focus();ta.scrollIntoView({behavior:"smooth",block:"center"});}};
   $("#bulk").onclick=()=>bulkDlg(s);
   drawCards(s);
@@ -432,9 +459,10 @@ async function deviceDlg(){
 
 /* ================= Präsentation ================= */
 const P={set:null,i:0,order:null,cur:null,idle:0,cd:null,blank:false,edit:false};
-function present(s,i){
-  if(!s.cards.length)return toast("Diese Sammlung hat noch keine Karten.");
-  P.set=s;P.order=s.cards.map((_,k)=>k);P.i=Math.max(0,Math.min(i||0,s.cards.length-1));P.blank=false;P.edit=false;P.mixed=false;
+function present(s,i,full){
+  P.deck=deckOf(s);if(!P.deck.length)return toast("Diese Sammlung hat noch keine Karten.");
+  const st=full?0:(i||0)+(s.tc?1:0);
+  P.set=s;P.order=P.deck.map((_,k)=>k);P.i=Math.max(0,Math.min(st,P.deck.length-1));P.blank=false;P.edit=false;P.mixed=false;
   SHOW.hidden=false;document.body.classList.add("showing");
   SHOW.innerHTML=`<div class="stage" id="stg"></div><div class="navz l" id="nl" title="Zurück">‹</div><div class="navz r" id="nr" title="Weiter">›</div>
     <div class="ctl" id="ctl"><button id="pp" title="Zurück (←)">‹</button><span class="cnt" id="cnt"></span><button id="pn" title="Weiter (→)">›</button>
@@ -444,12 +472,12 @@ function present(s,i){
   LW.save("sw-keys-seen",true);
   $("#pp").onclick=()=>step(-1);$("#pn").onclick=()=>step(1);$("#nl").onclick=()=>step(-1);$("#nr").onclick=()=>step(1);
   $("#pe").onclick=toggleEdit;$("#pt").onclick=timerMenu;$("#pb").onclick=toggleBlank;$("#pf").onclick=toggleFs;$("#px").onclick=endShow;
-  $("#pm").onclick=()=>{P.mixed=!P.mixed;const cur=P.order[P.i];if(P.mixed){const rest=LW.shuffle(P.order.filter(k=>k!==cur));P.order=[cur].concat(rest);P.i=0;}else{P.order=P.set.cards.map((_,k)=>k);P.i=cur;}$("#pm").setAttribute("aria-pressed",P.mixed);draw(0);toast(P.mixed?"🔀 Reihenfolge gemischt":"Reihenfolge wieder normal");};
+  $("#pm").onclick=()=>{P.mixed=!P.mixed;const cur=P.order[P.i],hasT=P.deck[0]&&P.deck[0].type==="title";if(P.mixed){const fixed=hasT&&cur!==0?[0,cur]:[cur];const rest=LW.shuffle(P.order.filter(k=>!fixed.includes(k)));P.order=fixed.concat(rest);P.i=fixed.length-1;}else{P.order=P.deck.map((_,k)=>k);P.i=cur;}$("#pm").setAttribute("aria-pressed",P.mixed);draw(0);toast(P.mixed?"🔀 Reihenfolge gemischt":"Reihenfolge wieder normal");};
   try{if(!document.fullscreenElement&&document.documentElement.requestFullscreen)document.documentElement.requestFullscreen().catch(()=>{});}catch(e){}
   LW.wake(true);wakeUp();draw(0);
 }
 function draw(dir){
-  const stg=$("#stg");if(!stg)return;const c=P.set.cards[P.order[P.i]];if(!c)return endShow();
+  const stg=$("#stg");if(!stg)return;const c=P.deck[P.order[P.i]];if(!c)return endShow();
   const w=document.createElement("div");w.style.cssText="position:absolute;inset:0";stg.innerHTML="";stg.append(w);
   P.cur=mount(w,c,false);const f=w.firstChild;f.style.cssText="position:absolute;inset:0";
   if(dir)f.classList.add(dir>0?"in-r":"in-l");
@@ -460,9 +488,9 @@ function draw(dir){
 }
 function step(d){if(P.edit)finishEdit();if(P.blank)toggleBlank();const n=P.i+d;if(n<0||n>=P.order.length){if(n>=P.order.length)toast("Das war die letzte Karte – Esc beendet.");return;}P.i=n;draw(d);}
 function toggleEdit(){if(P.edit)return finishEdit();const s=$("#stg .stmt");if(!s)return;P.edit=true;$("#pe").setAttribute("aria-pressed",true);
-  const c=P.set.cards[P.order[P.i]];s.classList.remove("ph");s.textContent=c.text||"";s.contentEditable="true";s.focus();
+  const c=P.deck[P.order[P.i]];s.classList.remove("ph");s.textContent=c.text||"";s.contentEditable="true";s.focus();
   const r=document.createRange();r.selectNodeContents(s);r.collapse(false);const sel=getSelection();sel.removeAllRanges();sel.addRange(r);
-  s.oninput=()=>{c.text=s.innerText.replace(/\n$/,"");fitText(P.cur.sl);};
+  s.oninput=()=>{c.text=s.innerText.replace(/\n$/,"");if(c.type==="title")P.set.title=c.text;fitText(P.cur.sl);};
   s.onkeydown=e=>{if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();finishEdit();}e.stopPropagation();if(e.key==="Escape")finishEdit();};}
 function finishEdit(){const s=$("#stg .stmt");P.edit=false;$("#pe")&&$("#pe").setAttribute("aria-pressed",false);if(s){s.contentEditable="false";s.blur();}save();fitText(P.cur.sl);}
 function toggleBlank(){P.blank=!P.blank;const b=$("#show .blank");if(P.blank&&!b){SHOW.insertAdjacentHTML("beforeend",`<div class="blank" id="blk"></div>`);$("#blk").onclick=toggleBlank;}else if(!P.blank&&b)b.remove();$("#pb")&&$("#pb").setAttribute("aria-pressed",P.blank);}
@@ -506,7 +534,7 @@ addEventListener("resize",()=>{if(!SHOW.hidden&&P.cur)P.cur.sc();$$(".pv,.thumb"
 render();
 (async()=>{const j=await joinFromHash();if(!j)await pull();if(view.v==="home")render();})();
 LW.help("Statement-Wand – so geht's","Eine Mini-Präsentation für den Beamer: Statements, Fragen und Meinungslinien – die Lernenden positionieren sich im Raum.",LW.steps([
-  ["Sammlung anlegen","„＋ Neue Sammlung“ → Titel und Klasse eintragen. Die Klasse ist gleichzeitig der Ordner auf der Startseite."],
+  ["Sammlung anlegen","„＋ Neue Sammlung“ → Titel und Klasse eintragen. Die Klasse ist gleichzeitig der Ordner auf der Startseite. Mit „🎬 Titelkarte“ erscheint der Titel als erste Folie."],
   ["Karten schreiben","Kartenart wählen und Satz eintippen. Rechts siehst du sofort, wie es an der Wand aussieht. Mit „📋 Mehrere Sätze auf einmal“ fügst du eine ganze Liste ein."],
   ["Präsentieren","„▶ Präsentieren“ – Vollbild. Weiter mit → / Leertaste / Presenter, zurück mit ←, am iPad oder Smartboard wischen."],
   ["Live ändern","Während der Präsentation „E“ drücken (oder ✏️ Text) und den Satz direkt an der Wand ändern – wird gespeichert."]
