@@ -335,8 +335,8 @@ function toast(t) { const d = document.createElement("div"); d.className = "toas
 /* ---------- Formular ---------- */
 const LEVELS = ["A1", "A2", "B1", "B2", "C1", "C2"];
 const LENS = [[1, "1 min"], [2, "2 min"], [3, "3 min"], [4, "4 min"], [5, "5 min"], [7, "7 min"]];
-const SPK = [[1, "1 · Monolog"], [2, "2 · Dialog"], [3, "3 · Diskussion"]];
-const ACC = [["gb", "🇬🇧 British"], ["us", "🇺🇸 American"], ["mixed", "🌍 gemischt"]];
+const SPK = [[1, "1 · Monolog"], [2, "2 · Dialog"], [3, "3 · Diskussion"], ["any", "🎲 egal"]];
+const ACC = [["gb", "🇬🇧 British"], ["us", "🇺🇸 American"], ["mixed", "🌍 gemischt (GB + US)"], ["any", "🎲 egal"]];
 const TYPES = [["mc", "Multiple Choice"], ["tfng", "True / False / Not given"], ["tf", "True / False"], ["gap", "Lückentext"], ["match", "Zuordnen"], ["short", "Kurze Antworten"], ["notes", "Notizen-Tabelle"]];
 const AUD = { bs: "German vocational school students (Berufsschule, apprentices aged 17–25)", bfs: "German full-time vocational school students aged 16–19 (Berufsfachschule)", fos: "German upper secondary vocational students aged 17–20 (Fachoberschule / Höhere Berufsfachschule)", gk: "German upper secondary students aged 17–19 (gymnasiale Oberstufe, basic course)", lk: "German upper secondary students aged 17–19 (gymnasiale Oberstufe, advanced course)" };
 const F = Object.assign({ topic: "", aud: "bs", field: "", level: "B1", minutes: 3, speakers: 2, accent: "gb", types: ["mc", "tfng", "gap", "short"], total: 20, notes: "", mode: "ws" }, load("ls-form", {}));
@@ -431,10 +431,12 @@ $("makeBtn").onclick = async () => {
   await makeScript();
 };
 async function makeScript(keepId) {
-  busy("Hörtext wird geschrieben …", `${F.level} · ca. ${F.minutes} min · ${F.speakers === 1 ? "Monolog" : F.speakers + " Sprecher"} (ca. 20–40 Sekunden)`);
+  const rnd = a => a[Math.floor(Math.random() * a.length)];
+  const sp = F.speakers === "any" ? rnd([1, 2, 2, 3]) : F.speakers, ac = F.accent === "any" ? rnd(["gb", "us", "mixed"]) : F.accent;
+  busy("Hörtext wird geschrieben …", `${F.level} · ca. ${F.minutes} min · ${sp === 1 ? "Monolog" : sp + " Sprecher"} (ca. 20–40 Sekunden)`);
   try {
-    const j = await call("listenscript", { topic: F.topic, level: F.level, minutes: F.minutes, speakers: F.speakers, accent: F.accent, audience: audience(), field: F.field, notes: F.notes });
-    const set = Object.assign({ id: keepId || "s" + Date.now().toString(36), at: Date.now(), form: Object.assign({}, F) }, j.set);
+    const j = await call("listenscript", { topic: F.topic, level: F.level, minutes: F.minutes, speakers: sp, accent: ac, audience: audience(), field: F.field, notes: F.notes });
+    const set = Object.assign({ id: keepId || "s" + Date.now().toString(36), at: Date.now(), form: Object.assign({}, F, { speakers: sp, accent: ac }) }, j.set);
     await makeTasks(set);
   } catch (e) { busy(); formErr(e.message === "unknown action" ? "Dein Apps Script ist noch nicht aktualisiert – siehe „So geht's“ (Schritt 1)." : "Das hat nicht geklappt: " + e.message); }
 }
