@@ -1,6 +1,6 @@
 /* Galaxy Academy – gemeinsame Helfer für die Seiten der Lernenden
    Einbinden nach /lib/tools-config.js und /lib/lw-kit.js:
-   <script src="/academy/academy.js"></script>
+   <script src="/demo/academy/academy.js"></script>
    - merkt sich, dass dieses Gerät die Academy nutzt (Zurück-Knöpfe in Räumen führen dann hierher)
    - Tageslimit für KI-Anfragen pro Gerät (Kostenbremse; zusätzlich gilt das Tageslimit im Google-Script)
    - KI-Aufruf über die Aktion "ai" des Werkzeuge-Scripts */
