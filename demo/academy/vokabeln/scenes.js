@@ -15,7 +15,7 @@
     feel: "flower", env: "flower", doom: "flower",
     abi: "lighthouse", analysis: "lighthouse", toolkit: "lighthouse", false: "lighthouse",
     dystopia: "tower",
-    dragon: "castle", ssinfo: "castle", romeo: "castle",
+    dragon: "castle", ride: "castle", ssinfo: "castle", romeo: "castle",
   };
 
   /* ---------------- Palme ---------------- */
