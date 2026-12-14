@@ -114,6 +114,10 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--teal);bo
 .sheet .head span{border-bottom:1px solid #999;padding-bottom:2px}
 .sheet .meta{display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:13px;color:#444;margin-bottom:10px}
 .sheet .meta b{background:#11a39c;color:#fff;border-radius:6px;padding:1px 8px}
+.sheet .ws-img{margin:8px 0 10px}
+.sheet .ws-img img{display:block;width:100%;max-height:300px;object-fit:cover;border-radius:10px}
+.sheet .img-cr{font-size:10.5px;color:#777;margin:2px 0 6px;line-height:1.3}
+.imgbar .imgst{align-self:center;font-size:12.5px;color:#5f6478}
 .sheet .sit{background:#f6f2ec;border-left:4px solid #ff6b5b;padding:8px 12px;margin:10px 0 14px}
 .sheet .task{margin:18px 0;break-inside:avoid}
 .sheet .th{display:flex;justify-content:space-between;gap:10px;align-items:baseline;border-bottom:2px solid #111;padding-bottom:3px;margin-bottom:6px}
@@ -396,9 +400,9 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--teal);bo
           <b>🎓 Klausur-Kopf</b>
           <label>Version <select id="exVer"><option value="">–</option><option>A</option><option>B</option><option>C</option><option>D</option></select></label>
           <label class="grow">Link / QR-Code <input type="text" id="exLink" placeholder="Link zur Aufnahme (wird als Link + QR-Code gedruckt)"></label>
-          <button class="btn sm" id="exImgBtn">🖼️ Titelbild wählen</button><button class="btn sm" id="exImgDel" hidden>✕ Bild entfernen</button>
-          <input type="file" id="exImg" accept="image/*" hidden>
         </div>
+        <div class="exbar imgbar" id="imgBar"><b>🖼️ Bild zum Thema</b><button class="btn sm" id="imgNext">🔄 Anderes Bild</button><button class="btn sm" id="exImgBtn">📁 Eigenes Bild</button><button class="btn sm" id="exImgDel" hidden>✕ Bild entfernen</button><span class="imgst" id="imgSt"></span>
+          <input type="file" id="exImg" accept="image/*" hidden></div>
         <div class="toolbar"><button class="btn sm" id="editWs" aria-pressed="false">✏️ Direkt bearbeiten</button><span class="sp"></span><button class="btn sm t" id="printBtn">🖨️ Drucken / PDF</button><button class="btn sm" id="wordBtn">📄 Word</button></div>
         <div class="paper"><div class="sheet" id="sheet"></div></div>
       </div>
@@ -415,7 +419,7 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--teal);bo
 
 <script src="/demo/lib/tools-config.js"></script>
 <script src="/demo/lib/qr.js"></script>
-<script src="/demo/lib/lw-kit.js?v=20261214c"></script><script>LW.spell.mount({def:"en"});</script>
+<script src="/demo/lib/lw-kit.js?v=20261214d"></script><script>LW.spell.mount({def:"en"});</script>
 <script>
 {
 const $ = id => document.getElementById(id);
@@ -477,7 +481,7 @@ chips("exFmt", EXFMT, () => F.exfmt, v => F.exfmt = v, true);
 const MODES = [["ws", "📝 Übungsblatt"], ["exam", "🎓 Klausur (Prüfungsformat)"]];
 function paintMode() {
   $("typesF").hidden = F.mode === "exam"; $("exFmtF").hidden = F.mode !== "exam";
-  $("modeHint").innerHTML = F.mode === "exam" ? "Klausur wie im Abitur-Format: nummerierte Aufgaben in den unten gewählten Formaten (im Wechsel, in der Reihenfolge des Hörtexts), Punkte pro Aufgabe, Namenszeile, „Before you listen“, Link + QR-Code zur Aufnahme, optional Titelbild und Version A/B – dazu ein Erwartungshorizont mit Lösung, Bewertungshinweisen und Transkriptstelle." : "Übungsblatt mit Vor- und Nachbereitung, Vokabelhilfe und frei wählbaren Aufgabentypen.";
+  $("modeHint").innerHTML = F.mode === "exam" ? "Klausur wie im Abitur-Format: nummerierte Aufgaben in den unten gewählten Formaten (im Wechsel, in der Reihenfolge des Hörtexts), Punkte pro Aufgabe, Namenszeile, „Before you listen“, Link + QR-Code zur Aufnahme, automatisch ein passendes Bild und Version A/B – dazu ein Erwartungshorizont mit Lösung, Bewertungshinweisen und Transkriptstelle." : "Übungsblatt mit Vor- und Nachbereitung, Vokabelhilfe und frei wählbaren Aufgabentypen.";
   $("makeBtn").textContent = F.mode === "exam" ? "✨ Eigenen Hörtext + Klausur erstellen" : "✨ Eigenen Hörtext + Arbeitsblatt erstellen";
   const tl = F.mode === "exam" ? "Klausur" : "Arbeitsblatt"; $("ownGo").textContent = "✨ " + tl + " aus diesem Transkript erstellen"; $("mp3Make").textContent = "✨ " + tl + " aus diesem Transkript erstellen";
 }
@@ -666,12 +670,14 @@ async function makeTasks(set) {
     if (exam) {
       const j = await call("listentasks", { exam: true, order: f.order || F.order, formats: (f.exfmt && f.exfmt.length ? f.exfmt : F.exfmt), transcript: plain(set), title: set.title, level: f.level, total: f.total, audience: (AUD[f.aud] || AUD.bs), field: f.field }, 180000);
       set.mode = "exam"; set.exam = { title: j.title || set.title, before: j.before || "", items: j.items || [], marking: j.marking || "" }; set.total = j.total;
+      if (!set.img && !set.imgOff) { busy("Passendes Bild wird gesucht …", "kostenlos über Wikimedia Commons"); await autoImg(set, j.img_query); }
       if (!set.link && set.source && set.source.url && set.source.url !== "#") set.link = set.source.url;
       CUR = set; edited = null; openStudio(); busy(); return;
     }
     set.mode = "ws";
     const j = await call("listentasks", { order: f.order || F.order, transcript: plain(set), title: set.title, level: f.level, total: f.total, types: f.types, audience: (AUD[f.aud] || AUD.bs), field: f.field });
     Object.assign(set, { pre: j.pre, vocab: j.vocab || [], tasks: j.tasks || [], post: j.post, total: j.total });
+    if (!set.img && !set.imgOff) { busy("Passendes Bild wird gesucht …", "kostenlos über Wikimedia Commons"); await autoImg(set, j.img_query); }
     prepareMatch(set); CUR = set; edited = null; openStudio();
   } catch (e) { formErr(e.message === "unknown action" ? "Dein Apps Script ist noch nicht aktualisiert – siehe „So geht's“ (Schritt 1)." : "Das Arbeitsblatt konnte nicht erstellt werden: " + e.message); if (set.script && set.script.length) { CUR = set; openStudio(); } }
   busy();
@@ -713,7 +719,8 @@ function openStudio() {
     if (CUR.source && CUR.source.mp3) $("srcLink").hidden = !CUR.source.url; else $("srcLink").hidden = false; }
   $("ttsBox").hidden = !!CUR.source; $("newScript").hidden = !!CUR.source;
   $("exBar").hidden = CUR.mode !== "exam";
-  if (CUR.mode === "exam") { $("exVer").value = CUR.version || ""; $("exLink").value = CUR.link || ""; $("exImgDel").hidden = !CUR.img; }
+  if (CUR.mode === "exam") { $("exVer").value = CUR.version || ""; $("exLink").value = CUR.link || ""; }
+  $("exImgDel").hidden = !CUR.img; $("imgSt").textContent = CUR.img ? (CUR.imgCredit ? "Foto von Wikimedia Commons (frei nutzbar, Quelle steht unter dem Bild)" : "eigenes Bild") : "";
   resetMp3(); drawLines(); drawVoices(); drawSheet(); stopSpeak();
   $("studio").scrollIntoView({ behavior: "smooth", block: "start" });
 }
@@ -743,6 +750,7 @@ function headHtml(s, label) {
 }
 function wsHtml(s) {
   let h = headHtml(s, "");
+  if (s.img) h += `<div class="ws-img"><img src="${esc(s.img)}" alt="">${s.imgCredit ? `<div class="img-cr">${esc(s.imgCredit)}</div>` : ""}</div>`;
   if (s.situation) h += `<div class="sit">${esc(s.situation)}</div>`;
   if (s.source) h += `<p style="font-size:13px;color:#555;margin:0 0 8px">Recording: ${esc(s.source.title)} (${esc(s.source.name)})</p>`;
   h += `<p style="margin:6px 0 0"><b>You will hear the recording twice.</b> First read the tasks carefully.</p>`;
@@ -838,7 +846,7 @@ function exAns(t) {
 function examHtml(s) {
   const e = s.exam || {}, items = e.items || [], total = items.reduce((a, t) => a + tpts(t), 0) || s.total;
   let h = `<h1 class="ex-t">${esc(e.title || s.title)}</h1><div class="ex-st">${exSub(s)}</div>`;
-  if (s.img) h += `<img class="ex-img" src="${s.img}" alt="">`;
+  if (s.img) h += `<img class="ex-img" src="${esc(s.img)}" alt="">${s.imgCredit ? `<div class="img-cr">${esc(s.imgCredit)}</div>` : ""}`;
   if (s.link) h += `<div class="ex-link"><a href="${esc(s.link)}">${esc(s.link)}</a></div>`;
   h += `<div class="ex-nm"><div class="ex-bar"><span>Name:<i></i></span><span>Course:<i></i></span><span>Date:<i></i></span></div>${s.link ? qrSvg(s.link) : ""}</div>`;
   h += `<div class="ex-h">Before You Listen</div>` + String(e.before || "").split(/\n\s*\n|\n/).filter(Boolean).map(p => `<p class="ex-p">${esc(p)}</p>`).join("");
@@ -868,11 +876,36 @@ function drawSheet() { $("sheet").innerHTML = CUR ? part(VIEW) : ""; $("sheet").
 $("exVer").onchange = () => { if (!CUR) return; CUR.version = $("exVer").value; if (edited) edited = null; drawSheet(); };
 $("exLink").onchange = () => { if (!CUR) return; const u = safeUrl($("exLink").value.trim()); CUR.link = u === "#" ? "" : u; if (edited) edited = null; drawSheet(); };
 $("exImgBtn").onclick = () => $("exImg").click();
-$("exImgDel").onclick = () => { if (!CUR || !confirm("Titelbild entfernen?")) return; CUR.img = ""; $("exImgDel").hidden = true; drawSheet(); };
+$("exImgDel").onclick = () => { if (!CUR || !confirm("Bild entfernen?")) return; CUR.img = ""; CUR.imgCredit = ""; CUR.imgOff = true; $("exImgDel").hidden = true; $("imgSt").textContent = ""; edited = null; drawSheet(); };
+/* Passendes Bild automatisch: Wikimedia Commons (kostenlos, freie Lizenzen, ohne Schlüssel) */
+const stripHtml = h => { const d = document.createElement("div"); d.innerHTML = String(h || ""); return d.textContent.replace(/\s+/g, " ").trim(); };
+async function commonsImages(q) {
+  const u = "https://commons.wikimedia.org/w/api.php?action=query&format=json&origin=*&generator=search&gsrnamespace=6&gsrlimit=30&gsrsearch=" +
+    encodeURIComponent("filetype:bitmap " + q) + "&prop=imageinfo&iiprop=url|size|mime|extmetadata&iiurlwidth=1400";
+  const r = await fetch(u); const j = await r.json(); const pages = Object.values((j.query && j.query.pages) || {}).sort((a, b) => a.index - b.index);
+  return pages.map(pg => { const ii = (pg.imageinfo || [])[0]; if (!ii) return null; const m = ii.extmetadata || {};
+      if (!/jpeg|png/.test(ii.mime) || ii.width < 900 || ii.width < ii.height * 1.15) return null;
+      if (/\b(map|logo|flag|diagram|chart|coat of arms|icon|scheme|graph|karte|plan)\b/i.test(pg.title)) return null;
+      const lic = stripHtml(m.LicenseShortName && m.LicenseShortName.value), art = stripHtml(m.Artist && m.Artist.value).slice(0, 80);
+      if (!lic) return null;
+      return { url: ii.thumburl || ii.url, credit: "Foto: " + (art || "unbekannt") + " · " + lic + " · Wikimedia Commons" }; }).filter(Boolean);
+}
+async function autoImg(set, q) {
+  if (!set || set.imgOff) return;
+  const qs = [q, set.title, (set.form || F).topic].map(x => String(x || "").replace(/[^\w\s-]/g, " ").trim()).filter(Boolean);
+  for (const x of qs) { try { const list = await commonsImages(x); if (list.length) { set.imgList = list.slice(0, 12); set.imgIdx = 0; set.img = list[0].url; set.imgCredit = list[0].credit; set.imgQ = x; return true; } } catch (e) {} }
+  return false;
+}
+$("imgNext").onclick = async () => {
+  if (!CUR) return;
+  if (!CUR.imgList || !CUR.imgList.length) { CUR.imgOff = false; $("imgSt").textContent = "Suche Bild …"; const ok = await autoImg(CUR, CUR.imgQ); if (!ok) { $("imgSt").textContent = "Kein passendes Bild gefunden – eigenes Bild wählen?"; return; } }
+  else { CUR.imgIdx = ((CUR.imgIdx || 0) + 1) % CUR.imgList.length; const it = CUR.imgList[CUR.imgIdx]; CUR.img = it.url; CUR.imgCredit = it.credit; }
+  CUR.imgOff = false; edited = null; $("exImgDel").hidden = false; $("imgSt").textContent = "Bild " + ((CUR.imgIdx || 0) + 1) + " von " + CUR.imgList.length + " · Wikimedia Commons (frei nutzbar)"; drawSheet();
+};
 $("exImg").onchange = () => {
   const f = $("exImg").files[0]; if (!f || !CUR) return; const r = new FileReader();
   r.onload = () => { const im = new Image(); im.onload = () => { const W = Math.min(1400, im.width), H = Math.round(im.height * W / im.width), c = document.createElement("canvas"); c.width = W; c.height = H; c.getContext("2d").drawImage(im, 0, 0, W, H);
-    CUR.img = c.toDataURL("image/jpeg", .82); $("exImgDel").hidden = false; edited = null; drawSheet(); toast("🖼️ Titelbild eingefügt"); }; im.src = r.result; };
+    CUR.img = c.toDataURL("image/jpeg", .82); CUR.imgCredit = ""; CUR.imgOff = false; $("exImgDel").hidden = false; $("imgSt").textContent = "eigenes Bild"; edited = null; drawSheet(); toast("🖼️ Titelbild eingefügt"); }; im.src = r.result; };
   r.readAsDataURL(f); $("exImg").value = "";
 };
 
