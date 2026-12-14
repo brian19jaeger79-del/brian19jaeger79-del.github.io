@@ -32,6 +32,11 @@
 .pk .best{position:absolute;top:10px;right:12px;font-size:12.5px;font-weight:900;background:#e7f6ee;color:#174d33;border-radius:99px;padding:2px 8px}
 .gtitle{font:900 15px var(--f);color:var(--mut);margin:18px 0 0;text-transform:uppercase;letter-spacing:.05em}
 .owntools{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0 12px}
+.txtsrc textarea{width:100%;min-height:150px;resize:vertical}
+.thumbs{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+.thumbs span{position:relative}.thumbs img{width:74px;height:96px;object-fit:cover;border-radius:10px;border:2px solid var(--line)}
+.thumbs button{position:absolute;top:-6px;right:-6px;width:22px;height:22px;border-radius:50%;border:0;background:#d14b3d;color:#fff;cursor:pointer;font-size:12px}
+.camb{display:inline-flex;align-items:center;gap:8px;cursor:pointer}
 
 /* Route mit Planeten */
 .route{position:relative;display:flex;flex-direction:column;align-items:center;gap:6px;padding:10px 0}
@@ -332,7 +337,7 @@
     <div class="box">
       <h2>✍️ Meine Themen</h2>
       <p class="muted small" style="margin:0">Eigene Vokabellisten – z. B. aus dem Unterricht, dem Buch oder von deiner Lehrkraft. Sie bleiben auf diesem Gerät gespeichert.</p>
-      <div class="owntools"><button class="btn ghost" type="button" id="newList">📝 Liste eintippen / einfügen</button><button class="btn gold" type="button" id="newAi">🤖 KI erstellt mir eine Liste</button></div>
+      <div class="owntools"><button class="btn ghost" type="button" id="newList">📝 Liste eintippen / einfügen</button><button class="btn gold" type="button" id="newAi">🤖 KI erstellt mir eine Liste</button><button class="btn gold" type="button" id="newTxt">📄 Vokabeln aus einem Text</button></div>
       <div class="packs" id="ownList"></div>
     </div>
 
@@ -1055,6 +1060,55 @@ $("newAi").onclick = () => {
       S.good(); editor({ id: "", l: (j.title || topic).slice(0, 60), e: (j.emoji || "🤖").slice(0, 4), w: [] }, w);
       $("eInfo").insertAdjacentHTML("afterend", '<div class="tip small">🤖 Fertig! Schau die Liste kurz durch – du kannst noch Wörter ändern oder löschen – und tippe dann auf <b>Speichern</b>.</div>');
     } catch (e) { $("aiOut").innerHTML = '<div class="err">⚠️ ' + esc(e.message || e) + "</div>"; S.bad(); $("aiGo").disabled = !ACA.left("vocab"); }
+  };
+};
+
+/* Vokabeln aus einem Text: Text einfügen oder Seiten fotografieren – die KI sucht die lernenswerten Wörter heraus */
+const TXF = Object.assign({ level: "B2", n: 20 }, LW.load("aca-voc-txt", {}));
+$("newTxt").onclick = () => {
+  const left = ACA.left("vocab"); let pics = [];
+  const ch = (name, opts) => `<div class="chips" data-tx="${name}">${opts.map(([v, t]) => `<button class="chip" type="button" data-v="${v}" aria-pressed="${String(TXF[name]) === String(v)}">${t}</button>`).join("")}</div>`;
+  dlg(`<h2>📄 Vokabeln aus einem Text</h2><p class="muted" style="margin:0">Sachtext, Kurzgeschichte, Zeitungsartikel … Die KI sucht die Wörter heraus, die du daraus lernen solltest. Heute noch <b>${left}</b> ${left === 1 ? "Liste" : "Listen"} auf diesem Gerät.</p>
+    <div class="txtsrc"><label class="lab" for="txT">Text einfügen</label><textarea id="txT" maxlength="15000" placeholder="Text hier hineinkopieren …"></textarea></div>
+    <label class="lab">… oder Seiten fotografieren / hochladen</label>
+    <label class="btn ghost camb">📷 Foto aufnehmen oder auswählen<input type="file" id="txF" accept="image/*" multiple hidden></label>
+    <span class="muted small" style="margin-left:8px">bis zu 4 Seiten</span><div class="thumbs" id="txP"></div>
+    <label class="lab">Dein Niveau</label>${ch("level", [["B1", "B1 · mittel"], ["B2", "B2 · Oberstufe"], ["C1", "C1 · Abi-LK"]])}
+    <label class="lab">Anzahl Wörter</label>${ch("n", [[15, "15"], [20, "20"], [30, "30"]])}
+    <label class="lab" for="txX">Besondere Wünsche (optional)</label><input type="text" id="txX" maxlength="200" placeholder="z. B. nur Wörter für die Analyse, mit Redewendungen, keine Namen …">
+    <div class="row" style="margin-top:14px"><button class="btn gold" id="txGo" type="button" ${left ? "" : "disabled"}>✨ Vokabeln herausfiltern</button><button class="btn ghost" id="txN" type="button">Abbrechen</button></div><div id="txOut"></div>`);
+  $("dlgBox").querySelectorAll("[data-tx]").forEach((g) => (g.onclick = (e) => { const b = e.target.closest(".chip"); if (!b) return; TXF[g.dataset.tx] = /^\d+$/.test(b.dataset.v) ? +b.dataset.v : b.dataset.v; LW.save("aca-voc-txt", TXF); g.querySelectorAll(".chip").forEach((c) => c.setAttribute("aria-pressed", c === b)); S.tap(); }));
+  const paintPics = () => { $("txP").innerHTML = pics.map((d, i) => `<span><img src="${d}" alt="Seite ${i + 1}"><button type="button" data-rm="${i}" aria-label="Foto entfernen">✕</button></span>`).join(""); };
+  $("txP").onclick = (e) => { const b = e.target.closest("[data-rm]"); if (!b) return; pics.splice(+b.dataset.rm, 1); paintPics(); S.tap(); };
+  $("txF").onchange = async (e) => {
+    const fs = [...e.target.files].slice(0, 4 - pics.length); e.target.value = "";
+    for (const f of fs) { try { pics.push(await LW.shrink(f, 1800)); } catch (er) { toast(er.message); } }
+    if (e.target.files && pics.length >= 4) toast("Maximal 4 Seiten");
+    paintPics(); S.pop();
+  };
+  $("txN").onclick = closeDlg;
+  $("txGo").onclick = async () => {
+    const txt = $("txT").value.trim();
+    if (!txt && !pics.length) { toast("Füge einen Text ein oder fotografiere eine Seite."); $("txT").focus(); return; }
+    if (txt && txt.split(/\s+/).length < 25 && !pics.length) { toast("Der Text ist sehr kurz – füge etwas mehr ein."); return; }
+    $("txGo").disabled = true;
+    $("txOut").innerHTML = '<div class="loader"><div class="orb"></div><div><b>Mission Control liest deinen Text …</b><br><span class="muted small">ca. 15–40 Sekunden</span></div></div>';
+    const sys = "You are an English teacher at a German Berufskolleg / gymnasiale Oberstufe (NRW). A learner gives you a text (typed or as photos of printed pages). " +
+      "Read the whole text and pick the words and phrases from THIS text that are most worth learning for a German learner at the given CEFR level: useful, less common or topic-relevant vocabulary, key terms of the text, good collocations, idioms and phrasal verbs that appear in it. " +
+      "Skip trivial words below the level, names of people and places, and very rare words that are useless outside this text (unless they are key to understanding it). " +
+      "Give each item in its base form (verbs with 'to', nouns in singular unless only used in plural). German translations must be correct and natural, fit the meaning IN THIS TEXT, nouns with article (e.g. 'die Bewerbung'); separate alternatives with ' / '. " +
+      "For each item add an example: preferably the short original sentence or phrase from the text (max. 15 words, shorten with … if needed), otherwise a short natural sentence. Order the items as they appear in the text. No duplicates. " +
+      "Also give a short title for the list (e.g. the text's title or topic). If the photos are unreadable or contain no English text, return an empty words list. " +
+      'Answer ONLY with JSON: {"title":"short title","emoji":"one emoji","words":[{"en":"…","de":"…","ex":"…"}]}';
+    const content = pics.map((d) => ({ type: "image", data: d }));
+    content.push({ type: "text", text: "Level: " + TXF.level + "\nNumber of items: " + TXF.n + ($("txX").value.trim() ? "\nSpecial wishes: " + $("txX").value.trim() : "") + (txt ? "\n\nTEXT:\n" + txt.slice(0, 14000) : "\n\n(The text is in the photos.)") });
+    try {
+      const j = await ACA.ai(sys, content, 4000, "vocab");
+      const w = (j.words || []).filter((x) => x && x.en && x.de).map((x) => (x.ex ? [x.en, x.de, x.ex] : [x.en, x.de]).map((s) => String(s).replace(/[;\n]/g, ",").trim()));
+      if (w.length < 4) throw new Error(pics.length ? "Auf den Fotos konnte die KI nicht genug Text lesen. Versuch ein schärferes Foto (gerade, gutes Licht) oder kopiere den Text hinein." : "Die KI hat keine brauchbare Liste geliefert. Versuch es mit einem längeren Text.");
+      S.good(); editor({ id: "", l: (j.title || "Vokabeln aus meinem Text").slice(0, 60), e: (j.emoji || "📄").slice(0, 4), w: [] }, w);
+      $("eInfo").insertAdjacentHTML("afterend", '<div class="tip small">📄 Fertig! Schau die Liste kurz durch – du kannst noch Wörter ändern oder löschen – und tippe dann auf <b>Speichern</b>. Danach findest du sie unter <b>Meine Themen</b>.</div>');
+    } catch (e) { $("txOut").innerHTML = '<div class="err">⚠️ ' + esc(e.message || e) + "</div>"; S.bad(); $("txGo").disabled = !ACA.left("vocab"); }
   };
 };
 
