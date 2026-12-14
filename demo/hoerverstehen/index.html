@@ -1053,6 +1053,117 @@ function doWord(v) {
   const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob(["﻿" + html], { type: "application/msword" }));
   a.download = fileBase() + ".doc"; document.body.append(a); a.click(); a.remove();
   toast("📄 Word-Datei wird heruntergeladen"); }
+/* ---------- Echte Word-Datei (.docx) mit stabilem Layout ---------- */
+let docxLoad = null;
+const loadDocx = () => docxLoad || (docxLoad = (async () => {
+  const add = src => new Promise((res, rej) => { const sc = document.createElement("script"); sc.src = src; sc.onload = res; sc.onerror = () => rej(new Error("Word-Baustein konnte nicht geladen werden")); document.head.append(sc); });
+  const B = "https://cdn.jsdelivr.net/npm/docx@9.16.2/dist/";
+  if (!window.docx) await add(B + "index.iife.js");
+  if (!window.docxMath) await add(B + "math.iife.js");
+  if (!window.docxHtml) await add(B + "html.iife.js");
+})().catch(e => { docxLoad = null; throw e; }));
+const WORD_CSS = `body{font-family:Arial;font-size:11pt;color:#111}
+h1{font-family:Georgia;font-size:20pt;font-weight:bold;margin:4pt 0 4pt;color:#111}
+p{margin:0 0 4pt}
+table{border-collapse:collapse;width:100%}
+td,th{border:1px solid #999;padding:4px 6px;vertical-align:top;text-align:left;font-size:10.5pt}
+th{background:#f1ede6}
+td.c{text-align:center}
+table.wplain td{border:none;padding:2px 4px}
+table.wh td{border:none;border-bottom:1px solid #999;font-size:10pt}
+table.wth td{border:none;border-bottom:2px solid #111;padding:2px 0;font-size:12.5pt;font-weight:bold}
+table.wth td.r{text-align:right;font-size:10.5pt}
+table.wopt td{border:none;padding:1px 6px 1px 0;font-size:10.5pt}
+table.wvoc td{border:none;background:#f6f2ec;font-size:10pt;padding:2px 8px}
+table.wnm td{border:none;vertical-align:middle}
+table.wbar td{border:none;background:#eaf0f6;font-size:10pt;padding:6px 8px}
+p.wmeta{font-size:10pt;color:#444}
+table.wlines td{border:none;border-bottom:1px solid #999;padding:0;font-size:14pt}
+p.wsp{font-size:5pt;margin:0}
+p.wq{margin:4pt 0 1pt}
+p.wbox{border:1px solid #2e6da4;background:#f3f7fb;padding:4pt 8pt;margin:0}
+p.warr{text-align:center;color:#2e6da4;margin:0}
+p.wsit{border-left:3px solid #ff6b5b;background:#f6f2ec;padding:4pt 8pt}
+p.wmed{border-left:3px solid #2e6da4;background:#f3f7fb;padding:4pt 8pt}
+.ins,.ex-in{font-style:italic}
+.ans{color:#0c7f79;font-weight:bold}
+.why{color:#555}
+.img-cr{font-size:8pt;color:#777}
+.ex-t{text-align:center;font-size:22pt;border-bottom:2px solid #2e6da4;padding-bottom:4pt;margin:0 0 6pt}
+.ex-st{text-align:center;font-size:13pt;font-weight:bold;margin:4pt 0 6pt}
+.ex-h{font-size:12pt;font-weight:bold;margin:10pt 0 2pt}
+.ex-h2{font-size:15pt;font-weight:bold;margin:12pt 0 4pt}
+.ex-ih{font-weight:bold;margin:10pt 0 0}
+.ex-tot,.ex-mk{font-weight:bold}
+.ex-link{font-size:10pt}
+.foot{font-size:9pt;color:#666;border-top:1px solid #ddd;margin-top:14pt}
+.ts{color:#0c7f79;font-weight:bold}`;
+const GAPTXT = "____________________";
+function svgToPng(svg, px) {
+  return new Promise(res => { const im = new Image(); im.onload = () => { const c = document.createElement("canvas"); c.width = c.height = px; const g = c.getContext("2d"); g.fillStyle = "#fff"; g.fillRect(0, 0, px, px); g.imageSmoothingEnabled = false; g.drawImage(im, 0, 0, px, px); res(c.toDataURL("image/png")); }; im.onerror = () => res("");
+    const s = svg.cloneNode(true); s.setAttribute("width", px); s.setAttribute("height", px); im.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(new XMLSerializer().serializeToString(s)); });
+}
+async function wordify(root) {
+  const $$ = sel => [...root.querySelectorAll(sel)], el = (tag, cls, html) => { const e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; };
+  const cells = (arr, cls, widths) => { const t = el("table", cls), tr = t.insertRow(); arr.forEach((h, i) => { const td = tr.insertCell(); td.innerHTML = h; if (widths) td.style.width = widths[i]; }); return t; };
+  $$(".gapline,.ex-gl").forEach(x => x.replaceWith(GAPTXT));
+  $$(".box").forEach(x => x.replaceWith("☐ "));
+  /* Schreiblinien: aufeinanderfolgende Linien zu einer Tabelle zusammenfassen (Word würde gleiche Absatzrahmen verschmelzen) */
+  $$(".wl,.ex-ln").forEach(x => { if (!x.parentNode || x.dataset.done) return; const run = [x]; let n = x.nextElementSibling; while (n && n.matches(".wl,.ex-ln")) { run.push(n); n = n.nextElementSibling; }
+    const t = el("table", "wlines"); run.forEach(r => { r.dataset.done = 1; const td = t.insertRow().insertCell(); td.innerHTML = "&nbsp;"; td.style.cssText = "border-top:0 none;border-left:0 none;border-right:0 none;border-bottom:1px solid #888;height:24px;padding:0"; }); x.replaceWith(t); run.slice(1).forEach(r => r.remove()); });
+  $$(".head").forEach(x => x.replaceWith(cells([...x.children].map(s => s.innerHTML + (/:\s*$/.test(s.textContent) ? " " + GAPTXT.slice(0, 12) : "")), "wh")));
+  $$(".meta").forEach(x => x.replaceWith(el("p", "wmeta", [...x.children].map(c => c.innerHTML).filter(t => t.trim()).join(" · "))));
+  $$(".task").forEach(x => x.prepend(el("p", "wsp", "&nbsp;")));
+  /* Listen mit Tabellen darin (z. B. Multiple Choice) als nummerierte Absätze – sonst verrutscht in Word die Einrückung */
+  $$("ol").forEach(o => { if (!o.querySelector(".opts,table")) return; const f = document.createDocumentFragment(); [...o.children].forEach((li, i) => { const opts = li.querySelector(".opts"); if (opts) opts.remove(); f.append(el("p", "wq", (i + 1) + ".&nbsp; " + li.innerHTML)); if (opts) f.append(opts); }); o.replaceWith(f); });
+  $$(".ex-hl").forEach(x => { const f = document.createDocumentFragment(); [...x.children].forEach(li => f.append(el("p", "", li.innerHTML))); x.replaceWith(f); });
+  $$(".th").forEach(x => { const k = [...x.children]; const t = cells([k[0] ? k[0].innerHTML : "", k[1] ? k[1].innerHTML : ""], "wth", ["75%", "25%"]); t.rows[0].cells[1].className = "r"; x.replaceWith(t); });
+  $$(".opts").forEach(x => { const sp = [...x.children]; const t = el("table", "wopt"); for (let i = 0; i < sp.length; i += 2) { const tr = t.insertRow(); [sp[i], sp[i + 1]].forEach(s => { const td = tr.insertCell(); td.style.width = "50%"; td.innerHTML = s ? s.innerHTML : ""; }); } x.replaceWith(t); });
+  $$(".vocab").forEach(x => { const sp = [...x.children]; const t = el("table", "wvoc"); for (let i = 0; i < sp.length; i += 2) { const tr = t.insertRow(); [sp[i], sp[i + 1]].forEach(s => { const td = tr.insertCell(); td.style.width = "50%"; td.innerHTML = s ? s.innerHTML : ""; }); } x.replaceWith(t); });
+  $$(".ex-op").forEach(x => { const f = document.createDocumentFragment(); [...x.children].forEach(li => { const p = el("p", "", "&nbsp;&nbsp;&nbsp;" + li.innerHTML); f.append(p); }); x.replaceWith(f); });
+  for (const x of $$(".ex-nm")) {
+    const bar = x.querySelector(".ex-bar"), labels = bar ? [...bar.children].map(s => s.textContent.trim()) : ["Name:", "Course:", "Date:"];
+    const inner = cells(labels.map(l => l + " " + GAPTXT.slice(0, l.startsWith("Name") ? 18 : 9)), "wbar", ["42%", "30%", "28%"]);
+    const svg = x.querySelector("svg"), png = svg ? await svgToPng(svg, 264) : "";
+    const t = el("table", "wnm"), tr = t.insertRow(), a = tr.insertCell(); a.append(inner); a.style.width = png ? "86%" : "100%";
+    if (png) { const b = tr.insertCell(); b.style.width = "14%"; b.innerHTML = `<img src="${png}" width="66" height="66" alt="QR-Code">`; }
+    x.replaceWith(t);
+  }
+  $$(".ex-flow").forEach(x => { const f = document.createDocumentFragment(); [...x.children].forEach(c => f.append(c.classList.contains("ex-fb") ? el("p", "wbox", c.innerHTML) : el("p", "warr", "▼"))); x.replaceWith(f); });
+  $$(".sit").forEach(x => x.replaceWith(el("p", "wsit", x.innerHTML)));
+  $$(".ex-med").forEach(x => x.replaceWith(el("p", "wmed", x.innerHTML)));
+  $$(".ws-img").forEach(x => { const im = x.querySelector("img"), cr = x.querySelector(".img-cr"); const f = document.createDocumentFragment(); if (im) f.append(im); if (cr) f.append(el("p", "img-cr", cr.innerHTML)); x.replaceWith(f); });
+  for (const im of $$("img")) {
+    if (/^https?:/.test(im.getAttribute("src") || "")) im.src = await banner(im.getAttribute("src"));
+    if (!im.getAttribute("width")) { im.setAttribute("width", "674"); im.setAttribute("height", "169"); }
+  }
+  /* Spaltenbreiten */
+  const W = { "tf": "18%", "bx": "6%", "lt": "12%", "no": "7%", "tp": "32%", "lb": "34%", "c": "9%" };
+  $$("table").forEach(t => { const rows = [...t.rows]; if (!rows.length) return; const n = Math.max(...rows.map(r => r.cells.length)), wd = Array(n).fill("");
+    rows.forEach(r => [...r.cells].forEach((c, j) => { for (const k in W) if (c.classList.contains(k)) wd[j] = W[k]; }));
+    if (wd.some(Boolean)) rows.forEach(r => [...r.cells].forEach((c, j) => { if (wd[j]) c.style.width = wd[j]; })); });
+  $$("div.img-cr").forEach(x => x.replaceWith(el("p", "img-cr", x.innerHTML)));
+  $$("[style*='page-break-before']").forEach(x => x.style.pageBreakBefore = "always");
+  return root.innerHTML;
+}
+async function doDocx(v) {
+  busy("Word-Datei wird erstellt …", "einen Moment");
+  try {
+    await loadDocx();
+    const root = document.createElement("div");
+    root.innerHTML = v.map((p, i) => `<div ${i ? 'style="page-break-before:always"' : ""}>${part(p)}</div>`).join("");
+    const html = await wordify(root);
+    const { Document, Packer } = window.docx;
+    const content = window.docxHtml.htmlToContent(html, { stylesheet: WORD_CSS, maxImageWidth: 674 });
+    const doc = new Document({ creator: "Herrn Jaegers Lerngalaxie", title: CUR.title || "Listening comprehension",
+      styles: { default: { document: { run: { font: "Arial", size: 22 } } } },
+      sections: [{ properties: { page: { margin: { top: 900, bottom: 900, left: 900, right: 900 } } }, children: content }] });
+    const blob = await Packer.toBlob(doc);
+    const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = fileBase() + ".docx"; document.body.append(a); a.click(); a.remove();
+    toast("📄 Word-Datei wird heruntergeladen");
+  } catch (e) { toast("Word-Datei klappt gerade nicht (" + e.message + ") – PDF geht immer."); }
+  busy();
+}
 const fileBase = () => (CUR.title || "Hoerverstehen").replace(/[^\wäöüÄÖÜß -]+/g, "").trim().replace(/\s+/g, "_");
 let h2pLoad = null;
 const loadH2P = () => h2pLoad || (h2pLoad = new Promise((res, rej) => { const sc = document.createElement("script"); sc.src = "https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.2/html2pdf.bundle.min.js"; sc.onload = res; sc.onerror = () => { h2pLoad = null; rej(new Error("PDF-Baustein konnte nicht geladen werden")); }; document.head.append(sc); }));
@@ -1082,7 +1193,7 @@ $("dlBtn").onclick = () => { if (!CUR) return; captureEdit();
     <div class="prow" style="margin-top:14px;gap:8px;display:flex"><button class="btn p" id="dOk">⬇️ Herunterladen</button><button class="btn" id="dNo">Abbrechen</button></div></div>`;
   document.body.append(d);
   d.querySelector("#dNo").onclick = () => d.remove();
-  d.querySelector("#dOk").onclick = () => { const v = [...d.querySelectorAll("input[type=checkbox]:checked")].map(x => x.value), f = d.querySelector("input[name=dlf]:checked").value; d.remove(); if (!v.length) return; if (f === "pdf") doPdf(v); else doWord(v); };
+  d.querySelector("#dOk").onclick = () => { const v = [...d.querySelectorAll("input[type=checkbox]:checked")].map(x => x.value), f = d.querySelector("input[name=dlf]:checked").value; d.remove(); if (!v.length) return; if (f === "pdf") doPdf(v); else doDocx(v); };
 };
 
 /* ---------- Vorlesen mit Gerätestimmen ---------- */
