@@ -289,7 +289,9 @@
 .alldone .ssign{background:linear-gradient(135deg,#fff3c4,#ffe0a3)}
 @media(max-width:560px){.scene .node{width:104px}.scene .node .pl{width:64px;height:64px;font-size:22px}.scene .node::before{top:50px}.scene .node small{font-size:12px}}
 @media (prefers-reduced-motion:reduce){.scene *,.fog{animation:none!important}}
-/* Musik-Knopf */
+/* Musik-Knopf: ganz rechts, Statistik links */
+.top .stats{flex:1 1 100%}
+.top .stats .bgm{margin-left:auto}
 .bgm{display:inline-flex;align-items:center;gap:7px}
 .bgm .eq{display:inline-flex;align-items:flex-end;gap:2px;height:13px}
 .bgm .eq b{width:3px;height:35%;background:currentColor;border-radius:2px}
@@ -304,7 +306,7 @@
 <div class="sky" id="sky" aria-hidden="true"></div>
 <div class="wrap">
   <div class="top"><a class="back" href="/academy/#skills" id="backLink">← Lerngalaxie Academy</a>
-    <div class="stats"><span class="stat" id="stStreak" title="Tage am Stück geübt">🔥 0</span><button class="stat stbtn" id="stXp" type="button" title="Tagesziel & Aussprache einstellen">⭐ 0/30 <span class="bar"><i></i></span></button><span class="stat" id="stWords" title="sicher gelernte Wörter">🧠 0</span><button class="stat stbtn" id="stVoice" type="button" title="Aussprache: British oder American">🇬🇧 British</button><button class="pill bgm" id="bgmBtn" type="button" aria-pressed="true" title="Hintergrundmusik an/aus"><span class="eq" aria-hidden="true"><b></b><b></b><b></b></span>Musik</button><button class="pill" id="sfxBtn" type="button">🔔</button></div></div>
+    <div class="stats"><span class="stat" id="stStreak" title="Tage am Stück geübt">🔥 0</span><button class="stat stbtn" id="stXp" type="button" title="Tagesziel & Aussprache einstellen">⭐ 0/30 <span class="bar"><i></i></span></button><span class="stat" id="stWords" title="sicher gelernte Wörter">🧠 0</span><button class="stat stbtn" id="stVoice" type="button" title="Aussprache: British oder American">🇬🇧 British</button><button class="pill bgm" id="bgmBtn" type="button" aria-pressed="true" title="Hintergrundmusik an/aus"><span class="eq" aria-hidden="true"><b></b><b></b><b></b></span>Musik</button></div></div>
 
   <!-- ================= START ================= -->
   <section id="vHome">
@@ -435,8 +437,6 @@ function addXp(n) {
   Object.keys(ST.xp).forEach((k) => { if (+k < t - 30) delete ST.xp[k]; });
   save(); stats();
 }
-const paintSfx = () => { $("sfxBtn").textContent = LW.soundOn ? "🔔" : "🔕"; $("sfxBtn").title = LW.soundOn ? "Ton aus" : "Ton an"; };
-$("sfxBtn").onclick = () => { LW.setSound(!LW.soundOn); paintSfx(); S.pop(); }; paintSfx();
 
 /* ---------- Hintergrundmusik: derselbe Sphärenklang wie in der Lerngalaxie Academy, standardmäßig an ---------- */
 let ac = null, bus = null, verb = null, bgmTimers = [], bgmOn = false, duckT = 0;
