@@ -165,6 +165,14 @@
 .flip.wiggle .fin{animation:wiggle 2.6s ease-in-out .8s infinite}
 @keyframes wiggle{0%,70%,100%{transform:rotateY(0)}78%{transform:rotateY(-18deg)}86%{transform:rotateY(12deg)}93%{transform:rotateY(-5deg)}}
 @keyframes tipin{from{opacity:0;transform:translateY(8px)}}
+/* Tagesziel erreicht */
+.goalwin{text-align:center}
+.goalwin .gw-ico{font-size:64px;line-height:1;display:inline-block;animation:gwpop .8s cubic-bezier(.2,1.5,.4,1) both,gwbob 2.4s ease-in-out .8s infinite}
+.goalwin h2{font:700 32px/1.1 var(--serif);margin:8px 0 6px;background:linear-gradient(90deg,#b9874f,#e2b071,#b9874f);-webkit-background-clip:text;background-clip:text;color:transparent}
+.goalwin .gw-q{font-weight:900;color:var(--navy);margin:16px 0 8px}
+.goalwin .chips{justify-content:center}
+@keyframes gwpop{from{transform:scale(.2) rotate(-20deg);opacity:0}}
+@keyframes gwbob{50%{transform:translateY(-6px) rotate(4deg)}}
 @media (prefers-reduced-motion:reduce){.flip.wiggle .fin,.fliptip{animation:none!important}}
 .favb{border:2px solid var(--line);background:#fff;border-radius:99px;padding:7px 14px;font:800 14px var(--f);color:var(--navy);cursor:pointer;transition:transform .15s}
 .favb:active{transform:scale(.94)}
@@ -485,7 +493,24 @@ function addXp(n) {
   const t = today(); ST.xp[t] = (ST.xp[t] || 0) + n;
   if (ST.last !== t) { ST.streak = ST.last === t - 1 ? ST.streak + 1 : 1; ST.last = t; }
   Object.keys(ST.xp).forEach((k) => { if (+k < t - 30) delete ST.xp[k]; });
-  save(); stats();
+  save(); stats(); goalCheck(ST.xp[t]);
+}
+/* Tagesziel erreicht: auffällige Meldung + Frage nach einem höheren Ziel (einmal pro Ziel und Tag) */
+function goalCheck(total) {
+  const k = today() + ":" + ST.goal;
+  if (total < ST.goal || ST.goalCel === k) return;
+  ST.goalCel = k; save();
+  setTimeout(goalWin, 900);
+}
+function goalWin() {
+  const xp = ST.xp[today()] || 0, live = L && !L.test && L.i < (L.q || []).length ? L.xp : 0, higher = GOALS.filter((g) => g > ST.goal);
+  S.fanfare(); confetti();
+  dlg(`<div class="goalwin"><div class="gw-ico">🏆</div><h2>Tagesziel erreicht!</h2>
+    <p style="margin:0">Stark! Du hast heute schon <b>${xp + live} XP</b> gesammelt – dein Ziel waren <b>${ST.goal} XP</b>.${goalTitle(ST.goal) ? " Heute bist du: <b>" + esc(goalTitle(ST.goal)) + "</b>" : ""} 🔥 ${ST.streak || 1} ${(ST.streak || 1) === 1 ? "Tag" : "Tage"} am Stück</p>
+    ${higher.length ? `<p class="gw-q">Möchtest du dir ein höheres Ziel setzen? 🚀</p><div class="chips" id="gwChips">${higher.map((g) => `<button class="chip goalc" type="button" data-g="${g}">${g} XP<small>${GOALN[g]}</small></button>`).join("")}</div>` : `<p class="gw-q">Höher geht’s nicht – Teatime mit dem King! 🫖</p>`}
+    <div class="row" style="justify-content:center;margin-top:16px"><button class="btn ghost" type="button" id="gwNo">${higher.length ? "Nein danke – weiter" : "Weiter"}</button></div></div>`);
+  if ($("gwChips")) $("gwChips").onclick = (e) => { const b = e.target.closest("[data-g]"); if (!b) return; ST.goal = +b.dataset.g; save(); stats(); S.tap(); closeDlg(); toast("🚀 Neues Tagesziel: " + ST.goal + " XP" + (goalTitle(ST.goal) ? " – " + goalTitle(ST.goal) : "")); };
+  $("gwNo").onclick = () => { S.tap(); closeDlg(); };
 }
 
 /* ---------- Hintergrundmusik: derselbe Sphärenklang wie in der Lerngalaxie Academy, standardmäßig an ---------- */
@@ -752,6 +777,7 @@ function startLesson(id, unit) {
 function next() {
   hideSheet(); L.flip = null;
   if (L.i >= L.q.length) return L.test ? testEnd() : lessonEnd();
+  if (!L.test && L.i > 0) goalCheck((ST.xp[today()] || 0) + L.xp);
   $("pbar").style.width = (100 * L.i / L.q.length) + "%";
   $("combo").textContent = L.combo >= 3 ? "🔥 ×" + L.combo : "";
   const q = L.q[L.i]; L.cur = q; L.answered = false;
