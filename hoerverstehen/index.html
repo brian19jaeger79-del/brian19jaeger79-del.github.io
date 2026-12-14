@@ -171,6 +171,12 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--teal);bo
 .chips.mode button[aria-pressed=true]{background:#2a4d7a;border-color:#2a4d7a}
 .ownbox{margin-top:16px;padding:16px;border:2px dashed var(--line);border-radius:18px;background:#fffaf3}
 .ownbox h3{margin-bottom:4px}
+.mp3prog{margin-top:10px;padding:10px 12px;border-radius:12px;background:var(--soft);font-weight:700;font-size:14px}
+.mp3prog progress{width:100%;height:10px;margin-top:6px;accent-color:var(--teal2)}
+.mp3opt{display:flex;flex-wrap:wrap;gap:14px;align-items:center;margin-top:10px;font-size:14px;font-weight:700}
+.mp3opt label{display:inline-flex;gap:6px;align-items:center;cursor:pointer}
+.ln .ts,.sheet .ts{font-variant-numeric:tabular-nums;color:var(--teal2);font-weight:800;font-size:12px;margin-right:4px}
+#srcAudio{width:100%;margin-top:8px}
 .exbar{display:flex;flex-wrap:wrap;gap:10px;align-items:end;background:#eef3fa;border:1px solid #cdd9ea;border-radius:14px;padding:10px 12px;margin-bottom:12px}
 .exbar b{align-self:center;color:#1f3f66}
 .exbar label{display:flex;flex-direction:column;font-size:12.5px;font-weight:800;color:#3b4a63;gap:3px}
@@ -211,6 +217,23 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--teal);bo
 .sheet table.ex-key td.no{text-align:center;width:42px}
 .sheet table.ex-key td.tp{width:32%}
 .sheet .ex-pts{color:#555;font-size:12.5px;white-space:nowrap}
+.sheet .ex-ln{border-bottom:1px solid #222;height:26px}
+.sheet .ex-tfc{margin:4px 0 2px}
+.sheet table.ex-tf{width:100%;border-collapse:collapse;margin:4px 0}
+.sheet table.ex-tf td{padding:5px 6px;vertical-align:top}
+.sheet table.ex-tf td.tf{white-space:nowrap;width:110px;text-align:right}
+.sheet table.ex-ord{border-collapse:collapse;margin:6px 0}
+.sheet table.ex-ord td{padding:5px 8px;vertical-align:middle}
+.sheet table.ex-ord td.bx{width:30px;height:30px;border:1.5px solid #222;padding:0}
+.sheet .ex-flow{margin:6px 0 2px 10px}
+.sheet .ex-fb{border:1.5px solid #2e6da4;background:#f3f7fb;border-radius:6px;padding:7px 10px;max-width:520px;line-height:2}
+.sheet .ex-fa{max-width:520px;text-align:center;font-size:18px;line-height:1.2;color:#2e6da4}
+.sheet .ex-hl{list-style:none;padding:0 0 0 6px;margin:4px 0}
+.sheet .ex-hl li{margin:2px 0}
+.sheet table.ex-pt{border-collapse:collapse;margin:6px 0}
+.sheet table.ex-pt td{border:1px solid #333;padding:6px 10px}
+.sheet table.ex-pt td.lt{width:46px}
+.sheet .ex-med{background:#f3f7fb;border-left:4px solid #2e6da4;padding:6px 10px;margin:4px 0}
 @media print{.sheet.exam{padding:0}.sheet .ex-it{break-inside:avoid}}
 </style>
 </head>
@@ -250,6 +273,7 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--teal);bo
       <div class="f"><label class="l">Sprecher</label><div class="chips" id="spk"></div></div>
       <div class="f"><label class="l">Akzent</label><div class="chips" id="acc"></div></div>
       <div class="f w"><label class="l">Format</label><div class="chips mode" id="mode"></div><p class="hint" id="modeHint" style="margin:6px 0 0"></p></div>
+      <div class="f w" id="exFmtF"><label class="l">Aufgabenformate der Klausur <small>(Reihenfolge wie angeklickt – die KI wechselt sie in dieser Reihenfolge ab)</small></label><div class="chips ty" id="exFmt"></div></div>
       <div class="f w" id="typesF"><label class="l">Aufgabentypen <small>(Reihenfolge wie angeklickt)</small></label><div class="chips ty" id="types"></div></div>
       <div class="f xs"><label class="l" for="total">Gesamtpunkte</label><input type="number" id="total" min="5" max="100" value="20"></div>
       <div class="f" style="grid-column:span 9"><label class="l" for="notes">Wünsche an die KI <small>(optional)</small></label><input type="text" id="notes" placeholder="z. B. mit Zahlen und Uhrzeiten · eine Person ist unfreundlich · Fachwörter aus der Kfz-Technik" maxlength="300"></div>
@@ -261,6 +285,8 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--teal);bo
       <button class="btn p big" id="makeBtn">✨ Eigenen Hörtext + Arbeitsblatt erstellen</button>
       <span class="or">oder</span>
       <button class="btn big" id="ownBtn">📎 Eigene Aufnahme (Link + Transkript)</button>
+      <span class="or">oder</span>
+      <button class="btn big" id="mp3UpBtn">🎵 Eigene MP3 hochladen</button>
       <span class="cost">Beides nutzt die KI in deinem Apps Script (wenige Cent).</span>
     </div>
     <div class="ownbox" id="ownBox" hidden>
@@ -272,6 +298,25 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--teal);bo
         <div class="f w"><label class="l" for="ownTx">Transkript</label><textarea id="ownTx" style="min-height:160px" placeholder="Transkript hier einfügen …"></textarea></div>
       </div>
       <button class="btn p" id="ownGo" style="margin-top:10px">✨ Aufgaben aus diesem Transkript erstellen</button>
+    </div>
+    <div class="ownbox" id="mp3Box" hidden>
+      <h3>🎵 Eigene MP3 verwenden</h3>
+      <p class="hint">Die MP3 wird direkt in deinem Browser in Text umgewandelt (kostenlos, die Datei verlässt dafür deinen Rechner nicht). Beim ersten Mal lädt der Browser einmalig ein Spracherkennungs-Modell (ca. 80 MB, „genau“: ca. 250 MB) – danach geht es schneller. Am besten am PC/Laptop.</p>
+      <div class="grid">
+        <div class="f"><label class="l" for="mp3File">MP3- oder Audiodatei</label><input type="file" id="mp3File" accept="audio/*,.mp3,.m4a,.wav,.ogg"></div>
+        <div class="f"><label class="l" for="mp3Title">Titel <small>(optional)</small></label><input type="text" id="mp3Title" placeholder="z. B. Nuclear Power – How Does It Work?"></div>
+      </div>
+      <div class="mp3opt">
+        <span>Erkennung:</span><label><input type="radio" name="asrM" value="Xenova/whisper-base.en" checked> ⚡ schnell</label><label><input type="radio" name="asrM" value="Xenova/whisper-small.en"> 🎯 genau (langsamer)</label>
+        <label style="margin-left:auto"><input type="checkbox" id="mp3Drive" checked> ☁️ in mein Google Drive hochladen (für Link + QR-Code)</label>
+      </div>
+      <button class="btn p" id="mp3Go" style="margin-top:10px">🎧 In Text umwandeln</button>
+      <div class="mp3prog" id="mp3Prog" hidden><span id="mp3Msg"></span><progress id="mp3Bar" max="100" value="0"></progress></div>
+      <div id="mp3TxBox" hidden style="margin-top:12px">
+        <label class="l" for="mp3Tx">Transkript <small>(bitte kurz prüfen und Fehler korrigieren – Zeitstempel wie [1:23] bleiben für den Erwartungshorizont erhalten)</small></label>
+        <textarea id="mp3Tx" style="min-height:220px"></textarea>
+        <button class="btn p" id="mp3Make" style="margin-top:10px">✨ Aufgaben aus diesem Transkript erstellen</button>
+      </div>
     </div>
     <div class="err" id="formErr" hidden></div>
   </section>
@@ -289,7 +334,7 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--teal);bo
           <h3>🎧 Hörtext abspielen</h3>
           <div class="eq" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
           <div class="prow"><button class="pb main" id="play">▶ Abspielen</button><button class="pb" id="stop" title="Stopp">⏹</button><span id="ptime" style="margin-left:auto;font-weight:800;font-variant-numeric:tabular-nums"></span></div>
-          <div id="srcBox" hidden><p style="margin:10px 0 0;font-size:14px;opacity:.9">Original-Aufnahme beim Anbieter:</p><a class="btn sm" id="srcLink" target="_blank" rel="noopener" style="margin-top:4px">↗ Zur Aufnahme</a><div id="ytBox"></div></div>
+          <div id="srcBox" hidden><p style="margin:10px 0 0;font-size:14px;opacity:.9">Original-Aufnahme beim Anbieter:</p><a class="btn sm" id="srcLink" target="_blank" rel="noopener" style="margin-top:4px">↗ Zur Aufnahme</a><div id="ytBox"></div><audio id="srcAudio" controls hidden></audio><div id="drvBox"></div></div>
           <div id="ttsBox">
             <label for="rate">Tempo <span id="rateV"></span></label><input type="range" id="rate" min="0.7" max="1.2" step="0.05" value="1">
             <div id="voices"></div>
@@ -329,7 +374,7 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--teal);bo
 
 <script src="/lib/tools-config.js"></script>
 <script src="/lib/qr.js"></script>
-<script src="/lib/lw-kit.js?v=20261214"></script><script>LW.spell.mount({def:"en"});</script>
+<script src="/lib/lw-kit.js?v=20261214b"></script><script>LW.spell.mount({def:"en"});</script>
 <script>
 {
 const $ = id => document.getElementById(id);
@@ -360,10 +405,13 @@ chips("len", LENS, () => F.minutes, v => F.minutes = v);
 chips("spk", SPK, () => F.speakers, v => F.speakers = v);
 chips("acc", ACC, () => F.accent, v => F.accent = v);
 chips("types", TYPES, () => F.types, v => F.types = v, true);
+const EXFMT = [["mc", "Multiple Choice A–D"], ["gap", "Lückentext (Wörter aus dem Audio)"], ["num", "Zahlen & Fakten"], ["tfj", "True/False + Begründung"], ["tfu", "True/False unterstreichen"], ["notes", "Notizen-Tabelle"], ["list", "Aufzählung ergänzen"], ["open", "Offene Notizaufgabe"], ["order", "Reihenfolge ordnen"], ["flow", "Flussdiagramm ergänzen"], ["head", "Überschriften zuordnen"], ["gist", "Absicht / Haltung des Sprechers"], ["med", "Mediation auf Deutsch"]];
+if (!Array.isArray(F.exfmt) || !F.exfmt.length) F.exfmt = ["mc", "gap", "tfj", "notes", "list"];
+chips("exFmt", EXFMT, () => F.exfmt, v => F.exfmt = v, true);
 const MODES = [["ws", "📝 Übungsblatt"], ["exam", "🎓 Klausur (Prüfungsformat)"]];
 function paintMode() {
-  $("typesF").hidden = F.mode === "exam";
-  $("modeHint").innerHTML = F.mode === "exam" ? "Klausur wie im Abitur-Format: nummerierte Aufgaben im Wechsel <b>Ankreuzen · Lückentext · Notizen-Tabelle</b>, Punkte pro Aufgabe, Namenszeile, „Before you listen“, Link + QR-Code zur Aufnahme, optional Titelbild und Version A/B – dazu ein Erwartungshorizont mit Lösung, Bewertungshinweisen und Transkriptstelle." : "Übungsblatt mit Vor- und Nachbereitung, Vokabelhilfe und frei wählbaren Aufgabentypen.";
+  $("typesF").hidden = F.mode === "exam"; $("exFmtF").hidden = F.mode !== "exam";
+  $("modeHint").innerHTML = F.mode === "exam" ? "Klausur wie im Abitur-Format: nummerierte Aufgaben in den unten gewählten Formaten (im Wechsel, in der Reihenfolge des Hörtexts), Punkte pro Aufgabe, Namenszeile, „Before you listen“, Link + QR-Code zur Aufnahme, optional Titelbild und Version A/B – dazu ein Erwartungshorizont mit Lösung, Bewertungshinweisen und Transkriptstelle." : "Übungsblatt mit Vor- und Nachbereitung, Vokabelhilfe und frei wählbaren Aufgabentypen.";
   $("makeBtn").textContent = F.mode === "exam" ? "✨ Eigenen Hörtext + Klausur erstellen" : "✨ Eigenen Hörtext + Arbeitsblatt erstellen";
 }
 chips("mode", MODES, () => F.mode, v => { F.mode = v; if (v === "exam" && F.total === 20) { F.total = 24; $("total").value = 24; } paintMode(); });
@@ -375,7 +423,7 @@ $("ownGo").onclick = async () => {
   if (tx.split(/\s+/).length < 60) { formErr("Bitte das Transkript einfügen (mindestens ein paar Absätze)."); $("ownTx").focus(); return; }
   const link = safeUrl($("ownLink").value.trim()), title = $("ownTitle").value.trim() || F.topic || "Listening comprehension";
   const set = { id: "s" + Date.now().toString(36), at: Date.now(), title, situation: "", intro_de: "", level: F.level, minutes: F.minutes, speakers: [],
-    script: splitTranscript(tx.replace(/\n{2,}/g, "\n")), source: link !== "#" ? { name: "eigene Aufnahme", url: link, title } : { name: "eigene Aufnahme", url: "", title }, link: link !== "#" ? link : "", form: Object.assign({}, F) };
+    script: parseTimed($("ownTx").value) || splitTranscript(tx.replace(/\n{2,}/g, "\n")), source: link !== "#" ? { name: "eigene Aufnahme", url: link, title } : { name: "eigene Aufnahme", url: "", title }, link: link !== "#" ? link : "", form: Object.assign({}, F) };
   await makeTasks(set);
 };
 ["topic", "aud", "field", "total", "notes"].forEach(k => { const el = $(k); el.value = F[k]; el.addEventListener("input", () => { F[k] = k === "total" ? +el.value : el.value; saveForm(); }); });
@@ -394,6 +442,87 @@ async function call(action, payload, ms) {
   if (!LW.toolsReady()) throw new Error("Das Apps Script ist noch nicht eingerichtet.");
   return LW.tools(action, payload, ms || 150000);
 }
+
+/* ---------- D) Eigene MP3: Umwandlung im Browser (Whisper) + optional Google Drive ---------- */
+const ASR_SRC = `import { pipeline, env } from "https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.8.1/dist/transformers.min.js";
+env.allowLocalModels = false;
+let asr = null, cur = "";
+self.onmessage = async (e) => {
+  const { audio, model } = e.data;
+  try {
+    if (!asr || cur !== model) {
+      asr = await pipeline("automatic-speech-recognition", model, { dtype: "q8", device: "wasm", progress_callback: (p) => self.postMessage({ type: "load", p }) });
+      cur = model;
+    }
+    self.postMessage({ type: "run" });
+    const out = await asr(audio, { chunk_length_s: 30, stride_length_s: 5, return_timestamps: true });
+    self.postMessage({ type: "done", out });
+  } catch (err) { self.postMessage({ type: "error", msg: String((err && err.message) || err) }); }
+};`;
+let asrW = null; const MP3MEM = {};
+function asrWorker() { if (!asrW) asrW = new Worker(URL.createObjectURL(new Blob([ASR_SRC], { type: "text/javascript" })), { type: "module" }); return asrW; }
+async function decode16k(file) {
+  const AC = window.AudioContext || window.webkitAudioContext, ctx = new AC({ sampleRate: 16000 });
+  try { const a = await ctx.decodeAudioData(await file.arrayBuffer());
+    if (a.numberOfChannels < 2) return a.getChannelData(0).slice();
+    const l = a.getChannelData(0), r = a.getChannelData(1), m = new Float32Array(l.length); for (let i = 0; i < l.length; i++) m[i] = (l[i] + r[i]) / 2; return m;
+  } finally { try { ctx.close(); } catch (e) {} }
+}
+function mp3Prog(msg, pct) { $("mp3Prog").hidden = !msg; $("mp3Msg").textContent = msg || ""; const b = $("mp3Bar"); if (pct == null) b.removeAttribute("value"); else b.value = pct; }
+function transcribe(file, model) {
+  return new Promise(async (res, rej) => {
+    let audio; try { mp3Prog("Audio wird vorbereitet …", null); audio = await decode16k(file); } catch (e) { return rej(new Error("Die Audiodatei konnte nicht gelesen werden.")); }
+    const dur = audio.length / 16000, files = {}; let t0 = 0, tick = null;
+    const w = asrWorker();
+    w.onmessage = e => { const d = e.data;
+      if (d.type === "load" && d.p) { if (d.p.status === "progress" && d.p.total) { files[d.p.file] = [d.p.loaded, d.p.total]; const v = Object.values(files), lo = v.reduce((a, x) => a + x[0], 0), to = v.reduce((a, x) => a + x[1], 0); mp3Prog(`Spracherkennung wird geladen … ${Math.round(lo / 1048576)} / ${Math.round(to / 1048576)} MB (nur beim ersten Mal)`, to ? Math.round(lo / to * 100) : null); } }
+      else if (d.type === "run") { t0 = Date.now(); const est = Math.max(20, dur * (/small/.test(model) ? 0.9 : 0.35)); tick = setInterval(() => { const s = (Date.now() - t0) / 1000; mp3Prog(`Audio (${mmss(Math.round(dur))} min) wird in Text umgewandelt … ${Math.round(s)} s`, Math.min(97, Math.round(s / est * 100))); }, 500); }
+      else if (d.type === "done") { clearInterval(tick); mp3Prog(""); res(d.out); }
+      else if (d.type === "error") { clearInterval(tick); mp3Prog(""); asrW = null; w.terminate(); rej(new Error(d.msg)); } };
+    w.onerror = e => { clearInterval(tick); mp3Prog(""); asrW = null; rej(new Error("Die Spracherkennung konnte nicht starten" + (e && e.message ? ": " + e.message : "") + ".")); };
+    w.postMessage({ audio, model }, [audio.buffer]);
+  });
+}
+async function driveUpload(file) {
+  if (file.size > 20 * 1048576) throw new Error("Datei zu groß für Google Drive (max. 20 MB).");
+  const b64 = await new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(String(r.result).split(",")[1] || ""); r.onerror = () => rej(new Error("Datei nicht lesbar")); r.readAsDataURL(file); });
+  const j = await LW.toolsRaw("listenupload", { name: file.name, mime: file.type || "audio/mpeg", data: b64 }, 240000);
+  return j;
+}
+let MP3UP = null;
+$("mp3UpBtn").onclick = () => { $("mp3Box").hidden = !$("mp3Box").hidden; if (!$("mp3Box").hidden) $("mp3Box").scrollIntoView({ behavior: "smooth", block: "center" }); };
+$("mp3Go").onclick = async () => {
+  formErr(""); const file = $("mp3File").files[0];
+  if (!file) { formErr("Bitte zuerst eine MP3- oder Audiodatei auswählen."); return; }
+  const model = (document.querySelector('input[name="asrM"]:checked') || {}).value || "Xenova/whisper-base.en";
+  $("mp3Go").disabled = true; $("mp3TxBox").hidden = true;
+  MP3UP = null;
+  if ($("mp3Drive").checked) MP3UP = { file: file.name, p: driveUpload(file).catch(e => ({ ok: false, error: e.message })) };
+  try {
+    const out = await transcribe(file, model);
+    const segs = (out.chunks || []).map(c => ({ ts: Math.round((c.timestamp && c.timestamp[0]) || 0), text: c.text }));
+    const lines = segs.length ? mergeSegs(segs) : [{ speaker: "", text: String(out.text || "").trim(), ts: 0 }];
+    $("mp3Tx").value = lines.map(t => "[" + mmss(t.ts || 0) + "] " + t.text).join("\n\n");
+    $("mp3TxBox").hidden = false; $("mp3Tx").focus();
+    MP3MEM.cur = { url: URL.createObjectURL(file), name: file.name };
+    toast("✅ Fertig umgewandelt – bitte kurz prüfen");
+  } catch (e) { formErr("Umwandlung fehlgeschlagen: " + e.message + " – Tipp: Chrome oder Edge am PC verwenden, oder das Transkript unter „📎 Eigene Aufnahme“ einfügen."); }
+  $("mp3Go").disabled = false;
+};
+$("mp3Make").onclick = async () => {
+  formErr(""); const raw = $("mp3Tx").value;
+  const script = parseTimed(raw) || splitTranscript(raw);
+  if (script.map(t => t.text).join(" ").split(/\s+/).length < 40) { formErr("Das Transkript ist zu kurz."); return; }
+  const title = $("mp3Title").value.trim() || ($("mp3File").files[0] ? $("mp3File").files[0].name.replace(/\.[^.]+$/, "").replace(/[_-]+/g, " ") : "") || F.topic || "Listening comprehension";
+  let link = "", driveId = "";
+  if (MP3UP) { busy("MP3 wird in Google Drive gespeichert …", "für Link + QR-Code auf dem Blatt"); const j = await MP3UP.p; busy();
+    if (j && j.ok && j.id) { driveId = j.id; link = "https://drive.google.com/file/d/" + j.id + "/view"; if (j.shared === false) toast("⚠️ In Drive gespeichert, aber Freigabe per Link ist in deinem Konto gesperrt."); }
+    else toast("⚠️ Google Drive: " + ((j && j.error) === "unknown action" ? "Apps Script ist noch nicht aktualisiert" : (j && j.error) || "Hochladen fehlgeschlagen") + " – Arbeitsblatt ohne QR-Code."); }
+  const set = { id: "s" + Date.now().toString(36), at: Date.now(), title, situation: "", intro_de: "", level: F.level, minutes: F.minutes, speakers: [], script,
+    source: { name: "eigene MP3", url: link, title, mp3: true, drive: driveId }, link, form: Object.assign({}, F) };
+  if (MP3MEM.cur) MP3MEM[set.id] = MP3MEM.cur.url;
+  await makeTasks(set);
+};
 
 /* ---------- YouTube (nur abspielen/verlinken, kein Download) ---------- */
 function ytId(u) { const m = String(u || "").match(/(?:youtube\.com\/(?:watch\?(?:[^#]*&)?v=|embed\/|shorts\/|live\/)|youtu\.be\/)([\w-]{11})/); return m ? m[1] : ""; }
@@ -432,7 +561,7 @@ function showFound(list) {
     const txc = tx.replace(/^\s*\d{1,2}:\d{2}(:\d{2})?\s*$/gm, "").replace(/^\s*\d{1,2}:\d{2}(:\d{2})?\s+/gm, "").trim();
     if (txc.split(/\s+/).length < 40) return toast("Bitte das Transkript einfügen (mindestens ein paar Sätze).");
     const set = { id: "s" + Date.now().toString(36), at: Date.now(), title: r.title || F.topic, situation: "", intro_de: r.summary_de || "", level: F.level, minutes: r.minutes || F.minutes,
-      speakers: [], script: splitTranscript(txc.replace(/\n{2,}/g, "\n")), source: { name: r._id ? (r.channel ? "YouTube · " + r.channel : "YouTube") : (r.source || ""), url: r._id ? ytUrl(r._id, r._st) : safeUrl(r.url), title: r.title || "", start: r._st || 0, end: r._en || 0 }, form: Object.assign({}, F) };
+      speakers: [], script: parseTimed(tx) || splitTranscript(txc.replace(/\n{2,}/g, "\n")), source: { name: r._id ? (r.channel ? "YouTube · " + r.channel : "YouTube") : (r.source || ""), url: r._id ? ytUrl(r._id, r._st) : safeUrl(r.url), title: r.title || "", start: r._st || 0, end: r._en || 0 }, form: Object.assign({}, F) };
     if (r._id) set.link = set.source.url;
     await makeTasks(set);
   };
@@ -441,6 +570,8 @@ function showFound(list) {
 const safeUrl = u => /^https?:\/\//i.test(String(u || "")) ? String(u) : "#";
 function splitTranscript(t) {
   const out = []; t.split(/\n+/).map(x => x.trim()).filter(Boolean).forEach(line => {
+    const tm = line.match(/^\[(\d{1,2}(?::\d{2}){1,2})\]\s*(.*)$/); let ts;
+    if (tm) { ts = secs(tm[1]); line = tm[2]; if (!line) return; out.push({ speaker: "", text: line, ts }); return; }
     const m = line.match(/^([A-Z][A-Za-z .'-]{1,24}):\s+(.+)$/); if (m) out.push({ speaker: m[1].trim(), text: m[2] }); else if (out.length && !out[out.length - 1].speaker) out[out.length - 1].text += " " + line; else out.push({ speaker: "", text: line });
   }); return out;
 }
@@ -466,7 +597,7 @@ async function makeTasks(set) {
   busy(exam ? "Klausur wird erstellt …" : "Arbeitsblatt wird erstellt …", exam ? "Aufgaben im Prüfungsformat, Punkte und Erwartungshorizont (ca. 30–60 Sekunden)" : "Aufgaben, Punkte, Lösungen und Vokabelhilfe (ca. 20–40 Sekunden)");
   try {
     if (exam) {
-      const j = await call("listentasks", { exam: true, transcript: plain(set), title: set.title, level: f.level, total: f.total, audience: (AUD[f.aud] || AUD.bs), field: f.field }, 180000);
+      const j = await call("listentasks", { exam: true, formats: (f.exfmt && f.exfmt.length ? f.exfmt : F.exfmt), transcript: plain(set), title: set.title, level: f.level, total: f.total, audience: (AUD[f.aud] || AUD.bs), field: f.field }, 180000);
       set.mode = "exam"; set.exam = { title: j.title || set.title, before: j.before || "", items: j.items || [], marking: j.marking || "" }; set.total = j.total;
       if (!set.link && set.source && set.source.url && set.source.url !== "#") set.link = set.source.url;
       CUR = set; edited = null; openStudio(); busy(); return;
@@ -478,7 +609,24 @@ async function makeTasks(set) {
   } catch (e) { formErr(e.message === "unknown action" ? "Dein Apps Script ist noch nicht aktualisiert – siehe „So geht's“ (Schritt 1)." : "Das Arbeitsblatt konnte nicht erstellt werden: " + e.message); if (set.script && set.script.length) { CUR = set; openStudio(); } }
   busy();
 }
-const plain = s => (s.script || []).map(t => (t.speaker ? t.speaker + ": " : "") + t.text).join("\n");
+const tsTag = t => t.ts != null && t.ts !== "" ? "[" + mmss(+t.ts) + "] " : "";
+const plain = s => (s.script || []).map(t => tsTag(t) + (t.speaker ? t.speaker + ": " : "") + t.text).join("\n");
+/* YouTube-/Whisper-Transkripte mit Zeitstempeln → Absätze mit Startzeit */
+function mergeSegs(segs) {
+  const out = []; let cur = null;
+  segs.forEach(g => { const tx = String(g.text || "").replace(/\s+/g, " ").trim(); if (!tx) return;
+    if (cur && !(/[.!?]["'’”)\]]?$/.test(cur.text) && cur.text.length >= 160) && cur.text.length < 420) cur.text += " " + tx;
+    else { cur = { speaker: "", text: tx, ts: g.ts != null ? g.ts : (cur ? cur.ts : 0) }; out.push(cur); } });
+  return out;
+}
+function parseTimed(tx) {
+  const segs = []; let ts = null, any = false;
+  String(tx).split(/\n/).map(x => x.trim()).filter(Boolean).forEach(l => {
+    let m = l.match(/^\[?(\d{1,2}(?::\d{2}){1,2})\]?$/); if (m) { ts = secs(m[1]); any = true; return; }
+    m = l.match(/^\[?(\d{1,2}(?::\d{2}){1,2})\]?\s+(.+)$/); if (m) { segs.push({ ts: secs(m[1]), text: m[2] }); any = true; ts = null; return; }
+    segs.push({ ts, text: l }); ts = null; });
+  return any ? mergeSegs(segs) : null;
+}
 function prepareMatch(set) {
   (set.tasks || []).forEach(t => { if (t.type !== "match" || !t.items) return; const n = t.items.length, p = [...Array(n).keys()];
     for (let i = n - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [p[i], p[j]] = [p[j], p[i]]; } if (n > 1 && p.every((v, i) => v === i)) [p[0], p[1]] = [p[1], p[0]]; t.order = p; });
@@ -491,13 +639,18 @@ function openStudio() {
   $("srcBox").hidden = !(CUR.source && CUR.source.url); if (CUR.source && CUR.source.url) $("srcLink").href = CUR.source.url;
   { const id = CUR.source ? ytId(CUR.source.url) : "", st = id ? (CUR.source.start || ytT(CUR.source.url)) : 0, en = id ? (CUR.source.end || 0) : 0;
     $("ytBox").innerHTML = id ? ytEmbed(id, st, en) + (st || en ? `<p class="ythint">✂️ Spielt nur den Ausschnitt ${mmss(st)}–${en ? mmss(en) : "Ende"}. Nur hören statt sehen: Beamer kurz ausschalten.</p>` : `<p class="ythint">Nur hören statt sehen: Beamer kurz ausschalten.</p>`) : ""; }
+  { const loc = CUR.source && CUR.source.mp3 ? MP3MEM[CUR.id] : "", a = $("srcAudio"), dr = CUR.source && CUR.source.drive;
+    if (loc) { a.src = loc; a.hidden = false; } else { a.removeAttribute("src"); a.hidden = true; }
+    if (CUR.source && CUR.source.mp3) $("srcBox").hidden = !(loc || dr);
+    $("drvBox").innerHTML = !loc && dr ? `<div class="yt" style="aspect-ratio:auto;height:90px;background:#fff"><iframe src="https://drive.google.com/file/d/${encodeURIComponent(dr)}/preview" allow="autoplay"></iframe></div>` : "";
+    if (CUR.source && CUR.source.mp3) $("srcLink").hidden = !CUR.source.url; else $("srcLink").hidden = false; }
   $("ttsBox").hidden = !!CUR.source; $("newScript").hidden = !!CUR.source;
   $("exBar").hidden = CUR.mode !== "exam";
   if (CUR.mode === "exam") { $("exVer").value = CUR.version || ""; $("exLink").value = CUR.link || ""; $("exImgDel").hidden = !CUR.img; }
   resetMp3(); drawLines(); drawVoices(); drawSheet(); stopSpeak();
   $("studio").scrollIntoView({ behavior: "smooth", block: "start" });
 }
-function drawLines() { $("lines").innerHTML = (CUR.script || []).map((t, i) => `<div class="ln" data-i="${i}">${t.speaker ? `<b>${esc(t.speaker)}:</b> ` : ""}${esc(t.text)}</div>`).join(""); }
+function drawLines() { $("lines").innerHTML = (CUR.script || []).map((t, i) => `<div class="ln" data-i="${i}">${t.ts != null && t.ts !== "" ? `<span class="ts">${mmss(+t.ts)}</span>` : ""}${t.speaker ? `<b>${esc(t.speaker)}:</b> ` : ""}${esc(t.text)}</div>`).join(""); }
 $("editScript").onclick = () => {
   const box = $("lines"); if (box.querySelector("textarea")) return;
   box.innerHTML = `<textarea id="scriptEd" style="min-height:300px">${esc(plain(CUR))}</textarea><div class="prow" style="margin-top:8px"><button class="btn sm p" id="seOk">✓ Übernehmen & Aufgaben neu</button><button class="btn sm" id="seCancel">Abbrechen</button></div>`;
@@ -572,7 +725,7 @@ function keyHtml(s) {
   return h + `<div class="foot">Herrn Jaegers Lerngalaxie · Listening Studio</div>`;
 }
 function trHtml(s) {
-  return headHtml(s, "Transkript") + `<div class="tr">${(s.script || []).map(t => `<p>${t.speaker ? `<b>${esc(t.speaker)}:</b> ` : ""}${esc(t.text)}</p>`).join("")}</div>` +
+  return headHtml(s, "Transkript") + `<div class="tr">${(s.script || []).map(t => `<p>${t.ts != null && t.ts !== "" ? `<span class="ts">[${mmss(+t.ts)}]</span>` : ""}${t.speaker ? `<b>${esc(t.speaker)}:</b> ` : ""}${esc(t.text)}</p>`).join("")}</div>` +
     (s.source ? `<p style="font-size:12px;color:#666">Quelle: ${esc(s.source.name)} – ${esc(s.source.url)}</p>` : "") + `<div class="foot">Herrn Jaegers Lerngalaxie · Listening Studio</div>`;
 }
 /* ---------- Klausur im Prüfungsformat ---------- */
@@ -585,6 +738,36 @@ const exSub = s => `Listening Comprehension ${esc(s.level || (s.form || F).level
 const exFoot = s => `${(s.exam && s.exam.title) || s.title || ""} Listening Comprehension ${s.level || (s.form || F).level}`;
 const GAP = '<span class="ex-gl"></span>';
 const ptsTxt = p => `(${p} point${p === 1 ? "" : "s"})`;
+const LN = n => `<div class="ex-ln"></div>`.repeat(Math.max(1, Math.min(10, +n || 2)));
+const gapTx = x => esc(x || "").replace(/_{2,}/g, GAP);
+function exBody(t) {
+  switch (t.type) {
+    case "mc": case "gist": return `<p class="ex-q">${esc(t.q)}</p><ul class="ex-op">${(t.options || []).map((o, i) => `<li>☐ ${L[i]} ${esc(o)}</li>`).join("")}</ul>`;
+    case "gap": case "num": return `<p class="ex-q ex-gap">${gapTx(t.text)}</p>`;
+    case "tfj": return `<p class="ex-q">${esc(t.s)}</p><p class="ex-tfc">☐ True &nbsp;&nbsp; ☐ False</p>${LN(1)}`;
+    case "tfu": return `<table class="ex-tf">${(t.statements || []).map((x, i) => `<tr><td>${"abcdefgh"[i]}) ${esc(x.s)}</td><td class="tf">True / False</td></tr>`).join("")}</table>`;
+    case "list": { const n = (t.answers || []).length || 3; return `<p class="ex-q">${esc(t.prompt || "")}</p><p class="ex-q ex-gap">${Array.from({ length: n }, (_, i) => `${i + 1}. ${GAP}`).join(" &nbsp; ")}</p>`; }
+    case "open": return `<p class="ex-q">${esc(t.prompt || "")}</p>${LN(t.lines || 3)}`;
+    case "order": return `<table class="ex-ord">${(t.steps || []).map(x => `<tr><td class="bx"></td><td>${esc(x.text)}</td></tr>`).join("")}</table>`;
+    case "flow": return `<div class="ex-flow">${(t.boxes || []).map((x, i, a) => `<div class="ex-fb">${gapTx(x.text)}</div>${i < a.length - 1 ? '<div class="ex-fa">▼</div>' : ""}`).join("")}</div>`;
+    case "head": return `<ul class="ex-hl">${(t.headings || []).map((x, i) => `<li><b>${L[i]}</b> &nbsp;${esc(x)}</li>`).join("")}</ul><table class="ex-pt">${(t.parts || []).map(x => `<tr><td>${esc(x.label)}</td><td class="lt"></td></tr>`).join("")}</table>`;
+    case "med": return `<div class="ex-med">${esc(t.situation_de || "")}</div><p class="ex-q"><b>${esc(t.task_de || "")}</b></p>${LN(t.lines || 6)}`;
+    default: return `<table class="ex-nt">${(t.rows || []).map(r => `<tr><td class="lb">${esc(r.label)}</td><td></td></tr>`).join("")}</table>`;
+  }
+}
+function exAns(t) {
+  const TF = a => /^t/i.test(a) ? "True" : "False";
+  switch (t.type) {
+    case "mc": case "gist": return t.key || (L[t.answer] || "?") + ". " + ((t.options || [])[t.answer] || "");
+    case "gap": case "num": case "list": return t.key || (t.answers || []).join("; ");
+    case "tfj": return t.key || TF(t.answer) + " – " + (t.why || "");
+    case "tfu": return (t.statements || []).map((x, i) => `${"abcdefgh"[i]}) ${TF(x.answer)}`).join(", ") + (t.key && !/^[a-h]\)/.test(t.key) ? " · " + t.key : "");
+    case "order": return "Correct numbers (top to bottom): " + (t.steps || []).map(x => x.pos).join(" – ") + (t.key ? " · " + t.key : "");
+    case "flow": return t.key || (t.boxes || []).filter(x => x.answer).map(x => x.answer).join("; ");
+    case "head": return (t.parts || []).map(x => `${x.label.replace(/\s*\(.*$/, "")} → ${L[x.answer] || "?"}`).join("; ") + (t.key ? " · " + t.key : "");
+    default: return t.key || (t.rows || []).map(r => r.answer).join("; ");
+  }
+}
 function examHtml(s) {
   const e = s.exam || {}, items = e.items || [], total = items.reduce((a, t) => a + tpts(t), 0) || s.total;
   let h = `<h1 class="ex-t">${esc(e.title || s.title)}</h1><div class="ex-st">${exSub(s)}</div>`;
@@ -595,11 +778,9 @@ function examHtml(s) {
   h += `<p class="ex-tot">Total: _____ / ${total} points.</p><div class="ex-h2">Tasks</div>`;
   items.forEach((t, n) => {
     const p = tpts(t);
-    h += `<div class="ex-it"><p class="ex-ih">${n + 1}. ${esc(t.heading || ({ mc: "Tick the best answer.", gap: "Fill in the missing words.", notes: "Complete the notes." }[t.type] || ""))}</p>`;
+    h += `<div class="ex-it"><p class="ex-ih">${n + 1}. ${esc(t.heading || ({ mc: "Tick the correct answer.", gist: "Tick the correct answer.", gap: "Fill in the missing words.", num: "Fill in the missing information.", notes: "Complete the notes.", list: "Complete the notes.", open: "Take notes. Write short phrases.", med: "Mediation" }[t.type] || ""))}</p>`;
     h += `<p class="ex-in">${esc(t.instruction || "")} ${ptsTxt(p)}</p>`;
-    if (t.type === "mc") h += `<p class="ex-q">${esc(t.q)}</p><ul class="ex-op">${(t.options || []).map((o, i) => `<li>☐ ${L[i]} ${esc(o)}</li>`).join("")}</ul>`;
-    else if (t.type === "gap") h += `<p class="ex-q ex-gap">${esc(t.text || "").replace(/_{2,}/g, GAP)}</p>`;
-    else h += `<table class="ex-nt">${(t.rows || []).map(r => `<tr><td class="lb">${esc(r.label)}</td><td></td></tr>`).join("")}</table>`;
+    h += exBody(t);
     h += `</div>`;
   });
   if (e.marking) h += `<p class="ex-mk">${esc(e.marking)}${/total/i.test(e.marking) ? "" : ` Total: ${total} points.`}</p>`;
@@ -607,7 +788,7 @@ function examHtml(s) {
 }
 function examKeyHtml(s) {
   const e = s.exam || {}, items = e.items || [], total = items.reduce((a, t) => a + tpts(t), 0) || s.total;
-  const ans = t => t.key || (t.type === "mc" ? (L[t.answer] || "?") + ". " + ((t.options || [])[t.answer] || "") : t.type === "gap" ? (t.answers || []).join("; ") : (t.rows || []).map(r => r.answer).join("; "));
+  const ans = exAns;
   return `<h1 class="ex-t" style="font-size:24px">${esc(e.title || s.title)}</h1><div class="ex-st">${exSub(s)} · Answer key</div>
     <table class="ex-key"><tr><th>No.</th><th>Answer and marking guidance</th><th>Transcript point</th></tr>
     ${items.map((t, n) => `<tr><td class="no">${n + 1}</td><td>${esc(ans(t))} <span class="ex-pts">(${tpts(t)} P.)</span></td><td class="tp">${esc(t.tp || "")}</td></tr>`).join("")}</table>
@@ -705,7 +886,8 @@ function stopSpeak(done) {
 }
 $("play").onclick = () => {
   if (!CUR) return;
-  if (CUR.source) { window.open(CUR.source.url, "_blank", "noopener"); return; }
+  if (CUR.source && !$("srcAudio").hidden) { const a = $("srcAudio"); if (a.paused) a.play(); else a.pause(); return; }
+  if (CUR.source) { if (CUR.source.url) window.open(CUR.source.url, "_blank", "noopener"); return; }
   if (!synth) return toast("Dieser Browser kann nicht vorlesen.");
   if (speaking) { speaking = false; synth.cancel(); clearInterval(tick); $("player").classList.remove("playing"); $("play").textContent = "▶ Weiter"; return; }
   speaking = true; $("player").classList.add("playing"); $("play").textContent = "⏸ Pause";
@@ -776,6 +958,8 @@ const HELP = `<h3>So entsteht ein Hörverstehen</h3>
 <ol><li><b>Einstellungen:</b> Thema, Klasse, Niveau (A1–C2), Länge, Sprechrollen, Akzent, Aufgabentypen und Gesamtpunkte wählen.</li>
 <li><b>Echte Aufnahme suchen:</b> Die KI sucht passende, frei verfügbare Aufnahmen (z. B. BBC Learning English, VOA, British Council). Anhören/Herunterladen beim Anbieter, dann „📝 Arbeitsblatt dazu“ → Transkript von der Seite kopieren und einfügen.</li>
 <li><b>▶️ YouTube mit durchsuchen:</b> Haken neben „Echte Aufnahme suchen“ setzen. Dann schlägt die KI auch passende YouTube-Videos vor (bevorzugt Lern-Kanäle) – bei längeren Videos mit passendem Ausschnitt. Abgespielt wird direkt im Studio über den YouTube-Player, der Link bzw. QR-Code auf dem Blatt startet genau beim Ausschnitt. Ein Herunterladen der Tonspur gibt es bewusst nicht (YouTube erlaubt das nicht) – für reines Hörverstehen einfach den Beamer ausschalten.</li>
+<li><b>🎵 Eigene MP3 hochladen:</b> Datei wählen → „In Text umwandeln“. Die Umwandlung läuft kostenlos direkt im Browser (beim ersten Mal wird einmalig ein Spracherkennungs-Modell geladen). Transkript kurz prüfen → „Aufgaben erstellen“. Mit Haken bei „Google Drive“ landet die MP3 in deinem Drive-Ordner „Lerngalaxie – Listening Studio Audio“ – dann gibt es Link + QR-Code auf dem Blatt (kostenlos, nutzt deinen normalen Drive-Speicher).</li>
+<li><b>Aufgabenformate der Klausur:</b> Im Format „Klausur“ die gewünschten Formate anklicken (Multiple Choice, Lückentext, Zahlen, True/False mit Begründung oder zum Unterstreichen, Notizen-Tabelle, Aufzählung, offene Notizen, Reihenfolge, Flussdiagramm, Überschriften, Absicht/Haltung, Mediation auf Deutsch). Die KI wechselt sie in der angeklickten Reihenfolge ab. Hat das Transkript Zeitstempel, stehen sie im Erwartungshorizont bei der Transkriptstelle.</li>
 <li><b>…oder eigenen Hörtext erstellen:</b> Die KI schreibt einen neuen, passenden Hörtext und direkt das Arbeitsblatt dazu.</li>
 <li><b>Fertig:</b> Arbeitsblatt, Lösung mit Punkten, Notenschlüssel (Oberstufe: Notenpunkte, sonst Noten 1–6) und Transkript. „✏️ Direkt bearbeiten“ ändert Texte vor dem Drucken. „🖨️ Drucken / PDF“ oder „📄 Word“.</li>
 <li><b>🎓 Klausur:</b> Unter „Format“ auf „Klausur (Prüfungsformat)“ stellen. Dann entstehen nummerierte Aufgaben im Wechsel Ankreuzen · Lückentext · Notizen-Tabelle mit Punkten, Namenszeile, „Before you listen“ und ein Erwartungshorizont (Lösung, Bewertungshinweis, Transkriptstelle) samt Notenschlüssel. Im Studio oben: Version (A/B …), Link zur Aufnahme (wird als Link + QR-Code gedruckt) und optional ein Titelbild. Für YouTube-Videos & Co.: „📎 Eigene Aufnahme“ → Link und Transkript einfügen.</li>

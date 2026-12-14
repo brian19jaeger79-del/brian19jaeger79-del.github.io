@@ -55,6 +55,7 @@ function doPost(e) {
     if (a === "listentasks") return out_(b.exam ? listenExam_(b) : listenTasks_(b));
     if (a === "audiofind") return out_(audioFind_(b));
     if (a === "tts") return out_(tts_(b));
+    if (a === "listenupload") return out_(listenUpload_(b));
     if (a === "ai") return out_(aiRelay_(b));
     if (a === "ping") return out_({ ok: true, ai: true, v: 3 });
     return out_({ ok: false, error: "unknown action" });
@@ -679,4 +680,27 @@ function tts_(b) {
     bytes = bytes.concat(Utilities.base64Decode(j.audioContent));
   }
   return { ok: true, mp3: Utilities.base64Encode(bytes) };
+}
+/* Listening Studio: eigene MP3 in Google Drive ablegen (für Link + QR-Code auf dem Arbeitsblatt) */
+var LS_MAX_MB = 20, LS_DAY_LIMIT = 40;
+function listenFolder_() {
+  var p = PropertiesService.getScriptProperties(), id = p.getProperty("LS_FOLDER"), f = null;
+  if (id) { try { f = DriveApp.getFolderById(id); } catch (e) { f = null; } }
+  if (!f) { f = DriveApp.createFolder("Lerngalaxie – Listening Studio Audio"); p.setProperty("LS_FOLDER", f.getId()); }
+  return f;
+}
+function listenUpload_(b) {
+  var p = PropertiesService.getScriptProperties(), k = "LS_UP_" + Utilities.formatDate(new Date(), "Europe/Berlin", "yyyyMMdd"), n = Number(p.getProperty(k) || 0);
+  if (n >= LS_DAY_LIMIT) return { ok: false, error: "Heute wurden schon " + LS_DAY_LIMIT + " Audiodateien hochgeladen – bitte morgen wieder." };
+  var bytes = Utilities.base64Decode(String(b.data || ""));
+  if (!bytes.length) return { ok: false, error: "Leere Datei" };
+  if (bytes.length > LS_MAX_MB * 1048576) return { ok: false, error: "Datei zu groß (max. " + LS_MAX_MB + " MB)." };
+  var mime = String(b.mime || "").slice(0, 60); if (!/^audio\//.test(mime)) mime = "audio/mpeg";
+  var name = String(b.name || "hoertext.mp3").replace(/[\\\/:*?"<>|]+/g, "").slice(0, 120) || "hoertext.mp3", f;
+  try { f = listenFolder_().createFile(Utilities.newBlob(bytes, mime, name)); }
+  catch (err) { if (/ermission|Berechtigung|authoriz|DriveApp/i.test(String(err))) return { ok: false, error: "Google Drive ist noch nicht freigegeben (im Apps Script einmal „driveEinrichten“ ausführen)." }; throw err; }
+  f.setDescription("Listening Studio");
+  var shared = true; try { f.setSharing(DriveApp.Access.ANYONE_WITH_LINK, DriveApp.Permission.VIEW); } catch (e) { shared = false; }
+  p.setProperty(k, String(n + 1));
+  return { ok: true, id: f.getId(), shared: shared };
 }
