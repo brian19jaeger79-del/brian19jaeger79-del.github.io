@@ -179,7 +179,10 @@
 .favlist span{display:inline-flex;align-items:center;gap:6px;background:#fff3e0;border:1px solid #f0d9b5;border-radius:99px;padding:4px 6px 4px 12px;font-size:14.5px}
 .favlist button{border:0;background:#fff;border-radius:50%;width:22px;height:22px;cursor:pointer;font-size:12px;color:#7a4f1c}
 @media (prefers-reduced-motion:reduce){.flip,.qcard,.sheet,.fin,.sky i,.cont::after,.rocket{animation:none!important;transition:none!important}}
-@media(max-width:600px){.hero2{grid-template-columns:1fr}.mascot{display:none}.cont .btn{margin-left:0;width:100%}.wl div{grid-template-columns:auto 1fr;}.wl div .lvl{display:none}.match .opt{font-size:15px}}
+.pkbar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:4px 0 6px}
+.pkbar .testb{margin-left:auto;box-shadow:0 6px 16px rgba(185,135,79,.35)}
+.btn.homeb{background:#2f6fdb;color:#fff;box-shadow:0 6px 16px rgba(47,111,219,.3)}.btn.homeb:hover{background:#255cc0}
+@media(max-width:600px){.hero2{grid-template-columns:1fr}.mascot{display:none}.cont .btn{margin-left:0;width:100%}.pkbar .testb{margin-left:0;width:100%}.wl div{grid-template-columns:auto 1fr;}.wl div .lvl{display:none}.match .opt{font-size:15px}}
 </style>
 </head>
 <body>
@@ -230,11 +233,11 @@
   <section id="vPack" hidden>
     <h1 id="pkTitle"></h1>
     <p class="lede" id="pkSub"></p>
-    <div class="row" style="margin-bottom:6px">
-      <button class="btn gold" type="button" id="pkTest">📝 Vokabeltest zum ganzen Thema</button>
+    <div class="pkbar">
+      <button class="btn homeb" type="button" id="pkHome">← alle Themen</button>
       <button class="btn ghost" type="button" id="pkWeak" hidden>🔁 Schwache Wörter üben</button>
       <button class="btn ghost" type="button" id="pkListen">🎧 Hör-Training</button>
-      <button class="btn ghost" type="button" id="pkHome">← alle Themen</button>
+      <button class="btn gold testb" type="button" id="pkTest">📝 Vokabeltest zum ganzen Thema</button>
     </div>
     <div class="dirbar"><b>Lernrichtung:</b><span class="chips dirChips" style="margin:0"></span></div>
     <div class="box"><div class="route" id="route"></div></div>
