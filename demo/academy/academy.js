@@ -1,6 +1,6 @@
 /* Galaxy Academy – gemeinsame Helfer für die Seiten der Lernenden
    Einbinden nach /lib/tools-config.js und /lib/lw-kit.js:
-   <script src="/demo/academy/academy.js"></script>
+   <script src="/academy/academy.js"></script>
    - merkt sich, dass dieses Gerät die Academy nutzt (Zurück-Knöpfe in Räumen führen dann hierher)
    - Tageslimit für KI-Anfragen pro Gerät (Kostenbremse; zusätzlich gilt das Tageslimit im Google-Script)
    - KI-Aufruf über die Aktion "ai" des Werkzeuge-Scripts */
@@ -13,9 +13,10 @@
 
   const ACA = (window.ACA = {});
   /* Kontingente pro Gerät und Tag */
-  ACA.LIMITS = { listen: 3, feedback: 12 };
+  ACA.LIMITS = { listen: 3, feedback: 12, vocab: 4 };
   ACA.left = (kind) => Math.max(0, (ACA.LIMITS[kind] || 0) - get("aca-q-" + kind));
   ACA.take = (kind) => {
+    if (ACA.left(kind) <= 0 && kind === "vocab") throw new Error("Für heute sind alle " + ACA.LIMITS.vocab + " KI-Wortlisten auf diesem Gerät verbraucht. Morgen geht es weiter! (Daily limit reached.)");
     if (ACA.left(kind) <= 0) throw new Error(kind === "listen"
       ? "Für heute sind alle " + ACA.LIMITS.listen + " Hörtexte auf diesem Gerät verbraucht. Morgen geht es weiter! (Daily limit reached.)"
       : "Für heute sind alle " + ACA.LIMITS.feedback + " KI-Rückmeldungen auf diesem Gerät verbraucht. Morgen geht es weiter! (Daily limit reached.)");

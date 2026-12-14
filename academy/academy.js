@@ -13,9 +13,10 @@
 
   const ACA = (window.ACA = {});
   /* Kontingente pro Gerät und Tag */
-  ACA.LIMITS = { listen: 3, feedback: 12 };
+  ACA.LIMITS = { listen: 3, feedback: 12, vocab: 4 };
   ACA.left = (kind) => Math.max(0, (ACA.LIMITS[kind] || 0) - get("aca-q-" + kind));
   ACA.take = (kind) => {
+    if (ACA.left(kind) <= 0 && kind === "vocab") throw new Error("Für heute sind alle " + ACA.LIMITS.vocab + " KI-Wortlisten auf diesem Gerät verbraucht. Morgen geht es weiter! (Daily limit reached.)");
     if (ACA.left(kind) <= 0) throw new Error(kind === "listen"
       ? "Für heute sind alle " + ACA.LIMITS.listen + " Hörtexte auf diesem Gerät verbraucht. Morgen geht es weiter! (Daily limit reached.)"
       : "Für heute sind alle " + ACA.LIMITS.feedback + " KI-Rückmeldungen auf diesem Gerät verbraucht. Morgen geht es weiter! (Daily limit reached.)");

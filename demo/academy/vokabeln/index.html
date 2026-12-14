@@ -1,0 +1,704 @@
+<!DOCTYPE html>
+<html lang="de">
+<head><script src="/warp-in.js?v=6"></script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Vocab Voyager · Galaxy Academy</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght,SOFT@9..144,600;9..144,700,100&family=Nunito+Sans:opsz,wght@6..12,400;6..12,700;6..12,800;6..12,900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/academy/academy.css?v=1">
+<style>
+/* VOICE: motivierend wie eine Sprach-App, aber ruhig – „Mission complete!“
+   IDEA: jede Vokabel-Einheit ist ein Planet auf deiner Route; Lektionen, Wiederholung, Test mit Note
+   COLOUR/TYPE: Academy-Look (hell, Bronze, Navy), dazu frisches Grün/Rot für richtig/falsch */
+.stats{display:flex;gap:8px;flex-wrap:wrap}
+.stat{display:inline-flex;align-items:center;gap:6px;background:rgba(255,255,255,.88);border:1px solid rgba(22,40,74,.1);border-radius:99px;padding:7px 13px;font-weight:900;font-size:15px;color:var(--navy)}
+.stat .bar{width:60px;height:8px;border-radius:9px;background:#eadfcc;overflow:hidden}
+.stat .bar i{display:block;height:100%;background:linear-gradient(90deg,#f2c58a,#b9874f);border-radius:9px}
+.hero2{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:18px;align-items:center}
+.mascot{font-size:64px;animation:flo 4s ease-in-out infinite;filter:drop-shadow(0 10px 14px rgba(22,40,74,.2))}
+@keyframes flo{50%{transform:translateY(-10px) rotate(6deg)}}
+.cont{display:flex;gap:14px;align-items:center;flex-wrap:wrap;background:linear-gradient(135deg,#16284a,#2b4677);color:#fff;border-radius:24px;padding:18px 20px;margin:16px 0}
+.cont b{font:700 22px/1.2 var(--serif)}
+.cont span{opacity:.85}
+.cont .btn{margin-left:auto}
+.packs{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px;margin:10px 0 4px}
+.pk{position:relative;text-align:left;border:2px solid transparent;border-radius:20px;padding:14px 16px;background:#fff;cursor:pointer;box-shadow:0 6px 20px rgba(22,40,74,.07);font:inherit;color:inherit;transition:transform .15s,border-color .2s}
+.pk:hover{transform:translateY(-3px);border-color:var(--bronze2)}
+.pk b{display:block;font:900 17px/1.25 var(--f);color:var(--navy)}
+.pk small{color:var(--mut);font-size:14px}
+.pbar{height:9px;border-radius:9px;background:#eee5d6;margin-top:9px;overflow:hidden}
+.pbar i{display:block;height:100%;border-radius:9px;background:linear-gradient(90deg,#7fd3a6,#21915b)}
+.pk .best{position:absolute;top:10px;right:12px;font-size:12.5px;font-weight:900;background:#e7f6ee;color:#174d33;border-radius:99px;padding:2px 8px}
+.gtitle{font:900 15px var(--f);color:var(--mut);margin:18px 0 0;text-transform:uppercase;letter-spacing:.05em}
+.owntools{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0 12px}
+
+/* Route mit Planeten */
+.route{position:relative;display:flex;flex-direction:column;align-items:center;gap:6px;padding:10px 0}
+.node{position:relative;display:flex;flex-direction:column;align-items:center;gap:4px;border:0;background:none;cursor:pointer;font:inherit;color:inherit;padding:4px}
+.node .pl{width:84px;height:84px;border-radius:50%;display:grid;place-items:center;font:700 28px var(--serif);color:#fff;box-shadow:0 8px 0 rgba(0,0,0,.12),0 12px 24px rgba(22,40,74,.15);background:var(--c,#b9c3d6);transition:transform .15s}
+.node:hover .pl{transform:scale(1.06)}
+.node.cur .pl{box-shadow:0 0 0 6px #fff,0 0 0 10px var(--bronze2),0 12px 24px rgba(22,40,74,.2);animation:pulse 2s ease-in-out infinite}
+@keyframes pulse{50%{transform:scale(1.06)}}
+.node small{font-weight:800;color:var(--mut);font-size:13.5px;text-align:center;max-width:180px}
+.node .st{font-size:15px;letter-spacing:1px}
+.link{width:6px;height:22px;border-radius:6px;background:repeating-linear-gradient(#d9cdb8 0 6px,transparent 6px 11px)}
+.unitbox{max-width:520px;margin:0 auto}
+.wl{display:grid;gap:6px;margin-top:10px;max-height:340px;overflow:auto;padding-right:4px}
+.wl div{display:grid;grid-template-columns:auto 1fr 1fr auto;gap:10px;align-items:center;background:var(--soft);border-radius:12px;padding:7px 10px;font-size:15.5px}
+.wl b{color:var(--navy)}
+.lvl{display:inline-flex;gap:2px}.lvl i{width:6px;height:14px;border-radius:3px;background:#ddd3c2}.lvl i.on{background:var(--green)}
+.spk{border:0;background:#fff;border-radius:50%;width:34px;height:34px;cursor:pointer;font-size:16px;box-shadow:0 2px 6px rgba(22,40,74,.12)}
+
+/* Spielfläche (Lektion & Test) */
+#play{position:fixed;inset:0;z-index:50;background:var(--bg);display:flex;flex-direction:column;overflow:auto}
+.ptop{display:flex;align-items:center;gap:12px;padding:14px max(4vw,16px);max-width:820px;width:100%;margin:0 auto}
+.xbtn{border:0;background:none;font-size:26px;cursor:pointer;color:var(--mut);padding:4px 8px}
+.pprog{flex:1;height:16px;border-radius:99px;background:#e9e1d2;overflow:hidden}
+.pprog i{display:block;height:100%;width:0;background:linear-gradient(90deg,#7fd3a6,#21915b);border-radius:99px;transition:width .4s}
+.combo{font-weight:900;color:#d9622b;min-width:56px;text-align:right}
+.stage{flex:1;max-width:720px;width:100%;margin:0 auto;padding:10px max(4vw,16px) 170px}
+.qh{font:900 15px var(--f);color:var(--mut);text-transform:uppercase;letter-spacing:.06em;margin:10px 0 6px}
+.qw{display:flex;align-items:center;gap:12px;flex-wrap:wrap;font:700 clamp(28px,5vw,40px)/1.15 var(--serif);color:var(--navy);margin:0 0 22px}
+.qw .spk{width:46px;height:46px;font-size:22px}
+.opts2{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:10px}
+.opt{border:2px solid var(--line);border-bottom-width:5px;background:#fff;border-radius:18px;padding:16px 16px;font:800 18px var(--f);color:var(--ink);cursor:pointer;text-align:left;transition:transform .1s}
+.opt:hover{border-color:#d8c9ae}.opt:active{transform:translateY(2px)}
+.opt[aria-pressed=true]{border-color:#7fb6ff;background:#eef5ff}
+.opt.right{border-color:#4cc286;background:#e7f6ee}.opt.wrong{border-color:#e98a7e;background:#ffeceb}
+.opt kbd{display:inline-block;min-width:24px;text-align:center;border:1px solid var(--line);border-radius:7px;font:800 12px var(--f);color:var(--mut);margin-right:8px;padding:1px 4px}
+.ans{font-size:22px!important;padding:16px 18px!important;border-radius:18px!important}
+.tiles,.built{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.built{min-height:64px;border-bottom:3px solid var(--line);padding:8px 0 12px;margin-bottom:18px}
+.tile{min-width:46px;height:52px;border:2px solid var(--line);border-bottom-width:5px;border-radius:14px;background:#fff;font:900 22px var(--f);color:var(--navy);cursor:pointer;padding:0 10px}
+.tile[disabled]{opacity:.25;cursor:default}
+.match{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.match .opt{text-align:center;font-size:17px;padding:14px 10px}
+.match .opt.done{opacity:.35;border-color:#4cc286;background:#e7f6ee;pointer-events:none}
+.intro{background:#fff;border-radius:26px;padding:26px;box-shadow:0 10px 30px rgba(22,40,74,.08);text-align:center}
+.intro .new{display:inline-block;background:#ffe7d6;color:#9a4210;font-weight:900;font-size:13px;border-radius:99px;padding:3px 12px;margin-bottom:10px}
+.intro big{display:block;font:700 clamp(34px,6vw,50px)/1.1 var(--serif);color:var(--navy)}
+.intro p{font-size:20px;margin:10px 0 0}
+.intro .ex{font-size:16px;color:var(--mut);font-style:italic}
+.sheet{position:fixed;left:0;right:0;bottom:0;z-index:60;border-top:2px solid var(--line);background:#fff;padding:16px max(4vw,16px) calc(16px + env(safe-area-inset-bottom))}
+.sheet .in{max-width:720px;margin:0 auto;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.sheet .msg{flex:1;min-width:200px}
+.sheet .msg b{display:block;font:900 20px var(--f)}
+.sheet.good{background:#e7f6ee;border-color:#a6dcbf}.sheet.good b{color:#17703f}
+.sheet.typo{background:#fff6e0;border-color:#f0d398}.sheet.typo b{color:#8a5a00}
+.sheet.bad{background:#ffeceb;border-color:#f3b8b0}.sheet.bad b{color:#a3281b}
+.sheet .btn{min-width:160px}
+.sheet .btn.okb{background:#21915b}.sheet .btn.badb{background:#d14b3d}
+.override{border:0;background:none;color:#6d1e16;text-decoration:underline;font:700 14px var(--f);cursor:pointer;padding:0}
+.end{text-align:center;padding-top:20px}
+.end .big{font-size:80px;animation:flo 3s ease-in-out infinite}
+.end h2{font-size:34px}
+.kpis{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin:18px 0}
+.kpi{min-width:130px;border-radius:18px;border:2px solid var(--line);background:#fff;padding:12px 14px}
+.kpi small{display:block;font-weight:900;color:var(--mut);font-size:12.5px;text-transform:uppercase;letter-spacing:.05em}
+.kpi b{font:700 30px/1.1 var(--serif);color:var(--navy)}
+.grade{display:inline-flex;align-items:center;gap:16px;background:linear-gradient(135deg,#16284a,#2b4677);color:#fff;border-radius:22px;padding:16px 24px;margin:6px 0 10px}
+.grade big{font:700 54px/1 var(--serif)}
+.mist{text-align:left;display:grid;gap:6px;margin:12px 0}
+.mist div{background:#fff;border:1px solid var(--line);border-radius:12px;padding:8px 12px;display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.mist s{color:#a3281b}.mist ins{text-decoration:none;color:#17703f;font-weight:900}
+.mist .claim{margin-left:auto;border:1px solid var(--line);background:var(--soft);border-radius:99px;font:800 13px var(--f);padding:3px 10px;cursor:pointer}
+.timer{font-weight:900;color:var(--mut);font-variant-numeric:tabular-nums}
+.confetti{position:fixed;top:-20px;width:10px;height:14px;z-index:80;pointer-events:none;animation:fall linear forwards}
+@keyframes fall{to{transform:translateY(110vh) rotate(720deg)}}
+
+/* Dialoge */
+.dlg{position:fixed;inset:0;z-index:90;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(10,20,40,.5);backdrop-filter:blur(4px)}
+.dlg .box{max-width:640px;width:100%;max-height:92vh;overflow:auto;margin:0}
+.dlg .qrc{width:min(260px,60vw);margin:10px auto}
+.dlg .qrc svg{width:100%;height:auto;display:block}
+.emo{width:70px!important;text-align:center;font-size:24px!important}
+.prev{display:grid;gap:4px;margin-top:10px;max-height:260px;overflow:auto}
+.prev div{display:grid;grid-template-columns:1fr 1fr;gap:10px;background:var(--soft);border-radius:10px;padding:6px 10px;font-size:15px}
+.prev i{grid-column:1/-1;color:var(--mut);font-size:13.5px}
+@media(max-width:600px){.hero2{grid-template-columns:1fr}.mascot{display:none}.cont .btn{margin-left:0;width:100%}.wl div{grid-template-columns:auto 1fr;}.wl div .lvl{display:none}.match .opt{font-size:15px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top"><a class="back" href="/academy/#skills" id="backLink">← Galaxy Academy</a>
+    <div class="stats"><span class="stat" id="stStreak" title="Tage am Stück geübt">🔥 0</span><span class="stat" id="stXp" title="Tagesziel">⭐ 0/30 <span class="bar"><i></i></span></span><span class="stat" id="stWords" title="sicher gelernte Wörter">🧠 0</span><button class="pill" id="sfxBtn" type="button">🔔</button></div></div>
+
+  <!-- ================= START ================= -->
+  <section id="vHome">
+    <div class="hero2"><div>
+      <h1>🛰️ Vocab <em>Voyager</em></h1>
+      <p class="lede">Dein persönliches Vokabeltraining: kurze Lektionen, schlaue Wiederholung und am Ende ein Vokabeltest mit Note. Wähle ein Thema – oder bau dir dein eigenes.</p>
+    </div><div class="mascot" aria-hidden="true">👩‍🚀</div></div>
+
+    <div id="contBox"></div>
+
+    <div class="box">
+      <h2>🌌 Themen</h2>
+      <p class="muted small" style="margin:0">Grüner Balken = so viele Wörter sitzen schon sicher.</p>
+      <div id="packList"></div>
+    </div>
+
+    <div class="box">
+      <h2>✍️ Meine Themen</h2>
+      <p class="muted small" style="margin:0">Eigene Vokabellisten – z. B. aus dem Unterricht, dem Buch oder von deiner Lehrkraft. Sie bleiben auf diesem Gerät gespeichert.</p>
+      <div class="owntools"><button class="btn ghost" type="button" id="newList">📝 Liste eintippen / einfügen</button><button class="btn gold" type="button" id="newAi">🤖 KI erstellt mir eine Liste</button></div>
+      <div class="packs" id="ownList"></div>
+    </div>
+
+    <details class="help"><summary>⚙️ Einstellungen</summary>
+      <label class="lab">Tagesziel</label><div class="chips" id="goalChips"></div>
+      <label class="lab">Vorlesen (Aussprache)</label><div class="chips" id="voiceChips"></div>
+      <p class="muted small">Dein Fortschritt wird nur auf diesem Gerät gespeichert. Auf einem anderen Gerät fängst du neu an.</p>
+    </details>
+  </section>
+
+  <!-- ================= THEMA ================= -->
+  <section id="vPack" hidden>
+    <h1 id="pkTitle"></h1>
+    <p class="lede" id="pkSub"></p>
+    <div class="row" style="margin-bottom:6px">
+      <button class="btn gold" type="button" id="pkTest">📝 Vokabeltest zum ganzen Thema</button>
+      <button class="btn ghost" type="button" id="pkWeak" hidden>🔁 Schwache Wörter üben</button>
+      <button class="btn ghost" type="button" id="pkHome">← alle Themen</button>
+    </div>
+    <div class="box"><div class="route" id="route"></div></div>
+    <details class="help"><summary>🧹 Mehr</summary><div class="row" style="margin-top:8px"><button class="btn ghost" type="button" id="pkReset">Fortschritt in diesem Thema zurücksetzen</button></div></details>
+  </section>
+</div>
+
+<!-- ================= LEKTION / TEST ================= -->
+<div id="play" hidden>
+  <div class="ptop"><button class="xbtn" id="quit" type="button" aria-label="Beenden">✕</button><div class="pprog"><i id="pbar"></i></div><span class="combo" id="combo"></span></div>
+  <div class="stage" id="stage"></div>
+</div>
+<div class="sheet" id="sheet" hidden><div class="in"><div class="msg" id="sheetMsg"></div><button class="btn" id="sheetBtn" type="button">Weiter</button></div></div>
+
+<div class="dlg" id="dlg" hidden><div class="box" id="dlgBox"></div></div>
+
+<script src="/lib/qr.js"></script>
+<script src="/lib/tools-config.js"></script>
+<script src="/lib/lw-kit.js"></script>
+<script src="/academy/academy.js"></script>
+<script src="/academy/vokabeln/packs.js"></script>
+<script>
+{
+const $ = (id) => document.getElementById(id), esc = ACA.esc, S = LW.sfx;
+const UNIT = 12, NEWMAX = 4, GOALS = [20, 50, 100];
+const COLORS = ["#7c8cf0", "#4fb3a9", "#e58f5b", "#b57ad8", "#5aa0e0", "#d9a441", "#66b86a", "#e2768f"];
+const today = () => { const d = new Date(); return Math.floor((d.getTime() - d.getTimezoneOffset() * 6e4) / 864e5); };
+const GAP = [0, 1, 2, 4, 7, 14];
+
+/* ---------- Speicher ---------- */
+const ST = Object.assign({ w: {}, xp: {}, streak: 0, last: -1, goal: 20, voice: "en-GB", lastPk: "", best: {} }, LW.load("aca-voc", {}));
+const save = () => LW.save("aca-voc", ST);
+let OWN = LW.load("aca-voc-own", []);
+const saveOwn = () => LW.save("aca-voc-own", OWN);
+const key = (pk, w) => pk + "|" + w[0];
+const rec = (pk, w) => ST.w[key(pk, w)];
+const box = (pk, w) => (rec(pk, w) || {}).b || 0;
+const seen = (pk, w) => !!rec(pk, w);
+const due = (pk, w) => { const r = rec(pk, w); return r && r.d <= today(); };
+const sure = (pk, w) => box(pk, w) >= 3;
+
+/* ---------- Themen ---------- */
+function pack(id) {
+  if (id === "_due") return { id, label: "🔁 Fällige Wiederholung", w: dueList().map((x) => x.w), mixed: dueList() };
+  if (VOC_PACKS[id]) return Object.assign({ id }, VOC_PACKS[id]);
+  const o = OWN.find((x) => x.id === id); return o ? { id, label: (o.e || "📝") + " " + o.l, w: o.w, own: true } : null;
+}
+const allPackIds = () => Object.keys(VOC_PACKS).concat(OWN.map((o) => o.id));
+function dueList() { const out = [];
+  allPackIds().forEach((id) => { const p = pack(id); p.w.forEach((w) => { const r = rec(id, w); if (r && r.d <= today() && r.b < 5) out.push({ pk: id, w }); }); });
+  return out.sort((a, b) => box(a.pk, a.w) - box(b.pk, b.w)); }
+const units = (p) => { const u = []; for (let i = 0; i < p.w.length; i += UNIT) u.push(p.w.slice(i, i + UNIT)); if (u.length > 1 && u[u.length - 1].length < 5) { const l = u.pop(); u[u.length - 1] = u[u.length - 1].concat(l); } return u; };
+const pct = (id, list) => list.length ? Math.round(100 * list.filter((w) => sure(id, w)).length / list.length) : 0;
+
+/* ---------- Kopfzeile ---------- */
+function stats() {
+  const t = today(), xp = ST.xp[t] || 0;
+  const streak = ST.last >= t - 1 ? ST.streak : 0;
+  $("stStreak").textContent = "🔥 " + streak + (streak === 1 ? " Tag" : " Tage");
+  $("stXp").innerHTML = "⭐ " + xp + "/" + ST.goal + ' <span class="bar"><i style="width:' + Math.min(100, 100 * xp / ST.goal) + '%"></i></span>';
+  $("stWords").textContent = "🧠 " + Object.values(ST.w).filter((r) => r.b >= 3).length + " sicher";
+}
+function addXp(n) {
+  const t = today(); ST.xp[t] = (ST.xp[t] || 0) + n;
+  if (ST.last !== t) { ST.streak = ST.last === t - 1 ? ST.streak + 1 : 1; ST.last = t; }
+  Object.keys(ST.xp).forEach((k) => { if (+k < t - 30) delete ST.xp[k]; });
+  save(); stats();
+}
+const paintSfx = () => { $("sfxBtn").textContent = LW.soundOn ? "🔔" : "🔕"; $("sfxBtn").title = LW.soundOn ? "Ton aus" : "Ton an"; };
+$("sfxBtn").onclick = () => { LW.setSound(!LW.soundOn); paintSfx(); S.pop(); }; paintSfx();
+
+/* ---------- Vorlesen ---------- */
+const canSpeak = () => LW.soundOn && "speechSynthesis" in window;
+const say = (t) => { if (canSpeak()) LW.say(String(t).replace(/\s[–-]\s/g, ", ").replace(/\bsth\b\.?/g, "something").replace(/\bsb\b\.?/g, "somebody"), ST.voice); };
+
+/* ---------- Startseite ---------- */
+function home() {
+  show("vHome"); stats();
+  const d = dueList();
+  let h = "";
+  const lp = ST.lastPk && pack(ST.lastPk);
+  if (d.length) h += `<div class="cont"><div><b>🔁 ${d.length} ${d.length === 1 ? "Wort wartet" : "Wörter warten"} auf Wiederholung</b><br><span>Kurz wiederholen, damit nichts vergessen wird.</span></div><button class="btn gold" type="button" data-go="due">Jetzt wiederholen</button></div>`;
+  else if (lp) h += `<div class="cont"><div><b>▶ Weiter mit ${esc(lp.label)}</b><br><span>${pct(lp.id, lp.w)} % sicher gelernt</span></div><button class="btn gold" type="button" data-go="last">Weiterüben</button></div>`;
+  else h += `<div class="cont"><div><b>👋 Willkommen an Bord!</b><br><span>Tipp: Starte mit einem Thema unten. Jede Lektion dauert nur 2–3 Minuten.</span></div></div>`;
+  $("contBox").innerHTML = h;
+  const card = (id) => { const p = pack(id); const b = ST.best[id];
+    return `<button class="pk" type="button" data-pk="${id}">${b != null ? `<span class="best">🏅 ${b} %</span>` : ""}<b>${esc(p.label)}</b><small>${p.w.length} Wörter · ${pct(id, p.w)} % sicher</small><div class="pbar"><i style="width:${pct(id, p.w)}%"></i></div></button>`; };
+  const used = new Set(VOC_GROUPS.flatMap((g) => g[1]));
+  const extra = Object.keys(VOC_PACKS).filter((k) => !used.has(k));
+  $("packList").innerHTML = VOC_GROUPS.map(([t, ks], i) => `<p class="gtitle">${esc(t)}</p><div class="packs">${ks.filter((k) => VOC_PACKS[k]).concat(i === 0 ? extra : []).map(card).join("")}</div>`).join("");
+  $("ownList").innerHTML = OWN.length ? OWN.map((o) => card(o.id)).join("") : '<p class="muted" style="grid-column:1/-1;margin:0">Noch keine eigenen Themen. Leg oben los!</p>';
+}
+document.addEventListener("click", (e) => {
+  const p = e.target.closest("[data-pk]"); if (p) { S.tap(); openPack(p.dataset.pk); return; }
+  const g = e.target.closest("[data-go]"); if (!g) return;
+  if (g.dataset.go === "due") startLesson("_due", null); else if (g.dataset.go === "last") openPack(ST.lastPk);
+});
+function show(v) { ["vHome", "vPack"].forEach((x) => ($(x).hidden = x !== v)); scrollTo(0, 0); }
+
+/* ---------- Thema mit Route ---------- */
+let PK = null;
+function openPack(id) {
+  const p = pack(id); if (!p) return home();
+  PK = id; ST.lastPk = id; save(); show("vPack"); history.replaceState(null, "", "#" + encodeURIComponent(id));
+  $("pkTitle").textContent = p.label;
+  const U = units(p);
+  $("pkSub").innerHTML = `${p.w.length} Wörter in ${U.length} ${U.length === 1 ? "Etappe" : "Etappen"} · <b>${pct(id, p.w)} % sicher</b>` + (ST.best[id] != null ? ` · bester Test: <b>${ST.best[id]} %</b>` : "");
+  const weak = p.w.filter((w) => seen(id, w) && box(id, w) <= 1).length;
+  $("pkWeak").hidden = !weak; $("pkWeak").textContent = "🔁 Schwache Wörter üben (" + weak + ")";
+  let cur = U.findIndex((u) => pct(id, u) < 80); if (cur < 0) cur = U.length - 1;
+  $("route").innerHTML = U.map((u, i) => {
+    const pc = pct(id, u), stars = pc >= 100 ? 3 : pc >= 60 ? 2 : pc >= 25 ? 1 : 0, off = [0, 60, 90, 60, 0, -60, -90, -60][i % 8];
+    return (i ? '<div class="link"></div>' : "") + `<button class="node${i === cur ? " cur" : ""}" type="button" data-u="${i}" style="translate:${off}px 0"><span class="pl" style="--c:${pc ? COLORS[i % COLORS.length] : "#b9c3d6"}">${pc >= 100 ? "✓" : i + 1}</span><span class="st">${"⭐".repeat(stars)}${"☆".repeat(3 - stars)}</span><small>${esc(u[0][0])} … · ${pc} %</small></button>`;
+  }).join("") + '<div class="link"></div><button class="node" type="button" data-final="1"><span class="pl" style="--c:linear-gradient(135deg,#e2b071,#b9874f)">🏆</span><small>Abschlusstest</small></button>';
+}
+$("route").onclick = (e) => {
+  if (e.target.closest("[data-final]")) return testSetup(PK, null);
+  const n = e.target.closest("[data-u]"); if (!n) return; S.tap(); unitDlg(+n.dataset.u);
+};
+$("pkHome").onclick = () => { history.replaceState(null, "", location.pathname); home(); };
+$("pkTest").onclick = () => testSetup(PK, null);
+$("pkWeak").onclick = () => startLesson(PK, "weak");
+$("pkReset").onclick = async () => {
+  if (!(await ask("Fortschritt zurücksetzen?", "Alle Lernstände in „" + esc(pack(PK).label) + "“ werden gelöscht. Das lässt sich nicht rückgängig machen.", "Ja, zurücksetzen"))) return;
+  pack(PK).w.forEach((w) => delete ST.w[key(PK, w)]); delete ST.best[PK]; save(); openPack(PK);
+};
+function unitDlg(i) {
+  const p = pack(PK), u = units(p)[i];
+  const lv = (w) => '<span class="lvl">' + [1, 2, 3, 4, 5].map((k) => `<i class="${box(PK, w) >= k ? "on" : ""}"></i>`).join("") + "</span>";
+  dlg(`<h2>Etappe ${i + 1}</h2><p class="muted" style="margin:0">${u.length} Wörter · ${pct(PK, u)} % sicher</p>
+    <div class="row" style="margin:14px 0"><button class="btn gold" id="uGo" type="button">🚀 Lektion starten</button><button class="btn" id="uTest" type="button">📝 Test zu dieser Etappe</button><button class="btn ghost" id="uX" type="button">Schließen</button></div>
+    <div class="wl">${u.map((w, k) => `<div><button class="spk" type="button" data-say="${k}" aria-label="vorlesen">🔊</button><b>${esc(w[0])}</b><span>${esc(w[1])}</span>${lv(w)}</div>`).join("")}</div>`);
+  $("uGo").onclick = () => { closeDlg(); startLesson(PK, i); };
+  $("uTest").onclick = () => { closeDlg(); testSetup(PK, i); };
+  $("uX").onclick = closeDlg;
+  $("dlgBox").querySelector(".wl").onclick = (e) => { const b = e.target.closest("[data-say]"); if (b) say(u[+b.dataset.say][0]); };
+}
+
+/* ---------- Dialoge ---------- */
+function dlg(html) { $("dlgBox").innerHTML = html; $("dlg").hidden = false; }
+function closeDlg() { $("dlg").hidden = true; }
+$("dlg").onclick = (e) => { if (e.target === $("dlg")) closeDlg(); };
+function ask(title, text, yes) { return new Promise((res) => {
+  dlg(`<h2>${title}</h2><p>${text}</p><div class="row"><button class="btn" id="aY" type="button" style="background:#d14b3d">${yes || "Ja"}</button><button class="btn ghost" id="aN" type="button">Abbrechen</button></div>`);
+  $("aY").onclick = () => { closeDlg(); res(true); }; $("aN").onclick = () => { closeDlg(); res(false); };
+}); }
+
+/* ---------- Antworten prüfen ---------- */
+const fold = (s) => String(s).toLowerCase().replace(/ä/g, "ae").replace(/ö/g, "oe").replace(/ü/g, "ue").replace(/ß/g, "ss").replace(/[’‘`´]/g, "'")
+  .replace(/\(.*?\)/g, " ").replace(/\bsth\b\.?/g, "something").replace(/\bsb\b\.?/g, "somebody").replace(/\bsomeone\b/g, "somebody").replace(/\betw\b\.?/g, "etwas").replace(/\bjdn\b\.?/g, "jemanden").replace(/\bjdm\b\.?/g, "jemandem")
+  .replace(/[–—\-,;.!?:"…]/g, " ").replace(/\s+/g, " ").trim();
+const bare = (s) => fold(s).replace(/^(to|a|an|the|der|die|das|ein|eine|einen|sich) /, "").trim();
+const alts = (exp) => [...new Set([exp].concat(String(exp).split(/\s*[\/,;]\s*|\s+or\s+|\s+oder\s+/)).map(bare).filter(Boolean))];
+function lev(a, b) { const m = a.length, n = b.length; if (Math.abs(m - n) > 2) return 9; const d = Array.from({ length: m + 1 }, (_, i) => [i]);
+  for (let j = 1; j <= n; j++) d[0][j] = j;
+  for (let i = 1; i <= m; i++) for (let j = 1; j <= n; j++) d[i][j] = Math.min(d[i - 1][j] + 1, d[i][j - 1] + 1, d[i - 1][j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+  return d[m][n]; }
+function check(input, exp) {
+  const i = bare(input); if (!i) return "bad";
+  const A = alts(exp); if (A.includes(i)) return "ok";
+  if (A.some((a) => (a.length >= 5 && lev(a, i) <= 1) || (a.length >= 10 && lev(a, i) <= 2))) return "typo";
+  return "bad";
+}
+
+/* ---------- Lektion ---------- */
+let L = null;
+function pickWords(id, unit) {
+  if (id === "_due") return LW.shuffle(dueList()).slice(0, 8).map((x) => ({ pk: x.pk, w: x.w }));
+  const p = pack(id);
+  let pool = unit === "weak" ? p.w.filter((w) => seen(id, w) && box(id, w) <= 1) : units(p)[unit];
+  const dueW = LW.shuffle(pool.filter((w) => due(id, w))).sort((a, b) => box(id, a) - box(id, b));
+  const fresh = pool.filter((w) => !seen(id, w)).slice(0, NEWMAX);
+  const rest = LW.shuffle(pool.filter((w) => seen(id, w) && !due(id, w))).sort((a, b) => box(id, a) - box(id, b));
+  const out = [], add = (w) => { if (out.length < 8 && !out.includes(w)) out.push(w); };
+  dueW.slice(0, 5).forEach(add); fresh.forEach(add); dueW.forEach(add); rest.forEach(add);
+  return out.map((w) => ({ pk: id, w }));
+}
+const distract = (it, side, n) => {
+  const p = pack(it.pk) || { w: [] }; let pool = p.w.length >= 6 ? p.w : p.w.concat(VOC_PACKS.basic.w);
+  const right = it.w[side];
+  return LW.shuffle(pool.filter((w) => w[side] !== right && fold(w[side]) !== fold(right))).slice(0, n).map((w) => w[side]);
+};
+const tileable = (en) => { const b = bare(en).replace(/'/g, ""); return /^[a-z]{3,11}$/.test(b) ? b : null; };
+function startLesson(id, unit) {
+  const words = pickWords(id, unit);
+  if (!words.length) { toast("Hier gibt es gerade nichts zu üben 🎉"); return; }
+  const Q = [];
+  words.forEach((it) => {
+    const b = it.pk ? box(it.pk, it.w) : 0, isNew = !seen(it.pk, it.w);
+    if (isNew) { Q.push({ t: "intro", it }); Q.push({ t: "mc", it, dir: "en" }); return; }
+    const kinds = b <= 1 ? ["mc", "mcde", canSpeak() ? "listen" : "mc"] : b <= 3 ? ["mcde", tileable(it.w[0]) ? "tiles" : "type", "type", canSpeak() ? "listentype" : "type"] : ["type", "type", tileable(it.w[0]) ? "tiles" : "type"];
+    const k = LW.pick(kinds);
+    Q.push({ t: k === "mcde" ? "mc" : k, it, dir: k === "mc" ? "en" : "de" });
+  });
+  /* Reihenfolge: Einführungen bleiben vor ihrer Übung, Rest gemischt */
+  const groups = []; for (let i = 0; i < Q.length; i++) { if (Q[i].t === "intro") { groups.push([Q[i], Q[i + 1]]); i++; } else groups.push([Q[i]]); }
+  const flat = LW.shuffle(groups).flat();
+  if (words.length >= 4) flat.push({ t: "match", items: LW.shuffle(words).slice(0, 5) });
+  L = { id, unit, words, q: flat, i: 0, total: flat.length, wrong: new Set(), done: 0, ok: 0, tries: 0, combo: 0, best: 0, xp: 0, retried: new Set(), test: false };
+  $("play").hidden = false; document.body.style.overflow = "hidden"; S.whoosh(); next();
+}
+function next() {
+  hideSheet();
+  if (L.i >= L.q.length) return L.test ? testEnd() : lessonEnd();
+  $("pbar").style.width = (100 * L.i / L.q.length) + "%";
+  $("combo").textContent = L.combo >= 3 ? "🔥 ×" + L.combo : "";
+  const q = L.q[L.i]; L.cur = q; L.answered = false;
+  const st = $("stage");
+  if (q.t === "intro") return intro(q, st);
+  if (q.t === "match") return match(q, st);
+  if (q.t === "mc" || q.t === "listen") return mc(q, st);
+  if (q.t === "tiles") return tiles(q, st);
+  return typing(q, st);
+}
+const spkBtn = (t) => `<button class="spk" type="button" data-s="${esc(t)}" aria-label="vorlesen">🔊</button>`;
+$("stage").addEventListener("click", (e) => { const b = e.target.closest("[data-s]"); if (b) say(b.dataset.s); });
+function intro(q, st) {
+  const w = q.it.w;
+  st.innerHTML = `<p class="qh">Neues Wort</p><div class="intro"><span class="new">✨ NEW WORD</span><big>${esc(w[0])}</big><p>${esc(w[1])}</p>${w[2] ? `<p class="ex">„${esc(w[2])}“</p>` : ""}<p style="margin-top:14px">${spkBtn(w[0])}</p></div>`;
+  say(w[0]);
+  sheet("", "Verstanden – weiter", () => { L.i++; next(); }, true);
+}
+function mc(q, st) {
+  const w = q.it.w, listen = q.t === "listen";
+  const ask_ = q.dir === "en" ? 0 : 1, ans = 1 - ask_;
+  const opts = LW.shuffle([w[ans]].concat(distract(q.it, ans, 3)));
+  st.innerHTML = `<p class="qh">${listen ? "Hör zu – was bedeutet das?" : q.dir === "en" ? "Was bedeutet …" : "Wie heißt das auf Englisch?"}</p>
+    <div class="qw">${listen ? `<button class="spk" type="button" data-s="${esc(w[0])}" style="width:84px;height:84px;font-size:38px">🔊</button><span class="muted small" style="font:700 16px var(--f)">antippen zum Nochmal-Hören</span>` : esc(w[ask_]) + (ask_ === 0 ? spkBtn(w[0]) : "")}</div>
+    <div class="opts2">${opts.map((o, k) => `<button class="opt" type="button" data-o="${k}"><kbd>${k + 1}</kbd>${esc(o)}</button>`).join("")}</div>`;
+  if (listen || ask_ === 0) setTimeout(() => say(w[0]), 250);
+  let sel = -1;
+  const pickO = (k) => { if (L.answered) return; sel = k; st.querySelectorAll(".opt").forEach((b, j) => b.setAttribute("aria-pressed", j === k)); S.tap(); sheet("", "Prüfen", go); };
+  st.querySelector(".opts2").onclick = (e) => { const b = e.target.closest(".opt"); if (b) pickO(+b.dataset.o); };
+  L.keys = (k) => { if (/^[1-4]$/.test(k)) pickO(+k - 1); };
+  const go = () => { const ok = opts[sel] === w[ans]; const bs = st.querySelectorAll(".opt");
+    bs[sel].classList.add(ok ? "right" : "wrong"); if (!ok) bs[opts.indexOf(w[ans])].classList.add("right");
+    result(ok ? "ok" : "bad", w, ans === 1 ? w[1] : w[0]); };
+  sheet("", "Prüfen", null);
+}
+function typing(q, st) {
+  const w = q.it.w, listen = q.t === "listentype";
+  st.innerHTML = `<p class="qh">${listen ? "Hör zu und schreib, was du hörst" : "Übersetze ins Englische"}</p>
+    <div class="qw">${listen ? `<button class="spk" type="button" data-s="${esc(w[0])}" style="width:84px;height:84px;font-size:38px">🔊</button>` : esc(w[1])}</div>
+    <input type="text" class="ans" id="ans" autocomplete="off" autocapitalize="off" spellcheck="false" lang="en" placeholder="auf Englisch …">`;
+  if (listen) setTimeout(() => say(w[0]), 250);
+  const inp = $("ans"); setTimeout(() => inp.focus(), 60);
+  inp.oninput = () => sheet("", "Prüfen", inp.value.trim() ? go : null);
+  const go = () => { inp.disabled = true; result(check(inp.value, w[0]), w, w[0], inp.value); };
+  L.keys = null; sheet("", "Prüfen", null);
+}
+function tiles(q, st) {
+  const w = q.it.w, target = tileable(w[0]);
+  const pre = /^to /i.test(w[0]) ? "to " : "";
+  const letters = LW.shuffle(target.split("").map((c, k) => ({ c, k })));
+  const built = [];
+  st.innerHTML = `<p class="qh">Bau das englische Wort</p><div class="qw">${esc(w[1])}</div>
+    <div class="built" id="built"></div><div class="tiles" id="tiles">${letters.map((l, k) => `<button class="tile" type="button" data-t="${k}">${l.c}</button>`).join("")}</div>`;
+  const paint = () => {
+    $("built").innerHTML = (pre ? `<span class="muted" style="font:900 22px var(--f);align-self:center">${pre}</span>` : "") + built.map((k, j) => `<button class="tile" type="button" data-b="${j}">${letters[k].c}</button>`).join("");
+    $("tiles").querySelectorAll(".tile").forEach((b) => (b.disabled = built.includes(+b.dataset.t)));
+    sheet("", "Prüfen", built.length === target.length ? go : null);
+  };
+  $("tiles").onclick = (e) => { const b = e.target.closest("[data-t]"); if (!b || b.disabled || L.answered) return; built.push(+b.dataset.t); S.tap(); paint(); };
+  $("built").onclick = (e) => { const b = e.target.closest("[data-b]"); if (!b || L.answered) return; built.splice(+b.dataset.b, 1); paint(); };
+  L.keys = (k) => { if (L.answered) return; if (k === "Backspace") { built.pop(); paint(); return; } const j = letters.findIndex((l, x) => l.c === k.toLowerCase() && !built.includes(x)); if (j >= 0) { built.push(j); S.tap(); paint(); } };
+  const go = () => result(built.map((k) => letters[k].c).join("") === target ? "ok" : "bad", w, w[0]);
+  paint();
+}
+function match(q, st) {
+  const its = q.items, L1 = LW.shuffle(its.map((x, k) => ({ k, t: x.w[0] }))), R = LW.shuffle(its.map((x, k) => ({ k, t: x.w[1] })));
+  st.innerHTML = `<p class="qh">Finde die Paare</p><div class="match"><div style="display:grid;gap:10px">${L1.map((x) => `<button class="opt" type="button" data-side="l" data-k="${x.k}">${esc(x.t)}</button>`).join("")}</div><div style="display:grid;gap:10px">${R.map((x) => `<button class="opt" type="button" data-side="r" data-k="${x.k}">${esc(x.t)}</button>`).join("")}</div></div>`;
+  let sel = null, left = its.length, errs = 0;
+  st.querySelector(".match").onclick = (e) => {
+    const b = e.target.closest(".opt"); if (!b || b.classList.contains("done")) return;
+    if (b.dataset.side === "l") say(its[+b.dataset.k].w[0]);
+    if (!sel || sel.dataset.side === b.dataset.side) { if (sel) sel.setAttribute("aria-pressed", false); sel = b; b.setAttribute("aria-pressed", true); S.tap(); return; }
+    if (sel.dataset.k === b.dataset.k) { [sel, b].forEach((x) => { x.classList.add("done"); x.setAttribute("aria-pressed", false); }); S.pop(); left--; }
+    else { errs++; const a = sel, it = its[+(a.dataset.side === "l" ? a : b).dataset.k]; [a, b].forEach((x) => x.classList.add("wrong")); S.bad(); L.wrong.add(key(it.pk, it.w));
+      setTimeout(() => [a, b].forEach((x) => { x.classList.remove("wrong"); x.setAttribute("aria-pressed", false); }), 450); }
+    sel = null;
+    if (!left) { L.answered = true; L.ok++; L.done++; L.combo = errs ? 0 : L.combo + 1; L.xp += errs ? 1 : 3; S.good();
+      sheet(`<b>${errs ? "Geschafft! 👍" : "Perfekt gepaart! 🎯"}</b>${errs ? errs + (errs === 1 ? " Fehlversuch" : " Fehlversuche") : "Alle Paare ohne Fehler."}`, "Weiter", () => { L.i++; next(); }, true, errs ? "typo" : "good"); }
+  };
+  L.keys = null; hideSheet();
+}
+function result(r, w, solution, typed) {
+  L.answered = true; L.done++;
+  const it = L.cur.it, k = key(it.pk, it.w);
+  if (r === "ok" || r === "typo") {
+    L.ok++; L.combo++; L.best = Math.max(L.best, L.combo); L.xp += 2 + (L.combo >= 5 ? 1 : 0); S.good(); say(w[0]);
+    sheet(r === "ok" ? `<b>${LW.pick(["Richtig! ✨", "Great job! 🚀", "Spot on! 🎯", "Nice! 👍", "Excellent! ⭐"])}</b>${L.cur.t === "mc" || L.cur.t === "listen" ? esc(w[0]) + " = " + esc(w[1]) : ""}`
+      : `<b>Fast richtig! ✍️</b>Achte auf die Schreibweise: <b style="display:inline;font-size:17px">${esc(solution)}</b>`, "Weiter", () => { L.i++; next(); }, true, r === "ok" ? "good" : "typo");
+  } else {
+    L.combo = 0; L.wrong.add(k); S.bad();
+    let pushed = false;
+    if (!L.retried.has(k + L.cur.t)) { L.retried.add(k + L.cur.t); pushed = true; L.q.push({ t: L.cur.t === "intro" ? "mc" : L.cur.t === "listentype" ? "type" : L.cur.t, it, dir: L.cur.dir }); }
+    sheet(`<b>Richtig wäre:</b>${esc(solution)}${L.cur.t === "mc" || L.cur.t === "listen" ? "" : " <small>(" + esc(w[1]) + ")</small>"}${typed != null ? '<br><button class="override" type="button" id="ovr">Meine Antwort war auch richtig</button>' : ""}`, "Weiter", () => { L.i++; next(); }, true, "bad");
+    if (typed != null) $("ovr").onclick = () => { L.wrong.delete(k); if (pushed) L.q.pop(); L.ok++; S.good(); L.i++; next(); };
+  }
+}
+function sheet(msg, label, fn, done, tone) {
+  const s = $("sheet"); s.hidden = false; s.className = "sheet" + (tone ? " " + tone : "");
+  $("sheetMsg").innerHTML = msg; const b = $("sheetBtn"); b.textContent = label;
+  b.className = "btn" + (tone === "good" ? " okb" : tone === "bad" ? " badb" : done ? " gold" : "");
+  b.disabled = !fn; b.onclick = fn; if (done) setTimeout(() => b.focus(), 30);
+}
+function hideSheet() { $("sheet").hidden = true; }
+addEventListener("keydown", (e) => {
+  if ($("play").hidden || !$("dlg").hidden) return;
+  if (e.key === "Enter") { const b = $("sheetBtn"); if (!$("sheet").hidden && !b.disabled) { e.preventDefault(); b.click(); } return; }
+  if (L && L.keys && !L.answered && !(e.target.tagName === "INPUT")) L.keys(e.key);
+});
+function updateBoxes() {
+  const t = today();
+  L.words.forEach((it) => { const k = key(it.pk, it.w), r = ST.w[k] || { b: 0, d: t }, bad = L.wrong.has(k);
+    r.b = bad ? Math.min(r.b, 1) : Math.min(5, r.b + 1); r.d = bad ? t : t + GAP[r.b]; ST.w[k] = r; });
+  save();
+}
+function lessonEnd() {
+  $("pbar").style.width = "100%"; updateBoxes();
+  const acc = Math.round(100 * L.ok / Math.max(1, L.done)), xp = L.xp + 5;
+  addXp(xp); hideSheet(); S.fanfare(); if (acc >= 70) confetti();
+  const goal = (ST.xp[today()] || 0) >= ST.goal && (ST.xp[today()] || 0) - xp < ST.goal;
+  $("stage").innerHTML = `<div class="end"><div class="big">${acc >= 90 ? "🏆" : acc >= 70 ? "🚀" : "🌱"}</div><h2>${acc >= 90 ? "Mission complete!" : acc >= 70 ? "Well done!" : "Weiter so – Übung macht den Meister!"}</h2>
+    ${goal ? '<p class="ok" style="display:inline-block">🎉 Tagesziel geschafft! 🔥 ' + ST.streak + (ST.streak === 1 ? " Tag" : " Tage") + " am Stück</p>" : ""}
+    <div class="kpis"><div class="kpi"><small>⭐ XP</small><b>+${xp}</b></div><div class="kpi"><small>🎯 Treffer</small><b>${acc} %</b></div><div class="kpi"><small>🔥 Beste Serie</small><b>${L.best}</b></div></div>
+    ${L.wrong.size ? `<p class="muted">Diese Wörter kommen bald nochmal: ${L.words.filter((x) => L.wrong.has(key(x.pk, x.w))).map((x) => "<b>" + esc(x.w[0]) + "</b>").join(", ")}</p>` : ""}
+    <div class="row" style="justify-content:center;margin-top:16px"><button class="btn gold" id="again" type="button">▶ Nächste Lektion</button><button class="btn ghost" id="fin" type="button">Fertig</button></div></div>`;
+  $("again").onclick = () => startLesson(L.id, L.unit);
+  $("fin").onclick = quit;
+}
+function quit() {
+  $("play").hidden = true; hideSheet(); document.body.style.overflow = ""; if (L && L.timer) clearInterval(L.timer); L = null;
+  if (PK && !$("vPack").hidden) openPack(PK); else home();
+}
+$("quit").onclick = async () => {
+  if (L && L.i > 0 && L.i < L.q.length && !(await ask("Wirklich aufhören?", L.test ? "Der Test wird nicht gewertet." : "Der Fortschritt dieser Lektion geht verloren.", "Ja, beenden"))) return;
+  quit();
+};
+function confetti() { if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  const C = ["#f2c58a", "#7fd3a6", "#7fb6ff", "#ff9fb4", "#c7b6f5", "#ffd36e"];
+  for (let i = 0; i < 60; i++) { const d = document.createElement("i"); d.className = "confetti"; d.style.cssText = `left:${Math.random() * 100}vw;background:${LW.pick(C)};animation-duration:${1.8 + Math.random() * 1.6}s;animation-delay:${Math.random() * .4}s;border-radius:${Math.random() < .5 ? "50%" : "2px"}`; document.body.append(d); setTimeout(() => d.remove(), 4000); } }
+function toast(t) { const d = document.createElement("div"); d.className = "toast"; d.textContent = t; document.body.append(d); setTimeout(() => d.remove(), 2600); }
+
+/* ---------- Vokabeltest ---------- */
+const TF = Object.assign({ n: 20, dir: "de", mode: "type" }, LW.load("aca-voc-tf", {}));
+function testSetup(id, unit) {
+  const p = pack(id), pool = unit == null ? p.w : units(p)[unit];
+  const chips = (name, opts) => `<div class="chips" data-tf="${name}">${opts.map(([v, t]) => `<button class="chip" type="button" data-v="${v}" aria-pressed="${String(TF[name]) === String(v)}">${t}</button>`).join("")}</div>`;
+  dlg(`<h2>📝 Vokabeltest</h2><p class="muted" style="margin:0">${esc(p.label)}${unit != null ? " · Etappe " + (unit + 1) : ""} · ${pool.length} Wörter zur Auswahl</p>
+    <label class="lab">Anzahl Wörter</label>${chips("n", [[10, "10"], [20, "20"], [30, "30"], [0, "alle"]])}
+    <label class="lab">Richtung</label>${chips("dir", [["de", "Deutsch → Englisch"], ["en", "Englisch → Deutsch"], ["mix", "gemischt"]])}
+    <label class="lab">Art</label>${chips("mode", [["type", "✍️ Schreiben (wie in der Schule)"], ["mix", "🎲 Schreiben + Auswahl"]])}
+    <div class="tip small">Im Test gibt es keine Hilfe und keine Rückmeldung zwischendurch – erst am Ende siehst du dein Ergebnis mit Note. Ein Tippfehler zählt einen halben Punkt.</div>
+    <div class="row"><button class="btn gold" id="tGo" type="button">Test starten</button><button class="btn ghost" id="tX" type="button">Abbrechen</button></div>`);
+  $("dlgBox").querySelectorAll("[data-tf]").forEach((g) => (g.onclick = (e) => { const b = e.target.closest(".chip"); if (!b) return; const v = b.dataset.v; TF[g.dataset.tf] = /^\d+$/.test(v) ? +v : v; LW.save("aca-voc-tf", TF); g.querySelectorAll(".chip").forEach((c) => c.setAttribute("aria-pressed", c === b)); S.tap(); }));
+  $("tX").onclick = closeDlg;
+  $("tGo").onclick = () => { closeDlg(); startTest(id, unit, pool); };
+}
+function startTest(id, unit, pool) {
+  const ws = LW.shuffle(pool).slice(0, TF.n || pool.length);
+  const q = ws.map((w) => { const dir = TF.dir === "mix" ? LW.pick(["de", "en"]) : TF.dir; return { t: TF.mode === "mix" && Math.random() < .35 ? "tmc" : "ttype", it: { pk: id, w }, dir }; });
+  L = { id, unit, words: ws.map((w) => ({ pk: id, w })), q, i: 0, test: true, res: [], start: Date.now(), wrong: new Set() };
+  $("play").hidden = false; document.body.style.overflow = "hidden"; S.whoosh();
+  L.timer = setInterval(() => { const s = Math.floor((Date.now() - L.start) / 1000); $("combo").innerHTML = `<span class="timer">⏱ ${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}</span>`; }, 1000);
+  tNext();
+}
+function tNext() {
+  hideSheet();
+  if (L.i >= L.q.length) return testEnd();
+  $("pbar").style.width = (100 * L.i / L.q.length) + "%";
+  const q = L.q[L.i], w = q.it.w, from = q.dir === "de" ? 1 : 0, to = 1 - from, st = $("stage");
+  const head = `<p class="qh">Frage ${L.i + 1} von ${L.q.length} · ${q.dir === "de" ? "auf Englisch" : "auf Deutsch"}</p><div class="qw">${esc(w[from])}</div>`;
+  const record = (given, r) => { L.res.push({ w, dir: q.dir, given, r }); L.i++; S.tap(); tNext(); };
+  if (q.t === "tmc") {
+    const opts = LW.shuffle([w[to]].concat(distract(q.it, to, 3)));
+    st.innerHTML = head + `<div class="opts2">${opts.map((o, k) => `<button class="opt" type="button" data-o="${k}"><kbd>${k + 1}</kbd>${esc(o)}</button>`).join("")}</div>`;
+    let sel = -1; const pickO = (k) => { sel = k; st.querySelectorAll(".opt").forEach((b, j) => b.setAttribute("aria-pressed", j === k)); sheet("", "Weiter", () => record(opts[sel], opts[sel] === w[to] ? "ok" : "bad")); };
+    st.querySelector(".opts2").onclick = (e) => { const b = e.target.closest(".opt"); if (b) pickO(+b.dataset.o); };
+    L.keys = (k) => { if (/^[1-4]$/.test(k)) pickO(+k - 1); };
+    sheet("", "Weiter", null);
+  } else {
+    st.innerHTML = head + `<input type="text" class="ans" id="ans" autocomplete="off" autocapitalize="off" spellcheck="false" lang="${q.dir === "de" ? "en" : "de"}" placeholder="${q.dir === "de" ? "auf Englisch …" : "auf Deutsch …"}">
+      <p class="muted small" style="margin-top:8px">Weißt du es nicht? Einfach leer lassen und weiter.</p>`;
+    const inp = $("ans"); setTimeout(() => inp.focus(), 60);
+    const go = () => record(inp.value, check(inp.value, w[to]));
+    L.keys = null; sheet("", "Weiter", go);
+  }
+}
+const npOf = (p) => { const i = [95, 90, 85, 80, 75, 70, 65, 60, 55, 50, 45, 39, 33, 27, 20].findIndex((t) => p >= t); return i < 0 ? 0 : 15 - i; };
+function testEnd() {
+  clearInterval(L.timer); hideSheet(); $("pbar").style.width = "100%"; $("combo").textContent = "";
+  const secs = Math.round((Date.now() - L.start) / 1000), t = today();
+  const paint = () => {
+    const pts = L.res.reduce((s, x) => s + (x.r === "ok" ? 1 : x.r === "typo" ? .5 : 0), 0), p = Math.round(100 * pts / L.res.length), np = npOf(p);
+    const wrong = L.res.map((x, k) => ({ x, k })).filter((o) => o.x.r !== "ok");
+    $("stage").innerHTML = `<div class="end"><div class="big">${np >= 13 ? "🏆" : np >= 7 ? "🚀" : "🌱"}</div><h2>Test beendet!</h2>
+      <div class="grade"><big>${np >= 1 ? ACA.grade(np) : "6"}</big><div style="text-align:left"><b>${pts.toString().replace(".", ",")} von ${L.res.length} Punkten · ${p} %</b><br><small>${np} Notenpunkte · ⏱ ${Math.floor(secs / 60)}:${String(secs % 60).padStart(2, "0")} Min.</small></div></div>
+      <p class="muted small">${esc(pack(L.id).label)}${L.unit != null ? " · Etappe " + (L.unit + 1) : ""} · ${new Date().toLocaleDateString("de-DE")}</p>
+      ${wrong.length ? `<h3 style="margin-top:18px">Das musst du noch üben (${wrong.length})</h3><div class="mist">${wrong.map(({ x, k }) => { const sol = x.dir === "de" ? x.w[0] : x.w[1], q = x.dir === "de" ? x.w[1] : x.w[0];
+        return `<div><span>${esc(q)} →</span>${x.given && x.given.trim() ? `<s>${esc(x.given)}</s>` : '<span class="muted">(leer)</span>'}<ins>${esc(sol)}</ins>${x.r === "typo" ? '<span class="small muted">½ Punkt</span>' : ""}${x.given && x.given.trim() ? `<button class="claim" type="button" data-c="${k}">war auch richtig</button>` : ""}</div>`; }).join("")}</div>`
+        : '<p class="ok" style="display:inline-block">🌟 Alles richtig – stark!</p>'}
+      <div class="row" style="justify-content:center;margin-top:16px">${wrong.length ? '<button class="btn gold" id="tPractice" type="button">🔁 Fehler jetzt üben</button>' : ""}<button class="btn" id="tAgain" type="button">Neuer Test</button><button class="btn ghost" id="tFin" type="button">Fertig</button></div>
+      <p class="muted small" style="margin-top:14px">„war auch richtig“: Wenn du sicher bist, dass deine Übersetzung auch stimmt (z. B. ein anderes passendes Wort), kannst du sie selbst gelten lassen. Sei ehrlich zu dir! 😉</p></div>`;
+    $("stage").querySelectorAll("[data-c]").forEach((b) => (b.onclick = () => { const x = L.res[+b.dataset.c]; x.r = "ok"; const r = ST.w[key(L.id, x.w)]; if (r) { r.b = Math.min(5, r.b + 1); r.d = t + GAP[r.b]; } S.pop(); bestOf(); save(); paint(); }));
+    if ($("tPractice")) $("tPractice").onclick = () => { const id = L.id; startPractice(id, wrong.map((o) => o.x.w)); };
+    $("tAgain").onclick = () => { const id = L.id, u = L.unit; quit(); testSetup(id, u); };
+    $("tFin").onclick = quit;
+    return p;
+  };
+  const saveRes = () => {
+    L.res.forEach((x) => { const k = key(L.id, x.w), r = ST.w[k] || { b: 0, d: t }; if (x.r === "ok") r.b = Math.min(5, r.b + 1); else r.b = Math.min(r.b, 1); r.d = x.r === "ok" ? t + GAP[r.b] : t; ST.w[k] = r; });
+    bestOf(); save();
+  };
+  const bestOf = () => {
+    const pts = L.res.reduce((s, x) => s + (x.r === "ok" ? 1 : x.r === "typo" ? .5 : 0), 0), p = Math.round(100 * pts / L.res.length);
+    if (L.unit == null && L.res.length >= Math.min(10, pack(L.id).w.length)) ST.best[L.id] = Math.max(ST.best[L.id] || 0, p);
+  };
+  saveRes(); addXp(10 + L.res.length); S.fanfare(); const p = paint(); if (p >= 80) confetti();
+}
+function startPractice(id, ws) {
+  const old = L; quit(); ws = ws.slice(0, 10);
+  const Q = LW.shuffle(ws.map((w) => ({ t: "intro", it: { pk: id, w } }))).flatMap((x) => [x, { t: LW.pick(["mc", "type"]), it: x.it, dir: "de" }]).map((x) => x.t === "mc" ? Object.assign(x, { dir: "en" }) : x);
+  L = { id, unit: old.unit, words: ws.map((w) => ({ pk: id, w })), q: Q, i: 0, total: Q.length, wrong: new Set(), done: 0, ok: 0, combo: 0, best: 0, xp: 0, retried: new Set(), test: false };
+  $("play").hidden = false; document.body.style.overflow = "hidden"; next();
+}
+
+/* ---------- Eigene Themen ---------- */
+function parseList(txt) {
+  return String(txt).split(/\r?\n/).map((l) => l.trim()).filter(Boolean).map((l) => {
+    let p = l.split("\t"); if (p.length < 2) p = l.split(";"); if (p.length < 2) p = l.split(/\s+=\s+|\s+[–—-]\s+|\s*:\s+/);
+    if (p.length < 2) return null;
+    const en = p[0].trim(), de = p.slice(1, p.length > 2 && /[.!?]$/.test(p[p.length - 1]) ? -1 : undefined).join(" – ").trim(), ex = p.length > 2 && /[.!?]$/.test(p[p.length - 1]) ? p[p.length - 1].trim() : "";
+    return en && de ? (ex ? [en, de, ex] : [en, de]) : null;
+  }).filter(Boolean);
+}
+function editor(o, aiWords) {
+  o = o || { id: "", l: "", e: "📝", w: [] };
+  const txt = (aiWords || o.w).map((w) => w[0] + " ; " + w[1] + (w[2] ? " ; " + w[2] : "")).join("\n");
+  dlg(`<h2>${o.id ? "✏️ Thema bearbeiten" : "📝 Neues Thema"}</h2>
+    <div class="row" style="flex-wrap:nowrap"><input type="text" class="emo" id="eE" maxlength="4" value="${esc(o.e || "📝")}" aria-label="Symbol"><input type="text" id="eL" maxlength="60" placeholder="Name, z. B. Unit 3 – Jobs" value="${esc(o.l)}"></div>
+    <label class="lab" for="eT">Vokabeln – eine pro Zeile: <span class="muted">englisch ; deutsch</span></label>
+    <textarea id="eT" style="min-height:220px;font-size:16px" placeholder="engineer ; Ingenieur/in&#10;to apply for a job ; sich um eine Stelle bewerben&#10;reliable ; zuverlässig">${esc(txt)}</textarea>
+    <p class="muted small" id="eInfo" style="margin:4px 0 0"></p>
+    <details class="help"><summary>💡 Tipps</summary><ul style="margin:6px 0 0"><li>Trennzeichen: <b>;</b> oder Tab (aus Excel/Word kopiert) oder <b> = </b> oder <b> - </b></li><li>Mehrere richtige Antworten mit <b>/</b> trennen, z. B. <i>film / movie ; Film</i></li><li>Ein Beispielsatz kann als drittes Feld dahinter: <i>reliable ; zuverlässig ; She is very reliable.</i></li></ul></details>
+    <div class="row" style="margin-top:10px"><button class="btn gold" id="eS" type="button">💾 Speichern</button>${o.id ? '<button class="btn ghost" id="eShare" type="button">🔗 Teilen</button><button class="btn ghost" id="eDel" type="button" style="color:#a3281b">🗑 Löschen</button>' : ""}<button class="btn ghost" id="eX" type="button">Abbrechen</button></div>`);
+  const info = () => { const n = parseList($("eT").value).length; $("eInfo").textContent = n + (n === 1 ? " Vokabel erkannt" : " Vokabeln erkannt"); };
+  $("eT").oninput = info; info();
+  $("eX").onclick = closeDlg;
+  $("eS").onclick = () => {
+    const w = parseList($("eT").value), l = $("eL").value.trim() || "Mein Thema";
+    if (w.length < 4) { $("eInfo").innerHTML = '<b style="color:#a3281b">Bitte mindestens 4 Vokabeln eintragen (englisch ; deutsch).</b>'; return; }
+    if (o.id) Object.assign(OWN.find((x) => x.id === o.id), { l, e: $("eE").value.trim() || "📝", w });
+    else { o = { id: "own-" + Date.now().toString(36), l, e: $("eE").value.trim() || "📝", w }; OWN.push(o); }
+    saveOwn(); closeDlg(); S.good(); toast("💾 Gespeichert"); openPack(o.id);
+  };
+  if (o.id) {
+    $("eDel").onclick = async () => { const id = o.id;
+      if (!(await ask("Thema löschen?", "„" + esc(o.l) + "“ und dein Lernstand darin werden von diesem Gerät gelöscht.", "Ja, löschen"))) return editor(o);
+      o.w.forEach((w) => delete ST.w[key(id, w)]); delete ST.best[id]; OWN = OWN.filter((x) => x.id !== id); saveOwn(); save(); if (ST.lastPk === id) ST.lastPk = ""; save(); history.replaceState(null, "", location.pathname); home(); };
+    $("eShare").onclick = () => share(o);
+  }
+}
+$("newList").onclick = () => editor(null);
+
+/* Teilen per Link / QR */
+const b64e = (s) => btoa(String.fromCharCode(...new TextEncoder().encode(s))).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+const b64d = (s) => new TextDecoder().decode(Uint8Array.from(atob(s.replace(/-/g, "+").replace(/_/g, "/")), (c) => c.charCodeAt(0)));
+function share(o) {
+  const url = location.origin + location.pathname + "#t=" + b64e(JSON.stringify({ l: o.l, e: o.e, w: o.w }));
+  let qr = ""; try { qr = url.length < 2300 ? LW.qr(url) : ""; } catch (e) {}
+  dlg(`<h2>🔗 Thema teilen</h2><p class="muted" style="margin:0">Wer diesen Link öffnet, kann „${esc(o.l)}“ in seine eigenen Themen übernehmen.</p>
+    ${qr ? `<div class="qrc">${qr}</div>` : '<p class="small muted">(Liste zu lang für einen QR-Code – nutze den Link.)</p>'}
+    <input type="text" id="shU" readonly value="${esc(url)}" style="font-size:14px"><div class="row" style="margin-top:10px"><button class="btn gold" id="shC" type="button">📋 Link kopieren</button><button class="btn ghost" id="shX" type="button">Schließen</button></div>`);
+  $("shC").onclick = async () => { try { await navigator.clipboard.writeText(url); $("shC").textContent = "✅ Kopiert"; } catch (e) { $("shU").select(); } };
+  $("shX").onclick = closeDlg;
+}
+function importFromHash() {
+  const m = location.hash.match(/^#t=(.+)$/); if (!m) return false;
+  let d; try { d = JSON.parse(b64d(m[1])); } catch (e) { toast("Der Link ist leider beschädigt."); return false; }
+  if (!d || !Array.isArray(d.w)) return false;
+  const w = d.w.filter((x) => Array.isArray(x) && x[0] && x[1]).slice(0, 400).map((x) => x.slice(0, 3).map((s) => String(s).slice(0, 200)));
+  history.replaceState(null, "", location.pathname); home();
+  dlg(`<h2>📥 Thema übernehmen?</h2><p><b>${esc(d.e || "📝")} ${esc(d.l || "Thema")}</b> · ${w.length} Vokabeln</p><div class="prev">${w.slice(0, 40).map((x) => `<div><b>${esc(x[0])}</b><span>${esc(x[1])}</span></div>`).join("")}${w.length > 40 ? '<div><i>… und ' + (w.length - 40) + " weitere</i></div>" : ""}</div>
+    <div class="row" style="margin-top:14px"><button class="btn gold" id="imY" type="button">✅ Zu meinen Themen</button><button class="btn ghost" id="imN" type="button">Nein danke</button></div>`);
+  $("imY").onclick = () => { const o = { id: "own-" + Date.now().toString(36), l: String(d.l || "Geteiltes Thema").slice(0, 60), e: String(d.e || "📝").slice(0, 4), w }; OWN.push(o); saveOwn(); closeDlg(); S.good(); openPack(o.id); };
+  $("imN").onclick = closeDlg;
+  return true;
+}
+
+/* KI-Wortliste */
+const AIF = Object.assign({ level: "B1", n: 20 }, LW.load("aca-voc-ai", {}));
+$("newAi").onclick = () => {
+  const left = ACA.left("vocab");
+  const ch = (name, opts) => `<div class="chips" data-ai="${name}">${opts.map(([v, t]) => `<button class="chip" type="button" data-v="${v}" aria-pressed="${String(AIF[name]) === String(v)}">${t}</button>`).join("")}</div>`;
+  dlg(`<h2>🤖 KI erstellt dir eine Vokabelliste</h2><p class="muted" style="margin:0">Heute noch <b>${left}</b> ${left === 1 ? "Liste" : "Listen"} auf diesem Gerät.</p>
+    <label class="lab" for="aiT">Thema</label><input type="text" id="aiT" maxlength="160" placeholder="z. B. Bewerbungsgespräch, Elektroautos, Fußball, Klimawandel …">
+    <div class="chips" id="aiIdeas" style="margin-top:8px">${["job interview", "car workshop", "climate change", "social media", "football", "healthy living", "renewable energy", "describing pictures"].map((x) => `<button class="chip" type="button">${x}</button>`).join("")}</div>
+    <label class="lab">Niveau</label>${ch("level", [["A2", "A2 · leicht"], ["B1", "B1 · mittel"], ["B2", "B2 · Oberstufe"], ["C1", "C1 · Abi-LK"]])}
+    <label class="lab">Anzahl</label>${ch("n", [[15, "15"], [20, "20"], [30, "30"]])}
+    <label class="lab" for="aiX">Besondere Wünsche (optional)</label><input type="text" id="aiX" maxlength="200" placeholder="z. B. nur Verben, mit Phrasal Verbs, Wörter aus Kfz-Technik …">
+    <div class="row" style="margin-top:14px"><button class="btn gold" id="aiGo" type="button" ${left ? "" : "disabled"}>✨ Liste erstellen</button><button class="btn ghost" id="aiN" type="button">Abbrechen</button></div><div id="aiOut"></div>`);
+  $("dlgBox").querySelectorAll("[data-ai]").forEach((g) => (g.onclick = (e) => { const b = e.target.closest(".chip"); if (!b) return; AIF[g.dataset.ai] = /^\d+$/.test(b.dataset.v) ? +b.dataset.v : b.dataset.v; LW.save("aca-voc-ai", AIF); g.querySelectorAll(".chip").forEach((c) => c.setAttribute("aria-pressed", c === b)); S.tap(); }));
+  $("aiIdeas").onclick = (e) => { const b = e.target.closest(".chip"); if (b) { $("aiT").value = b.textContent; S.tap(); } };
+  $("aiN").onclick = closeDlg;
+  $("aiGo").onclick = async () => {
+    const topic = $("aiT").value.trim(); if (!topic) { $("aiT").focus(); return; }
+    $("aiGo").disabled = true;
+    $("aiOut").innerHTML = '<div class="loader"><div class="orb"></div><div><b>Mission Control sammelt Vokabeln …</b><br><span class="muted small">ca. 10–30 Sekunden</span></div></div>';
+    const sys = "You create English vocabulary lists for German learners (Berufskolleg / gymnasiale Oberstufe in NRW). Choose useful, frequent, topic-specific words and phrases that fit the CEFR level exactly; no trivial words below the level; mix nouns, verbs (with 'to'), adjectives and a few useful collocations. " +
+      "German translations must be correct and natural (nouns with article, e.g. 'die Bewerbung'); give the most common meaning; separate alternatives with ' / '. For each item add a short, natural English example sentence (max. 12 words) that shows the meaning. No duplicates. Stay school-appropriate. " +
+      'Answer ONLY with JSON: {"title":"short German or English title","emoji":"one emoji","words":[{"en":"…","de":"…","ex":"…"}]}';
+    try {
+      const j = await ACA.ai(sys, "Topic: " + topic + "\nLevel: " + AIF.level + "\nNumber of items: " + AIF.n + ($("aiX").value.trim() ? "\nSpecial wishes: " + $("aiX").value.trim() : ""), 3500, "vocab");
+      const w = (j.words || []).filter((x) => x && x.en && x.de).map((x) => (x.ex ? [x.en, x.de, x.ex] : [x.en, x.de]).map((s) => String(s).replace(/[;\n]/g, ",").trim()));
+      if (w.length < 4) throw new Error("Die KI hat keine brauchbare Liste geliefert. Versuch es mit einem anderen Thema.");
+      S.good(); editor({ id: "", l: (j.title || topic).slice(0, 60), e: (j.emoji || "🤖").slice(0, 4), w: [] }, w);
+      $("eInfo").insertAdjacentHTML("afterend", '<div class="tip small">🤖 Fertig! Schau die Liste kurz durch – du kannst noch Wörter ändern oder löschen – und tippe dann auf <b>Speichern</b>.</div>');
+    } catch (e) { $("aiOut").innerHTML = '<div class="err">⚠️ ' + esc(e.message || e) + "</div>"; S.bad(); $("aiGo").disabled = !ACA.left("vocab"); }
+  };
+};
+
+/* eigene Themen bearbeiten: langer Druck / Stift im Themen-Kopf */
+$("pkTitle").addEventListener("click", () => { const o = OWN.find((x) => x.id === PK); if (o) editor(o); });
+const obs = new MutationObserver(() => { const o = OWN.find((x) => x.id === PK); const t = $("pkTitle");
+  if (o && !t.querySelector(".ed")) t.insertAdjacentHTML("beforeend", ' <button class="pill ed" type="button" style="vertical-align:middle;font-size:15px">✏️ bearbeiten / teilen</button>'); });
+obs.observe($("pkTitle"), { childList: true });
+
+/* ---------- Einstellungen ---------- */
+$("goalChips").innerHTML = GOALS.map((g) => `<button class="chip" type="button" data-g="${g}" aria-pressed="${ST.goal === g}">${g} XP ${g === 20 ? "· locker" : g === 50 ? "· normal" : "· ehrgeizig"}</button>`).join("");
+$("goalChips").onclick = (e) => { const b = e.target.closest(".chip"); if (!b) return; ST.goal = +b.dataset.g; save(); stats(); $("goalChips").querySelectorAll(".chip").forEach((c) => c.setAttribute("aria-pressed", c === b)); };
+$("voiceChips").innerHTML = [["en-GB", "🇬🇧 British"], ["en-US", "🇺🇸 American"]].map(([v, t]) => `<button class="chip" type="button" data-vc="${v}" aria-pressed="${ST.voice === v}">${t}</button>`).join("");
+$("voiceChips").onclick = (e) => { const b = e.target.closest(".chip"); if (!b) return; ST.voice = b.dataset.vc; save(); say("Hello, cadet!"); $("voiceChips").querySelectorAll(".chip").forEach((c) => c.setAttribute("aria-pressed", c === b)); };
+
+/* ---------- Start ---------- */
+stats();
+if (!importFromHash()) { const h = decodeURIComponent(location.hash.slice(1)); if (h && pack(h)) openPack(h); else home(); }
+addEventListener("hashchange", () => { if (/^#t=/.test(location.hash)) importFromHash(); });
+}
+</script>
+</body>
+</html>
