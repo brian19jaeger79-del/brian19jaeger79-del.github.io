@@ -207,6 +207,12 @@
 .btn.gold{box-shadow:0 4px 14px rgba(185,135,79,.3)}
 .spk{transition:transform .15s}
 .spk:hover{transform:scale(1.12)}
+/* Hören-Knöpfe: senden ständig kleine Schallwellen aus, damit man sieht: hier kann man reinhören */
+.spk{overflow:visible!important}
+.spk:not(.bigspk){background:linear-gradient(180deg,#f3f8ff,#dcebff)!important;border:2px solid #9fc3f5!important;color:#1d4f9e}
+.spk::before,.spk::after{content:"";position:absolute;inset:-2px;border-radius:50%;border:2px solid rgba(47,111,219,.55);pointer-events:none;animation:spkwave 2.4s ease-out infinite}
+.spk::after{animation-delay:1.2s}
+@keyframes spkwave{0%{transform:scale(1);opacity:.9}80%,100%{transform:scale(1.75);opacity:0}}
 @keyframes spkglow{0%,100%{box-shadow:0 2px 6px rgba(22,40,74,.12),0 0 0 0 rgba(216,173,116,.55)}50%{box-shadow:0 2px 6px rgba(22,40,74,.12),0 0 0 7px rgba(216,173,116,0)}}
 .stbtn{cursor:pointer;font-family:var(--f)}
 .stbtn:hover{border-color:var(--bronze2)}
@@ -220,7 +226,7 @@
 .favtile .fi{font-size:30px;line-height:1;animation:flo 3.5s ease-in-out infinite}
 .favtile b{font:700 19px/1.15 var(--serif);color:#4a2c05}
 .favtile small{font-weight:800;opacity:.85}
-@media (prefers-reduced-motion:reduce){.btn::after,.pill::after,.favb::after,.spk::after,.stbtn::after,.favtile::after,.spk,.cont .btn,.favtile .fi{animation:none!important}}
+@media (prefers-reduced-motion:reduce){.btn::after,.pill::after,.favb::after,.spk::before,.spk::after,.stbtn::after,.favtile::after,.spk,.cont .btn,.favtile .fi{animation:none!important}}
 @media(max-width:600px){.toprow{grid-template-columns:1fr}.hero2{grid-template-columns:1fr}.mascot{display:none}.cont .btn{margin-left:0;width:100%}.pkbar .testb{margin-left:0;width:100%}.wl div{grid-template-columns:auto 1fr;}.wl div .lvl{display:none}.match .opt{font-size:15px}}
 
 /* ===== Wachsende Fortschrittsbilder (Etappe 1 unten, wächst nach oben) ===== */
