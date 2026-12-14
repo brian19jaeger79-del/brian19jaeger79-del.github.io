@@ -279,7 +279,7 @@ $("route").onclick = (e) => {
   if (e.target.closest("[data-final]")) return testSetup(PK, null);
   const n = e.target.closest("[data-u]"); if (!n) return; S.tap(); unitDlg(+n.dataset.u);
 };
-$("pkHome").onclick = () => { history.replaceState(null, "", location.pathname); home(); };
+$("pkHome").onclick = () => { history.replaceState(null, "", location.pathname + location.search); home(); };
 $("pkTest").onclick = () => testSetup(PK, null);
 $("pkWeak").onclick = () => startLesson(PK, "weak");
 $("pkReset").onclick = async () => {
@@ -619,7 +619,7 @@ function editor(o, aiWords) {
   if (o.id) {
     $("eDel").onclick = async () => { const id = o.id;
       if (!(await ask("Thema löschen?", "„" + esc(o.l) + "“ und dein Lernstand darin werden von diesem Gerät gelöscht.", "Ja, löschen"))) return editor(o);
-      o.w.forEach((w) => delete ST.w[key(id, w)]); delete ST.best[id]; OWN = OWN.filter((x) => x.id !== id); saveOwn(); save(); if (ST.lastPk === id) ST.lastPk = ""; save(); history.replaceState(null, "", location.pathname); home(); };
+      o.w.forEach((w) => delete ST.w[key(id, w)]); delete ST.best[id]; OWN = OWN.filter((x) => x.id !== id); saveOwn(); save(); if (ST.lastPk === id) ST.lastPk = ""; save(); history.replaceState(null, "", location.pathname + location.search); home(); };
     $("eShare").onclick = () => share(o);
   }
 }
@@ -642,7 +642,7 @@ function importFromHash() {
   let d; try { d = JSON.parse(b64d(m[1])); } catch (e) { toast("Der Link ist leider beschädigt."); return false; }
   if (!d || !Array.isArray(d.w)) return false;
   const w = d.w.filter((x) => Array.isArray(x) && x[0] && x[1]).slice(0, 400).map((x) => x.slice(0, 3).map((s) => String(s).slice(0, 200)));
-  history.replaceState(null, "", location.pathname); home();
+  history.replaceState(null, "", location.pathname + location.search); home();
   dlg(`<h2>📥 Thema übernehmen?</h2><p><b>${esc(d.e || "📝")} ${esc(d.l || "Thema")}</b> · ${w.length} Vokabeln</p><div class="prev">${w.slice(0, 40).map((x) => `<div><b>${esc(x[0])}</b><span>${esc(x[1])}</span></div>`).join("")}${w.length > 40 ? '<div><i>… und ' + (w.length - 40) + " weitere</i></div>" : ""}</div>
     <div class="row" style="margin-top:14px"><button class="btn gold" id="imY" type="button">✅ Zu meinen Themen</button><button class="btn ghost" id="imN" type="button">Nein danke</button></div>`);
   $("imY").onclick = () => { const o = { id: "own-" + Date.now().toString(36), l: String(d.l || "Geteiltes Thema").slice(0, 60), e: String(d.e || "📝").slice(0, 4), w }; OWN.push(o); saveOwn(); closeDlg(); S.good(); openPack(o.id); };
@@ -695,6 +695,8 @@ $("voiceChips").innerHTML = [["en-GB", "🇬🇧 British"], ["en-US", "🇺🇸 
 $("voiceChips").onclick = (e) => { const b = e.target.closest(".chip"); if (!b) return; ST.voice = b.dataset.vc; save(); say("Hello, cadet!"); $("voiceChips").querySelectorAll(".chip").forEach((c) => c.setAttribute("aria-pressed", c === b)); };
 
 /* ---------- Start ---------- */
+/* aus der Lerngalaxie geöffnet (…/vokabeln/?lg) → Zurück führt dorthin (Lernende leitet warp-in.js trotzdem in die Academy) */
+if (/[?&]lg\b/.test(location.search)) { const b = $("backLink"); b.href = "/demo/#englisch"; b.textContent = "← Herrn Jaegers Lerngalaxie"; }
 stats();
 if (!importFromHash()) { const h = decodeURIComponent(location.hash.slice(1)); if (h && pack(h)) openPack(h); else home(); }
 addEventListener("hashchange", () => { if (/^#t=/.test(location.hash)) importFromHash(); });
