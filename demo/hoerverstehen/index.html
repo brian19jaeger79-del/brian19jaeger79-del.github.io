@@ -171,6 +171,21 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--teal);bo
 .chips.mode button[aria-pressed=true]{background:#2a4d7a;border-color:#2a4d7a}
 .ownbox{margin-top:16px;padding:16px;border:2px dashed var(--line);border-radius:18px;background:#fffaf3}
 .ownbox h3{margin-bottom:4px}
+.srcpick{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-top:14px}
+.srcpick button{display:flex;flex-direction:column;align-items:flex-start;gap:4px;text-align:left;padding:16px;border-radius:18px;border:2px solid var(--line);background:#fff;color:var(--ink);cursor:pointer;font:inherit;transition:transform .15s,border-color .15s,box-shadow .15s}
+.srcpick button:hover{transform:translateY(-2px);border-color:var(--teal);box-shadow:0 10px 22px -16px rgba(29,36,64,.5)}
+.srcpick b{font-size:28px;line-height:1}
+.srcpick strong{font:700 17px/1.25 Fraunces,Georgia,serif}
+.srcpick small{color:var(--mut);font-size:13px}
+.srcpick button[aria-pressed=true]{border-color:var(--teal);background:#e9f8f6;box-shadow:0 0 0 3px rgba(17,163,156,.18)}
+.step{margin-top:20px;padding-top:18px;border-top:1px dashed var(--line);animation:stepIn .35s ease}
+.step h3{display:flex;align-items:center;gap:10px;margin:0 0 12px;font:700 20px Fraunces,Georgia,serif}
+.step h3 .n{display:inline-grid;place-items:center;width:30px;height:30px;border-radius:50%;background:var(--teal);color:#fff;font:800 15px "Nunito Sans",sans-serif}
+.step .nx{margin-top:14px}
+.step .actions{margin-top:0;padding-top:0;border-top:0}
+.step .ownbox{margin-top:0}
+@keyframes stepIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+@media(max-width:900px){.srcpick{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .mp3prog{margin-top:10px;padding:10px 12px;border-radius:12px;background:var(--soft);font-weight:700;font-size:14px}
 .mp3prog progress{width:100%;height:10px;margin-top:6px;accent-color:var(--teal2)}
 .mp3opt{display:flex;flex-wrap:wrap;gap:14px;align-items:center;margin-top:10px;font-size:14px;font-weight:700}
@@ -247,7 +262,7 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--teal);bo
       <div>
         <div class="onair"><i></i>ON AIR</div>
         <h1>Listening <span>Studio</span></h1>
-        <p class="lede">Hörverstehen in wenigen Minuten: echte Aufnahme finden oder eigenen Hörtext erstellen lassen – mit fertigem Arbeitsblatt, Punkten, Lösung und Notenschlüssel.</p>
+        <p class="lede">Hörverstehen in wenigen Minuten: eigene MP3 oder Aufnahme nutzen, echte Aufnahme finden oder eigenen Hörtext erstellen lassen – mit fertigem Arbeitsblatt oder Klausur, Punkten, Lösung und Notenschlüssel.</p>
       </div>
     </div>
   </div>
@@ -255,11 +270,20 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--teal);bo
 
 <main class="wrap">
   <section class="card" id="formCard" aria-labelledby="fh">
-    <h2 id="fh">Was brauchst du?</h2>
-    <p class="hint">Einmal ausfüllen – dann entweder eine echte Aufnahme suchen oder einen eigenen Hörtext schreiben lassen.</p>
-    <div class="grid">
-      <div class="f w"><label class="l" for="topic">Thema</label><input type="text" id="topic" placeholder="z. B. Job interview at a car dealership · Plastic waste · Planning a class trip to London" maxlength="300"></div>
-      <div class="f"><label class="l" for="aud">Klasse / Zielgruppe</label>
+    <h2 id="fh">Was möchtest du machen?</h2>
+    <p class="hint">Wähle zuerst, woher der Hörtext kommt – danach erscheinen Schritt für Schritt nur die Einstellungen, die dafür nötig sind.</p>
+    <div class="srcpick" id="srcPick">
+      <button type="button" data-src="mp3"><b>🎵</b><strong>Eigene MP3 hochladen</strong><small>Audiodatei → Transkript → Aufgaben</small></button>
+      <button type="button" data-src="own"><b>📎</b><strong>Eigene Aufnahme + Tapescript</strong><small>Link (z. B. YouTube) und Transkript einfügen</small></button>
+      <button type="button" data-src="find"><b>🔎</b><strong>Echte Aufnahme suchen</strong><small>BBC, VOA, British Council & Co. – optional YouTube</small></button>
+      <button type="button" data-src="make"><b>✨</b><strong>Eigenen Hörtext erstellen</strong><small>Die KI schreibt einen neuen Hörtext</small></button>
+    </div>
+
+    <div class="step" data-step="class" hidden>
+      <h3><span class="n"></span>Klasse & Niveau</h3>
+      <div class="grid">
+        <div class="f w" data-for="find make"><label class="l" for="topic">Thema</label><input type="text" id="topic" placeholder="z. B. Job interview at a car dealership · Plastic waste · Planning a class trip to London" maxlength="300"></div>
+        <div class="f"><label class="l" for="aud">Klasse / Zielgruppe</label>
         <select id="aud">
           <option value="bs">Berufsschule (Fachklasse)</option>
           <option value="bfs">Berufsfachschule / Ausbildungsvorbereitung</option>
@@ -267,29 +291,41 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--teal);bo
           <option value="gk">Gymnasiale Oberstufe – Grundkurs</option>
           <option value="lk">Gymnasiale Oberstufe – Leistungskurs</option>
         </select></div>
-      <div class="f"><label class="l" for="field">Fachrichtung / Klasse <small>(optional)</small></label><input type="text" id="field" placeholder="z. B. GI24a, Kfz-Mechatronik, Holzbau, Informatik" maxlength="120"></div>
-      <div class="f"><label class="l">Niveau</label><div class="chips lv" id="lv"></div></div>
-      <div class="f"><label class="l">Länge des Hörtexts</label><div class="chips" id="len"></div></div>
-      <div class="f"><label class="l">Sprecher</label><div class="chips" id="spk"></div></div>
-      <div class="f"><label class="l">Akzent</label><div class="chips" id="acc"></div></div>
-      <div class="f w"><label class="l">Format</label><div class="chips mode" id="mode"></div><p class="hint" id="modeHint" style="margin:6px 0 0"></p></div>
-      <div class="f w" id="exFmtF"><label class="l">Aufgabenformate der Klausur <small>(Reihenfolge wie angeklickt – die KI wechselt sie in dieser Reihenfolge ab)</small></label><div class="chips ty" id="exFmt"></div></div>
-      <div class="f w" id="typesF"><label class="l">Aufgabentypen <small>(Reihenfolge wie angeklickt)</small></label><div class="chips ty" id="types"></div></div>
-      <div class="f xs"><label class="l" for="total">Gesamtpunkte</label><input type="number" id="total" min="5" max="100" value="20"></div>
-      <div class="f" style="grid-column:span 9"><label class="l" for="notes">Wünsche an die KI <small>(optional)</small></label><input type="text" id="notes" placeholder="z. B. mit Zahlen und Uhrzeiten · eine Person ist unfreundlich · Fachwörter aus der Kfz-Technik" maxlength="300"></div>
+        <div class="f"><label class="l" for="field">Fachrichtung / Klasse <small>(optional)</small></label><input type="text" id="field" placeholder="z. B. GI24a, Kfz-Mechatronik, Holzbau, Informatik" maxlength="120"></div>
+        <div class="f w"><label class="l">Niveau</label><div class="chips lv" id="lv"></div></div>
+      </div>
+      <button class="btn sm nx" type="button">Weiter ›</button>
     </div>
-    <div class="actions">
-      <button class="btn t big" id="findBtn">🔎 Echte Aufnahme suchen</button>
-      <label class="ytopt" title="Die Suche schlägt zusätzlich passende YouTube-Videos vor – mit passendem Ausschnitt"><input type="checkbox" id="ytOpt"> ▶️ YouTube mit durchsuchen</label>
-      <span class="or">oder</span>
-      <button class="btn p big" id="makeBtn">✨ Eigenen Hörtext + Arbeitsblatt erstellen</button>
-      <span class="or">oder</span>
-      <button class="btn big" id="ownBtn">📎 Eigene Aufnahme (Link + Transkript)</button>
-      <span class="or">oder</span>
-      <button class="btn big" id="mp3UpBtn">🎵 Eigene MP3 hochladen</button>
-      <span class="cost">Beides nutzt die KI in deinem Apps Script (wenige Cent).</span>
+
+    <div class="step" data-step="audio" data-for="find make" hidden>
+      <h3><span class="n"></span>Hörtext</h3>
+      <div class="grid">
+        <div class="f w"><label class="l">Länge des Hörtexts</label><div class="chips" id="len"></div></div>
+        <div class="f" data-for="make"><label class="l">Sprecher</label><div class="chips" id="spk"></div></div>
+        <div class="f" data-for="make"><label class="l">Akzent</label><div class="chips" id="acc"></div></div>
+        <div class="f w" data-for="make"><label class="l" for="notes">Wünsche an die KI <small>(optional)</small></label><input type="text" id="notes" placeholder="z. B. mit Zahlen und Uhrzeiten · eine Person ist unfreundlich · Fachwörter aus der Kfz-Technik" maxlength="300"></div>
+        <div class="f w" data-for="find"><label class="ytopt" title="Die Suche schlägt zusätzlich passende YouTube-Videos vor – mit passendem Ausschnitt"><input type="checkbox" id="ytOpt"> ▶️ YouTube mit durchsuchen</label></div>
+      </div>
+      <button class="btn sm nx" type="button">Weiter ›</button>
     </div>
-    <div class="ownbox" id="ownBox" hidden>
+
+    <div class="step" data-step="tasks" hidden>
+      <h3><span class="n"></span>Aufgaben</h3>
+      <div class="grid">
+        <div class="f w"><label class="l">Format</label><div class="chips mode" id="mode"></div><p class="hint" id="modeHint" style="margin:6px 0 0"></p></div>
+        <div class="f w" id="exFmtF"><label class="l">Aufgabenformate der Klausur <small>(Reihenfolge wie angeklickt – die KI wechselt sie in dieser Reihenfolge ab)</small></label><div class="chips ty" id="exFmt"></div></div>
+        <div class="f w" id="typesF"><label class="l">Aufgabentypen <small>(Reihenfolge wie angeklickt)</small></label><div class="chips ty" id="types"></div></div>
+        <div class="f xs"><label class="l" for="total">Gesamtpunkte</label><input type="number" id="total" min="5" max="100" value="20"></div>
+      </div>
+      <button class="btn sm nx" type="button">Weiter ›</button>
+    </div>
+
+    <div class="step" data-step="go" hidden>
+      <h3><span class="n"></span><span id="goTitle">Los geht's</span></h3>
+      <div data-for="find" class="actions"><button class="btn t big" id="findBtn">🔎 Echte Aufnahme suchen</button><span class="cost">Nutzt die KI in deinem Apps Script (wenige Cent).</span></div>
+      <div data-for="make" class="actions"><button class="btn p big" id="makeBtn">✨ Eigenen Hörtext + Arbeitsblatt erstellen</button><span class="cost">Nutzt die KI in deinem Apps Script (wenige Cent).</span></div>
+      <div data-for="own">
+      <div class="ownbox" id="ownBox">
       <h3>📎 Eigene Aufnahme verwenden</h3>
       <p class="hint">z. B. ein YouTube-Video, ein Podcast oder eine BBC-Folge. Den Link drucken wir als QR-Code aufs Blatt. Das Transkript bekommst du bei YouTube unter „…mehr“ → „Transkript anzeigen“ (Zeitstempel dürfen mit rein).</p>
       <div class="grid">
@@ -299,7 +335,9 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--teal);bo
       </div>
       <button class="btn p" id="ownGo" style="margin-top:10px">✨ Aufgaben aus diesem Transkript erstellen</button>
     </div>
-    <div class="ownbox" id="mp3Box" hidden>
+      </div>
+      <div data-for="mp3">
+      <div class="ownbox" id="mp3Box">
       <h3>🎵 Eigene MP3 verwenden</h3>
       <p class="hint">Die MP3 wird direkt in deinem Browser in Text umgewandelt (kostenlos, die Datei verlässt dafür deinen Rechner nicht). Beim ersten Mal lädt der Browser einmalig ein Spracherkennungs-Modell (ca. 80 MB, „genau“: ca. 250 MB) – danach geht es schneller. Am besten am PC/Laptop.</p>
       <div class="grid">
@@ -316,6 +354,8 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--teal);bo
         <label class="l" for="mp3Tx">Transkript <small>(bitte kurz prüfen und Fehler korrigieren – Zeitstempel wie [1:23] bleiben für den Erwartungshorizont erhalten)</small></label>
         <textarea id="mp3Tx" style="min-height:220px"></textarea>
         <button class="btn p" id="mp3Make" style="margin-top:10px">✨ Aufgaben aus diesem Transkript erstellen</button>
+      </div>
+    </div>
       </div>
     </div>
     <div class="err" id="formErr" hidden></div>
@@ -405,6 +445,26 @@ chips("len", LENS, () => F.minutes, v => F.minutes = v);
 chips("spk", SPK, () => F.speakers, v => F.speakers = v);
 chips("acc", ACC, () => F.accent, v => F.accent = v);
 chips("types", TYPES, () => F.types, v => F.types = v, true);
+/* ---------- Schritt für Schritt ---------- */
+const STEPS = [...document.querySelectorAll("#formCard .step")];
+let SRC = "", REACHED = 0;
+const fits = el => { const f = el.dataset.for; return !f || f.split(" ").includes(SRC); };
+function paintSteps() {
+  document.querySelectorAll("#srcPick button").forEach(b => b.setAttribute("aria-pressed", b.dataset.src === SRC));
+  document.querySelectorAll("#formCard [data-for]").forEach(el => { if (!el.classList.contains("step")) el.hidden = !fits(el); });
+  const act = STEPS.filter(fits); let n = 0;
+  STEPS.forEach(st => { const i = act.indexOf(st); st.hidden = !SRC || i < 0 || i > REACHED; if (i >= 0) st.querySelector(".n").textContent = ++n; const nx = st.querySelector(".nx"); if (nx) nx.hidden = i < REACHED || i === act.length - 1; });
+  const gt = { mp3: "MP3 hochladen", own: "Aufnahme & Tapescript einfügen", find: "Aufnahme suchen", make: "Hörtext erstellen" }[SRC]; if (gt) $("goTitle").textContent = gt;
+}
+function nextStep(from) {
+  const act = STEPS.filter(fits), i = act.indexOf(from);
+  if (from.dataset.step === "class" && (SRC === "find" || SRC === "make") && !F.topic.trim()) { formErr("Bitte zuerst ein Thema eintragen."); $("topic").focus(); return; }
+  formErr(""); if (i >= REACHED) { REACHED = i + 1; paintSteps(); const nx = act[REACHED]; if (nx) setTimeout(() => nx.scrollIntoView({ behavior: "smooth", block: "start" }), 60); }
+}
+$("srcPick").onclick = e => { const b = e.target.closest("button[data-src]"); if (!b) return; const first = !SRC; SRC = b.dataset.src; formErr(""); if (first) REACHED = 0; else REACHED = Math.min(REACHED, STEPS.filter(fits).length - 1); paintSteps(); if (first) setTimeout(() => STEPS[0].scrollIntoView({ behavior: "smooth", block: "start" }), 60); };
+STEPS.forEach(st => { const nx = st.querySelector(".nx"); if (nx) nx.onclick = () => nextStep(st); });
+$("lv").addEventListener("click", e => { if (e.target.closest("button")) { const st = STEPS[0]; if (SRC !== "find" && SRC !== "make" || F.topic.trim()) nextStep(st); } });
+paintSteps();
 const EXFMT = [["mc", "Multiple Choice A–D"], ["gap", "Lückentext (Wörter aus dem Audio)"], ["num", "Zahlen & Fakten"], ["tfj", "True/False + Begründung"], ["tfu", "True/False unterstreichen"], ["notes", "Notizen-Tabelle"], ["list", "Aufzählung ergänzen"], ["open", "Offene Notizaufgabe"], ["order", "Reihenfolge ordnen"], ["flow", "Flussdiagramm ergänzen"], ["head", "Überschriften zuordnen"], ["gist", "Absicht / Haltung des Sprechers"], ["med", "Mediation auf Deutsch"]];
 if (!Array.isArray(F.exfmt) || !F.exfmt.length) F.exfmt = ["mc", "gap", "tfj", "notes", "list"];
 chips("exFmt", EXFMT, () => F.exfmt, v => F.exfmt = v, true);
@@ -413,10 +473,11 @@ function paintMode() {
   $("typesF").hidden = F.mode === "exam"; $("exFmtF").hidden = F.mode !== "exam";
   $("modeHint").innerHTML = F.mode === "exam" ? "Klausur wie im Abitur-Format: nummerierte Aufgaben in den unten gewählten Formaten (im Wechsel, in der Reihenfolge des Hörtexts), Punkte pro Aufgabe, Namenszeile, „Before you listen“, Link + QR-Code zur Aufnahme, optional Titelbild und Version A/B – dazu ein Erwartungshorizont mit Lösung, Bewertungshinweisen und Transkriptstelle." : "Übungsblatt mit Vor- und Nachbereitung, Vokabelhilfe und frei wählbaren Aufgabentypen.";
   $("makeBtn").textContent = F.mode === "exam" ? "✨ Eigenen Hörtext + Klausur erstellen" : "✨ Eigenen Hörtext + Arbeitsblatt erstellen";
+  const tl = F.mode === "exam" ? "Klausur" : "Arbeitsblatt"; $("ownGo").textContent = "✨ " + tl + " aus diesem Transkript erstellen"; $("mp3Make").textContent = "✨ " + tl + " aus diesem Transkript erstellen";
 }
 chips("mode", MODES, () => F.mode, v => { F.mode = v; if (v === "exam" && F.total === 20) { F.total = 24; $("total").value = 24; } paintMode(); });
 paintMode();
-$("ownBtn").onclick = () => { $("ownBox").hidden = !$("ownBox").hidden; if (!$("ownBox").hidden) { $("ownBox").scrollIntoView({ behavior: "smooth", block: "center" }); $("ownLink").focus(); } };
+
 $("ownGo").onclick = async () => {
   formErr("");
   const tx = $("ownTx").value.replace(/^\s*\d{1,2}:\d{2}(:\d{2})?\s*$/gm, "").replace(/^\s*\d{1,2}:\d{2}(:\d{2})?\s+/gm, "").trim();
@@ -490,7 +551,7 @@ async function driveUpload(file) {
   return j;
 }
 let MP3UP = null;
-$("mp3UpBtn").onclick = () => { $("mp3Box").hidden = !$("mp3Box").hidden; if (!$("mp3Box").hidden) $("mp3Box").scrollIntoView({ behavior: "smooth", block: "center" }); };
+
 $("mp3Go").onclick = async () => {
   formErr(""); const file = $("mp3File").files[0];
   if (!file) { formErr("Bitte zuerst eine MP3- oder Audiodatei auswählen."); return; }
@@ -955,7 +1016,7 @@ drawSets();
 
 /* ---------- Hilfe ---------- */
 const HELP = `<h3>So entsteht ein Hörverstehen</h3>
-<ol><li><b>Einstellungen:</b> Thema, Klasse, Niveau (A1–C2), Länge, Sprechrollen, Akzent, Aufgabentypen und Gesamtpunkte wählen.</li>
+<ol><li><b>Auswahl:</b> Oben wählen, woher der Hörtext kommt – eigene MP3, eigene Aufnahme mit Tapescript, echte Aufnahme suchen oder eigenen Hörtext erstellen. Danach erscheinen Schritt für Schritt nur die passenden Einstellungen (Klasse & Niveau, ggf. Thema, Länge, Sprecher, Akzent, dann Format, Aufgabenformate und Punkte).</li>
 <li><b>Echte Aufnahme suchen:</b> Die KI sucht passende, frei verfügbare Aufnahmen (z. B. BBC Learning English, VOA, British Council). Anhören/Herunterladen beim Anbieter, dann „📝 Arbeitsblatt dazu“ → Transkript von der Seite kopieren und einfügen.</li>
 <li><b>▶️ YouTube mit durchsuchen:</b> Haken neben „Echte Aufnahme suchen“ setzen. Dann schlägt die KI auch passende YouTube-Videos vor (bevorzugt Lern-Kanäle) – bei längeren Videos mit passendem Ausschnitt. Abgespielt wird direkt im Studio über den YouTube-Player, der Link bzw. QR-Code auf dem Blatt startet genau beim Ausschnitt. Ein Herunterladen der Tonspur gibt es bewusst nicht (YouTube erlaubt das nicht) – für reines Hörverstehen einfach den Beamer ausschalten.</li>
 <li><b>🎵 Eigene MP3 hochladen:</b> Datei wählen → „In Text umwandeln“. Die Umwandlung läuft kostenlos direkt im Browser (beim ersten Mal wird einmalig ein Spracherkennungs-Modell geladen). Transkript kurz prüfen → „Aufgaben erstellen“. Mit Haken bei „Google Drive“ landet die MP3 in deinem Drive-Ordner „Lerngalaxie – Listening Studio Audio“ – dann gibt es Link + QR-Code auf dem Blatt (kostenlos, nutzt deinen normalen Drive-Speicher).</li>
