@@ -104,6 +104,12 @@ ol.mini{margin:8px 0 0;padding-left:22px;color:var(--txt);font-size:15.5px}ol.mi
 .me ol.mini{color:inherit}
 /* Formular Zugangsdaten */
 .zfwrap{margin-top:12px;border:1.5px solid rgba(255,211,107,.45);border-radius:16px;background:rgba(255,255,255,.04)}
+.zfwrap>summary{display:none!important;}
+.zbox{margin-top:12px;border:2px solid rgba(255,211,107,.75);border-radius:16px;padding:14px 16px;background:linear-gradient(135deg,rgba(255,211,107,.14),rgba(255,143,200,.08));box-shadow:0 0 0 4px rgba(255,211,107,.06)}
+.ztxt{font-size:16px}
+.zbtns{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:10px}
+.zbtns .btn.ghost.sm{min-height:46px;padding:0 14px;font-size:14px}
+#zf0{border:0;background:none}#zf0 .zform{padding:4px 0 0}
 .zfwrap>summary{cursor:pointer;list-style:none;padding:12px 14px;font-weight:800;color:var(--gold)}
 .zfwrap>summary::-webkit-details-marker{display:none}
 .zfwrap>summary::after{content:" ▾"}.zfwrap[open]>summary::after{content:" ▴"}
@@ -149,8 +155,9 @@ ol.mini{margin:8px 0 0;padding-left:22px;color:var(--txt);font-size:15.5px}ol.mi
     <div class="deadline">📅 Bitte <b>vor eurem Fortbildungstermin</b> (15. oder 18. Dezember) erledigen – dauert ca. 20 Minuten.</div>
     <div class="tip">🧰 Ihr braucht: einen Laptop/Computer, eure E-Mail-Adresse und euer Handy (für Bestätigungscodes).</div>
     <div class="tip">👉 So funktioniert diese Seite: Es geht immer <b>ein Schritt nach dem anderen</b>. Der nächste Schritt öffnet sich erst, wenn ihr den vorherigen bestätigt habt – so geht nichts verloren.</div>
-    <div class="zettel"><span>🖨️ <b>Zugangsdaten-Zettel:</b> ausdrucken und unterwegs alles eintragen – oder direkt hier am Computer ausfüllen (unten).</span><a class="btn sm" href="Zugangsdaten-Zettel.pdf?v=2" target="_blank" rel="noopener">🖨️ Zettel zum Ausdrucken</a></div>
-    <details class="zfwrap" id="zf0"><summary>✍️ Lieber am Computer ausfüllen und als Word- oder PDF-Datei speichern</summary><div class="slot"></div></details>
+    <div class="zbox"><div class="ztxt">📝 <b>Euer Zugangsdaten-Zettel:</b> Am besten direkt hier am Computer ausfüllen und als <b>Word- oder PDF-Datei</b> auf eurem Rechner speichern. Am Ende der Einrichtung taucht das Formular nochmal auf – dort könnt ihr alles ergänzen.</div>
+      <div class="zbtns"><button class="btn" type="button" id="zopen">✍️ Am Computer ausfüllen &amp; speichern</button><a class="btn ghost sm" href="Zugangsdaten-Zettel.pdf?v=2" target="_blank" rel="noopener">🖨️ Lieber ausdrucken</a></div></div>
+    <details class="zfwrap" id="zf0"><summary></summary><div class="slot"></div></details>
     <div class="nav"><span></span><button class="btn" data-next>Los geht's →</button></div>
   </section>
 
@@ -411,6 +418,8 @@ ol.mini{margin:8px 0 0;padding-left:22px;color:var(--txt);font-size:15.5px}ol.mi
   document.querySelectorAll("[data-dl]").forEach(function(b){b.onclick=function(){if(b.dataset.dl==="docx")saveBlob(makeDocx(),fname("docx"));else withPdf(function(J){saveBlob(makePdf(J),fname("pdf"));});};});
   window.__lwTest={makeDocx:makeDocx,makePdf:makePdf,st:st};
 
+  var zo=document.getElementById("zopen"),zd=document.getElementById("zf0");
+  zo.onclick=function(){zd.open=!zd.open;zo.textContent=zd.open?"▴ Formular zuklappen":"✍️ Am Computer ausfüllen & speichern";if(zd.open)setTimeout(function(){zo.scrollIntoView({behavior:"smooth",block:"center"});},60);};
   fillZ();
   var f0=firstOpen(st.s||0);show(f0<0?(st.s||0):f0);
 })();
