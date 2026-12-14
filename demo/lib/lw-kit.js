@@ -136,11 +136,11 @@
   /* ---------- Eigenes Apps Script der Werkzeuge (KI-Feedback, Exit Ticket, Peer-Feedback) ---------- */
   /* KI-Aktionen laufen über lib/lw-ai.js (Anweisungen auf GitHub) + Aktion "ai" im Script.
      Ältere Scripts ohne "ai" werden automatisch erkannt – dann gilt der bisherige Weg. */
-  const AI_ACTIONS = { transcribe: 1, feedback: 1, boardgen: 1, langcheck: 1, textgen: 1, listenscript: 1, listentasks: 1, audiofind: 1 };
+  const AI_ACTIONS = { transcribe: 1, feedback: 1, boardgen: 1, langcheck: 1, textgen: 1, listenscript: 1, listentasks: 1, listenitem: 1, audiofind: 1 };
   const kitDir = (() => { try { const s = document.currentScript && document.currentScript.src; if (s) return s.replace(/[^/]*(\?.*)?$/, ""); } catch (e) {} return "/lib/"; })();
   let aiLoad = null;
   const loadAI = () => aiLoad || (aiLoad = window.LWAI ? Promise.resolve() : new Promise((res, rej) => {
-    const sc = document.createElement("script"); sc.src = kitDir + "lw-ai.js?v=20261214d"; sc.onload = res; sc.onerror = () => { aiLoad = null; rej(new Error("KI-Baustein konnte nicht geladen werden.")); };
+    const sc = document.createElement("script"); sc.src = kitDir + "lw-ai.js?v=20261214e"; sc.onload = res; sc.onerror = () => { aiLoad = null; rej(new Error("KI-Baustein konnte nicht geladen werden.")); };
     document.head.appendChild(sc);
   }));
   LW.aiSys = async () => { await loadAI(); return window.LWAI.aiSys(); };

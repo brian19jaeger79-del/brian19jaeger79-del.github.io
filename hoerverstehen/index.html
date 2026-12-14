@@ -115,8 +115,19 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--teal);bo
 .sheet .meta{display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:13px;color:#444;margin-bottom:10px}
 .sheet .meta b{background:#11a39c;color:#fff;border-radius:6px;padding:1px 8px}
 .sheet .ws-img{margin:8px 0 10px}
-.sheet .ws-img img{display:block;width:100%;max-height:300px;object-fit:cover;border-radius:10px}
+.sheet .ws-img img{display:block;width:100%;max-height:190px;object-fit:cover;border-radius:10px}
 .sheet .img-cr{font-size:10.5px;color:#777;margin:2px 0 6px;line-height:1.3}
+.tedit{max-width:760px!important;width:100%;text-align:left!important;max-height:88vh;overflow:auto}
+.tedit h3{margin:0 0 4px;font:700 22px Fraunces,Georgia,serif}
+.terow{display:grid;grid-template-columns:34px 190px 64px minmax(0,1fr) auto;gap:8px;align-items:center;padding:8px;border:1px solid var(--line);border-radius:12px;margin:6px 0;background:#fff}
+.terow .no{font-weight:900;text-align:center}
+.terow select,.terow input,.teadd select{min-height:36px;font-size:13.5px;padding:2px 8px}
+.terow .sum{font-size:13px;color:var(--mut);overflow:hidden;text-overflow:ellipsis;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.terow .bt{display:flex;gap:4px}.terow .bt button{min-height:34px;padding:0 9px}
+.terow.chg{border-color:var(--coral);background:#fff6f4}
+.teadd{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:12px;padding-top:12px;border-top:1px dashed var(--line)}
+.dlopt label{display:block;margin:6px 0}
+@media(max-width:700px){.terow{grid-template-columns:28px 1fr 56px;}.terow .sum{grid-column:1/-1}.terow .bt{grid-column:1/-1}}
 .imgbar .imgst{align-self:center;font-size:12.5px;color:#5f6478}
 .sheet .sit{background:#f6f2ec;border-left:4px solid #ff6b5b;padding:8px 12px;margin:10px 0 14px}
 .sheet .task{margin:18px 0;break-inside:avoid}
@@ -205,7 +216,7 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--teal);bo
 .sheet.exam{font:14.5px/1.5 Arial,Helvetica,sans-serif;color:#111;padding:40px 48px}
 .sheet .ex-t{text-align:center;font:400 29px/1.2 Arial,Helvetica,sans-serif;margin:0;padding-bottom:10px;border-bottom:2px solid #2e6da4}
 .sheet .ex-st{text-align:center;font:700 18px/1.3 Arial,Helvetica,sans-serif;margin:12px 0 8px}
-.sheet .ex-img{display:block;width:100%;max-height:430px;object-fit:cover;margin:4px 0 6px}
+.sheet .ex-img{display:block;width:100%;max-height:190px;object-fit:cover;margin:4px 0 6px}
 .sheet .ex-link{font-size:13.5px;margin:4px 0 10px;word-break:break-all}
 .sheet .ex-link a{color:#1155cc}
 .sheet .ex-nm{display:flex;align-items:center;gap:12px;margin:12px 0 14px}
@@ -372,7 +383,7 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--teal);bo
   </section>
 
   <section id="studio" hidden>
-    <div class="secn"><h2 id="stTitle">Dein Hörverstehen</h2><div class="toolbar" style="margin:0"><button class="btn sm" id="saveBtn">💾 Speichern</button><button class="btn sm" id="newScript">🔄 Neuer Hörtext</button><button class="btn sm" id="newTasks">🔄 Nur Aufgaben neu</button></div></div>
+    <div class="secn"><h2 id="stTitle">Dein Hörverstehen</h2><div class="toolbar" style="margin:0"><button class="btn sm" id="saveBtn">💾 Speichern</button><button class="btn sm" id="newScript">🔄 Neuer Hörtext</button><button class="btn sm" id="newTasks">✏️ Aufgaben bearbeiten</button></div></div>
     <div class="studio">
       <aside class="side">
         <div class="card player" id="player">
@@ -403,7 +414,7 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--teal);bo
         </div>
         <div class="exbar imgbar" id="imgBar"><b>🖼️ Bild zum Thema</b><button class="btn sm" id="imgNext">🔄 Anderes Bild</button><button class="btn sm" id="exImgBtn">📁 Eigenes Bild</button><button class="btn sm" id="exImgDel" hidden>✕ Bild entfernen</button><span class="imgst" id="imgSt"></span>
           <input type="file" id="exImg" accept="image/*" hidden></div>
-        <div class="toolbar"><button class="btn sm" id="editWs" aria-pressed="false">✏️ Direkt bearbeiten</button><span class="sp"></span><button class="btn sm t" id="printBtn">🖨️ Drucken / PDF</button><button class="btn sm" id="wordBtn">📄 Word</button></div>
+        <div class="toolbar"><button class="btn sm" id="editWs" aria-pressed="false">✏️ Direkt bearbeiten</button><span class="sp"></span><button class="btn sm p" id="dlBtn">⬇️ Herunterladen (PDF / Word)</button><button class="btn sm t" id="printBtn">🖨️ Drucken</button></div>
         <div class="paper"><div class="sheet" id="sheet"></div></div>
       </div>
     </div>
@@ -419,7 +430,7 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--teal);bo
 
 <script src="/lib/tools-config.js"></script>
 <script src="/lib/qr.js"></script>
-<script src="/lib/lw-kit.js?v=20261214d"></script><script>LW.spell.mount({def:"en"});</script>
+<script src="/lib/lw-kit.js?v=20261214e"></script><script>LW.spell.mount({def:"en"});</script>
 <script>
 {
 const $ = id => document.getElementById(id);
@@ -733,7 +744,56 @@ $("editScript").onclick = () => {
 };
 document.querySelector(".tabs").onclick = e => { const b = e.target.closest("button[data-v]"); if (!b) return; captureEdit(); VIEW = b.dataset.v; [...b.parentElement.children].forEach(x => x.setAttribute("aria-selected", x === b)); drawSheet(); };
 $("newScript").onclick = () => { if (!CUR) return; captureEdit(); Object.assign(F, CUR.form || {}); makeScript(); };
-$("newTasks").onclick = () => { if (!CUR) return; edited = null; makeTasks(CUR); };
+$("newTasks").onclick = () => { if (!CUR) return; captureEdit(); openTaskEditor(); };
+/* ---------- Aufgaben einzeln bearbeiten ---------- */
+const itemsOf = s => s.mode === "exam" ? ((s.exam || {}).items || []) : (s.tasks || []);
+const TLIST = s => s.mode === "exam" ? EXFMT : TYPES;
+function itemSum(t) {
+  if (CUR.mode === "exam") return [t.heading, t.q || t.s || t.text || t.prompt || t.task_de || (t.rows || []).map(r => r.label).join(", ") || (t.statements || []).map(x => x.s).join(" / ") || (t.steps || []).map(x => x.text).join(" / ") || (t.boxes || []).map(x => x.text).join(" → ") || (t.headings || []).join(" / ")].filter(Boolean).join(" – ");
+  const it = (t.items || [])[0] || {}; return (t.title || TNAME[t.type] || "") + " – " + (it.q || it.s || it.text || it.left || it.label || "");
+}
+function itemCtx(t, i) { return (i + 1) + ". [" + t.type + "] " + itemSum(t) + (t.tp ? " (transcript point: " + t.tp + ")" : ""); }
+function afterItemsChange() {
+  if (CUR.mode !== "exam") CUR.total = (CUR.tasks || []).reduce((a, t) => a + tpts(t), 0);
+  edited = null; drawSheet();
+}
+async function regenItem(idx, type, points, insert) {
+  const list = itemsOf(CUR), f = CUR.form || F;
+  const ctx = list.map(itemCtx).filter((_, i) => insert || i !== idx);
+  const j = await call("listenitem", { exam: CUR.mode === "exam", type, points, pos: idx + 1, order: f.order || F.order, context: ctx, prev: insert ? "" : itemSum(list[idx] || {}),
+    transcript: plain(CUR), level: CUR.level || f.level, audience: (AUD[f.aud] || AUD.bs), field: f.field }, 150000);
+  const it = j.item || {}; if (it.type === "match") { const n = (it.items || []).length, o = [...Array(n).keys()].reverse(); if (n > 2) [o[0], o[1]] = [o[1], o[0]]; it.order = o; }
+  if (insert) list.splice(idx, 0, it); else list[idx] = it;
+}
+function openTaskEditor() {
+  const d = document.createElement("div"); d.className = "busy"; document.body.append(d);
+  const draw = () => {
+    const list = itemsOf(CUR), TL = TLIST(CUR), opt = sel => TL.map(([v, t]) => `<option value="${v}" ${v === sel ? "selected" : ""}>${esc(t)}</option>`).join("");
+    const total = list.reduce((a, t) => a + tpts(t), 0);
+    d.innerHTML = `<div class="bx tedit"><h3>✏️ Aufgaben bearbeiten</h3><p class="hint" style="margin:0 0 8px">Einzelne Aufgaben austauschen, entfernen oder hinzufügen – der Rest des Blatts bleibt, wie er ist. Typ oder Punkte ändern und dann „🔄 Neu“ klicken. Gesamt: <strong>${total} Punkte</strong>.</p>
+      ${list.map((t, i) => `<div class="terow" data-i="${i}"><span class="no">${i + 1}.</span><select data-k="type">${opt(t.type)}</select><input type="number" data-k="pts" min="1" max="20" value="${tpts(t)}" title="Punkte"><span class="sum">${esc(itemSum(t))}</span>
+        <span class="bt"><button class="btn sm p" data-a="re" title="Diese Aufgabe neu erstellen (mit gewähltem Typ und Punkten)">🔄 Neu</button><button class="btn sm" data-a="up" title="nach oben" ${i ? "" : "disabled"}>↑</button><button class="btn sm" data-a="dn" title="nach unten" ${i < list.length - 1 ? "" : "disabled"}>↓</button><button class="btn sm" data-a="del" title="Aufgabe entfernen">🗑</button></span></div>`).join("")}
+      <div class="teadd"><b>➕ Neue Aufgabe:</b><select id="teType">${opt(TL[0][0])}</select><label style="display:flex;gap:6px;align-items:center;font-weight:700">Punkte <input type="number" id="tePts" min="1" max="20" value="${CUR.mode === "exam" ? 2 : 4}" style="width:70px"></label>
+        <label style="display:flex;gap:6px;align-items:center;font-weight:700">an Stelle <select id="tePos">${list.map((_, i) => `<option value="${i}">${i + 1}</option>`).join("")}<option value="${list.length}" selected>${list.length + 1} (am Ende)</option></select></label><button class="btn sm p" id="teAdd">Hinzufügen</button></div>
+      <div class="prow" style="margin-top:14px;gap:8px;display:flex;flex-wrap:wrap"><button class="btn p" id="teOk">✓ Fertig</button><span style="flex:1"></span><button class="btn sm" id="teAll">🔄 Alle Aufgaben neu erstellen</button></div></div>`;
+  };
+  const work = async (msg, fn) => { const bx = d.querySelector(".bx"); bx.style.opacity = ".5"; bx.style.pointerEvents = "none"; toast(msg);
+    try { await fn(); afterItemsChange(); } catch (e) { toast("Das hat nicht geklappt: " + (e.message === "unknown action" ? "Apps Script / KI-Baustein noch nicht aktuell" : e.message)); } draw(); };
+  draw();
+  d.addEventListener("change", e => { const r = e.target.closest(".terow"); if (r) r.classList.add("chg"); });
+  d.addEventListener("click", async e => {
+    const b = e.target.closest("button"); if (!b) return;
+    if (b.id === "teOk") { d.remove(); return; }
+    if (b.id === "teAll") { if (!confirm("Wirklich ALLE Aufgaben neu erstellen? Deine Änderungen an den Aufgaben gehen dabei verloren.")) return; d.remove(); edited = null; makeTasks(CUR); return; }
+    if (b.id === "teAdd") { const pos = +d.querySelector("#tePos").value, type = d.querySelector("#teType").value, pts = +d.querySelector("#tePts").value || 2;
+      return work("➕ Neue Aufgabe wird erstellt …", () => regenItem(pos, type, pts, true)); }
+    const r = b.closest(".terow"); if (!r) return; const i = +r.dataset.i, list = itemsOf(CUR);
+    if (b.dataset.a === "del") { if (!confirm(`Aufgabe ${i + 1} wirklich entfernen?`)) return; list.splice(i, 1); afterItemsChange(); draw(); return; }
+    if (b.dataset.a === "up" || b.dataset.a === "dn") { const j = b.dataset.a === "up" ? i - 1 : i + 1; [list[i], list[j]] = [list[j], list[i]]; afterItemsChange(); draw(); return; }
+    if (b.dataset.a === "re") { const type = r.querySelector('[data-k="type"]').value, pts = +r.querySelector('[data-k="pts"]').value || tpts(list[i]) || 2;
+      return work(`🔄 Aufgabe ${i + 1} wird neu erstellt …`, () => regenItem(i, type, pts, false)); }
+  });
+}
 $("saveBtn").onclick = () => { if (!CUR) return; captureEdit(); const all = load("ls-sets", []).filter(x => x.id !== CUR.id); CUR.at = Date.now(); CUR.edited = edited; all.unshift(CUR); store("ls-sets", all.slice(0, 60)); drawSets(); toast("💾 Gespeichert unter „Meine Sets“"); };
 $("editWs").onclick = () => { const on = $("sheet").contentEditable !== "true"; if (!on) captureEdit(); $("sheet").contentEditable = on ? "true" : "false"; $("editWs").setAttribute("aria-pressed", on); $("editWs").textContent = on ? "✓ Bearbeiten beenden" : "✏️ Direkt bearbeiten"; if (on) $("sheet").focus(); };
 function captureEdit() { if ($("sheet").contentEditable === "true" || (edited && edited[VIEW] !== undefined)) { edited = edited || {}; edited[VIEW] = $("sheet").innerHTML; } if ($("sheet").contentEditable === "true") { $("sheet").contentEditable = "false"; $("editWs").setAttribute("aria-pressed", false); $("editWs").textContent = "✏️ Direkt bearbeiten"; } }
@@ -890,22 +950,29 @@ async function commonsImages(q) {
       if (!lic) return null;
       return { url: ii.thumburl || ii.url, credit: "Foto: " + (art || "unbekannt") + " · " + lic + " · Wikimedia Commons" }; }).filter(Boolean);
 }
+/* Bild als flaches Banner (4:1) zuschneiden → höchstens ca. 1/6 der Seite */
+function banner(src) {
+  return new Promise(res => { const im = new Image(); im.crossOrigin = "anonymous";
+    im.onload = () => { try { const W = 1400, H = 350, c = document.createElement("canvas"); c.width = W; c.height = H; const r = Math.max(W / im.width, H / im.height), w = im.width * r, h = im.height * r;
+      c.getContext("2d").drawImage(im, (W - w) / 2, (H - h) * 0.4, w, h); res(c.toDataURL("image/jpeg", .8)); } catch (e) { res(src); } };
+    im.onerror = () => res(src); im.src = src; });
+}
 async function autoImg(set, q) {
   if (!set || set.imgOff) return;
   const qs = [q, set.title, (set.form || F).topic].map(x => String(x || "").replace(/[^\w\s-]/g, " ").trim()).filter(Boolean);
-  for (const x of qs) { try { const list = await commonsImages(x); if (list.length) { set.imgList = list.slice(0, 12); set.imgIdx = 0; set.img = list[0].url; set.imgCredit = list[0].credit; set.imgQ = x; return true; } } catch (e) {} }
+  for (const x of qs) { try { const list = await commonsImages(x); if (list.length) { set.imgList = list.slice(0, 12); set.imgIdx = 0; set.img = await banner(list[0].url); set.imgCredit = list[0].credit; set.imgQ = x; return true; } } catch (e) {} }
   return false;
 }
 $("imgNext").onclick = async () => {
   if (!CUR) return;
   if (!CUR.imgList || !CUR.imgList.length) { CUR.imgOff = false; $("imgSt").textContent = "Suche Bild …"; const ok = await autoImg(CUR, CUR.imgQ); if (!ok) { $("imgSt").textContent = "Kein passendes Bild gefunden – eigenes Bild wählen?"; return; } }
-  else { CUR.imgIdx = ((CUR.imgIdx || 0) + 1) % CUR.imgList.length; const it = CUR.imgList[CUR.imgIdx]; CUR.img = it.url; CUR.imgCredit = it.credit; }
+  else { CUR.imgIdx = ((CUR.imgIdx || 0) + 1) % CUR.imgList.length; const it = CUR.imgList[CUR.imgIdx]; $("imgSt").textContent = "Lade Bild …"; CUR.img = await banner(it.url); CUR.imgCredit = it.credit; }
   CUR.imgOff = false; edited = null; $("exImgDel").hidden = false; $("imgSt").textContent = "Bild " + ((CUR.imgIdx || 0) + 1) + " von " + CUR.imgList.length + " · Wikimedia Commons (frei nutzbar)"; drawSheet();
 };
 $("exImg").onchange = () => {
   const f = $("exImg").files[0]; if (!f || !CUR) return; const r = new FileReader();
-  r.onload = () => { const im = new Image(); im.onload = () => { const W = Math.min(1400, im.width), H = Math.round(im.height * W / im.width), c = document.createElement("canvas"); c.width = W; c.height = H; c.getContext("2d").drawImage(im, 0, 0, W, H);
-    CUR.img = c.toDataURL("image/jpeg", .82); CUR.imgCredit = ""; CUR.imgOff = false; $("exImgDel").hidden = false; $("imgSt").textContent = "eigenes Bild"; edited = null; drawSheet(); toast("🖼️ Titelbild eingefügt"); }; im.src = r.result; };
+  r.onload = async () => {
+    CUR.img = await banner(r.result); CUR.imgCredit = ""; CUR.imgOff = false; $("exImgDel").hidden = false; $("imgSt").textContent = "eigenes Bild"; edited = null; drawSheet(); toast("🖼️ Bild eingefügt"); };
   r.readAsDataURL(f); $("exImg").value = "";
 };
 
@@ -928,12 +995,43 @@ $("printBtn").onclick = () => { if (!CUR) return; captureEdit(); askParts(v => {
   const q = x => '"' + String(x).replace(/["\\]/g, "") + '"';
   st.textContent = ex ? `@page{size:A4;margin:16mm 16mm 18mm;@bottom-center{content:${q(exFoot(CUR))};font:9pt Arial,sans-serif;color:#666}@bottom-right{content:"Page " counter(page);font:10pt Arial,sans-serif}}` : "";
   setTimeout(() => window.print(), 60); }); };
-$("wordBtn").onclick = () => { if (!CUR) return; captureEdit(); askParts(v => {
+function doWord(v) {
   const css = [...document.styleSheets].map(ss => { try { return [...ss.cssRules].map(r => r.cssText).filter(t => t.startsWith(".sheet")).join("\n"); } catch (e) { return ""; } }).join("\n");
   const html = `<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word"><head><meta charset="utf-8"><style>body{font-family:Arial,sans-serif;font-size:11pt}${css}.sheet{box-shadow:none;padding:0}</style></head><body>${v.map((p, i) => `<div class="sheet${CUR.mode === "exam" && p !== "tr" ? " exam" : ""}">${part(p)}</div>${i < v.length - 1 ? '<br style="page-break-before:always">' : ""}`).join("")}</body></html>`;
   const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob(["﻿" + html], { type: "application/msword" }));
-  a.download = (CUR.title || "Hoerverstehen").replace(/[^\wäöüÄÖÜß -]+/g, "").trim().replace(/\s+/g, "_") + ".doc"; document.body.append(a); a.click(); a.remove();
-  toast("📄 Word-Datei wird heruntergeladen"); }); };
+  a.download = fileBase() + ".doc"; document.body.append(a); a.click(); a.remove();
+  toast("📄 Word-Datei wird heruntergeladen"); }
+const fileBase = () => (CUR.title || "Hoerverstehen").replace(/[^\wäöüÄÖÜß -]+/g, "").trim().replace(/\s+/g, "_");
+let h2pLoad = null;
+const loadH2P = () => h2pLoad || (h2pLoad = new Promise((res, rej) => { const sc = document.createElement("script"); sc.src = "https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.2/html2pdf.bundle.min.js"; sc.onload = res; sc.onerror = () => { h2pLoad = null; rej(new Error("PDF-Baustein konnte nicht geladen werden")); }; document.head.append(sc); }));
+async function doPdf(v) {
+  busy("PDF wird erstellt …", "einen Moment");
+  try {
+    await loadH2P();
+    const ex = CUR.mode === "exam", box = document.createElement("div");
+    box.style.cssText = "position:fixed;left:0;top:0;width:703px;z-index:-1;background:#fff"; const sy = window.scrollY; window.scrollTo(0, 0);
+    box.innerHTML = `<style>.pdfx .sheet{box-shadow:none!important;padding:0!important;width:703px;max-width:none;border-radius:0}.pdfx .sheet .foot{display:none}</style><div class="pdfx">${v.map((p, i) => `<div class="sheet${ex && p !== "tr" ? " exam" : ""}" ${i ? 'style="page-break-before:always"' : ""}>${part(p)}</div>`).join("")}</div>`;
+    document.body.append(box);
+    box.querySelectorAll("svg.ex-qr").forEach(sv => { sv.setAttribute("width", "264"); sv.setAttribute("height", "264"); const im = new Image(); im.width = 66; im.height = 66; im.className = "ex-qr"; im.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(new XMLSerializer().serializeToString(sv)); sv.replaceWith(im); });
+    await Promise.all([...box.querySelectorAll("img")].map(im => im.complete ? 0 : new Promise(r => { im.onload = im.onerror = r; })));
+    await window.html2pdf().set({ margin: [12, 12, 14, 12], filename: fileBase() + ".pdf", image: { type: "jpeg", quality: 0.95 }, html2canvas: { scale: 2, useCORS: true, backgroundColor: "#ffffff" },
+      jsPDF: { unit: "mm", format: "a4", orientation: "portrait" }, pagebreak: { mode: ["css", "legacy"], avoid: [".ex-it", ".task", "tr", ".ws-img", ".ex-img", "li"] } }).from(box.firstElementChild.nextElementSibling || box).save();
+    box.remove(); window.scrollTo(0, sy); toast("📕 PDF wird heruntergeladen");
+  } catch (e) { toast("PDF klappt gerade nicht (" + e.message + ") – nimm „🖨️ Drucken“ → „Als PDF speichern“."); }
+  busy();
+}
+$("dlBtn").onclick = () => { if (!CUR) return; captureEdit();
+  const d = document.createElement("div"); d.className = "busy";
+  d.innerHTML = `<div class="bx dlopt" style="text-align:left"><b style="display:block;margin-bottom:8px;font-size:18px">⬇️ Herunterladen</b>
+    <div style="font-weight:800;margin-top:6px">Was soll mit?</div>
+    <label><input type="checkbox" value="ws" checked> 📝 ${CUR.mode === "exam" ? "Klausur" : "Arbeitsblatt"}</label><label><input type="checkbox" value="key" checked> ✅ Lösung & Notenschlüssel</label><label><input type="checkbox" value="tr"> 📜 Transkript</label>
+    <div style="font-weight:800;margin-top:10px">Als …</div>
+    <label><input type="radio" name="dlf" value="pdf" checked> 📕 PDF</label><label><input type="radio" name="dlf" value="doc"> 📄 Word (zum Weiterbearbeiten)</label>
+    <div class="prow" style="margin-top:14px;gap:8px;display:flex"><button class="btn p" id="dOk">⬇️ Herunterladen</button><button class="btn" id="dNo">Abbrechen</button></div></div>`;
+  document.body.append(d);
+  d.querySelector("#dNo").onclick = () => d.remove();
+  d.querySelector("#dOk").onclick = () => { const v = [...d.querySelectorAll("input[type=checkbox]:checked")].map(x => x.value), f = d.querySelector("input[name=dlf]:checked").value; d.remove(); if (!v.length) return; if (f === "pdf") doPdf(v); else doWord(v); };
+};
 
 /* ---------- Vorlesen mit Gerätestimmen ---------- */
 const synth = window.speechSynthesis;
@@ -1061,7 +1159,7 @@ const HELP = `<h3>So entsteht ein Hörverstehen</h3>
 <li><b>🎵 Eigene MP3 hochladen:</b> Datei wählen → „In Text umwandeln“. Die Umwandlung läuft kostenlos direkt im Browser (beim ersten Mal wird einmalig ein Spracherkennungs-Modell geladen). Transkript kurz prüfen → „Aufgaben erstellen“. Mit Haken bei „Google Drive“ landet die MP3 in deinem Drive-Ordner „Lerngalaxie – Listening Studio Audio“ – dann gibt es Link + QR-Code auf dem Blatt (kostenlos, nutzt deinen normalen Drive-Speicher).</li>
 <li><b>Aufgabenformate der Klausur:</b> Im Format „Klausur“ die gewünschten Formate anklicken (Multiple Choice, Lückentext, Zahlen, True/False mit Begründung oder zum Unterstreichen, Notizen-Tabelle, Aufzählung, offene Notizen, Reihenfolge, Flussdiagramm, Überschriften, Absicht/Haltung, Mediation auf Deutsch). Die KI wechselt sie in der angeklickten Reihenfolge ab. Hat das Transkript Zeitstempel, stehen sie im Erwartungshorizont bei der Transkriptstelle.</li>
 <li><b>…oder eigenen Hörtext erstellen:</b> Die KI schreibt einen neuen, passenden Hörtext und direkt das Arbeitsblatt dazu.</li>
-<li><b>Fertig:</b> Arbeitsblatt, Lösung mit Punkten, Notenschlüssel (Oberstufe: Notenpunkte, sonst Noten 1–6) und Transkript. „✏️ Direkt bearbeiten“ ändert Texte vor dem Drucken. „🖨️ Drucken / PDF“ oder „📄 Word“.</li>
+<li><b>Fertig:</b> Arbeitsblatt, Lösung mit Punkten, Notenschlüssel (Oberstufe: Notenpunkte, sonst Noten 1–6) und Transkript. „✏️ Direkt bearbeiten“ ändert Texte vor dem Drucken. „⬇️ Herunterladen“ speichert direkt als PDF oder Word, „🖨️ Drucken“ druckt. „✏️ Aufgaben bearbeiten“ tauscht einzelne Aufgaben aus (anderer Typ, andere Punkte), entfernt, verschiebt oder ergänzt sie – der Rest bleibt.</li>
 <li><b>🎓 Klausur:</b> Unter „Format“ auf „Klausur (Prüfungsformat)“ stellen. Dann entstehen nummerierte Aufgaben im Wechsel Ankreuzen · Lückentext · Notizen-Tabelle mit Punkten, Namenszeile, „Before you listen“ und ein Erwartungshorizont (Lösung, Bewertungshinweis, Transkriptstelle) samt Notenschlüssel. Im Studio oben: Version (A/B …), Link zur Aufnahme (wird als Link + QR-Code gedruckt) und optional ein Titelbild. Für YouTube-Videos & Co.: „📎 Eigene Aufnahme“ → Link und Transkript einfügen.</li>
 <li><b>Abspielen:</b> „▶ Abspielen“ liest mit den Stimmen des Geräts vor (pro Sprechrolle eine eigene Stimme, Tempo einstellbar). Für eine MP3-Datei mit natürlichen Stimmen siehe Schritt 2 unten.</li></ol>
 <h3>Einrichtung (einmalig)</h3>
