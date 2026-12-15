@@ -127,6 +127,8 @@ button.grade{border:0;font:inherit;font-weight:800;cursor:pointer}
 .sub{background:#fff;border:2px solid var(--line);border-radius:14px;padding:12px 14px}
 .sub summary{display:flex;justify-content:space-between;gap:10px;align-items:center;cursor:pointer;list-style:none;font-weight:800}
 .sub summary::-webkit-details-marker{display:none}
+.sub-acts{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:10px 0 4px;padding:8px 10px;border-radius:10px;background:#f4f6fa}
+.sub-acts .btn{min-height:34px;padding:0 12px;font-size:14px}
 .lights{display:flex;gap:4px}
 .lights i{width:14px;height:14px;border-radius:50%}
 .lights .green{background:var(--green)}.lights .yellow{background:var(--yellow)}.lights .red{background:var(--rd)}
@@ -593,12 +595,23 @@ async function teacherSession(code){
     LW.save(MINE,mine().filter(x=>x.code!==code));location.hash="lehrer";};
   let closed=false;const paintCls=()=>$("#cls").textContent=closed?"🔓 Wieder öffnen":"🔒 Abgabe beenden";paintCls();
   $("#cls").onclick=async()=>{closed=!closed;paintCls();try{await LW.tools("update",{code,secret:m.secret,config:{closed}});toast(closed?"Keine neuen Abgaben mehr":"Abgabe wieder offen");}catch(e){toast(e.message);}};
-  let known=0,aiUp=0,lastEs=[];gradesAll=false;gradesShown.clear();
+  let known=0,aiUp=0,lastEs=[],lastCfg={};gradesAll=false;gradesShown.clear();
   const paintSubs=()=>{const open=new Set([...document.querySelectorAll("#subs details[open]")].map(d=>d.dataset.id));
     $("#subs").innerHTML=lastEs.length?lastEs.map(e=>subCard(e,open.has(e.id))).join(""):'<p class="muted">Noch keine Abgaben. Die Liste aktualisiert sich von selbst.</p>';
     $("#gAll").textContent=gradesAll?"🙈 Alle Noten verdecken":"👁 Alle Noten aufdecken";};
   $("#gAll").onclick=()=>{gradesAll=!gradesAll;gradesShown.clear();paintSubs();};
-  $("#subs").addEventListener("click",ev=>{const b=ev.target.closest("[data-g]");if(!b)return;ev.preventDefault();ev.stopPropagation();
+  $("#subs").addEventListener("click",async ev=>{const rb=ev.target.closest("[data-reset]");if(rb){ev.preventDefault();ev.stopPropagation();
+      const id=rb.dataset.reset,e=lastEs.find(x=>x.id===id);if(!e)return;
+      if(!confirm("Abgabe von „"+e.name+"“ zurücksetzen?\n\nText und Feedback dieser Abgabe werden gelöscht. "+e.name+" kann danach wieder ganz neu abgeben (alle Versuche frei)."))return;
+      rb.disabled=true;rb.textContent="⏳ Setze zurück …";
+      try{const r=Object.assign({},lastCfg.resets||{});r[id]=(+r[id]||0)+1;
+        await LW.tools("update",{code,secret:m.secret,config:{resets:r}});lastCfg.resets=r;
+        await LW.tools("remove",{code,secret:m.secret,id});
+        lastEs=lastEs.filter(x=>x.id!==id);known=lastEs.length;$("#cnt").textContent="("+known+")";paintSubs();
+        toast("↺ Zurückgesetzt – "+e.name+" kann neu abgeben");
+      }catch(err){toast(err.message);rb.disabled=false;rb.textContent="↺ Abgabe zurücksetzen";}
+      return;}
+    const b=ev.target.closest("[data-g]");if(!b)return;ev.preventDefault();ev.stopPropagation();
     const id=b.dataset.g;if(gradesAll){gradesAll=false;lastEs.forEach(e=>{if(e.id!==id)gradesShown.add(e.id);});}else if(gradesShown.has(id))gradesShown.delete(id);else gradesShown.add(id);paintSubs();});
   let busy=false,fails=0,loaded=false;const me=poll=Symbol();
   const load=async()=>{
@@ -609,7 +622,7 @@ async function teacherSession(code){
       if(es.length>known&&known)S.pop();known=es.length;
       $("#cnt").textContent="("+es.length+")";$("#upd").textContent="aktualisiert "+new Date().toLocaleTimeString("de-DE",{hour:"2-digit",minute:"2-digit"});
       const mx=+(j.config.quota&&j.config.quota.feedback)||0,used=+(j.config.used&&j.config.used.feedback)||0,q=$("#fbq");q.hidden=!mx;if(mx){q.textContent="🎟 "+used+" / "+mx+" Rückmeldungen";q.classList.toggle("full",used>=mx);q.title=used>=mx?"Kontingent aufgebraucht – unter „Aufgabe bearbeiten“ erhöhen":"So viele KI-Rückmeldungen hat diese Aufgabe schon verbraucht";}
-      lastEs=es;paintSubs();
+      lastEs=es;lastCfg=j.config||{};paintSubs();
     }catch(e){if(poll!==me)return;fails++;
       if(e.message==="setup")$("#subs").innerHTML='<p class="err">Apps Script noch nicht eingerichtet.</p>';
       else if(loaded)$("#upd").textContent="⏳ Server gerade langsam – neuer Versuch läuft automatisch";
@@ -626,6 +639,7 @@ function subCard(e,open){
   const show=gradesAll||gradesShown.has(e.id);
   const g=f.grade?(show?`<button type="button" class="grade" data-g="${esc(e.id)}" title="Note wieder verdecken">${esc(gradeShort(f.grade))}</button>`:`<button type="button" class="gcov" data-g="${esc(e.id)}" title="Notenvorschlag aufdecken">🙈 Note</button>`):"";
   return `<details class="sub" data-id="${esc(e.id)}" ${open?"open":""}><summary><span>${esc(e.name)} <small class="muted">· ${d.words||0} Wörter · ${tries} Abgabe${tries===1?"":"n"}${d.handwritten?" · ✍️ Foto":""}</small></span><span style="display:flex;gap:10px;align-items:center"><span class="lights">${lights}</span>${g}</span></summary>
+  <div class="sub-acts noprint"><button type="button" class="btn ghost" data-reset="${esc(e.id)}">↺ Abgabe zurücksetzen</button><small class="muted">Löscht diese Abgabe – ${esc(e.name)} kann danach wieder neu abgeben (z. B. bei falschem Link).</small></div>
   ${f.grade&&show?`<p><b>Notenvorschlag (KI, nur Orientierung):</b> ${esc(gradeLong(f.grade))} – ${esc(f.grade.reason||"")}</p>`:""}
   ${f.summary?feedbackHtml(f,true,false,d.text||""):`<h3>Text</h3><div class="stu-text">${esc(d.text||"")}</div>`}</details>`;
 }
@@ -752,9 +766,12 @@ function studentStart(msg){
     try{const j=await LW.tools("session",{code});if(j.kind!=="write")throw new Error("Code nicht gefunden");cfgNow=j.config;
       const old=LW.load(DRAFT,null);const keep=old&&old.code===code&&old.name===name;
       LW.save(DRAFT,keep?old:{code,name,id:"s-"+Date.now().toString(36)+Math.random().toString(36).slice(2,6),text:"",attempts:[],last:null});
-      S.jingle();writeView();
+      applyReset();S.jingle();writeView();
     }catch(e){$("#cMsg").innerHTML='<p class="err">'+esc(e.message==="setup"?"This page is not set up yet – please tell your teacher.":e.message==="Code nicht gefunden"?"Code not found – please check it.":e.message)+"</p>";$("#cGo").disabled=false;$("#cGo").textContent="Let's write ✍️";}};
 }
+/* Lehrkraft hat die Abgabe zurückgesetzt → Versuche auf diesem Gerät wieder freigeben */
+function applyReset(){const x=LW.load(DRAFT,null);if(!x||!cfgNow)return false;const r=+((cfgNow.resets||{})[x.id])||0;
+  if(r>(+x.resetSeen||0)){x.resetSeen=r;x.attempts=[];x.last=null;x.lastText="";LW.save(DRAFT,x);return true;}return false;}
 function writeView(){
   const d=LW.load(DRAFT,null),c=cfgNow,left=c.tries-d.attempts.length;let imgs=[];
   app.innerHTML=`<div class="sheet plain"><div class="fb-head"><h2>${esc(c.title)}</h2><small class="muted">${esc(d.name)} · Code ${esc(d.code)}</small></div>
@@ -767,8 +784,10 @@ function writeView(){
   <div class="photos" id="wPh"></div><div id="wRead"></div>
   <textarea class="essay" id="wText" lang="${c.fbLang==="de"?"de":"en"}" spellcheck="true" placeholder="Write here …">${esc(d.text)}</textarea><div class="count" id="wCnt"></div>
   <div class="btns"><button class="btn" id="wGo">Get feedback (${left} ${left===1?"try":"tries"} left)</button></div><div id="wMsg"></div></div>`
-  :`<div class="sheet plain"><p><b>All done!</b> Your teacher can see your final text and your feedback. 🎉</p></div>`}`;
-  if(left<=0)return;
+  :`<div class="sheet plain"><p><b>All done!</b> Your teacher can see your final text and your feedback. 🎉</p><p class="muted" style="font-size:14.5px">Your teacher reset your submission? <button type="button" class="btn ghost" id="wRe" style="min-height:34px;padding:0 12px;font-size:14px">↻ Check again</button></p></div>`}`;
+  if(left<=0){$("#wRe").onclick=async()=>{const b=$("#wRe");b.disabled=true;b.textContent="Checking …";
+      try{const j=await LW.tools("session",{code:d.code});cfgNow=j.config;if(applyReset()){toast("✅ You can submit again!");writeView();}else{b.disabled=false;b.textContent="↻ Check again";toast("No reset yet – ask your teacher.");}}
+      catch(e){b.disabled=false;b.textContent="↻ Check again";toast(e.message);}};return;}
   const ta=$("#wText"),cnt=()=>{const n=words(ta.value);$("#wCnt").textContent=n+" words";$("#wCnt").classList.toggle("ok",n>=60);};
   if($("#wLang"))$("#wLang").onclick=()=>{const next=ta.lang==="de"?"en":"de";ta.lang=next;document.documentElement.lang=next;$("#wLang").textContent=next==="de"?"🇩🇪 Deutsch":"🇬🇧 English";toast(next==="de"?"🇩🇪 Rechtschreibprüfung: Deutsch":"🇬🇧 Spellcheck: English");};
   let tt;ta.oninput=()=>{cnt();clearTimeout(tt);tt=setTimeout(()=>{const x=LW.load(DRAFT,{});x.text=ta.value;LW.save(DRAFT,x);},400);};cnt();
@@ -801,7 +820,7 @@ function route(){
 }
 route();
 LW.help("Schreibwerkstatt – so geht's","KI-Rückmeldung zu Texten von Lernenden – wie FelloFish, nur in deiner Lerngalaxie.",LW.steps(STEPS)+`<h3>Einstellungen beim Anlegen</h3><ul><li><b>Textsorte:</b> wählt passende Kriterien vor (bei „Analysis“ z. B. These ohne Titel/Autor/Jahr, PEEL, kein I/we/you).</li><li><b>Abgaben pro Person:</b> „2“ = Entwurf mit Feedback + überarbeitete Endfassung.</li><li><b>Rückmeldungen insgesamt:</b> begrenzt die KI-Rückmeldungen der ganzen Aufgabe (alle Lernenden zusammen). Den Stand siehst du bei den Abgaben (🎟); erhöhen kannst du über „Aufgabe bearbeiten“.</li><li><b>Noten in deiner Ansicht:</b> sind erst verdeckt (🙈 Note) – antippen deckt sie einzeln auf, „👁 Alle Noten aufdecken“ alle auf einmal. Beim nächsten Öffnen sind sie wieder verdeckt.</li><li><b>Hinweise an die KI:</b> z. B. „Achte besonders auf if-clauses“ – sehen die Lernenden nicht.</li><li><b>Notenvorschlag:</b> sieht standardmäßig nur du (grobe Orientierung, keine Note!).</li></ul>
-<h3>Gut zu wissen</h3><ul><li>Eine Rückmeldung kostet grob 2–4 Cent über deinen Claude-Schlüssel.</li><li>Datenschutz: nur Vornamen verwenden, keine persönlichen Inhalte.</li><li>„🔒 Abgabe beenden“ schließt die Aufgabe für neue Abgaben.</li><li>„🖨 Drucken“ druckt alle Texte mit Feedback.</li></ul>`);
+<h3>Gut zu wissen</h3><ul><li>Eine Rückmeldung kostet grob 2–4 Cent über deinen Claude-Schlüssel.</li><li>Datenschutz: nur Vornamen verwenden, keine persönlichen Inhalte.</li><li>„🔒 Abgabe beenden“ schließt die Aufgabe für neue Abgaben.</li><li>„↺ Abgabe zurücksetzen“ (in einer aufgeklappten Abgabe) löscht diese Abgabe – die Person kann danach wieder ganz neu abgeben, z. B. wenn sie den falschen Link erwischt hat. Ist ihre Seite noch offen, tippt sie auf „↻ Check again“ oder gibt den Code einfach neu ein.</li><li>„🖨 Drucken“ druckt alle Texte mit Feedback.</li></ul>`);
 }
 </script>
 <script src="/demo/timer-widget.js?v=20261202-2" defer></script>
