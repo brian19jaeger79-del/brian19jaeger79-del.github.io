@@ -20,7 +20,7 @@ button{font:inherit;cursor:pointer;color:inherit}button:focus-visible{outline:2p
 
 <style>
 .buehne{height:100vh;height:100svh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:10px 6px}
-.halter{position:relative;width:min(96vw,calc((100vh - 100px)*1.351));width:min(96vw,calc((100svh - 100px)*1.351))}
+.halter{transition:transform .9s cubic-bezier(.5,.05,.25,1);position:relative;width:min(96vw,calc((100vh - 100px)*1.351));width:min(96vw,calc((100svh - 100px)*1.351))}
 @media (max-width:720px){.halter{width:min(94vw,calc((100vh - 100px)*.6757));width:min(94vw,calc((100svh - 100px)*.6757))}}
 #buch{filter:drop-shadow(0 22px 30px rgba(0,0,0,.6))}
 .page{background:var(--parch);overflow:hidden;user-select:none;-webkit-user-select:none;font-size:min(calc(var(--pw)*.041),23px);line-height:1.5}
@@ -117,7 +117,10 @@ button{font:inherit;cursor:pointer;color:inherit}button:focus-visible{outline:2p
 .wuensche li::before{content:"✦";position:absolute;left:0;top:.15em;font:.55em Georgia,serif;color:var(--gold)}
 .wuensche li.tip::after{content:"|";animation:blink .7s steps(1) infinite;color:var(--sepia)}
 @keyframes blink{50%{opacity:0}}
-.goldbtn{display:block;margin:.6em auto 0;background:linear-gradient(#c99a3e,#9a6f1f);color:#2a1a08;border:1px solid #7a5512;padding:.55em 1.2em;border-radius:3px;font:1em 'IM Fell English',serif;min-height:44px;box-shadow:0 5px 12px rgba(90,60,10,.35)}
+.goldbtn{position:relative;overflow:hidden;display:block;margin:.6em auto 0;background:linear-gradient(#c99a3e,#9a6f1f);color:#2a1a08;border:1px solid #7a5512;padding:.55em 1.2em;border-radius:3px;font:1em 'IM Fell English',serif;min-height:44px;box-shadow:0 5px 12px rgba(90,60,10,.35)}
+.goldbtn::after{content:"";position:absolute;top:0;bottom:0;left:-60%;width:45%;background:linear-gradient(100deg,transparent,rgba(255,248,215,.75),transparent);transform:skewX(-18deg);animation:schimmer 3.2s ease-in-out infinite;pointer-events:none}
+.goldbtn{box-shadow:0 5px 12px rgba(90,60,10,.35),0 0 0 1px rgba(255,230,160,.35),0 0 14px rgba(232,200,124,.35)}
+@keyframes schimmer{0%{left:-60%}55%,100%{left:130%}}
 .fin{font:1.7em/1.1 'Pinyon Script',cursive;color:var(--red);text-align:center!important;margin-top:.4em!important;opacity:0;transition:opacity 2s}
 .fin.zeig{opacity:1}
 .schluss svg{width:38%;margin:0 auto .6em;stroke:var(--sepia);fill:none;stroke-width:2;stroke-linecap:round}
@@ -153,9 +156,8 @@ button{font:inherit;cursor:pointer;color:inherit}button:focus-visible{outline:2p
 .rolle:not(.offen){animation:wackeln 3.4s ease-in-out infinite}
 @keyframes wackeln{0%,62%,100%{transform:rotate(-1.2deg)}68%{transform:rotate(2.2deg) translateY(-3px)}74%{transform:rotate(-3deg)}80%{transform:rotate(1.6deg)}86%{transform:rotate(-1.8deg)}92%{transform:rotate(-.8deg)}}
 .rolle:focus-visible{outline:2px solid var(--gold2);outline-offset:8px}
-.papier-wrap{width:100%;display:grid;grid-template-rows:0fr;transition:grid-template-rows 1.8s cubic-bezier(.45,.05,.2,1);margin:-8px 0;min-height:0}
-.rolle.offen .papier-wrap{grid-template-rows:1fr}
-.papier-wrap>.papier{min-height:0;overflow:hidden;padding:0!important;margin:0!important}
+.papier-wrap{width:100%;height:0;overflow:hidden;margin:-6px 0;transition:height 1.9s cubic-bezier(.45,.05,.2,1)}
+.papier-wrap>.papier{margin:0!important;padding:0!important;overflow:auto;max-height:calc(100vh - 170px)}
 .pinnen{padding:34px 30px 26px;opacity:0;transition:opacity 1s 1.2s}
 .offen .pinnen{opacity:1}
 .offen{cursor:default}
@@ -628,7 +630,7 @@ function einladen(mit){
 const rolle=$('rolle');
 function rolleAuf(){
   if(rolle.classList.contains('offen'))return;
-  rolle.classList.add('offen');document.querySelector('.rollhinweis').classList.add('hinweisweg');
+  rolle.classList.add('offen');const pw_=rolle.querySelector('.papier-wrap'),pa_=pw_.firstElementChild;pw_.style.height=pa_.offsetHeight+'px';setTimeout(()=>{pw_.style.height='auto'},2000);document.querySelector('.rollhinweis').classList.add('hinweisweg');
   rauschen();setTimeout(rauschen,450);setTimeout(rauschen,900);
   sterneStart();
 }
@@ -736,6 +738,7 @@ function stand(){
   $('was').textContent=name;
   $('seite').textContent='Seite '+(i+1)+' von '+n;
   $('zur').disabled=i===0;$('vor').disabled=i>=n-1;
+  halter.style.transform=hoch?'':(i===0?'translateX(-25%)':(i>=n-1?'translateX(25%)':''));
 }
 
 if(!window.St||!St.PageFlip){document.body.classList.add('ohne');document.querySelectorAll('.karte').forEach(k=>k.classList.add('in'));}
@@ -760,7 +763,7 @@ document.addEventListener('click',e=>{
   else if(b.classList.contains('vonvorn')&&pf){pf.flip(0)}
   else if(b.classList.contains('huelle')){const p=b.closest('.page');if(!p.classList.contains('auf')){p.classList.add('auf');rauschen();setTimeout(()=>erzaehle('12',true),900)}}
   else if(b.classList.contains('startbtn')){
-    b.closest('.page').querySelector('.fin').classList.add('zeig');if(ruhig)return;
+    b.closest('.page').querySelector('.fin').classList.add('zeig');if(pf)setTimeout(()=>{pf.flipNext('bottom')},2800);if(ruhig)return;
     for(let k=0;k<30;k++){
       const s=document.createElement('span');s.className='lat';
       s.style.left=(Math.random()*96)+'%';s.style.setProperty('--dx',(Math.random()*120-60)+'px');
