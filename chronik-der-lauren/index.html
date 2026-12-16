@@ -564,6 +564,11 @@ box-shadow:inset 0 0 60px rgba(80,45,10,.55),inset 0 0 14px rgba(60,30,5,.6)}
   <div class="fuss">24</div>
 </div>
 
+<div class="page blatt leerseite" data-name="Noch ungeschriebene Seiten"><div class="fuss">~</div></div>
+<div class="page blatt leerseite" data-name="Noch ungeschriebene Seiten"><div class="fuss">~</div></div>
+<div class="page blatt leerseite" data-name="Noch ungeschriebene Seiten"><div class="fuss">~</div></div>
+<div class="page blatt leerseite" data-name="Noch ungeschriebene Seiten"><div class="fuss">~</div></div>
+
 <div class="page deckel" data-density="hard" data-name="Ende des ersten Bandes">
   <svg class="rahm" viewBox="0 0 100 140" preserveAspectRatio="none"><use href="#rahmen"/></svg>
   <div class="inh mitte">
@@ -693,6 +698,14 @@ function spurPruefen(){
   if(id&&id!==aktSpur)erzaehle(id);
 }
 
+
+let klappt=false;
+function zuklappen(){
+  if(!pf||klappt)return;klappt=true;
+  try{pf.getSettings().flippingTime=ruhig?300:2300}catch(e){}
+  pf.flipNext('bottom');
+}
+
 function passen(){
   let r=pf?pf.getBoundsRect():null;
   const w=r&&r.pageWidth?r.pageWidth:seiten[2].offsetWidth,h=r&&r.height?r.height:seiten[2].offsetHeight;
@@ -745,7 +758,8 @@ if(!window.St||!St.PageFlip){document.body.classList.add('ohne');document.queryS
 else{
   pf=new St.PageFlip($('buch'),{width:500,height:740,size:'stretch',minWidth:300,maxWidth:900,minHeight:370,maxHeight:1120,showCover:true,usePortrait:true,mobileScrollSupport:false,maxShadowOpacity:.55,flippingTime:ruhig?300:1000,drawShadow:true,disableFlipByClick:true,swipeDistance:40,autoSize:true,showPageCorners:true,startZIndex:0});
   pf.loadFromHTML(seiten);
-  pf.on('flip',()=>{$('greif').classList.add('weg');stand();spurPruefen()});
+  pf.on('flip',()=>{$('greif').classList.add('weg');stand();spurPruefen();
+    if(klappt){if(pf.getCurrentPageIndex()<pf.getPageCount()-1)setTimeout(()=>pf.flipNext('bottom'),180);else{klappt=false;try{pf.getSettings().flippingTime=ruhig?300:1000}catch(e){}}}});
   pf.on('changeState',e=>{if(e.data==='flipping')rauschen();if(e.data==='user_fold')$('greif').classList.add('weg')});
   pf.on('changeOrientation',()=>setTimeout(()=>{masse();stand()},60));
   setTimeout(()=>{masse();stand()},60);
@@ -763,7 +777,7 @@ document.addEventListener('click',e=>{
   else if(b.classList.contains('vonvorn')&&pf){pf.flip(0)}
   else if(b.classList.contains('huelle')){const p=b.closest('.page');if(!p.classList.contains('auf')){p.classList.add('auf');rauschen();setTimeout(()=>erzaehle('12',true),900)}}
   else if(b.classList.contains('startbtn')){
-    b.closest('.page').querySelector('.fin').classList.add('zeig');if(pf)setTimeout(()=>{pf.flipNext('bottom')},2800);if(ruhig)return;
+    b.closest('.page').querySelector('.fin').classList.add('zeig');if(pf)setTimeout(zuklappen,2800);if(ruhig)return;
     for(let k=0;k<30;k++){
       const s=document.createElement('span');s.className='lat';
       s.style.left=(Math.random()*96)+'%';s.style.setProperty('--dx',(Math.random()*120-60)+'px');
