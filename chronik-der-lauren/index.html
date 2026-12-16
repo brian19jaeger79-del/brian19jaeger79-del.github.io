@@ -83,9 +83,15 @@ button{font:inherit;cursor:pointer;color:inherit}button:focus-visible{outline:2p
 .rahmen.doppel{display:grid;grid-template-rows:1fr 1fr;gap:4px;background:var(--sepia)}
 .zoom{display:block;width:100%;height:100%;padding:0;border:0;background:none;cursor:zoom-in;min-height:0;overflow:hidden}
 .rahmen.foto img{width:100%;height:100%;object-fit:cover;object-position:50% 35%;display:block;filter:sepia(.1)}
-#gross{position:fixed;inset:0;z-index:60;background:rgba(15,8,3,.92);display:none;align-items:center;justify-content:center;padding:14px;cursor:zoom-out}
-#gross.auf{display:flex}
-#gross img{max-width:100%;max-height:100%;object-fit:contain;border:6px solid var(--parch);outline:2px solid var(--gold);box-shadow:0 20px 60px #000}
+#gross{position:fixed;inset:0;z-index:60;background:rgba(15,8,3,.94);display:none;touch-action:none;user-select:none;-webkit-user-select:none}
+#gross.auf{display:block}
+.gbuehne{position:absolute;inset:0 0 64px 0;overflow:hidden;display:flex;align-items:center;justify-content:center;touch-action:none}
+.gbuehne img{max-width:94%;max-height:94%;object-fit:contain;border:6px solid var(--parch);outline:2px solid var(--gold);box-shadow:0 20px 60px #000;transform-origin:0 0;will-change:transform;cursor:zoom-in;touch-action:none}
+#gross.gezoomt .gbuehne img{cursor:grab}
+.gleiste{position:absolute;left:0;right:0;bottom:10px;display:flex;align-items:center;justify-content:center;gap:12px;padding:0 10px}
+.gk,.gzu{width:46px;height:46px;border-radius:50%;border:1px solid var(--gold);background:linear-gradient(#5a2818,#3b160b);color:var(--gold2);font:24px/1 Georgia,serif;display:grid;place-items:center;flex:none}
+.gzu{position:absolute;top:12px;right:12px}
+.ghinweis{color:#e9d3a6;font:italic 14px 'IM Fell English',serif;text-align:center;max-width:60vw}
 .rahmen small{display:block;text-align:center;font-style:italic;font-size:.7em;color:var(--sepia);opacity:.85}
 .cap{text-align:center;font:1.45em/1.15 'Pinyon Script',cursive;color:var(--sepia);margin:.45em 0 .3em}
 .kueche{padding:.45em .7em;border-top:3px double var(--sepia);border-bottom:3px double var(--sepia);font-style:italic;font-size:.82em;line-height:1.4;background:rgba(230,210,163,.55)}
@@ -612,7 +618,15 @@ box-shadow:inset 0 0 60px rgba(80,45,10,.55),inset 0 0 14px rgba(60,30,5,.6)}
   <p class="rollhinweis">Tippe auf die Schriftrolle</p>
 </div>
 <div id="himmel" aria-hidden="true"></div>
-<div id="gross" role="dialog" aria-label="Bild groß"><img alt=""></div>
+<div id="gross" role="dialog" aria-label="Bild groß">
+  <div class="gbuehne"><img alt="" draggable="false"></div>
+  <div class="gleiste">
+    <button class="gk" id="gminus" aria-label="Verkleinern">−</button>
+    <span class="ghinweis">Zum Vergrößern doppelt tippen oder mit zwei Fingern spreizen</span>
+    <button class="gk" id="gplus" aria-label="Vergrößern">+</button>
+  </div>
+  <button class="gzu" id="gzu" aria-label="Bild schließen">✕</button>
+</div>
 
 <script src="page-flip.browser.js"></script>
 <script>
@@ -620,6 +634,11 @@ box-shadow:inset 0 0 60px rgba(80,45,10,.55),inset 0 0 14px rgba(60,30,5,.6)}
 const ruhig=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const $=id=>document.getElementById(id);
 const seiten=[...document.querySelectorAll('#buch > .page')];
+const AKTIV='.huelle,.zoom,.startbtn,.vonvorn,[data-ziel],.oeffnen';
+['touchstart','touchmove','touchend','mousedown','mouseup','pointerdown','pointerup'].forEach(t=>document.addEventListener(t,e=>{
+  if(e.target.closest&&e.target.closest(AKTIV)&&e.target.closest('#buch'))e.stopPropagation();
+},{capture:true,passive:true}));
+
 const halter=document.querySelector('.halter');
 function groesse(){
   const vw=innerWidth,vh=innerHeight,H=vh-100;
@@ -710,6 +729,47 @@ function zuklappen(){
   pf.flipNext('bottom');
 }
 
+
+const G=$('gross'),GB=G.querySelector('.gbuehne'),GI=GB.querySelector('img');
+let gs=1,gx=0,gy=0;const zeiger=new Map();let pinch=null,zieh=null,letzterTap=0;
+function gSetz(){GI.style.transform='translate('+gx+'px,'+gy+'px) scale('+gs+')';G.classList.toggle('gezoomt',gs>1.01)}
+function gZoom(f,cx,cy){
+  const r=GI.getBoundingClientRect(),ns=Math.min(6,Math.max(1,gs*f));
+  if(cx===undefined){cx=r.left+r.width/2;cy=r.top+r.height/2}
+  const ox=GI.offsetLeft,oy=GI.offsetTop;
+  const px=(cx-GB.getBoundingClientRect().left-ox-gx)/gs,py=(cy-GB.getBoundingClientRect().top-oy-gy)/gs;
+  gx-=px*(ns-gs);gy-=py*(ns-gs);gs=ns;
+  if(gs<=1.01){gs=1;gx=0;gy=0}
+  gSetz();
+}
+function grossAuf(src,alt){GI.src=src;GI.alt=alt;gs=1;gx=0;gy=0;gSetz();G.classList.add('auf')}
+function grossZu(){G.classList.remove('auf')}
+$('gzu').addEventListener('click',grossZu);
+$('gplus').addEventListener('click',()=>gZoom(1.6));
+$('gminus').addEventListener('click',()=>gZoom(1/1.6));
+GB.addEventListener('wheel',e=>{e.preventDefault();gZoom(e.deltaY<0?1.2:1/1.2,e.clientX,e.clientY)},{passive:false});
+GB.addEventListener('pointerdown',e=>{
+  GB.setPointerCapture&&GB.setPointerCapture(e.pointerId);
+  zeiger.set(e.pointerId,{x:e.clientX,y:e.clientY});
+  if(zeiger.size===2){const [a,b]=[...zeiger.values()];pinch={d:Math.hypot(a.x-b.x,a.y-b.y)};zieh=null}
+  else if(zeiger.size===1){zieh={x:e.clientX,y:e.clientY,gx,gy,t:Date.now(),bew:false}}
+});
+GB.addEventListener('pointermove',e=>{
+  if(!zeiger.has(e.pointerId))return;zeiger.set(e.pointerId,{x:e.clientX,y:e.clientY});
+  if(pinch&&zeiger.size===2){const [a,b]=[...zeiger.values()],d=Math.hypot(a.x-b.x,a.y-b.y);gZoom(d/pinch.d,(a.x+b.x)/2,(a.y+b.y)/2);pinch.d=d}
+  else if(zieh){const dx=e.clientX-zieh.x,dy=e.clientY-zieh.y;if(Math.abs(dx)+Math.abs(dy)>6)zieh.bew=true;if(gs>1){gx=zieh.gx+dx;gy=zieh.gy+dy;gSetz()}}
+});
+function gEnde(e){
+  const war=zieh;zeiger.delete(e.pointerId);if(zeiger.size<2)pinch=null;
+  if(zeiger.size===0&&war&&!war.bew){
+    const jetzt=Date.now();
+    if(jetzt-letzterTap<320){gZoom(gs>1.01?1/gs:2.5,e.clientX,e.clientY);letzterTap=0}
+    else{letzterTap=jetzt;const aufBild=e.target===GI;setTimeout(()=>{if(letzterTap&&!aufBild&&gs<=1.01)grossZu()},330)}
+  }
+  if(zeiger.size===0)zieh=null;
+}
+GB.addEventListener('pointerup',gEnde);GB.addEventListener('pointercancel',gEnde);
+
 function passen(){
   let r=pf?pf.getBoundsRect():null;
   const w=r&&r.pageWidth?r.pageWidth:seiten[2].offsetWidth,h=r&&r.height?r.height:seiten[2].offsetHeight;
@@ -789,7 +849,7 @@ document.addEventListener('click',e=>{
   const b=e.target.closest('button');if(!b)return;
   if(b.id==='vor'&&pf){pf.flipNext('bottom')}
   else if(b.id==='zur'&&pf){pf.flipPrev('bottom')}
-  else if(b.classList.contains('zoom')){const g=$('gross'),i=b.querySelector('img');g.querySelector('img').src=i.src;g.querySelector('img').alt=i.alt;g.classList.add('auf')}
+  else if(b.classList.contains('zoom')){const i=b.querySelector('img');grossAuf(i.src,i.alt)}
   else if(b.id==='klang'){klang=!klang;$('klangtxt').textContent=klang?'Ton an':'Ton aus';b.setAttribute('aria-pressed',klang);if(!klang)ton.pause();else if(aktSpur){try{ton.play()}catch(e){}}else spurPruefen()}
   else if(b.dataset.ziel&&pf){pf.flip(Number(b.dataset.ziel))}
   else if(b.classList.contains('vonvorn')&&pf){pf.flip(0)}
@@ -804,9 +864,9 @@ document.addEventListener('click',e=>{
     }
   }
 });
-$('gross').addEventListener('click',()=>$('gross').classList.remove('auf'));
+
 document.addEventListener('keydown',e=>{
-  if(e.key==='Escape')$('gross').classList.remove('auf');
+  if(e.key==='Escape')grossZu();
   if(!pf)return;
   if(e.key==='ArrowRight'||e.key==='PageDown')pf.flipNext('bottom');
   if(e.key==='ArrowLeft'||e.key==='PageUp')pf.flipPrev('bottom');
