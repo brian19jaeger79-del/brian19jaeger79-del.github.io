@@ -83,7 +83,7 @@ button{font:inherit;cursor:pointer;color:inherit}button:focus-visible{outline:2p
 .rahmen.doppel{display:grid;grid-template-rows:1fr 1fr;gap:4px;background:var(--sepia)}
 .zoom{display:block;width:100%;height:100%;padding:0;border:0;background:none;cursor:zoom-in;min-height:0;overflow:hidden}
 .rahmen.foto img{width:100%;height:100%;object-fit:cover;object-position:50% 35%;display:block;filter:sepia(.1)}
-#gross{position:fixed;inset:0;z-index:60;background:rgba(15,8,3,.94);display:none;touch-action:none;user-select:none;-webkit-user-select:none}
+#gross{position:fixed;inset:0;z-index:4000;background:rgba(15,8,3,.94);display:none;touch-action:none;user-select:none;-webkit-user-select:none}
 #gross.auf{display:block}
 .gbuehne{position:absolute;inset:0 0 64px 0;overflow:hidden;display:flex;align-items:center;justify-content:center;touch-action:none}
 .gbuehne img{max-width:94%;max-height:94%;object-fit:contain;border:6px solid var(--parch);outline:2px solid var(--gold);box-shadow:0 20px 60px #000;transform-origin:0 0;will-change:transform;cursor:zoom-in;touch-action:none}
@@ -132,7 +132,7 @@ button{font:inherit;cursor:pointer;color:inherit}button:focus-visible{outline:2p
 .schluss svg{width:38%;margin:0 auto .6em;stroke:var(--sepia);fill:none;stroke-width:2;stroke-linecap:round}
 .schluss.gedicht p{font:1.12em/1.32 'Pinyon Script',cursive;color:#3b2a1d;margin-bottom:.8em}
 .schluss p{font:1.3em/1.35 'Pinyon Script',cursive;color:var(--sepia)}
-#himmel{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:50}
+#himmel{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:2000}
 .lat{position:absolute;bottom:-60px;width:18px;height:24px;border-radius:40% 40% 30% 30%;background:radial-gradient(circle at 50% 40%,#fff3c4,#f1b74a 45%,#c0662a 80%);box-shadow:0 0 22px 8px rgba(241,183,74,.5);animation:steig linear forwards}
 @keyframes steig{0%{transform:translate(0,0);opacity:0}10%{opacity:1}100%{transform:translate(var(--dx),-115vh);opacity:.2}}
 </style>
@@ -146,7 +146,7 @@ button{font:inherit;cursor:pointer;color:inherit}button:focus-visible{outline:2p
 @keyframes wisch{0%{transform:translate(0,0) rotate(-28deg) scale(1);opacity:0}12%{opacity:1;transform:translate(0,0) rotate(-28deg) scale(1)}22%{transform:translate(0,4px) rotate(-28deg) scale(.88)}72%{transform:translate(-110px,-34px) rotate(-38deg) scale(.88);opacity:1}88%,100%{transform:translate(-125px,-38px) rotate(-38deg) scale(.95);opacity:0}}
 @keyframes druck{0%,18%{opacity:0}24%{opacity:.9}40%,100%{opacity:0}}
 .greif span{position:absolute;right:calc(100% + 40px);bottom:18px;white-space:nowrap;font:21px 'Pinyon Script',cursive;color:#f1dcae;text-shadow:0 1px 3px #000;margin-right:6px}
-.leiste{opacity:0;visibility:hidden;transform:translateY(10px);transition:opacity .9s,transform .9s,visibility 0s .9s;display:flex;align-items:center;gap:12px;padding:6px 12px;border-radius:40px;background:linear-gradient(#4a2414,#2e130a);border:1px solid rgba(184,138,46,.55);box-shadow:inset 0 1px 0 rgba(232,200,124,.2),0 8px 20px rgba(0,0,0,.5);max-width:96vw}
+.leiste{position:relative;z-index:3000;opacity:0;visibility:hidden;transform:translateY(10px);transition:opacity .9s,transform .9s,visibility 0s .9s;display:flex;align-items:center;gap:12px;padding:6px 12px;border-radius:40px;background:linear-gradient(#4a2414,#2e130a);border:1px solid rgba(184,138,46,.55);box-shadow:inset 0 1px 0 rgba(232,200,124,.2),0 8px 20px rgba(0,0,0,.5);max-width:96vw}
 .messing{width:46px;height:46px;border-radius:50%;border:0;display:grid;place-items:center;flex:none;background:radial-gradient(circle at 35% 30%,#f2d58e,#b8892f 55%,#6e4f17);box-shadow:inset 0 -3px 5px rgba(60,35,5,.5),inset 0 2px 2px rgba(255,240,200,.6),0 3px 6px rgba(0,0,0,.5)}
 .messing svg{width:22px;height:22px;stroke:#4a3410;fill:none;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
 .messing:disabled{filter:grayscale(.7) brightness(.6);cursor:default}
@@ -160,7 +160,7 @@ button{font:inherit;cursor:pointer;color:inherit}button:focus-visible{outline:2p
 .spricht .wellen i{animation:welle .9s ease-in-out infinite}
 .spricht .wellen i:nth-child(2){animation-delay:.2s}.spricht .wellen i:nth-child(3){animation-delay:.4s}
 @keyframes welle{50%{height:14px}}
-#einladung{position:fixed;inset:0;z-index:70;display:flex;flex-direction:column;gap:18px;align-items:center;justify-content:center;padding:16px;background:rgba(18,10,5,.82);transition:opacity .8s}
+#einladung{position:fixed;inset:0;z-index:5000;display:flex;flex-direction:column;gap:18px;align-items:center;justify-content:center;padding:16px;background:rgba(18,10,5,.82);transition:opacity .8s}
 #einladung.weg{opacity:0;pointer-events:none}
 .rolle{width:min(460px,calc(100vw - 44px));max-height:calc(100vh - 80px);display:flex;flex-direction:column;align-items:center;filter:drop-shadow(0 22px 40px rgba(0,0,0,.7));transform:rotate(-1.2deg);cursor:pointer;position:relative;outline:none}
 .rolle:not(.offen){animation:wackeln 3.4s ease-in-out infinite}
@@ -195,6 +195,12 @@ box-shadow:inset 0 0 60px rgba(80,45,10,.55),inset 0 0 14px rgba(60,30,5,.6)}
 .papier .ios{font-size:16px;color:#4a3420;background:rgba(255,245,220,.35);padding:9px;border:1px dashed var(--sepia)}
 .emb-e{width:56px;height:56px;stroke:var(--sepia);fill:none;stroke-width:2}
 .ohneton{display:block;margin:12px auto 0;background:none;border:0;color:var(--sepia);font:italic 15px 'IM Fell English',serif;text-decoration:underline;min-height:40px}
+.zoomer{transform-origin:0 0;will-change:transform}
+.buehne{touch-action:none}
+.zoomweg{position:fixed;top:12px;left:0;right:0;margin:0 auto;width:max-content;z-index:3000;display:none;padding:10px 18px;border-radius:24px;border:1px solid var(--gold);background:linear-gradient(#5a2818,#3b160b);color:var(--gold2);font:italic 16px 'IM Fell English',serif;box-shadow:0 6px 16px rgba(0,0,0,.5);min-height:44px}
+.gezoomt-buch .zoomweg{display:block}
+.gezoomt-buch .zoomer,.gezoomt-buch .zoomer *{pointer-events:none!important}
+.gezoomt-buch .buehne{cursor:grab}
 .ohne{overflow:auto}.ohne .buehne{height:auto;display:block}.ohne .halter{width:min(560px,94vw);margin:0 auto}.ohne .page{position:relative;aspect-ratio:500/740;margin:0 0 16px;--pw:min(560px,94vw)}.ohne .leiste,.ohne .greif{display:none}
 </style>
 
@@ -617,6 +623,7 @@ box-shadow:inset 0 0 60px rgba(80,45,10,.55),inset 0 0 14px rgba(60,30,5,.6)}
   </div>
   <p class="rollhinweis">Tippe auf die Schriftrolle</p>
 </div>
+<button id="zoomweg" class="zoomweg">⤺ Normale Größe</button>
 <div id="himmel" aria-hidden="true"></div>
 <div id="gross" role="dialog" aria-label="Bild groß">
   <div class="gbuehne"><img alt="" draggable="false"></div>
@@ -646,7 +653,60 @@ function groesse(){
   const w=vw>=700?breit:Math.min(vw*.94,H*.6757,679);
   halter.style.width=Math.floor(w)+'px';
 }
-groesse();addEventListener('resize',groesse);
+groesse();let lw_=innerWidth;addEventListener('resize',()=>{groesse();if(innerWidth!==lw_){lw_=innerWidth;bReset()}});
+const zm=document.createElement('div');zm.className='zoomer';halter.parentNode.insertBefore(zm,halter);zm.appendChild(halter);
+let bs=1,bx=0,by=0,bp=null,bpan=null,btap=0;
+function bSetz(){zm.style.transform=bs>1.01?'translate('+bx+'px,'+by+'px) scale('+bs+')':'';document.body.classList.toggle('gezoomt-buch',bs>1.01)}
+function bZoom(f,cx,cy){
+  const r=zm.getBoundingClientRect(),p0x=r.left-bx,p0y=r.top-by,ns=Math.min(4,Math.max(1,bs*f));
+  if(cx===undefined){cx=innerWidth/2;cy=innerHeight/2}
+  const lx=(cx-p0x-bx)/bs,ly=(cy-p0y-by)/bs;
+  bx=cx-p0x-ns*lx;by=cy-p0y-ns*ly;bs=ns;
+  if(bs<=1.01){bs=1;bx=0;by=0}
+  bSetz();
+}
+function bReset(){bs=1;bx=0;by=0;bSetz()}
+$('zoomweg').addEventListener('click',bReset);
+const inBuch=t=>t&&t.closest&&t.closest('.buehne')&&!t.closest('.leiste');
+function abbrechenFalten(){try{if(pf&&pf.getState&&pf.getState()!=='read'){pf.getFlipController().stopMove()}}catch(e){}}
+document.addEventListener('touchstart',e=>{
+  if(!inBuch(e.target))return;
+  if(e.touches.length>=2){
+    const a=e.touches[0],b=e.touches[1];bp={d:Math.hypot(a.clientX-b.clientX,a.clientY-b.clientY),x:(a.clientX+b.clientX)/2,y:(a.clientY+b.clientY)/2};bpan=null;
+    abbrechenFalten();e.stopPropagation();e.preventDefault();
+  }else if(bs>1.01){
+    const t=e.touches[0];bpan={x:t.clientX,y:t.clientY,bx,by,bew:false};e.stopPropagation();
+  }
+},{capture:true,passive:false});
+document.addEventListener('touchmove',e=>{
+  if(bp&&e.touches.length>=2){
+    const a=e.touches[0],b=e.touches[1],d=Math.hypot(a.clientX-b.clientX,a.clientY-b.clientY),x=(a.clientX+b.clientX)/2,y=(a.clientY+b.clientY)/2;
+    bZoom(d/bp.d,x,y);if(bs>1.01){bx+=x-bp.x;by+=y-bp.y;bSetz()}bp={d,x,y};
+    e.stopPropagation();e.preventDefault();
+  }else if(bpan&&e.touches.length===1){
+    const t=e.touches[0],dx=t.clientX-bpan.x,dy=t.clientY-bpan.y;if(Math.abs(dx)+Math.abs(dy)>6)bpan.bew=true;
+    bx=bpan.bx+dx;by=bpan.by+dy;bSetz();e.stopPropagation();e.preventDefault();
+  }
+},{capture:true,passive:false});
+document.addEventListener('touchend',e=>{
+  if(bp||bpan){
+    if(bpan&&!bpan.bew&&!e.target.closest(AKTIV)){const j=Date.now();if(j-btap<320){bReset();btap=0}else btap=j}
+    if(e.touches.length===0){bp=null;bpan=null}
+    else if(e.touches.length===1&&bs>1.01){const t=e.touches[0];bp=null;bpan={x:t.clientX,y:t.clientY,bx,by,bew:true}}
+    if(!e.target.closest(AKTIV))e.stopPropagation();
+  }
+},{capture:true,passive:true});
+document.addEventListener('wheel',e=>{
+  if(!inBuch(e.target)||$('gross').classList.contains('auf'))return;
+  if(e.ctrlKey){e.preventDefault();bZoom(Math.exp(-e.deltaY*0.005),e.clientX,e.clientY)}
+  else if(bs>1.01){e.preventDefault();bx-=e.deltaX;by-=e.deltaY;bSetz()}
+},{passive:false});
+let mpan=null;
+document.addEventListener('mousedown',e=>{if(bs>1.01&&inBuch(e.target)&&!e.target.closest(AKTIV)){mpan={x:e.clientX,y:e.clientY,bx,by};e.stopPropagation();e.preventDefault()}},true);
+document.addEventListener('mousemove',e=>{if(mpan){bx=mpan.bx+e.clientX-mpan.x;by=mpan.by+e.clientY-mpan.y;bSetz();e.stopPropagation()}},true);
+document.addEventListener('mouseup',e=>{if(mpan){mpan=null;e.stopPropagation()}},true);
+document.addEventListener('keydown',e=>{if($('gross').classList.contains('auf'))return;if(e.key==='+'||e.key==='=')bZoom(1.3);if(e.key==='-')bZoom(1/1.3);if(e.key==='0')bReset()});
+
 if(/iPhone|iPod/.test(navigator.userAgent))document.querySelector('#einladung .ios').hidden=false;
 function einladen(mit){
   $('einladung').classList.add('weg');
@@ -827,6 +887,11 @@ else{
     const fc=pf.getFlipController(),orig=fc.stopMove.bind(fc);let vor_=false;
     $('buch').addEventListener('pointerdown',e=>{const r=$('buch').getBoundingClientRect();vor_=(e.clientX-r.left)>r.width/2},true);
     $('buch').addEventListener('touchstart',e=>{const r=$('buch').getBoundingClientRect(),t=e.touches[0];if(t)vor_=(t.clientX-r.left)>r.width/2},{capture:true,passive:true});
+    const origPrev=fc.flipPrev.bind(fc);
+    fc.flipPrev=function(c){
+      if(pf.getOrientation()==='portrait'){const r=this.render.getRect();this.flip({x:r.left+10,y:'top'===c?1:r.height-2});return}
+      origPrev(c);
+    };
     fc.stopMove=function(){
       if(this.calc&&pf.getOrientation()==='portrait'&&vor_){
         const t=this.calc.getPosition(),b=this.getBoundsRect(),y='bottom'===this.calc.getCorner()?b.height:0;
@@ -847,8 +912,8 @@ else{
 
 document.addEventListener('click',e=>{
   const b=e.target.closest('button');if(!b)return;
-  if(b.id==='vor'&&pf){pf.flipNext('bottom')}
-  else if(b.id==='zur'&&pf){pf.flipPrev('bottom')}
+  if(b.id==='vor'&&pf){bReset();pf.flipNext('bottom')}
+  else if(b.id==='zur'&&pf){bReset();pf.flipPrev('bottom')}
   else if(b.classList.contains('zoom')){const i=b.querySelector('img');grossAuf(i.src,i.alt)}
   else if(b.id==='klang'){klang=!klang;$('klangtxt').textContent=klang?'Ton an':'Ton aus';b.setAttribute('aria-pressed',klang);if(!klang)ton.pause();else if(aktSpur){try{ton.play()}catch(e){}}else spurPruefen()}
   else if(b.dataset.ziel&&pf){pf.flip(Number(b.dataset.ziel))}
@@ -868,6 +933,7 @@ document.addEventListener('click',e=>{
 document.addEventListener('keydown',e=>{
   if(e.key==='Escape')grossZu();
   if(!pf)return;
+  if((e.key==='ArrowRight'||e.key==='PageDown'||e.key==='ArrowLeft'||e.key==='PageUp')&&bs>1.01)bReset();
   if(e.key==='ArrowRight'||e.key==='PageDown')pf.flipNext('bottom');
   if(e.key==='ArrowLeft'||e.key==='PageUp')pf.flipPrev('bottom');
 });
