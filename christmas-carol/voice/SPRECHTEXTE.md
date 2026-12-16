@@ -1,18 +1,18 @@
 # The Christmas Carol Quest – Sprechtexte für ElevenLabs
 
-So geht’s: Jede Zeile in ElevenLabs mit der passenden Stimme erzeugen, als MP3 herunterladen und **genau** unter dem angegebenen Dateinamen speichern (alles klein). Dann alle MP3-Dateien einfach Claude in den Chat geben – Claude legt sie in den Ordner `christmas-carol/voice/` und schaltet sie frei. Fehlt eine Datei, liest weiterhin die Gerätestimme.
+So geht’s: Jede Zeile in ElevenLabs („Text to Speech“) mit der passenden Stimme erzeugen, als MP3 herunterladen und **genau** unter dem angegebenen Dateinamen speichern. Dann alle MP3s Claude geben. Fehlt eine Datei, liest die Gerätestimme.
 
-Empfehlung: Sprache Englisch (britischer Akzent), Modell „Multilingual v2“ oder „v3“, Stabilität ca. 50 %.
+Tipp: immer erst alle Zeilen einer Figur hintereinander erzeugen. Sprache Englisch (britisch).
 
 ## Stimmen
 
-- **Narrator**: Erzähler/in – warm, britisch, ruhig (z. B. ältere/r Geschichtenerzähler/in)
-- **Ebenezer Scrooge**: Scrooge – alter, mürrischer britischer Mann (am Ende fröhlich)
-- **Ghost of Christmas Past**: Ghost of Christmas Past – sanfte, helle, freundliche Stimme (Kind/junge Frau)
-- **Ghost of Christmas Present**: Ghost of Christmas Present – großer, fröhlicher Riese, tiefe warme Männerstimme
-- **Tiny Tim**: Tiny Tim – kleiner Junge, britisch
+- **Narrator**: warm, britisch, ruhig (Geschichtenerzähler/in)
+- **Ebenezer Scrooge**: alter, mürrischer britischer Mann (am Ende fröhlich)
+- **Ghost of Christmas Past**: sanfte, helle, freundliche Stimme (Kind/junge Frau)
+- **Ghost of Christmas Present**: großer, fröhlicher Riese, tiefe warme Männerstimme
+- **Tiny Tim**: kleiner Junge, britisch
 
-## Filme
+## Filme und Zwischenszenen (in Spielreihenfolge)
 
 ### Startfilm
 
@@ -31,7 +31,26 @@ Empfehlung: Sprache Englisch (britischer Akzent), Modell „Multilingual v2“ o
 **f-intro-5.mp3** – Ghost of Christmas Past
 > We will travel back in time and all around the world. In every room, you can win a golden letter. Collect all eight letters – they spell the magic word that opens the snow globe. Ready? Let's go!
 
-### Film 2: Ghost of Christmas Present
+### Szene 1 (nach Raum 1)
+
+**f-s1-1.mp3** – Ebenezer Scrooge
+> Advent calendars? Little doors with chocolate behind them? What nonsense! … Although … chocolate is quite nice.
+
+**f-s1-2.mp3** – Ghost of Christmas Past
+> Did you see that? Scrooge almost smiled! Come on, helpers – now we travel much further back in time.
+
+### Szene 2 (nach Raum 2)
+
+**f-s2-1.mp3** – Narrator
+> Scrooge looks up at the bright star. Suddenly he remembers his own childhood: a lonely little boy, alone at school on Christmas Eve.
+
+**f-s2-2.mp3** – Ebenezer Scrooge
+> I … I remember that boy. Nobody came to take him home for Christmas. Spirit, please – show me something happier!
+
+**f-s2-3.mp3** – Ghost of Christmas Past
+> Then let's visit your old London! Look – a parlour full of Christmas trees, cards and crackers.
+
+### Film: Ghost of Christmas Present (nach Raum 3)
 
 **f-pres-1.mp3** – Ghost of Christmas Past
 > Well done! You know a lot about the history of Christmas. Now my time is over. But listen – somebody very big is coming …
@@ -42,7 +61,31 @@ Empfehlung: Sprache Englisch (britischer Akzent), Modell „Multilingual v2“ o
 **f-pres-3.mp3** – Narrator
 > The giant ghost and the helpers fly over snowy mountains, warm beaches and big cities. Everywhere, people celebrate Christmas in their own way.
 
-### Film 3: Ghost of Christmas Yet to Come
+### Szene 3 (nach Raum 4)
+
+**f-s3-1.mp3** – Ghost of Christmas Present
+> Ho, ho! Shoes, boots, a flying witch and thirteen Yule Lads! Europe has so many Christmas heroes!
+
+**f-s3-2.mp3** – Ebenezer Scrooge
+> Thirteen?! Thirteen people who give away presents for free? Bah! … Well … maybe not 'bah'. Show me more, Spirit.
+
+### Szene 4 (nach Raum 5)
+
+**f-s4-1.mp3** – Narrator
+> Christmas on the beach, fried chicken in Japan, star lanterns in the Philippines … Scrooge's cold heart is getting a little bit warmer.
+
+**f-s4-2.mp3** – Ghost of Christmas Present
+> Are you hungry, Scrooge? Then let's see what people all over the world eat at Christmas!
+
+### Szene 5 (nach Raum 6)
+
+**f-s5-1.mp3** – Ebenezer Scrooge
+> Mince pies, panettone, tamales … I haven't had a real Christmas dinner for years. I always eat alone.
+
+**f-s5-2.mp3** – Ghost of Christmas Present
+> Then it's time to change that! But first, look outside: lights are shining everywhere in the long, dark winter nights.
+
+### Film: Ghost of Christmas Yet to Come (nach Raum 7)
 
 **f-fut-1.mp3** – Ghost of Christmas Present
 > You are real world travellers now! My time is almost over. The last ghost will take you on. Don't be afraid – it doesn't talk much …
@@ -52,6 +95,17 @@ Empfehlung: Sprache Englisch (britischer Akzent), Modell „Multilingual v2“ o
 
 **f-fut-3.mp3** – Narrator
 > The ghost points to the future. London is dark and silent – no songs, no lights, no friends. Scrooge whispers: 'Is this what happens if Christmas is gone forever?'
+
+### Szene 6 (nach Raum 8)
+
+**f-s6-1.mp3** – Narrator
+> The carol singers' song gets louder and louder. In the dark, silent future, a little light starts to shine.
+
+**f-s6-2.mp3** – Ebenezer Scrooge
+> The Cratchits … little Tiny Tim … Spirit, tell me: is it too late? Can I still change?
+
+**f-s6-3.mp3** – Narrator
+> The silent ghost nods slowly. Then it points at the snow globe. It's time to help Scrooge – one last time!
 
 ### Siegesfilm
 
@@ -105,4 +159,4 @@ Empfehlung: Sprache Englisch (britischer Akzent), Modell „Multilingual v2“ o
 **b2-intro.mp3** – Raum B2 („The Dickens Desk“) – Narrator
 > Bonus mission for literature experts! Read two short extracts from Charles Dickens' original text from 1843 and analyse them.
 
-Insgesamt 27 Dateien.
+Insgesamt 41 Dateien.
