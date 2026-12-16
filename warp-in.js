@@ -8,7 +8,7 @@
      gleiche Stelle), bremst sanft ab und blendet dann die Seite ein – ohne Zwischenbild. */
 /* Lerngalaxie Academy – abgeschlossenes System für Lernende:
    Auf jedem Gerät, das NICHT als Lehrkraft entsperrt ist, führen alle Links zur Startseite der Lerngalaxie
-   („← Herrn Jaegers Lerngalaxie“, „/#escape“ …) in die Lerngalaxie Academy. Lernende landen so nie auf der
+   („← Herr Jaegers Lerngalaxie“, „/#escape“ …) in die Lerngalaxie Academy. Lernende landen so nie auf der
    Lehrkraft-Startseite – egal, ob sie über die Academy oder direkt per QR-Code/Link in einen Raum gekommen sind.
    Entsperrte Lehrkraft-Geräte (Passwort, siehe /lib/lw-gate.js) bleiben unverändert. */
 (function () {
@@ -16,7 +16,7 @@
   var ABI = /^\/(operatoren-dojo|short-story-lab|whats-yours-is-mine|doom-loop|slay-the-dragon)(\/|$)/;
   var MAP = { grammatik: "grammatik", escape: "escape", englisch: ABI.test(location.pathname) ? "abi" : "skills" };
   var HOME = /^(https?:\/\/brian19jaeger79-del\.github\.io)?\/(index\.html)?(#[\w-]*)?$/i;
-  function swap(t) { return t.replace(/Herrn Jaegers Lerngalaxie|Herr Jaegers Lerngalaxie|Lerngalaxie/g, "Lerngalaxie Academy"); }
+  function swap(t) { return t.replace(/Herr Jaegers Lerngalaxie|Herr Jaegers Lerngalaxie|Lerngalaxie/g, "Lerngalaxie Academy"); }
   function fix(a) {
     var h = a && a.getAttribute && a.getAttribute("href");
     if (h == null || !HOME.test(h)) return;
@@ -186,7 +186,7 @@
     var ttl = a.getAttribute("data-warp-title"), ico = a.getAttribute("data-warp-ico"), img = a.getAttribute("data-warp-img");
     var h3 = a.querySelector("h3"), ic = a.querySelector(".ico");
     if (!ttl && h3) ttl = h3.textContent.trim(); if (!ico && ic) ico = ic.textContent.trim();
-    if (isGalaxy(u)) { ttl = "Herrn Jaegers Lerngalaxie" + (DEMO.test(u.pathname) ? " (Demo)" : ""); ico = ico || "🪐"; img = ""; }
+    if (isGalaxy(u)) { ttl = "Herr Jaegers Lerngalaxie" + (DEMO.test(u.pathname) ? " (Demo)" : ""); ico = ico || "🪐"; img = ""; }
     var r = a.getBoundingClientRect();
     e.preventDefault();
     go(u.href, { ttl: ttl || clean(a.textContent) || "nächste Station", ico: ico || "🚀", img: img || "", x: r.left + r.width / 2, y: r.top + r.height / 2 });

@@ -3,7 +3,7 @@
 <head><meta name="robots" content="noindex"><script src="/demo/demo-mode.js"></script><script src="/demo/warp-in.js?v=5"></script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Ideen-Board · Herrn Jaegers Lerngalaxie</title>
+<title>Ideen-Board · Herr Jaegers Lerngalaxie</title>
 <link rel="icon" type="image/png" href="ideen-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&family=Playfair+Display:wght@700&family=Permanent+Marker&family=Pacifico&family=Bungee&family=Press+Start+2P&family=Fredoka:wght@500;600;700&family=Inter:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
@@ -1123,7 +1123,7 @@ addEventListener("hashchange",route);
 /* ================= Startseite ================= */
 function startScreen(){
   setTheme("galaxie");
-  root.innerHTML=`<div class="top"><a class="back" href="/demo/#sonstiges">← Herrn Jaegers Lerngalaxie</a></div><div class="home">
+  root.innerHTML=`<div class="top"><a class="back" href="/demo/#sonstiges">← Herr Jaegers Lerngalaxie</a></div><div class="home">
   <h1><img src="ideen-icon.png" alt="" style="width:1.15em;height:1.15em;border-radius:24%;vertical-align:-.22em;margin-right:.24em;box-shadow:0 4px 16px rgba(0,0,0,.35);border:2px solid rgba(255,255,255,.75);object-fit:cover">Ideen-Board</h1><p class="lede">Hast du nur einen Code bekommen? Hier eingeben – sonst einfach den Link oder QR-Code deiner Lehrkraft benutzen.</p>
   <div class="panel" style="max-width:560px"><h2>🎒 Code eingeben</h2><p>Den Code findest du am Beamer unter dem QR-Code.</p><div class="joinrow"><input id="jc" maxlength="6" placeholder="CODE" autocomplete="off"><button class="btn" id="jb">Los</button></div></div>
   <p style="margin-top:18px"><a href="#lehrer" style="color:#ffd36e;font-weight:800">👩‍🏫 Zu meinen Boards (Lehrkraft)</a></p></div>`;
@@ -1140,7 +1140,7 @@ function teacherHome(folder){
   const fkey=folder||"",smode=(LW.load("pw-bsort",{})[fkey])||"az",sown=(LW.load("pw-border",{})[fkey])||[];
   const inF=sortBoards((folder?list.filter(m=>m.folder===folder):list.filter(m=>!m.folder||!fs.includes(m.folder))),smode,sown);
   const cnt=f=>list.filter(m=>m.folder===f).length;
-  root.innerHTML=`<div class="top"><a class="back" href="/demo/#sonstiges">← Herrn Jaegers Lerngalaxie</a><span class="sp"></span><a class="pill" href="#schueler" title="Für alle, die nur einen Code haben">🎒 Code eingeben</a></div><div class="home ${folder?"wide":""}">
+  root.innerHTML=`<div class="top"><a class="back" href="/demo/#sonstiges">← Herr Jaegers Lerngalaxie</a><span class="sp"></span><a class="pill" href="#schueler" title="Für alle, die nur einen Code haben">🎒 Code eingeben</a></div><div class="home ${folder?"wide":""}">
   <h1 ${folder?`class="fh ${fst(folder).ff?"tf-"+fst(folder).ff:""}"`:""}>${folder?esc(fst(folder).em||"📁")+" "+esc(folder):`<img src="ideen-icon.png" alt="" style="width:1.15em;height:1.15em;border-radius:24%;vertical-align:-.22em;margin-right:.24em;box-shadow:0 4px 16px rgba(0,0,0,.35);border:2px solid rgba(255,255,255,.75);object-fit:cover">Ideen-Board`}</h1>
   ${folder?`<p class="lede"><a href="#lehrer" style="color:#ffd36e;font-weight:800;text-decoration:none">← Alle Ordner</a></p>`:`<p class="lede">Deine Pinnwände – sortiert nach Klassen. Teilnehmende kommen über den Link oder QR-Code des jeweiligen Boards hinein.</p>`}
   ${folder?"":`<div class="folders">${fs.map(f=>`<a class="fold ${foldCls(f)}" style="${foldSty(f)}" href="#lehrer/f/${encodeURIComponent(f)}"><button class="fpaint" data-fs="${esc(f)}" title="Ordner gestalten">🎨</button><span>${esc((fst(f).em)||"📁")}</span><b>${esc(f)}</b><small>${cnt(f)} Board${cnt(f)===1?"":"s"}</small></a>`).join("")}<button class="fold add" id="nf"><span>＋</span><b>Neuer Ordner</b><small>z. B. eine Klasse</small></button></div>`}
