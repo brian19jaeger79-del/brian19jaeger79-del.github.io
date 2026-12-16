@@ -78,7 +78,14 @@ button{font:inherit;cursor:pointer;color:inherit}button:focus-visible{outline:2p
 .rahmen{flex:1;min-height:0;display:grid;place-items:center;background:repeating-linear-gradient(135deg,rgba(118,80,45,.08) 0 2px,transparent 2px 9px),var(--parch2);border:1px solid var(--sepia);outline:3px double var(--sepia);outline-offset:4px;box-shadow:inset 0 0 30px rgba(110,70,25,.35);margin:4px}
 .rahmen svg{width:52%;max-height:70%;stroke:var(--sepia);fill:none;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
 .rahmen.foto{display:block;padding:0;background:#3b2a1d;overflow:hidden}
-.rahmen.foto img{width:100%;height:100%;object-fit:cover;object-position:50% 30%;display:block;filter:sepia(.12) contrast(1.02)}
+.rahmen.quer{flex:none;aspect-ratio:4/3}
+.mitig .inh{justify-content:center}
+.rahmen.doppel{display:grid;grid-template-rows:1fr 1fr;gap:4px;background:var(--sepia)}
+.zoom{display:block;width:100%;height:100%;padding:0;border:0;background:none;cursor:zoom-in;min-height:0;overflow:hidden}
+.rahmen.foto img{width:100%;height:100%;object-fit:cover;object-position:50% 35%;display:block;filter:sepia(.1)}
+#gross{position:fixed;inset:0;z-index:60;background:rgba(15,8,3,.92);display:none;align-items:center;justify-content:center;padding:14px;cursor:zoom-out}
+#gross.auf{display:flex}
+#gross img{max-width:100%;max-height:100%;object-fit:contain;border:6px solid var(--parch);outline:2px solid var(--gold);box-shadow:0 20px 60px #000}
 .rahmen small{display:block;text-align:center;font-style:italic;font-size:.7em;color:var(--sepia);opacity:.85}
 .cap{text-align:center;font:1.45em/1.15 'Pinyon Script',cursive;color:var(--sepia);margin:.45em 0 .3em}
 .kueche{padding:.45em .7em;border-top:3px double var(--sepia);border-bottom:3px double var(--sepia);font-style:italic;font-size:.82em;line-height:1.4;background:rgba(230,210,163,.55)}
@@ -250,9 +257,9 @@ button{font:inherit;cursor:pointer;color:inherit}button:focus-visible{outline:2p
   <div class="fuss">2</div>
 </div>
 
-<div class="page blatt tafel" data-name="Tafel II · Die Gefährten versammeln sich">
+<div class="page blatt tafel mitig" data-name="Tafel II · Die Gefährten versammeln sich">
   <div class="kopf">Die Chronik der Lauren</div>
-  <div class="inh"><div class="nr">Tafel II</div><div class="rahmen"><div><svg viewBox="0 0 100 100"><use href="#i-kuchen"/></svg><small>Platzhalter für ein Bild</small></div></div><div class="cap">Die Gefährten versammeln sich</div>
+  <div class="inh"><div class="nr">Tafel II</div><div class="rahmen foto quer"><button class="zoom" aria-label="Bild groß ansehen"><img src="bilder/tafel2.jpg" alt="Die Gefährten feiern an einer langen Tafel im Kerzenschein" loading="lazy"></button></div><div class="cap">Die Gefährten versammeln sich</div>
   <aside class="kueche"><b>Aus dem Küchenbuch</b>Ein Festmahl für alle Gefährten: Platten voller Köstlichkeiten, ein Kuchen, der nicht lange überlebte, und Krüge, die immer wieder gefüllt wurden.</aside></div>
   <div class="fuss">3</div>
 </div>
@@ -272,8 +279,8 @@ button{font:inherit;cursor:pointer;color:inherit}button:focus-visible{outline:2p
 
 <div class="page blatt tafel" data-name="Tafel III · Auf der eisernen Straße">
   <div class="kopf">Die Chronik der Lauren</div>
-  <div class="inh"><div class="nr">Tafel III</div><div class="rahmen"><div><svg viewBox="0 0 100 100"><use href="#i-zug"/></svg><small>Platzhalter für ein Bild</small></div></div><div class="cap">Auf der eisernen Straße</div>
-  <aside class="kueche"><b>Aus dem Küchenbuch</b>Reiseproviant für die eiserne Straße: belegte Brote, heißer Kaffee aus dem Speisewagen und Schokolade für die langen Strecken.</aside></div>
+  <div class="inh"><div class="nr">Tafel III</div><div class="rahmen foto"><button class="zoom" aria-label="Bild groß ansehen"><img src="bilder/tafel3.jpg" alt="Zwei Gefährtinnen im Zug, eine zwinkert, die andere lacht" loading="lazy"></button></div><div class="cap">Auf der eisernen Straße</div>
+  <aside class="kueche"><b>Aus dem Küchenbuch</b>Reiseproviant für die eiserne Straße: belegte Brote, Schokolade und ein grünes Fläschchen, über dessen Inhalt die Chronik schweigt.</aside></div>
   <div class="fuss">5</div>
 </div>
 
@@ -310,10 +317,10 @@ button{font:inherit;cursor:pointer;color:inherit}button:focus-visible{outline:2p
   <div class="fuss">8</div>
 </div>
 
-<div class="page blatt tafel" data-name="Tafel V · Am Feuer der Verbündeten">
+<div class="page blatt tafel mitig" data-name="Tafel V · Verbündete auf der Reise">
   <div class="kopf">Die Chronik der Lauren</div>
-  <div class="inh"><div class="nr">Tafel V</div><div class="rahmen"><div><svg viewBox="0 0 100 100"><use href="#i-mond"/></svg><small>Platzhalter für ein Bild</small></div></div><div class="cap">Am Feuer der Verbündeten</div>
-  <aside class="kueche"><b>Aus dem Küchenbuch</b>Am Lagerfeuer der Verbündeten: Stockbrot, heißer Tee und Geschichten bis tief in die Nacht.</aside></div>
+  <div class="inh"><div class="nr">Tafel V</div><div class="rahmen foto quer"><button class="zoom" aria-label="Bild groß ansehen"><img src="bilder/tafel5.jpg" alt="Drei Gefährtinnen im hölzernen Zug mit einem grünen Fläschchen" loading="lazy"></button></div><div class="cap">Verbündete auf der Reise</div>
+  <aside class="kueche"><b>Aus dem Küchenbuch</b>Proviant der Verbündeten: ein grünes Fläschchen, das die Runde machte, und ein Lachen, das ansteckte.</aside></div>
   <div class="fuss">9</div>
 </div>
 
@@ -324,15 +331,15 @@ button{font:inherit;cursor:pointer;color:inherit}button:focus-visible{outline:2p
     <h2>Von neuen Verbündeten</h2>
     <p class="ort">Am Kreuzweg</p>
     <svg class="orn" viewBox="0 0 200 20"><use href="#orn"/></svg>
-    <p class="first">Wer lange unterwegs ist, trifft auf andere Reisende. Am Kreuzweg begegnete Lauren Menschen, die ihren Weg kannten, weil sie ihn selbst gegangen waren. Sie teilten Geschichten, Ratschläge und manchmal einfach ein Schweigen, das mehr sagte als viele Worte.</p>
+    <p class="first">Wer lange unterwegs ist, trifft auf andere Reisende. Im eisernen Zug wie am Kreuzweg begegnete Lauren Menschen, die ihren Weg kannten, weil sie ihn selbst gegangen waren. Sie teilten Geschichten, Ratschläge und manchmal einfach ein Schweigen, das mehr sagte als viele Worte.</p>
     <p>Aus Fremden wurden Verbündete. Und Lauren merkte: Je mehr Hände den Stein mittragen, desto leichter wird er.</p>
   </div>
   <div class="fuss">10</div>
 </div>
 
-<div class="page blatt tafel" data-name="Tafel VI · In der Halle des Rates">
+<div class="page blatt tafel mitig" data-name="Tafel VI · In der Halle des Rates">
   <div class="kopf">Die Chronik der Lauren</div>
-  <div class="inh"><div class="nr">Tafel VI</div><div class="rahmen"><div><svg viewBox="0 0 100 100"><use href="#i-turm"/></svg><small>Platzhalter für ein Bild</small></div></div><div class="cap">In der Halle des Rates</div>
+  <div class="inh"><div class="nr">Tafel VI</div><div class="rahmen foto quer"><button class="zoom" aria-label="Bild groß ansehen"><img src="bilder/tafel6.jpg" alt="Die Gefährten vor der großen Halle des Rates" loading="lazy"></button></div><div class="cap">In der Halle des Rates</div>
   <aside class="kueche"><b>Aus dem Küchenbuch</b>Abends in der Schänke neben der Ratshalle: Flammkuchen, kühle Getränke und Tische voller Lehrmeister, die Geschichten aus ihren Klassen erzählten.</aside></div>
   <div class="fuss">11</div>
 </div>
@@ -352,7 +359,7 @@ button{font:inherit;cursor:pointer;color:inherit}button:focus-visible{outline:2p
 
 <div class="page blatt tafel" data-name="Tafel VII · Feste am Wegesrand">
   <div class="kopf">Die Chronik der Lauren</div>
-  <div class="inh"><div class="nr">Tafel VII</div><div class="rahmen"><div><svg viewBox="0 0 100 100"><use href="#i-tafel"/></svg><small>Platzhalter für ein Bild</small></div></div><div class="cap">Feste am Wegesrand</div>
+  <div class="inh"><div class="nr">Tafel VII</div><div class="rahmen foto doppel"><button class="zoom" aria-label="Bild groß ansehen"><img src="bilder/tafel7a.jpg" alt="Fest in einer Kerzentaverne" loading="lazy"></button><button class="zoom" aria-label="Bild groß ansehen"><img src="bilder/tafel7b.jpg" alt="Vier Gefährten beim Festmahl" loading="lazy"></button></div><div class="cap">Feste am Wegesrand</div>
   <aside class="kueche"><b>Aus dem Küchenbuch</b>Köstlichkeiten vom Wegesrand: Pasta, die nach Sommer schmeckte, ein Burger für beide Hände und Nachspeisen, für die immer noch Platz war.</aside></div>
   <div class="fuss">13</div>
 </div>
@@ -372,7 +379,7 @@ button{font:inherit;cursor:pointer;color:inherit}button:focus-visible{outline:2p
 
 <div class="page blatt tafel" data-name="Tafel VIII · Der Ritt zur letzten Schlacht">
   <div class="kopf">Die Chronik der Lauren</div>
-  <div class="inh"><div class="nr">Tafel VIII</div><div class="rahmen foto"><img src="bilder/tafel8.jpg" alt="Lauren reitet auf einem weißen Pferd lachend dem Sonnenaufgang entgegen, hinter ihr das Heer der Gefährten"></div><div class="cap">Der Ritt zur letzten Schlacht</div></div>
+  <div class="inh"><div class="nr">Tafel VIII</div><div class="rahmen foto"><button class="zoom" aria-label="Bild groß ansehen"><img src="bilder/tafel8.jpg" alt="Lauren reitet auf einem weißen Pferd lachend dem Sonnenaufgang entgegen, hinter ihr das Heer der Gefährten"></button></div><div class="cap">Der Ritt zur letzten Schlacht</div></div>
   <div class="fuss">15</div>
 </div>
 
@@ -507,6 +514,7 @@ button{font:inherit;cursor:pointer;color:inherit}button:focus-visible{outline:2p
 </nav>
 </div>
 <div id="himmel" aria-hidden="true"></div>
+<div id="gross" role="dialog" aria-label="Bild groß"><img alt=""></div>
 
 <script src="page-flip.browser.js"></script>
 <script>
@@ -532,10 +540,19 @@ function rauschen(){
 }
 
 function passen(){
-  document.querySelectorAll('#buch .inh').forEach(el=>{
-    el.style.fontSize='';let s=1;
-    while(el.scrollHeight>el.clientHeight+2&&s>.64){s-=.04;el.style.fontSize=s+'em'}
+  let r=pf?pf.getBoundsRect():null;
+  const w=r&&r.pageWidth?r.pageWidth:seiten[2].offsetWidth,h=r&&r.height?r.height:seiten[2].offsetHeight;
+  if(!w||!h)return;
+  let m=$('mess');if(!m){m=document.createElement('div');m.id='mess';document.body.appendChild(m)}
+  seiten.forEach(el=>{
+    const ziel=el.querySelector('.inh');if(!ziel)return;
+    m.className=el.className;m.style.cssText='display:block;position:absolute;left:-99999px;top:0;visibility:hidden;transform:none;width:'+w+'px;height:'+h+'px';
+    m.innerHTML=el.innerHTML;
+    const inh=m.querySelector('.inh');inh.style.fontSize='';let f=1;
+    while(inh.scrollHeight>inh.clientHeight+2&&f>.6){f-=.03;inh.style.fontSize=f+'em'}
+    ziel.style.fontSize=f<1?f+'em':'';
   });
+  m.innerHTML='';
 }
 
 function masse(){
@@ -585,6 +602,7 @@ document.addEventListener('click',e=>{
   const b=e.target.closest('button');if(!b)return;
   if(b.id==='vor'&&pf){pf.flipNext('bottom')}
   else if(b.id==='zur'&&pf){pf.flipPrev('bottom')}
+  else if(b.classList.contains('zoom')){const g=$('gross'),i=b.querySelector('img');g.querySelector('img').src=i.src;g.querySelector('img').alt=i.alt;g.classList.add('auf')}
   else if(b.id==='klang'){klang=!klang;b.textContent=klang?'Klang an':'Klang aus';b.setAttribute('aria-pressed',klang)}
   else if(b.dataset.ziel&&pf){pf.flip(Number(b.dataset.ziel))}
   else if(b.classList.contains('vonvorn')&&pf){pf.flip(0)}
@@ -599,7 +617,9 @@ document.addEventListener('click',e=>{
     }
   }
 });
+$('gross').addEventListener('click',()=>$('gross').classList.remove('auf'));
 document.addEventListener('keydown',e=>{
+  if(e.key==='Escape')$('gross').classList.remove('auf');
   if(!pf)return;
   if(e.key==='ArrowRight'||e.key==='PageDown')pf.flipNext('bottom');
   if(e.key==='ArrowLeft'||e.key==='PageUp')pf.flipPrev('bottom');
