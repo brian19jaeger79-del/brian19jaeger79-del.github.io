@@ -3823,7 +3823,7 @@ const C=unpack(window.__PACK__);
 const MAIN=C.rooms, ALL=C.rooms.concat(C.bonus), NMAIN=MAIN.length,ALLFRAGS=[].concat(...MAIN.map(r=>[r.fragment].concat(r.stages.map(x=>x.fragment)).filter(Boolean))),NFRAG=ALLFRAGS.length,FINALROOM=MAIN.findIndex(r=>r.stages.some(x=>x.type==="final")),REPORTROOM=MAIN.findIndex(r=>r.report);
 function fragPerm(){const R=rng(String(S&&S.teamId||"doom"));let p;for(let k=0;k<20;k++){p=ALLFRAGS.map((_,i)=>i);for(let i=p.length-1;i>0;i--){const j=Math.floor(R()*(i+1));[p[i],p[j]]=[p[j],p[i]];}if(p.some((v,i)=>v!==i)&&p.map(i=>ALLFRAGS[i]).join("")!==ALLFRAGS.join(""))break;}return p;}
 const TEACHER_PIN="kestrel"; /* internal reset key for the Google sheet – NOT the teacher password */
-const DEFAULT_PW="shodan",DEFAULT_TNAME="Herr Jaegers Kontrollraum";
+const DEFAULT_PW="shodan",DEFAULT_TNAME="Herrn Jaegers Kontrollraum";
 function pwHash(pw){const str="lablockdown|"+String(pw||"").trim().toLowerCase();let h1=0xdeadbeef^7,h2=0x41c6ce57^7;for(let i=0;i<str.length;i++){const ch=str.charCodeAt(i);h1=Math.imul(h1^ch,2654435761);h2=Math.imul(h2^ch,1597334677);}
   h1=Math.imul(h1^(h1>>>16),2246822507)^Math.imul(h2^(h2>>>13),3266489909);h2=Math.imul(h2^(h2>>>16),2246822507)^Math.imul(h1^(h1>>>13),3266489909);return (h2>>>0).toString(16).padStart(8,"0")+(h1>>>0).toString(16).padStart(8,"0");}
 const TS_KEY="doomLoop.settings";

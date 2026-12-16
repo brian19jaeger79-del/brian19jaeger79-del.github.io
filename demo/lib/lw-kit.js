@@ -1,4 +1,4 @@
-/* Herr Jaegers Lernwelt – gemeinsamer Werkzeugkasten für die Unterrichts-Werkzeuge
+/* Herrn Jaegers Lernwelt – gemeinsamer Werkzeugkasten für die Unterrichts-Werkzeuge
    (Englisch- und Sport-Seiten). Einbinden mit:
    <script src="/demo/er-config.js"></script><script src="/demo/lib/lw-kit.js"></script>
    Enthält: iPad-Schutz, Klänge (ohne Dateien), Vorlesen, Speicher, Klassen aus dem

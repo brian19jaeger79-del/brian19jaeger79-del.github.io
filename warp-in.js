@@ -1,4 +1,4 @@
-/* Herr Jaegers Lernwelt – Warp-Reise zwischen den Seiten (Abflug + Ankunft in einem).
+/* Herrn Jaegers Lernwelt – Warp-Reise zwischen den Seiten (Abflug + Ankunft in einem).
    Wird auf jeder Seite direkt nach <body> eingebunden:  <script src="/warp-in.js"></script>
    - Abflug: Klick auf einen Link zu einer anderen Seite der Lerngalaxie (keine Downloads, keine
      neuen Tabs, keine fremden Seiten) → Sternentunnel öffnet sich, „Reise zu … <Ziel>“.

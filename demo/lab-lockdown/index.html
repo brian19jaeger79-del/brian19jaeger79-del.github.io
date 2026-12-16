@@ -3278,7 +3278,7 @@ function unpack(p){const b=atob(p),k="ATLAS-7",u=new Uint8Array(b.length);for(le
 const C=unpack(window.__PACK__);
 const MAIN=C.rooms, ALL=C.rooms.concat(C.bonus), NMAIN=MAIN.length,ALLFRAGS=[].concat(...MAIN.map(r=>[r.fragment].concat(r.stages.map(x=>x.fragment)).filter(Boolean))),NFRAG=ALLFRAGS.length;
 const TEACHER_PIN="kestrel"; /* internal reset key for the Google sheet – NOT the teacher password */
-const DEFAULT_PW="shodan",DEFAULT_TNAME="Herr Jaegers Kontrollraum";
+const DEFAULT_PW="shodan",DEFAULT_TNAME="Herrn Jaegers Kontrollraum";
 function pwHash(pw){const str="lablockdown|"+String(pw||"").trim().toLowerCase();let h1=0xdeadbeef^7,h2=0x41c6ce57^7;for(let i=0;i<str.length;i++){const ch=str.charCodeAt(i);h1=Math.imul(h1^ch,2654435761);h2=Math.imul(h2^ch,1597334677);}
   h1=Math.imul(h1^(h1>>>16),2246822507)^Math.imul(h2^(h2>>>13),3266489909);h2=Math.imul(h2^(h2>>>16),2246822507)^Math.imul(h1^(h1>>>13),3266489909);return (h2>>>0).toString(16).padStart(8,"0")+(h1>>>0).toString(16).padStart(8,"0");}
 const TS_KEY="labLockdown.settings";

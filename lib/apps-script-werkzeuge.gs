@@ -1,5 +1,5 @@
 /**
- * Herr Jaegers Lernwelt – Apps Script für die Unterrichts-Werkzeuge
+ * Herrn Jaegers Lernwelt – Apps Script für die Unterrichts-Werkzeuge
  * (KI-Feedback-Werkstatt, Exit Ticket, Peer-Feedback, Word Fighters, Short Story Lab, Ideen-Board)
  *
  * EINRICHTUNG (einmalig, ca. 5 Minuten):

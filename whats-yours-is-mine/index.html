@@ -4012,7 +4012,7 @@ const LEGACY_KEY="kestrel"; /* nur für die alte Script-Version (vor Dezember 20
 let TEACHER_PIN=(()=>{try{return sessionStorage.getItem("erTK:"+location.pathname)||"";}catch(e){return "";}})(); /* Schlüssel der angemeldeten Lehrkraft – nur in diesem Tab */
 const setTK=h=>{TEACHER_PIN=h;try{sessionStorage.setItem("erTK:"+location.pathname,h);}catch(e){}};
 const erKey=()=>window.__erV2?TEACHER_PIN:LEGACY_KEY;
-const DEFAULT_PW="shodan",DEFAULT_TNAME="Herr Jaegers Kontrollraum";
+const DEFAULT_PW="shodan",DEFAULT_TNAME="Herrn Jaegers Kontrollraum";
 function pwHash(pw){const str="lablockdown|"+String(pw||"").trim().toLowerCase();let h1=0xdeadbeef^7,h2=0x41c6ce57^7;for(let i=0;i<str.length;i++){const ch=str.charCodeAt(i);h1=Math.imul(h1^ch,2654435761);h2=Math.imul(h2^ch,1597334677);}
   h1=Math.imul(h1^(h1>>>16),2246822507)^Math.imul(h2^(h2>>>13),3266489909);h2=Math.imul(h2^(h2>>>16),2246822507)^Math.imul(h1^(h1>>>13),3266489909);return (h2>>>0).toString(16).padStart(8,"0")+(h1>>>0).toString(16).padStart(8,"0");}
 const pubH=h=>pwHash("pub|"+h); /* öffentliche Prüfsumme – daraus lässt sich der Schlüssel nicht zurückrechnen */
