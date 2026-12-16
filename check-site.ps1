@@ -7,7 +7,7 @@ $root = Split-Path -Parent $MyInvocation.MyCommand.Path
 $errors = [System.Collections.Generic.List[string]]::new()
 $warnings = [System.Collections.Generic.List[string]]::new()
 
-Write-Host "Prüfe Herr Jaegers Lerngalaxie in $root ..." -ForegroundColor Cyan
+Write-Host "Prüfe Mr. Jaeger's Lerngalaxie in $root ..." -ForegroundColor Cyan
 
 # 1. Alle internen Links aus index.html prüfen (Kommentare ignorieren)
 $indexPath = Join-Path $root 'index.html'
