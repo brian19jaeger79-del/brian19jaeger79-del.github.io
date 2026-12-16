@@ -38,6 +38,8 @@ button{cursor:pointer}
 .brand small{display:block;font:600 11.5px/1.2 var(--f-body);letter-spacing:.8px;text-transform:uppercase;color:#f8dfa6;margin-top:3px}
 .brand .ico{font-size:28px}
 .spacer{flex:1}
+.tbtn{background:rgba(243,195,91,.16);border:1px solid rgba(243,195,91,.5);color:#ffe3a0;border-radius:999px;padding:7px 13px;font:700 14px var(--f-head);white-space:nowrap}.tbtn:hover{background:rgba(243,195,91,.3)}
+@media (max-width:520px){.tbtn{padding:6px 9px;font-size:13px}}
 .stats{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
 .pill{display:inline-flex;align-items:center;gap:6px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.14);border-radius:999px;padding:5px 11px;font:700 14px/1.2 var(--f-head);color:#fff;white-space:nowrap}
 .pill.gold{background:rgba(243,195,91,.18);border-color:rgba(243,195,91,.45);color:#ffe3a0}
@@ -338,7 +340,7 @@ table.data th{background:#fbf1dc;font-family:var(--f-head);font-size:14px}
 <script src="/demo/lib/ipad-guard.js"></script>
 <canvas id="snow" aria-hidden="true"></canvas>
 <div class="hills" aria-hidden="true"><svg viewBox="0 0 1440 150" preserveAspectRatio="none"><path d="M0 80 C 180 30 300 110 480 70 S 800 20 960 70 S 1260 110 1440 60 V150 H0Z" fill="#c9d9f0" opacity=".35"/><path d="M0 110 C 220 70 360 130 560 100 S 900 60 1080 100 S 1320 120 1440 95 V150 H0Z" fill="#eef5ff"/><g fill="#24344f"><rect x="140" y="84" width="34" height="26"/><path d="M134 86 L157 66 L180 86Z"/><rect x="1180" y="80" width="40" height="28"/><path d="M1174 82 L1200 60 L1226 82Z"/></g><g fill="#ffd66b"><rect x="146" y="92" width="7" height="7"/><rect x="161" y="92" width="7" height="7"/><rect x="1188" y="88" width="8" height="8"/><rect x="1204" y="88" width="8" height="8"/></g><g fill="#2b6b4f"><path d="M320 100 l16 -40 l16 40z"/><path d="M350 104 l12 -30 l12 30z"/><path d="M1010 98 l18 -46 l18 46z"/><path d="M1300 104 l14 -34 l14 34z"/></g></svg></div>
-<header class="bar"><div class="in"><div class="brand"><span class="ico">🎄</span><span>The Christmas Carol Quest<small>A Christmas escape room · Christmas around the world</small></span></div><div class="spacer"></div><div class="stats" id="stats"></div></div><div class="lights" id="lights"></div></header>
+<header class="bar"><div class="in"><div class="brand"><span class="ico">🎄</span><span>The Christmas Carol Quest<small>A Christmas escape room · Christmas around the world</small></span></div><button class="tbtn" id="tLinkTop" type="button">👩‍🏫 Lehrkraft</button><div class="spacer"></div><div class="stats" id="stats"></div></div><div class="lights" id="lights"></div></header>
 <div class="wrap"><main id="view"></main></div>
 <footer class="tfoot"><button class="linkbtn" id="tLink" type="button">Lehrkraft</button></footer>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
@@ -705,7 +707,8 @@ function showTitle(){Music.stop();
   '<div class="field"><label for="tName">Team name</label><div class="namegen"><input class="input" id="tName" maxlength="30" autocomplete="off" placeholder="e.g. The Jolly Elves" required><button type="button" class="btn ghost small" id="rnd" title="Random name">🎲</button></div></div>'+
   '<div class="field"><label for="tMem">First names (optional)</label><input class="input" id="tMem" maxlength="80" autocomplete="off" placeholder="e.g. Lea, Tom, Mia"></div>'+
   '<p class="muted" style="font-size:15px">⏳ About 60 minutes · 💡 Tips cost points · 📖 Tap <span class="gl" tabindex="0" data-de="unterstrichene Wörter">dotted words</span> for German help · 🔊 Sound on!</p>'+
-  '<div class="actions"><button class="btn gold" type="submit">🎬 Start the quest</button></div></form></section>';
+  '<div class="actions"><button class="btn gold" type="submit">🎬 Start the quest</button><span class="spacer"></span><button type="button" class="btn ghost small" id="ttlT">👩‍🏫 Lehrkraft-Ansicht · Live-Ranking</button></div></form></section>';
+  $("#ttlT").onclick=()=>{location.hash="#lehrer";window.scrollTo(0,0);};
   $("#rnd").onclick=()=>{$("#tName").value=pick(TEAM_NAMES);Sfx.click();};
   $("#startForm").onsubmit=e=>{e.preventDefault();unlockAudio();const n=$("#tName").value.trim();if(!n){$("#tName").focus();return;}
     S=newState(n.slice(0,30),$("#tMem").value.trim().slice(0,80),false);S.lastSeen=Date.now();save();Sync.push(payload());checkRound();Sfx.magic();route();};}
@@ -846,14 +849,14 @@ const TASKS={
  advent(st,tb){const key=hintKey();S.prog=S.prog||{};const solved=new Set(S.prog[key]||[]);const treats=["🍫","🍬","⭐","🎄","🔔","🧸","🍪","❄️","🦌","⛄","🎁","🕯️","🧦","🍭"];const opened={};const order=(S.prog[key+"o"]=S.prog[key+"o"]||shuffle(Array.from({length:24},(_,i)=>i+1)));let cur=null,sel=-1;
   const gold=n=>st.doors.find(d=>d.n===n);
   const draw=()=>{tb.innerHTML='<div class="advgrid">'+order.map(n=>{const g=gold(n),ok=g&&solved.has(n);return '<button class="adoor'+(g?" gold":"")+(ok?" ok":"")+(opened[n]?" open":"")+(cur&&cur.n===n?" cur":"")+'" data-n="'+n+'">'+(ok?"✔":opened[n]?opened[n]:n)+'</button>';}).join("")+'</div><p class="mgline">Golden doors solved: <b>'+solved.size+' / '+st.doors.length+'</b></p><div id="advQ"></div>';
-   $$(".adoor",tb).forEach(b=>b.onclick=()=>{const n=+b.dataset.n,g=gold(n);if(!g){if(!opened[n]){opened[n]=pick(treats);Sfx.bell(1046+Math.random()*400,Sfx.now(),.08);draw();}return;}if(solved.has(n))return;cur=g;sel=-1;Sfx.click();draw();showQ();});};
+   $$(".adoor",tb).forEach(b=>b.onclick=()=>{const n=+b.dataset.n,g=gold(n);if(!g){if(!opened[n]){opened[n]=pick(treats);Sfx.bell(1046+Math.random()*400,Sfx.now(),.08);draw();}return;}if(solved.has(n))return;cur=g;sel=-1;Sfx.click();draw();showQ();setTimeout(()=>{const q=$("#advQ .advq",tb);if(q)q.scrollIntoView({behavior:RM?"auto":"smooth",block:"center"});},60);});};
   const showQ=()=>{const q=$("#advQ",tb);if(!cur){q.innerHTML="";return;}const ord=shuffle(cur.opts.map((o,i)=>i));
    q.innerHTML='<div class="advq"><p class="q">🚪 Door '+cur.n+': '+md(cur.q)+'</p><div class="opts">'+ord.map((i,k)=>'<button class="opt" data-i="'+i+'"><span class="k">'+"ABCD"[k]+'</span><span>'+md(cur.opts[i])+'</span></button>').join("")+'</div>'+checkBtn()+'</div>';
    $$("#advQ .opt",tb).forEach(b=>b.onclick=()=>{$$("#advQ .opt",tb).forEach(x=>x.classList.remove("sel"));b.classList.add("sel");sel=+b.dataset.i;Sfx.click();});
    $("#check").onclick=()=>{if(locked())return;if(sel<0){toast("Choose an answer first.");return;}
     if(sel===cur.a){solved.add(cur.n);S.prog[key]=[...solved];save();Sfx.ok();const f=cur.fact;cur=null;draw();
       if(solved.size>=st.doors.length){$("#advQ",tb).innerHTML='<div class="fact"><div class="ic">💡</div><div><p>'+md(f)+'</p></div></div>';stageSolved();}
-      else{$("#advQ",tb).innerHTML='<div class="fact"><div class="ic">💡</div><div><h4>Well done! Did you know?</h4><p>'+md(f)+'</p></div></div><p class="mgline">Now find the next golden door! ✨</p>';}}
+      else{$("#advQ",tb).innerHTML='<div class="fact"><div class="ic">💡</div><div><h4>Well done! Did you know?</h4><p>'+md(f)+'</p></div></div><p class="mgline">Now find the next golden door! ✨</p>';setTimeout(()=>{const f=$("#advQ",tb);if(f)f.scrollIntoView({behavior:RM?"auto":"smooth",block:"center"});},60);}}
     else wrong("Not quite. Try again – or open the 💡 tip!",$("#advQ .advq",tb));};renderLock();};
   draw();},
  pudding(st,tb){const dec=["🍒","🌿","🍦","🍒","","🍦"],ans=4;
@@ -1097,7 +1100,7 @@ function wireSettings(){$("#sSave").onclick=async()=>{const fb=$("#sFb");if(Sync
   $("#mTest").onclick=()=>{Sfx.ac();Preview.play("jingle");};}
 /* ================= boot ================= */
 $("#lights").innerHTML=ART.lightsSvg();
-$("#tLink").onclick=()=>{location.hash="#lehrer";};
+["#tLink","#tLinkTop"].forEach(id=>{const b=$(id);if(b)b.onclick=()=>{location.hash="#lehrer";window.scrollTo(0,0);};});
 Music.load();Voice.load();Snow.start();
 route();
 
