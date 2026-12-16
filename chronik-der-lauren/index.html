@@ -149,11 +149,19 @@ button{font:inherit;cursor:pointer;color:inherit}button:focus-visible{outline:2p
 @keyframes welle{50%{height:14px}}
 #einladung{position:fixed;inset:0;z-index:70;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(18,10,5,.82);transition:opacity .8s}
 #einladung.weg{opacity:0;pointer-events:none}
-.karte-e{max-width:min(440px,calc(100vw - 32px));width:100%;text-align:center;padding:30px 26px 22px;background:radial-gradient(ellipse at 50% 40%,#f6ead0,#e4cf9f);border:1px solid var(--sepia);outline:3px double var(--sepia);outline-offset:-10px;box-shadow:0 20px 50px rgba(0,0,0,.6),inset 0 0 50px rgba(110,70,25,.3);font-size:18px;line-height:1.45}
-.karte-e h1{font:700 26px/1.15 'Cinzel Decorative',serif;color:var(--red);margin:6px 0 14px}
-.karte-e p{margin:0 0 12px}
-.karte-e .ios{font-size:16px;color:#4a3420;background:rgba(255,255,255,.35);padding:10px;border:1px dashed var(--sepia)}
-.emb-e{width:56px;stroke:var(--sepia);fill:none;stroke-width:2}
+.rolle{width:min(460px,calc(100vw - 44px));max-height:calc(100vh - 24px);display:flex;flex-direction:column;align-items:center;filter:drop-shadow(0 22px 40px rgba(0,0,0,.7));transform:rotate(-1.2deg)}
+.roll{width:108%;height:30px;border-radius:15px;flex:none;position:relative;z-index:2;background:linear-gradient(#5b4026,#c9ae7c 22%,#efdcb2 42%,#b89766 70%,#4e331c);box-shadow:0 4px 8px rgba(0,0,0,.45)}
+.roll::before,.roll::after{content:"";position:absolute;top:2px;width:16px;height:26px;border-radius:50%;background:radial-gradient(circle at 40% 40%,#8a6a42,#3e2814)}
+.roll::before{left:-6px}.roll::after{right:-6px}
+.roll.oben{transform:rotate(.8deg)}.roll.unten{transform:rotate(-.6deg)}
+.papier{width:100%;margin:-8px 0;overflow:auto;text-align:center;padding:34px 30px 26px;font-size:18px;line-height:1.45;color:#3a281a;clip-path:polygon(1.2% 0.0%,1.5% 3.8%,2.4% 7.7%,1.2% 11.5%,1.3% 15.4%,1.5% 19.2%,0.5% 23.1%,1.3% 26.9%,1.6% 30.8%,2.1% 34.6%,0.2% 38.5%,0.8% 42.3%,0.2% 46.2%,2.1% 50.0%,1.8% 53.8%,0.1% 57.7%,2.6% 61.5%,2.5% 65.4%,1.7% 69.2%,1.6% 73.1%,0.4% 76.9%,0.0% 80.8%,1.4% 84.6%,0.2% 88.5%,0.5% 92.3%,0.6% 96.2%,0.1% 100.0%,98.8% 100.0%,98.9% 96.2%,97.8% 92.3%,98.7% 88.5%,98.3% 84.6%,98.7% 80.8%,98.3% 76.9%,98.8% 73.1%,99.3% 69.2%,97.4% 65.4%,97.4% 61.5%,97.8% 57.7%,98.2% 53.8%,99.2% 50.0%,99.4% 46.2%,99.2% 42.3%,99.8% 38.5%,98.0% 34.6%,99.0% 30.8%,97.8% 26.9%,99.0% 23.1%,97.5% 19.2%,97.8% 15.4%,100.0% 11.5%,99.5% 7.7%,97.6% 3.8%,98.8% 0.0%);
+background:radial-gradient(circle at 12% 18%,rgba(120,70,20,.32),transparent 16%),radial-gradient(circle at 86% 72%,rgba(110,60,15,.3),transparent 18%),radial-gradient(circle at 70% 12%,rgba(90,50,10,.18),transparent 9%),radial-gradient(ellipse at 30% 88%,rgba(100,55,15,.25),transparent 20%),linear-gradient(178deg,transparent 31%,rgba(90,60,25,.16) 31.4%,transparent 32.2%),linear-gradient(181deg,transparent 64%,rgba(90,60,25,.14) 64.4%,transparent 65.2%),repeating-linear-gradient(90deg,rgba(110,75,35,.04) 0 1px,transparent 1px 4px),radial-gradient(ellipse at 50% 45%,#f0e0b8,#d7bd88 70%,#b48f58);
+box-shadow:inset 0 0 60px rgba(80,45,10,.55),inset 0 0 14px rgba(60,30,5,.6)}
+.papier h1{font:700 26px/1.15 'Cinzel Decorative',serif;color:var(--red);margin:6px 0 14px;text-shadow:0 1px 0 rgba(255,240,210,.5)}
+.papier p{margin:0 0 12px}
+.tipp-e{font-style:italic;font-size:16px;color:#5a3f26}
+.papier .ios{font-size:16px;color:#4a3420;background:rgba(255,245,220,.35);padding:9px;border:1px dashed var(--sepia)}
+.emb-e{width:56px;height:56px;stroke:var(--sepia);fill:none;stroke-width:2}
 .ohneton{display:block;margin:12px auto 0;background:none;border:0;color:var(--sepia);font:italic 15px 'IM Fell English',serif;text-decoration:underline;min-height:40px}
 .ohne{overflow:auto}.ohne .buehne{height:auto;display:block}.ohne .halter{width:min(560px,94vw);margin:0 auto}.ohne .page{position:relative;aspect-ratio:500/740;margin:0 0 16px;--pw:min(560px,94vw)}.ohne .leiste,.ohne .greif{display:none}
 </style>
@@ -556,13 +564,18 @@ button{font:inherit;cursor:pointer;color:inherit}button:focus-visible{outline:2p
 </nav>
 </div>
 <div id="einladung" role="dialog" aria-label="Willkommen">
-  <div class="karte-e">
-    <svg class="emb-e" viewBox="0 0 100 100"><use href="#stern"/></svg>
-    <h1>Die Chronik der Lauren</h1>
-    <p>Dieses Buch wird von einem Erzähler vorgelesen.<br><b>Bitte schalte den Ton ein.</b></p>
-    <p class="ios" hidden>Auf dem iPhone: den <b>Lautlos-Schalter</b> an der Seite ausschalten und lauter drehen.<br><i>Noch schöner ist das Buch auf einem iPad oder Laptop.</i></p>
-    <button class="goldbtn" id="mitton">Mit Erzähler lesen</button>
-    <button class="ohneton" id="ohneton">ohne Ton lesen</button>
+  <div class="rolle">
+    <div class="roll oben"></div>
+    <div class="papier">
+      <svg class="emb-e" viewBox="0 0 100 100"><use href="#stern"/></svg>
+      <h1>Die Chronik der Lauren</h1>
+      <p>Dieses Buch wird von einem Erzähler vorgelesen.<br><b>Bitte schalte den Ton ein.</b></p>
+      <p class="tipp-e">Am schönsten liest es sich auf einem <b>iPad</b> oder <b>Laptop</b>, denn dort liegt das Buch aufgeschlagen vor dir.</p>
+      <p class="ios" hidden>Auf dem iPhone: den <b>Lautlos-Schalter</b> an der Seite ausschalten und lauter drehen.</p>
+      <button class="goldbtn" id="mitton">Mit Erzähler lesen</button>
+      <button class="ohneton" id="ohneton">ohne Ton lesen</button>
+    </div>
+    <div class="roll unten"></div>
   </div>
 </div>
 <div id="himmel" aria-hidden="true"></div>
@@ -578,7 +591,7 @@ const halter=document.querySelector('.halter');
 function groesse(){
   const vw=innerWidth,vh=innerHeight,H=vh-100;
   const breit=Math.min(vw*.96,H*1.351);
-  const w=(breit>=800&&vw>vh*.9)?breit:Math.min(vw*.94,H*.6757,679);
+  const w=vw>=700?breit:Math.min(vw*.94,H*.6757,679);
   halter.style.width=Math.floor(w)+'px';
 }
 groesse();addEventListener('resize',groesse);
@@ -682,7 +695,7 @@ function stand(){
 
 if(!window.St||!St.PageFlip){document.body.classList.add('ohne');document.querySelectorAll('.karte').forEach(k=>k.classList.add('in'));}
 else{
-  pf=new St.PageFlip($('buch'),{width:500,height:740,size:'stretch',minWidth:340,maxWidth:900,minHeight:370,maxHeight:1120,showCover:true,usePortrait:true,mobileScrollSupport:false,maxShadowOpacity:.55,flippingTime:ruhig?300:1000,drawShadow:true,disableFlipByClick:true,swipeDistance:40,autoSize:true,showPageCorners:true,startZIndex:0});
+  pf=new St.PageFlip($('buch'),{width:500,height:740,size:'stretch',minWidth:300,maxWidth:900,minHeight:370,maxHeight:1120,showCover:true,usePortrait:true,mobileScrollSupport:false,maxShadowOpacity:.55,flippingTime:ruhig?300:1000,drawShadow:true,disableFlipByClick:true,swipeDistance:40,autoSize:true,showPageCorners:true,startZIndex:0});
   pf.loadFromHTML(seiten);
   pf.on('flip',()=>{$('greif').classList.add('weg');stand();spurPruefen()});
   pf.on('changeState',e=>{if(e.data==='flipping')rauschen();if(e.data==='user_fold')$('greif').classList.add('weg')});
