@@ -96,13 +96,21 @@ button{font:inherit;cursor:pointer;color:inherit}button:focus-visible{outline:2p
 </style>
 
 <style>
-.siegel{width:4.2em;height:4.2em;border-radius:50%;border:0;margin:.4em auto .2em;display:grid;place-items:center;flex:none;color:#f3d6b0;font:700 1.5em 'Cinzel Decorative',serif;background:radial-gradient(circle at 35% 30%,#c0412c,#7d1a10 70%);box-shadow:0 0 0 .3em rgba(125,26,16,.3),0 6px 14px rgba(0,0,0,.35);transition:transform .5s,opacity .5s}
-.auf .siegel{transform:scale(.55);opacity:.5}
-.tipp{font-style:italic;font-size:.8em;color:var(--sepia);text-align:center!important;transition:opacity .5s}
-.auf .tipp{opacity:0}
+.brief .inh{justify-content:center}
+.huelle{position:absolute;inset:0;z-index:5;border:1px solid rgba(118,80,45,.6);cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.4em;background:linear-gradient(to bottom right,transparent 49.6%,rgba(118,80,45,.4) 50%,transparent 50.4%) top/100% 55% no-repeat,linear-gradient(to bottom left,transparent 49.6%,rgba(118,80,45,.4) 50%,transparent 50.4%) top/100% 55% no-repeat,radial-gradient(ellipse at 50% 40%,#f1e1bb,#dcc592);box-shadow:inset 0 0 40px rgba(110,70,25,.35),0 6px 18px rgba(40,20,5,.35);transition:opacity 1s .9s,visibility 0s 1.9s}
+.siegel-svg{width:62%;max-width:280px;overflow:visible;filter:drop-shadow(0 6px 6px rgba(40,10,0,.45));animation:atmen 3s ease-in-out infinite}
+@keyframes atmen{50%{transform:scale(1.045) rotate(-1.5deg)}}
+.halbL,.halbR,.baender{transform-box:fill-box;transform-origin:center;transition:transform 1s cubic-bezier(.3,.1,.3,1),opacity 1s}
+.banner{font:1.05em 'IM Fell English SC',serif;letter-spacing:.12em;color:var(--gold2);background:linear-gradient(#8a2617,#5c130a);padding:.35em 1.4em;border:1px solid var(--gold);box-shadow:0 3px 8px rgba(0,0,0,.35);clip-path:polygon(0 0,100% 0,96% 50%,100% 100%,0 100%,4% 50%)}
+.huelle:hover .siegel-svg{animation-duration:1.4s}
+.auf .huelle{opacity:0;visibility:hidden;pointer-events:none}
+.auf .siegel-svg{animation:none}
+.auf .halbL{transform:translate(-40px,50px) rotate(-35deg);opacity:0}
+.auf .halbR{transform:translate(40px,55px) rotate(32deg);opacity:0}
+.auf .baender{transform:translateY(30px);opacity:0}
 .zeilen p{text-align:left!important;font:1.18em/1.32 'Pinyon Script',cursive;color:#3b2a1d;margin-bottom:.35em!important;opacity:0;transform:translateY(6px);transition:opacity 1s,transform 1s}
-.auf .zeilen p{opacity:1;transform:none}
-.auf .zeilen p:nth-child(2){transition-delay:.5s}.auf .zeilen p:nth-child(3){transition-delay:1.1s}.auf .zeilen p:nth-child(4){transition-delay:1.7s}
+.auf .zeilen p{opacity:1;transform:none;transition-delay:1.4s}
+.auf .zeilen p:nth-child(2){transition-delay:2s}.auf .zeilen p:nth-child(3){transition-delay:2.6s}.auf .zeilen p:nth-child(4){transition-delay:3.2s}
 .zeilen .gruss{text-align:right!important}
 .wuensche{list-style:none;padding:0;margin:.3em 0}
 .wuensche li{font:1.2em/1.3 'Pinyon Script',cursive;color:#3b2a1d;margin-bottom:.35em;padding-left:1.2em;position:relative;min-height:1.3em}
@@ -133,7 +141,12 @@ button{font:inherit;cursor:pointer;color:inherit}button:focus-visible{outline:2p
 .stand{text-align:center;color:var(--gold2);flex:1;min-width:0}
 .stand b{display:block;font:normal 16px 'IM Fell English',serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:44vw}
 .stand small{font:italic 13px 'IM Fell English',serif;opacity:.75}
-.klang{background:none;border:1px solid rgba(184,138,46,.5);color:var(--gold2);border-radius:20px;padding:6px 11px;font:italic 14px 'IM Fell English',serif;min-height:36px;flex:none}
+.klang{display:flex;align-items:center;gap:6px;background:none;border:1px solid rgba(184,138,46,.5);color:var(--gold2);border-radius:20px;padding:6px 11px;font:italic 14px 'IM Fell English',serif;min-height:36px;flex:none}
+.wellen{display:flex;gap:2px;align-items:flex-end;height:14px}
+.wellen i{width:3px;height:4px;background:var(--gold2);border-radius:1px}
+.spricht .wellen i{animation:welle .9s ease-in-out infinite}
+.spricht .wellen i:nth-child(2){animation-delay:.2s}.spricht .wellen i:nth-child(3){animation-delay:.4s}
+@keyframes welle{50%{height:14px}}
 .ohne{overflow:auto}.ohne .buehne{height:auto;display:block}.ohne .halter{width:min(560px,94vw);margin:0 auto}.ohne .page{position:relative;aspect-ratio:500/740;margin:0 0 16px;--pw:min(560px,94vw)}.ohne .leiste,.ohne .greif{display:none}
 </style>
 
@@ -451,14 +464,35 @@ button{font:inherit;cursor:pointer;color:inherit}button:focus-visible{outline:2p
 <div class="page blatt brief" data-name="Ein Brief, versiegelt">
   <div class="kopf">An Lauren</div>
   <div class="inh">
-    <button class="siegel" aria-label="Siegel brechen und Brief öffnen">L</button>
-    <p class="tipp">Das Siegel antippen, um den Brief zu öffnen</p>
     <div class="zeilen">
       <p>Werte Lauren,</p>
       <p>viele Reisen habe ich in diesem Buch schon festgehalten, doch selten eine wie die deine. Ich sah, wie du den Stein trugst, ohne zu klagen, und wie du nach jedem Sturz wieder in den Sattel stiegst.</p>
       <p>Nun ist der Schatten fort, und ich gestehe: Ich bin stolz, deinen Weg aufgeschrieben zu haben, und froh wie lange nicht. Möge dein nächstes Kapitel so hell werden, wie du es dir erkämpft hast.</p>
       <p class="gruss">Der Chronist dieses Buches</p>
     </div>
+    <button class="huelle" aria-label="Siegel brechen und Brief öffnen">
+      <svg class="siegel-svg" viewBox="0 0 200 250" aria-hidden="true">
+  <defs>
+    <radialGradient id="wachs" cx="42%" cy="36%" r="70%"><stop offset="0" stop-color="#d9553a"/><stop offset=".45" stop-color="#a42416"/><stop offset="1" stop-color="#5c0f07"/></radialGradient>
+    <linearGradient id="band" x1="0" x2="1"><stop offset="0" stop-color="#6e1a10"/><stop offset=".5" stop-color="#b3301d"/><stop offset="1" stop-color="#6e1a10"/></linearGradient>
+    <clipPath id="hl"><path d="M0 0H101L94 45 107 78 93 112 106 150 96 200H0Z"/></clipPath>
+    <clipPath id="hr"><path d="M101 0H200V200H96L106 150 93 112 107 78 94 45Z"/></clipPath>
+    <g id="wachsform">
+      <path d="M182.2,100.0 174.9,109.9 177.8,120.8 169.0,128.6 168.7,139.7 161.6,147.3 156.3,156.3 148.1,162.7 137.2,164.4 130.0,172.4 119.3,172.2 109.8,174.3 100.0,183.2 89.3,181.6 80.5,172.7 70.8,170.4 59.9,169.5 49.2,166.2 40.1,159.9 38.1,147.5 27.5,141.9 31.2,128.5 20.2,121.4 23.8,110.0 19.6,100.0 25.5,90.2 25.5,80.0 24.1,68.6 34.3,62.1 36.7,51.4 39.6,39.6 52.7,38.3 60.3,31.2 71.4,31.1 80.7,27.9 90.1,24.6 100.0,14.2 110.2,22.4 120.0,25.5 130.6,26.2 139.3,32.0 146.9,38.9 161.5,38.5 164.3,50.7 166.2,61.8 173.7,69.5 176.6,79.5 182.0,89.2Z" fill="url(#wachs)"/>
+      <circle cx="100" cy="100" r="58" fill="none" stroke="#5c0f07" stroke-width="3" opacity=".7"/>
+      <circle cx="100" cy="100" r="52" fill="none" stroke="#e9886c" stroke-width="1.2" opacity=".5"/>
+      <g transform="translate(100 100)" fill="none" stroke="#5c0f07" stroke-width="2.2" opacity=".75"><path d="M0-48l6 34 34 6-34 6-6 34-6-34-34-6 34-6z"/></g>
+      <text x="100" y="117" text-anchor="middle" font-family="'Cinzel Decorative',Georgia,serif" font-weight="700" font-size="50" fill="#e98a6c" opacity=".55">L</text>
+      <text x="99" y="115" text-anchor="middle" font-family="'Cinzel Decorative',Georgia,serif" font-weight="700" font-size="50" fill="#61110a">L</text>
+      <ellipse cx="74" cy="66" rx="18" ry="9" fill="#fff" opacity=".18" transform="rotate(-30 74 66)"/>
+    </g>
+  </defs>
+  <g class="baender"><path d="M88 150 62 240 76 230 86 244 108 156Z" fill="url(#band)" stroke="#b88a2e" stroke-width="1.2"/><path d="M112 150 138 240 124 230 114 244 92 156Z" fill="url(#band)" stroke="#b88a2e" stroke-width="1.2"/></g>
+  <g class="halbL"><use href="#wachsform" clip-path="url(#hl)"/></g>
+  <g class="halbR"><use href="#wachsform" clip-path="url(#hr)"/></g>
+</svg>
+      <span class="banner">Brich das Siegel</span>
+    </button>
   </div>
   <div class="fuss">22</div>
 </div>
@@ -510,7 +544,7 @@ button{font:inherit;cursor:pointer;color:inherit}button:focus-visible{outline:2p
   <button class="messing" id="zur" aria-label="Zurückblättern"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
   <div class="stand"><b id="was">Der Einband</b><small id="seite"></small></div>
   <button class="messing" id="vor" aria-label="Weiterblättern"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button>
-  <button class="klang" id="klang" aria-pressed="true">Klang an</button>
+  <button class="klang" id="klang" aria-pressed="true"><span class="wellen" aria-hidden="true"><i></i><i></i><i></i></span><span id="klangtxt">Ton an</span></button>
 </nav>
 </div>
 <div id="himmel" aria-hidden="true"></div>
@@ -537,6 +571,30 @@ function rauschen(){
     const g=ac.createGain();g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(.15,t+.14);g.gain.exponentialRampToValueAtTime(.001,t+d);
     s.connect(f).connect(g).connect(ac.destination);s.start(t);
   }catch(e){}
+}
+
+
+const SPUR={2:'00',25:'11'};for(let k=1;k<=10;k++){SPUR[3+2*k]=SPUR[4+2*k]=String(k).padStart(2,'0')}
+const ton=new Audio();ton.preload='auto';let aktSpur=null,freigegeben=false;
+function freigeben(){
+  if(freigegeben)return;freigegeben=true;
+  try{ton.muted=true;ton.src='audio/00.mp3';const pr=ton.play();if(pr)pr.then(()=>{ton.pause();ton.muted=false;ton.currentTime=0;if(aktSpur)erzaehle(aktSpur,true)}).catch(()=>{ton.muted=false})}catch(e){}
+}
+['pointerdown','touchend','keydown'].forEach(t=>document.addEventListener(t,freigeben,{once:true,capture:true}));
+function erzaehle(id,neu){
+  if(!klang||!id)return;
+  if(id===aktSpur&&!neu&&!ton.paused)return;
+  aktSpur=id;
+  try{ton.pause();ton.muted=false;ton.src='audio/'+id+'.mp3';ton.currentTime=0;ton.volume=1;const pr=ton.play();if(pr)pr.catch(()=>{})}catch(e){}
+}
+ton.addEventListener('play',()=>$('klang').classList.add('spricht'));
+['pause','ended'].forEach(t=>ton.addEventListener(t,()=>$('klang').classList.remove('spricht')));
+function spurPruefen(){
+  if(!pf)return;
+  const i=pf.getCurrentPageIndex(),hoch=pf.getOrientation()==='portrait';
+  const vis=hoch?[i]:(i===0?[0]:[i,i+1]);
+  let id=null;for(const k of vis)if(SPUR[k]){id=SPUR[k];break}
+  if(id&&id!==aktSpur)erzaehle(id);
 }
 
 function passen(){
@@ -590,7 +648,7 @@ if(!window.St||!St.PageFlip){document.body.classList.add('ohne');document.queryS
 else{
   pf=new St.PageFlip($('buch'),{width:500,height:740,size:'stretch',minWidth:250,maxWidth:760,minHeight:370,maxHeight:1120,showCover:true,usePortrait:true,mobileScrollSupport:false,maxShadowOpacity:.55,flippingTime:ruhig?300:1000,drawShadow:true,disableFlipByClick:true,swipeDistance:40,autoSize:true,showPageCorners:true,startZIndex:0});
   pf.loadFromHTML(seiten);
-  pf.on('flip',()=>{$('greif').classList.add('weg');stand()});
+  pf.on('flip',()=>{$('greif').classList.add('weg');stand();spurPruefen()});
   pf.on('changeState',e=>{if(e.data==='flipping')rauschen();if(e.data==='user_fold')$('greif').classList.add('weg')});
   pf.on('changeOrientation',()=>setTimeout(()=>{masse();stand()},60));
   setTimeout(()=>{masse();stand()},60);
@@ -603,10 +661,10 @@ document.addEventListener('click',e=>{
   if(b.id==='vor'&&pf){pf.flipNext('bottom')}
   else if(b.id==='zur'&&pf){pf.flipPrev('bottom')}
   else if(b.classList.contains('zoom')){const g=$('gross'),i=b.querySelector('img');g.querySelector('img').src=i.src;g.querySelector('img').alt=i.alt;g.classList.add('auf')}
-  else if(b.id==='klang'){klang=!klang;b.textContent=klang?'Klang an':'Klang aus';b.setAttribute('aria-pressed',klang)}
+  else if(b.id==='klang'){klang=!klang;$('klangtxt').textContent=klang?'Ton an':'Ton aus';b.setAttribute('aria-pressed',klang);if(!klang)ton.pause();else if(aktSpur){try{ton.play()}catch(e){}}else spurPruefen()}
   else if(b.dataset.ziel&&pf){pf.flip(Number(b.dataset.ziel))}
   else if(b.classList.contains('vonvorn')&&pf){pf.flip(0)}
-  else if(b.classList.contains('siegel')){const p=b.closest('.page');p.classList.toggle('auf')}
+  else if(b.classList.contains('huelle')){const p=b.closest('.page');if(!p.classList.contains('auf')){p.classList.add('auf');rauschen();setTimeout(()=>erzaehle('12',true),900)}}
   else if(b.classList.contains('startbtn')){
     b.closest('.page').querySelector('.fin').classList.add('zeig');if(ruhig)return;
     for(let k=0;k<30;k++){
