@@ -147,9 +147,29 @@ button{font:inherit;cursor:pointer;color:inherit}button:focus-visible{outline:2p
 .spricht .wellen i{animation:welle .9s ease-in-out infinite}
 .spricht .wellen i:nth-child(2){animation-delay:.2s}.spricht .wellen i:nth-child(3){animation-delay:.4s}
 @keyframes welle{50%{height:14px}}
-#einladung{position:fixed;inset:0;z-index:70;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(18,10,5,.82);transition:opacity .8s}
+#einladung{position:fixed;inset:0;z-index:70;display:flex;flex-direction:column;gap:18px;align-items:center;justify-content:center;padding:16px;background:rgba(18,10,5,.82);transition:opacity .8s}
 #einladung.weg{opacity:0;pointer-events:none}
-.rolle{width:min(460px,calc(100vw - 44px));max-height:calc(100vh - 24px);display:flex;flex-direction:column;align-items:center;filter:drop-shadow(0 22px 40px rgba(0,0,0,.7));transform:rotate(-1.2deg)}
+.rolle{width:min(460px,calc(100vw - 44px));max-height:calc(100vh - 80px);display:flex;flex-direction:column;align-items:center;filter:drop-shadow(0 22px 40px rgba(0,0,0,.7));transform:rotate(-1.2deg);cursor:pointer;position:relative;outline:none}
+.rolle:not(.offen){animation:wackeln 3.4s ease-in-out infinite}
+@keyframes wackeln{0%,62%,100%{transform:rotate(-1.2deg)}68%{transform:rotate(2.2deg) translateY(-3px)}74%{transform:rotate(-3deg)}80%{transform:rotate(1.6deg)}86%{transform:rotate(-1.8deg)}92%{transform:rotate(-.8deg)}}
+.rolle:focus-visible{outline:2px solid var(--gold2);outline-offset:8px}
+.papier-wrap{width:100%;display:grid;grid-template-rows:0fr;transition:grid-template-rows 1.8s cubic-bezier(.45,.05,.2,1);margin:-8px 0;min-height:0}
+.rolle.offen .papier-wrap{grid-template-rows:1fr}
+.papier-wrap>.papier{min-height:0;overflow:hidden;padding:0!important;margin:0!important}
+.pinnen{padding:34px 30px 26px;opacity:0;transition:opacity 1s 1.2s}
+.offen .pinnen{opacity:1}
+.offen{cursor:default}
+.schnur{position:absolute;left:50%;top:50%;width:26px;height:34px;margin:-17px 0 0 -13px;z-index:3;border-radius:4px;background:linear-gradient(90deg,#6e1a10,#b3301d 50%,#6e1a10);box-shadow:0 2px 5px rgba(0,0,0,.5);transition:opacity .4s,transform .6s}
+.schnur::after{content:"";position:absolute;left:50%;bottom:-18px;width:10px;height:22px;margin-left:-5px;background:linear-gradient(90deg,#6e1a10,#a52a1a);clip-path:polygon(0 0,100% 0,100% 100%,50% 75%,0 100%)}
+.offen .schnur{opacity:0;transform:translateY(30px) rotate(20deg)}
+.rollhinweis{margin:0;font:26px 'Pinyon Script',cursive;color:#f1dcae;text-shadow:0 1px 4px #000;transition:opacity .6s;animation:pulsen 2.4s ease-in-out infinite}
+@keyframes pulsen{50%{opacity:.55}}
+.hinweisweg{opacity:0!important;animation:none}
+.magie{position:relative;display:inline-block;margin-top:6px}
+.magie .goldbtn{position:relative;z-index:2;margin:0}
+.funken{position:absolute;left:50%;top:50%;width:0;height:0}
+.funke{position:absolute;margin:-8px 0 0 -6px;font:14px Georgia,serif;color:#ffe9a8;text-shadow:0 0 6px #ffd76a,0 0 12px #e3a63a;pointer-events:none;animation:glitzer 1.6s ease-in-out infinite}
+@keyframes glitzer{0%,100%{opacity:.35;transform:scale(.6) rotate(0)}50%{opacity:1;transform:scale(1.15) rotate(45deg)}}
 .roll{width:108%;height:30px;border-radius:15px;flex:none;position:relative;z-index:2;background:linear-gradient(#5b4026,#c9ae7c 22%,#efdcb2 42%,#b89766 70%,#4e331c);box-shadow:0 4px 8px rgba(0,0,0,.45)}
 .roll::before,.roll::after{content:"";position:absolute;top:2px;width:16px;height:26px;border-radius:50%;background:radial-gradient(circle at 40% 40%,#8a6a42,#3e2814)}
 .roll::before{left:-6px}.roll::after{right:-6px}
@@ -564,19 +584,21 @@ box-shadow:inset 0 0 60px rgba(80,45,10,.55),inset 0 0 14px rgba(60,30,5,.6)}
 </nav>
 </div>
 <div id="einladung" role="dialog" aria-label="Willkommen">
-  <div class="rolle">
+  <div class="rolle" id="rolle" role="button" tabindex="0" aria-label="Schriftrolle öffnen">
     <div class="roll oben"></div>
-    <div class="papier">
+    <div class="papier-wrap"><div class="papier"><div class="pinnen">
       <svg class="emb-e" viewBox="0 0 100 100"><use href="#stern"/></svg>
       <h1>Die Chronik der Lauren</h1>
       <p>Dieses Buch wird von einem Erzähler vorgelesen.<br><b>Bitte schalte den Ton ein.</b></p>
       <p class="tipp-e">Am schönsten liest es sich auf einem <b>iPad</b> oder <b>Laptop</b>, denn dort liegt das Buch aufgeschlagen vor dir.</p>
       <p class="ios" hidden>Auf dem iPhone: den <b>Lautlos-Schalter</b> an der Seite ausschalten und lauter drehen.</p>
-      <button class="goldbtn" id="mitton">Mit Erzähler lesen</button>
+      <div class="magie"><div class="funken" aria-hidden="true"></div><button class="goldbtn" id="mitton">Mit Erzähler lesen</button></div>
       <button class="ohneton" id="ohneton">ohne Ton lesen</button>
-    </div>
+    </div></div></div>
     <div class="roll unten"></div>
+    <div class="schnur" aria-hidden="true"></div>
   </div>
+  <p class="rollhinweis">Tippe auf die Schriftrolle</p>
 </div>
 <div id="himmel" aria-hidden="true"></div>
 <div id="gross" role="dialog" aria-label="Bild groß"><img alt=""></div>
@@ -600,8 +622,31 @@ function einladen(mit){
   $('einladung').classList.add('weg');
   if(!mit){klang=false;$('klangtxt').textContent='Ton aus';$('klang').setAttribute('aria-pressed',false)}
   else rauschen();
-  setTimeout(()=>$('einladung').remove(),900);
+  setTimeout(()=>{sterneLauf=false;$('einladung').remove()},900);
 }
+
+const rolle=$('rolle');
+function rolleAuf(){
+  if(rolle.classList.contains('offen'))return;
+  rolle.classList.add('offen');document.querySelector('.rollhinweis').classList.add('hinweisweg');
+  rauschen();setTimeout(rauschen,450);setTimeout(rauschen,900);
+  sterneStart();
+}
+rolle.addEventListener('click',e=>{if(!e.target.closest('button'))rolleAuf()});
+rolle.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();rolleAuf()}});
+let sterneLauf=true;
+function sterneStart(){
+  const box=document.querySelector('.funken'),btn=$('mitton');if(!box||!btn)return;
+  const st=[];for(let k=0;k<10;k++){const f=document.createElement('span');f.className='funke';f.textContent=k%3?'✦':'✧';f.style.animationDelay=(k*.17)+'s';f.style.fontSize=(13+(k%4)*3)+'px';box.appendChild(f);st.push(f)}
+  const t0=performance.now();
+  (function lauf(t){
+    if(!sterneLauf)return;
+    const a=btn.offsetWidth/2+22,b=btn.offsetHeight/2+16,z=(t-t0)/1000*.9;
+    st.forEach((f,k)=>{const w=z+k*Math.PI*2/st.length;f.style.left=(Math.cos(w)*a)+'px';f.style.top=(Math.sin(w)*b)+'px';f.style.zIndex=Math.sin(w)>0?3:0});
+    requestAnimationFrame(lauf);
+  })(t0);
+}
+
 $('mitton').addEventListener('click',()=>einladen(true));
 $('ohneton').addEventListener('click',()=>einladen(false));
 
