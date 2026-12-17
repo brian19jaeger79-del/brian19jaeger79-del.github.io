@@ -488,7 +488,7 @@ const app=()=>$("#view");
 let tipEl=null;
 function hideTip(){if(tipEl){tipEl.remove();tipEl=null;}}
 document.addEventListener("click",e=>{const g=e.target.closest&&e.target.closest(".gl");hideTip();if(!g)return;if(!g.closest("button")){e.preventDefault();e.stopPropagation();}
-  const r=g.getBoundingClientRect();tipEl=document.createElement("div");tipEl.className="gtip";tipEl.textContent="🇩🇪 "+g.dataset.de+"  🔊";speakWord(g.textContent);document.body.appendChild(tipEl);
+  const r=g.getBoundingClientRect();tipEl=document.createElement("div");tipEl.className="gtip";tipEl.textContent="🇩🇪 "+g.dataset.de;document.body.appendChild(tipEl);
   const w=tipEl.offsetWidth;let x=r.left+r.width/2-w/2+scrollX;x=Math.max(8+scrollX,Math.min(x,scrollX+innerWidth-w-8));tipEl.style.left=x+"px";tipEl.style.top=(r.top+scrollY-tipEl.offsetHeight-8)+"px";
   Sfx.tick();clearTimeout(hideTip._t);hideTip._t=setTimeout(hideTip,3500);},true);
 addEventListener("scroll",hideTip,{passive:true});
