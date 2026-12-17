@@ -198,6 +198,126 @@ select.pick.set{border-color:var(--gold2);background:#fff4d8}
 .film .fbtns{display:flex;gap:10px;justify-content:center;min-height:48px}
 .film .skipf{position:absolute;top:calc(12px + env(safe-area-inset-top,0));right:14px;z-index:3}
 .film .fx{position:absolute;inset:0;pointer-events:none}
+/* film v2: storytelling layers */
+.film .bgw{position:absolute;inset:0;transition:opacity .6s}
+.film .bgw svg{animation:bgdrift 26s ease-in-out infinite alternate;transform-origin:50% 60%}
+@keyframes bgdrift{from{transform:scale(1.02) translate(0,0)}to{transform:scale(1.1) translate(-1.5%,-1%)}}
+.film .vis{position:absolute;inset:0;pointer-events:none;animation:fade .8s both}
+.film .vis svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.film .vis *{transform-box:fill-box;transform-origin:center}
+.film .dim{position:absolute;inset:0;background:#050818;opacity:0;pointer-events:none;transition:opacity 2.5s}
+.film .trans{position:absolute;inset:0;pointer-events:none;opacity:0;z-index:2}
+.film .trans.swirl{background:conic-gradient(from 0deg,#ffe9a8,#9fd0ff,#ffffff,#ffd36b,#c9b5ff,#ffe9a8);animation:tswirl 1.3s ease-out both}
+.film .trans.sepia{background:radial-gradient(circle,#fff4dc,#c9a06a);animation:tflash 1.4s ease-out both}
+.film .trans.flash{background:#fffbe8;animation:tflash 1s ease-out both}
+.film .trans.fog{background:radial-gradient(ellipse at center,rgba(40,44,70,.2),#0b0d1c 75%);animation:tflash 2s ease-out both}
+.film .trans.fade{background:#0b1226;animation:tflash .7s ease-out both}
+@keyframes tswirl{0%{opacity:.95;transform:rotate(0) scale(2.4);filter:blur(30px)}100%{opacity:0;transform:rotate(300deg) scale(.2);filter:blur(60px)}}
+@keyframes tflash{0%{opacity:1}100%{opacity:0}}
+.film .stage.shake{animation:stshake .5s}
+@keyframes stshake{20%{transform:translate(-10px,4px)}40%{transform:translate(9px,-5px)}60%{transform:translate(-6px,3px)}80%{transform:translate(4px,-2px)}}
+/* actor choreography: positioned without transform, so animations can move freely */
+.film .actor{transform:none;margin-left:calc(min(36vh,300px)/-2);animation:none;transition:left 1.2s ease-in-out}
+.film .actor.in{animation:none}
+.film .actor.pl{left:27%}.film .actor.pr{left:73%}.film .actor.pc{left:50%}
+.film .actor .act{position:relative}
+.film .actor .act>svg,.film .actor .m2>svg{display:block;width:100%;height:auto}
+.film .actor .m2{position:absolute;inset:0;opacity:0;animation:m2in .6s both}
+.film .actor .m1{animation:m1out .6s both}
+@keyframes m2in{to{opacity:1}}@keyframes m1out{to{opacity:0}}
+.film .actor.e-pop{animation:apop .7s cubic-bezier(.2,1.4,.5,1) both}
+.film .actor.e-float{animation:afloat 1.6s ease-out both}
+.film .actor.e-stomp{animation:astomp .9s ease-out both}
+.film .actor.e-left{animation:aleft 1.2s ease-out both}
+.film .actor.e-right{animation:aright 1.2s ease-out both}
+.film .actor.e-big{animation:abig 1.4s cubic-bezier(.2,1.3,.5,1) both}
+.film .actor.e-fog{animation:afog 2.4s ease-out both}
+@keyframes apop{from{transform:scale(.3);opacity:0}}
+@keyframes afloat{from{transform:translateY(-60px) scale(.7);opacity:0;filter:blur(6px)}}
+@keyframes astomp{0%{transform:translateY(-140px);opacity:0}55%{transform:translateY(0);opacity:1}70%{transform:translateY(0) scaleY(.88)}100%{transform:none}}
+@keyframes aleft{from{transform:translateX(-60vw)}}
+@keyframes aright{from{transform:translateX(60vw)}}
+@keyframes abig{from{transform:scale(.1) translateY(40%);opacity:0}}
+@keyframes afog{from{opacity:0;filter:blur(14px) brightness(.3);transform:translateY(20px)}}
+.film .act.l-bob{animation:lbob 3s ease-in-out infinite}
+.film .act.l-float{animation:lfloat 4s ease-in-out infinite}
+.film .act.l-stomp{animation:lstomp 1.1s ease-in-out infinite}
+.film .act.l-shake{animation:lshake 2.6s ease-in-out infinite}
+.film .act.l-shiver{animation:lshiver .35s linear infinite}
+.film .act.l-jump{animation:ljump .9s ease-in-out infinite}
+.film .act.l-sway{animation:lsway 3s ease-in-out infinite;transform-origin:50% 100%}
+.film .act.l-nod{animation:lnod 3.2s ease-in-out infinite;transform-origin:50% 100%}
+.film .act.l-look{animation:llook 5s ease-in-out infinite;transform-origin:50% 100%}
+.film .act.l-glow{animation:lglow 2s ease-in-out infinite}
+.film .act.l-fadeout{animation:lfade 9s ease-in forwards,lfloat 4s ease-in-out infinite}
+.film .act.l-laugh{animation:llaugh .5s ease-in-out infinite;transform-origin:50% 100%}
+@keyframes lbob{50%{transform:translateY(-10px)}}
+@keyframes lfloat{0%,100%{transform:translateY(0) rotate(-2deg)}50%{transform:translateY(-22px) rotate(2deg)}}
+@keyframes lstomp{0%,100%{transform:translateY(0)}30%{transform:translateY(-16px) rotate(-3deg)}50%{transform:translateY(0) scaleY(.94)}80%{transform:translateY(-6px) rotate(3deg)}}
+@keyframes lshake{0%,40%,100%{transform:rotate(0)}10%{transform:rotate(-6deg)}20%{transform:rotate(6deg)}30%{transform:rotate(-4deg)}}
+@keyframes lshiver{25%{transform:translateX(-2px)}75%{transform:translateX(2px)}}
+@keyframes ljump{0%,100%{transform:translateY(0) scale(1,1)}20%{transform:translateY(0) scale(1.06,.92)}50%{transform:translateY(-40px) scale(.96,1.05)}}
+@keyframes lsway{0%,100%{transform:rotate(-4deg)}50%{transform:rotate(4deg)}}
+@keyframes lnod{0%,60%,100%{transform:none}70%{transform:rotate(4deg) translateY(6px)}85%{transform:rotate(0) translateY(0)}}
+@keyframes llook{0%,100%{transform:rotate(0)}30%,55%{transform:rotate(-7deg) translateY(-4px)}}
+@keyframes lglow{50%{filter:drop-shadow(0 0 30px #ffe9a8) brightness(1.15)}}
+@keyframes lfade{0%,40%{opacity:1}100%{opacity:.15;filter:blur(3px)}}
+@keyframes llaugh{50%{transform:translateY(-6px) rotate(1.5deg)}}
+.film .tear{animation:tear 2.2s ease-in infinite}
+@keyframes tear{0%{transform:translateY(0);opacity:0}15%{opacity:1}100%{transform:translateY(40px);opacity:0}}
+/* vignette element animations (inside SVG); delay via --d */
+.film .vis .pop{animation:vpop .7s cubic-bezier(.2,1.5,.5,1) both;animation-delay:var(--d,0s)}
+.film .vis .fin{animation:vfade 1.2s ease-out both;animation-delay:var(--d,0s)}
+.film .vis .fout{animation:vfadeo 1.4s ease-in both;animation-delay:var(--d,0s)}
+.film .vis .lit{animation:vlit .5s ease-out both;animation-delay:var(--d,0s)}
+.film .vis .float{animation:vfloat 3.4s ease-in-out infinite alternate;animation-delay:var(--d,0s)}
+.film .vis .twk{animation:vtwk 1.6s ease-in-out infinite;animation-delay:var(--d,0s)}
+.film .vis .spin{animation:vspin var(--t,8s) linear infinite}
+.film .vis .rspin{animation:vspin var(--t,8s) linear infinite reverse}
+.film .vis .rise{animation:vrise var(--t,3.2s) ease-out infinite;animation-delay:var(--d,0s)}
+.film .vis .fall{animation:vfall var(--t,2.6s) ease-in infinite;animation-delay:var(--d,0s)}
+.film .vis .hop{animation:vhop .9s ease-in-out infinite;animation-delay:var(--d,0s)}
+.film .vis .swing{animation:vswing 2.2s ease-in-out infinite alternate;transform-origin:50% 0;animation-delay:var(--d,0s)}
+.film .vis .flick{animation:vflick .18s steps(2) infinite alternate}
+.film .vis .glow{animation:vglow 2.2s ease-in-out infinite;animation-delay:var(--d,0s)}
+.film .vis .grow{animation:vgrow var(--t,6s) ease-out both;animation-delay:var(--d,0s)}
+.film .vis .go{animation:vgo var(--t,1.6s) cubic-bezier(.5,0,.7,.3) both;animation-delay:var(--d,0s)}
+.film .vis .burst{animation:vburst var(--t,1.3s) ease-out infinite;animation-delay:var(--d,0s)}
+.film .vis .burst1{animation:vburst var(--t,1.3s) ease-out both;animation-delay:var(--d,0s)}
+.film .vis .cross{animation:vcross var(--t,9s) linear infinite;animation-delay:var(--d,0s)}
+.film .vis .cross1{animation:vcross var(--t,9s) ease-in-out both;animation-delay:var(--d,0s)}
+.film .vis .scroll{animation:vscroll var(--t,14s) linear infinite}
+.film .vis .drift{animation:vdrift var(--t,12s) ease-in-out infinite alternate;animation-delay:var(--d,0s)}
+.film .vis .open{animation:vopen .6s ease-out both;transform-origin:0 50%;animation-delay:var(--d,0s)}
+.film .vis .wave{animation:vwave .7s ease-in-out infinite alternate;transform-origin:50% 100%}
+.film .vis .hands{animation:vspin var(--t,2s) linear infinite reverse;transform-box:view-box}
+@keyframes vpop{from{transform:scale(0);opacity:0}}
+@keyframes vfade{from{opacity:0}}
+@keyframes vfadeo{to{opacity:0}}
+@keyframes vlit{from{opacity:0;transform:scale(.6)}}
+@keyframes vfloat{from{transform:translateY(-10px)}to{transform:translateY(12px)}}
+@keyframes vtwk{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.35;transform:scale(.7)}}
+@keyframes vspin{to{transform:rotate(360deg)}}
+@keyframes vrise{0%{transform:translateY(0) scale(.6);opacity:0}20%{opacity:1}100%{transform:translateY(-220px) scale(1.15);opacity:0}}
+@keyframes vfall{0%{transform:translateY(-260px) rotate(0);opacity:0}15%{opacity:1}100%{transform:translateY(0) rotate(200deg);opacity:1}}
+@keyframes vhop{0%,100%{transform:translateY(0)}40%{transform:translateY(-38px) rotate(-12deg)}}
+@keyframes vswing{from{transform:rotate(-10deg)}to{transform:rotate(10deg)}}
+@keyframes vflick{from{opacity:1}to{opacity:.7}}
+@keyframes vglow{0%,100%{opacity:.55;transform:scale(1)}50%{opacity:1;transform:scale(1.12)}}
+@keyframes vgrow{from{transform:scale(.15);opacity:0}}
+@keyframes vgo{to{transform:translate(var(--x,0px),var(--y,0px)) scale(.15);opacity:0}}
+@keyframes vburst{0%{transform:translate(0,0) scale(.3);opacity:0}15%{opacity:1}100%{transform:translate(var(--x,0px),var(--y,0px)) scale(1);opacity:0}}
+@keyframes vcross{from{transform:translateX(var(--from,-900px))}to{transform:translateX(var(--to,2200px))}}
+@keyframes vscroll{to{transform:translateX(-1600px)}}
+@keyframes vdrift{from{transform:translateX(-120px)}to{transform:translateX(140px)}}
+@keyframes vopen{to{transform:scaleX(.08)}}
+@keyframes vwave{from{transform:rotate(-14deg)}to{transform:rotate(14deg)}}
+@media (prefers-reduced-motion:reduce){.film .vis *,.film .actor,.film .act,.film .bgw svg{animation-duration:.01s!important;animation-iteration-count:1!important}}
+
+.film .vis .drop{animation:vdrop .8s cubic-bezier(.3,1.4,.6,1) both;animation-delay:var(--d,0s)}
+@keyframes vdrop{from{transform:translateY(-300px);opacity:0}}
+.film .vis .nodg{animation:lnod 3s ease-in-out infinite;transform-origin:50% 100%}
+.film .vis .shiv{animation:lshiver .35s linear infinite}
 /* minigames */
 .mg{position:relative;background:#16264b;border-radius:18px;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none}
 .mg canvas{display:block;width:100%;height:auto}
@@ -673,26 +793,210 @@ function confetti(n){if(RM)return;const cv=document.createElement("canvas");cv.c
   const f=()=>{t++;x.clearRect(0,0,W,H);ps.forEach(p=>{p.vy+=.35;p.vx*=.99;p.x+=p.vx;p.y+=p.vy;p.a+=.1;x.save();x.translate(p.x,p.y);x.rotate(p.a);x.fillStyle=p.c;if(p.s){x.font=(p.r*4)+"px serif";x.fillText("❄",0,0);}else x.fillRect(-p.r,-p.r/2,p.r*2,p.r);x.restore();});if(t<140)requestAnimationFrame(f);else cv.remove();};f();}
 
 /* ================= FILM (cut scenes) ================= */
-let filmEl=null;const filmOpen=()=>!!filmEl;
-function closeFilm(){if(filmEl){filmEl.remove();filmEl=null;}Voice.stop();}
+/* ================= FILM STORYTELLING (v2): per-shot camera, actor choreography and animated vignettes ================= */
+const FV=(()=>{
+const A=(cls,d,ex)=>' class="'+cls+'" style="--d:'+(d||0)+'s;'+(ex||"")+'"';
+const at0=(x,y,inner)=>'<g transform="translate('+x+' '+y+')">'+inner+'</g>';
+const sc=(s,inner)=>'<g transform="scale('+s+')">'+inner+'</g>';
+const FONT='font-family="Fredoka,system-ui,sans-serif" font-weight="700"';
+/* --- little drawings (all centred on 0,0) --- */
+const spark=(r,c)=>'<path d="M0 '+(-r)+' Q'+(r*.18)+' '+(-r*.18)+' '+r+' 0 Q'+(r*.18)+' '+(r*.18)+' 0 '+r+' Q'+(-r*.18)+' '+(r*.18)+' '+(-r)+' 0 Q'+(-r*.18)+' '+(-r*.18)+' 0 '+(-r)+'Z" fill="'+(c||"#fff6c8")+'"/>';
+const star5=(r,c)=>{let p="";for(let i=0;i<10;i++){const a=-Math.PI/2+i*Math.PI/5,rr=i%2?r*.45:r;p+=(i?"L":"M")+(Math.cos(a)*rr).toFixed(1)+" "+(Math.sin(a)*rr).toFixed(1);}return '<path d="'+p+'Z" fill="'+(c||"#ffd36b")+'"/>';};
+const heart=(s,c)=>'<path transform="scale('+s+')" d="M0 12 C-26 -6 -16 -26 0 -12 C16 -26 26 -6 0 12Z" fill="'+(c||"#e8534b")+'"/>';
+const coin=()=>'<ellipse rx="20" ry="20" fill="#f3c35b" stroke="#c9922a" stroke-width="4"/><text y="8" text-anchor="middle" font-size="22" '+FONT+' fill="#a8741d">£</text>';
+const note=(ch,c)=>'<text text-anchor="middle" font-size="64" '+FONT+' fill="'+(c||"#fff")+'">'+(ch||"♪")+'</text>';
+const gift=(w,c,r)=>'<rect x="'+(-w/2)+'" y="'+(-w/2)+'" width="'+w+'" height="'+w+'" rx="5" fill="'+c+'"/><rect x="-5" y="'+(-w/2)+'" width="10" height="'+w+'" fill="'+(r||"#ffd36b")+'"/><rect x="'+(-w/2)+'" y="-5" width="'+w+'" height="10" fill="'+(r||"#ffd36b")+'"/><path d="M0 '+(-w/2)+' q-16 -18 -22 -4 q6 8 22 4 q16 -18 22 -4 q-6 8 -22 4z" fill="'+(r||"#ffd36b")+'"/>';
+const glowC=(r,c,o)=>'<circle r="'+r+'" fill="'+c+'" opacity="'+(o||.25)+'"/>';
+const bubble=(txt,w,c)=>'<rect x="'+(-w/2)+'" y="-46" width="'+w+'" height="92" rx="30" fill="'+(c||"#fff")+'" stroke="#2a1f1f" stroke-width="6"/><path d="M-20 44 L-40 86 L10 46" fill="'+(c||"#fff")+'" stroke="#2a1f1f" stroke-width="6" stroke-linejoin="round"/><rect x="-30" y="36" width="44" height="12" fill="'+(c||"#fff")+'"/><text y="17" text-anchor="middle" font-size="50" '+FONT+' fill="#c9372f">'+txt+'</text>';
+const fog=(w,o)=>'<ellipse rx="'+w+'" ry="'+(w*.16)+'" fill="#c7cce6" opacity="'+(o||.18)+'"/>';
+const firework=(c,r)=>Array.from({length:12},(_,i)=>{const a=i*30*Math.PI/180;return '<circle r="7" fill="'+c+'"'+A("burst",0,"--x:"+(Math.cos(a)*r).toFixed(0)+"px;--y:"+(Math.sin(a)*r).toFixed(0)+"px;--t:1.6s")+'/>';}).join("");
+const confetti=(n,w,h,seed)=>{let s=seed||5,o="";const r=()=>{s=(s*9301+49297)%233280;return s/233280;};const cols=["#d2403a","#f3c35b","#2f8a5f","#6fb6ff","#fff","#c98bff"];for(let i=0;i<n;i++){o+=at0((r()*w).toFixed(0),(r()*h).toFixed(0),'<rect x="-7" y="-4" width="14" height="8" rx="2" fill="'+cols[i%cols.length]+'"'+A("fall",(r()*2.5).toFixed(2),"--t:"+(2+r()*2).toFixed(1)+"s")+'/>');}return o;};
+const sparkles=(n,w,h,seed,c)=>{let s=seed||3,o="";const r=()=>{s=(s*9301+49297)%233280;return s/233280;};for(let i=0;i<n;i++)o+=at0((r()*w).toFixed(0),(r()*h).toFixed(0),'<g'+A("twk",(r()*1.6).toFixed(2))+'>'+spark(8+r()*14,c)+'</g>');return o;};
+const house=(w,h,c,lit)=>'<rect x="'+(-w/2)+'" y="'+(-h)+'" width="'+w+'" height="'+h+'" fill="'+(c||"#34426a")+'"/><path d="M'+(-w/2-12)+' '+(-h+4)+' L0 '+(-h-h*.55)+' L'+(w/2+12)+' '+(-h+4)+'Z" fill="#f2f7ff"/>'+
+  [[-w*.3,-h*.62],[w*.1,-h*.62],[-w*.3,-h*.3],[w*.1,-h*.3]].map(([x,y],i)=>'<rect x="'+x.toFixed(0)+'" y="'+y.toFixed(0)+'" width="'+(w*.2).toFixed(0)+'" height="'+(h*.2).toFixed(0)+'" fill="#1a2140"/>'+(lit?'<rect x="'+x.toFixed(0)+'" y="'+y.toFixed(0)+'" width="'+(w*.2).toFixed(0)+'" height="'+(h*.2).toFixed(0)+'" fill="#ffd36b"'+A(lit[0],lit[1]+i*lit[2])+'/>':"")).join("");
+const clock=(r,t)=>'<circle r="'+r+'" fill="#fff8e6" stroke="#c9a24a" stroke-width="8"/>'+Array.from({length:12},(_,i)=>{const a=i*30*Math.PI/180;return '<circle cx="'+(Math.cos(a)*r*.8).toFixed(1)+'" cy="'+(Math.sin(a)*r*.8).toFixed(1)+'" r="4" fill="#8a6a2a"/>';}).join("")+
+  '<g'+A("rspin",0,"--t:"+(t||1.6)+"s")+'><circle r="'+r+'" fill="none"/><path d="M0 0 V'+(-r*.7)+'" stroke="#3a2a2a" stroke-width="7" stroke-linecap="round"/></g><g'+A("rspin",0,"--t:"+((t||1.6)*8)+"s")+'><circle r="'+r+'" fill="none"/><path d="M0 0 H'+(r*.45)+'" stroke="#3a2a2a" stroke-width="9" stroke-linecap="round"/></g><circle r="7" fill="#3a2a2a"/>';
+const kid=(c)=>'<path d="M-26 70 Q-24 20 0 16 Q24 20 26 70Z" fill="'+(c||"#7a6a9a")+'"/><circle cy="-6" r="24" fill="#f6cfa8"/><path d="M-24 -10 Q-20 -36 0 -34 Q22 -36 24 -10 Q14 -22 0 -20 Q-14 -24 -24 -10Z" fill="#6a4a2a"/><circle cx="-8" cy="-2" r="3" fill="#2a1f1f"/><circle cx="8" cy="-2" r="3" fill="#2a1f1f"/>';
+const lad=(c)=>'<path d="M-16 40 Q-14 4 0 2 Q14 4 16 40Z" fill="'+(c||"#8a5a3a")+'"/><circle cy="-6" r="13" fill="#f6cfa8"/><path d="M-14 -8 L0 -40 L14 -8Z" fill="#d2403a"/><path d="M-10 0 Q0 22 10 0" fill="#fff"/>';
+const boot=(c)=>'<path d="M-14 -40 H14 V10 H34 Q40 10 40 22 V30 H-14Z" fill="'+(c||"#5a3a2a")+'"/><rect x="-18" y="-48" width="36" height="12" rx="4" fill="#fff"/>';
+const sweet=(i)=>['<circle r="9" fill="#d2403a"/><path d="M-9 0 l-8 -6 v12z M9 0 l8 -6 v12z" fill="#d2403a"/>','<rect x="-5" y="-14" width="10" height="28" rx="5" fill="#fff" stroke="#d2403a" stroke-width="3"/>','<circle r="10" fill="#7a4a2a"/><circle r="4" fill="#c98a4a"/>'][i%3];
+const witch='<path d="M-110 10 L120 -4" stroke="#7a4a2a" stroke-width="8" stroke-linecap="round"/><path d="M110 -4 l40 -20 l-6 24 l10 18z" fill="#d9a066"/><path d="M-20 4 Q-30 -40 0 -50 Q24 -44 22 4Z" fill="#3a2a4a"/><circle cx="2" cy="-62" r="16" fill="#f6cfa8"/><path d="M-26 -66 L8 -112 L24 -66Z" fill="#2a1f3a"/><rect x="-30" y="-70" width="58" height="8" rx="4" fill="#2a1f3a"/><path d="M-12 -40 Q-44 -30 -60 -10" stroke="#3a2a4a" stroke-width="10" fill="none" stroke-linecap="round"/>';
+const parol=(s)=>'<g transform="scale('+(s||1)+')">'+glowC(70,"#ffd36b",.25)+star5(52,"#ff8a3d")+star5(30,"#ffe08a")+'<path d="M-20 44 l-6 40 M0 46 v44 M20 44 l6 40" stroke="#ffd36b" stroke-width="5" stroke-linecap="round"/></g>';
+const candleCrown='<ellipse rx="56" ry="16" fill="#2f8a5f"/>'+[-40,-20,0,20,40].map((x,i)=>'<rect x="'+(x-5)+'" y="-46" width="10" height="34" fill="#fff"/><path d="M'+x+' -60 q7 9 0 14 q-7 -5 0 -14z" fill="#ffb53d"'+A("flick")+'/>').join("");
+const pinata='<path d="M0 -150 V-60" stroke="#a88a5a" stroke-width="4"/><g'+A("swing")+'><path d="M0 -150 V-60" stroke="none"/><path d="M-40 -60 Q0 -84 40 -60 L52 -20 Q0 0 -52 -20Z" fill="#ff5fa2"/><path d="M-50 -40 H50" stroke="#ffd36b" stroke-width="8"/><path d="M-46 -26 H46" stroke="#6fd0ff" stroke-width="8"/><path d="M40 -60 l26 -16 M44 -50 l26 -8" stroke="#2f8a5f" stroke-width="8" stroke-linecap="round"/></g>';
+const bigTree=(lit,d)=>'<rect x="-14" y="0" width="28" height="40" fill="#7a4a2a"/><path d="M0 -230 L-70 -130 L-36 -130 L-100 -40 L-56 -40 L-130 50 L130 50 L56 -40 L100 -40 L36 -130 L70 -130Z" fill="#2f8a5f"/>'+
+  (lit?[[-30,-130],[24,-110],[-60,-40],[0,-60],[50,-30],[-90,30],[-30,20],[40,10],[90,34],[-6,-170]].map(([x,y],i)=>'<circle cx="'+x+'" cy="'+y+'" r="9" fill="'+["#ffd36b","#d2403a","#6fb6ff","#fff"][i%4]+'"'+A("lit",d+i*.15)+'/>').join("")+at0(0,-238,'<g'+A("pop",d+1.6)+'>'+glowC(50,"#ffe08a",.35)+star5(30)+'</g>'):"");
+const window_=(w,h,inner,frame)=>'<rect x="'+(-w/2-16)+'" y="'+(-h/2-16)+'" width="'+(w+32)+'" height="'+(h+32)+'" rx="10" fill="'+(frame||"#5a3a2a")+'"/><rect x="'+(-w/2)+'" y="'+(-h/2)+'" width="'+w+'" height="'+h+'" fill="#1d2f57"/>'+inner+'<path d="M0 '+(-h/2)+' V'+(h/2)+' M'+(-w/2)+' 0 H'+(w/2)+'" stroke="'+(frame||"#5a3a2a")+'" stroke-width="12"/>';
+/* sepia memory bubble with a scene inside */
+function memory(r,inner){const id="mc"+Math.random().toString(36).slice(2,7),f="mf"+id;return '<defs><clipPath id="'+id+'"><circle r="'+r+'"/></clipPath><filter id="'+f+'"><feColorMatrix type="matrix" values=".45 .45 .2 0 .05  .38 .4 .18 0 .03  .28 .3 .15 0 0  0 0 0 1 0"/></filter></defs>'+
+  glowC(r+40,"#fff1c8",.25)+'<g clip-path="url(#'+id+')" filter="url(#'+f+')">'+inner+'</g><circle r="'+r+'" fill="none" stroke="#f3e1b8" stroke-width="10" stroke-dasharray="4 14" stroke-linecap="round"/><circle r="'+(r-6)+'" fill="none" stroke="#fff7e0" stroke-width="4" opacity=".7"/>';}
+const lonelySchool=(d)=>'<rect x="-300" y="-300" width="600" height="600" fill="#d9c4a0"/><rect x="-300" y="90" width="600" height="220" fill="#9a7a52"/>'+
+  at0(-110,-60,window_(150,170,at0(0,0,'<g'+A("cross1",d+1.2,"--from:-120px;--to:260px;--t:5s")+'>'+at0(-40,40,'<rect x="-46" y="-30" width="92" height="44" rx="8" fill="#5a3a2a"/><circle cx="-26" cy="18" r="14" fill="#2a1f1f"/><circle cx="26" cy="18" r="14" fill="#2a1f1f"/><circle cx="-12" cy="-12" r="9" fill="#f6cfa8"/><circle cx="12" cy="-12" r="9" fill="#f6cfa8"/>')+'</g>')+sparkles(10,150,170,4),"#6a4a2a"))+
+  [[-220,40],[80,40],[180,40],[-30,150],[160,150]].map(([x,y])=>at0(x,y,'<rect x="-42" y="-10" width="84" height="14" fill="#6a4a2a"/><rect x="-36" y="4" width="8" height="40" fill="#6a4a2a"/><rect x="28" y="4" width="8" height="40" fill="#6a4a2a"/>')).join("")+
+  at0(70,130,'<g'+A("fin",d+.6)+'>'+kid("#5a6a8a")+'<rect x="-50" y="34" width="100" height="14" fill="#6a4a2a"/><path d="M-12 18 Q0 12 12 18" stroke="#2a1f1f" stroke-width="3" fill="none"/></g>')+
+  at0(30,-150,'<text '+FONT+' font-size="36" fill="#5a3a2a"'+A("fin",d+2)+'>Dec 24</text>');
+/* city strip for lights going on/off */
+const street=(mode,d0,step)=>[[-620,160,"#34426a"],[-470,190,"#3d3a5e"],[-320,150,"#2e3a60"],[-170,200,"#3a4670"],[-20,170,"#3d3a5e"],[130,150,"#34426a"],[280,190,"#2e3a60"],[430,160,"#3a4670"],[580,200,"#34426a"]].map(([x,h,c],i)=>at0(x,0,house(120,h,c,[mode,d0+i*step*0.6,step*0.15]))).join("");
+/* parallax landscape strip (1600 wide, drawn twice) */
+const strip=(fn)=>fn(0)+fn(1600);
+const mountains=o=>at0(o,0,'<path d="M0 0 L180 -220 L300 -120 L460 -300 L640 -110 L780 -230 L960 0Z" fill="#6f86b8"/><path d="M180 -220 L220 -170 L150 -170Z M460 -300 L510 -240 L420 -240Z M780 -230 L820 -180 L740 -180Z" fill="#fff"/>'+at0(960,0,'<path d="M0 0 L120 -160 L260 0Z" fill="#7a92c2"/><path d="M120 -160 L150 -120 L95 -120Z" fill="#fff"/><path d="M300 0 L440 -200 L640 0Z" fill="#6f86b8"/><path d="M440 -200 L470 -160 L410 -160Z" fill="#fff"/>'));
+const beachCity=o=>at0(o,0,'<rect x="0" y="-40" width="700" height="40" fill="#f3d79a"/><path d="M0 -40 Q175 -60 350 -40 T700 -40" fill="none" stroke="#6fd0ff" stroke-width="10"/>'+[120,420].map(x=>at0(x,-40,'<path d="M0 0 Q6 -70 -6 -130" stroke="#8a5a3a" stroke-width="10" fill="none"/><path d="M-6 -130 q-50 -6 -70 24 M-6 -130 q50 -10 70 20 M-6 -130 q-30 -40 -60 -40 M-6 -130 q30 -44 64 -36" stroke="#2f8a5f" stroke-width="12" fill="none" stroke-linecap="round"/>')).join("")+
+  at0(260,-52,'<g'+A("hop",0)+'><path d="M-40 0 Q0 -14 40 0 Q0 8 -40 0Z" fill="#ff8a3d"/><circle cy="-34" r="14" fill="#f6cfa8"/><path d="M-14 -40 L0 -66 L14 -40Z" fill="#d2403a"/><path d="M-12 -20 Q0 -2 12 -20 L10 -8 Q0 4 -10 -8Z" fill="#d2403a"/></g>')+
+  [[760,260],[860,330],[960,240],[1060,380],[1160,280],[1260,320],[1360,250],[1460,300]].map(([x,h],i)=>'<rect x="'+x+'" y="'+(-h)+'" width="90" height="'+h+'" fill="'+(i%2?"#3a4670":"#2e3a60")+'"/>'+Array.from({length:Math.floor(h/60)},(_,j)=>'<rect x="'+(x+18)+'" y="'+(-h+20+j*60)+'" width="20" height="24" fill="#ffd36b" opacity=".85"/><rect x="'+(x+52)+'" y="'+(-h+20+j*60)+'" width="20" height="24" fill="#ffd36b" opacity="'+((i+j)%3?.85:.2)+'"/>').join("")).join(""));
+const flyer=(CH)=>'<g transform="scale(.55)">'+CH.present().replace(/^<svg[^>]*>|<\/svg>$/g,"")+'</g>'+[[150,40],[175,70],[150,100]].map(([x,y])=>at0(x,y,'<g transform="scale(.45)">'+kid(["#d2403a","#2f8a5f","#6f5a8a"][x%3])+'</g>')).join("")+'<path d="M110 60 L-40 40 M110 80 L-60 80" stroke="#fff" stroke-width="5" stroke-dasharray="18 14" opacity=".7"/>';
+
+/* ---------- the shots ---------- */
+/* a: actor {pos:l|c|r, e:enter, l:loop, mood, mood2:[mood,word]}; tr: transition; dim: darken; sh:[words → camera shake]; sfx:[[word,fn]] */
+const SH={
+"f-intro-1":{tr:"fade",v:at=>at0(800,560,street("lit",.8,.55))+at0(1480,560,'<g'+A("fin",at("except"))+'>'+house(150,230,"#2a2f45")+'</g>')+
+   at0(1480,250,'<g'+A("pop",at("except")+.3)+'>'+bubble("Bah!",170)+'</g>')+
+   [220,560,1100].map((x,i)=>at0(x,300,'<g'+A("rise",i*.9,"--t:4s")+'>'+fog(40,.35)+'</g>')).join("")+sparkles(16,1600,260,9)},
+"f-intro-2":{tr:"fade",a:{pos:"l",e:"stomp",l:"stomp",mood:"angry"},sh:["Humbug","NO Christmas"],sfx:[["Humbug","thud"],["NO Christmas","thud"]],
+   v:at=>at0(1080,560,'<rect x="-260" y="-20" width="520" height="40" rx="6" fill="#5a3a22"/><rect x="-240" y="20" width="30" height="120" fill="#4a2e1c"/><rect x="210" y="20" width="30" height="120" fill="#4a2e1c"/>'+
+     [-150,-90,-30,30,90,150].map((x,i)=>at0(x,-46,'<g'+A("hop",i*.12)+'>'+coin()+'</g>')).join("")+at0(190,-60,'<rect x="-8" y="-50" width="16" height="50" fill="#fff"/><path d="M0 -70 q9 12 0 18 q-9 -6 0 -18z" fill="#ffb53d"'+A("flick")+'/>'))+
+     at0(1060,210,'<g'+A("pop",at("Bah"))+'>'+bubble("BAH!",190)+'</g>')+at0(1300,330,'<g'+A("pop",at("Humbug"))+'>'+sc(.8,bubble("HUMBUG!",290))+'</g>')+
+     at0(740,150,'<g'+A("pop",at("NO Christmas"))+'><circle r="70" fill="none" stroke="#d2403a" stroke-width="14"/><path d="M-50 50 L50 -50" stroke="#d2403a" stroke-width="14"/>'+sc(.7,bigTree(false))+'</g>')},
+"f-intro-3":{tr:"swirl",a:{pos:"c",e:"pop",l:"glow"},dim:"songs stop",sfx:[["locks","magic"]],
+   v:at=>{let o="";for(let i=0;i<18;i++){const a=i*20*Math.PI/180,R=620;const x=800+Math.cos(a)*R,y=380+Math.sin(a)*R*.6;o+=at0(x.toFixed(0),y.toFixed(0),'<g'+A("go",at("locks")+i*.12,"--x:"+(-Math.cos(a)*R).toFixed(0)+"px;--y:"+(-Math.sin(a)*R*.6).toFixed(0)+"px;--t:1.8s")+'>'+(i%3?spark(22,"#ffd36b"):(i%2?note("♫","#ffd36b"):star5(18)))+'</g>');}
+     return o+at0(800,860,street("fout",at("lights go out"),.35))+[300,1300].map((x,i)=>at0(x,260,'<g'+A("fout",at("songs stop"))+'><g'+A("rise",i*.6)+'>'+note(i?"♫":"♪")+'</g></g>')).join("");}},
+"f-intro-4":{tr:"flash",a:{pos:"c",e:"float",l:"float"},v:at=>sparkles(26,1600,560,21,"#fff1b0")+at0(800,380,'<g'+A("spin",0,"--t:14s")+'>'+Array.from({length:10},(_,i)=>{const a=i*36*Math.PI/180;return at0((Math.cos(a)*330).toFixed(0),(Math.sin(a)*200).toFixed(0),spark(14,"#ffe9a8"));}).join("")+'</g>')+
+   [[480,300,"#d2403a"],[1120,300,"#2f8a5f"]].map(([x,y,c],i)=>at0(x,y,'<g'+A("pop",at("ghost friends")+i*.4)+'><g'+A("float",i)+'>'+glowC(70,c,.25)+'<text text-anchor="middle" y="24" font-size="70" '+FONT+' fill="#fff">?</text></g></g>')).join("")},
+"f-intro-5":{tr:"swirl",a:{pos:"c",e:"pop",l:"float"},v:at=>at0(250,340,'<g'+A("pop",at("back in time"))+'>'+clock(110,1.2)+'</g>')+at0(1350,340,'<g'+A("pop",at("around the world"))+'><circle r="110" fill="#3a6ab0"/><g'+A("spin",0,"--t:6s")+'><circle r="110" fill="none"/><path d="M-60 -50 q30 -30 70 -10 q10 30 -30 40 q-40 0 -40 -30z M20 30 q40 -10 50 20 q-20 40 -50 30z M-80 30 q20 -10 30 20 q-10 20 -30 0z" fill="#3aa271"/></g><circle r="110" fill="none" stroke="#cfe9ff" stroke-width="6"/></g>')+
+   Array.from({length:8},(_,i)=>{const x=520+i*80,y=100;return at0(x.toFixed(0),y.toFixed(0),'<g'+A("pop",at("eight letters")+i*.18)+'><rect x="-34" y="-40" width="68" height="80" rx="12" fill="#fff6dc" stroke="#e0a12f" stroke-width="5"/><text y="18" text-anchor="middle" font-size="48" '+FONT+' fill="#e0a12f">?</text></g>');}).join("")},
+"f-s1-1":{tr:"fade",a:{pos:"l",e:"left",l:"shake",mood:"angry",mood2:["soft","Although"]},
+   v:at=>at0(1120,330,'<rect x="-230" y="-190" width="460" height="380" rx="20" fill="#b8312d" stroke="#f3c35b" stroke-width="10"/>'+Array.from({length:12},(_,i)=>{const c=i%4,r=Math.floor(i/4),x=-200+c*104,y=-160+r*112;return at0(x,y,'<rect width="88" height="92" rx="8" fill="#5a1a1a"/>'+at0(44,46,'<circle r="22" fill="#6a3a1a"/><circle r="12" fill="#8a5a2a"/>')+'<g'+A("open",at("doors")+i*.25)+'><rect width="88" height="92" rx="8" fill="#e05a4a" stroke="#f3c35b" stroke-width="3"/><text x="44" y="60" text-anchor="middle" font-size="40" '+FONT+' fill="#fff">'+(i+1)+'</text></g>');}).join(""))+
+   at0(560,250,'<g'+A("pop",at("nonsense"))+'>'+sc(.85,bubble("Nonsense!",320))+'</g>')+
+   at0(700,420,'<g'+A("pop",at("chocolate is"))+'>'+glowC(46,"#ffd36b",.4)+'<circle r="26" fill="#6a3a1a"/><circle r="14" fill="#8a5a2a"/>'+[0,1,2].map(i=>at0(-30+i*30,-50,'<g'+A("rise",at("chocolate is")+i*.3,"--t:2.4s")+'>'+heart(.7,"#ff8a8a")+'</g>')).join("")+'</g>')},
+"f-s1-2":{tr:"flash",a:{pos:"r",e:"float",l:"float"},sfx:[["back in time","magic"]],v:at=>at0(560,360,'<g'+A("grow",at("Come on"),"--t:2.4s")+'>'+glowC(300,"#c9b5ff",.18)+'<g'+A("spin",0,"--t:5s")+'>'+Array.from({length:6},(_,i)=>'<path transform="rotate('+(i*60)+')" d="M0 0 Q120 -40 230 30" stroke="'+["#ffe9a8","#9fd0ff","#ffffff"][i%3]+'" stroke-width="16" fill="none" stroke-linecap="round" opacity=".8"/>').join("")+'</g>'+at0(0,0,clock(70,.5))+'</g>')+
+   at0(880,170,'<g'+A("pop",at("almost smiled"))+'><rect x="-120" y="-80" width="240" height="160" rx="16" fill="#fff6dc" stroke="#e0a12f" stroke-width="6"/>'+sc(.55,'<g transform="translate(-100 -130)">'+'__SCROOGE_SOFT__'+'</g>')+'</g>')},
+"f-s2-1":{tr:"sepia",a:{pos:"r",e:"pop",l:"look",mood:"sad"},v:at=>at0(1230,120,'<g'+A("glow",0)+'>'+glowC(130,"#ffe27a",.3)+glowC(70,"#ffe27a",.45)+star5(50,"#ffe27a")+'</g>')+
+   at0(560,330,'<g'+A("grow",at("remembers"),"--t:1.6s")+'>'+memory(270,lonelySchool(at("remembers")))+'</g>')+
+   [[340,90],[420,60],[480,40]].map(([x,y],i)=>at0(x+520,y+520,'<circle r="'+(14-i*3)+'" fill="#fff1c8"'+A("pop",at("remembers")+i*.15)+'/>')).join("")},
+"f-s2-2":{tr:"fade",a:{pos:"r",e:"pop",l:"shiver",mood:"sad",mood2:["sad","show me"]},v:at=>at0(560,330,memory(270,lonelySchool(-3)))+
+   at0(560,330,'<g'+A("fin",at("show me"))+'>'+glowC(300,"#ffe9a8",.3)+sparkles(14,600,500,7).replace(/^/,'<g transform="translate(-300 -250)">')+'</g></g>')},
+"f-s2-3":{tr:"swirl",a:{pos:"r",e:"float",l:"float"},sh:["crackers"],sfx:[["crackers","bang"]],v:at=>at0(600,330,'<g'+A("pop",.4)+'>'+window_(600,420,
+   '<rect x="-300" y="-210" width="600" height="420" fill="#6b2f36"/>'+at0(180,190,'<rect x="-80" y="-130" width="160" height="130" fill="#c9b8a0"/><rect x="-50" y="-90" width="100" height="90" fill="#2a1a14"/><path d="M-30 0 q15 -50 30 -16 q10 -36 24 16z" fill="#ffb53d"'+A("flick")+'/>')+
+   at0(-160,170,sc(.9,bigTree(true,.8)))+'<path d="M-280 -150 Q0 -90 280 -150" stroke="#c9a24a" stroke-width="3" fill="none"/>'+[-220,-130,-40,50,140,220].map((x,i)=>at0(x,-118+Math.abs(x)*-.12,'<g'+A("swing",i*.3)+'><rect x="-26" y="0" width="52" height="40" fill="'+["#fff","#ffe9c8","#e8f4ff"][i%3]+'" stroke="#c9a24a" stroke-width="2"/>'+at0(0,20,star5(10,["#d2403a","#2f8a5f","#e0a12f"][i%3]))+'</g>')).join("")+
+   [[-30,120],[40,140]].map(([x,y],i)=>at0(x,y,'<g'+A("hop",i*.45)+'>'+sc(.9,kid(["#d2403a","#2f8a5f"][i]))+'</g>')).join("")+
+   at0(10,30,'<g'+A("pop",at("crackers"))+'><rect x="-70" y="-14" width="60" height="28" rx="8" fill="#d2403a"/><rect x="10" y="-14" width="60" height="28" rx="8" fill="#2f8a5f"/>'+'<text y="-30" text-anchor="middle" font-size="44" '+FONT+' fill="#ffd36b">BANG!</text></g>')+
+   at0(10,30,firework("#ffd36b",150).replace(/--d:0s/g,"--d:"+at("crackers")+"s")),"#7a4a2a")+'</g>')},
+"f-s3-1":{tr:"swirl",a:{pos:"r",e:"big",l:"laugh"},v:at=>at0(0,140,'<g'+A("cross1",at("flying witch"),"--from:-300px;--to:1900px;--t:6s")+'>'+sc(1.25,witch)+[0,1,2].map(i=>at0(-150-i*60,20,'<g'+A("twk",i*.3)+'>'+spark(12)+'</g>')).join("")+'</g>')+
+   at0(180,620,[0,1,2,3].map(i=>at0(i*130,0,'<g'+A("pop",at("Shoes")+i*.2)+'>'+boot(["#5a3a2a","#2a3a5a","#5a2a3a","#3a4a2a"][i])+at0(0,-60,'<g'+A("pop",at("Shoes")+.8+i*.2)+'>'+sweet(i)+'</g>')+'</g>')).join(""))+
+   at0(120,300,Array.from({length:13},(_,i)=>at0((i%7)*90+(i>6?45:0),i>6?110:0,'<g'+A("pop",at("thirteen")+i*.13)+'><g'+A("hop",i*.07)+'>'+lad(["#8a5a3a","#5a6a3a","#6a4a6a"][i%3])+'</g></g>')).join("")+at0(320,-90,'<text text-anchor="middle" font-size="80" '+FONT+' fill="#ffd36b"'+A("pop",at("thirteen")+1.8)+'>× 13</text>'))},
+"f-s3-2":{tr:"fade",a:{pos:"l",e:"stomp",l:"shake",mood:"angry",mood2:["soft","maybe not"]},sh:["Thirteen?!"],v:at=>at0(1080,260,'<g'+A("pop",0)+'><text text-anchor="middle" y="60" font-size="220" '+FONT+' fill="#ffd36b" stroke="#a8741d" stroke-width="8">13?!</text></g>')+
+   Array.from({length:10},(_,i)=>at0(820+(i*67)%700,560-(i%3)*20,'<g'+A("fall",at("for free")+i*.25,"--t:1.6s")+'>'+gift(54,["#d2403a","#2f8a5f","#6fb6ff","#c98bff"][i%4])+'</g>')).join("")+
+   at0(1120,470,'<g'+A("pop",at("Bah"))+'>'+sc(.7,bubble("Bah!",170))+'</g>')+at0(1260,470,'<g'+A("pop",at("maybe not"))+'><path d="M-80 -60 L80 60" stroke="#2a1f1f" stroke-width="10" opacity=".8"/></g>')},
+"f-s4-1":{tr:"fade",a:{pos:"r",e:"float",l:"laugh"},v:at=>[["beach",360,170],["chicken",780,140],["lantern",400,470]].map(([k,x,y],i)=>at0(x,y,'<g'+A("pop",at(k==="beach"?"beach":k==="chicken"?"fried":"star lanterns"))+'><g transform="rotate('+(i%2?5:-6)+')"><rect x="-150" y="-110" width="300" height="220" rx="12" fill="#fffaf0" stroke="#e8d5ac" stroke-width="6"/>'+
+     (k==="beach"?'<rect x="-136" y="-96" width="272" height="110" fill="#8fd3f5"/><rect x="-136" y="14" width="272" height="82" fill="#f3d79a"/><circle cx="90" cy="-60" r="24" fill="#ffd36b"/>'+at0(-30,10,'<g'+A("hop",0)+'><path d="M-50 0 Q0 -16 50 0 Q0 10 -50 0Z" fill="#ff8a3d"/><circle cy="-36" r="16" fill="#f6cfa8"/><path d="M-16 -44 L0 -72 L16 -44Z" fill="#d2403a"/><path d="M-12 -24 Q0 -6 12 -24 L10 -10 Q0 2 -10 -10Z" fill="#fff"/></g>')
+     :k==="chicken"?'<rect x="-136" y="-96" width="272" height="192" fill="#fff1e0"/>'+at0(0,30,'<path d="M-70 -40 L70 -40 L50 60 L-50 60Z" fill="#d2403a"/><path d="M-30 -40 L-20 60 M10 -40 L10 60" stroke="#fff" stroke-width="14"/>'+[-46,-12,22,52].map(x=>'<ellipse cx="'+x+'" cy="-52" rx="22" ry="16" fill="#c9782a"/>').join("")+[0,1].map(i=>at0(-20+i*40,-80,'<g'+A("rise",i*.8,"--t:2.6s")+'>'+fog(16,.6)+'</g>')).join(""))
+     :'<rect x="-136" y="-96" width="272" height="192" fill="#1d2f57"/>'+at0(-60,-10,'<g'+A("glow",0)+'>'+parol(.7)+'</g>')+at0(70,10,'<g'+A("glow",.7)+'>'+parol(.55)+'</g>'))+'</g></g>')).join("")+
+   at0(1000,420,'<g'+A("pop",at("heart"))+'><g'+A("float",0)+'>'+heart(4.2,"#8fc4ec")+'<g'+A("fin",at("warmer"))+'>'+heart(4.2,"#e8534b")+'</g>'+'<path d="M-40 -30 L-10 0 L-30 20 M30 -36 L10 -6" stroke="#dff1ff" stroke-width="6" fill="none"'+A("fout",at("warmer"))+'/></g></g>')},
+"f-s4-2":{tr:"fade",a:{pos:"r",e:"pop",l:"laugh"},v:at=>at0(600,470,'<rect x="-480" y="0" width="960" height="40" rx="10" fill="#7a4a2a"/><rect x="-500" y="-20" width="1000" height="30" rx="10" fill="#fff" opacity=".9"/>'+
+   [[-360,"#b5652a"],[-150,"#5a2a1a"],[60,"#c98a4a"],[260,"#2f8a5f"]].map(([x,c],i)=>at0(x,-30,'<g'+A("drop",at("hungry")+i*.35)+'><ellipse cy="10" rx="80" ry="16" fill="#fff"/><path d="M-60 6 q10 -70 60 -70 q50 0 60 70z" fill="'+c+'"/></g>'+[0,1].map(j=>at0(-20+j*40,-90,'<g'+A("rise",at("hungry")+1.4+i*.3+j*.7,"--t:2.6s")+'>'+fog(18,.55)+'</g>')).join(""))).join(""))+
+   at0(560,230,'<g'+A("pop",at("all over the world"))+'>'+bubble("Yum!",180)+'</g>')},
+"f-s5-1":{tr:"fade",a:{pos:"l",e:"pop",l:"bob",mood:"soft",mood2:["sad","alone"]},dim:"alone",v:at=>at0(1080,470,'<rect x="-420" y="0" width="840" height="40" rx="10" fill="#7a4a2a"/>'+
+   [["Mince pies",-280,'<ellipse cy="10" rx="70" ry="14" fill="#fff"/>'+[-36,0,36].map(x=>'<path d="M'+(x-18)+' 6 q18 -36 36 0z" fill="#c98a4a"/><path d="M'+(x-6)+' -8 l6 -8 6 8z" fill="#fff"/>').join("")],["panettone",0,'<ellipse cy="10" rx="70" ry="14" fill="#fff"/><path d="M-44 8 V-60 Q0 -110 44 -60 V8Z" fill="#d9a066"/><path d="M-44 -60 Q0 -110 44 -60" fill="#8a4a1a"/>'+[[-20,-30],[14,-46],[20,-10],[-10,-6]].map(([x,y])=>'<circle cx="'+x+'" cy="'+y+'" r="5" fill="#7a2a2a"/>').join("")],["tamales",280,'<ellipse cy="10" rx="80" ry="14" fill="#fff"/>'+[-40,0,40].map(x=>'<path d="M'+(x-18)+' 6 L'+x+' -40 L'+(x+18)+' 6Z" fill="#d9c07a"/>').join("")]]
+   .map(([w,x,g])=>at0(x,-20,'<g'+A("pop",at(w))+'>'+g+at0(0,-120,'<text text-anchor="middle" font-size="34" '+FONT+' fill="#ffe9a8">'+w+'</text>')+'</g>')).join(""))+
+   at0(1080,130,'<g'+A("fin",at("alone"))+'><path d="M-120 0 L120 0 L240 520 L-240 520Z" fill="#fff6d2" opacity=".12"/></g>')},
+"f-s5-2":{tr:"fade",a:{pos:"l",e:"pop",l:"laugh"},v:at=>at0(1050,330,'<g'+A("pop",at("look outside"))+'>'+window_(620,380,
+   '<rect x="-310" y="-190" width="620" height="380" fill="#151c3d"/>'+sparkles(12,620,160,2).replace(/^/,'<g transform="translate(-310 -190)">')+'</g>'+at0(0,190,street("lit",at("lights are shining"),.5).replace(/translate\((-?\d+) 0\)/g,(m,x)=>'translate('+(x*.45).toFixed(0)+' 0) scale(.45)'))+
+   '<path d="M-310 -120 Q-155 -70 0 -120 T310 -120" stroke="#2a3a2a" stroke-width="3" fill="none"/>'+Array.from({length:12},(_,i)=>at0(-290+i*52,-112+Math.sin(i/1.9)*18,'<circle r="9" fill="'+["#ff5a5a","#ffd36b","#6fd0ff","#7cf09a"][i%4]+'"'+A("lit",at("lights are shining")+i*.12)+'/>')).join("")+
+   at0(-190,120,'<g'+A("pop",at("long, dark")+.2)+'>'+sc(.7,'<rect x="-56" y="-14" width="112" height="14" rx="4" fill="#c9a24a"/>'+[-48,-32,-16,0,16,32,48].map((x,i)=>'<rect x="'+(x-4)+'" y="'+(i===3?-56:-44)+'" width="8" height="'+(i===3?42:30)+'" fill="#e8e0ff"/><path d="M'+x+' '+(i===3?-70:-58)+' q6 8 0 12 q-6 -4 0 -12z" fill="#ffb53d"'+A("lit",at("long, dark")+.4+i*.2)+'/>').join(""))+'</g>')+
+   at0(190,130,[0,1,2].map(i=>at0(i*40-40,0,'<path d="M-14 0 q14 12 28 0 q-4 -10 -14 -10 q-10 0 -14 10z" fill="#c9672a"/><path d="M0 -10 q6 -10 0 -18 q-6 8 0 18z" fill="#ffb53d"'+A("lit",at("winter nights")+i*.3)+'/>')).join("")),"#3a2418")+'</g>')},
+"f-s6-1":{tr:"fog",a:{pos:"r",e:"fog",l:"sway"},v:at=>[200,700,1200].map((x,i)=>at0(x,620,'<g'+A("drift",i*1.5,"--t:"+(10+i*3)+"s")+'>'+fog(380,.16)+'</g>')).join("")+
+   at0(800,700,street("lit",at("starts to shine")+1,.7).replace(/fill="#ffd36b"/g,'fill="#ffd36b" opacity=".6"'))+
+   at0(800,330,'<g'+A("grow",at("little light"),"--t:5s")+'>'+glowC(260,"#ffd36b",.12)+glowC(150,"#ffd36b",.2)+glowC(60,"#fff1b0",.6)+'</g>')+
+   at0(300,640,glowC(200,"#ffd36b",.12)+[0,1,2,3].map(i=>at0(i*90,0,'<g'+A("fin",i*.2)+'><g'+A("hop",i*.25)+'>'+sc(1.6,kid(["#d2403a","#2f8a5f","#6f5a8a","#3a6ab0"][i]))+'<rect x="-22" y="40" width="44" height="30" rx="3" fill="#fff6dc"/><path d="M-30 30 h60" stroke="'+["#fff","#d2403a","#f3c35b","#fff"][i]+'" stroke-width="9" stroke-linecap="round"/></g></g>')).join("")+
+     Array.from({length:6},(_,i)=>at0(60+i*40,-150,'<g'+A("rise",i*.5+at("louder")*.3,"--t:3.4s")+'>'+sc(.6+i*.12,note(i%2?"♫":"♪","#ffe9a8"))+'</g>')).join(""))},
+"f-s6-2":{tr:"fade",a:{pos:"r",e:"pop",l:"shiver",mood:"sad"},dim:"too late",v:at=>[300,900].map((x,i)=>at0(x,640,'<g'+A("drift",i,"--t:12s")+'>'+fog(420,.18)+'</g>')).join("")+
+   at0(560,330,'<g'+A("fin",.3)+'>'+window_(420,320,'<rect x="-210" y="-160" width="420" height="320" fill="#3a2a2a"/>'+at0(120,140,'<rect x="-60" y="-100" width="120" height="100" fill="#6a5a4a"/><path d="M-26 0 q12 -40 26 -14 q8 -30 20 14z" fill="#ffb53d"'+A("flick")+'/>')+
+     [[-120,"#6a4a2a",1],[-50,"#5a4a7a",.85],[10,"#7a5a3a",.7]].map(([x,c,s])=>at0(x,110,sc(s*1.1,kid(c)))).join("")+
+     at0(90,96,'<g'+A("pop",at("Tiny Tim"))+'><path d="M0 -70 V40 M0 -70 q-20 0 -20 16" stroke="#8a5a3a" stroke-width="9" fill="none" stroke-linecap="round"/></g>'),"#2a1f1a")+'</g>')+
+   at0(560,120,'<g'+A("pop",at("too late"))+'><text text-anchor="middle" font-size="90" '+FONT+' fill="#ffe9a8">?</text></g>')},
+"f-s6-3":{tr:"flash",a:{pos:"c",e:"pop",l:"glow"},sfx:[["points","magic"]],v:at=>at0(330,420,'<g'+A("fin",0)+'><g'+A("nodg",0)+'>'+sc(1.1,'<g transform="translate(-100 -150)">__FUTURE__</g>')+'</g></g>')+
+   at0(800,380,'<g'+A("pop",at("points"))+'><circle r="190" fill="none" stroke="#ffd36b" stroke-width="10" stroke-dasharray="30 18"'+A("spin",0,"--t:6s")+'/></g>')+
+   at0(410,330,'<g'+A("fin",at("points"))+'><path d="M0 0 L390 50" stroke="#ffe9a8" stroke-width="22" stroke-linecap="round" opacity=".45"/></g>')+sparkles(18,1600,600,13,"#ffe9a8")},
+"f-pres-1":{tr:"fade",a:{pos:"l",e:"float",l:"fadeout"},sh:["listen","very big"],sfx:[["listen","thud"],["very big","thud"],["coming","thud"]],v:at=>at0(1350,650,'<g'+A("grow",at("somebody"),"--t:6s")+'><ellipse rx="380" ry="60" fill="#000" opacity=".35"/><path d="M-200 0 Q-220 -600 0 -620 Q220 -600 200 0Z" fill="#000" opacity=".28"/></g>')+
+   [[940,600],[1190,470],[1440,600]].map(([x,y],i)=>at0(x,y,'<g'+A("pop",at(["listen","very big","coming"][i]))+'><ellipse rx="60" ry="26" fill="#cfd8ea" opacity=".7"/><text y="-50" text-anchor="middle" font-size="54" '+FONT+' fill="#fff">BOOM</text></g>')).join("")+sparkles(12,800,500,3,"#fff1b0")},
+"f-pres-2":{tr:"flash",a:{pos:"c",e:"big",l:"laugh"},v:at=>confetti(40,1600,560,8)+at0(320,300,'<g'+A("pop",at("Ho"))+'>'+sc(.9,bubble("HO HO HO!",330))+'</g>')+
+   [[260,520],[1340,520],[1300,240]].map(([x,y],i)=>at0(x,y,'<g'+A("pop",at("right now")+i*.3)+'><g'+A("float",i)+'>'+gift(80,["#d2403a","#2f8a5f","#6fb6ff"][i])+'</g></g>')).join("")+
+   at0(800,300,'<g'+A("fin",at("flying"))+'>'+[-1,1].map(s=>[0,1,2].map(i=>'<path d="M'+(s*(240+i*40))+' '+(-120+i*110)+' h'+(s*200)+'" stroke="#fff" stroke-width="10" stroke-linecap="round" opacity=".6"/>').join("")).join("")+'</g>')},
+"f-pres-3":{tr:"swirl",v:at=>at0(0,720,'<g'+A("scroll",0,"--t:18s")+'>'+strip(mountains)+'</g>')+at0(0,820,'<g'+A("scroll",0,"--t:10s")+'>'+strip(beachCity)+'</g>')+
+   at0(700,200,'<g'+A("float",0)+'>'+sc(1.7,flyer(ART.CH))+'</g>')+sparkles(14,1600,300,6)+
+   [[300,150,"#ff6b6b"],[1250,120,"#ffd36b"],[1450,260,"#7cf09a"]].map(([x,y,c],i)=>at0(x,y,'<g style="animation-delay:'+(i*.5)+'s">'+firework(c,110).replace(/--d:0s/g,"--d:"+(i*.6)+"s")+'</g>')).join("")},
+"f-fut-1":{tr:"fade",a:{pos:"l",e:"pop",l:"fadeout"},v:at=>at0(1600,420,'<g'+A("cross1",at("last ghost"),"--from:400px;--to:-500px;--t:7s")+'>'+fog(600,.5)+at0(-60,120,fog(500,.45))+at0(80,-120,fog(420,.4))+'</g>')+
+   at0(1100,280,'<g'+A("pop",at("almost over"))+'>'+clock(110,4)+'</g>')+at0(560,230,'<g'+A("pop",at("afraid"))+'>'+sc(.75,bubble("Shhh…",230))+'</g>')},
+"f-fut-2":{tr:"fog",a:{pos:"c",e:"fog",l:"sway"},v:at=>[260,800,1340].map((x,i)=>at0(x,600,'<g'+A("drift",i,"--t:"+(9+i*2)+"s")+'>'+fog(360,.2)+'</g>')).join("")+
+   at0(800,440,'<g'+A("grow",at("lantern"),"--t:3s")+'>'+glowC(330,"#ffd36b",.12)+glowC(200,"#ffd36b",.14)+'</g>')+
+   at0(1150,260,'<g'+A("pop",at("smiling"))+'><rect x="-130" y="-70" width="260" height="140" rx="70" fill="#1a1d33" stroke="#ffe9a8" stroke-width="5"/><path d="M-70 10 q30 -34 60 0 M10 10 q30 -34 60 0" stroke="#ffe9a8" stroke-width="12" fill="none" stroke-linecap="round"/></g>')},
+"f-fut-3":{tr:"fog",a:{pos:"l",e:"fog",l:"sway"},dim:"no friends",v:at=>at0(1000,740,street("fout",at("dark and silent"),.4))+
+   [400,1100].map((x,i)=>at0(x,640,'<g'+A("drift",i,"--t:11s")+'>'+fog(420,.22)+'</g>')).join("")+
+   [[820,200],[1060,170],[1300,220]].map(([x,y],i)=>at0(x,y,'<g'+A("fout",at("no songs")+i*.4)+'>'+note(["♪","♫","♪"][i],"#ffe9a8")+'<path d="M-40 -60 L40 10" stroke="#d2403a" stroke-width="10" stroke-linecap="round"/></g>')).join("")+
+   at0(1380,450,'<g'+A("pop",at("whispers"))+'><g'+A("shiv",0)+'>'+sc(.85,'<g transform="translate(-100 -120)">__SCROOGE_SAD__</g>')+'</g></g>')+at0(1240,300,'<g'+A("pop",at("whispers")+.4)+'>'+sc(.6,bubble("…?",180,"#e8ecff"))+'</g>')},
+"f-win-1":{tr:"flash",a:{pos:"c",e:"pop",l:"glow"},sh:["pling"],sfx:[["G","magic"],["pling","win"]],v:at=>{const L="GOODWILL".split("");return L.map((ch,i)=>{const a=Math.PI*(1.12+i*.11),x=800+Math.cos(a)*560,y=470+Math.sin(a)*400;return at0(x.toFixed(0),y.toFixed(0),'<g'+A("pop",i*.45)+'><g'+A("go",at("glow")+i*.12,"--x:"+(800-x).toFixed(0)+"px;--y:"+(380-y).toFixed(0)+"px;--t:1.4s")+'>'+glowC(56,"#ffd36b",.35)+'<rect x="-36" y="-42" width="72" height="84" rx="12" fill="#ffd36b" stroke="#fff6c8" stroke-width="5"/><text y="20" text-anchor="middle" font-size="54" '+FONT+' fill="#7a4a10">'+ch+'</text></g></g>');}).join("")+
+   at0(800,380,firework("#ffd36b",420).replace(/class="burst"/g,'class="burst1"').replace(/--d:0s/g,"--d:"+at("pling")+"s")+firework("#cfe9ff",300).replace(/class="burst"/g,'class="burst1"').replace(/--d:0s/g,"--d:"+(at("pling")+.2)+"s")+'<g'+A("fin",at("pling")+.3)+'>'+glowC(240,"#ffe9a8",.2)+'<circle r="200" fill="none" stroke="#ffd36b" stroke-width="8" stroke-dasharray="20 16"'+A("spin",0,"--t:8s")+'/></g>')+'<g'+A("fin",at("pling")+.4)+'>'+sparkles(26,1600,620,31,"#fff1b0")+confetti(30,1600,500,17)+'</g>';}},
+"f-win-2":{tr:"flash",v:at=>at0(800,880,street("lit",.2,.25))+
+   at0(260,330,'<g'+A("pop",at("candle crowns"))+'>'+sc(1.4,candleCrown)+'<text y="80" text-anchor="middle" font-size="34" '+FONT+' fill="#fff">Sweden</text></g>')+
+   at0(620,300,'<g'+A("pop",at("star lanterns"))+'><g'+A("glow",0)+'>'+parol(1)+'</g><text y="140" text-anchor="middle" font-size="34" '+FONT+' fill="#fff">Philippines</text></g>')+
+   at0(980,380,'<g'+A("pop",at("piñatas"))+'>'+pinata+[0,1,2,3,4].map(i=>at0(-40+i*20,-20,'<g'+A("burst",at("piñatas")+1+i*.1,"--x:"+(-120+i*60)+"px;--y:"+(-60+i%2*-60)+"px;--t:1.6s")+'>'+sweet(i)+'</g>')).join("")+'<text y="80" text-anchor="middle" font-size="34" '+FONT+' fill="#fff">Mexico</text></g>')+
+   at0(1340,470,'<g'+A("pop",at("big tree"))+'>'+bigTree(true,at("big tree")+.3)+'<text y="100" text-anchor="middle" font-size="34" '+FONT+' fill="#fff">London</text></g>')+
+   [[200,110,"#ffd36b"],[800,90,"#ff6b6b"],[1400,120,"#7cf09a"]].map(([x,y,c],i)=>at0(x,y,firework(c,100).replace(/--d:0s/g,"--d:"+(1+i*.7)+"s"))).join("")},
+"f-win-3":{tr:"fade",a:{pos:"l",e:"pop",l:"jump",mood:"happy"},v:at=>confetti(30,1600,500,3)+at0(1120,340,'<g'+A("grow",.2,"--t:1.4s")+'>'+window_(420,360,'<rect x="-210" y="-180" width="420" height="360" fill="#ffe9a8"/>'+glowC(150,"#fff",.6)+sparkles(10,420,360,5,"#fff").replace(/^/,'<g transform="translate(-210 -180)">')+'</g>',"#3a2418")+'</g>')+
+   Array.from({length:7},(_,i)=>at0(640+i*120,560,'<g'+A("rise",i*.4,"--t:3s")+'>'+(i%2?heart(1.6):gift(46,["#d2403a","#2f8a5f","#6fb6ff"][i%3]))+'</g>')).join("")+
+   at0(830,240,'<g'+A("pop",at("Thank you"))+'>'+sc(.8,bubble("Thank you!",330))+'</g>')},
+"f-win-4":{tr:"fade",a:{pos:"c",e:"pop",l:"jump"},sfx:[["bless","jingle"]],v:at=>[[330,520,"#7a5a3a"],[480,540,"#6a4a7a"],[1120,540,"#5a6a8a"],[1270,520,"#8a5a3a"]].map(([x,y,c],i)=>at0(x,y,'<g'+A("pop",i*.2)+'><g'+A("hop",i*.2)+'>'+sc(1.5,kid(c))+'</g></g>')).join("")+
+   [[420,200],[1180,200]].map(([x,y],i)=>at0(x,y,'<g'+A("swing",i*.5)+'><path d="M0 -60 V-30" stroke="#c9a24a" stroke-width="5"/><path d="M-40 30 Q-40 -30 0 -30 Q40 -30 40 30Z" fill="#f3c35b" stroke="#c9922a" stroke-width="5"/><circle cy="36" r="10" fill="#c9922a"/></g>')).join("")+
+   Array.from({length:9},(_,i)=>at0(200+i*150,600,'<g'+A("rise",i*.35,"--t:3.6s")+'>'+(i%3?star5(18):heart(1.3))+'</g>')).join("")},
+"f-win-5":{tr:"flash",v:at=>at0(800,880,street("lit",0,.12))+confetti(46,1600,600,12)+
+   [[260,170,"#ff6b6b"],[620,110,"#ffd36b"],[1000,150,"#7cf09a"],[1360,120,"#6fd0ff"],[800,230,"#c98bff"]].map(([x,y,c],i)=>at0(x,y,firework(c,130).replace(/--d:0s/g,"--d:"+(i*.45)+"s"))).join("")+
+   at0(800,420,'<g'+A("pop",.6)+'><rect x="-430" y="-80" width="860" height="160" rx="30" fill="#b8312d" stroke="#f3c35b" stroke-width="10"/><text y="30" text-anchor="middle" font-size="92" font-family="Mountains of Christmas,Fredoka,cursive" font-weight="700" fill="#fff6dc">Merry Christmas!</text></g>')}
+};
+
+function strip_(s){return s.replace(/^<svg[^>]*>|<\/svg>$/g,"");}
+function scroogeM(mood){const C=ART.CH;if(mood==="happy")return C.scrooge(true);const s=C.scrooge(false);if(!mood||mood==="angry")return s;
+  const face=mood==="sad"?'<path d="M74 90 L92 83" stroke="#fff" stroke-width="6" stroke-linecap="round"/><path d="M126 90 L108 83" stroke="#fff" stroke-width="6" stroke-linecap="round"/><circle cx="84" cy="98" r="4.5" fill="#2a1f1f"/><circle cx="116" cy="98" r="4.5" fill="#2a1f1f"/><path d="M86 128 Q100 118 114 128" stroke="#6a2a2a" stroke-width="4" fill="none" stroke-linecap="round"/><path class="tear" d="M122 108 q5 9 0 13 q-5 -4 0 -13z" fill="#8fd0ff"/>'
+   :'<path d="M74 86 L92 86" stroke="#fff" stroke-width="6" stroke-linecap="round"/><path d="M126 86 L108 86" stroke="#fff" stroke-width="6" stroke-linecap="round"/><circle cx="84" cy="96" r="4.5" fill="#2a1f1f"/><circle cx="116" cy="96" r="4.5" fill="#2a1f1f"/><path d="M88 120 Q100 128 112 120" stroke="#6a2a2a" stroke-width="4" fill="none" stroke-linecap="round"/><circle cx="74" cy="110" r="6" fill="#f29b8b" opacity=".4"/><circle cx="126" cy="110" r="6" fill="#f29b8b" opacity=".4"/>';
+  return s.replace(/<path d="M74 84 L92 90"[\s\S]*?(?=<path d="M100 96 Q112)/,face);}
+function actorSvg(k,mood){if(k==="scrooge"||k==="scrooge2")return scroogeM(k==="scrooge2"?"happy":mood);return ART.actor(k);}
+function fill(svg){return svg.replace("__SCROOGE_SOFT__",strip_(scroogeM("soft"))).replace("__SCROOGE_SAD__",strip_(scroogeM("sad"))).replace("__FUTURE__",strip_(ART.CH.future()));}
+return {SH,actorSvg,fill};
+})();
+
+let filmEl=null;const filmOpen=()=>!!filmEl;let filmT=[];
+const clearFilmT=()=>{filmT.forEach(clearTimeout);filmT=[];};
+function closeFilm(){clearFilmT();if(filmEl){filmEl.remove();filmEl=null;}Voice.stop();}
 function playFilm(key,done,opt){opt=opt||{};const lines=C.films[key]||[];closeFilm();Music.stop();let i=0;
   const el=document.createElement("div");el.className="film";el.setAttribute("role","dialog");el.setAttribute("aria-modal","true");filmEl=el;
-  el.innerHTML='<div class="stage"><div class="bgw"></div><div class="actorw"></div><canvas class="fx"></canvas>'+(opt.preview?'<button class="btn small ghost skipf" id="fClose">✕ Vorschau schließen</button>':'')+'<div class="sub"><div class="subin"><div class="who"></div><div class="line"></div><div class="fbtns"></div></div></div></div>';
+  el.innerHTML='<div class="stage"><div class="bgw"></div><div class="vis"></div><div class="dim"></div><div class="actorw"></div><canvas class="fx"></canvas><div class="trans"></div>'+(opt.preview?'<button class="btn small ghost skipf" id="fClose">✕ Vorschau schließen</button>':'')+'<div class="sub"><div class="subin"><div class="who"></div><div class="line"></div><div class="fbtns"></div></div></div></div>';
   document.body.appendChild(el);
   const fx=$(".fx",el);const ctx=fx.getContext("2d");let fl=[];const rs=()=>{fx.width=innerWidth;fx.height=innerHeight;fl=Array.from({length:60},()=>({x:Math.random()*fx.width,y:Math.random()*fx.height,r:1+Math.random()*3,v:.6+Math.random()}));};rs();
   const anim=()=>{if(filmEl!==el)return;ctx.clearRect(0,0,fx.width,fx.height);ctx.fillStyle="rgba(255,255,255,.8)";fl.forEach(f=>{f.y+=f.v;f.x+=Math.sin(f.y/40)*.4;if(f.y>fx.height){f.y=-4;f.x=Math.random()*fx.width;}ctx.beginPath();ctx.arc(f.x,f.y,f.r,0,6.28);ctx.fill();});requestAnimationFrame(anim);};if(!RM)anim();
   const finish=()=>{closeFilm();if(done)done();};
   if(opt.preview)$("#fClose",el).onclick=()=>{closeFilm();};
-  let lastBg="",lastActor="";
-  const show=async()=>{if(filmEl!==el)return;const L=lines[i];if(!L){finish();return;}
-    if(L.bg!==lastBg){$(".bgw",el).innerHTML=ART.filmBg(L.bg);lastBg=L.bg;}
-    const aw=$(".actorw",el);if(L.actor!==lastActor){aw.innerHTML=L.actor?'<div class="actor in">'+ART.actor(L.actor)+'</div>':"";lastActor=L.actor;}
-    $(".who",el).textContent=C.hosts[L.who]||"";const ln=$(".line",el);ln.innerHTML=md(L.t);ln.style.opacity=0;requestAnimationFrame(()=>{ln.style.transition="opacity .5s";ln.style.opacity=1;});
+  let lastBg="",lastActor="";const stage=$(".stage",el);
+  const show=async()=>{if(filmEl!==el)return;const L=lines[i];if(!L){finish();return;}clearFilmT();
+    const cfg=FV.SH[L.id]||{},txt=plain(L.t),low=txt.toLowerCase();
+    const spd=(Voice.on&&!Sfx.muted)?0.06:Math.min(0.06,1.9/Math.max(1,txt.length));const at=w=>{const k=low.indexOf(String(w).toLowerCase());return k<0?.6:Math.round(k*spd*10)/10+.3;};
+    const bgNew=L.bg!==lastBg;
+    if(bgNew){$(".bgw",el).innerHTML=ART.filmBg(L.bg);lastBg=L.bg;}
+    const tr=$(".trans",el);const tk=cfg.tr||(bgNew?"fade":"");if(tk&&!RM&&(bgNew||tk!=="fade")){tr.className="trans";void tr.offsetWidth;tr.className="trans "+tk;}
+    const vis=$(".vis",el);vis.innerHTML="";void vis.offsetWidth;if(cfg.v){try{vis.innerHTML='<svg viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid meet" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">'+FV.fill(cfg.v(at))+'</svg>';}catch(e){vis.innerHTML="";}}
+    const dim=$(".dim",el);dim.style.opacity=0;if(cfg.dim)filmT.push(setTimeout(()=>{dim.style.opacity=.42;},at(cfg.dim)*1000));
+    (cfg.sh||[]).forEach(w=>filmT.push(setTimeout(()=>{stage.classList.remove("shake");void stage.offsetWidth;stage.classList.add("shake");},at(w)*1000)));
+    (cfg.sfx||[]).forEach(([w,f])=>filmT.push(setTimeout(()=>{try{Sfx[f]();}catch(e){}},at(w)*1000)));
+    const aw=$(".actorw",el),a=cfg.a||{};
+    if(L.actor){const pos="p"+(a.pos?a.pos[0]:"c"),mood=a.mood||"",m2=a.mood2;
+      const inner='<div class="m1'+(m2?'" style="animation-delay:'+at(m2[1])+'s':'" style="animation:none')+'">'+FV.actorSvg(L.actor,mood)+'</div>'+(m2?'<div class="m2" style="animation-delay:'+at(m2[1])+'s">'+FV.actorSvg(L.actor,m2[0])+'</div>':'');
+      let ac=$(".actor",aw);
+      if(L.actor!==lastActor||!ac){aw.innerHTML='<div class="actor '+pos+' e-'+(a.e||"pop")+'"><div class="act l-'+(a.l||"bob")+'">'+inner+'</div></div>';}
+      else{ac.className="actor "+pos;const act=$(".act",ac);act.className="act l-"+(a.l||"bob");act.innerHTML=inner;}
+      lastActor=L.actor;}
+    else{aw.innerHTML="";lastActor="";}
+    $(".who",el).textContent=C.hosts[L.who]||"";const ln=$(".line",el);ln.textContent=txt;ln.style.opacity=0;requestAnimationFrame(()=>{ln.style.transition="opacity .5s";ln.style.opacity=1;});
     const bt=$(".fbtns",el);bt.innerHTML='<span class="white" style="opacity:.7;font-weight:700">🔊 …</span>';
-    if(L.actor==="globe"&&key==="win")Sfx.magic();
     const tok=++show.n;await Voice.say(L.t,L.who,L.id);if(filmEl!==el||tok!==show.n)return;
     const last=i===lines.length-1;bt.innerHTML=(i>0?'<button class="btn ghost small" id="fBack">◀</button>':'')+'<button class="btn small ghost" id="fRe">🔁 Again</button><button class="btn '+(last?"gold":"green")+'" id="fNext">'+(last?(key==="win"?"🎉 Celebrate!":"Let's go! ▸"):"Next ▸")+'</button>';
-    $("#fNext",el).onclick=()=>{Sfx.click();i++;show();};$("#fRe",el).onclick=()=>show();const b=$("#fBack",el);if(b)b.onclick=()=>{i--;show();};$("#fNext",el).focus();};
+    $("#fNext",el).onclick=()=>{Sfx.click();i++;show();};$("#fRe",el).onclick=()=>{lastActor="";show();};const b=$("#fBack",el);if(b)b.onclick=()=>{i--;lastActor="";show();};$("#fNext",el).focus();};
   show.n=0;show();}
 
 /* ================= ROUTING ================= */
