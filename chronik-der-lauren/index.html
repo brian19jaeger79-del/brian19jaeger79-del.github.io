@@ -562,7 +562,7 @@ box-shadow:inset 0 0 60px rgba(80,45,10,.55),inset 0 0 14px rgba(60,30,5,.6)}
     <div class="zeilen">
       <p>Werte Lauren,</p>
       <p>viele Reisen von vielen Menschen habe ich in Büchern schon festgehalten, doch selten eine wie die deine. Ich sah, wie du den Stein trugst, ohne zu klagen, und wie du nach jedem Sturz wieder in den Sattel stiegst – unermüdlich, fest entschlossen, mit klarem Herzen.</p>
-      <p>Nun ist der Schatten fort, und ich gestehe: Ich bin stolz, deinen Weg aufgeschrieben zu haben, froh wie lange nicht mehr und glücklich, dass du nun endlich dein Leben leben magst, wie du es dir wünschst. Möge dein nächstes Kapitel so hell werden, wie du es dir erkämpft und verdient hast.</p>
+      <p>Nun ist der Schatten fort, und ich gestehe: Ich fühle mich geehrt, einer deiner Gefährten auf deiner Reise gewesen zu sein. Ich bin stolz, deinen Weg aufgeschrieben zu haben, froh wie lange nicht mehr und glücklich, dass du nun endlich dein Leben leben magst, wie du es dir wünschst. Möge dein nächstes Kapitel so hell werden, wie du es dir erkämpft und verdient hast.</p>
       <p class="gruss">Der Chronist dieses Buches</p>
     </div>
     <button class="huelle" aria-label="Siegel brechen und Brief öffnen">
@@ -799,7 +799,7 @@ function rauschen(){
 }
 
 
-const SPUR={0:'einband',1:'widmung',2:'00',4:'inhalt',5:'vorspiel',6:'vorspiel',27:'kapitel11',28:'kapitel11',29:'11',31:'ausblick',32:'naechstes-kapitel',37:'rueckdeckel'};for(let k=1;k<=10;k++){SPUR[5+2*k]=SPUR[6+2*k]=String(k).padStart(2,'0')}
+const SPUR={0:'einband2',1:'widmung',2:'titelblatt',4:'inhalt',5:'vorspiel',6:'vorspiel',27:'kapitel11',28:'kapitel11',29:'11',31:'ausblick',32:'naechstes-kapitel',37:'rueckdeckel'};for(let k=1;k<=10;k++){SPUR[5+2*k]=SPUR[6+2*k]=String(k).padStart(2,'0')}
 SPUR[17]=SPUR[18]='kapitel06';
 const ton=new Audio();ton.preload='auto';let aktSpur=null,freigegeben=false,aktKey='',warte=[];
 function freigeben(){
@@ -963,7 +963,7 @@ document.addEventListener('click',e=>{
   else if(b.id==='klang'){klang=!klang;$('klangtxt').textContent=klang?'Ton an':'Ton aus';b.setAttribute('aria-pressed',klang);if(!klang)ton.pause();else if(aktSpur){try{ton.play()}catch(e){}}else spurPruefen()}
   else if(b.dataset.ziel&&pf){pf.flip(Number(b.dataset.ziel))}
   else if(b.classList.contains('vonvorn')&&pf){pf.flip(0)}
-  else if(b.classList.contains('huelle')){const p=b.closest('.page');if(!p.classList.contains('auf')){p.classList.add('auf');rauschen();setTimeout(()=>{warte=[];aktKey='brief';erzaehle('brief',true)},900)}}
+  else if(b.classList.contains('huelle')){const p=b.closest('.page');if(!p.classList.contains('auf')){p.classList.add('auf');rauschen();setTimeout(()=>{warte=[];aktKey='brief2';erzaehle('brief2',true)},900)}}
   else if(b.classList.contains('startbtn')){
     b.closest('.page').querySelector('.fin').classList.add('zeig');if(pf)setTimeout(zuklappen,2800);if(ruhig)return;
     for(let k=0;k<30;k++){
