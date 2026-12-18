@@ -15,6 +15,11 @@
 .stat{display:inline-flex;align-items:center;gap:6px;background:rgba(255,255,255,.88);border:1px solid rgba(22,40,74,.1);border-radius:99px;padding:7px 13px;font-weight:900;font-size:15px;color:var(--navy)}
 .stat .bar{width:60px;height:8px;border-radius:9px;background:#eadfcc;overflow:hidden}
 .stat .bar i{display:block;height:100%;background:linear-gradient(90deg,#f2c58a,#b9874f);border-radius:9px}
+#stTot .bar i{background:linear-gradient(90deg,#8fb4f5,#7c8cf0,#b57ad8)}
+.rk-big{text-align:center;margin:4px 0 10px}.rk-big .ri{font-size:54px;line-height:1;display:block}.rk-big b{display:block;font:700 30px/1.15 var(--serif);color:var(--navy);margin-top:6px}.rk-big small{font-weight:800;color:#6b7a93}
+.rk-bar{height:14px;border-radius:9px;background:#e6e9f5;overflow:hidden;margin:6px 0 4px}.rk-bar i{display:block;height:100%;border-radius:9px;background:linear-gradient(90deg,#8fb4f5,#7c8cf0,#b57ad8)}
+.rk-list{list-style:none;padding:0;margin:8px 0 0;display:grid;gap:6px}.rk-list li{display:flex;align-items:center;gap:10px;padding:8px 12px;border-radius:12px;background:#f4f6fc;font-weight:800;color:#8a93a6}.rk-list li.on{background:#eef1ff;color:var(--navy);box-shadow:inset 0 0 0 2px #7c8cf0}.rk-list li.ok{color:var(--navy)}.rk-list .re{font-size:22px}.rk-list .rx{margin-left:auto;font-size:13px}
+.rk-kpis{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin:10px 0 4px}.rk-kpis span{background:#f7f1e6;border-radius:99px;padding:6px 12px;font-weight:900;color:var(--navy);font-size:14px}
 .hero2{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:18px;align-items:center}
 .mascot{font-size:64px;animation:flo 4s ease-in-out infinite;filter:drop-shadow(0 10px 14px rgba(22,40,74,.2))}
 @keyframes flo{50%{transform:translateY(-10px) rotate(6deg)}}
@@ -362,7 +367,7 @@
 <div class="sky" id="sky" aria-hidden="true"></div>
 <div class="wrap">
   <div class="top"><a class="back" href="/demo/academy/#skills" id="backLink">← Lerngalaxie Academy</a>
-    <div class="stats"><span class="stat" id="stStreak" title="Tage am Stück geübt">🔥 0</span><button class="stat stbtn" id="stXp" type="button" title="Tagesziel & Aussprache einstellen">⭐ 0/30 <span class="bar"><i></i></span></button><span class="stat" id="stWords" title="sicher gelernte Wörter">🧠 0</span><button class="stat stbtn" id="stVoice" type="button" title="Aussprache: British oder American">🇬🇧 British</button><button class="pill bgm" id="bgmBtn" type="button" aria-pressed="true" title="Hintergrundmusik an/aus"><span class="eq" aria-hidden="true"><b></b><b></b><b></b></span><span class="ic">🎵</span><span class="bl">Musik an</span></button></div></div>
+    <div class="stats"><span class="stat" id="stStreak" title="Tage am Stück geübt">🔥 0</span><button class="stat stbtn" id="stXp" type="button" title="Tagesziel & Aussprache einstellen">⭐ 0/30 <span class="bar"><i></i></span></button><button class="stat stbtn" id="stTot" type="button" title="Gesamt-XP & Rang">🚀 0 XP <span class="bar"><i></i></span></button><span class="stat" id="stWords" title="sicher gelernte Wörter">🧠 0</span><button class="stat stbtn" id="stVoice" type="button" title="Aussprache: British oder American">🇬🇧 British</button><button class="pill bgm" id="bgmBtn" type="button" aria-pressed="true" title="Hintergrundmusik an/aus"><span class="eq" aria-hidden="true"><b></b><b></b><b></b></span><span class="ic">🎵</span><span class="bl">Musik an</span></button></div></div>
 
   <!-- ================= START ================= -->
   <section id="vHome">
@@ -425,13 +430,17 @@
 <script src="/demo/lib/tools-config.js"></script>
 <script src="/demo/lib/lw-kit.js"></script>
 <script src="/demo/academy/academy.js"></script>
-<script src="/demo/academy/vokabeln/packs.js?v=20261214b"></script>
-<script src="/demo/academy/vokabeln/scenes.js?v=20261214b"></script>
+<script src="/demo/academy/vokabeln/packs.js?v=20261218"></script>
+<script src="/demo/academy/vokabeln/scenes.js?v=20261218"></script>
 <script>
 {
 const $ = (id) => document.getElementById(id), esc = ACA.esc, S = LW.sfx;
 const UNIT = 12, NEWMAX = 4, GOALS = [20, 50, 100, 150, 200, 300, 400, 600, 1000];
 const GOALN = { 20: "locker", 50: "normal", 100: "ehrgeizig", 150: "🤓 Nerd", 200: "🧠 English Geek", 300: "🎭 Shakespeare", 400: "🫖 Teatime mit dem King", 600: "🧑‍🚀 Captain Vocab", 1000: "🌌 Galaxy Boss" };
+/* Gesamt-XP: Ränge der Galaxie-Reise (Schwelle, Symbol, Name) */
+const RANKS = [[0, "🚀", "Space Cadet"], [250, "🛰️", "Explorer"], [750, "🪐", "Navigator"], [1500, "👩‍🚀", "Commander"], [3000, "🧑‍🚀", "Captain Vocab"], [6000, "🌌", "Galaxy Legend"]];
+const rankOf = (x) => { let i = 0; RANKS.forEach((r, j) => { if (x >= r[0]) i = j; }); return i; };
+const fmt = (n) => Number(n).toLocaleString("de-DE");
 const goalTitle = (g) => g >= 150 ? GOALN[g] : "";
 const COLORS = ["#7c8cf0", "#4fb3a9", "#e58f5b", "#b57ad8", "#5aa0e0", "#d9a441", "#66b86a", "#e2768f"];
 const today = () => { const d = new Date(); return Math.floor((d.getTime() - d.getTimezoneOffset() * 6e4) / 864e5); };
@@ -440,6 +449,8 @@ const GAP = [0, 1, 2, 4, 7, 14];
 /* ---------- Speicher ---------- */
 const ST = Object.assign({ w: {}, xp: {}, streak: 0, last: -1, goal: 20, voice: "en-GB", lastPk: "", best: {}, fav: [], dir: "en" }, LW.load("aca-voc", {}));
 const save = () => LW.save("aca-voc", ST);
+/* Gesamt-XP gab es früher nicht: einmalig aus den gespeicherten Tagen (max. 30) übernehmen */
+if (typeof ST.total !== "number") { ST.total = Object.values(ST.xp).reduce((a, b) => a + (+b || 0), 0); save(); }
 let OWN = LW.load("aca-voc-own", []);
 const saveOwn = () => LW.save("aca-voc-own", OWN);
 const key = (pk, w) => pk + "|" + w[0];
@@ -487,13 +498,18 @@ function stats() {
   const done = xp >= ST.goal;
   $("stXp").innerHTML = done ? "⭐ " + xp + ' XP <span style="color:#21915b">· ' + (goalTitle(ST.goal) ? esc(goalTitle(ST.goal)) + " ✓" : "Tagesziel ✓") + "</span>" : "⭐ " + xp + " von " + ST.goal + ' XP <span class="bar"><i style="width:' + Math.min(100, 100 * xp / ST.goal) + '%"></i></span>';
   $("stXp").title = "Tagesziel: " + ST.goal + " XP" + (done ? " – geschafft!" : "");
+  const tot = ST.total || 0, ri = rankOf(tot), r = RANKS[ri], nx = RANKS[ri + 1];
+  $("stTot").innerHTML = r[1] + " " + fmt(tot) + " XP" + (nx ? ' <span class="bar"><i style="width:' + Math.min(100, 100 * (tot - r[0]) / (nx[0] - r[0])) + '%"></i></span>' : ' <span style="color:#7c8cf0">· ' + esc(r[2]) + "</span>");
+  $("stTot").title = "Gesamt: " + fmt(tot) + " XP · Rang: " + r[2] + (nx ? " · noch " + fmt(nx[0] - tot) + " XP bis " + nx[2] : "");
   $("stWords").textContent = "🧠 " + Object.values(ST.w).filter((r) => r.b >= 3).length + " sicher";
 }
 function addXp(n) {
-  const t = today(); ST.xp[t] = (ST.xp[t] || 0) + n;
+  const t = today(), r0 = rankOf(ST.total || 0); ST.xp[t] = (ST.xp[t] || 0) + n; ST.total = (ST.total || 0) + n;
   if (ST.last !== t) { ST.streak = ST.last === t - 1 ? ST.streak + 1 : 1; ST.last = t; }
   Object.keys(ST.xp).forEach((k) => { if (+k < t - 30) delete ST.xp[k]; });
   save(); stats(); goalCheck(ST.xp[t]);
+  const r1 = rankOf(ST.total);
+  if (r1 > r0) setTimeout(() => { const r = RANKS[r1]; S.fanfare(); confetti(); toast("🎖️ Neuer Rang: " + r[1] + " " + r[2] + "!"); }, 900);
 }
 /* Tagesziel erreicht: auffällige Meldung + Frage nach einem höheren Ziel (einmal pro Ziel und Tag) */
 function goalCheck(total) {
@@ -1283,6 +1299,18 @@ function settingsDlg() {
   $("setX").onclick = closeDlg;
 }
 $("stXp").onclick = () => { S.tap(); settingsDlg(); };
+function totalDlg() {
+  const tot = ST.total || 0, ri = rankOf(tot), r = RANKS[ri], nx = RANKS[ri + 1], t = today();
+  const wk = Object.keys(ST.xp).filter((k) => +k > t - 7).reduce((a, k) => a + (+ST.xp[k] || 0), 0);
+  dlg(`<h2>🌌 Deine Vokabel-Reise</h2>
+    <div class="rk-big"><span class="ri">${r[1]}</span><b>${fmt(tot)} XP</b><small>Rang: ${esc(r[2])}</small></div>
+    ${nx ? `<div class="rk-bar"><i style="width:${Math.min(100, 100 * (tot - r[0]) / (nx[0] - r[0]))}%"></i></div><p class="muted small" style="margin:0;text-align:center">noch <b>${fmt(nx[0] - tot)} XP</b> bis ${nx[1]} ${esc(nx[2])}</p>` : `<p class="muted small" style="margin:0;text-align:center">Höchster Rang erreicht – legendär! 🌟</p>`}
+    <div class="rk-kpis"><span>⭐ heute ${fmt(ST.xp[t] || 0)} XP</span><span>📅 letzte 7 Tage ${fmt(wk)} XP</span></div>
+    <ul class="rk-list">${RANKS.map((x, j) => `<li class="${j === ri ? "on" : j < ri ? "ok" : ""}"><span class="re">${j <= ri ? x[1] : "🔒"}</span>${esc(x[2])}<span class="rx">${j < ri ? "✓ geschafft" : j === ri ? "← du bist hier" : "ab " + fmt(x[0]) + " XP"}</span></li>`).join("")}</ul>
+    <div class="row"><button class="btn gold" type="button" id="totX">Weiter so!</button></div>`);
+  $("totX").onclick = closeDlg;
+}
+$("stTot").onclick = () => { S.tap(); totalDlg(); };
 
 /* ---------- Start ---------- */
 /* aus der Lerngalaxie geöffnet (…/vokabeln/?lg) → Zurück führt dorthin (Lernende leitet warp-in.js trotzdem in die Academy) */
@@ -1301,6 +1329,7 @@ function tour() {
   const steps = [
     { t: "👋 Willkommen an Bord!", p: "Hier trainierst du deine englischen Vokabeln – in kurzen Lektionen, mit schlauer Wiederholung und einem Vokabeltest am Ende. Ich zeige dir kurz, was es hier alles gibt." },
     { el: () => $("stXp"), t: "⭐ Dein Tagesziel", p: "Hier oben setzt du dir jeden Tag ein Ziel. <b>Tippe jetzt auf ⭐ und such dir ein Tagesziel aus</b> – danach geht’s weiter.", goal: true },
+    { el: () => $("stTot"), t: "🌌 Deine Gesamt-XP", p: "Hier zählst du alle XP, die du jemals gesammelt hast. Mit genug XP steigst du im Rang auf – vom Space Cadet bis zur Galaxy Legend. Tippe drauf, um alle Ränge zu sehen." },
     { el: () => $("favTile"), t: "🔖 Meine Merkliste", p: "Wörter, die noch nicht sitzen, kannst du dir merken. Sie landen in deiner Merkliste – dort kannst du sie jederzeit gezielt üben." },
     { el: () => boxOf("packList"), t: "🌌 Themen", p: "Hier suchst du dir ein Thema aus. Der Balken zeigt dir, wie weit du schon bist." },
     { el: () => $("lsGo") && $("lsGo").closest(".box"), t: "🎧 Hör-Training", p: "Extra-Training für die Ohren: Du hörst ein englisches Wort und wählst aus, welches es war. Am besten mit Kopfhörern." },

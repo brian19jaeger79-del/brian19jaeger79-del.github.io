@@ -14,7 +14,7 @@
     basic: "tree", everyday: "tree", phrasal: "tree", irr: "tree",
     feel: "flower", env: "flower", doom: "flower",
     abi: "lighthouse", analysis: "lighthouse", toolkit: "lighthouse", false: "lighthouse",
-    dystopia: "tower",
+    dystopia: "tower", graphs: "tower",
     dragon: "castle", ride: "castle", ssinfo: "castle", romeo: "castle",
   };
 
