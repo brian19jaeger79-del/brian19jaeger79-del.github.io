@@ -121,7 +121,15 @@ button{font:inherit;cursor:pointer;color:inherit}button:focus-visible{outline:2p
 .wuensche{list-style:none;padding:0;margin:.3em 0}
 .wuensche li{font:1.2em/1.3 'Pinyon Script',cursive;color:#3b2a1d;margin-bottom:.35em;padding-left:1.2em;position:relative;min-height:1.3em}
 .wuensche li::before{content:"✦";position:absolute;left:0;top:.15em;font:.55em Georgia,serif;color:var(--gold)}
-.wuensche li.tip::after{content:"|";animation:blink .7s steps(1) infinite;color:var(--sepia)}
+.wuensche.schreibt li::before{opacity:0;transition:opacity .6s}
+.wuensche.schreibt li.los::before{opacity:1}
+.wuensche .z{opacity:0;filter:blur(1.5px);transition:opacity .35s ease-out,filter .5s ease-out}
+.wuensche .z.da{opacity:1;filter:none}
+.feder{position:absolute;left:0;top:0;width:2.2em;height:2.2em;pointer-events:none;z-index:3;opacity:0;transition:left .09s linear,top .25s ease-out,opacity .5s;filter:drop-shadow(1px 2px 1px rgba(60,35,15,.35))}
+.feder.an{opacity:1}
+.feder svg{width:100%;height:100%;transform-origin:0 100%;animation:kritzel .22s ease-in-out infinite alternate}
+.feder.pause svg{animation:none;transform:translate(.15em,-.35em) rotate(-6deg);transition:transform .3s}
+@keyframes kritzel{from{transform:rotate(-2deg) translateY(0)}to{transform:rotate(3deg) translateY(-.08em)}}
 @keyframes blink{50%{opacity:0}}
 .goldbtn{position:relative;overflow:hidden;display:block;margin:.6em auto 0;background:linear-gradient(#c99a3e,#9a6f1f);color:#2a1a08;border:1px solid #7a5512;padding:.55em 1.2em;border-radius:3px;font:1em 'IM Fell English',serif;min-height:44px;box-shadow:0 5px 12px rgba(90,60,10,.35)}
 .goldbtn::after{content:"";position:absolute;top:0;bottom:0;left:-60%;width:45%;background:linear-gradient(100deg,transparent,rgba(255,248,215,.75),transparent);transform:skewX(-18deg);animation:schimmer 3.2s ease-in-out infinite;pointer-events:none}
@@ -753,7 +761,12 @@ document.addEventListener('mouseup',e=>{if(mpan){mpan=null;e.stopPropagation()}}
 document.addEventListener('keydown',e=>{if($('gross').classList.contains('auf'))return;if(e.key==='+'||e.key==='=')bZoom(1.3);if(e.key==='-')bZoom(1/1.3);if(e.key==='0')bReset()});
 
 if(/iPhone|iPod/.test(navigator.userAgent))document.querySelector('#einladung .ios').hidden=false;
+function vollbild(){
+  const el=document.documentElement;if(document.fullscreenElement||document.webkitFullscreenElement)return;
+  try{const f=el.requestFullscreen||el.webkitRequestFullscreen;if(f){const pr=f.call(el,{navigationUI:'hide'});if(pr&&pr.catch)pr.catch(()=>{})}}catch(e){}
+}
 function einladen(mit){
+  vollbild();
   $('einladung').classList.add('weg');
   if(!mit){klang=false;$('klangtxt').textContent='Ton aus';$('klang').setAttribute('aria-pressed',false)}
   else{rauschen();setTimeout(spurPruefen,1200)}
@@ -815,6 +828,7 @@ function erzaehle(id,neu){
   if(!klang||!id)return;
   if(id===aktSpur&&!neu&&!ton.paused)return;
   aktSpur=id;
+  if(id==='naechstes-kapitel')setTimeout(tippen,1200);
   try{ton.pause();ton.muted=false;ton.src='audio/'+id+'.mp3';ton.currentTime=0;ton.volume=1;const pr=ton.play();if(pr)pr.catch(()=>{})}catch(e){}
 }
 ton.addEventListener('play',()=>$('klang').classList.add('spricht'));
@@ -903,21 +917,38 @@ function masse(){
   requestAnimationFrame(passen);
 }
 
+const wListe=document.querySelector('.page.neu .wuensche');
+const FEDER='<svg viewBox="0 0 40 40" aria-hidden="true"><path d="M3 38 C10 30 16 22 22 14 C27 7 33 3 38 2 C37 8 33 15 27 20 C21 25 14 30 6 36Z" fill="#f3e6c8" stroke="#5c3b1e" stroke-width="1.3"/><path d="M3 38 L30 9" stroke="#5c3b1e" stroke-width="1.1"/><path d="M14 27l-4-1M18 22l-4-2M22 17l-3-3M26 13l-2-3" stroke="#a88a5c" stroke-width=".9"/><path d="M1.5 39.5 L5 35" stroke="#2a1a0c" stroke-width="2" stroke-linecap="round"/></svg>';
+if(wListe&&!ruhig){
+  wListe.classList.add('schreibt');
+  wListe.querySelectorAll('li').forEach(l=>{const t=l.textContent;l.setAttribute('aria-label',t);l.innerHTML=[...t].map(c=>'<span class="z" aria-hidden="true">'+c+'</span>').join('')});
+}
 function tippen(){
-  if(getippt||ruhig)return;getippt=true;
-  const li=[...seiten[28].querySelectorAll('.wuensche li')],txt=li.map(l=>l.textContent);
-  li.forEach(l=>l.textContent='');let z=0,i=0;
+  if(getippt||!wListe)return;getippt=true;
+  const li=[...wListe.querySelectorAll('li')];
+  if(ruhig||!li.length||!li[0].querySelector('.z'))return;
+  const f=document.createElement('div');f.className='feder';f.innerHTML=FEDER;
+  let z=0,i=0;
+  function hin(sp){const fh=f.offsetHeight||30;f.style.left=(sp.offsetLeft+sp.offsetWidth-2)+'px';f.style.top=(sp.offsetTop+sp.offsetHeight-fh-2)+'px'}
   (function w(){
-    li.forEach(l=>l.classList.remove('tip'));
-    if(z>=li.length)return;
-    li[z].classList.add('tip');li[z].textContent=txt[z].slice(0,++i);
-    if(i>=txt[z].length){z++;i=0;setTimeout(w,650)}else setTimeout(w,38);
+    if(z>=li.length){f.classList.add('pause');setTimeout(()=>f.classList.remove('an'),700);setTimeout(()=>f.remove(),1300);return}
+    const zs=li[z].querySelectorAll('.z');
+    if(i===0){li[z].classList.add('los');li[z].appendChild(f);f.classList.remove('pause');hin(zs[0]);requestAnimationFrame(()=>f.classList.add('an'))}
+    const sp=zs[i];sp.classList.add('da');hin(sp);i++;
+    if(i>=zs.length){z++;i=0;f.classList.add('pause');setTimeout(w,1100)}
+    else setTimeout(w,sp.textContent===' '?30:(/[,.]/.test(sp.textContent)?260:70));
   })();
+}
+let tippUhr=null;
+function tippenPlanen(){
+  if(getippt||tippUhr)return;
+  tippUhr=setTimeout(tippen,klang?14000:900);
 }
 
 function stand(){
   const i=pf.getCurrentPageIndex(),n=pf.getPageCount(),hoch=pf.getOrientation()==='portrait';
-  for(let k=i-1;k<=i+1;k++){const p=seiten[k];if(!p)continue;p.classList.add('in');if(k===32&&(hoch?k===i:true))setTimeout(tippen,900)}
+  for(let k=i-1;k<=i+1;k++){const p=seiten[k];if(!p)continue;p.classList.add('in')}
+  {const vis=hoch?[i]:(i===0?[0]:[i,i+1]);if(wListe&&vis.some(k=>seiten[k]&&seiten[k].contains(wListe)))tippenPlanen()}
   document.querySelectorAll('.karte').forEach(k=>{if(seiten[3].classList.contains('in'))k.classList.add('in')});
   let name=seiten[i].dataset.name;
   if(!hoch&&i>0&&i<n-1&&seiten[i+1])name=seiten[i+1].dataset.name;
