@@ -45,6 +45,7 @@ label.l:first-child{margin-top:0}
 .tab[aria-selected=true]{background:#14223a;color:#fff;border-color:#14223a}
 .grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,440px);gap:20px;align-items:start}
 @media(max-width:860px){.grid{grid-template-columns:1fr}}
+@media(min-width:861px){.grid>.card:last-child{position:sticky;top:16px}}
 .card{background:#fff;border:1px solid var(--line);border-radius:20px;padding:20px;box-shadow:0 8px 24px rgba(20,34,58,.06)}
 .chips{display:flex;flex-wrap:wrap;gap:6px}
 .chip{border:1px solid var(--line);background:#fff;border-radius:99px;padding:6px 13px;font:700 14px "Nunito Sans",sans-serif;cursor:pointer;color:var(--ink);display:inline-flex;align-items:center;gap:6px}
@@ -78,10 +79,27 @@ label.l:first-child{margin-top:0}
 .mt img{width:100%;display:block}
 .mt b{display:block;font:700 15px/1.25 Fraunces,Georgia,serif;margin-top:6px;word-break:break-word}
 .mt.err{border-color:#f3b4b4;background:#fff6f6;color:var(--bad);font-weight:700;cursor:default;display:flex;align-items:center;justify-content:center;min-height:120px}
+.sub-l{display:block;font:800 12px "Nunito Sans",sans-serif;color:var(--mut);margin:10px 0 6px;text-transform:uppercase;letter-spacing:.04em}
+.fields{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.fields .full{grid-column:1/-1}
+@media(max-width:520px){.fields{grid-template-columns:1fr}}
+.chip.cust{position:relative}
+.chip.cust input{position:absolute;inset:0;opacity:0;width:100%;height:100%;cursor:pointer;border:0;padding:0}
+.dot.tr{background:repeating-conic-gradient(#d9dde3 0 25%,#fff 0 50%) 0 0/8px 8px!important}
+.ctx{width:110px!important;text-align:center;font-weight:800!important;padding:6px!important}
+.pv canvas.tr{background:repeating-conic-gradient(#eef0f3 0 25%,#fff 0 50%) 0 0/18px 18px}
+.amp{width:100%;max-width:380px;border-radius:12px;padding:9px 13px;font-size:14px;border:1px solid}
+.amp b{font-size:15px}
+.amp ul{margin:4px 0 0;padding-left:18px}
+.amp.l0{background:#eefaf3;border-color:#bfe8d1;color:#1d6b47}
+.amp.l1{background:#fff8e6;border-color:#f1d9a0;color:#7a5200}
+.amp.l2{background:#fff0f0;border-color:#f3b4b4;color:#a3262a}
+.sizes{display:flex;flex-wrap:wrap;gap:6px;align-items:center;justify-content:center;margin-top:4px}
+.sizes span{font:800 12px "Nunito Sans",sans-serif;color:var(--mut);text-transform:uppercase;letter-spacing:.04em}
 .toast{position:fixed;left:50%;bottom:28px;transform:translateX(-50%);background:#14223a;color:#fff;padding:12px 20px;border-radius:14px;font-weight:800;z-index:60;box-shadow:0 10px 30px rgba(0,0,0,.2)}
 /* Beamer-Ansicht */
 #big{position:fixed;inset:0;z-index:50;background:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2vh;cursor:zoom-out;padding:3vh}
-#big canvas{width:min(78vh,90vw);height:min(78vh,90vw)}
+#big canvas{width:auto;height:auto;max-width:90vw;max-height:78vh}
 #big .cap{font:700 clamp(26px,5vh,60px)/1.15 Fraunces,Georgia,serif;color:#14223a;text-align:center}
 #big .sub{font:700 clamp(14px,2vh,22px) "Nunito Sans",sans-serif;color:var(--mut);text-align:center;word-break:break-all;max-width:90vw}
 #big .close{position:absolute;top:16px;right:16px}
@@ -124,9 +142,28 @@ body:has(#big:not([hidden])) .lw-help-btn{display:none}
   <section id="one">
     <div class="grid">
       <div class="card">
-        <label class="l" for="txt">Link oder Text</label>
-        <textarea id="txt" placeholder="z. B. https://brian19jaeger79-del.github.io/academy/" spellcheck="false"></textarea>
+        <label class="l">Was soll der Code enthalten?</label>
+        <div class="chips" id="kinds"></div>
+
+        <div id="fTxt">
+          <label class="sub-l" for="txt" id="lTxt">Link</label>
+          <textarea id="txt" placeholder="z. B. https://brian19jaeger79-del.github.io/academy/" spellcheck="false"></textarea>
+        </div>
+        <div id="fWifi" class="fields" hidden>
+          <div><label class="sub-l" for="wssid">Netzname (SSID)</label><input type="text" id="wssid" autocomplete="off" spellcheck="false" placeholder="z. B. TSST-Gast"></div>
+          <div id="wpBox"><label class="sub-l" for="wpass">WLAN-Passwort</label><input type="text" id="wpass" autocomplete="off" spellcheck="false"></div>
+          <div class="full"><span class="sub-l">Verschlüsselung</span><div class="chips" id="wsec"></div></div>
+        </div>
+        <div id="fMail" class="fields" hidden>
+          <div class="full"><label class="sub-l" for="mto">An (E-Mail-Adresse)</label><input type="text" id="mto" autocomplete="off" spellcheck="false" placeholder="z. B. name@schule.de"></div>
+          <div class="full"><label class="sub-l" for="msub">Betreff (freiwillig)</label><input type="text" id="msub" maxlength="120"></div>
+          <div class="full"><label class="sub-l" for="mbody">Text (freiwillig)</label><textarea id="mbody" rows="3"></textarea></div>
+        </div>
         <div class="hint" id="hint">Tipp: Link aus der Adresszeile kopieren und hier einfügen.</div>
+
+        <label class="l" for="title">Überschrift über dem Code (freiwillig)</label>
+        <input type="text" id="title" placeholder="z. B. „Scan mich!“ oder „Station 3“" maxlength="50">
+        <div class="row" style="margin-top:8px"><span class="sub-l" style="margin:0">Schriftgröße</span><div class="chips" id="tsizes"></div></div>
 
         <label class="l" for="cap">Beschriftung unter dem Code (freiwillig)</label>
         <input type="text" id="cap" placeholder="z. B. „Escape Room – Team 1“ oder „Exit Ticket GI24a“" maxlength="80">
@@ -137,10 +174,25 @@ body:has(#big:not([hidden])) .lw-help-btn{display:none}
         <label class="l">Stil</label>
         <div class="chips" id="styles"></div>
 
+        <label class="l">Ecken („Augen“)</label>
+        <div class="chips" id="eyes"></div>
+        <span class="sub-l">Farbe der Ecken</span>
+        <div class="chips" id="eyecols"></div>
+
+        <label class="l">Hintergrund</label>
+        <div class="chips" id="bgs"></div>
+
+        <label class="l">Rahmen</label>
+        <div class="row">
+          <div class="chips" id="frames"></div>
+          <input type="text" id="banner" maxlength="22" aria-label="Text im Banner" style="width:170px" hidden>
+        </div>
+
         <label class="l">In der Mitte</label>
         <div class="row">
           <div class="chips" id="centers"></div>
           <input type="text" class="emo" id="emo" value="🚀" maxlength="4" aria-label="Emoji für die Mitte" hidden>
+          <input type="text" class="ctx" id="ctext" maxlength="6" aria-label="Text für die Mitte (höchstens 6 Zeichen)" hidden>
           <input type="file" id="img" accept="image/*" hidden>
         </div>
         <div class="hint" id="chint"></div>
@@ -148,6 +200,8 @@ body:has(#big:not([hidden])) .lw-help-btn{display:none}
 
       <div class="card">
         <div class="pv" id="pv"></div>
+        <div class="pv" id="ampBox" style="margin-top:10px"></div>
+        <div class="sizes"><span>Bildgröße (PNG)</span><div class="chips" id="sizes"></div></div>
         <div class="acts">
           <button class="btn go" id="bBig" disabled>🖥️ Groß am Beamer</button>
           <button class="btn p" id="bPng" disabled>⬇️ Als Bild (PNG)</button>
@@ -178,7 +232,7 @@ Exit Ticket | https://brian19jaeger79-del.github.io/exit-ticket/"></textarea>
         <span style="flex:1"></span>
         <button class="btn p" id="mPrint" disabled>🖨️ Druckblatt drucken</button>
       </div>
-      <div class="hint" id="mhint">Farbe und Stil werden aus „Ein Code“ übernommen. Ein Klick auf einen Code lädt ihn einzeln als Bild herunter.</div>
+      <div class="hint" id="mhint">Farbe, Stil, Ecken, Hintergrund, Rahmen und Mitte werden aus „Ein Code“ übernommen. Ein Klick auf einen Code lädt ihn einzeln als Bild herunter.</div>
     </div>
     <div class="mgrid" id="mgrid"></div>
   </section>
@@ -197,18 +251,36 @@ $("#back").href=HOME;$("#back").textContent="← "+HOMENAME;
 const toast=t=>{$$(".toast").forEach(x=>x.remove());const d=document.createElement("div");d.className="toast";d.textContent=t;document.body.append(d);setTimeout(()=>d.remove(),2800);};
 
 /* ================= Einstellungen ================= */
-const COLORS=[["#000000","Schwarz"],["#14223a","Nachtblau"],["#1f5fbf","Blau"],["#1f7a55","Grün"],["#6b3fc9","Lila"],["#b3261e","Rot"],["#8f6232","Bronze"]];
+// Farben: einfache Farbe "#rrggbb" oder Verlauf "g:#von:#bis"
+const SOLID=[["#000000","Schwarz"],["#14223a","Nachtblau"],["#1f5fbf","Blau"],["#1f7a55","Grün"],["#6b3fc9","Lila"],["#b3261e","Rot"],["#8f6232","Bronze"]];
+const COLORS=SOLID.concat([["g:#1f5fbf:#6b3fc9","Galaxie"],["g:#1f5fbf:#1f7a55","Meer"],["g:#b3261e:#6b3fc9","Abendrot"],["g:#14223a:#8f6232","Nacht & Bronze"]]);
 const STYLES=[["square","▪️ Klassisch"],["round","⚫ Rund"]];
-const CENTERS=[["none","Nichts"],["emoji","😀 Emoji"],["logo","🏫 TSST-Logo"],["image","🖼️ Eigenes Bild"]];
+const EYES=[["auto","Passend zum Stil"],["square","◼️ Eckig"],["round","⚪ Rund"],["leaf","🍃 Blatt"]];
+const EYECOLS=[["same","Wie der Code"]].concat(SOLID);
+const BGS=[["#ffffff","Weiß"],["transparent","Durchsichtig"],["#fdf6e3","Creme"],["#e8f1ff","Hellblau"],["#fff7cc","Hellgelb"],["#fdecef","Rosa"]];
+const FRAMES=[["none","Ohne"],["line","▢ Rahmen"],["scan","📱 Scan-mich-Banner"],["ticket","🎟️ Ticket"],["escape","🔐 Escape Room"]];
+const CENTERS=[["none","Nichts"],["emoji","😀 Emoji"],["text","🔤 Text"],["logo","🏫 TSST-Logo"],["image","🖼️ Eigenes Bild"]];
+const TSIZES=[["s","Klein"],["m","Mittel"],["l","Groß"]];
+const SIZES=[[600,"Klein · 600 px"],[1200,"Mittel · 1200 px"],[2400,"Groß · 2400 px"]];
+const KINDS=[["link","🔗 Link"],["text","💬 Text / Botschaft"],["wifi","📶 WLAN"],["mail","✉️ E-Mail"]];
+const WSEC=[["WPA","WPA/WPA2"],["WEP","WEP"],["nopass","Offen (ohne Passwort)"]];
 const PER=[[1,"1 groß"],[4,"4"],[6,"6"],[12,"12"]];
-const S=Object.assign({color:"#000000",style:"square",center:"none",emoji:"🚀",per:4},LW.load("qr-opts",{}));
+const S=Object.assign({color:"#000000",custom:"#2a6f97",style:"square",eyes:"auto",eyecol:"same",bg:"#ffffff",frame:"none",banner:"SCAN MICH!",center:"none",emoji:"🚀",ctext:"GI24a",tsize:"m",size:1200,kind:"link",wsec:"WPA",per:4},LW.load("qr-opts",{}));
+if(S.kind==="wifi")S.kind="link"; // WLAN-Daten werden nie gespeichert
 let IMG=null; // eigenes Bild (nur in dieser Sitzung)
 // Schullogo (Datei tsst-emblem.png im selben Ordner – zum Austauschen einfach ersetzen)
 const LOGO=new Image();
 LOGO.onload=()=>{try{const c=document.createElement("canvas");c.width=LOGO.width;c.height=LOGO.height;c.getContext("2d").drawImage(LOGO,0,0);LOGO._url=c.toDataURL("image/png");}catch(e){}LOGO._ok=true;update();renderMulti();};
 LOGO.src="tsst-emblem.png";
 const centerImg=o=>o.center==="image"?IMG:o.center==="logo"?LOGO:null;
-const saveOpts=()=>LW.save("qr-opts",{color:S.color,style:S.style,center:S.center==="image"?"none":S.center,emoji:S.emoji,per:S.per});
+const saveOpts=()=>{const o=Object.assign({},S);if(o.center==="image")o.center="none";if(o.kind==="wifi")o.kind="link";LW.save("qr-opts",o);};
+
+/* ================= Farben ================= */
+const stops=v=>v&&v.startsWith("g:")?v.slice(2).split(":"):[v];
+const cssCol=v=>{const s=stops(v);return s.length>1?`linear-gradient(135deg,${s[0]},${s[1]})`:s[0];};
+function paint(c,v,x0,y0,x1,y1){const s=stops(v);if(s.length<2)return s[0];const g=c.createLinearGradient(x0,y0,x1,y1);g.addColorStop(0,s[0]);g.addColorStop(1,s[1]);return g;}
+function lum(h){h=h.replace("#","");if(h.length===3)h=h.replace(/./g,"$&$&");const v=[0,2,4].map(i=>{const c=parseInt(h.substr(i,2),16)/255;return c<=.03928?c/12.92:Math.pow((c+.055)/1.055,2.4);});return .2126*v[0]+.7152*v[1]+.0722*v[2];}
+const contrast=(a,b)=>{const x=lum(a),y=lum(b);return(Math.max(x,y)+.05)/(Math.min(x,y)+.05);};
 
 /* ================= QR-Matrix ================= */
 // Text als UTF-8 kodieren, damit auch Umlaute (ä, ö, ü, ß) und Emojis richtig ankommen
@@ -220,151 +292,305 @@ function matrix(text,strong){
 }
 const isFinder=(m,y,x)=>(y<7&&x<7)||(y<7&&x>=m.n-7)||(y>=m.n-7&&x<7);
 
+/* ---------- Formen ---------- */
+const f3=v=>+v.toFixed(3);
+// abgerundetes Rechteck als SVG-Pfad, Radien je Ecke [oben-links, oben-rechts, unten-rechts, unten-links]
+function rrp(x,y,w,h,r){const m=Math.min(w,h)/2;const[a,b,c,d]=r.map(v=>Math.max(0,Math.min(v,m)));
+  return`M${f3(x+a)} ${f3(y)}H${f3(x+w-b)}A${f3(b)} ${f3(b)} 0 0 1 ${f3(x+w)} ${f3(y+b)}V${f3(y+h-c)}A${f3(c)} ${f3(c)} 0 0 1 ${f3(x+w-c)} ${f3(y+h)}H${f3(x+d)}A${f3(d)} ${f3(d)} 0 0 1 ${f3(x)} ${f3(y+h-d)}V${f3(y+a)}A${f3(a)} ${f3(a)} 0 0 1 ${f3(x+a)} ${f3(y)}Z`;}
+const R4=r=>[r,r,r,r];
+const EYER={square:[0,0,0],soft:[.9,.5,.35],round:[3.5,2.5,1.5],leaf:[2.2,1.5,.9]};
+const eyeKind=o=>o.eyes==="auto"||!o.eyes?(o.style==="round"?"soft":"square"):o.eyes;
+function eyePaths(m,o){const k=eyeKind(o),r=EYER[k],Q=4;let ring="",dot="";
+  const cr=R=>k==="leaf"?[R,.3,R,.3]:R4(R);
+  [[0,0],[0,m.n-7],[m.n-7,0]].forEach(([fy,fx])=>{const X=fx+Q,Y=fy+Q;ring+=rrp(X,Y,7,7,cr(r[0]))+rrp(X+1,Y+1,5,5,cr(r[1]));dot+=rrp(X+2,Y+2,3,3,cr(r[2]));});
+  return{ring,dot};}
+// freigehaltener Bereich in der Mitte (in Modulen)
+function cbox(m,o){if(o.center==="none")return null;const n=m.n;let w,h;
+  if(o.center==="text"){const L=[...(o.ctext||"")].length;h=Math.ceil(n*.18)|1;w=L<=2?Math.ceil(n*.24)|1:Math.min(Math.ceil(n*(.08+.06*L))|1,Math.ceil(n*.32)|1);w=Math.max(w,h);if(L<=2)h=w;}
+  else w=h=Math.ceil(n*.24)|1;
+  return{x:Math.floor((n-w)/2),y:Math.floor((n-h)/2),w,h};}
+const FC=document.createElement("canvas").getContext("2d");
+function fit(t,maxW,fs,wt,fam){fs=Math.max(8,Math.round(fs));FC.font=`${wt} ${fs}px ${fam}`;while(FC.measureText(t).width>maxW&&fs>8){fs--;FC.font=`${wt} ${fs}px ${fam}`;}return fs;}
+const SERIF="Fraunces, Georgia, serif",SANS="'Nunito Sans', system-ui, sans-serif",EMOJI="'Apple Color Emoji','Segoe UI Emoji','Noto Color Emoji',sans-serif";
+
+/* ---------- Aufteilung des Bildes ---------- */
+function lay(m,o){
+  const px=o.px,Q=4,tot=m.n+Q*2,u=px/tot,fr=o.frame||"none";
+  const pad=fr==="none"?0:Math.round(px*.05),ins=Math.round(pad*.35);
+  const br=fr==="escape"?Math.round(px*.06):0;
+  const top=ins+br;
+  const tH=o.title?Math.round(px*{s:.09,m:.13,l:.18}[o.tsize||"m"]):0;
+  const ov=tH?Math.round(u*2.2):0;
+  const ox=pad,oy=(fr==="none"?0:top+(pad-ins))+(br?Math.round(br*.75):0)+tH-ov;
+  const cH=o.caption?Math.round(px*.13):0;
+  const bH=fr==="scan"?Math.round(px*.16):0;
+  let H=oy+px+cH;if(fr==="scan")H+=bH+ins;else if(fr!=="none")H+=pad;
+  return{px,Q,u,fr,pad,ins,br,top,tH,ox,oy,cH,bH,W:px+2*pad,H,ty:oy+ov-tH*.45,cy:oy+px+cH*.32,bt:oy+px+cH};
+}
+const frameGeo=L=>({x:L.ins,y:L.top,w:L.W-2*L.ins,h:L.H-L.ins-L.top,r:L.px*.06});
+
 /* ---------- auf ein Canvas zeichnen ---------- */
-function rr(c,x,y,w,h,r){c.beginPath();c.moveTo(x+r,y);c.arcTo(x+w,y,x+w,y+h,r);c.arcTo(x+w,y+h,x,y+h,r);c.arcTo(x,y+h,x,y,r);c.arcTo(x,y,x+w,y,r);c.closePath();}
+function drawFrame(c,L,o,tr){
+  const g=frameGeo(L),fp=paint(c,o.color,0,0,L.W,L.H),P=new Path2D(rrp(g.x,g.y,g.w,g.h,R4(g.r)));
+  c.save();c.strokeStyle=fp;c.fillStyle=fp;c.lineJoin="round";
+  if(L.fr==="line"){c.lineWidth=L.px*.018;c.stroke(P);}
+  else if(L.fr==="scan"){
+    c.save();c.clip(P);c.fillRect(0,L.bt,L.W,L.H);c.restore();c.lineWidth=L.px*.022;c.stroke(P);
+    const t=o.banner||"SCAN MICH!",fs=fit(t,g.w*.84,L.bH*.5,"800",SANS);
+    c.fillStyle="#fff";c.font=`800 ${fs}px ${SANS}`;c.textAlign="center";c.textBaseline="middle";c.fillText(t,L.W/2,L.bt+(L.H-L.ins-L.bt)/2);
+  }else if(L.fr==="ticket"){
+    const lw=L.px*.014,ny=g.y+g.h/2,rn=L.px*.045;
+    c.lineWidth=lw;c.setLineDash([L.px*.035,L.px*.02]);c.stroke(P);c.setLineDash([]);
+    [g.x,g.x+g.w].forEach((nx,i)=>{
+      c.save();c.beginPath();c.arc(nx,ny,rn+lw,0,Math.PI*2);
+      if(tr){c.globalCompositeOperation="destination-out";c.fill();}else{c.fillStyle=o.bg;c.fill();}
+      c.restore();c.beginPath();i?c.arc(nx,ny,rn,Math.PI/2,Math.PI*1.5):c.arc(nx,ny,rn,-Math.PI/2,Math.PI/2);c.lineWidth=lw;c.stroke();});
+  }else if(L.fr==="escape"){
+    const sw=L.px*.02,i2=sw*2.2;c.lineWidth=sw;c.stroke(P);
+    c.lineWidth=sw*.35;c.stroke(new Path2D(rrp(g.x+i2,g.y+i2,g.w-2*i2,g.h-2*i2,R4(Math.max(2,g.r-i2)))));
+    const rv=L.px*.009,d=i2+L.px*.032;
+    [[g.x+d,g.y+d],[g.x+g.w-d,g.y+d],[g.x+d,g.y+g.h-d],[g.x+g.w-d,g.y+g.h-d]].forEach(([x,y])=>{c.beginPath();c.arc(x,y,rv,0,Math.PI*2);c.fill();});
+    c.beginPath();c.arc(L.W/2,L.top,L.br,0,Math.PI*2);c.fill();c.lineWidth=L.br*.14;c.strokeStyle="#fff";c.stroke();
+    c.font=Math.round(L.br*1.0)+"px "+EMOJI;c.textAlign="center";c.textBaseline="middle";c.fillText("🔐",L.W/2,L.top+L.br*.06);
+  }
+  c.restore();
+}
 function draw(cv,m,o){
-  const Q=4,tot=m.n+Q*2,px=o.px,cap=o.caption||"";
-  const capH=cap?Math.round(px*.13):0;
-  cv.width=px;cv.height=px+capH;
-  const c=cv.getContext("2d"),u=px/tot;
-  c.fillStyle="#fff";c.fillRect(0,0,cv.width,cv.height);
-  c.fillStyle=o.color;
+  const L=lay(m,o),{Q,u,W,H,ox,oy}=L,n=m.n;
+  cv.width=W;cv.height=H;
+  const c=cv.getContext("2d"),tr=o.bg==="transparent",bgc=tr?"#fff":o.bg;
+  c.clearRect(0,0,W,H);if(!tr){c.fillStyle=o.bg;c.fillRect(0,0,W,H);}
+  if(L.fr!=="none")drawFrame(c,L,o,tr);
   // Bereich in der Mitte freihalten
-  const cw=o.center!=="none"?Math.ceil(m.n*.24)|1:0,c0=Math.floor((m.n-cw)/2);
-  const covered=(y,x)=>cw&&y>=c0-1&&y<c0+cw+1&&x>=c0-1&&x<c0+cw+1;
-  for(let y=0;y<m.n;y++)for(let x=0;x<m.n;x++){
-    if(!m.d(y,x)||covered(y,x))continue;
-    if(o.style==="round"){
-      if(isFinder(m,y,x))continue;
-      c.beginPath();c.arc((x+Q+.5)*u,(y+Q+.5)*u,u*.46,0,Math.PI*2);c.fill();
-    }else c.fillRect(Math.floor((x+Q)*u),Math.floor((y+Q)*u),Math.ceil(u),Math.ceil(u));
+  const cb=cbox(m,o),covered=(y,x)=>cb&&y>=cb.y-1&&y<cb.y+cb.h+1&&x>=cb.x-1&&x<cb.x+cb.w+1;
+  c.fillStyle=paint(c,o.color,ox+Q*u,oy+Q*u,ox+(Q+n)*u,oy+(Q+n)*u);
+  for(let y=0;y<n;y++)for(let x=0;x<n;x++){
+    if(!m.d(y,x)||covered(y,x)||isFinder(m,y,x))continue;
+    if(o.style==="round"){c.beginPath();c.arc(ox+(x+Q+.5)*u,oy+(y+Q+.5)*u,u*.46,0,Math.PI*2);c.fill();}
+    else c.fillRect(Math.floor(ox+(x+Q)*u),Math.floor(oy+(y+Q)*u),Math.ceil(u),Math.ceil(u));
   }
-  if(o.style==="round"){
-    [[0,0],[0,m.n-7],[m.n-7,0]].forEach(([fy,fx])=>{
-      const X=(fx+Q)*u,Y=(fy+Q)*u;
-      rr(c,X,Y,7*u,7*u,.9*u);c.fill();
-      c.fillStyle="#fff";rr(c,X+u,Y+u,5*u,5*u,.5*u);c.fill();
-      c.fillStyle=o.color;rr(c,X+2*u,Y+2*u,3*u,3*u,.35*u);c.fill();
-    });
+  // die drei großen Ecken
+  const E=eyePaths(m,o);
+  c.save();c.translate(ox,oy);c.scale(u,u);
+  c.fillStyle=o.eyecol&&o.eyecol!=="same"?o.eyecol:paint(c,o.color,Q,Q,Q+n,Q+n);
+  c.fill(new Path2D(E.ring),"evenodd");c.fill(new Path2D(E.dot));
+  if(cb){c.fillStyle=bgc;c.fill(new Path2D(rrp(cb.x+Q-.3,cb.y+Q-.3,cb.w+.6,cb.h+.6,R4(1.4))));}
+  c.restore();
+  if(cb){
+    const X=ox+(cb.x+Q)*u,Y=oy+(cb.y+Q)*u,BW=cb.w*u,BH=cb.h*u,CI=centerImg(o);
+    if(CI){const s=Math.min(CI.width,CI.height),p=u*.5;
+      c.save();c.clip(new Path2D(rrp(X+p,Y+p,BW-p*2,BH-p*2,R4(u))));
+      c.drawImage(CI,(CI.width-s)/2,(CI.height-s)/2,s,s,X+p,Y+p,BW-p*2,BH-p*2);c.restore();}
+    else if(o.center==="emoji"){c.font=Math.round(BW*.78)+"px "+EMOJI;c.textAlign="center";c.textBaseline="middle";c.fillStyle="#000";c.fillText(o.emoji||"🚀",X+BW/2,Y+BH/2+BH*.05);}
+    else if(o.center==="text"){const fs=fit(o.ctext,BW*.86,BH*.72,"800",SANS);
+      c.font=`800 ${fs}px ${SANS}`;c.textAlign="center";c.textBaseline="middle";c.fillStyle=paint(c,o.color,X,Y,X+BW,Y+BH);c.fillText(o.ctext,X+BW/2,Y+BH/2+fs*.04);}
   }
-  if(cw){
-    const X=(c0+Q)*u,W=cw*u;
-    c.fillStyle="#fff";rr(c,X-u*.3,X-u*.3,W+u*.6,W+u*.6,u*1.4);c.fill();
-    const CI=centerImg(o);
-    if(CI){
-      const s=Math.min(CI.width,CI.height),pad=u*.5;
-      c.save();rr(c,X+pad,X+pad,W-pad*2,W-pad*2,u);c.clip();
-      c.drawImage(CI,(CI.width-s)/2,(CI.height-s)/2,s,s,X+pad,X+pad,W-pad*2,W-pad*2);c.restore();
-    }else if(o.center==="emoji"){
-      c.font=Math.round(W*.78)+"px 'Apple Color Emoji','Segoe UI Emoji','Noto Color Emoji',sans-serif";
-      c.textAlign="center";c.textBaseline="middle";c.fillText(o.emoji||"🚀",X+W/2,X+W/2+W*.05);
-    }
+  if(o.title){
+    const fs=fit(o.title,W*(L.fr==="escape"?.8:.9),L.tH*.72,"700",SERIF);
+    c.font=`700 ${fs}px ${SERIF}`;c.textAlign="center";c.textBaseline="middle";
+    c.fillStyle=paint(c,o.color,W*.1,0,W*.9,0);c.fillText(o.title,W/2,L.ty);
   }
-  if(cap){
-    c.fillStyle="#14223a";c.textAlign="center";c.textBaseline="middle";
-    let fs=Math.round(capH*.62);c.font="700 "+fs+"px Fraunces, Georgia, serif";
-    while(c.measureText(cap).width>px*.92&&fs>10){fs--;c.font="700 "+fs+"px Fraunces, Georgia, serif";}
-    c.fillText(cap,px/2,px+capH*.32);
+  if(o.caption){
+    const fs=fit(o.caption,L.px*.92,L.cH*.62,"700",SERIF);
+    c.fillStyle="#14223a";c.textAlign="center";c.textBaseline="middle";c.font=`700 ${fs}px ${SERIF}`;
+    c.fillText(o.caption,W/2,L.cy);
   }
+  if(tr)cv.classList.add("tr");
   return cv;
 }
 /* ---------- als SVG ---------- */
 function svg(m,o){
-  const Q=4,tot=m.n+Q*2;let p="",dots="";
-  const cw=o.center!=="none"?Math.ceil(m.n*.24)|1:0,c0=Math.floor((m.n-cw)/2);
-  const covered=(y,x)=>cw&&y>=c0-1&&y<c0+cw+1&&x>=c0-1&&x<c0+cw+1;
-  for(let y=0;y<m.n;y++)for(let x=0;x<m.n;x++){
-    if(!m.d(y,x)||covered(y,x))continue;
-    if(o.style==="round"){if(!isFinder(m,y,x))dots+=`<circle cx="${x+Q+.5}" cy="${y+Q+.5}" r=".46"/>`;}
-    else p+=`M${x+Q},${y+Q}h1v1h-1z`;
+  const L=lay(m,Object.assign({},o,{px:1000})),{Q,u,W,H,ox,oy}=L,n=m.n,tr=o.bg==="transparent",bgc=tr?"#fff":o.bg;
+  let defs="",out="";
+  const gd=(id,v,x0,y0,x1,y1)=>{const s=stops(v);if(s.length<2)return s[0];defs+=`<linearGradient id="${id}" gradientUnits="userSpaceOnUse" x1="${f3(x0)}" y1="${f3(y0)}" x2="${f3(x1)}" y2="${f3(y1)}"><stop offset="0" stop-color="${s[0]}"/><stop offset="1" stop-color="${s[1]}"/></linearGradient>`;return`url(#${id})`;};
+  const T=(x,y,fs,wt,fam,fill,txt)=>`<text x="${f3(x)}" y="${f3(y)}" font-family="${fam.replace(/"/g,"'")}" font-weight="${wt}" font-size="${f3(fs)}" fill="${fill}" text-anchor="middle" dominant-baseline="central">${esc(txt)}</text>`;
+  if(!tr)out+=`<rect width="${W}" height="${H}" fill="${o.bg}"/>`;
+  if(L.fr!=="none"){
+    const g=frameGeo(L),fp=gd("fg",o.color,0,0,W,H),P=rrp(g.x,g.y,g.w,g.h,R4(g.r));
+    if(L.fr==="line")out+=`<path d="${P}" fill="none" stroke="${fp}" stroke-width="${f3(L.px*.018)}"/>`;
+    else if(L.fr==="scan"){defs+=`<clipPath id="fc"><path d="${P}"/></clipPath>`;
+      const t=o.banner||"SCAN MICH!";
+      out+=`<rect x="0" y="${f3(L.bt)}" width="${W}" height="${f3(H-L.bt)}" fill="${fp}" clip-path="url(#fc)"/><path d="${P}" fill="none" stroke="${fp}" stroke-width="${f3(L.px*.022)}"/>`+T(W/2,L.bt+(H-L.ins-L.bt)/2,fit(t,g.w*.84,L.bH*.5,"800",SANS),800,SANS,"#fff",t);}
+    else if(L.fr==="ticket"){const lw=L.px*.014,ny=g.y+g.h/2,rn=L.px*.045;
+      defs+=`<mask id="tm"><rect width="${W}" height="${H}" fill="#fff"/><circle cx="${f3(g.x)}" cy="${f3(ny)}" r="${f3(rn+lw)}" fill="#000"/><circle cx="${f3(g.x+g.w)}" cy="${f3(ny)}" r="${f3(rn+lw)}" fill="#000"/></mask>`;
+      out+=`<path d="${P}" fill="none" stroke="${fp}" stroke-width="${f3(lw)}" stroke-dasharray="${f3(L.px*.035)} ${f3(L.px*.02)}" mask="url(#tm)"/>`+
+        `<path d="M${f3(g.x)} ${f3(ny-rn)}A${f3(rn)} ${f3(rn)} 0 0 1 ${f3(g.x)} ${f3(ny+rn)}M${f3(g.x+g.w)} ${f3(ny-rn)}A${f3(rn)} ${f3(rn)} 0 0 0 ${f3(g.x+g.w)} ${f3(ny+rn)}" fill="none" stroke="${fp}" stroke-width="${f3(lw)}"/>`;}
+    else if(L.fr==="escape"){const sw=L.px*.02,i2=sw*2.2,rv=L.px*.009,d=i2+L.px*.032;
+      out+=`<path d="${P}" fill="none" stroke="${fp}" stroke-width="${f3(sw)}"/><path d="${rrp(g.x+i2,g.y+i2,g.w-2*i2,g.h-2*i2,R4(Math.max(2,g.r-i2)))}" fill="none" stroke="${fp}" stroke-width="${f3(sw*.35)}"/>`;
+      [[g.x+d,g.y+d],[g.x+g.w-d,g.y+d],[g.x+d,g.y+g.h-d],[g.x+g.w-d,g.y+g.h-d]].forEach(([x,y])=>out+=`<circle cx="${f3(x)}" cy="${f3(y)}" r="${f3(rv)}" fill="${fp}"/>`);
+      out+=`<circle cx="${W/2}" cy="${L.top}" r="${L.br}" fill="${fp}" stroke="#fff" stroke-width="${f3(L.br*.14)}"/>`+T(W/2,L.top+L.br*.06,L.br,400,EMOJI,"#000","🔐");}
   }
-  let f="";
-  if(o.style==="round")[[0,0],[0,m.n-7],[m.n-7,0]].forEach(([fy,fx])=>{const X=fx+Q,Y=fy+Q;
-    f+=`<rect x="${X}" y="${Y}" width="7" height="7" rx=".9"/><rect x="${X+1}" y="${Y+1}" width="5" height="5" rx=".5" fill="#fff"/><rect x="${X+2}" y="${Y+2}" width="3" height="3" rx=".35"/>`;});
-  let mid="";
-  if(cw){const X=c0+Q;mid=`<rect x="${X-.3}" y="${X-.3}" width="${cw+.6}" height="${cw+.6}" rx="1.4" fill="#fff"/>`;
-    const CI=centerImg(o);
-    if(CI&&CI._url)mid+=`<image href="${CI._url}" x="${X+.5}" y="${X+.5}" width="${cw-1}" height="${cw-1}" preserveAspectRatio="xMidYMid slice"/>`;
-    else if(o.center==="emoji")mid+=`<text x="${X+cw/2}" y="${X+cw/2}" font-size="${cw*.78}" text-anchor="middle" dominant-baseline="central">${esc(o.emoji||"🚀")}</text>`;}
-  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${tot} ${tot}" width="1024" height="1024"${o.style==="round"?"":' shape-rendering="crispEdges"'}><rect width="${tot}" height="${tot}" fill="#fff"/><g fill="${o.color}">${p?`<path d="${p}"/>`:""}${dots}${f}</g>${mid}</svg>`;
+  const mf=gd("mg",o.color,Q,Q,Q+n,Q+n),ef=o.eyecol&&o.eyecol!=="same"?o.eyecol:mf;
+  const cb=cbox(m,o),covered=(y,x)=>cb&&y>=cb.y-1&&y<cb.y+cb.h+1&&x>=cb.x-1&&x<cb.x+cb.w+1;
+  let p="",dots="";
+  for(let y=0;y<n;y++)for(let x=0;x<n;x++){
+    if(!m.d(y,x)||covered(y,x)||isFinder(m,y,x))continue;
+    if(o.style==="round")dots+=`<circle cx="${x+Q+.5}" cy="${y+Q+.5}" r=".46"/>`;else p+=`M${x+Q},${y+Q}h1v1h-1z`;
+  }
+  const E=eyePaths(m,o);
+  let g=`<g transform="translate(${f3(ox)} ${f3(oy)}) scale(${f3(u)})">`;
+  if(p)g+=`<path d="${p}" fill="${mf}" shape-rendering="crispEdges"/>`;
+  if(dots)g+=`<g fill="${mf}">${dots}</g>`;
+  g+=`<path d="${E.ring}" fill-rule="evenodd" fill="${ef}"/><path d="${E.dot}" fill="${ef}"/>`;
+  if(cb){const X=cb.x+Q,Y=cb.y+Q,CI=centerImg(o);
+    g+=`<path d="${rrp(X-.3,Y-.3,cb.w+.6,cb.h+.6,R4(1.4))}" fill="${bgc}"/>`;
+    if(CI&&CI._url)g+=`<image href="${CI._url}" x="${X+.5}" y="${Y+.5}" width="${cb.w-1}" height="${cb.h-1}" preserveAspectRatio="xMidYMid slice"/>`;
+    else if(o.center==="emoji")g+=T(X+cb.w/2,Y+cb.h/2,cb.w*.78,400,EMOJI,"#000",o.emoji||"🚀");
+    else if(o.center==="text"){const fs=fit(o.ctext,cb.w*u*.86,cb.h*u*.72,"800",SANS)/u;g+=T(X+cb.w/2,Y+cb.h/2,fs,800,SANS,gd("cg",o.color,X,Y,X+cb.w,Y+cb.h),o.ctext);}
+  }
+  out+=g+"</g>";
+  if(o.title)out+=T(W/2,L.ty,fit(o.title,W*(L.fr==="escape"?.8:.9),L.tH*.72,"700",SERIF),700,SERIF,gd("tg",o.color,W*.1,0,W*.9,0),o.title);
+  if(o.caption)out+=T(W/2,L.cy,fit(o.caption,L.px*.92,L.cH*.62,"700",SERIF),700,SERIF,"#14223a",o.caption);
+  return`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" width="${Math.round(W*1.2)}" height="${Math.round(H*1.2)}">${defs?`<defs>${defs}</defs>`:""}${out}</svg>`;
+}
+
+/* ================= Lesbarkeits-Ampel ================= */
+function check(o,t){
+  let lvl=0;const N=[],up=l=>lvl=Math.max(lvl,l);
+  const bgc=o.bg==="transparent"?"#ffffff":o.bg;
+  const cols=stops(o.color).concat(o.eyecol&&o.eyecol!=="same"?[o.eyecol]:[]);
+  if(cols.some(c=>lum(c)>lum(bgc))){up(2);N.push("Der Code muss dunkler sein als der Hintergrund – sonst erkennen ihn viele Handys nicht.");}
+  else{const k=Math.min(...cols.map(c=>contrast(c,bgc)));
+    if(k<3){up(2);N.push("Zu wenig Kontrast zwischen Code und Hintergrund – bitte eine dunklere Farbe wählen.");}
+    else if(k<4.5){up(1);N.push("Der Kontrast ist eher knapp – eine dunklere Farbe ist sicherer.");}}
+  if(o.bg==="transparent"){up(1);N.push("Durchsichtig: nur auf hellem Untergrund einsetzen (nicht auf dunklen Folien oder Fotos).");}
+  if(t.length>800){up(1);N.push("Sehr viel Inhalt → sehr feines Muster. Groß drucken oder am Beamer zeigen.");}
+  else if(t.length>300){up(1);N.push("Langer Inhalt → feines Muster. Lieber nicht zu klein drucken.");}
+  if(o.center!=="none"){if(t.length>500){up(1);N.push("Viel Inhalt und dazu etwas in der Mitte – ohne Mitte liest er sich sicherer.");}
+    else N.push("Die Mitte verdeckt einen Teil – die stärkste Fehlerkorrektur gleicht das aus.");}
+  const head=["🟢 Sehr gut lesbar","🟡 Lesbar – bitte einmal mit dem Handy testen","🔴 Schwer lesbar"][lvl];
+  return`<div class="amp l${lvl}" role="status"><b>${head}</b>${N.length?`<ul>${N.map(x=>`<li>${x}</li>`).join("")}</ul>`:""}</div>`;
 }
 
 /* ================= Hilfen ================= */
-const opts=extra=>Object.assign({color:S.color,style:S.style,center:(S.center==="image"&&!IMG)||(S.center==="logo"&&!LOGO._ok)?"none":S.center,emoji:S.emoji},extra||{});
+const opts=extra=>{let ce=S.center;const ct=(S.ctext||"").trim();
+  if((ce==="image"&&!IMG)||(ce==="logo"&&!LOGO._ok)||(ce==="text"&&!ct))ce="none";
+  return Object.assign({color:S.color,style:S.style,eyes:S.eyes,eyecol:S.eyecol,bg:S.bg,frame:S.frame,banner:(S.banner||"").trim()||"SCAN MICH!",center:ce,emoji:S.emoji,ctext:ct,tsize:S.tsize},extra||{});};
 function fix(t){t=t.trim();if(/^(www\.)?[a-z0-9-]+(\.[a-z0-9-]+)+(\/\S*)?$/i.test(t)&&!/\s/.test(t))return"https://"+t;return t;}
 const short=t=>t.replace(/^https?:\/\//,"").replace(/\/$/,"");
 const fname=(cap,t)=>"QR-"+((cap||short(t)).replace(/[^\p{L}\p{N} _-]+/gu," ").trim().replace(/\s+/g,"-").slice(0,50)||"Code");
 function download(href,name){const a=document.createElement("a");a.href=href;a.download=name;document.body.append(a);a.click();a.remove();}
-function pngUrl(m,o){return draw(document.createElement("canvas"),m,Object.assign({px:1200},o)).toDataURL("image/png");}
+function pngUrl(m,o){return draw(document.createElement("canvas"),m,Object.assign({px:S.size},o)).toDataURL("image/png");}
 function tryMatrix(t,strong){try{return matrix(t,strong);}catch(e){return null;}}
 
-/* ================= Ein Code ================= */
-let CUR=null; // {t, cap, m}
-function chips(box,list,key,after){
-  box.innerHTML=list.map(([v,l])=>`<button type="button" class="chip" data-v="${v}" aria-pressed="${String(S[key])===String(v)}">${key==="color"?`<span class="dot" style="background:${v}"></span>`:""}${l}</button>`).join("");
-  $$(".chip",box).forEach(b=>b.onclick=()=>{S[key]=key==="per"?+b.dataset.v:b.dataset.v;$$(".chip",box).forEach(x=>x.setAttribute("aria-pressed",x===b));saveOpts();after&&after();});
+/* ================= Inhalt ================= */
+const wesc=v=>v.replace(/([\\;,:"])/g,"\\$1");
+function content(){
+  const k=S.kind;
+  if(k==="link")return fix($("#txt").value);
+  if(k==="text")return $("#txt").value.trim();
+  if(k==="wifi"){const s=$("#wssid").value.trim();if(!s)return"";return`WIFI:T:${S.wsec};S:${wesc(s)};${S.wsec==="nopass"?"":`P:${wesc($("#wpass").value)};`};`;}
+  if(k==="mail"){const to=$("#mto").value.trim();if(!to)return"";const q=[],su=$("#msub").value.trim(),bo=$("#mbody").value.trim();
+    if(su)q.push("subject="+encodeURIComponent(su));if(bo)q.push("body="+encodeURIComponent(bo));return"mailto:"+to+(q.length?"?"+q.join("&"):"");}
+  return"";
 }
+function showKind(){
+  const k=S.kind;$("#fTxt").hidden=!(k==="link"||k==="text");$("#fWifi").hidden=k!=="wifi";$("#fMail").hidden=k!=="mail";
+  $("#lTxt").textContent=k==="text"?"Text oder geheime Botschaft":"Link";
+  $("#txt").placeholder=k==="text"?"z. B. „Das nächste Schloss öffnet sich mit der Jahreszahl auf dem Plakat im Flur.“":"z. B. https://brian19jaeger79-del.github.io/academy/";
+  $("#wpBox").hidden=S.wsec==="nopass";
+}
+
+/* ================= Ein Code ================= */
+let CUR=null; // {t, cap, h, m}
+function chips(box,list,key,after,dot){
+  const num=typeof list[0][0]==="number";
+  box.innerHTML=list.map(([v,l])=>`<button type="button" class="chip" data-v="${v}" aria-pressed="${String(S[key])===String(v)}">${dot?dot(v):""}${l}</button>`).join("");
+  $$("button.chip",box).forEach(b=>b.onclick=()=>{S[key]=num?+b.dataset.v:b.dataset.v;$$(".chip",box).forEach(x=>x.setAttribute("aria-pressed",x===b));saveOpts();after&&after();});
+}
+const press=(box,v)=>$$(".chip",box).forEach(x=>x.setAttribute("aria-pressed",x.dataset.v===String(v)));
+const colDot=v=>`<span class="dot" style="background:${cssCol(v)}"></span>`;
+const ALL_BTNS=["#bBig","#bPng","#bCopy","#bSvg","#bPrint"];
 function update(){
-  const raw=$("#txt").value,t=fix(raw),cap=$("#cap").value.trim(),h=$("#hint"),pv=$("#pv");
-  const on=!!t;["#bBig","#bPng","#bCopy","#bSvg","#bPrint"].forEach(s=>$(s).disabled=true);
-  h.className="hint";
-  $("#emo").hidden=S.center!=="emoji";
-  $("#chint").textContent=S.center==="logo"&&!LOGO._ok?"Das Logo wird geladen …":S.center==="image"&&!IMG?"Bitte ein Bild auswählen (z. B. Schullogo) – es bleibt auf diesem Gerät.":S.center!=="none"?"Mit Bild in der Mitte nutzt der Code die stärkste Fehlerkorrektur – er bleibt trotzdem gut lesbar. Vor dem Einsatz einmal mit dem Handy testen.":"";
-  if(!on){CUR=null;pv.innerHTML=`<div class="empty">Hier erscheint dein QR-Code,<br>sobald du links etwas einfügst.</div>`;h.textContent="Tipp: Link aus der Adresszeile kopieren und hier einfügen.";return;}
+  const t=content(),cap=$("#cap").value.trim(),title=$("#title").value.trim(),h=$("#hint"),pv=$("#pv"),k=S.kind;
+  ALL_BTNS.forEach(s=>$(s).disabled=true);
+  h.className="hint";$("#ampBox").innerHTML="";
+  $("#emo").hidden=S.center!=="emoji";$("#ctext").hidden=S.center!=="text";$("#banner").hidden=S.frame!=="scan";
+  $("#chint").textContent=S.center==="logo"&&!LOGO._ok?"Das Logo wird geladen …":S.center==="image"&&!IMG?"Bitte ein Bild auswählen (z. B. Schullogo) – es bleibt auf diesem Gerät."
+    :S.center==="text"?"Kurzer Text, höchstens 6 Zeichen – z. B. „GI24a“, „#3“ oder „TSST“. Der Code nutzt dann die stärkste Fehlerkorrektur."
+    :S.center!=="none"?"Mit Bild in der Mitte nutzt der Code die stärkste Fehlerkorrektur – er bleibt trotzdem gut lesbar. Vor dem Einsatz einmal mit dem Handy testen.":"";
+  if(!t){CUR=null;
+    pv.innerHTML=`<div class="empty">${k==="wifi"?"Netzname eingeben –<br>dann erscheint der WLAN-Code.":k==="mail"?"E-Mail-Adresse eingeben –<br>dann erscheint der Code.":"Hier erscheint dein QR-Code,<br>sobald du links etwas einfügst."}</div>`;
+    h.textContent=k==="link"?"Tipp: Link aus der Adresszeile kopieren und hier einfügen.":k==="text"?"Beim Scannen erscheint einfach dieser Text – ideal für Hinweise im Escape Room.":k==="wifi"?"Lernende scannen den Code und sind ohne Abtippen im WLAN. Die WLAN-Daten werden nirgends gespeichert.":"Beim Scannen öffnet sich eine fertige E-Mail – z. B. für Abgaben oder Rückmeldungen.";
+    return;}
   const m=tryMatrix(t,opts().center!=="none");
-  if(!m){CUR=null;pv.innerHTML=`<div class="empty">Zu lang für einen QR-Code.<br>Bitte kürzer fassen.</div>`;h.className="hint bad";h.textContent="Der Text ist zu lang (QR-Codes fassen höchstens ca. 2.000 Zeichen).";return;}
-  CUR={t,cap,m};
-  if(t!==raw.trim()){h.textContent="✓ „https://“ wurde automatisch ergänzt, damit Handys den Link öffnen.";}
-  else if(/^https?:\/\//i.test(t))h.textContent="✓ Link erkannt – beim Scannen öffnet sich direkt die Seite.";
-  else{h.className="hint warn";h.textContent="Kein Link erkannt – der Code zeigt beim Scannen einfach diesen Text an.";}
-  if(t.length>300&&h.className==="hint"){h.className="hint warn";h.textContent="Langer Inhalt → sehr feines Muster. Für den Beamer am besten groß zeigen.";}
-  const cv=document.createElement("canvas");draw(cv,m,opts({px:760,caption:cap}));
+  if(!m){CUR=null;pv.innerHTML=`<div class="empty">Zu lang für einen QR-Code.<br>Bitte kürzer fassen.</div>`;h.className="hint bad";h.textContent="Der Inhalt ist zu lang (QR-Codes fassen höchstens ca. 2.000 Zeichen).";return;}
+  CUR={t,cap,h:title,m};
+  if(k==="link"){
+    if(t!==$("#txt").value.trim())h.textContent="✓ „https://“ wurde automatisch ergänzt, damit Handys den Link öffnen.";
+    else if(/^https?:\/\//i.test(t))h.textContent="✓ Link erkannt – beim Scannen öffnet sich direkt die Seite.";
+    else{h.className="hint warn";h.textContent="Kein Link erkannt – der Code zeigt beim Scannen einfach diesen Text an. (Für Botschaften oben „💬 Text“ wählen.)";}
+  }else if(k==="text")h.textContent="✓ Beim Scannen erscheint dieser Text. Manche Kamera-Apps zeigen Text nur als kleine Vorschau – zum Antippen.";
+  else if(k==="wifi"){if(S.wsec!=="nopass"&&!$("#wpass").value){h.className="hint warn";h.textContent="Noch kein Passwort eingetragen – oder „Offen (ohne Passwort)“ wählen.";}
+    else h.textContent="✓ WLAN-Code fertig – Handy-Kamera drauf, „Verbinden“ antippen. Er wird nicht unter „Zuletzt erstellt“ gespeichert.";}
+  else h.textContent="✓ Beim Scannen öffnet sich eine E-Mail an "+$("#mto").value.trim()+(/@/.test($("#mto").value)?"":" – ist die Adresse richtig?");
+  const cv=document.createElement("canvas");draw(cv,m,opts({px:760,caption:cap,title}));
   pv.innerHTML="";pv.append(cv);
-  ["#bBig","#bPng","#bCopy","#bSvg","#bPrint"].forEach(s=>$(s).disabled=false);
+  $("#ampBox").innerHTML=check(opts(),t);
+  ALL_BTNS.forEach(s=>$(s).disabled=false);
   clearTimeout(idleT);idleT=setTimeout(remember,6000);
 }
-let idleT=null;
-let recT=null;
+let idleT=null,recT=null;
+function fields(){const k=S.kind;return k==="mail"?{to:$("#mto").value,su:$("#msub").value,bo:$("#mbody").value}:{x:$("#txt").value};}
 function remember(){
-  clearTimeout(recT);recT=setTimeout(()=>{if(!CUR)return;
-    let R=LW.load("qr-recent",[]).filter(r=>!(r.t===CUR.t&&r.c===CUR.cap));
-    R.unshift({t:CUR.t,c:CUR.cap,ts:Date.now()});LW.save("qr-recent",R.slice(0,12));renderRecent();},400);
+  clearTimeout(recT);recT=setTimeout(()=>{if(!CUR||S.kind==="wifi")return;
+    let R=LW.load("qr-recent",[]).filter(r=>!(r.t===CUR.t&&(r.c||"")===CUR.cap&&(r.h||"")===CUR.h));
+    R.unshift({k:S.kind,t:CUR.t,c:CUR.cap,h:CUR.h,f:fields(),ts:Date.now()});LW.save("qr-recent",R.slice(0,12));renderRecent();},400);
 }
 function renderRecent(){
   const R=LW.load("qr-recent",[]);$("#recentBox").hidden=!R.length;
-  $("#recent").innerHTML=R.map((r,i)=>`<div class="ri" data-i="${i}" title="Wieder öffnen"><div class="qr">${LW.qr(utf8(r.t))}</div><div class="tx"><b>${esc(r.c||short(r.t))}</b><span>${esc(r.c?short(r.t):new Date(r.ts).toLocaleDateString("de-DE"))}</span></div><button class="x" type="button" data-x="${i}" title="Aus der Liste löschen">✕</button></div>`).join("");
+  $("#recent").innerHTML=R.map((r,i)=>{const name=r.h||r.c||short(r.t);return`<div class="ri" data-i="${i}" title="Wieder öffnen"><div class="qr">${LW.qr(utf8(r.t))}</div><div class="tx"><b>${esc(name)}</b><span>${esc(name!==short(r.t)?short(r.t):new Date(r.ts).toLocaleDateString("de-DE"))}</span></div><button class="x" type="button" data-x="${i}" title="Aus der Liste löschen">✕</button></div>`;}).join("");
   $$("#recent .ri").forEach(el=>el.onclick=e=>{const r=R[+el.dataset.i];if(e.target.closest(".x")){
-      if(!confirm(`„${r.c||short(r.t)}“ aus „Zuletzt erstellt“ löschen?`))return;
+      if(!confirm(`„${r.h||r.c||short(r.t)}“ aus „Zuletzt erstellt“ löschen?`))return;
       R.splice(+el.dataset.i,1);LW.save("qr-recent",R);renderRecent();return;}
-    $("#txt").value=r.t;$("#cap").value=r.c||"";update();scrollTo({top:0,behavior:"smooth"});});
+    S.kind=r.k||"link";press($("#kinds"),S.kind);showKind();
+    if(S.kind==="mail"){const f=r.f||{};$("#mto").value=f.to||"";$("#msub").value=f.su||"";$("#mbody").value=f.bo||"";}
+    else $("#txt").value=(r.f&&r.f.x!=null)?r.f.x:r.t;
+    $("#cap").value=r.c||"";$("#title").value=r.h||"";update();scrollTo({top:0,behavior:"smooth"});});
 }
 
-$("#txt").addEventListener("input",update);
-$("#cap").addEventListener("input",update);
-$("#emo").addEventListener("input",()=>{S.emoji=$("#emo").value.trim()||"🚀";saveOpts();update();});
+["#txt","#cap","#title","#wssid","#wpass","#mto","#msub","#mbody"].forEach(s=>$(s).addEventListener("input",update));
+$("#emo").addEventListener("input",()=>{S.emoji=$("#emo").value.trim()||"🚀";saveOpts();update();renderMulti();});
+$("#ctext").addEventListener("input",()=>{S.ctext=$("#ctext").value;saveOpts();update();renderMulti();});
+$("#banner").addEventListener("input",()=>{S.banner=$("#banner").value;saveOpts();update();renderMulti();});
 $("#img").addEventListener("change",()=>{const f=$("#img").files[0];if(!f)return;
-  const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{IMG=im;IMG._url=r.result;update();};im.src=r.result;};r.readAsDataURL(f);});
-chips($("#colors"),COLORS,"color",()=>{update();renderMulti();});
-chips($("#styles"),STYLES,"style",()=>{update();renderMulti();});
-chips($("#centers"),CENTERS,"center",()=>{if(S.center==="image"&&!IMG)$("#img").click();update();renderMulti();});
-$("#emo").value=S.emoji;
+  const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{IMG=im;IMG._url=r.result;update();renderMulti();};im.src=r.result;};r.readAsDataURL(f);});
+const both=()=>{update();renderMulti();};
+chips($("#kinds"),KINDS,"kind",()=>{showKind();update();});
+chips($("#wsec"),WSEC,"wsec",()=>{showKind();update();});
+chips($("#tsizes"),TSIZES,"tsize",update);
+chips($("#colors"),COLORS,"color",both,colDot);
+// eigene Farbe (Farbwähler)
+$("#colors").insertAdjacentHTML("beforeend",`<label class="chip cust" id="cust" title="Eigene Farbe wählen"><span class="dot" id="custDot" style="background:${S.custom}"></span>🎨 Eigene<input type="color" id="custIn" value="${S.custom}" aria-label="Eigene Farbe"></label>`);
+const custPressed=()=>$("#cust").setAttribute("aria-pressed",!COLORS.some(([v])=>v===S.color));
+custPressed();
+$("#custIn").addEventListener("input",()=>{S.custom=S.color=$("#custIn").value;$("#custDot").style.background=S.custom;$$("#colors button.chip").forEach(x=>x.setAttribute("aria-pressed","false"));custPressed();saveOpts();both();});
+chips($("#styles"),STYLES,"style",both);
+chips($("#eyes"),EYES,"eyes",both);
+chips($("#eyecols"),EYECOLS,"eyecol",both,v=>v==="same"?"":colDot(v));
+chips($("#bgs"),BGS,"bg",both,v=>v==="transparent"?`<span class="dot tr"></span>`:colDot(v));
+chips($("#frames"),FRAMES,"frame",both);
+chips($("#centers"),CENTERS,"center",()=>{if(S.center==="image"&&!IMG)$("#img").click();both();});
+chips($("#sizes"),SIZES,"size");
+$("#emo").value=S.emoji;$("#ctext").value=S.ctext;$("#banner").value=S.banner;
+showKind();
 
-$("#bPng").onclick=()=>{if(!CUR)return;download(pngUrl(CUR.m,opts({caption:CUR.cap})),fname(CUR.cap,CUR.t)+".png");remember();toast("⬇️ Bild wird heruntergeladen");};
-$("#bSvg").onclick=()=>{if(!CUR)return;const b=new Blob([svg(CUR.m,opts())],{type:"image/svg+xml"});const u=URL.createObjectURL(b);download(u,fname(CUR.cap,CUR.t)+".svg");setTimeout(()=>URL.revokeObjectURL(u),3000);remember();toast("⬇️ SVG wird heruntergeladen");};
+$("#bPng").onclick=()=>{if(!CUR)return;download(pngUrl(CUR.m,opts({caption:CUR.cap,title:CUR.h})),fname(CUR.h||CUR.cap,CUR.t)+".png");remember();toast("⬇️ Bild wird heruntergeladen ("+S.size+" px)");};
+$("#bSvg").onclick=()=>{if(!CUR)return;const b=new Blob([svg(CUR.m,opts({caption:CUR.cap,title:CUR.h}))],{type:"image/svg+xml"});const u=URL.createObjectURL(b);download(u,fname(CUR.h||CUR.cap,CUR.t)+".svg");setTimeout(()=>URL.revokeObjectURL(u),3000);remember();toast("⬇️ SVG wird heruntergeladen");};
 $("#bCopy").onclick=async()=>{if(!CUR)return;remember();
-  try{const cv=draw(document.createElement("canvas"),CUR.m,opts({px:800,caption:CUR.cap}));
+  try{const cv=draw(document.createElement("canvas"),CUR.m,opts({px:Math.min(S.size,1200),caption:CUR.cap,title:CUR.h}));
     const blob=await new Promise(r=>cv.toBlob(r,"image/png"));
     await navigator.clipboard.write([new ClipboardItem({"image/png":blob})]);toast("📋 Bild kopiert – jetzt in PowerPoint/Word einfügen");}
   catch(e){toast("Kopieren klappt in diesem Browser nicht – bitte „Als Bild (PNG)“ nutzen");}};
-$("#bPrint").onclick=()=>{if(!CUR)return;remember();printSheet([{t:CUR.t,c:CUR.cap,m:CUR.m}],1);};
+$("#bPrint").onclick=()=>{if(!CUR)return;remember();printSheet([{t:CUR.t,c:CUR.cap,h:CUR.h,m:CUR.m}],1);};
 $("#bBig").onclick=()=>{if(!CUR)return;remember();showBig(CUR);};
 
 /* ---------- Beamer ---------- */
 const BIG=$("#big");
 function showBig(x){
   const px=Math.min(1600,Math.round(Math.min(innerWidth,innerHeight)*(devicePixelRatio||1)));
-  draw($("canvas",BIG),x.m,opts({px}));
-  $(".cap",BIG).textContent=x.cap||"";$(".sub",BIG).textContent=short(x.t);
+  draw($("canvas",BIG),x.m,opts({px,title:x.h}));
+  $(".cap",BIG).textContent=x.cap||"";$(".sub",BIG).textContent=S.kind==="wifi"?"📶 WLAN: "+$("#wssid").value.trim():short(x.t);
   BIG.hidden=false;try{document.documentElement.requestFullscreen&&document.documentElement.requestFullscreen().catch(()=>{});}catch(e){}
   LW.wake&&LW.wake(true);
 }
@@ -394,7 +620,8 @@ function renderMulti(){
     return`<div class="mt" data-k="${k}" title="Als Bild herunterladen"><img alt="" src="${draw(document.createElement("canvas"),m,opts({px:360})).toDataURL()}"><b>${esc(x.c||short(x.t))}</b></div>`;}).join("");
   $$("#mgrid .mt[data-k]").forEach(el=>el.onclick=()=>{const x=MLIST[+el.dataset.k];download(pngUrl(x.m,opts({caption:x.c})),fname(x.c,x.t)+".png");});
   $("#mPrint").disabled=!MLIST.length;
-  $("#mhint").textContent=MLIST.length?`${MLIST.length} ${MLIST.length===1?"Code":"Codes"} · ${Math.ceil(MLIST.length/S.per)} ${Math.ceil(MLIST.length/S.per)===1?"Seite":"Seiten"} beim Drucken. Ein Klick auf einen Code lädt ihn einzeln als Bild herunter.`:"Farbe und Stil werden aus „Ein Code“ übernommen. Ein Klick auf einen Code lädt ihn einzeln als Bild herunter.";
+  const base="Farbe, Stil, Ecken, Hintergrund, Rahmen und Mitte werden aus „Ein Code“ übernommen. Ein Klick auf einen Code lädt ihn einzeln als Bild herunter.";
+  $("#mhint").textContent=MLIST.length?`${MLIST.length} ${MLIST.length===1?"Code":"Codes"} · ${Math.ceil(MLIST.length/S.per)} ${Math.ceil(MLIST.length/S.per)===1?"Seite":"Seiten"} beim Drucken. `+base:base;
   LW.save("qr-multi",$("#mtxt").value);
 }
 let mT=null;$("#mtxt").addEventListener("input",()=>{clearTimeout(mT);mT=setTimeout(renderMulti,250);});
@@ -405,7 +632,7 @@ $("#mPrint").onclick=()=>printSheet(MLIST,S.per);
 /* ---------- Druck ---------- */
 function printSheet(list,per){
   const pages=[];for(let i=0;i<list.length;i+=per)pages.push(list.slice(i,i+per));
-  $("#print").innerHTML=pages.map(p=>`<div class="pp c${per}">${p.map(x=>`<div class="pi"><img alt="" src="${pngUrl(x.m,opts())}">${x.c?`<b>${esc(x.c)}</b>`:""}<span>${esc(short(x.t))}</span></div>`).join("")}</div>`).join("");
+  $("#print").innerHTML=pages.map(p=>`<div class="pp c${per}">${p.map(x=>`<div class="pi"><img alt="" src="${pngUrl(x.m,opts({px:1200,title:x.h||""}))}">${x.c?`<b>${esc(x.c)}</b>`:""}<span>${esc(S.kind==="wifi"&&per===1?"📶 WLAN":short(x.t))}</span></div>`).join("")}</div>`).join("");
   const imgs=$$("#print img");let n=imgs.length;const go=()=>setTimeout(()=>print(),60);
   if(!n)return;imgs.forEach(im=>{if(im.complete){if(--n===0)go();}else im.onload=()=>{if(--n===0)go();};});
 }
@@ -416,16 +643,19 @@ $$(".tab").forEach(b=>b.onclick=()=>{$$(".tab").forEach(x=>x.setAttribute("aria-
 
 /* ================= Start ================= */
 // Link direkt übergeben: /qr-code/#https://…  → Code erscheint sofort
-if(location.hash.length>1){try{$("#txt").value=decodeURIComponent(location.hash.slice(1));}catch(e){}history.replaceState(null,"",location.pathname);}
+if(location.hash.length>1){try{S.kind="link";press($("#kinds"),"link");showKind();$("#txt").value=decodeURIComponent(location.hash.slice(1));}catch(e){}history.replaceState(null,"",location.pathname);}
 update();renderRecent();
+// Schriften (Fraunces/Nunito) sind beim ersten Zeichnen evtl. noch nicht da → danach neu zeichnen
+document.fonts&&document.fonts.ready.then(()=>{update();renderMulti();});
 
 LW.help("QR-Code-Generator – so geht's","Aus jedem Link einen QR-Code machen – kostenlos, ohne Anmeldung, die Codes laufen nie ab.",LW.steps([
-  ["Link einfügen","Adresse der Seite kopieren (Adresszeile oben im Browser) und links einfügen. Der Code erscheint sofort."],
-  ["Beschriften","Freiwillig: z. B. „Team 1“ oder „Exit Ticket GI24a“. Steht dann unter dem Code – auch im Bild und beim Drucken."],
-  ["Gestalten","Farbe, Stil (klassisch oder rund) und auf Wunsch ein Emoji, das TSST-Logo oder ein eigenes Bild in der Mitte."],
-  ["Verwenden","🖥️ groß am Beamer zeigen · ⬇️ als Bild für PowerPoint/Arbeitsblatt · 📋 kopieren und einfügen · 🖨️ drucken."]
-])+`<h3>Mehrere Codes auf einmal</h3><ul><li>Reiter <b>„🗂️ Mehrere Codes“</b>: eine Zeile pro Code, z. B. <code>Team 1 | https://…</code></li><li>Wähle 1, 4, 6 oder 12 Codes pro Seite und drucke das Blatt aus – praktisch für Stationen, Escape Rooms oder Gruppentische.</li></ul>
-<h3>Gut zu wissen</h3><ul><li><b>Kostenlos und dauerhaft:</b> Der Code wird direkt in deinem Browser berechnet – kein fremder Dienst, kein Abo. Er funktioniert, solange der Link selbst funktioniert.</li><li><b>Ändert sich der Link</b>, braucht es einen neuen Code – der alte zeigt weiter auf die alte Adresse.</li><li><b>„Zuletzt erstellt“</b> speichert nur auf diesem Gerät. Vor jedem Löschen kommt eine Rückfrage.</li><li>Vor dem Einsatz in der Klasse einmal mit dem eigenen Handy testen – besonders mit Bild in der Mitte.</li></ul>`,true);
+  ["Inhalt wählen","🔗 Link, 💬 Text/Botschaft (z. B. Hinweis im Escape Room), 📶 WLAN-Zugang oder ✉️ fertige E-Mail. Der Code erscheint sofort."],
+  ["Beschriften","Freiwillig: eine Überschrift über dem Code (z. B. „Scan mich!“, in drei Größen) und eine Beschriftung darunter (z. B. „Team 1“)."],
+  ["Gestalten","Farbe oder Farbverlauf (auch eigene Farbe), Stil, Form und Farbe der drei Ecken, Hintergrund (auch durchsichtig), Rahmen und in der Mitte Emoji, kurzer Text, TSST-Logo oder eigenes Bild."],
+  ["Prüfen","Die Ampel unter dem Code zeigt, ob er gut lesbar ist – bei 🟡 oder 🔴 steht dabei, was du ändern kannst."],
+  ["Verwenden","🖥️ groß am Beamer · ⬇️ als Bild (klein, mittel oder groß) oder SVG · 📋 kopieren und in PowerPoint/Word einfügen · 🖨️ drucken."]
+])+`<h3>Mehrere Codes auf einmal</h3><ul><li>Reiter <b>„🗂️ Mehrere Codes“</b>: eine Zeile pro Code, z. B. <code>Team 1 | https://…</code></li><li>Wähle 1, 4, 6 oder 12 Codes pro Seite und drucke das Blatt aus – praktisch für Stationen, Escape Rooms oder Gruppentische. Die Gestaltung aus „Ein Code“ wird übernommen.</li></ul>
+<h3>Gut zu wissen</h3><ul><li><b>Kostenlos und dauerhaft:</b> Der Code wird direkt in deinem Browser berechnet – kein fremder Dienst, kein Abo. Er funktioniert, solange der Link selbst funktioniert.</li><li><b>Ändert sich der Link</b>, braucht es einen neuen Code – der alte zeigt weiter auf die alte Adresse.</li><li><b>WLAN-Codes</b> werden nicht gespeichert – auch nicht unter „Zuletzt erstellt“.</li><li><b>„Zuletzt erstellt“</b> speichert nur auf diesem Gerät. Vor jedem Löschen kommt eine Rückfrage.</li><li>Vor dem Einsatz in der Klasse einmal mit dem eigenen Handy testen – besonders mit Farbverlauf oder etwas in der Mitte.</li></ul>`,true);
 }
 </script>
 <script src="/demo/timer-widget.js?v=20261202-2" defer></script>
