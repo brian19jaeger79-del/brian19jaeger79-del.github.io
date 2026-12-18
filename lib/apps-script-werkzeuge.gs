@@ -1,6 +1,6 @@
 /**
  * Herrn Jaegers Lernwelt – Apps Script für die Unterrichts-Werkzeuge
- * (KI-Feedback-Werkstatt, Exit Ticket, Peer-Feedback, Word Fighters, Short Story Lab, Ideen-Board)
+ * (KI-Feedback-Werkstatt, Exit Ticket, Peer-Feedback, Word Fighters, Short Story Lab, Ideen-Board, Academy-Fortschritt)
  *
  * EINRICHTUNG (einmalig, ca. 5 Minuten):
  * 1. script.google.com → „Neues Projekt“ → diesen ganzen Code einfügen (alles ersetzen) → speichern.
@@ -57,7 +57,10 @@ function doPost(e) {
     if (a === "tts") return out_(tts_(b));
     if (a === "listenupload") return out_(listenUpload_(b));
     if (a === "ai") return out_(aiRelay_(b));
-    if (a === "ping") return out_({ ok: true, ai: true, v: 3 });
+    if (a === "acaSave") return out_(acaSave_(b));
+    if (a === "acaList") return out_(acaList_(b));
+    if (a === "acaDel") return out_(acaDel_(b));
+    if (a === "ping") return out_({ ok: true, ai: true, v: 4, aca: true });
     return out_({ ok: false, error: "unknown action" });
   } catch (err) {
     return out_({ ok: false, error: String(err && err.message || err) });
@@ -281,6 +284,75 @@ function tidy_() {
     var e = rows_("entries");
     for (var j = e.v.length - 1; j >= 1; j--) if (old[String(e.v[j][0])]) e.s.deleteRow(j + 1);
   } catch (err) {}
+}
+
+/* ---------------- Lerngalaxie Academy: Klassen-Fortschritt ----------------
+   Lernende melden sich in ihrer Klassen-Academy nur mit dem Vornamen an. Pro Gerät + Person gibt es eine Zeile
+   im Tabellenblatt „academy“ (Klasse, ID, Name, Daten, Zeit), die bei jeder Meldung überschrieben wird.
+   Lesen und Löschen darf nur ein Lehrkraft-Gerät: Es schickt seinen Freischalt-Schlüssel aus /lib/lw-gate.js mit,
+   das Script prüft ihn gegen die Prüfsumme CHECK (wird automatisch von der Website gelesen; optional
+   Script-Eigenschaft LW_GATE_CHECK). Passwort ändern → funktioniert automatisch weiter. */
+var ACA_MAX_ROWS = 6000;
+function acaSheet_() {
+  var ss = book_(), s = ss.getSheetByName("academy");
+  if (!s) { s = ss.insertSheet("academy"); s.appendRow(["klasse", "id", "name", "data", "time"]); }
+  return s;
+}
+function acaKey_(k) { k = clean_(k, 40).toLowerCase(); return /^[a-z0-9][a-z0-9-]{1,39}$/.test(k) ? k : ""; }
+function acaSave_(b) {
+  var k = acaKey_(b.k), id = clean_(b.id, 60), name = clean_(b.name, 40).replace(/\s+/g, " ").trim();
+  if (!k || !id || !name) return { ok: false, error: "Angaben fehlen" };
+  var data = JSON.stringify(b.data || {});
+  if (data.length > 30000) return { ok: false, error: "Zu viele Daten" };
+  var lock = LockService.getScriptLock(); lock.waitLock(20000);
+  try {
+    var s = acaSheet_(), v = s.getDataRange().getValues();
+    for (var i = 1; i < v.length; i++) if (String(v[i][0]) === k && String(v[i][1]) === id) {
+      s.getRange(i + 1, 3, 1, 3).setValues([[name, data, new Date()]]); return { ok: true };
+    }
+    if (v.length > ACA_MAX_ROWS) return { ok: false, error: "Speicher voll" };
+    s.appendRow([k, id, name, data, new Date()]);
+    return { ok: true };
+  } finally { lock.releaseLock(); }
+}
+function acaHex_(bytes) { return bytes.map(function (x) { var h = ((x + 256) % 256).toString(16); return h.length < 2 ? "0" + h : h; }).join(""); }
+function acaCheck_() {
+  var p = PropertiesService.getScriptProperties().getProperty("LW_GATE_CHECK");
+  if (p) return String(p).trim();
+  var cache = CacheService.getScriptCache(), hit = cache.get("lw_gate_check");
+  if (hit) return hit;
+  var t = UrlFetchApp.fetch("https://brian19jaeger79-del.github.io/lib/lw-gate.js?t=" + Date.now(), { muteHttpExceptions: true }).getContentText();
+  var m = String(t).match(/var CHECK = "([0-9a-f]{64})"/);
+  if (!m) return "";
+  cache.put("lw_gate_check", m[1], 1800);
+  return m[1];
+}
+function acaTeacher_(tok) {
+  tok = String(tok || "");
+  if (!/^[0-9a-f]{64}$/.test(tok)) return false;
+  var c = acaCheck_(); if (!c) return false;
+  return acaHex_(Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, "lw-gate-check:" + tok, Utilities.Charset.UTF_8)) === c;
+}
+function acaList_(b) {
+  if (!acaTeacher_(b.token)) return { ok: false, error: "Kein Zugriff (Gerät als Lehrkraft entsperren)" };
+  var only = b.k ? acaKey_(b.k) : "", v = acaSheet_().getDataRange().getValues(), list = [];
+  for (var i = 1; i < v.length; i++) {
+    if (only && String(v[i][0]) !== only) continue;
+    var d = {}; try { d = JSON.parse(v[i][3] || "{}"); } catch (e) {}
+    list.push({ k: String(v[i][0]), id: String(v[i][1]), name: String(v[i][2]), data: d, time: new Date(v[i][4]).getTime() });
+  }
+  return { ok: true, entries: list };
+}
+function acaDel_(b) {
+  if (!acaTeacher_(b.token)) return { ok: false, error: "Kein Zugriff" };
+  var k = acaKey_(b.k), ids = {}; (b.ids || []).forEach(function (x) { ids[String(x)] = 1; });
+  if (!k) return { ok: false, error: "Klasse fehlt" };
+  var lock = LockService.getScriptLock(); lock.waitLock(20000);
+  try {
+    var s = acaSheet_(), v = s.getDataRange().getValues(), n = 0;
+    for (var i = v.length - 1; i >= 1; i--) if (String(v[i][0]) === k && (b.all || ids[String(v[i][1])])) { s.deleteRow(i + 1); n++; }
+    return { ok: true, deleted: n };
+  } finally { lock.releaseLock(); }
 }
 
 /* ---------------- Claude ---------------- */

@@ -217,6 +217,38 @@ footer .tip{display:inline-block;background:#fff;border-radius:18px;padding:12px
 @media(max-width:860px){.hero{grid-template-columns:1fr}.scene{max-width:300px;order:-1;margin-bottom:-10px}.bubble{font-size:13px;right:-13%;bottom:47%;max-width:128px}}
 @media(max-width:560px){.snd .bgm,.snd .sfx{font-size:13px;padding:7px 11px}.tab{font-size:14px;padding:10px 10px}.grid{grid-template-columns:1fr}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.card{opacity:1}}
+/* ---------- Klassen-Academy: Klassen-Schild, Anmeldung, Name wechseln ---------- */
+.mechip{display:inline-flex;align-items:center;gap:7px;border:1px solid rgba(22,40,74,.15);background:rgba(255,255,255,.85);color:var(--navy);border-radius:99px;padding:8px 14px;font:800 14px "Nunito Sans",system-ui,sans-serif;cursor:pointer;backdrop-filter:blur(6px)}
+.mechip small{font-weight:700;color:var(--mut);font-size:12.5px}
+.mechip:hover{border-color:var(--bronze2)}
+.klasse-tag{display:inline-flex;align-items:center;gap:6px;margin:0 0 0 8px;padding:2px 11px;border-radius:99px;background:var(--navy);color:#fff;font-weight:900;font-size:14px;letter-spacing:.02em}
+#reg{position:fixed;inset:0;z-index:9998;display:flex;align-items:center;justify-content:center;padding:20px;background:rgba(22,40,74,.38);backdrop-filter:blur(7px)}
+#reg .box{position:relative;background:#fff;border-radius:30px;padding:30px 28px 26px;max-width:460px;width:100%;text-align:center;box-shadow:0 30px 80px rgba(22,40,74,.3);animation:pop .4s ease-out}
+#reg .big{font-size:56px;line-height:1;margin:-4px 0 6px;display:inline-block;animation:float 5s ease-in-out infinite}
+#reg h2{font:700 30px/1.15 Fraunces,Georgia,serif;margin:0 0 6px;color:var(--navy)}
+#reg p{margin:0 0 16px;color:#45526a}
+#reg label{display:block;text-align:left;font-weight:900;color:var(--navy);margin:0 0 6px}
+#reg input{width:100%;font:800 20px "Nunito Sans",system-ui,sans-serif;padding:13px 16px;border-radius:16px;border:2px solid var(--line);color:var(--ink);text-align:center;min-height:56px}
+#reg input:focus{outline:none;border-color:var(--bronze2);box-shadow:0 0 0 4px rgba(216,173,116,.3)}
+#reg .hint{font-size:13.5px;color:var(--mut);margin:8px 0 18px;text-align:left}
+#reg .err{color:#c2410c;font-weight:800;font-size:14px;margin:-8px 0 12px;text-align:left}
+#reg .row{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+#reg button{border:0;border-radius:99px;padding:13px 24px;font:900 16px "Nunito Sans",system-ui,sans-serif;cursor:pointer;background:#efe7da;color:var(--navy)}
+#reg button.pri{background:var(--navy);color:#fff}
+#reg button.pri:hover{background:var(--bronze)}
+#reg .who{display:inline-block;background:#f4efe6;border-radius:12px;padding:3px 10px;font-weight:900;color:var(--navy)}
+#reg .q{font-weight:900;color:var(--navy);margin:0 0 8px;text-align:left}
+#reg .dev{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:0 0 16px}
+#reg .dev button{display:flex;flex-direction:column;align-items:center;gap:3px;padding:14px 10px 12px;border-radius:20px;border:2px solid var(--line);background:#fff;color:var(--ink);font:700 13.5px/1.3 "Nunito Sans",system-ui,sans-serif;transition:border-color .15s,background .15s,transform .15s}
+#reg .dev button big{font-size:30px;line-height:1.1}
+#reg .dev button b{font-size:16px;color:var(--navy)}
+#reg .dev button span{color:var(--mut)}
+#reg .dev button:hover{transform:translateY(-2px)}
+#reg .dev button[aria-checked=true]{border-color:var(--bronze);background:#fff6ea;box-shadow:0 0 0 3px rgba(216,173,116,.3)}
+#reg .stay{display:flex;flex-direction:column;gap:10px}
+@media(max-width:420px){#reg .dev{grid-template-columns:1fr}}
+#kprev{position:fixed;left:50%;bottom:14px;transform:translateX(-50%);z-index:50;display:flex;align-items:center;gap:10px;flex-wrap:wrap;justify-content:center;background:var(--navy);color:#fff;border-radius:99px;padding:8px 10px 8px 18px;font:800 14px "Nunito Sans",system-ui,sans-serif;box-shadow:0 12px 30px rgba(22,40,74,.35);max-width:calc(100vw - 24px)}
+#kprev a{color:var(--navy);background:var(--bronze3);border-radius:99px;padding:6px 12px;text-decoration:none}
 </style>
 </head>
 <body>
@@ -282,6 +314,7 @@ footer .tip{display:inline-block;background:#fff;border-radius:18px;padding:12px
   <div class="wrap">
     <div class="topbar">
       <div class="snd"><button class="bgm" id="bgm" type="button" aria-pressed="true"><span class="eq" aria-hidden="true"><b></b><b></b><b></b></span>Sphärenklang</button><button class="sfx" id="sfx" type="button" aria-pressed="true">🔔 Effekte an</button></div>
+      <button class="mechip" id="mechip" type="button" hidden></button>
       <div class="progwrap">
         <button class="prog" id="prog" type="button" aria-expanded="false" aria-controls="progPanel">
           <span class="shine" aria-hidden="true"></span><i class="spk" aria-hidden="true">✦</i><i class="spk" aria-hidden="true">✦</i><i class="spk" aria-hidden="true">✧</i><i class="spk" aria-hidden="true">✦</i><i class="spk" aria-hidden="true">✧</i>
@@ -298,9 +331,9 @@ footer .tip{display:inline-block;background:#fff;border-radius:18px;padding:12px
     </div>
     <div class="hero">
       <div>
-        <p class="hello"><i>👋</i> Welcome aboard, cadet!</p>
+        <p class="hello" id="hello"><i>👋</i> Welcome aboard, cadet!</p>
         <h1><span class="h1a" id="h1a">Mr. Jaeger's Lerngalaxie</span> <em>Academy</em></h1>
-        <p class="sub">Deine Trainingsbasis für Englisch: Escape Rooms, Grammatik, Abi-Training und Listening. Such dir eine Mission aus – und los geht’s!</p>
+        <p class="sub" id="sub">Deine Trainingsbasis für Englisch: Escape Rooms, Grammatik, Abi-Training und Listening. Such dir eine Mission aus – und los geht’s!</p>
         <label class="search"><input id="q" type="search" placeholder="Suchen, z. B. Simple Past oder Cartoon" autocomplete="off" aria-label="Suchen">
           <svg viewBox="0 0 24 24" fill="none" stroke-width="2.4" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
           <button class="x" id="qx" type="button" aria-label="Suche löschen" hidden>✕</button></label>
@@ -336,8 +369,30 @@ footer .tip{display:inline-block;background:#fff;border-radius:18px;padding:12px
 </main>
 <footer aria-hidden="true"></footer>
 
+<div id="reg" hidden><form class="box" id="regForm" autocomplete="off">
+  <span class="big" aria-hidden="true">👩‍🚀</span>
+  <h2 id="regH">Willkommen an Bord!</h2>
+  <p id="regP">Bevor es losgeht: zwei kurze Fragen.</p>
+  <div id="regMain">
+    <p class="q">Woran sitzt du gerade?</p>
+    <div class="dev" id="regDev" role="radiogroup" aria-label="Welches Gerät nutzt du?">
+      <button type="button" role="radio" aria-checked="false" data-dev="own"><big>📱</big><b>Mein eigenes Gerät</b><span>Dein Fortschritt bleibt gespeichert.</span></button>
+      <button type="button" role="radio" aria-checked="false" data-dev="school"><big>🏫</big><b>Schul-iPad</b><span>Nach der Stunde bleibt nichts auf dem iPad.</span></button>
+    </div>
+    <label for="regName">Bitte gib deinen Vornamen an</label>
+    <input id="regName" maxlength="24" placeholder="z. B. Lukas" autocapitalize="words" spellcheck="false" enterkeyhint="go">
+    <p class="hint">Nur deinen <b>Vornamen</b>, mehr nicht. Gibt es deinen Vornamen in deiner Klasse zweimal, häng den ersten Buchstaben deines Nachnamens an (z. B. <i>Lukas M.</i>).</p>
+    <p class="err" id="regErr" hidden></p>
+    <div class="row"><button id="regCancel" type="button" hidden>Abbrechen</button><button class="pri" type="submit">Los geht’s 🚀</button></div>
+  </div>
+  <div class="stay" id="regStay" hidden>
+    <button class="pri" id="stayYes" type="button">Ja, das bin ich 👍</button>
+    <button id="stayNo" type="button">Nein, ich bin jemand anderes</button>
+  </div>
+</form></div>
+
 <div id="qr" hidden><div class="box">
-  <h2>🚀 Lerngalaxie Academy</h2>
+  <h2 id="qrH">🚀 Lerngalaxie Academy</h2>
   <p style="color:#5b6679;margin:4px 0 0">QR-Code scannen oder Adresse eingeben</p>
   <div class="code" id="qrCode"></div>
   <div class="url" id="qrUrl"></div>
@@ -347,47 +402,33 @@ footer .tip{display:inline-block;background:#fff;border-radius:18px;padding:12px
 <script src="/demo/lib/qr.js"></script>
 <script src="/demo/lib/lw-kit.js"></script>
 <script src="/demo/academy/academy.js"></script>
+<script src="/demo/academy/missionen.js?v=1"></script>
+<script src="/demo/academy/klassen.js?v=1"></script>
+<script src="/demo/academy/track.js?v=1"></script>
 <script>
 {
-/* ======================================================================
-   INHALT der Lerngalaxie Academy – nur Seiten für Lernende!
-   Neue Seite: { icon, title, info, href, lv:["10","11","13"], tags:[...], isNew }
-   lv: "10" = Klasse 9/10 · "11" = Klasse 11 · "13" = Klasse 12/13 & Abi · "all" = alle
-   ====================================================================== */
-const SECTIONS = [
-  { id: "escape", title: "🔐 Escape Rooms", intro: "Spielt im Team gegen die Zeit – Rätsel lösen, Codes knacken, Englisch nebenbei.", items: [
-    { icon: "🥙", title: "Grand Theft Döner", info: "Wer hat den Döner geklaut? Löse den Fall mit dem Simple Past.", href: "/demo/grand-theft-doener-1/", lv: ["10"], tags: ["Simple Past", "45 Minuten"] },
-    { icon: "🎄", title: "The Christmas Carol Quest", info: "Rettet Weihnachten mit den drei Geistern – Weihnachten rund um die Welt.", href: "/demo/christmas-carol/", lv: ["10", "11", "13", "all"], tags: ["Weihnachten", "B1", "ca. 60 Minuten"] },
-    { icon: "🥙", title: "Grand Theft Döner 2: Undercover", info: "Undercover im Imbiss – Simple Present & Present Progressive.", href: "/demo/grand-theft-doener-2/", lv: ["10"], tags: ["Present Tenses", "45 Minuten"] },
-    { icon: "🥙", title: "Grand Theft Döner 3: Tomorrow Never Döners", info: "Pläne durchkreuzen mit will & going to.", href: "/demo/grand-theft-doener-3/", lv: ["10"], tags: ["Future", "45 Minuten"] },
-    { icon: "🥙", title: "Grand Theft Döner 4: Been There, Döner That", info: "Spurensuche mit Simple Past & Present Perfect.", href: "/demo/grand-theft-doener-4/", lv: ["10"], tags: ["Past vs. Present Perfect", "45 Minuten"] },
-    { icon: "🥙", title: "Grand Theft Döner 5: Back to the Döner", info: "Das große Finale – alle Zeiten gemischt.", href: "/demo/grand-theft-doener-5/", lv: ["10"], tags: ["alle Zeiten", "45 Minuten"] },
-    { icon: "🥙", title: "Grand Theft Döner 6: Smooth Operators", info: "Adjektive oder Adverbien? Nur wer’s weiß, kommt raus.", href: "/demo/grand-theft-doener-6/", lv: ["10"], tags: ["Adjektive & Adverbien", "45 Minuten"] },
-    { icon: "🐉", title: "Slay the Dragon", info: "Kurzgeschichte „The Dragon“: zusammenfassen und charakterisieren.", href: "/demo/slay-the-dragon/", lv: ["11"], tags: ["Short Story", "60 Minuten", "mit KI-Feedback"] },
-    { icon: "🐉", title: "Slay the Dragon Part 2", info: "Teil 2: die Kurzgeschichte analysieren – startet mit dem Code deiner Lehrkraft.", href: "/demo/short-story-lab/", lv: ["11"], tags: ["Short Story", "Code nötig", "mit KI-Feedback"] },
-    { icon: "👁️", title: "The Circle Protocol", info: "Dystopie & Überwachung – Propaganda durchschauen, Passiv, Textanalyse.", href: "/demo/circle-protocol/", lv: ["11", "13"], tags: ["B2", "ca. 90 Minuten"] },
-    { icon: "🌱", title: "Doom Loop", info: "Sachtextanalyse: Wie kommt man raus aus dem Klima-Fatalismus?", href: "/demo/doom-loop/", lv: ["13"], tags: ["Textanalyse", "60–90 Minuten", "mit KI-Feedback"] },
-    { icon: "🖼", title: "What’s Yours Is Mine", info: "Kunst, Instagram und 100.000-Dollar-Selfies – Textanalyse im Kunstbetrieb.", href: "/demo/whats-yours-is-mine/", lv: ["13"], tags: ["Textanalyse", "LK", "mit KI-Feedback"] },
-    { icon: "🤖", title: "TSST Lockdown", info: "KI & Robotik: Das Labor ist abgeriegelt – findet den Ausweg.", href: "/demo/lab-lockdown/", lv: ["13"], tags: ["AI & Robotics", "ca. 90 Minuten"] },
-    { icon: "💌", title: "The Letter Must Arrive", info: "Romeo + Juliet in Verona Beach: Der Brief muss ankommen!", href: "/demo/romeo-and-juliet/", lv: ["13"], tags: ["Film", "LK"] },
-  ]},
-  { id: "grammatik", title: "📚 Grammatik", intro: "Erklärungen, Spickzettel und Übungen – in deinem Tempo, so oft du willst.", items: [
-    { icon: "⚽", title: "Simple Past Quest", info: "Regelmäßig, unregelmäßig, Verneinung & Fragen.", href: "/demo/simple-past-quest/", lv: ["10"], tags: ["Klasse 9/10", "Spickzettel"] },
-    { icon: "⏳", title: "Tense Quest", info: "Alle Zeiten bis Klasse 10 – Arcade mit Detektiv-Fällen & Boss-Kampf.", href: "/demo/tense-quest/", lv: ["10"], tags: ["alle Zeiten", "Arcade"] },
-    { icon: "⚙️", title: "Engineering Grammar Lab", info: "Alle Zeiten & Strukturen mit Technik-Themen.", href: "/demo/engineering-lab/", lv: ["13", "all"], tags: ["Berufskolleg", "Spickzettel"] },
-    { icon: "📚", title: "Abitur Grammar Lab", info: "Grammatik fürs Abi: Übungen und Spickzettel.", href: "https://jaegers-escaperooms.netlify.app/abitur-lab/", lv: ["11", "13"], tags: ["Oberstufe"] },
-  ]},
-  { id: "abi", title: "🎓 Abi-Training", intro: "Trainiere die Aufgaben, die im Abi drankommen – mit Tipps, Formulierungshilfen und KI-Rückmeldung.", items: [
-    { icon: "📰", title: "Text Analysis Trainer", info: "These, Stilmittel, PEEL-Absätze und komplette Analysen üben – mit Rückmeldung.", href: "/demo/academy/textanalyse/", lv: ["11", "13"], tags: ["Analysis", "mit KI-Feedback"], isNew: true },
-    { icon: "🖼️", title: "Cartoon Analysis Trainer", info: "Describe – analyse – evaluate: 12 Übungs-Cartoons in 4 Themen Schritt für Schritt knacken.", href: "/demo/academy/cartoon/", lv: ["11", "13"], tags: ["Cartoon", "mit KI-Feedback"], isNew: true },
-    { icon: "🥋", title: "Operator Dojo", info: "Abi-Operatoren trainieren: Lernkarten, Anforderungsbereiche, Fehler finden.", href: "/demo/operatoren-dojo/", lv: ["11", "13"], tags: ["Gürtel-System"] },
-  ]},
-  { id: "skills", title: "🎧 Hören & Wörter", intro: "Hörverstehen trainieren, Vokabeln allein üben und im Duell festigen.", items: [
-    { icon: "🎧", title: "Listening Studio", info: "Erstelle dir deinen eigenen Hörtext – Thema und Niveau wählst du selbst. Mit Aufgaben und Lösung.", href: "/demo/academy/listening/", lv: ["10", "11", "13", "all"], tags: ["A2–C1", "mit KI"], isNew: true },
-    { icon: "🛰️", title: "Vocab Voyager", info: "Vokabeln allein trainieren wie in einer Sprach-App: kurze Lektionen, schlaue Wiederholung und ein Vokabeltest mit Note – auch mit eigenen Themen.", href: "/demo/academy/vokabeln/", lv: ["10", "11", "13", "all"], tags: ["allein üben", "Vokabeltest", "eigene Themen"], isNew: true },
-    { icon: "🥊", title: "Word Fighters", info: "Vokabel-Duell zu zweit an einem iPad – wer zuerst richtig tippt, trifft.", href: "/demo/vokabel-duell/", lv: ["10", "11", "13", "all"], tags: ["zu zweit", "mit Sound"] },
-  ]},
-];
+/* Inhalt: missionen.js · Klassen-Freigaben: klassen.js */
+let SECTIONS = window.ACA_SECTIONS;
+/* ---------- Klassen-Academies: …/academy/?k=CODE zeigt nur die Missionen dieser Klasse (siehe klassen.js) ----------
+   Lernende: Der Klassen-Code wird auf dem Gerät gemerkt – auch die Zurück-Knöpfe der Räume führen wieder in die Klassen-Academy.
+   Lehrkraft-Geräte: nur eine Vorschau in diesem Tab (unten „Alle Inhalte zeigen“). */
+const KL = window.ACA_KLASSEN || {}, TEACH = !!(window.ACATrack && ACATrack.teacher);
+const kStore = (() => { try { return TEACH ? sessionStorage : localStorage; } catch (e) { return null; } })();
+const kGet = () => { try { return kStore.getItem("aca-klasse") || ""; } catch (e) { return ""; } };
+const kSet = (v) => { try { v ? kStore.setItem("aca-klasse", v) : kStore.removeItem("aca-klasse"); } catch (e) {} };
+const hrefKey = (h) => String(h || "").replace(/^\/demo(?=\/)/, "").replace(/index\.html$/, "");
+let KCODE = "";
+{ let q = ""; try { q = (new URLSearchParams(location.search).get("k") || "").trim().toLowerCase(); } catch (e) {}
+  if (q === "alle" && TEACH) kSet("");
+  else if (q && KL[q]) { KCODE = q; kSet(q); }
+  if (!KCODE && !(q === "alle" && TEACH)) { const s = kGet(); if (s && KL[s]) KCODE = s; else if (s) kSet(""); }
+}
+const KLASSE = KCODE ? KL[KCODE] : null;
+if (KLASSE) {
+  const keep = new Set((KLASSE.missionen || []).map(hrefKey));
+  SECTIONS = SECTIONS.map((s) => Object.assign({}, s, { items: s.items.filter((i) => keep.has(hrefKey(i.href))) })).filter((s) => s.items.length);
+  if (!SECTIONS.length) SECTIONS = [{ id: "escape", title: "🔐 Missionen", intro: "Deine Lehrkraft schaltet hier bald Missionen für euch frei.", items: [] }];
+}
 const LEVELS = [["", "Alle"], ["10", "Klasse 9/10"], ["11", "Klasse 11"], ["13", "Klasse 12/13 · Abi"], ["all", "Berufsschule"]];
 const TINTS = ["#ffe3e0", "#dcebff", "#dff5e8", "#fff2c9", "#ece4ff", "#d9f3f5", "#ffe6cc"];
 const LVNAME = { "10": "Klasse 9/10", "11": "Klasse 11", "13": "Klasse 12/13", all: "Berufsschule" };
@@ -396,6 +437,7 @@ const $ = (id) => document.getElementById(id), esc = ACA.esc;
 const S = { tab: SECTIONS[0].id, lv: "", q: "" };
 try { const s = JSON.parse(localStorage.getItem("aca-view") || "{}"); if (s.lv != null) S.lv = s.lv; if (s.tab) S.tab = s.tab; } catch (e) {}
 const h = location.hash.slice(1); if (SECTIONS.some((s) => s.id === h)) S.tab = h;
+if (KLASSE) S.lv = "";
 const save = () => { try { localStorage.setItem("aca-view", JSON.stringify({ tab: S.tab, lv: S.lv })); } catch (e) {} };
 const fits = (i) => !S.lv || i.lv.includes(S.lv) || i.lv.includes("all") && S.lv === "all";
 const norm = (s) => s.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "");
@@ -472,6 +514,57 @@ function glideToTabs() {
   glideRAF = requestAnimationFrame(step);
 }
 $("grid").addEventListener("pointerenter", (e) => { if (e.target.closest && e.target.closest(".card")) LW.sfx.tap(); }, true);
+/* ---------- Klassen-Academy: Kopf anpassen, Anmeldung mit Vornamen, Name wechseln ---------- */
+if (KLASSE) {
+  document.title = "Lerngalaxie Academy · " + KLASSE.name;
+  $("hello").innerHTML = '<i>👋</i> Welcome aboard, ' + esc(KLASSE.name) + '!';
+  $("sub").innerHTML = 'Eure Trainingsbasis für Englisch – mit allen Missionen, die ihr gerade braucht. Such dir eine aus und los geht’s!';
+  $("filters").hidden = true;
+  if (!SECTIONS.some((s) => s.id === S.tab)) S.tab = SECTIONS[0].id;
+}
+if (KLASSE && TEACH) {
+  document.body.insertAdjacentHTML("beforeend", `<div id="kprev">👁️ Vorschau: Academy der ${esc(KLASSE.name)} <a href="${location.pathname}?k=alle">Alle Inhalte zeigen</a></div>`);
+}
+if (KLASSE && !TEACH && window.ACATrack) {
+  const chip = $("mechip"), reg = $("reg"), inp = $("regName"), err = $("regErr");
+  let dev = ACATrack.device();
+  const paintDev = () => $("regDev").querySelectorAll("[data-dev]").forEach((b) => b.setAttribute("aria-checked", b.dataset.dev === dev));
+  $("regDev").onclick = (e) => { const b = e.target.closest("[data-dev]"); if (!b) return; dev = b.dataset.dev; paintDev(); err.hidden = true; LW.sfx.tap(); inp.focus(); };
+  const paintMe = () => { const m = ACATrack.me(); chip.hidden = !(m && m.k === KCODE); if (m) chip.innerHTML = `${m.s ? "🏫" : "👤"} ${esc(m.n)} <small>· Name wechseln</small>`; };
+  /* mode: "new" erste Anmeldung · "change" Name wechseln · "stay" Schul-iPad nach Pause: „Bist du noch …?“ */
+  const open = (mode) => {
+    const m = ACATrack.me();
+    $("regMain").hidden = mode === "stay"; $("regStay").hidden = mode !== "stay";
+    if (mode === "stay") { $("regH").textContent = "Bist du noch " + m.n + "?"; $("regP").textContent = "Auf diesem Schul-iPad war eine Weile Pause."; }
+    else {
+      $("regH").textContent = mode === "change" ? "Name wechseln" : "Willkommen an Bord!";
+      $("regP").innerHTML = mode === "change" && m ? `Gerade angemeldet: <span class="who">${esc(m.n)}</span>. Bist du jemand anderes? Dann melde dich hier neu an – jede Person hat ihren eigenen Fortschritt.` : "Bevor es losgeht: zwei kurze Fragen. Dann sieht deine Lehrkraft, wie weit du schon gekommen bist.";
+    }
+    $("regCancel").hidden = mode !== "change"; inp.value = mode === "new" && m && !m.s ? m.n : ""; err.hidden = true; paintDev(); reg.hidden = false;
+    if (mode !== "stay" && dev) setTimeout(() => inp.focus(), 60);
+  };
+  $("regForm").onsubmit = (e) => { e.preventDefault(); if ($("regMain").hidden) return;
+    const n = ACATrack.cleanName(inp.value);
+    const bad = (t) => { err.textContent = t; err.hidden = false; };
+    if (!dev) return bad("Tippe bitte an, ob du an deinem eigenen Gerät oder an einem Schul-iPad sitzt.");
+    if (n.length < 2 || !/[a-zA-ZÀ-ž]/.test(n)) { bad("Bitte gib deinen Vornamen ein (mindestens 2 Buchstaben)."); inp.focus(); return; }
+    if (n.split(" ").length > 2 || n.length > 20) { bad("Bitte nur deinen Vornamen (ggf. mit Anfangsbuchstaben des Nachnamens)."); inp.focus(); return; }
+    const before = ACATrack.me(), m = ACATrack.register(n, KCODE, dev === "school"); if (!m) return;
+    reg.hidden = true; paintMe(); LW.sfx.jingle();
+    if (!before || before.id !== m.id) { drawProgress(); draw(); }
+    $("bubble").textContent = "Hi " + m.n + "! 🚀"; };
+  $("regCancel").onclick = () => { reg.hidden = true; };
+  $("stayYes").onclick = () => { ACATrack.touch(); reg.hidden = true; LW.sfx.pop(); };
+  $("stayNo").onclick = () => { open("change"); $("regCancel").hidden = true; };
+  chip.onclick = () => open("change");
+  const m0 = ACATrack.me();
+  if (!m0 || m0.k !== KCODE) open("new");
+  else if (ACATrack.idle()) open("stay");
+  paintMe();
+  /* Schul-iPad nach langer Pause wieder geöffnet (Tab lag im Hintergrund) → neu laden, dann fragt die Academy neu */
+  document.addEventListener("visibilitychange", () => { if (document.hidden) return; const m = ACATrack.me();
+    if (ACATrack.expire()) location.reload(); else if (m && ACATrack.idle() && reg.hidden) open("stay"); });
+}
 draw(); setTimeout(drawProgress, 400);
 
 /* „Mr. Jaeger's Lerngalaxie“ immer in einer Zeile: Schrift notfalls etwas verkleinern */
@@ -626,8 +719,8 @@ addEventListener("pageshow", (e) => { if (e.persisted && bgmWanted) startBgm(); 
 addEventListener("pagehide", () => { if (bgmOn) stopBgm(); });
 
 /* QR-Code für den Beamer: …/academy/#qr */
-const URL0 = location.origin + "/demo/academy/";
-function showQR() { $("qrCode").innerHTML = LW.qr(URL0); $("qrUrl").textContent = URL0.replace(/^https?:\/\//, ""); $("qr").hidden = false; }
+const URL0 = location.origin + "/demo/academy/" + (KLASSE ? "?k=" + KCODE : "");
+function showQR() { if (KLASSE) $("qrH").textContent = "🚀 Lerngalaxie Academy · " + KLASSE.name; $("qrCode").innerHTML = LW.qr(URL0); $("qrUrl").textContent = URL0.replace(/^https?:\/\//, ""); $("qr").hidden = false; }
 $("qrClose").onclick = () => { $("qr").hidden = true; history.replaceState(null, "", location.pathname); };
 $("qrCopy").onclick = async () => { try { await navigator.clipboard.writeText(URL0); $("qrCopy").textContent = "✅ Kopiert"; } catch (e) { $("qrCopy").textContent = URL0; } };
 if (location.hash === "#qr") showQR();

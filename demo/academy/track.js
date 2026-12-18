@@ -1,0 +1,124 @@
+/* Lerngalaxie Academy – Anmeldung mit Vornamen + Lernfortschritt für die Lehrkraft
+   Wird in der Academy direkt eingebunden und von /warp-in.js auf allen anderen Seiten nachgeladen,
+   sobald ein Gerät zu einer Klassen-Academy gehört (localStorage „aca-klasse“) und jemand angemeldet ist.
+
+   Zwei Arten von Geräten (fragt die Academy bei der Anmeldung):
+   - 📱 eigenes Gerät: Name und Fortschritt bleiben gespeichert.
+   - 🏫 Schul-iPad: Name gilt nur für diese Sitzung. Nach 20 Minuten ohne Aktivität (oder bei „Name wechseln“)
+     wird alles Persönliche vom Gerät gelöscht (Name, Vocab Voyager, Reisetagebuch, Lernzeit).
+     Nach einer kürzeren Pause fragt die Academy „Bist du noch …?“.
+
+   Was gemeldet wird (an das Lerngalaxie-Apps-Script, Aktion „acaSave“, eine Zeile pro Person und Sitzung/Gerät):
+   - Vorname, Klasse, Geräteart, zuletzt aktiv
+   - Lernzeit pro Seite in Sekunden (nur, solange die Seite sichtbar ist)
+   - „bereiste“ Missionen (wie oben rechts in der Academy)
+   - Vocab Voyager: XP gesamt / letzte 7 Tage, Serie, kennengelernte und sichere Wörter, bester Test pro Thema
+   Lehrkraft-Geräte (entsperrt) melden nie etwas. */
+(function () {
+  "use strict";
+  if (window.ACATrack) return;
+  var FALLBACK = "https://script.google.com/macros/s/AKfycbzQBfwrQ2E-7wpzvCrNYM_j0jGOEIhP2y-BaULryU-rTfek6Pl3SYUnadO587SkIx6UwA/exec";
+  if (!window.LW_TOOLS_API) window.LW_TOOLS_API = FALLBACK;
+  var DEMO = !!window.__DEMO_MODE__;
+  var SCHOOL_RESET = 20 * 60000, SCHOOL_ASK = 4 * 60000;
+  /* Diese Speicherstände gehören einer Person */
+  var OWN = ["aca-progress", "aca-voc", "aca-voc-own", "aca-track", "aca-voc-tour", "aca-voc-fliptip"];
+
+  function raw(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
+  function put(k, v) { try { if (v == null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch (e) {} }
+  function jget(k, d) { try { var v = JSON.parse(raw(k)); return v == null ? d : v; } catch (e) { return d; } }
+  function jset(k, v) { put(k, JSON.stringify(v)); }
+  var teacher = !!raw("lw-teacher");
+  var norm = function (s) { return String(s || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]/g, ""); };
+  var uuid = function () { return (window.crypto && crypto.randomUUID) ? crypto.randomUUID() : Date.now().toString(36) + Math.random().toString(36).slice(2, 10); };
+
+  function klasse() { return raw("aca-klasse") || ""; }
+  function me() { var m = jget("aca-me", null); return m && m.id && m.n ? m : null; }
+  function cleanName(s) { return String(s || "").replace(/\s+/g, " ").replace(/[<>"]/g, "").trim().slice(0, 24); }
+  function wipeOwn() { OWN.forEach(function (k) { put(k, null); }); }
+
+  /* Schul-iPad: nach langer Pause alles Persönliche löschen (gibt true zurück, wenn gelöscht wurde) */
+  function expire() {
+    var m = me(); if (!m || !m.s) return false;
+    if (Date.now() - (m.a || 0) < SCHOOL_RESET) return false;
+    wipeOwn(); put("aca-me", null); T = { t: {}, f: Date.now() };
+    return true;
+  }
+  /* Schul-iPad: kurze Pause → „Bist du noch …?“ */
+  function idle() { var m = me(); return !!(m && m.s && Date.now() - (m.a || 0) > SCHOOL_ASK); }
+  function touch() { var m = me(); if (m && m.s) { m.a = Date.now(); jset("aca-me", m); } }
+
+  /* ---------- Anmelden / Name wechseln ----------
+     school = true: Schul-iPad (nur diese Sitzung) · false: eigenes Gerät (bleibt gespeichert) */
+  function stash(id) { OWN.forEach(function (k) { put("aca-p:" + id + ":" + k, raw(k)); }); }
+  function restore(id) { OWN.forEach(function (k) { put(k, raw("aca-p:" + id + ":" + k)); }); }
+  function register(name, k, school) {
+    name = cleanName(name); k = k || klasse();
+    if (name.length < 2 || !k) return null;
+    var old = me(), m;
+    if (old && !old.s === !school && old.k === k && norm(old.n) === norm(name)) { touch(); return old; } /* derselbe Mensch */
+    if (old) { send(); if (old.s) wipeOwn(); else stash(old.id); }
+    if (school) {
+      /* Schul-iPad: immer frisch starten, keine Spuren der vorherigen Person */
+      wipeOwn(); m = { id: "s-" + uuid(), n: name, k: k, s: 1, a: Date.now() };
+    } else {
+      var people = jget("aca-people", {}), known = people[k + "|" + norm(name)];
+      m = { id: known || uuid(), n: name, k: k };
+      if (!known) { people[k + "|" + norm(name)] = m.id; jset("aca-people", people); }
+      /* Wechsel: neue Person startet leer, bekannte bekommt ihren Stand zurück.
+         Allererste Anmeldung auf dem eigenen Gerät: der bisherige Stand bleibt und gehört ab jetzt dieser Person. */
+      if (old) restore(m.id);
+    }
+    jset("aca-me", m); put("aca-dev", school ? "school" : "own");
+    T = jget("aca-track", { t: {}, f: Date.now() }); if (!T.t) T.t = {};
+    send();
+    return m;
+  }
+
+  /* ---------- Lernzeit messen ---------- */
+  var path = location.pathname.replace(/index\.html$/, ""); if (path.slice(-1) !== "/") path += "/";
+  var T = jget("aca-track", { t: {}, f: Date.now() });
+  if (!T.t) T.t = {};
+  var dirty = false, lastSent = 0;
+  var onAcademyHome = /^\/(demo\/)?academy\/$/.test(path);
+  function tick() {
+    if (document.hidden || teacher || !me() || !klasse()) return;
+    if (expire()) return;
+    touch();
+    if (!onAcademyHome) { T.t[path] = (T.t[path] || 0) + 5; dirty = true; }
+    T.l = Date.now(); jset("aca-track", T);
+    if (dirty && Date.now() - lastSent > 120000) send();
+  }
+
+  /* ---------- Vocab Voyager zusammenfassen ---------- */
+  function vocab() {
+    var V = jget("aca-voc", null); if (!V) return null;
+    var d = new Date(), today = Math.floor((d.getTime() - d.getTimezoneOffset() * 6e4) / 864e5);
+    var xp = V.xp || {}, w = V.w || {}, xp7 = 0, days = 0;
+    Object.keys(xp).forEach(function (k) { if (+k > today - 7) { xp7 += +xp[k] || 0; if (+xp[k] > 0) days++; } });
+    var seen = 0, sure = 0; Object.keys(w).forEach(function (k) { seen++; if ((w[k] || {}).b >= 3) sure++; });
+    return { tot: V.total || 0, xp7: xp7, d7: days, today: xp[today] || 0, str: (V.last >= today - 1 ? V.streak || 0 : 0),
+      seen: seen, sure: sure, best: V.best || {}, own: (jget("aca-voc-own", []) || []).length, goal: V.goal || 20 };
+  }
+
+  /* ---------- an die Lehrkraft melden ---------- */
+  function send() {
+    var m = me(), k = klasse();
+    if (teacher || !m || !k || m.k !== k) return;
+    lastSent = Date.now(); dirty = false;
+    var data = { n: m.n, s: m.s ? 1 : 0, t: T.t, f: T.f || Date.now(), l: Date.now(), p: jget("aca-progress", {}), vv: vocab() };
+    var body = JSON.stringify({ action: "acaSave", k: k, id: m.id, name: m.n, data: data });
+    try { fetch(window.LW_TOOLS_API, { method: "POST", body: body, keepalive: !DEMO && body.length < 60000 }).catch(function () {}); } catch (e) {}
+  }
+
+  /* Seite geöffnet: abgelaufene Schul-iPad-Sitzung zuerst aufräumen */
+  if (!teacher) expire();
+  setInterval(tick, 5000);
+  document.addEventListener("visibilitychange", function () { if (document.hidden && dirty) send(); });
+  addEventListener("pagehide", function () { if (dirty) send(); });
+  /* beim Öffnen einer Seite einmal melden (zeigt „zuletzt aktiv“) */
+  setTimeout(function () { if (!teacher && me() && klasse()) send(); }, 3000);
+
+  window.ACATrack = { expire: function () { return !teacher && expire(); }, me: me, klasse: klasse, register: register, send: send, touch: touch, idle: idle,
+    cleanName: cleanName, teacher: teacher, norm: norm, device: function () { return raw("aca-dev") || ""; } };
+})();

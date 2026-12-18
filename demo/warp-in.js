@@ -182,3 +182,14 @@
     }, 5000);
   } catch (e) {}
 })();
+
+/* Klassen-Academy: Lernzeit & Fortschritt an die Lehrkraft melden (nur angemeldete Lernende, nie auf Lehrkraft-Geräten).
+   Die eigentliche Arbeit macht /demo/academy/track.js – hier wird es nur nachgeladen. */
+(function () {
+  try {
+    if (window.ACATrack || localStorage.getItem("lw-teacher") || !localStorage.getItem("aca-klasse") || !localStorage.getItem("aca-me")) return;
+    if (/^\/demo\/academy\/(index\.html)?$/.test(location.pathname)) return; /* die Academy bindet es selbst ein */
+    var s = document.createElement("script"); s.src = "/demo/academy/track.js?v=1"; s.defer = true;
+    (document.head || document.documentElement).appendChild(s);
+  } catch (e) {}
+})();
