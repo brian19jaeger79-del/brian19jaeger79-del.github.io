@@ -164,9 +164,13 @@ body:has(#big:not([hidden])) .lw-help-btn{display:none}
         <label class="l" for="title">Überschrift über dem Code (freiwillig)</label>
         <input type="text" id="title" placeholder="z. B. „Scan mich!“ oder „Station 3“" maxlength="50">
         <div class="row" style="margin-top:8px"><span class="sub-l" style="margin:0">Schriftgröße</span><div class="chips" id="tsizes"></div></div>
+        <span class="sub-l">Schriftfarbe der Überschrift</span>
+        <div class="chips" id="tcols"></div>
 
         <label class="l" for="cap">Beschriftung unter dem Code (freiwillig)</label>
         <input type="text" id="cap" placeholder="z. B. „Escape Room – Team 1“ oder „Exit Ticket GI24a“" maxlength="80">
+        <span class="sub-l">Schriftfarbe der Beschriftung</span>
+        <div class="chips" id="ccols"></div>
 
         <label class="l">Farbe</label>
         <div class="chips" id="colors"></div>
@@ -187,6 +191,8 @@ body:has(#big:not([hidden])) .lw-help-btn{display:none}
           <div class="chips" id="frames"></div>
           <input type="text" id="banner" maxlength="22" aria-label="Text im Banner" style="width:170px" hidden>
         </div>
+        <span class="sub-l">Festliche Rahmen</span>
+        <div class="chips" id="frames2"></div>
 
         <label class="l">In der Mitte</label>
         <div class="row">
@@ -259,13 +265,26 @@ const EYES=[["auto","Passend zum Stil"],["square","◼️ Eckig"],["round","⚪ 
 const EYECOLS=[["same","Wie der Code"]].concat(SOLID);
 const BGS=[["#ffffff","Weiß"],["transparent","Durchsichtig"],["#fdf6e3","Creme"],["#e8f1ff","Hellblau"],["#fff7cc","Hellgelb"],["#fdecef","Rosa"]];
 const FRAMES=[["none","Ohne"],["line","▢ Rahmen"],["scan","📱 Scan-mich-Banner"],["ticket","🎟️ Ticket"],["escape","🔐 Escape Room"]];
+// Festliche Rahmen: zwei Linienfarben, Emojis in den Ecken, kleine Emojis auf den Linien, Plakette oben
+const THEMES={
+  christmas:{n:"🎄 Weihnachten",c1:"#b3261e",c2:"#1f7a55",corner:["🎄","🎄","🎁","🎁"],edge:"⭐",badge:"🎅"},
+  winter:{n:"❄️ Winter",c1:"#5aa9e6",c2:"#1f5fbf",corner:["❄️","❄️","❄️","❄️"],edge:"❄️",badge:"⛄"},
+  newyear:{n:"🎆 Silvester",c1:"#14223a",c2:"#c8962e",corner:["🎆","🎆","🥂","🥂"],edge:"✨",badge:"🍀"},
+  party:{n:"🎉 Party / Geburtstag",c1:"#6b3fc9",c2:"#e0569b",corner:["🎉","🎈","🎈","🎉"],confetti:true,badge:"🎂"},
+  easter:{n:"🐣 Ostern / Frühling",c1:"#1f7a55",c2:"#e0569b",corner:["🌷","🌷","🥚","🥚"],edge:"🌼",badge:"🐣"},
+  summer:{n:"☀️ Sommer / Ferien",c1:"#f2a900",c2:"#1f5fbf",corner:["☀️","🌴","🌴","☀️"],edge:"🌊",badge:"🏖️"},
+  halloween:{n:"🎃 Halloween",c1:"#e07b00",c2:"#3a2a4a",corner:["🎃","🎃","🕸️","🕸️"],edge:"🦇",badge:"👻"},
+  sport:{n:"⚽ Sport",c1:"#1f7a55",c2:"#14223a",corner:["⚽","🏀","🏐","🎾"],edge:"🏅",badge:"🏆"},
+  school:{n:"🎓 Abschluss / Zeugnis",c1:"#14223a",c2:"#b9874f",corner:["🎓","🎓","📜","📜"],edge:"⭐",badge:"🏅"}};
+const FRAMES2=Object.entries(THEMES).map(([k,v])=>[k,v.n]);
 const CENTERS=[["none","Nichts"],["emoji","😀 Emoji"],["text","🔤 Text"],["logo","🏫 TSST-Logo"],["image","🖼️ Eigenes Bild"]];
 const TSIZES=[["s","Klein"],["m","Mittel"],["l","Groß"]];
 const SIZES=[[600,"Klein · 600 px"],[1200,"Mittel · 1200 px"],[2400,"Groß · 2400 px"]];
 const KINDS=[["link","🔗 Link"],["text","💬 Text / Botschaft"],["wifi","📶 WLAN"],["mail","✉️ E-Mail"]];
 const WSEC=[["WPA","WPA/WPA2"],["WEP","WEP"],["nopass","Offen (ohne Passwort)"]];
 const PER=[[1,"1 groß"],[4,"4"],[6,"6"],[12,"12"]];
-const S=Object.assign({color:"#000000",custom:"#2a6f97",style:"square",eyes:"auto",eyecol:"same",bg:"#ffffff",frame:"none",banner:"SCAN MICH!",center:"none",emoji:"🚀",ctext:"GI24a",tsize:"m",size:1200,kind:"link",wsec:"WPA",per:4},LW.load("qr-opts",{}));
+const TCOLS=[["code","Wie der Code"]].concat(SOLID);
+const S=Object.assign({color:"#000000",custom:"#2a6f97",style:"square",eyes:"auto",eyecol:"same",bg:"#ffffff",frame:"none",banner:"SCAN MICH!",tcol:"code",ccol:"#14223a",tcust:"#c2185b",ccust:"#c2185b",center:"none",emoji:"🚀",ctext:"GI24a",tsize:"m",size:1200,kind:"link",wsec:"WPA",per:4},LW.load("qr-opts",{}));
 if(S.kind==="wifi")S.kind="link"; // WLAN-Daten werden nie gespeichert
 let IMG=null; // eigenes Bild (nur in dieser Sitzung)
 // Schullogo (Datei tsst-emblem.png im selben Ordner – zum Austauschen einfach ersetzen)
@@ -316,8 +335,9 @@ const SERIF="Fraunces, Georgia, serif",SANS="'Nunito Sans', system-ui, sans-seri
 /* ---------- Aufteilung des Bildes ---------- */
 function lay(m,o){
   const px=o.px,Q=4,tot=m.n+Q*2,u=px/tot,fr=o.frame||"none";
-  const pad=fr==="none"?0:Math.round(px*.05),ins=Math.round(pad*.35);
-  const br=fr==="escape"?Math.round(px*.06):0;
+  const th=THEMES[fr];
+  const pad=fr==="none"?0:Math.round(px*(th?.1:.05)),ins=Math.round(pad*(th?.45:.35));
+  const br=fr==="escape"||(th&&th.badge)?Math.round(px*.06):0;
   const top=ins+br;
   const tH=o.title?Math.round(px*{s:.09,m:.13,l:.18}[o.tsize||"m"]):0;
   const ov=tH?Math.round(u*2.2):0;
@@ -325,12 +345,52 @@ function lay(m,o){
   const cH=o.caption?Math.round(px*.13):0;
   const bH=fr==="scan"?Math.round(px*.16):0;
   let H=oy+px+cH;if(fr==="scan")H+=bH+ins;else if(fr!=="none")H+=pad;
-  return{px,Q,u,fr,pad,ins,br,top,tH,ox,oy,cH,bH,W:px+2*pad,H,ty:oy+ov-tH*.45,cy:oy+px+cH*.32,bt:oy+px+cH};
+  return{px,Q,u,fr,th,pad,ins,br,top,tH,ox,oy,cH,bH,W:px+2*pad,H,ty:oy+ov-tH*.45,cy:oy+px+cH*.32,bt:oy+px+cH};
 }
 const frameGeo=L=>({x:L.ins,y:L.top,w:L.W-2*L.ins,h:L.H-L.ins-L.top,r:L.px*.06});
 
+/* ---------- festliche Rahmen als Liste einfacher Bauteile ---------- */
+function themeOps(L,o,tr){
+  const th=L.th,g=frameGeo(L),sw=L.px*.016,i2=sw*2.1,ops=[],bgc=tr?null:o.bg;
+  ops.push({t:"rr",x:g.x,y:g.y,w:g.w,h:g.h,r:g.r,s:th.c1,sw});
+  ops.push({t:"rr",x:g.x+i2,y:g.y+i2,w:g.w-2*i2,h:g.h-2*i2,r:Math.max(2,g.r-i2),s:th.c2,sw:sw*.55});
+  const band=L.pad-L.ins;
+  if(th.confetti){ // Konfetti nur im Randstreifen, nie im Code
+    let z=11;const rnd=()=>(z=(z*16807)%2147483647)/2147483647,cols=["#e0569b","#f2a900","#1f5fbf","#1f7a55","#6b3fc9","#e5484d"],P=2*(g.w+g.h);
+    for(let i=0;i<60;i++){let d=rnd()*P,off=(rnd()-.3)*band*.7,x,y;
+      if(d<g.w){x=g.x+d;y=g.y+off;}else if((d-=g.w)<g.h){x=g.x+g.w-off;y=g.y+d;}else if((d-=g.h)<g.w){x=g.x+g.w-d;y=g.y+g.h-off;}else{d-=g.w;x=g.x+off;y=g.y+g.h-d;}
+      if(Math.abs(x-L.W/2)<L.br*1.3&&y<g.y+band)continue;
+      ops.push({t:"conf",x,y,w:L.px*.016,h:L.px*.007,a:rnd()*Math.PI,f:cols[i%6]});}
+  }
+  const em=(e,x,y,s)=>{if(bgc)ops.push({t:"circ",x,y,r:s*.58,f:bgc});ops.push({t:"emoji",e,x,y,s});};
+  if(th.edge){const es=L.pad*.66;
+    [.25,.75].forEach(f=>em(th.edge,g.x+g.w*f,g.y,es));
+    [.25,.5,.75].forEach(f=>em(th.edge,g.x+g.w*f,g.y+g.h,es));
+    [.36,.64].forEach(f=>{em(th.edge,g.x,g.y+g.h*f,es);em(th.edge,g.x+g.w,g.y+g.h*f,es);});}
+  const cs=L.pad*1.02,co=cs*.3;
+  [[g.x+co,g.y+co],[g.x+g.w-co,g.y+co],[g.x+co,g.y+g.h-co],[g.x+g.w-co,g.y+g.h-co]].forEach(([x,y],i)=>em(th.corner[i],x,y,cs));
+  if(th.badge){ops.push({t:"circ",x:L.W/2,y:L.top,r:L.br,f:tr?"#fff":o.bg,s:th.c1,sw});ops.push({t:"emoji",e:th.badge,x:L.W/2,y:L.top,s:L.br*1.15});}
+  return ops;
+}
+function opsCanvas(c,ops){
+  for(const p of ops){
+    if(p.t==="rr"){c.lineWidth=p.sw;c.strokeStyle=p.s;c.stroke(new Path2D(rrp(p.x,p.y,p.w,p.h,R4(p.r))));}
+    else if(p.t==="circ"){c.beginPath();c.arc(p.x,p.y,p.r,0,Math.PI*2);if(p.f){c.fillStyle=p.f;c.fill();}if(p.s){c.lineWidth=p.sw;c.strokeStyle=p.s;c.stroke();}}
+    else if(p.t==="emoji"){c.font=Math.round(p.s)+"px "+EMOJI;c.textAlign="center";c.textBaseline="middle";c.fillStyle="#000";c.fillText(p.e,p.x,p.y+p.s*.05);}
+    else if(p.t==="conf"){c.save();c.translate(p.x,p.y);c.rotate(p.a);c.fillStyle=p.f;c.fillRect(-p.w/2,-p.h/2,p.w,p.h);c.restore();}
+  }
+}
+function opsSvg(ops,T){
+  return ops.map(p=>p.t==="rr"?`<path d="${rrp(p.x,p.y,p.w,p.h,R4(p.r))}" fill="none" stroke="${p.s}" stroke-width="${f3(p.sw)}"/>`
+    :p.t==="circ"?`<circle cx="${f3(p.x)}" cy="${f3(p.y)}" r="${f3(p.r)}" fill="${p.f||"none"}"${p.s?` stroke="${p.s}" stroke-width="${f3(p.sw)}"`:""}/>`
+    :p.t==="emoji"?T(p.x,p.y+p.s*.05,p.s,400,EMOJI,"#000",p.e)
+    :`<rect x="${f3(-p.w/2)}" y="${f3(-p.h/2)}" width="${f3(p.w)}" height="${f3(p.h)}" fill="${p.f}" transform="translate(${f3(p.x)} ${f3(p.y)}) rotate(${f3(p.a*180/Math.PI)})"/>`).join("");
+}
+const txtFill=(c,v,o,x0,x1)=>v==="code"?paint(c,o.color,x0,0,x1,0):v;
+
 /* ---------- auf ein Canvas zeichnen ---------- */
 function drawFrame(c,L,o,tr){
+  if(L.th){c.save();opsCanvas(c,themeOps(L,o,tr));c.restore();return;}
   const g=frameGeo(L),fp=paint(c,o.color,0,0,L.W,L.H),P=new Path2D(rrp(g.x,g.y,g.w,g.h,R4(g.r)));
   c.save();c.strokeStyle=fp;c.fillStyle=fp;c.lineJoin="round";
   if(L.fr==="line"){c.lineWidth=L.px*.018;c.stroke(P);}
@@ -386,13 +446,13 @@ function draw(cv,m,o){
       c.font=`800 ${fs}px ${SANS}`;c.textAlign="center";c.textBaseline="middle";c.fillStyle=paint(c,o.color,X,Y,X+BW,Y+BH);c.fillText(o.ctext,X+BW/2,Y+BH/2+fs*.04);}
   }
   if(o.title){
-    const fs=fit(o.title,W*(L.fr==="escape"?.8:.9),L.tH*.72,"700",SERIF);
+    const fs=fit(o.title,W*(L.fr==="escape"||L.th?.78:.9),L.tH*.72,"700",SERIF);
     c.font=`700 ${fs}px ${SERIF}`;c.textAlign="center";c.textBaseline="middle";
-    c.fillStyle=paint(c,o.color,W*.1,0,W*.9,0);c.fillText(o.title,W/2,L.ty);
+    c.fillStyle=txtFill(c,o.tcol||"code",o,W*.1,W*.9);c.fillText(o.title,W/2,L.ty);
   }
   if(o.caption){
     const fs=fit(o.caption,L.px*.92,L.cH*.62,"700",SERIF);
-    c.fillStyle="#14223a";c.textAlign="center";c.textBaseline="middle";c.font=`700 ${fs}px ${SERIF}`;
+    c.fillStyle=txtFill(c,o.ccol||"#14223a",o,W*.1,W*.9);c.textAlign="center";c.textBaseline="middle";c.font=`700 ${fs}px ${SERIF}`;
     c.fillText(o.caption,W/2,L.cy);
   }
   if(tr)cv.classList.add("tr");
@@ -405,7 +465,8 @@ function svg(m,o){
   const gd=(id,v,x0,y0,x1,y1)=>{const s=stops(v);if(s.length<2)return s[0];defs+=`<linearGradient id="${id}" gradientUnits="userSpaceOnUse" x1="${f3(x0)}" y1="${f3(y0)}" x2="${f3(x1)}" y2="${f3(y1)}"><stop offset="0" stop-color="${s[0]}"/><stop offset="1" stop-color="${s[1]}"/></linearGradient>`;return`url(#${id})`;};
   const T=(x,y,fs,wt,fam,fill,txt)=>`<text x="${f3(x)}" y="${f3(y)}" font-family="${fam.replace(/"/g,"'")}" font-weight="${wt}" font-size="${f3(fs)}" fill="${fill}" text-anchor="middle" dominant-baseline="central">${esc(txt)}</text>`;
   if(!tr)out+=`<rect width="${W}" height="${H}" fill="${o.bg}"/>`;
-  if(L.fr!=="none"){
+  if(L.th)out+=opsSvg(themeOps(L,o,tr),T);
+  else if(L.fr!=="none"){
     const g=frameGeo(L),fp=gd("fg",o.color,0,0,W,H),P=rrp(g.x,g.y,g.w,g.h,R4(g.r));
     if(L.fr==="line")out+=`<path d="${P}" fill="none" stroke="${fp}" stroke-width="${f3(L.px*.018)}"/>`;
     else if(L.fr==="scan"){defs+=`<clipPath id="fc"><path d="${P}"/></clipPath>`;
@@ -439,8 +500,9 @@ function svg(m,o){
     else if(o.center==="text"){const fs=fit(o.ctext,cb.w*u*.86,cb.h*u*.72,"800",SANS)/u;g+=T(X+cb.w/2,Y+cb.h/2,fs,800,SANS,gd("cg",o.color,X,Y,X+cb.w,Y+cb.h),o.ctext);}
   }
   out+=g+"</g>";
-  if(o.title)out+=T(W/2,L.ty,fit(o.title,W*(L.fr==="escape"?.8:.9),L.tH*.72,"700",SERIF),700,SERIF,gd("tg",o.color,W*.1,0,W*.9,0),o.title);
-  if(o.caption)out+=T(W/2,L.cy,fit(o.caption,L.px*.92,L.cH*.62,"700",SERIF),700,SERIF,"#14223a",o.caption);
+  const tf=(v,id)=>v==="code"?gd(id,o.color,W*.1,0,W*.9,0):v;
+  if(o.title)out+=T(W/2,L.ty,fit(o.title,W*(L.fr==="escape"||L.th?.78:.9),L.tH*.72,"700",SERIF),700,SERIF,tf(o.tcol||"code","tg"),o.title);
+  if(o.caption)out+=T(W/2,L.cy,fit(o.caption,L.px*.92,L.cH*.62,"700",SERIF),700,SERIF,tf(o.ccol||"#14223a","cg2"),o.caption);
   return`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" width="${Math.round(W*1.2)}" height="${Math.round(H*1.2)}">${defs?`<defs>${defs}</defs>`:""}${out}</svg>`;
 }
 
@@ -458,6 +520,8 @@ function check(o,t){
   else if(t.length>300){up(1);N.push("Langer Inhalt → feines Muster. Lieber nicht zu klein drucken.");}
   if(o.center!=="none"){if(t.length>500){up(1);N.push("Viel Inhalt und dazu etwas in der Mitte – ohne Mitte liest er sich sicherer.");}
     else N.push("Die Mitte verdeckt einen Teil – die stärkste Fehlerkorrektur gleicht das aus.");}
+  const tc=v=>v==="code"?stops(o.color)[0]:v;
+  if((o.title&&contrast(tc(o.tcol||"code"),bgc)<3)||(o.caption&&contrast(tc(o.ccol||"#14223a"),bgc)<3))N.push("Hinweis: Die Schrift über/unter dem Code ist auf diesem Hintergrund schwer zu lesen – eine dunklere Schriftfarbe hilft. (Der Code selbst ist davon nicht betroffen.)");
   const head=["🟢 Sehr gut lesbar","🟡 Lesbar – bitte einmal mit dem Handy testen","🔴 Schwer lesbar"][lvl];
   return`<div class="amp l${lvl}" role="status"><b>${head}</b>${N.length?`<ul>${N.map(x=>`<li>${x}</li>`).join("")}</ul>`:""}</div>`;
 }
@@ -465,7 +529,7 @@ function check(o,t){
 /* ================= Hilfen ================= */
 const opts=extra=>{let ce=S.center;const ct=(S.ctext||"").trim();
   if((ce==="image"&&!IMG)||(ce==="logo"&&!LOGO._ok)||(ce==="text"&&!ct))ce="none";
-  return Object.assign({color:S.color,style:S.style,eyes:S.eyes,eyecol:S.eyecol,bg:S.bg,frame:S.frame,banner:(S.banner||"").trim()||"SCAN MICH!",center:ce,emoji:S.emoji,ctext:ct,tsize:S.tsize},extra||{});};
+  return Object.assign({color:S.color,style:S.style,eyes:S.eyes,eyecol:S.eyecol,bg:S.bg,frame:S.frame,banner:(S.banner||"").trim()||"SCAN MICH!",tcol:S.tcol,ccol:S.ccol,center:ce,emoji:S.emoji,ctext:ct,tsize:S.tsize},extra||{});};
 function fix(t){t=t.trim();if(/^(www\.)?[a-z0-9-]+(\.[a-z0-9-]+)+(\/\S*)?$/i.test(t)&&!/\s/.test(t))return"https://"+t;return t;}
 const short=t=>t.replace(/^https?:\/\//,"").replace(/\/$/,"");
 const fname=(cap,t)=>"QR-"+((cap||short(t)).replace(/[^\p{L}\p{N} _-]+/gu," ").trim().replace(/\s+/g,"-").slice(0,50)||"Code");
@@ -526,7 +590,7 @@ function update(){
   else h.textContent="✓ Beim Scannen öffnet sich eine E-Mail an "+$("#mto").value.trim()+(/@/.test($("#mto").value)?"":" – ist die Adresse richtig?");
   const cv=document.createElement("canvas");draw(cv,m,opts({px:760,caption:cap,title}));
   pv.innerHTML="";pv.append(cv);
-  $("#ampBox").innerHTML=check(opts(),t);
+  $("#ampBox").innerHTML=check(opts({title,caption:cap}),t);
   ALL_BTNS.forEach(s=>$(s).disabled=false);
   clearTimeout(idleT);idleT=setTimeout(remember,6000);
 }
@@ -561,15 +625,25 @@ chips($("#wsec"),WSEC,"wsec",()=>{showKind();update();});
 chips($("#tsizes"),TSIZES,"tsize",update);
 chips($("#colors"),COLORS,"color",both,colDot);
 // eigene Farbe (Farbwähler)
-$("#colors").insertAdjacentHTML("beforeend",`<label class="chip cust" id="cust" title="Eigene Farbe wählen"><span class="dot" id="custDot" style="background:${S.custom}"></span>🎨 Eigene<input type="color" id="custIn" value="${S.custom}" aria-label="Eigene Farbe"></label>`);
-const custPressed=()=>$("#cust").setAttribute("aria-pressed",!COLORS.some(([v])=>v===S.color));
-custPressed();
-$("#custIn").addEventListener("input",()=>{S.custom=S.color=$("#custIn").value;$("#custDot").style.background=S.custom;$$("#colors button.chip").forEach(x=>x.setAttribute("aria-pressed","false"));custPressed();saveOpts();both();});
+// „🎨 Eigene“: freier Farbwähler an einer Chip-Reihe
+function custom(box,key,ckey,list,after){
+  box.insertAdjacentHTML("beforeend",`<label class="chip cust" title="Eigene Farbe wählen"><span class="dot" style="background:${S[ckey]}"></span>🎨 Eigene<input type="color" value="${S[ckey]}" aria-label="Eigene Farbe"></label>`);
+  const lab=$(".cust",box),inp=$("input",lab),sync=()=>lab.setAttribute("aria-pressed",!list.some(([v])=>v===S[key]));
+  sync();$$("button.chip",box).forEach(b=>b.addEventListener("click",sync));
+  inp.addEventListener("input",()=>{S[ckey]=S[key]=inp.value;$(".dot",lab).style.background=inp.value;$$("button.chip",box).forEach(x=>x.setAttribute("aria-pressed","false"));sync();saveOpts();after();});
+}
+custom($("#colors"),"color","custom",COLORS,both);
+chips($("#tcols"),TCOLS,"tcol",both,v=>v==="code"?colDot(S.color):colDot(v));
+custom($("#tcols"),"tcol","tcust",TCOLS,both);
+chips($("#ccols"),TCOLS,"ccol",both,v=>v==="code"?colDot(S.color):colDot(v));
+custom($("#ccols"),"ccol","ccust",TCOLS,both);
 chips($("#styles"),STYLES,"style",both);
 chips($("#eyes"),EYES,"eyes",both);
 chips($("#eyecols"),EYECOLS,"eyecol",both,v=>v==="same"?"":colDot(v));
 chips($("#bgs"),BGS,"bg",both,v=>v==="transparent"?`<span class="dot tr"></span>`:colDot(v));
-chips($("#frames"),FRAMES,"frame",both);
+const syncFrames=()=>{press($("#frames"),S.frame);press($("#frames2"),S.frame);both();};
+chips($("#frames"),FRAMES,"frame",syncFrames);
+chips($("#frames2"),FRAMES2,"frame",syncFrames);
 chips($("#centers"),CENTERS,"center",()=>{if(S.center==="image"&&!IMG)$("#img").click();both();});
 chips($("#sizes"),SIZES,"size");
 $("#emo").value=S.emoji;$("#ctext").value=S.ctext;$("#banner").value=S.banner;
@@ -651,7 +725,7 @@ document.fonts&&document.fonts.ready.then(()=>{update();renderMulti();});
 LW.help("QR-Code-Generator – so geht's","Aus jedem Link einen QR-Code machen – kostenlos, ohne Anmeldung, die Codes laufen nie ab.",LW.steps([
   ["Inhalt wählen","🔗 Link, 💬 Text/Botschaft (z. B. Hinweis im Escape Room), 📶 WLAN-Zugang oder ✉️ fertige E-Mail. Der Code erscheint sofort."],
   ["Beschriften","Freiwillig: eine Überschrift über dem Code (z. B. „Scan mich!“, in drei Größen) und eine Beschriftung darunter (z. B. „Team 1“)."],
-  ["Gestalten","Farbe oder Farbverlauf (auch eigene Farbe), Stil, Form und Farbe der drei Ecken, Hintergrund (auch durchsichtig), Rahmen und in der Mitte Emoji, kurzer Text, TSST-Logo oder eigenes Bild."],
+  ["Gestalten","Farbe oder Farbverlauf (auch eigene Farbe), Schriftfarbe für Über- und Unterschrift, Stil, Form und Farbe der drei Ecken, Hintergrund (auch durchsichtig), Rahmen – auch festlich (Weihnachten, Winter, Silvester, Party, Ostern, Sommer, Halloween, Sport, Abschluss) – und in der Mitte Emoji, kurzer Text, TSST-Logo oder eigenes Bild."],
   ["Prüfen","Die Ampel unter dem Code zeigt, ob er gut lesbar ist – bei 🟡 oder 🔴 steht dabei, was du ändern kannst."],
   ["Verwenden","🖥️ groß am Beamer · ⬇️ als Bild (klein, mittel oder groß) oder SVG · 📋 kopieren und in PowerPoint/Word einfügen · 🖨️ drucken."]
 ])+`<h3>Mehrere Codes auf einmal</h3><ul><li>Reiter <b>„🗂️ Mehrere Codes“</b>: eine Zeile pro Code, z. B. <code>Team 1 | https://…</code></li><li>Wähle 1, 4, 6 oder 12 Codes pro Seite und drucke das Blatt aus – praktisch für Stationen, Escape Rooms oder Gruppentische. Die Gestaltung aus „Ein Code“ wird übernommen.</li></ul>
