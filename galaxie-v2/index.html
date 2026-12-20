@@ -12,7 +12,7 @@
 @font-face{font-family:Inter;src:url(assets/inter-regular.woff);font-weight:400;font-display:swap}
 @font-face{font-family:Inter;src:url(assets/inter-semibold.woff);font-weight:600 900;font-display:swap}
 @font-face{font-family:Orbitron;src:url(assets/orbitron-bold.ttf);font-weight:700 900;font-display:swap}
-:root{color-scheme:dark;--base:#050b19;--ink:#f4fbff;--aux:#d2dfef;--cyan:#66efff;--gold:#ffba72;--panel:linear-gradient(120deg,rgba(13,29,53,.98),rgba(7,16,34,.97));--cut:polygon(15px 0,calc(100% - 15px) 0,100% 15px,100% calc(100% - 15px),calc(100% - 15px) 100%,15px 100%,0 calc(100% - 15px),0 15px);--small:polygon(8px 0,calc(100% - 8px) 0,100% 8px,100% calc(100% - 8px),calc(100% - 8px) 100%,8px 100%,0 calc(100% - 8px),0 8px);--frame:linear-gradient(120deg,#c59ad1,#8352a6 23%,#4483b7 68%,#81edff);--glass:#070f22ef;--hero:clamp(355px,27vw,470px);--sky:url(assets/nebel.webp);--ship:url(assets/raumschiff.webp)}
+:root{color-scheme:dark;--base:#050b19;--ink:#f4fbff;--aux:#d2dfef;--cyan:#66efff;--gold:#ffba72;--panel:linear-gradient(120deg,rgba(13,29,53,.98),rgba(7,16,34,.97));--cut:polygon(15px 0,calc(100% - 15px) 0,100% 15px,100% calc(100% - 15px),calc(100% - 15px) 100%,15px 100%,0 calc(100% - 15px),0 15px);--small:polygon(8px 0,calc(100% - 8px) 0,100% 8px,100% calc(100% - 8px),calc(100% - 8px) 100%,8px 100%,0 calc(100% - 8px),0 8px);--frame:linear-gradient(120deg,#c59ad1,#8352a6 23%,#4483b7 68%,#81edff);--glass:#070f22ef;--hero:clamp(355px,27vw,470px);--sky:url(assets/galaxie-himmel.webp);--ship:url(assets/raumschiff.webp)}
 *{box-sizing:border-box}
 body{margin:0;color:var(--ink);background:var(--base);font:1rem/1.5 Inter,Arial,sans-serif;isolation:isolate;overflow-x:hidden}
 button,input{font:inherit;color:inherit;background:none;border:0}
@@ -30,7 +30,7 @@ svg{display:block;flex:none}
 .dusk{background:var(--sky) no-repeat center/100% 100%;transform:scaleX(-1);filter:hue-rotate(100deg) saturate(1.2);mask-image:linear-gradient(120deg,transparent 35%,#000 85%);-webkit-mask-image:linear-gradient(120deg,transparent 35%,#000 85%)}
 .atmos{background:radial-gradient(ellipse 42% 34% at 2% 91%,#ff662088,transparent 83%),radial-gradient(ellipse 56% 65% at 22% 93%,#7c29993b,transparent),linear-gradient(100deg,#03071a9c 5%,#080d2480 40%,transparent 65%)}
 .horizon{mask-image:linear-gradient(transparent 65%,#000 83%);-webkit-mask-image:linear-gradient(transparent 65%,#000 83%);background:linear-gradient(90deg,#41144d85,transparent 60%),var(--sky) center/100% 100%}
-.flare{background:radial-gradient(ellipse 25% 44% at 87.6% 85%,#ffa339ba,#f3681535 55%,transparent 90%),radial-gradient(ellipse 35% 22% at 10% 85%,#ff6e3c88,#9c217442 45%,transparent 87%);mix-blend-mode:screen}
+.flare{background:radial-gradient(ellipse 25% 44% at 87.6% 85%,#ffa3396b,#f368151f 55%,transparent 90%),radial-gradient(ellipse 35% 22% at 10% 85%,#ff6e3c88,#9c217442 45%,transparent 87%);mix-blend-mode:screen}
 #world,#flat,#stars{width:100%;height:100%}
 #stars{position:fixed;z-index:-1;height:100vh;opacity:.88}
 .mist{z-index:-2;background:radial-gradient(ellipse 60% 52% at -5% 68%,#64257066,transparent),radial-gradient(ellipse 22% 22% at 0% 82%,#ff70223d,transparent),radial-gradient(ellipse 40% 40% at 100% 34%,#00598055,transparent),linear-gradient(145deg,#160f2c,transparent 60%)}
@@ -113,7 +113,7 @@ h2{font:800 clamp(1.18rem,1.52vw,1.7rem)/1.28 Orbitron,Inter,sans-serif;letter-s
 .locked .poster:after{inset:50% auto auto 50%;width:90px;height:90px;border:2px dashed white;border-radius:50%;box-shadow:0 0 16px var(--edge),inset 0 0 16px var(--edge);background:radial-gradient(circle,white 3%,transparent 4% 32%,white 33% 34%,transparent 35%);animation:lock .46s both}
 @keyframes lock{from{transform:translate(-50%,-50%) scale(2.4) rotate(-80deg)}to{transform:translate(-50%,-50%) scale(.8) rotate(45deg)}}
 #warp{position:fixed;inset:0;z-index:50;width:100%;height:100%;pointer-events:none}
-footer{position:relative;margin-top:30px;min-height:250px;height:clamp(290px,25vw,550px);overflow:hidden;isolation:isolate;background:linear-gradient(var(--base),transparent 28%,transparent 81%,#020819eb),url(assets/neonstadt.webp) center 48%/cover}
+footer{position:relative;margin-top:30px;min-height:250px;height:clamp(290px,25vw,550px);overflow:hidden;isolation:isolate;background:linear-gradient(transparent 81%,#020819eb)}
 #rain{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 #up{position:absolute;bottom:24px;left:50%;transform:translateX(-50%);padding:11px 22px;background:#061125eb;color:#fff;border:1px solid #85def591;border-radius:7px;font-size:.92rem;white-space:nowrap}
 #up:hover{border-color:white}
@@ -197,6 +197,20 @@ footer{position:relative;margin-top:30px;min-height:250px;height:clamp(290px,25v
 @media(max-width:760px){.footrow{gap:7px;bottom:12px}.footrow #date{display:none}.footrow #up,.footrow #lock{font-size:.85rem;padding:11px 12px}}
 @media(max-width:540px){#jump{font-size:.8rem}#portal .find .field{gap:5px}.copy:after{display:none}}
 
+
+/* Sinkflug: oben Weltraum, beim Scrollen durch Atmosphäre und Wolken bis zur Stadt (--p von 0 bis 1) */
+main{min-height:100vh}
+#descent{position:fixed;inset:0;z-index:-1;pointer-events:none;overflow:hidden;--p:0;--air:0;--ground:0;--clouds:0;--city:0}
+#descent>div{position:absolute;inset:0;will-change:opacity,transform}
+.d-air{opacity:var(--air);background:radial-gradient(ellipse 80% 45% at 50% 108%,#ff9a5866,transparent 70%),radial-gradient(ellipse 60% 50% at 8% 95%,#8a3aa055,transparent 70%),linear-gradient(#050b19 0%,#0b1d4a 38%,#23306f 62%,#5b3483 84%,#b55a6a 100%)}
+#descent>.d-ground{inset:auto;left:50%;top:calc(100% - var(--rise,0px));width:340vmax;height:340vmax;margin-left:-170vmax;border-radius:50%;opacity:var(--ground);background:radial-gradient(circle at 50% 0,transparent 30%,#02081a99 52%),url(assets/planet-boden.webp) center top/1536px 674px repeat;transform-origin:50% 0;transform:scale(var(--zoom,1));filter:brightness(.78) saturate(1.05);box-shadow:0 -6px 40px 10px #8fe3ffaa,0 -30px 150px 55px #3d7bff55,0 -60px 260px 120px #ff8a4a22}
+.d-clouds{opacity:var(--clouds);background:url(assets/planet.webp) center/260% 340%;filter:blur(3px) saturate(.35) brightness(1.5);transform:translateY(calc((.55 - var(--p))*120%)) scale(1.4);mix-blend-mode:screen}
+.d-city{opacity:var(--city);background:url(assets/neonstadt.webp) center 48%/cover;transform:scale(calc(1.22 - var(--city)*.22));transform-origin:50% 60%}
+.d-haze{background:linear-gradient(#050b19f2 0%,#050b19b0 22%,#050b1940 55%,transparent 78%);opacity:calc(.35 + var(--p)*.5)}
+.day .d-air{background:radial-gradient(ellipse 80% 45% at 50% 108%,#ffc28a88,transparent 70%),linear-gradient(#eef6ff 0%,#cfe6ff 45%,#b6d7f7 75%,#ffd8b8 100%)}
+.day .d-city{filter:brightness(1.12) saturate(.95)}
+.day .d-haze{background:linear-gradient(#f5f9fff0 0%,#f2f8ffb8 24%,#eef6ff3d 58%,transparent 80%)}
+@media(prefers-reduced-motion:reduce){.d-clouds,.d-city{transform:none!important}}
 </style>
 </head>
 <body>
@@ -206,9 +220,10 @@ footer{position:relative;margin-top:30px;min-height:250px;height:clamp(290px,25v
 <div id="space" aria-hidden="true">
  <div class="sky"></div><div class="dusk"></div><div class="atmos"></div>
  <canvas id="flat"></canvas><canvas id="world"></canvas>
- <div class="horizon"></div><div class="flare"></div><div class="pass"></div><div id="vessel"></div>
+ <div class="flare"></div><div class="pass"></div><div id="vessel"></div>
 </div>
 <canvas id="stars" aria-hidden="true"></canvas>
+<div id="descent" aria-hidden="true"><div class="d-air"></div><div class="d-ground"></div><div class="d-clouds"></div><div class="d-city"></div><div class="d-haze"></div></div>
 <header class="wrap">
  <div class="bar">
  <svg class="emblem" aria-hidden="true" viewBox="0 0 90 60">
@@ -371,8 +386,26 @@ const bereiche=SECTIONS.map(s=>[s.title.replace(/^\S+\s/,''),symbols[s.id]||'tag
  }
  return [title,desc,tags,href,artKey,info,link,course];
 }).sort((a,b)=>byTitle(a[0],b[0]))]);
-// Klassenmotive in der sichtbaren (alphabetischen) Reihenfolge abwechseln.
-bereiche.forEach(b=>{let n=0;b[2].forEach(item=>{if(item[7])item[4]=n++%2?'academy-eis':'academy-dschungel'})});
+// Klassenmotive: GI-Klassen (Ingenieurwissenschaften) bekommen technische, GG-Klassen (Gestaltungstechnik)
+// künstlerische Bilder. Jede Klasse erhält ein eigenes Motiv aus ihrem Vorrat; sind mehr Klassen als Bilder da,
+// wird das Motiv farblich abgewandelt, damit nie zwei Kacheln gleich aussehen. Neue Bilder einfach im Vorrat ergänzen.
+const KLASSEN_BILDER={
+ // Übergangsweise die vorhandenen Motive; die neuen Bilder academy-gi-1…4 und academy-gg-1…4 kommen hier hinein.
+ gi:['academy-eis'],
+ gg:['academy-dschungel'],
+ andere:['academy-dschungel','academy-eis']
+};
+function klassenArt(name,stufe){
+ const n=(name||'').toUpperCase(),st=(stufe||'').toLowerCase();
+ if(/^GI/.test(n)||/ingenieur|technik(?!.*gestalt)/.test(st)&&!/^GG/.test(n))return 'gi';
+ if(/^GG/.test(n)||/gestalt|kunst|design/.test(st))return 'gg';
+ return 'andere';
+}
+bereiche.forEach(b=>{const zahl={gi:0,gg:0,andere:0};b[2].forEach(item=>{if(!item[7])return;
+ const k=(window.ACA_KLASSEN||{})[item[3].split('#')[1]]||{},art=klassenArt(k.name,k.stufe),pool=KLASSEN_BILDER[art],i=zahl[art]++;
+ item[4]=pool[i%pool.length];item[8]=Math.floor(i/pool.length)*47%360;
+ if(art!=='andere'){const kurz=art==='gi'?'Technik':'Gestaltung';item[2]=item[2].replace(/^Klassenraum/,kurz)}
+})});
 const $=s=>document.querySelector(s), root=document.body;
 const motion=matchMedia('(prefers-reduced-motion: reduce)');
 let quiet=motion.matches, low=(navigator.deviceMemory||8)<=4 || (navigator.hardwareConcurrency||8)<=4, level=low?1:0;
@@ -472,14 +505,14 @@ function render(){
  const label=input?(matches.length?matches.length+' Treffer in der Lerngalaxie':'Keine Treffer. Versuche ein anderes Stichwort.'):bereiche[selected][0];
  res.firstElementChild.textContent=label;$('#announce').textContent=label;grid.setAttribute('aria-label',label);
  grid.replaceChildren();
- matches.forEach(([[title,desc,tags,target,key,info,extra,course],i],j)=>{
+ matches.forEach(([[title,desc,tags,target,key,info,extra,course,hue],i],j)=>{
  const cell=document.createElement('article');cell.className='item';cell.style.setProperty('--wait',(input?0:Math.min(j,6)*52)+'ms');
  const a=document.createElement('a');a.className='card';const resolve=url=>new URL(url,basis).href;
  a.href=resolve(target);a.dataset.warpTitle=title;a.setAttribute('aria-label',title+' – Los geht’s');a.setAttribute('aria-description',tags.replace(/\|/g,', ')+'. '+desc);
  a.innerHTML='<div class="frame"><div class="panel"><div class="poster"></div><div class="copy"><h2></h2><div class="tags"></div><p></p><span class="action"><b>Los geht\'s</b></span></div></div></div>';
  a.querySelector('h2').textContent=title;a.querySelector('p').textContent=desc;
  const poster=a.querySelector('.poster'),img=new Image();
- img.alt='';img.decoding='async';img.loading=j<3?'eager':'lazy';img.src=art[key]||'assets/'+key+'.webp';poster.append(img);
+ img.alt='';img.decoding='async';img.loading=j<3?'eager':'lazy';img.src=art[key]||'assets/'+key+'.webp';if(hue)img.style.filter='hue-rotate('+hue+'deg)';poster.append(img);
  if(input){const badge=document.createElement('span');badge.className='area';badge.textContent=bereiche[i][0];poster.append(badge)}
  if(course){const badge=document.createElement('span');badge.className='classname';badge.textContent=title.replace(/^Academy /,'');poster.append(badge)}
  const copy=a.querySelector('.copy');copy.title=info;
@@ -808,6 +841,22 @@ if(motion.addEventListener)motion.addEventListener('change',changeMotion);else m
 addEventListener('pointermove',e=>{if(quiet||e.pointerType!=='mouse')return;mx=e.clientX/innerWidth*2-1;my=e.clientY/innerHeight*2-1},{passive:true});
 addEventListener('resize',sizing);document.addEventListener('visibilitychange',request);
 addEventListener('pageshow',()=>{if(q.value!==(history.state?.filter||'')){q.value=history.state?.filter||'';render()}request()});
+// Sinkflug beim Scrollen: Sterne verblassen, Atmosphäre, Planetenoberfläche und Wolken, unten die Stadt.
+const descent=$('#descent');let descentRaf=0;
+const ease=(a,b,v)=>{const t=Math.min(1,Math.max(0,(v-a)/(b-a)));return t*t*(3-2*t)};
+function descend(){
+ descentRaf=0;
+ const max=Math.max(1,document.documentElement.scrollHeight-innerHeight),p=Math.min(1,Math.max(0,scrollY/max));
+ const air=ease(.04,.4,p),ground=ease(.08,.2,p)*(1-ease(.72,.9,p)),clouds=ease(.42,.58,p)*(1-ease(.6,.78,p)),city=ease(.6,.94,p);
+ const st=descent.style;st.setProperty('--p',p.toFixed(4));st.setProperty('--air',air.toFixed(3));st.setProperty('--ground',ground.toFixed(3));
+ st.setProperty('--clouds',(clouds*.5).toFixed(3));st.setProperty('--city',city.toFixed(3));
+ st.setProperty('--rise',(ease(.1,.55,p)*innerHeight*1.25).toFixed(1)+'px');st.setProperty('--zoom',(1+ease(.3,.75,p)*2.2).toFixed(3));
+ stars.style.opacity=(.88*(1-ease(.08,.5,p))).toFixed(3);
+}
+function queueDescent(){if(!descentRaf)descentRaf=requestAnimationFrame(descend)}
+addEventListener('scroll',queueDescent,{passive:true});addEventListener('resize',queueDescent);
+if('ResizeObserver' in window)new ResizeObserver(queueDescent).observe(document.body);
+descend();
 $('#three').addEventListener('load',initGL);
 function ready(){initGL();if(!glReady)drawFallback();request()}
 sizing();if(surface.complete)ready();else surface.onload=ready;
