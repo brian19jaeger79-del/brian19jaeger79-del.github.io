@@ -239,6 +239,18 @@
 .stbtn:hover{border-color:var(--bronze2)}
 .cont .btn{animation:btnpulse 2.4s ease-in-out infinite}
 @keyframes btnpulse{50%{transform:scale(1.05);box-shadow:0 0 0 8px rgba(226,176,113,.25)}}
+/* Freischalt-Meldung am Ende einer Lektion */
+.unlock{margin:16px auto 0;max-width:520px;background:linear-gradient(135deg,#fff7e6,#eef9f1);border:2px solid #e2b071;border-radius:20px;padding:16px 18px;text-align:center;animation:ulPop .55s cubic-bezier(.2,1.4,.4,1)}
+.unlock b{display:block;font:900 22px var(--f);color:var(--navy);margin:2px 0 6px}
+.unlock span{color:var(--mut);font-size:15px;line-height:1.45}
+.unlock .ul-ic{font-size:40px;animation:ulWig 1.4s ease-in-out .5s 2}
+@keyframes ulPop{from{transform:scale(.85);opacity:0}to{transform:none;opacity:1}}
+@keyframes ulWig{0%,100%{transform:none}25%{transform:rotate(-12deg) scale(1.1)}75%{transform:rotate(12deg) scale(1.1)}}
+@media (prefers-reduced-motion:reduce){.unlock,.unlock .ul-ic{animation:none}}
+.sfind{margin:12px 0 4px;font-size:16px!important;padding:10px 14px!important}
+.surelist{max-height:52vh;overflow:auto;padding-right:4px}
+.surelist .gtitle{margin-top:14px;font-size:13px}
+.surelist [hidden]{display:none!important}
 /* Weiterüben + Merkliste nebeneinander */
 .toprow{display:grid;grid-template-columns:minmax(0,1fr) 190px;gap:12px;margin:16px 0;align-items:stretch}
 .toprow .cont{margin:0}
@@ -367,7 +379,7 @@
 <div class="sky" id="sky" aria-hidden="true"></div>
 <div class="wrap">
   <div class="top"><a class="back" href="/academy/#skills" id="backLink">← Lerngalaxie Academy</a>
-    <div class="stats"><span class="stat" id="stStreak" title="Tage am Stück geübt">🔥 0</span><button class="stat stbtn" id="stXp" type="button" title="Tagesziel & Aussprache einstellen">⭐ 0/30 <span class="bar"><i></i></span></button><button class="stat stbtn" id="stTot" type="button" title="Gesamt-XP & Rang">🚀 0 XP <span class="bar"><i></i></span></button><span class="stat" id="stWords" title="sicher gelernte Wörter">🧠 0</span><button class="stat stbtn" id="stVoice" type="button" title="Aussprache: British oder American">🇬🇧 British</button><button class="pill bgm" id="bgmBtn" type="button" aria-pressed="true" title="Hintergrundmusik an/aus"><span class="eq" aria-hidden="true"><b></b><b></b><b></b></span><span class="ic">🎵</span><span class="bl">Musik an</span></button></div></div>
+    <div class="stats"><span class="stat" id="stStreak" title="Tage am Stück geübt">🔥 0</span><button class="stat stbtn" id="stXp" type="button" title="Tagesziel & Aussprache einstellen">⭐ 0/30 <span class="bar"><i></i></span></button><button class="stat stbtn" id="stTot" type="button" title="Gesamt-XP & Rang">🚀 0 XP <span class="bar"><i></i></span></button><button class="stat stbtn" id="stWords" type="button" title="Liste deiner sicheren Wörter">🧠 0</button><button class="stat stbtn" id="stVoice" type="button" title="Aussprache: British oder American">🇬🇧 British</button><button class="pill bgm" id="bgmBtn" type="button" aria-pressed="true" title="Hintergrundmusik an/aus"><span class="eq" aria-hidden="true"><b></b><b></b><b></b></span><span class="ic">🎵</span><span class="bl">Musik an</span></button></div></div>
 
   <!-- ================= START ================= -->
   <section id="vHome">
@@ -407,11 +419,11 @@
       <button class="btn homeb" type="button" id="pkHome">← alle Themen</button>
       <button class="btn ghost" type="button" id="pkWeak" hidden>🔁 Schwache Wörter üben</button>
       <button class="btn ghost" type="button" id="pkListen">🎧 Hör-Training</button>
+      <button class="btn ghost" type="button" id="pkReset" title="Dieses Thema ganz von vorne beginnen">↺ Neu starten</button>
       <button class="btn gold testb" type="button" id="pkTest">📝 Vokabeltest zum ganzen Thema</button>
     </div>
     <div class="dirbar"><b>Lernrichtung:</b><span class="chips dirChips" style="margin:0"></span></div>
     <div id="route"></div>
-    <details class="help"><summary>🧹 Mehr</summary><div class="row" style="margin-top:8px"><button class="btn ghost" type="button" id="pkReset">Fortschritt in diesem Thema zurücksetzen</button></div></details>
   </section>
 </div>
 
@@ -489,6 +501,10 @@ function dueList() { const out = [];
   return out.sort((a, b) => box(a.pk, a.w) - box(b.pk, b.w)); }
 const units = (p) => { const u = []; for (let i = 0; i < p.w.length; i += UNIT) u.push(p.w.slice(i, i + UNIT)); if (u.length > 1 && u[u.length - 1].length < 5) { const l = u.pop(); u[u.length - 1] = u[u.length - 1].concat(l); } return u; };
 const pct = prog;
+/* wie viele Etappen sind freigeschaltet (sichtbar)? */
+function visN(id) { const p = pack(id); if (!p || id[0] === "_") return 0; const U = units(p);
+  let V = U.findIndex((u) => seenN(id, u) < u.length); V = V < 0 ? U.length : V + 1;
+  U.forEach((u, i) => { if (seenN(id, u)) V = Math.max(V, i + 1); }); return Math.min(V, U.length); }
 
 /* ---------- Kopfzeile ---------- */
 function stats() {
@@ -655,8 +671,7 @@ function openPack(id) {
   $("pkWeak").hidden = !weak; $("pkWeak").textContent = "🔁 Schwache Wörter üben (" + weak + ")";
   let cur = U.findIndex((u) => seenN(id, u) < u.length); if (cur < 0) cur = U.findIndex((u) => pct(id, u) < 75); if (cur < 0) cur = U.length - 1;
   /* sichtbar: alle Etappen bis zur ersten, die noch nicht ganz kennengelernt ist – der Rest liegt im Nebel */
-  let V = U.findIndex((u) => seenN(id, u) < u.length); V = V < 0 ? U.length : V + 1;
-  U.forEach((u, i) => { if (seenN(id, u)) V = Math.max(V, i + 1); });
+  const V = visN(id);
   const rows = U.slice(0, V).map((u, i) => {
     const pc = pct(id, u), sn = seenN(id, u), stars = pc >= 90 ? 3 : pc >= 50 ? 2 : sn === u.length ? 1 : 0;
     const node = `<button class="node${i === cur ? " cur" : ""}${i === cur && !sn ? " fresh" : ""}" type="button" data-u="${i}"><span class="pl" style="--c:${sn ? COLORS[i % COLORS.length] : "#b9c3d6"}"><span class="ring" style="--p:${Math.max(pc, sn ? 4 : 0)}%"></span>${pc >= 100 ? "✓" : i + 1}</span><span class="st">${"⭐".repeat(stars)}${"☆".repeat(3 - stars)}</span><small>${esc(u[0][0])} …<br>${sn}/${u.length} · ${pc}&nbsp;%</small></button>`;
@@ -682,8 +697,9 @@ $("pkTest").onclick = () => testSetup(PK, null);
 $("pkWeak").onclick = () => startLesson(PK, "weak");
 $("pkListen").onclick = () => startListen(PK);
 $("pkReset").onclick = async () => {
-  if (!(await ask("Fortschritt zurücksetzen?", "Alle Lernstände in „" + esc(pack(PK).label) + "“ werden gelöscht. Das lässt sich nicht rückgängig machen.", "Ja, zurücksetzen"))) return;
-  pack(PK).w.forEach((w) => delete ST.w[key(PK, w)]); delete ST.best[PK]; save(); openPack(PK);
+  S.tap();
+  if (!(await ask("↺ Thema neu starten?", "Dein ganzer Lernstand in „" + esc(pack(PK).label) + "“ wird gelöscht – alle Etappen, Sterne und der beste Test. Du beginnst wieder bei Etappe 1. Deine XP und deine Merkliste bleiben erhalten.<br><br>Das lässt sich nicht rückgängig machen.", "Ja, neu starten"))) return;
+  pack(PK).w.forEach((w) => delete ST.w[key(PK, w)]); delete ST.best[PK]; if (ST.grow) delete ST.grow[PK]; save(); stats(); openPack(PK); scrollTo(0, 0); toast("↺ Neustart – viel Spaß mit Etappe 1!");
 };
 /* ---------- Start-Hinweise: zur aktuellen Etappe führen ---------- */
 function curNode() { return $("route").querySelector(".node.cur"); }
@@ -787,7 +803,7 @@ function startLesson(id, unit) {
   const groups = []; for (let i = 0; i < Q.length; i++) { if (Q[i].t === "intro") { groups.push([Q[i], Q[i + 1]]); i++; } else groups.push([Q[i]]); }
   const flat = LW.shuffle(groups).flat();
   if (words.length >= 4) flat.push({ t: "match", items: LW.shuffle(words).slice(0, 5) });
-  L = { id, unit, words, q: flat, i: 0, total: flat.length, wrong: new Set(), done: 0, ok: 0, tries: 0, combo: 0, best: 0, xp: 0, retried: new Set(), test: false };
+  L = { id, unit, words, q: flat, i: 0, total: flat.length, wrong: new Set(), done: 0, ok: 0, tries: 0, combo: 0, best: 0, xp: 0, retried: new Set(), test: false, v0: visN(id) };
   $("play").hidden = false; document.body.style.overflow = "hidden"; S.whoosh(); next();
 }
 function next() {
@@ -943,6 +959,8 @@ function updateBoxes() {
 }
 function lessonEnd() {
   $("pbar").style.width = "100%"; if (!L.listen) updateBoxes();
+  const v1 = L.listen || L.v0 == null ? 0 : visN(L.id), nu = v1 > L.v0 ? v1 : 0; /* nu = neu freigeschaltete Etappe (1-basiert) */
+  const stay = typeof L.unit === "number" ? L.unit + 1 : 0;
   const acc = Math.round(100 * L.ok / Math.max(1, L.done)), xp = L.xp + 5;
   addXp(xp); hideSheet(); S.fanfare(); if (acc >= 70) confetti();
   const goal = (ST.xp[today()] || 0) >= ST.goal && (ST.xp[today()] || 0) - xp < ST.goal;
@@ -950,8 +968,13 @@ function lessonEnd() {
     ${goal ? '<p class="ok" style="display:inline-block">🎉 Tagesziel geschafft!' + (goalTitle(ST.goal) ? " Heute bist du: <b>" + esc(goalTitle(ST.goal)) + "</b>" : "") + ' 🔥 ' + ST.streak + (ST.streak === 1 ? " Tag" : " Tage") + " am Stück</p>" : ""}
     <div class="kpis"><div class="kpi"><small>⭐ XP</small><b>+${xp}</b></div><div class="kpi"><small>🎯 Treffer</small><b>${acc} %</b></div><div class="kpi"><small>🔥 Beste Serie</small><b>${L.best}</b></div></div>
     ${L.wrong.size ? `<p class="muted">${L.listen ? "Diese Wörter hast du nicht gleich erkannt" : "Diese Wörter kommen bald nochmal"}: ${L.words.filter((x) => L.wrong.has(key(x.pk, x.w))).map((x) => "<b>" + esc(x.w[0]) + "</b>").join(", ")}</p><p><button class="btn ghost" type="button" id="favAll">🔖 Alle in die Merkliste</button></p>` : ""}
-    <div class="row" style="justify-content:center;margin-top:16px"><button class="btn gold" id="again" type="button">${L.listen ? "🎧 Nochmal hören" : "▶ Nächste Lektion"}</button><button class="btn ghost" id="fin" type="button">Fertig</button></div></div>`;
-  $("again").onclick = () => L.listen ? startListen(L.id) : startLesson(L.id, L.unit);
+    ${nu ? `<div class="unlock"><div class="ul-ic">🔓</div><b>Etappe ${nu} ist freigeschaltet!</b><span>Du hast alle Wörter von Etappe ${nu - 1} kennengelernt. Möchtest du mit Etappe ${nu} weitermachen – oder ${stay ? "noch bei Etappe " + stay + " bleiben und weiter üben" : "erst noch hier weiterüben"}? Zurück kannst du jederzeit.</span>
+      <div class="row" style="justify-content:center;margin-top:12px"><button class="btn gold" id="goNext" type="button">🚀 Weiter mit Etappe ${nu}</button>${stay ? `<button class="btn" id="stayHere" type="button">↻ Bei Etappe ${stay} bleiben</button>` : ""}</div></div>` : ""}
+    <div class="row" style="justify-content:center;margin-top:16px">${nu ? "" : `<button class="btn gold" id="again" type="button">${L.listen ? "🎧 Nochmal hören" : "▶ Nächste Lektion"}</button>`}<button class="btn ghost" id="fin" type="button">${nu ? "Zur Etappen-Karte" : "Fertig"}</button></div></div>`;
+  if (nu) { const id = L.id; setTimeout(() => { S.fanfare(); confetti(); }, 650);
+    $("goNext").onclick = () => { S.tap(); startLesson(id, nu - 1); };
+    if ($("stayHere")) $("stayHere").onclick = () => { S.tap(); startLesson(id, stay - 1); }; }
+  else $("again").onclick = () => L.listen ? startListen(L.id) : startLesson(L.id, L.unit);
   if ($("favAll")) $("favAll").onclick = () => { let n = 0; L.words.forEach((x) => { const k = key(x.pk, x.w); if (L.wrong.has(k) && !ST.fav.includes(k)) { ST.fav.push(k); n++; } }); save(); S.pop(); $("favAll").textContent = "✅ " + (n ? n + " gemerkt" : "schon gemerkt"); $("favAll").disabled = true; };
   $("fin").onclick = quit;
 }
@@ -1292,7 +1315,9 @@ function settingsDlg() {
     <label class="lab">Tagesziel</label><div class="chips" id="goalChips">${GOALS.map((g) => `<button class="chip goalc" type="button" data-g="${g}" aria-pressed="${ST.goal === g}">${g} XP<small>${GOALN[g]}</small></button>`).join("")}</div>
     <label class="lab">Aussprache (nur wenn du auf 🔊 tippst)</label><div class="chips" id="voiceChips">${VOICES.map(([v, t]) => `<button class="chip" type="button" data-vc="${v}" aria-pressed="${ST.voice === v}">${t}</button>`).join("")}<button class="pill" type="button" id="voiceTry">🔊 Stimme anhören</button></div>
     <p class="muted small" style="margin-top:14px">Dein Fortschritt wird nur auf diesem Gerät gespeichert. Auf einem anderen Gerät fängst du neu an.</p>
-    <div class="row"><button class="btn gold" type="button" id="setX">Fertig</button></div>`);
+    <div class="row"><button class="btn gold" type="button" id="setX">Fertig</button></div>
+    <details class="help" style="margin-top:12px"><summary>🧹 Ganz von vorne beginnen</summary><p class="muted small" style="margin:8px 0">Einzelne Themen startest du im Thema mit <b>↺ Neu starten</b> neu. Hier löschst du alles auf einmal.</p><button class="btn ghost" type="button" id="setReset">🧹 Alles zurücksetzen</button></details>`);
+  $("setReset").onclick = () => { S.tap(); resetAll(); };
   $("goalChips").onclick = (e) => { const b = e.target.closest(".chip"); if (!b) return; ST.goal = +b.dataset.g; save(); stats(); S.tap(); $("goalChips").querySelectorAll(".chip").forEach((c) => c.setAttribute("aria-pressed", c === b)); };
   $("voiceChips").onclick = (e) => { const b = e.target.closest("[data-vc]"); if (!b) return; ST.voice = b.dataset.vc; save(); paintVoice(); S.tap(); $("voiceChips").querySelectorAll("[data-vc]").forEach((c) => c.setAttribute("aria-pressed", c === b)); };
   $("voiceTry").onclick = () => say("Hello, cadet! Welcome on board.");
@@ -1311,6 +1336,30 @@ function totalDlg() {
   $("totX").onclick = closeDlg;
 }
 $("stTot").onclick = () => { S.tap(); totalDlg(); };
+function sureDlg() {
+  const G = {};
+  Object.keys(ST.w).forEach((k) => { const r = ST.w[k]; if (!r || r.b < 3) return; const j = k.indexOf("|"), pk = k.slice(0, j), en = k.slice(j + 1), p = pack(pk), w = p && p.w.find((x) => x[0] === en);
+    if (w) (G[pk] = G[pk] || { label: p.label, list: [] }).list.push({ w, b: r.b }); });
+  const ids = Object.keys(G), n = ids.reduce((a, k) => a + G[k].list.length, 0), all = [];
+  const lv = (b) => '<span class="lvl">' + [1, 2, 3, 4, 5].map((k) => `<i class="${b >= k ? "on" : ""}"></i>`).join("") + "</span>";
+  dlg(`<h2>🧠 Diese Wörter sitzen sicher${n ? " (" + n + ")" : ""}</h2>` + (n
+    ? `<p class="muted small" style="margin:0">Ein Wort gilt als sicher, wenn du es mehrmals hintereinander richtig hattest (ab Stufe 3 von 5).</p>
+      <input type="search" class="ans sfind" id="sFind" placeholder="🔍 Wort suchen …" autocomplete="off">
+      <div class="surelist" id="sList">${ids.map((pk) => `<p class="gtitle" data-grp>${esc(G[pk].label)} · ${G[pk].list.length}</p><div class="wl" style="max-height:none">${G[pk].list.sort((a, b) => a.w[0].localeCompare(b.w[0])).map((x) => { all.push(x.w); return `<div data-q="${esc((x.w[0] + " " + x.w[1]).toLowerCase())}"><button class="spk" type="button" data-sy="${all.length - 1}" aria-label="vorlesen">🔊</button><b>${esc(x.w[0])}</b><span>${esc(x.w[1])}</span>${lv(x.b)}</div>`; }).join("")}</div>`).join("")}</div>`
+    : '<p class="muted">Noch keine. Sobald du ein Wort mehrmals richtig hattest, taucht es hier auf. Leg los! 🚀</p>') +
+    '<div class="row" style="margin-top:14px"><button class="btn gold" type="button" id="sX">Schließen</button></div>');
+  $("sX").onclick = closeDlg; if (!n) return;
+  $("sList").onclick = (e) => { const b = e.target.closest("[data-sy]"); if (b) say(all[+b.dataset.sy][0]); };
+  $("sFind").oninput = () => { const q = $("sFind").value.trim().toLowerCase();
+    $("sList").querySelectorAll(".wl").forEach((g) => { let any = 0; g.querySelectorAll("[data-q]").forEach((d) => { const on = !q || d.dataset.q.includes(q); d.hidden = !on; any += on; }); g.hidden = !any; g.previousElementSibling.hidden = !any; }); };
+}
+$("stWords").onclick = () => { S.tap(); sureDlg(); };
+async function resetAll() {
+  if (!(await ask("🧹 Alles zurücksetzen?", "Dein kompletter Lernstand in <b>allen</b> Themen wird gelöscht: Etappen, sichere Wörter, XP, Rang, Serie, beste Tests und Merkliste. Deine eigenen Themen bleiben erhalten.<br><br>Das lässt sich nicht rückgängig machen.", "Weiter"))) return settingsDlg();
+  if (!(await ask("Wirklich ganz von vorne?", "Letzte Sicherheitsfrage: Möchtest du jetzt wirklich bei null anfangen?", "Ja, alles löschen"))) return settingsDlg();
+  Object.assign(ST, { w: {}, xp: {}, total: 0, streak: 0, last: -1, lastPk: "", best: {}, fav: [], grow: {}, goalCel: "" }); save(); stats();
+  history.replaceState(null, "", location.pathname + location.search); home(); scrollTo(0, 0); toast("🧹 Alles zurückgesetzt – gute Reise von vorne! 🚀");
+}
 
 /* ---------- Start ---------- */
 /* aus der Lerngalaxie geöffnet (…/vokabeln/?lg) → Zurück führt dorthin (Lernende leitet warp-in.js trotzdem in die Academy) */
