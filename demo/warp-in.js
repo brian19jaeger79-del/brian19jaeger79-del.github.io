@@ -28,51 +28,67 @@
     ".lww .lab{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;text-align:center;color:#fff;padding:20px;will-change:opacity,transform}" +
     ".lww .ico{width:120px;height:120px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:60px;line-height:1;background:radial-gradient(circle at 35% 30%,#fff7e6,#e7c08d 60%,#c8955a);box-shadow:0 0 60px 10px rgba(216,173,116,.45)}" +
     ".lww .l{font:" + FONT_L + ";color:#f1d9b0;letter-spacing:.02em}" +
-    ".lww .t{font:" + FONT_T + ";max-width:16em;text-shadow:0 2px 18px rgba(0,0,0,.4)}";
+    ".lww .t{font:" + FONT_T + ";max-width:16em;text-shadow:0 2px 18px rgba(0,0,0,.4)}" +
+    /* Hyperraumsprung – nur für Reisen von/zur Lerngalaxie (Startseite der Lehrkräfte) */
+    "@keyframes lwwFl{0%{opacity:0}60%{opacity:.85}100%{opacity:0}}@keyframes lwwFo{from{opacity:.9}to{opacity:0}}" +
+    ".lww.hy .ico{display:none}" +
+    ".lww.hy .l{font:600 13px/1.2 Rajdhani,'Segoe UI',system-ui,sans-serif;letter-spacing:.45em;text-transform:uppercase;color:#8fe3f0}" +
+    ".lww.hy .t{font:800 clamp(24px,4.4vw,46px)/1.12 Orbitron,Rajdhani,'Segoe UI',system-ui,sans-serif;letter-spacing:.08em;text-transform:uppercase;text-shadow:0 0 26px rgba(143,227,240,.45)}" +
+    ".lww.hy .ln{width:min(280px,60vw);height:1px;background:linear-gradient(90deg,transparent,#8fe3f0,transparent)}" +
+    ".lww .fl{position:absolute;inset:0;background:#e6f8ff;opacity:0;pointer-events:none}";
   function addCss() {
     if (D.getElementById("lww-css")) return;
     var st = D.createElement("style"); st.id = "lww-css"; st.textContent = CSS;
     (D.head || H).appendChild(st);
   }
+  function hyFont() {
+    if (D.getElementById("lww-font")) return;
+    var l = D.createElement("link"); l.id = "lww-font"; l.rel = "stylesheet";
+    l.href = "https://fonts.googleapis.com/css2?family=Orbitron:wght@800&family=Rajdhani:wght@600&display=swap"; (D.head || H).appendChild(l);
+  }
   /* ein Bild voller Sternenstreifen (einmal gezeichnet, danach nur noch skaliert) */
-  function streakCanvas(seed) {
+  function streakCanvas(hy) {
     var dpr = 1, w = innerWidth, h = innerHeight, R = Math.hypot(w, h) / 2;
     var c = D.createElement("canvas"); c.width = Math.round(2 * R * dpr); c.height = Math.round(2 * R * dpr);
     c.style.width = 2 * R + "px"; c.style.height = 2 * R + "px"; c.style.marginLeft = -R + "px"; c.style.marginTop = -R + "px";
     var x = c.getContext("2d"), m = R * dpr; x.lineCap = "round";
-    for (var i = 0; i < 150; i++) {
-      var a = Math.random() * Math.PI * 2, d0 = (Math.random() * .8 + .06) * m, len = (Math.random() * .45 + .18) * m * (d0 / m + .25);
-      x.strokeStyle = Math.random() < .25 ? "rgba(241,217,176," + (Math.random() * .5 + .45) + ")" : "rgba(220,232,255," + (Math.random() * .5 + .45) + ")";
-      x.lineWidth = (Math.random() * 2 + .8) * dpr * (d0 / m + .45);
+    for (var i = 0; i < (hy ? 260 : 150); i++) {
+      var a = Math.random() * Math.PI * 2, d0 = (Math.random() * .8 + .06) * m, len = (Math.random() * (hy ? .6 : .45) + (hy ? .3 : .18)) * m * (d0 / m + .25);
+      x.strokeStyle = hy ? (Math.random() < .12 ? "rgba(255,224,180," + (Math.random() * .4 + .5) + ")" : "rgba(" + (Math.random() < .5 ? "205,235,255," : "150,215,255,") + (Math.random() * .45 + .5) + ")")
+        : Math.random() < .25 ? "rgba(241,217,176," + (Math.random() * .5 + .45) + ")" : "rgba(220,232,255," + (Math.random() * .5 + .45) + ")";
+      x.lineWidth = (Math.random() * (hy ? 1.3 : 2) + (hy ? .5 : .8)) * dpr * (d0 / m + .45);
       x.beginPath(); x.moveTo(m + Math.cos(a) * d0, m + Math.sin(a) * d0); x.lineTo(m + Math.cos(a) * (d0 + len), m + Math.sin(a) * (d0 + len)); x.stroke();
     }
     return c;
   }
-  function build(t) {
-    addCss();
-    var o = D.createElement("div"); o.className = "lww"; o.setAttribute("aria-hidden", "true");
+  function build(t, arriving) {
+    addCss(); if (t.hy) hyFont();
+    var o = D.createElement("div"); o.className = t.hy ? "lww hy" : "lww"; o.setAttribute("aria-hidden", "true");
     var bg = D.createElement("div"); bg.className = "bgc";
     var rot = D.createElement("div"); rot.className = "rot";
-    var cs = [streakCanvas(), streakCanvas(), streakCanvas(), streakCanvas()];
+    var cs = [streakCanvas(t.hy), streakCanvas(t.hy), streakCanvas(t.hy), streakCanvas(t.hy)];
     cs.forEach(function (c) { rot.appendChild(c); });
     var lab = D.createElement("div"); lab.className = "lab";
     var ico = D.createElement("div"); ico.className = "ico";
     if (t.img) { var im = D.createElement("img"); im.src = t.img; im.alt = ""; im.style.cssText = "width:84%;height:84%;object-fit:contain;border-radius:24%;display:block"; ico.appendChild(im); } else ico.textContent = t.ico || "🪐";
     var l = D.createElement("div"); l.className = "l"; l.textContent = "Reise zu …";
     var h = D.createElement("div"); h.className = "t"; h.textContent = t.ttl || "nächste Station";
-    lab.appendChild(ico); lab.appendChild(l); lab.appendChild(h);
-    o.appendChild(bg); o.appendChild(rot); o.appendChild(lab);
-    return { o: o, bg: bg, cs: cs, lab: lab };
+    if (t.hy) l.textContent = arriving ? "Austritt aus dem Hyperraum" : "Sprung in den Hyperraum";
+    var ln = D.createElement("div"); ln.className = "ln";
+    lab.appendChild(ico); lab.appendChild(l); lab.appendChild(h); if (t.hy) lab.appendChild(ln);
+    var fl = D.createElement("div"); fl.className = "fl";
+    o.appendChild(bg); o.appendChild(rot); o.appendChild(lab); if (t.hy) o.appendChild(fl);
+    return { o: o, bg: bg, cs: cs, lab: lab, fl: fl };
   }
-  function sizeBg(bg, cx, cy) {
+  function sizeBg(bg, cx, cy, hy) {
     var R = Math.hypot(Math.max(cx, innerWidth - cx), Math.max(cy, innerHeight - cy)) + 4;
     bg.style.width = bg.style.height = 2 * R + "px"; bg.style.left = cx - R + "px"; bg.style.top = cy - R + "px";
-    bg.style.background = "radial-gradient(circle at 50% 50%,#1a2f4f 0,#060d18 " + Math.round(Math.min(innerWidth, innerHeight) * .7) + "px)";
+    bg.style.background = "radial-gradient(circle at 50% 50%," + (hy ? "#0b1a36 0,#01030a " : "#1a2f4f 0,#060d18 ") + Math.round(Math.min(innerWidth, innerHeight) * .7) + "px)";
   }
 
   /* ---------- Speicher (Demo-Seiten haben einen eigenen Bereich "demo:") ---------- */
   function putTrip(url, t) {
-    var key = (DEMO.test(url.pathname) ? "demo:" : "") + KEY, v = JSON.stringify({ ico: t.ico, img: t.img || "", ttl: t.ttl, at: Date.now() });
+    var key = (DEMO.test(url.pathname) ? "demo:" : "") + KEY, v = JSON.stringify({ ico: t.ico, img: t.img || "", ttl: t.ttl, hy: !!t.hy, at: Date.now() });
     try { if (window.__demoRawSS) window.__demoRawSS.set(key, v); else sessionStorage.setItem(key, v); } catch (e) {}
   }
   function takeTrip() {
@@ -84,12 +100,14 @@
   function go(href, t) {
     var u; try { u = new URL(href, location.href); } catch (e) { location.href = href; return; }
     t = t || {};
+    if (t.hy == null) t.hy = isGalaxy(location) || isGalaxy(u);
     putTrip(u, t);
     if (calm || leaving) { location.href = u.href; return; }
     leaving = true;
     var cx = t.x == null ? innerWidth / 2 : t.x, cy = t.y == null ? innerHeight / 2 : t.y;
-    var v = build(t), o = v.o;
-    sizeBg(v.bg, cx, cy);
+    var v = build(t, false), o = v.o;
+    sizeBg(v.bg, cx, cy, t.hy);
+    if (t.hy) v.fl.style.animation = "lwwFl .55s ease-in 1.5s both";
     v.bg.style.transform = "scale(0)"; v.bg.style.transition = "transform 1s cubic-bezier(.55,0,.35,1)";
     v.lab.style.opacity = "0"; v.lab.style.transform = "scale(.92)";
     v.lab.style.transition = "opacity .7s ease-out .55s,transform 1.3s cubic-bezier(.2,.8,.3,1) .55s";
@@ -126,8 +144,9 @@
   var trip = takeTrip();
   if (trip && !calm) {
     H.style.background = "#060d18";
-    var v = build(trip), o = v.o;
-    sizeBg(v.bg, innerWidth / 2, innerHeight / 2);
+    var v = build(trip, true), o = v.o;
+    sizeBg(v.bg, innerWidth / 2, innerHeight / 2, trip.hy);
+    if (trip.hy) v.fl.style.animation = "lwwFo .6s ease-out both";
     /* schon in voller Fahrt (negative Verzögerung), jede Welle langsamer als die vorige */
     var plan = [[-.45, .9], [-.1, 1.25], [.3, 1.7], [.8, 2.2]];
     v.cs.forEach(function (c, i) { c.style.animation = "lwwOut " + plan[i][1] + "s cubic-bezier(.15,.6,.35,1) " + plan[i][0] + "s both"; });
