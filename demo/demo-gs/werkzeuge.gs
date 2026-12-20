@@ -60,6 +60,8 @@ function doPost(e) {
     if (a === "acaSave") return out_(acaSave_(b));
     if (a === "acaList") return out_(acaList_(b));
     if (a === "acaDel") return out_(acaDel_(b));
+    if (a === "acaCfgGet") return out_(acaCfgGet_());
+    if (a === "acaCfgSet") return out_(acaCfgSet_(b));
     if (a === "ping") return out_({ ok: true, ai: true, v: 4, aca: true });
     return out_({ ok: false, error: "unknown action" });
   } catch (err) {
@@ -354,6 +356,25 @@ function acaDel_(b) {
     for (var i = v.length - 1; i >= 1; i--) if (String(v[i][0]) === k && (b.all || ids[String(v[i][1])])) { s.deleteRow(i + 1); n++; }
     return { ok: true, deleted: n };
   } finally { lock.releaseLock(); }
+}
+
+/* Missionen pro Klasse: In „Meine Academies“ per Dropdown/✕ geändert und hier als Script-Eigenschaft ACA_CFG_<klasse>
+   gespeichert. Ohne Eintrag gilt die Liste aus /academy/klassen.js. Lesen darf jeder (die Academy braucht es), ändern nur Lehrkräfte. */
+function acaCfgGet_() {
+  var cache = CacheService.getScriptCache(), hit = cache.get("aca_cfg");
+  if (hit) return { ok: true, cfg: JSON.parse(hit) };
+  var all = PropertiesService.getScriptProperties().getProperties(), cfg = {};
+  Object.keys(all).forEach(function (k) { if (k.indexOf("ACA_CFG_") === 0) { try { cfg[k.slice(8)] = JSON.parse(all[k]); } catch (e) {} } });
+  cache.put("aca_cfg", JSON.stringify(cfg), 300);
+  return { ok: true, cfg: cfg };
+}
+function acaCfgSet_(b) {
+  if (!acaTeacher_(b.token)) return { ok: false, error: "Kein Zugriff (Gerät als Lehrkraft entsperren)" };
+  var k = acaKey_(b.k); if (!k) return { ok: false, error: "Klasse fehlt" };
+  var list = (b.missionen || []).map(function (h) { return clean_(h, 200); }).filter(function (h) { return !!h; }).slice(0, 80);
+  PropertiesService.getScriptProperties().setProperty("ACA_CFG_" + k, JSON.stringify(list));
+  CacheService.getScriptCache().remove("aca_cfg");
+  return { ok: true };
 }
 
 /* ---------------- Claude ---------------- */

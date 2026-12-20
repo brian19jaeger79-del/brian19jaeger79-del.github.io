@@ -424,11 +424,16 @@ let KCODE = "";
   if (!KCODE && !(q === "alle" && TEACH)) { const s = kGet(); if (s && KL[s]) KCODE = s; else if (s) kSet(""); }
 }
 const KLASSE = KCODE ? KL[KCODE] : null;
-if (KLASSE) {
-  const keep = new Set((KLASSE.missionen || []).map(hrefKey));
-  SECTIONS = SECTIONS.map((s) => Object.assign({}, s, { items: s.items.filter((i) => keep.has(hrefKey(i.href))) })).filter((s) => s.items.length);
-  if (!SECTIONS.length) SECTIONS = [{ id: "escape", title: "🔐 Missionen", intro: "Deine Lehrkraft schaltet hier bald Missionen für euch frei.", items: [] }];
+/* Missionen der Klasse: in „Meine Academies“ geänderte Liste (vom Apps Script, hier zwischengespeichert) – sonst klassen.js */
+const ALL_SECTIONS = SECTIONS;
+const cfgAll = () => { try { return JSON.parse(localStorage.getItem("aca-cfg") || "{}") || {}; } catch (e) { return {}; } };
+const missionsOf = (code) => { const c = cfgAll()[code]; return Array.isArray(c) ? c : (KL[code].missionen || []); };
+function sectionsFor(code) {
+  const keep = new Set(missionsOf(code).map(hrefKey));
+  const out = ALL_SECTIONS.map((s) => Object.assign({}, s, { items: s.items.filter((i) => keep.has(hrefKey(i.href))) })).filter((s) => s.items.length);
+  return out.length ? out : [{ id: "escape", title: "🔐 Missionen", intro: "Deine Lehrkraft schaltet hier bald Missionen für euch frei.", items: [] }];
 }
+if (KLASSE) SECTIONS = sectionsFor(KCODE);
 const LEVELS = [["", "Alle"], ["10", "Klasse 9/10"], ["11", "Klasse 11"], ["13", "Klasse 12/13 · Abi"], ["all", "Berufsschule"]];
 const TINTS = ["#ffe3e0", "#dcebff", "#dff5e8", "#fff2c9", "#ece4ff", "#d9f3f5", "#ffe6cc"];
 const LVNAME = { "10": "Klasse 9/10", "11": "Klasse 11", "13": "Klasse 12/13", all: "Berufsschule" };
@@ -566,6 +571,18 @@ if (KLASSE && !TEACH && window.ACATrack) {
     if (ACATrack.expire()) location.reload(); else if (m && ACATrack.idle() && reg.hidden) open("stay"); });
 }
 draw(); setTimeout(drawProgress, 400);
+/* Klassen-Academy: aktuelle Missionsliste nachladen (Änderungen der Lehrkraft gelten sofort) */
+if (KLASSE && window.LW_TOOLS_API) {
+  fetch(window.LW_TOOLS_API, { method: "POST", body: JSON.stringify({ action: "acaCfgGet" }) }).then((r) => r.json()).then((j) => {
+    if (!j || !j.ok || !j.cfg) return;
+    const before = JSON.stringify(missionsOf(KCODE));
+    try { localStorage.setItem("aca-cfg", JSON.stringify(j.cfg)); } catch (e) {}
+    if (JSON.stringify(missionsOf(KCODE)) === before) return;
+    SECTIONS = sectionsFor(KCODE);
+    if (!SECTIONS.some((s) => s.id === S.tab)) S.tab = SECTIONS[0].id;
+    draw(); drawProgress();
+  }).catch(() => {});
+}
 
 /* „Mr. Jaeger's Lerngalaxie“ immer in einer Zeile: Schrift notfalls etwas verkleinern */
 { const t = $("h1a");

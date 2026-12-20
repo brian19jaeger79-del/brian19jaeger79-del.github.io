@@ -52,6 +52,18 @@ h3{font:800 15px "Nunito Sans",sans-serif;margin:14px 0 6px;color:var(--bronze3)
 .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
 .mis{display:flex;flex-wrap:wrap;gap:6px}
 .mis span{display:inline-flex;align-items:center;gap:6px;background:#f4efe6;border-radius:99px;padding:4px 12px;font-weight:700;font-size:14px}
+.mis span.on{padding-right:5px}
+.mis .x{display:inline-flex;align-items:center;justify-content:center;width:24px;height:24px;border-radius:50%;border:0;background:#fff;color:#8a6a45;font:900 13px/1 "Nunito Sans",sans-serif;cursor:pointer;margin-left:2px}
+.mis .x:hover{background:#ffe3e0;color:#b42318}
+.secbox{border:1px solid #f1ebe0;border-radius:18px;padding:10px 12px 12px;margin:10px 0 0}
+.secbox h3{margin:2px 0 8px;display:flex;justify-content:space-between;align-items:center;gap:8px}
+.secbox h3 small{font:800 12.5px "Nunito Sans",sans-serif;color:var(--mut);text-transform:none;letter-spacing:0}
+.secbox .none{color:var(--mut);font-size:14px;font-style:italic}
+.add{margin-top:8px;width:100%;min-height:40px;border-radius:12px;border:1.5px dashed var(--bronze2);background:#fffaf2;color:var(--bronze3);font:800 14.5px "Nunito Sans",sans-serif;padding:0 10px;cursor:pointer}
+.add:hover{background:#fff3e2}
+.add:disabled{opacity:.55;cursor:default;border-style:solid}
+.savest{font-size:13.5px;font-weight:800;color:var(--mut);min-height:1.4em}
+.savest.ok{color:#226440}.savest.bad{color:#b42318}
 .note{background:#fff8ec;border:1px solid #f1dfc2;border-radius:16px;padding:11px 14px;color:#5a4630;font-size:14.5px;margin-top:14px}
 .note b{color:var(--navy)}
 .head{display:flex;justify-content:space-between;align-items:flex-end;gap:10px;flex-wrap:wrap;margin-bottom:10px}
@@ -96,7 +108,7 @@ h3{font:800 15px "Nunito Sans",sans-serif;margin:14px 0 6px;color:var(--bronze3)
 </head>
 <body>
 <div class="band">
-  <a class="back" href="/demo/#sonstiges">← Mr. Jaeger's Lerngalaxie</a>
+  <a class="back" href="/demo/#academies">← Mr. Jaeger's Lerngalaxie</a>
   <h1>🏫 Meine Academies<small>Jede Klasse hat ihre eigene Lerngalaxie Academy mit eigenem Link und nur den Missionen, die sie gerade braucht. Lernende melden sich beim ersten Besuch mit dem Vornamen an – hier siehst du, wer was wie lange gemacht hat.</small></h1>
   <div class="tabs" id="tabs" role="tablist"></div>
   <div id="view"></div>
@@ -129,10 +141,31 @@ const ago = (t) => { if (!t) return "–"; const d = (Date.now() - t) / 6e4; if 
 const packName = (id) => (window.VOC_PACKS && VOC_PACKS[id] && VOC_PACKS[id].label) || (/^own/.test(id) || !window.VOC_PACKS ? "📝 eigenes Thema" : id);
 const fmt = (n) => Number(n || 0).toLocaleString("de-DE");
 
-let CUR = (() => { const h = decodeURIComponent(location.hash.slice(1)); return KL[h] ? h : CODES[0] || ""; })();
+const HASH = decodeURIComponent(location.hash.slice(1)).split(":");
+let CUR = KL[HASH[0]] ? HASH[0] : CODES[0] || "";
+/* Missionen pro Klasse: geänderte Listen kommen vom Apps Script (acaCfgGet), sonst klassen.js */
+let CFG = (() => { try { return JSON.parse(localStorage.getItem("aca-cfg") || "{}") || {}; } catch (e) { return {}; } })();
+const missionsOf = (code) => Array.isArray(CFG[code]) ? CFG[code] : (KL[code].missionen || []);
+let SAVE = { st: "", msg: "" };
 let DATA = null, ERR = "", LOADING = false, OPEN = "", SORT = { k: "last", dir: -1 }, LOADED_AT = 0;
 
 /* ---------- Daten holen ---------- */
+async function loadCfg() {
+  try { const j = await LW.toolsRaw("acaCfgGet", {}, 20000); CFG = j.cfg || {}; try { localStorage.setItem("aca-cfg", JSON.stringify(CFG)); } catch (e) {} draw(); }
+  catch (e) { if (/unknown action/i.test(e.message)) { SAVE = { st: "bad", msg: "⚠️ Ändern geht erst, wenn das Apps Script aktualisiert ist." }; draw(); } }
+}
+async function saveCfg(code, list) {
+  const prev = CFG[code]; CFG[code] = list; SAVE = { st: "", msg: "⏳ Speichere …" }; draw();
+  try { let token = ""; try { token = localStorage.getItem("lw-teacher") || ""; } catch (e) {}
+    await LW.toolsRaw("acaCfgSet", { token, k: code, missionen: list }, 30000);
+    try { localStorage.setItem("aca-cfg", JSON.stringify(CFG)); } catch (e) {}
+    SAVE = { st: "ok", msg: "✅ Gespeichert – gilt für die " + KL[code].name + " ab dem nächsten Öffnen der Academy." };
+  } catch (e) {
+    if (prev === undefined) delete CFG[code]; else CFG[code] = prev;
+    SAVE = { st: "bad", msg: /unknown action/i.test(e.message) ? "⚠️ Nicht gespeichert: Das Apps Script muss noch aktualisiert werden (sag Claude Bescheid)." : "⚠️ Nicht gespeichert: " + e.message };
+  }
+  draw();
+}
 async function load() {
   if (LOADING) return; LOADING = true; ERR = "";
   try {
@@ -146,7 +179,7 @@ async function load() {
 
 /* Sitzungen derselben Person (gleicher Vorname) zusammenfassen */
 function people(code) {
-  const mis = new Set((KL[code].missionen || []).map(hrefKey)), map = {};
+  const mis = new Set(missionsOf(code).map(hrefKey)), map = {};
   (DATA || []).filter((e) => e.k === code).forEach((e) => {
     const d = e.data || {}, key = norm(e.name) || e.id;
     const P = map[key] || (map[key] = { key, name: e.name, rows: [], time: 0, per: {}, done: new Set(), last: 0, first: Infinity, own: 0, school: 0,
@@ -170,15 +203,19 @@ function drawTabs() {
 }
 function linkCard(code) {
   const K = KL[code], url = linkOf(code);
-  const groups = SECTIONS.map((s) => ({ s, it: s.items.filter((i) => (K.missionen || []).map(hrefKey).includes(hrefKey(i.href))) })).filter((g) => g.it.length);
+  const mine = missionsOf(code).map(hrefKey);
   return `<div class="card"><h2>🔗 Link für die ${esc(K.name)}</h2>
     <div class="linkbox"><div class="qr" id="smallQr" title="Groß zeigen (Beamer)">${LW.qr(url)}</div>
       <div style="flex:1 1 240px"><div class="url">${esc(url.replace(/^https?:\/\//, ""))}</div>
       <div class="row"><button class="btn p" id="showQr" type="button">📱 QR-Code für den Beamer</button><button class="btn" id="copy" type="button">📋 Link kopieren</button><a class="btn" href="${url}" target="_blank" rel="noopener">👁️ Vorschau</a></div></div></div>
     <div class="note">Beim ersten Öffnen tippen die Lernenden an, ob sie am <b>eigenen Gerät</b> oder an einem <b>Schul-iPad</b> sitzen, und geben ihren <b>Vornamen</b> ein. Auf Schul-iPads bleibt nach 20 Minuten Pause nichts gespeichert.</div></div>
-    <div class="card"><h2>🪐 Freigeschaltete Missionen (${(K.missionen || []).length})</h2>
-    ${groups.map((g) => `<h3>${esc(g.s.title)}</h3><div class="mis">${g.it.map((i) => `<span>${i.icon} ${esc(i.title)}</span>`).join("")}</div>`).join("")}
-    <div class="note">✏️ <b>Missionen ändern?</b> Sag Claude einfach z. B. <i>„Die ${esc(K.name)} bekommt jetzt auch Doom Loop“</i> oder <i>„Leg eine neue Academy für die Klasse … an“</i>.</div></div>`;
+    <div class="card"><h2>🪐 Missionen der ${esc(K.name)} (${mine.length})</h2>
+    <p class="dev" style="margin:0">Mit ✕ herausnehmen, mit dem Auswahlmenü hinzufügen – die Klasse sieht nur diese Missionen.</p>
+    ${SECTIONS.map((sec) => { const on = sec.items.filter((i) => mine.includes(hrefKey(i.href))), off = sec.items.filter((i) => !mine.includes(hrefKey(i.href)));
+      return `<div class="secbox"><h3>${esc(sec.title)} <small>${on.length} von ${sec.items.length}</small></h3>
+        ${on.length ? `<div class="mis">${on.map((i) => `<span class="on">${i.icon} ${esc(i.title)}<button class="x" type="button" data-rm="${esc(hrefKey(i.href))}" aria-label="${esc(i.title)} herausnehmen" title="Herausnehmen">✕</button></span>`).join("")}</div>` : '<span class="none">Noch nichts freigeschaltet.</span>'}
+        <select class="add" data-sec="${sec.id}" ${off.length ? "" : "disabled"} aria-label="${esc(sec.title)} hinzufügen"><option value="">${off.length ? "＋ " + esc(sec.title.replace(/^\S+\s/, "")) + " hinzufügen …" : "✓ Alles aus diesem Bereich ist drin"}</option>${off.map((i) => `<option value="${esc(hrefKey(i.href))}">${i.icon} ${esc(i.title)}</option>`).join("")}</select></div>`; }).join("")}
+    <p class="savest ${SAVE.st}" id="savest">${esc(SAVE.msg)}</p></div>`;
 }
 function studentsCard(code) {
   if (ERR === "update") return `<div class="card full"><h2>👩‍🚀 Lernende & Fortschritt</h2><div class="err">Das Lerngalaxie-Apps-Script kennt die Academy-Anmeldung noch nicht. Sag Claude: <i>„Aktualisiere mein Lerngalaxie-Apps-Script für die Academies.“</i></div></div>`;
@@ -231,13 +268,19 @@ function draw() {
   const da = $("delAll"); if (da) da.onclick = () => { const n = (DATA || []).filter((e) => e.k === CUR).length;
     ask("Alle Einträge löschen?", `Alle ${n} Einträge der ${KL[CUR].name} (Namen und Fortschritt) werden endgültig gelöscht. Die Lernenden müssen sich danach neu anmelden. Das lässt sich nicht rückgängig machen.`, () => del({ all: true })); };
 }
+/* Missionen hinzufügen / herausnehmen (Reihenfolge wie in der Academy) */
+const ORDER = []; SECTIONS.forEach((sec) => sec.items.forEach((i) => ORDER.push(hrefKey(i.href))));
+const sorted = (list) => Array.from(new Set(list)).sort((a, b) => ORDER.indexOf(a) - ORDER.indexOf(b));
+$("view").addEventListener("change", (e) => { const sel = e.target.closest("select.add"); if (!sel || !sel.value) return;
+  saveCfg(CUR, sorted(missionsOf(CUR).map(hrefKey).concat(sel.value))); });
 $("view").addEventListener("click", (e) => {
+  const rm = e.target.closest("[data-rm]"); if (rm) { saveCfg(CUR, missionsOf(CUR).map(hrefKey).filter((h) => h !== rm.dataset.rm)); return; }
   const d = e.target.closest("[data-del]");
   if (d) { e.stopPropagation(); ask("Eintrag löschen?", `Die Sitzung von „${d.dataset.nm}“ (Name und Fortschritt) wird endgültig gelöscht.`, () => del({ ids: [d.dataset.del] })); return; }
   const th = e.target.closest("th[data-s]"); if (th) { const k = th.dataset.s; SORT = SORT.k === k ? { k, dir: -SORT.dir } : { k, dir: k === "name" ? 1 : -1 }; draw(); return; }
   const tr = e.target.closest("tr.p"); if (tr) { OPEN = OPEN === tr.dataset.p ? "" : tr.dataset.p; draw(); }
 });
-$("tabs").onclick = (e) => { const b = e.target.closest(".tab"); if (!b) return; CUR = b.dataset.c; OPEN = ""; history.replaceState(null, "", "#" + CUR); draw(); };
+$("tabs").onclick = (e) => { const b = e.target.closest(".tab"); if (!b) return; CUR = b.dataset.c; OPEN = ""; SAVE = { st: "", msg: "" }; history.replaceState(null, "", "#" + CUR); draw(); };
 $("bigX").onclick = () => { $("big").hidden = true; };
 $("big").onclick = (e) => { if (e.target.id === "big") $("big").hidden = true; };
 
@@ -252,7 +295,8 @@ async function del(o) {
   } catch (e) { alert("Löschen hat nicht geklappt: " + e.message); }
 }
 
-draw(); load();
+draw(); load(); loadCfg();
+if (HASH[1] === "qr" && CUR) setTimeout(() => $("showQr").click(), 50);
 setInterval(() => { if (!document.hidden && $("dlg").hidden) load(); }, 60000);
 }
 </script>
