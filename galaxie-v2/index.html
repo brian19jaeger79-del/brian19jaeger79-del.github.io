@@ -212,6 +212,40 @@ footer{position:relative;margin-top:30px;min-height:250px;height:clamp(290px,25v
  50%{left:40%;top:4%;transform:scale(.36);opacity:.8;filter:brightness(.66) saturate(.65) blur(.5px) drop-shadow(-2px 0 3px #15b9ff30)}
  57%,100%{left:36%;top:2%;transform:scale(.3);opacity:0}}
 @media(max-width:900px),(prefers-reduced-motion:reduce){.lane{display:none}}
+/* Kacheln bearbeiten: Stift, Reihenfolge, Bearbeitungsfenster */
+.item{position:relative}
+.pen{position:absolute;top:12px;right:12px;z-index:4;width:36px;height:36px;border-radius:50%;display:grid;place-items:center;background:#07132bd9;border:1px solid #93ceff66;color:#d9ecff;cursor:pointer;opacity:.78;transition:opacity .2s,transform .2s,background .2s}
+.pen svg{width:17px;height:17px}.pen:hover,.pen:focus-visible{opacity:1;transform:scale(1.08);background:#0b2348}
+.arrange{display:flex;flex-wrap:wrap;align-items:center;justify-content:flex-end;gap:10px;margin:12px 0 -4px}
+.arr-btn{font:inherit;font-size:.86rem;padding:7px 14px;border-radius:8px;border:1px solid #93ceff55;background:#0b1a36cc;color:#d9ecff;cursor:pointer}
+.arr-btn:hover{border-color:var(--cyan)}.arr-done{background:var(--cyan);color:#04121f;border-color:transparent;font-weight:700}
+.arr-help{font-size:.86rem;color:var(--aux);margin-right:auto}
+.arranging .card{pointer-events:none;outline:2px dashed #66efff77!important;outline-offset:3px}
+.arranging .pen,.arranging .pair{display:none}
+.mover{position:absolute;right:12px;bottom:12px;z-index:5;display:flex;gap:6px}
+.mover button{width:40px;height:36px;border-radius:8px;border:1px solid #66efff88;background:#07132be6;color:var(--cyan);font-size:1rem;cursor:pointer}
+.mover button:disabled{opacity:.3;cursor:default}
+#editor{width:min(680px,94vw);max-height:90vh;padding:0;border:1px solid #66efff55;border-radius:14px;background:linear-gradient(160deg,#0f1e3d,#0a1530);color:var(--ink);box-shadow:0 20px 70px #000a}
+#editor::backdrop{background:#020712b3;backdrop-filter:blur(3px)}
+.ed{display:flex;flex-direction:column;gap:12px;padding:22px 24px 20px}
+.ed h3{margin:0 0 4px;font-size:1.25rem}.ed label{display:flex;flex-direction:column;gap:5px;font-size:.86rem;color:var(--aux)}
+.ed input,.ed textarea{font:inherit;font-size:.98rem;color:var(--ink);background:#06102a;border:1px solid #93ceff44;border-radius:8px;padding:9px 11px;resize:vertical}
+.ed input:focus,.ed textarea:focus{outline:2px solid var(--cyan);outline-offset:0;border-color:transparent}
+.ed-row{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.ed-sub{margin:4px 0 -4px;font-size:.86rem;color:var(--aux)}
+.ed-gallery{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:8px;max-height:260px;overflow:auto;padding:4px}
+.ed-gallery button{padding:0;border:2px solid transparent;border-radius:8px;overflow:hidden;cursor:pointer;background:#06102a;aspect-ratio:1.6}
+.ed-gallery img{width:100%;height:100%;object-fit:cover;display:block}
+.ed-gallery button[aria-selected=true]{border-color:var(--cyan);box-shadow:0 0 0 2px #66efff55}
+.ed-msg{min-height:1.2em;margin:0;font-size:.9rem;color:var(--gold)}
+.ed-actions{display:flex;gap:10px;align-items:center}.ed-actions span{flex:1}
+.ed-ghost,.ed-primary{font:inherit;font-size:.92rem;padding:9px 16px;border-radius:8px;cursor:pointer;border:1px solid #93ceff55;background:transparent;color:var(--ink)}
+.ed-primary{background:var(--cyan);color:#04121f;border-color:transparent;font-weight:700}.ed-primary:disabled{opacity:.6;cursor:wait}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:50;padding:10px 18px;border-radius:10px;background:#0b1a36f2;border:1px solid #66efff66;color:var(--ink);font-size:.92rem;box-shadow:0 10px 30px #0008}
+.day .pen,.day .mover button,.day .arr-btn{background:#fffffff0;color:#1d3b5c;border-color:#b9cfe4}.day .arr-done{background:#0d8fb8;color:#fff}
+.day #editor{background:#f7fbff;color:#13253d;border-color:#b9cfe4}.day .ed input,.day .ed textarea,.day .ed-gallery button{background:#fff;color:#13253d;border-color:#c5d8ea}
+.day .ed label,.day .ed-sub{color:#46607c}.day .ed-ghost{color:#13253d;border-color:#b9cfe4}.day .toast{background:#fff;color:#13253d}
+@media(max-width:630px){.ed-row{grid-template-columns:1fr}.ed{padding:18px}.ed-actions{flex-wrap:wrap}.arrange{justify-content:flex-start}}
 /* Sinkflug beim Scrollen: dezent und fast einfarbig – Wolkendecke, dann Wolkenlücke, zum Schluss zurück in die
    Grundfarbe, aus der unten die Neonstadt auftaucht (--f1/--f2 von 0 bis 1) */
 main{min-height:100vh}
@@ -266,6 +300,17 @@ main{min-height:100vh}
 </header>
 <main class="wrap">
 <nav aria-label="Bereiche"><div class="rail"><div id="tabs"></div></div></nav>
+<div id="arrange" class="arrange"><button type="button" id="arrangeBtn" class="arr-btn">⇅ Reihenfolge ändern</button><span id="arrangeHelp" class="arr-help" hidden>Mit ◀ ▶ auf den Kacheln verschieben</span><button type="button" id="arrangeAlpha" class="arr-btn" hidden>Alphabetisch sortieren</button><button type="button" id="arrangeDone" class="arr-btn arr-done" hidden>Fertig</button></div>
+<dialog id="editor" aria-labelledby="edTitle"><form class="ed" onsubmit="return false">
+<h3 id="edTitle">Kachel bearbeiten</h3>
+<label>Name<input id="edName" maxlength="70" autocomplete="off"></label>
+<label>Beschreibung<textarea id="edDesc" rows="3" maxlength="220"></textarea></label>
+<div class="ed-row"><label>Schlagwort 1<input id="edTag1" maxlength="32" autocomplete="off"></label><label>Schlagwort 2<input id="edTag2" maxlength="32" autocomplete="off"></label><label>Schlagwort 3<input id="edTag3" maxlength="32" autocomplete="off"></label></div>
+<p class="ed-sub">Bild</p><div id="edGallery" class="ed-gallery" role="listbox" aria-label="Bild auswählen"></div>
+<p id="edMsg" class="ed-msg" role="status"></p>
+<div class="ed-actions"><button type="button" id="edReset" class="ed-ghost">Original wiederherstellen</button><span></span><button type="button" id="edCancel" class="ed-ghost">Abbrechen</button><button type="button" id="edSave" class="ed-primary">Speichern</button></div>
+</form></dialog>
+<div id="toast" class="toast" role="status" hidden></div>
 <p hidden id="classWarning" role="status">Die Klassenliste konnte nicht geladen werden. Bitte lade die Seite neu.</p>
 <div id="results" hidden><span></span><button>Suche löschen</button></div>
 <div id="announce" class="visually" role="status"></div>
@@ -275,6 +320,7 @@ main{min-height:100vh}
 <canvas id="warp" hidden aria-hidden="true"></canvas>
 </div>
 <script src="/academy/klassen.js?v=1"></script>
+<script src="/lib/tools-config.js"></script>
 <script>
 'use strict';
 (() => {
@@ -500,11 +546,123 @@ $('#theme').onclick=()=>{day=!day;prefs.set('lw-theme',day?'light':'dark');switc
 switches();
 const nav=$('#tabs'),grid=$('#list'),q=$('#query'),res=$('#results');
 
+/* ===== Kacheln bearbeiten =====
+   Änderungen (Name, Beschreibung, Schlagworte, Bild, Reihenfolge) werden über das Apps Script der Lerngalaxie gespeichert
+   (Aktion acaCfgSet unter den Schlüsseln lw-kacheln-1…4, in Stücken zu 190 Zeichen). Speichern geht nur mit entsperrtem
+   Lehrkraft-Gerät; gelten tut es auf allen Geräten. Ohne Änderungen gilt der Katalog oben, alphabetisch sortiert. */
+const EDIT_KEYS=['lw-kacheln-1','lw-kacheln-2','lw-kacheln-3','lw-kacheln-4','lw-kacheln-5','lw-kacheln-6','lw-kacheln-7','lw-kacheln-8'],EDIT_PART=190,EDIT_MAX=40;
+// Base64 statt Klartext: keine Anführungszeichen/Umlaute, die beim Speichern aufgebläht würden (max. ca. 9 KB je Schlüssel).
+const pack=t=>btoa(unescape(encodeURIComponent(t))),unpack=t=>decodeURIComponent(escape(atob(t)));
+const ORIG=new Map();bereiche.forEach(b=>b[2].forEach(it=>{if(!ORIG.has(it[3]))ORIG.set(it[3],[it[0],it[1],it[2],it[4]])}));
+let EDIT={t:{},o:{}},remoteUsed=EDIT_KEYS.map(()=>false);
+try{const c=JSON.parse(localStorage.getItem('lw-kacheln')||'null');if(c&&c.t&&c.o)EDIT=c}catch(e){}
+function applyEdits(){
+ bereiche.forEach((b,i)=>{
+  b[2].forEach(it=>{const o=ORIG.get(it[3]),e=EDIT.t[it[3]]||{};it[0]=e.n||o[0];it[1]=e.d||o[1];it[2]=e.g||o[2];it[4]=e.b||o[3]});
+  const ord=EDIT.o[sectionIds[i]]||null;
+  b[2].sort((x,y)=>{if(ord){const a=ord.indexOf(x[3]),c=ord.indexOf(y[3]);if(a!==-1||c!==-1)return (a===-1?1e4:a)-(c===-1?1e4:c)}return byTitle(x[0],y[0])});
+ });
+}
+applyEdits();
+const toolsApi=()=>window.LW_TOOLS_API||'';
+const teacherToken=()=>{try{return localStorage.getItem('lw-teacher')||''}catch(e){return ''}};
+async function callTools(body){
+ const r=await fetch(toolsApi(),{method:'POST',body:JSON.stringify(body)});
+ const j=await r.json();if(!j.ok)throw new Error(j.error||'Speichern fehlgeschlagen');return j;
+}
+async function saveEdits(){
+ const text=JSON.stringify(EDIT),packed=pack(text),parts=[];
+ for(let i=0;i<packed.length;i+=EDIT_PART)parts.push(packed.slice(i,i+EDIT_PART));
+ if(parts.length>EDIT_KEYS.length*EDIT_MAX)throw new Error('Zu viele Änderungen auf einmal gespeichert.');
+ for(let k=0;k<EDIT_KEYS.length;k++){
+  const chunk=parts.slice(k*EDIT_MAX,(k+1)*EDIT_MAX);
+  if(!chunk.length&&!remoteUsed[k])continue;
+  await callTools({action:'acaCfgSet',token:teacherToken(),k:EDIT_KEYS[k],missionen:chunk});
+  remoteUsed[k]=chunk.length>0;
+ }
+ try{localStorage.setItem('lw-kacheln',text)}catch(e){}
+}
+async function loadEdits(){
+ if(!toolsApi())return;
+ try{
+  const j=await callTools({action:'acaCfgGet'}),cfg=j.cfg||{};let text='';
+  EDIT_KEYS.forEach((k,i)=>{const a=cfg[k];remoteUsed[i]=Array.isArray(a)&&a.length>0;if(Array.isArray(a))text+=a.join('')});
+  if(text)text=unpack(text);
+  const next=text?JSON.parse(text):{t:{},o:{}};if(!next.t||!next.o)return;
+  if(JSON.stringify(next)!==JSON.stringify(EDIT)){EDIT=next;try{localStorage.setItem('lw-kacheln',text)}catch(e){}applyEdits();if(!arranging)render()}
+ }catch(e){}
+}
+let toastTimer=0;
+function toast(msg){const t=$('#toast');t.textContent=msg;t.hidden=false;clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.hidden=true,3200)}
+const GALERIE=['academy-gi-1','academy-gi-2','academy-gi-3','academy-gi-4','academy-gi-5','academy-gg-1','academy-gg-2','academy-gg-3','academy-gg-4','academy-gg-5',
+ 'academy','academy-klassen','academy-dschungel','academy-eis','academy-vokabeln','abitur-lab','arbeitsblatt-werkstatt','christmas-carol','chronik-der-lauren','circle-protocol',
+ 'doom-loop','engineering-lab','exit-ticket','grand-theft-doener-1','grand-theft-doener-2','grand-theft-doener-3','grand-theft-doener-4','grand-theft-doener-5','grand-theft-doener-6',
+ 'grand-theft-gluehwein','hoerverstehen','ideen-board','lab-lockdown','lernwelten-fortbildung','operatoren-dojo','qr-code','randomizer','romeo-and-juliet','schreibwerkstatt',
+ 'short-story-lab','simple-past-quest','slay-the-dragon','statement-wand','talk-roulette','tense-quest','timer','vokabel-duell','whats-yours-is-mine'];
+const imgUrl=key=>art[key]||'assets/'+key+'.webp';
+const editor=$('#editor');let editHref='',editPick='';
+function openEditor(href){
+ const it=bereiche.flatMap(b=>b[2]).find(x=>x[3]===href);if(!it)return;
+ editHref=href;editPick=it[4];
+ $('#edName').value=it[0];$('#edDesc').value=it[1];
+ const tags=it[2].split('|');['#edTag1','#edTag2','#edTag3'].forEach((id,n)=>$(id).value=tags[n]||'');
+ const g=$('#edGallery');g.replaceChildren();
+ const keys=GALERIE.includes(editPick)?GALERIE:[editPick,...GALERIE];
+ keys.forEach(key=>{const b=document.createElement('button');b.type='button';b.setAttribute('role','option');b.title=key;
+  b.setAttribute('aria-selected',String(key===editPick));const im=new Image();im.alt=key;im.loading='lazy';im.src=imgUrl(key);b.append(im);
+  b.onclick=()=>{editPick=key;g.querySelectorAll('button').forEach(x=>x.setAttribute('aria-selected',String(x===b)))};g.append(b)});
+ $('#edMsg').textContent='';$('#edSave').disabled=false;
+ $('#edReset').hidden=!EDIT.t[href];
+ if(editor.showModal)editor.showModal();else editor.setAttribute('open','');
+ setTimeout(()=>{g.querySelector('[aria-selected=true]')?.scrollIntoView({block:'nearest'});$('#edName').focus()},30);
+}
+function closeEditor(){if(editor.close)editor.close();else editor.removeAttribute('open')}
+async function commit(change,okMsg){
+ const before=JSON.stringify(EDIT);change();applyEdits();render();
+ try{await saveEdits();toast(okMsg);return true}
+ catch(e){EDIT=JSON.parse(before);applyEdits();render();toast('Nicht gespeichert: '+e.message);return false}
+}
+$('#edCancel').onclick=closeEditor;
+$('#edSave').onclick=async()=>{
+ const o=ORIG.get(editHref),name=$('#edName').value.trim(),desc=$('#edDesc').value.trim();
+ const tags=['#edTag1','#edTag2','#edTag3'].map(id=>$(id).value.trim().replace(/\|/g,'/')).filter(Boolean).join('|');
+ if(!name){$('#edMsg').textContent='Bitte einen Namen eingeben.';return}
+ const e={};if(name!==o[0])e.n=name;if(desc&&desc!==o[1])e.d=desc;if(tags&&tags!==o[2])e.g=tags;if(editPick!==o[3])e.b=editPick;
+ $('#edSave').disabled=true;$('#edMsg').textContent='Speichere …';
+ const ok=await commit(()=>{if(Object.keys(e).length)EDIT.t[editHref]=e;else delete EDIT.t[editHref]},'Gespeichert – gilt auf allen deinen Geräten.');
+ if(ok)closeEditor();else{$('#edSave').disabled=false;$('#edMsg').textContent='Speichern hat nicht geklappt. Ist das Gerät entsperrt und online?'}
+};
+$('#edReset').onclick=async()=>{
+ if(!confirm('Diese Kachel wirklich auf das Original zurücksetzen? Name, Beschreibung, Schlagworte und Bild gehen dabei verloren.'))return;
+ $('#edSave').disabled=true;$('#edMsg').textContent='Setze zurück …';
+ if(await commit(()=>{delete EDIT.t[editHref]},'Kachel ist wieder im Originalzustand.'))closeEditor();else $('#edSave').disabled=false;
+};
+let arranging=false,orderBefore='';
+function setArranging(on){
+ arranging=on;grid.classList.toggle('arranging',on);
+ $('#arrangeBtn').hidden=on;$('#arrangeHelp').hidden=!on;$('#arrangeDone').hidden=!on;$('#arrangeAlpha').hidden=!on;
+ render();
+}
+function moveTile(href,dir){
+ const items=bereiche[selected][2],i=items.findIndex(x=>x[3]===href),j=i+dir;if(i<0||j<0||j>=items.length)return;
+ [items[i],items[j]]=[items[j],items[i]];EDIT.o[sectionIds[selected]]=items.map(x=>x[3]);render();
+ grid.querySelector('[data-href="'+CSS.escape(href)+'"] .mover button:'+(dir<0?'first-child':'last-child'))?.focus();
+}
+$('#arrangeBtn').onclick=()=>{orderBefore=JSON.stringify(EDIT.o);q.value='';setArranging(true)};
+$('#arrangeAlpha').onclick=()=>{
+ if(!confirm('Die eigene Reihenfolge in „'+bereiche[selected][0]+'“ löschen und wieder alphabetisch sortieren?'))return;
+ delete EDIT.o[sectionIds[selected]];applyEdits();render();
+};
+$('#arrangeDone').onclick=async()=>{
+ const after=JSON.stringify(EDIT.o);setArranging(false);if(after===orderBefore)return;
+ const keep=JSON.parse(after);EDIT.o=JSON.parse(orderBefore);
+ await commit(()=>{EDIT.o=keep},'Reihenfolge gespeichert.');
+};
 let selected=sectionIds.indexOf(location.hash.slice(1));if(selected<0)selected=0;
 let panAt=-10000,sign=1,departing=false;
 function button(label,fn){const b=document.createElement('button');b.textContent=label;b.onclick=fn;return b}
 bereiche.forEach(([name,key],i)=>{
- const b=button(name,()=>{if(departing)return;clickTone();q.value='';sign=i>=selected?1:-1;selected=i;panAt=performance.now();render();document.querySelector('#portal nav').scrollIntoView({behavior:quiet?'auto':'smooth',block:'start'})});
+ const b=button(name,()=>{if(departing)return;if(arranging)$('#arrangeDone').click();clickTone();q.value='';sign=i>=selected?1:-1;selected=i;panAt=performance.now();render();document.querySelector('#portal nav').scrollIntoView({behavior:quiet?'auto':'smooth',block:'start'})});
  b.insertAdjacentHTML('afterbegin',icon(key));b.setAttribute('aria-controls','list');const n=document.createElement('span');n.className='n';n.textContent=bereiche[i][2].length;n.setAttribute('aria-label',bereiche[i][2].length+' Angebote');b.append(n);
  b.title=name+' · '+bereiche[i][2].length+' Angebote';nav.append(b);
 });
@@ -512,7 +670,7 @@ function fold(s){return s.toLowerCase().replace(/oe/g,'ö').replace(/ae/g,'ä').
 function render(){
  try{history.replaceState({section:selected,filter:q.value},'','#'+sectionIds[selected])}catch(e){}
  const input=q.value.trim(),words=fold(input).trim().split(/\s+/);
- $('#clear').hidden=!q.value;$('kbd').hidden=!!q.value;res.hidden=!input;
+ $('#clear').hidden=!q.value;$('kbd').hidden=!!q.value;res.hidden=!input;$('#arrange').hidden=!!input;if(input&&arranging){arranging=false;grid.classList.remove('arranging');['#arrangeHelp','#arrangeDone','#arrangeAlpha'].forEach(x=>$(x).hidden=true);$('#arrangeBtn').hidden=false;EDIT.o=JSON.parse(orderBefore||'{}');applyEdits()}
  Array.from(nav.children).forEach((b,i)=>{const a=!input&&i===selected;b.classList.toggle('active',a);b.setAttribute('aria-pressed',String(a))});
  const matches=[];
  bereiche.forEach(([name,ic,items],i)=>{if(!input&&i!==selected)return;
@@ -547,7 +705,17 @@ function render(){
  }
  tags.split('|').forEach((t,n)=>{
  const badge=document.createElement('span');badge.className='tag';badge.innerHTML=icon(/Min\./.test(t)?'clock':/Klasse|stufe|LK |GK /.test(t)?'cap':t==='Dystopie'?'eye':n?'tag':bereiche[i][1]);badge.append(t);a.querySelector('.tags').append(badge)});
- cell.prepend(a);grid.append(cell);
+ cell.prepend(a);cell.dataset.href=target;grid.append(cell);
+ if(arranging&&!input){
+  const mv=document.createElement('div');mv.className='mover';const items=bereiche[selected][2],pos=items.findIndex(x=>x[3]===target);
+  [['◀',-1,'nach vorne'],['▶',1,'nach hinten']].forEach(([t,d,l])=>{const b=document.createElement('button');b.type='button';b.textContent=t;b.setAttribute('aria-label',title+' '+l+' verschieben');
+   b.disabled=pos+d<0||pos+d>=items.length;b.onclick=e=>{e.preventDefault();moveTile(target,d)};mv.append(b)});
+  cell.append(mv);
+ }else{
+  const pen=document.createElement('button');pen.type='button';pen.className='pen';pen.title='Kachel bearbeiten';pen.setAttribute('aria-label',title+' bearbeiten');
+  pen.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9a2.8 2.8 0 0 0-4-4L4 16v4z"/><path d="M13.5 6.5l4 4"/></svg>';
+  pen.onclick=e=>{e.preventDefault();e.stopPropagation();openEditor(target)};cell.append(pen);
+ }
  cell.onpointerenter=e=>{if(e.pointerType==='mouse'&&!quiet)a.classList.add('hot')};
  cell.onpointermove=e=>{if(quiet||e.pointerType!=='mouse'||departing)return;
  const r=cell.getBoundingClientRect(),x=(e.clientX-r.left)/r.width,y=(e.clientY-r.top)/r.height;
@@ -647,7 +815,7 @@ if(integrated){
  if(!window.ACA_KLASSEN)$('#classWarning').hidden=false;
  try{if(sessionStorage.getItem('lw-boot')==='1'||document.querySelector('.lww'))$('#boot').hidden=true;sessionStorage.setItem('lw-boot','1')}catch(e){}
 }
-render();
+render();loadEdits();
 // Planetenmodell. Der Ersatzrenderer zeichnet eine Kugelprojektion, falls WebGL fehlt.
 const lane=document.querySelector('.lane'),world=$('#world'),flat=$('#flat'),sky=$('#space'),stars=$('#stars'),rain=$('#rain'),vessel=$('#vessel'),
  sc=stars.getContext('2d'),rc=rain.getContext('2d'),fc=flat.getContext('2d');
