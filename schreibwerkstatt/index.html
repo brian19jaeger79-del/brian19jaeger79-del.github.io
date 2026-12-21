@@ -141,7 +141,20 @@ button.lights{border:0;background:none;padding:2px;cursor:pointer;border-radius:
 .mine-row select{width:auto;min-width:140px;padding:8px 10px;font-size:14px;font-weight:700}
 .mine-del{border:2px solid #f1c4c4;background:#fff;color:#b42323;border-radius:12px;width:44px;height:44px;font-size:18px;cursor:pointer;flex:0 0 auto;transition:transform .15s,background .15s}
 .mine-del:hover{background:#fde8e8;transform:translateY(-1px)}.mine-del:active{transform:scale(.94)}
-.cls-tag{display:inline-flex;align-items:center;padding:2px 9px;border-radius:999px;background:var(--blue2);color:var(--blue);font:800 12.5px "Nunito Sans";margin-left:6px}
+.cls-tag{display:inline-flex;align-items:center;gap:5px;padding:2px 9px;border-radius:999px;background:var(--blue2);color:var(--blue);font:800 12.5px "Nunito Sans";margin-left:6px}
+.cls-tag[style*="--cc"]{background:color-mix(in srgb,var(--cc) 15%,#fff);color:color-mix(in srgb,var(--cc) 78%,#000);box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--cc) 45%,#fff)}
+.cdot{display:inline-block;width:11px;height:11px;border-radius:50%;background:var(--cc,#94a3b8);box-shadow:0 0 0 2px #fff,0 0 0 3px color-mix(in srgb,var(--cc,#94a3b8) 40%,transparent);flex:0 0 auto}
+.clsp[style*="--cc"]{border-color:color-mix(in srgb,var(--cc) 45%,#fff);background:color-mix(in srgb,var(--cc) 8%,#fff)}
+.clsp[style*="--cc"][aria-pressed=true]{background:var(--cc);border-color:var(--cc);color:#fff}
+.clsp[style*="--cc"][aria-pressed=true] .cdot{background:#fff;box-shadow:none}
+.mine-row[style*="--cc"] .mine-open{box-shadow:inset 6px 0 0 var(--cc)}
+.mine-row[style*="--cc"] select{border-color:color-mix(in srgb,var(--cc) 55%,#fff);background-color:color-mix(in srgb,var(--cc) 9%,#fff)}
+.cpick{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:-4px 0 14px;padding:10px 12px;border-radius:14px;background:#fff;border:2px dashed var(--line)}
+.cpick b{font:800 14px "Nunito Sans";margin-right:4px}
+.cpick button.sw{width:30px;height:30px;border-radius:50%;border:3px solid #fff;background:var(--cc);cursor:pointer;box-shadow:0 0 0 2px color-mix(in srgb,var(--cc) 40%,transparent);padding:0}
+.cpick button.sw[aria-pressed=true]{box-shadow:0 0 0 3px var(--ink);transform:scale(1.08)}
+.cpick label.own{display:inline-flex;align-items:center;gap:6px;margin:0 0 0 6px;font:700 13.5px "Nunito Sans";cursor:pointer}
+.cpick input[type=color]{width:34px;height:30px;padding:0;border:none;background:none;cursor:pointer}
 .clsbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 0 14px}
 .clsp{border:2px solid var(--line);background:#fff;border-radius:999px;padding:6px 14px;font:800 14px "Nunito Sans";color:var(--ink);cursor:pointer;display:inline-flex;align-items:center;gap:6px}
 .clsp[aria-pressed=true]{background:var(--blue);border-color:var(--blue);color:#fff}
@@ -221,6 +234,17 @@ const $=(s,r=document)=>r.querySelector(s), app=$("#app"), esc=LW.esc, S=LW.sfx;
 const MINE="sw-mine", DRAFT="sw-draft", CLASSES="sw-classes";
 const getClasses=()=>LW.load(CLASSES,[]);
 const saveClasses=c=>LW.save(CLASSES,c);
+/* Klassenfarben – gespeichert unter „lw-class-colors“ (Klassenname ohne Leerzeichen, Großbuchstaben), damit andere
+   Werkzeuge der Lerngalaxie dieselben Farben nutzen können. Neue Klassen bekommen automatisch eine noch freie Farbe. */
+const CCOLORS="lw-class-colors", ckey=c=>String(c||"").toUpperCase().replace(/\s+/g,"");
+const PALETTE=[["#e5484d","Rot"],["#3b82f6","Blau"],["#22a06b","Grün"],["#f08c00","Orange"],["#8b5cf6","Lila"],["#e64980","Pink"],["#0ea5a4","Türkis"],["#c99a06","Gold"],["#9c6644","Braun"],["#475569","Schiefer"]];
+const clsColors=()=>LW.load(CCOLORS,{});
+function clsColor(c){if(!c)return "";const all=clsColors(),k=ckey(c);if(all[k])return all[k];
+  const used=new Set(Object.values(all)),free=PALETTE.map(p=>p[0]).find(x=>!used.has(x))||PALETTE[Object.keys(all).length%PALETTE.length][0];
+  all[k]=free;LW.save(CCOLORS,all);return free;}
+const setClsColor=(c,col)=>{const all=clsColors();all[ckey(c)]=col;LW.save(CCOLORS,all);};
+const ccs=c=>{const col=clsColor(c);return col?` style="--cc:${col}"`:"";};
+let pickFor="";
 let activeClass="";
 const toast=t=>{const d=document.createElement("div");d.className="toast";d.textContent=t;document.body.append(d);setTimeout(()=>d.remove(),2600);};
 const words=t=>(t.trim().match(/\S+/g)||[]).length;
@@ -250,6 +274,8 @@ async function acaSync(){
     try{await LW.toolsRaw("acaCfgSet",{token,k:"sw-"+k,missionen:list},30000);next[k]=sig;}catch(e){}
   }
   LW.save(ACA_SYNC,next);
+  const sent=Object.keys(next).filter(k=>next[k]!==done[k]&&next[k]!=="[]").map(k=>KL[k].name);
+  if(sent.length)toast("🚀 Schreibaufträge an die Academy übertragen: "+sent.join(", "));
 }
 {const _save=LW.save;LW.save=(k,v)=>{_save(k,v);if(k===MINE||k===CLASSES)acaSyncSoon();};}
 /* Lernende, die aus ihrer Klassen-Academy kommen: kein Weg in die Lehrkraft-Ansicht, Vorname schon eingetragen */
@@ -381,20 +407,20 @@ function mineList(){
   $("#tbody").innerHTML=`<div class="sheet plain">
     <div class="clsbar">
       <button type="button" class="clsp" data-cf="" aria-pressed="${activeClass===""}">📚 Alle <small>(${list.length})</small></button>
-      ${clsList.map(c=>`<button type="button" class="clsp" data-cf="${esc(c)}" aria-pressed="${activeClass===c}">📁 ${esc(c)} <small>(${cnt(c)})</small></button>`).join("")}
+      ${clsList.map(c=>`<button type="button" class="clsp" data-cf="${esc(c)}" aria-pressed="${activeClass===c}"${ccs(c)}><i class="cdot"></i>${esc(c)} <small>(${cnt(c)})</small></button>`).join("")}
       ${noClsCnt?`<button type="button" class="clsp" data-cf="__none" aria-pressed="${activeClass==="__none"}">📂 Ohne Klasse <small>(${noClsCnt})</small></button>`:""}
       <button type="button" class="clsp add" id="addCls">＋ Neue Klasse</button>
       ${randCls.length?`<button type="button" class="clsp add" id="impCls" title="Klassen aus dem Freiwilligen-Automaten übernehmen">📥 Aus Automat (${randCls.length})</button>`:""}
     </div>
-    ${activeClass&&activeClass!=="__none"?`<div class="cls-actions"><button type="button" class="pill" id="renCls">✏️ Klasse umbenennen</button><button type="button" class="pill" id="delCls">🗑 Klasse löschen</button></div>`:""}
+    ${activeClass&&activeClass!=="__none"?`<div class="cls-actions"><button type="button" class="pill" id="colCls">🎨 Farbe</button><button type="button" class="pill" id="renCls">✏️ Klasse umbenennen</button><button type="button" class="pill" id="delCls">🗑 Klasse löschen</button></div>${pickFor===activeClass?`<div class="cpick" role="group" aria-label="Farbe für Klasse ${esc(activeClass)}"><b>🎨 Farbe für ${esc(activeClass)}:</b>${PALETTE.map(([col,nm])=>`<button type="button" class="sw" data-col="${col}" title="${nm}" aria-label="${nm}" aria-pressed="${clsColor(activeClass)===col}" style="--cc:${col}"></button>`).join("")}<label class="own" title="Eigene Farbe wählen">eigene: <input type="color" id="ownCol" value="${clsColor(activeClass)}"></label></div>`:""}`:""}
     ${filtered.length>1?`<div class="sortbar" style="display:flex;justify-content:flex-end;align-items:center;gap:8px;margin:6px 0 4px;flex-wrap:wrap"><label for="sortSel" style="margin:0;font-weight:700">↕️ Sortieren:</label><select id="sortSel" style="width:auto;max-width:100%;flex:0 0 auto;padding-right:34px">
       <option value="new" ${sortBy==="new"?"selected":""}>📅 Datum – neueste zuerst</option>
       <option value="old" ${sortBy==="old"?"selected":""}>📅 Datum – älteste zuerst</option>
       <option value="az" ${sortBy==="az"?"selected":""}>🔤 Alphabetisch A–Z</option>
       <option value="za" ${sortBy==="za"?"selected":""}>🔤 Alphabetisch Z–A</option>
     </select></div>`:""}
-    ${filtered.length?`<div class="mine">${filtered.map(m=>`<div class="mine-row">
-      <button type="button" class="btn ghost mine-open" data-code="${esc(m.code)}">📝 ${esc(m.title)}${m.cls&&clsList.includes(m.cls)?`<span class="cls-tag">📁 ${esc(m.cls)}</span>`:""} <small>· ${new Date(m.at).toLocaleDateString("de-DE")}</small></button>
+    ${filtered.length?`<div class="mine">${filtered.map(m=>`<div class="mine-row"${m.cls&&clsList.includes(m.cls)?ccs(m.cls):""}>
+      <button type="button" class="btn ghost mine-open" data-code="${esc(m.code)}">📝 ${esc(m.title)}${m.cls&&clsList.includes(m.cls)?`<span class="cls-tag"${ccs(m.cls)}><i class="cdot"></i>${esc(m.cls)}</span>`:""} <small>· ${new Date(m.at).toLocaleDateString("de-DE")}</small></button>
       <select data-mcls="${esc(m.code)}" aria-label="Klasse zuordnen" title="Klasse zuordnen">
         <option value="" ${!m.cls||!clsList.includes(m.cls)?"selected":""}>📂 Ohne Klasse</option>
         ${clsList.map(c=>`<option value="${esc(c)}" ${m.cls===c?"selected":""}>📁 ${esc(c)}</option>`).join("")}
@@ -405,7 +431,10 @@ function mineList(){
   if($("#sortSel")){const sel=$("#sortSel"),cs=getComputedStyle(sel),cx=document.createElement("canvas").getContext("2d");cx.font=cs.fontWeight+" "+cs.fontSize+" "+cs.fontFamily;
     const w=Math.max(...[...sel.options].map(o=>cx.measureText(o.text).width));sel.style.width=Math.ceil(w+parseFloat(cs.paddingLeft)+parseFloat(cs.paddingRight)+parseFloat(cs.borderLeftWidth)+parseFloat(cs.borderRightWidth)+8)+"px";}
   if($("#sortSel"))$("#sortSel").onchange=e=>{LW.save("sw_sort",e.target.value);mineList();};
-  $("#tbody").querySelectorAll("[data-cf]").forEach(b=>b.onclick=()=>{activeClass=b.dataset.cf;mineList();});
+  $("#tbody").querySelectorAll("[data-cf]").forEach(b=>b.onclick=()=>{activeClass=b.dataset.cf;if(pickFor!==activeClass)pickFor="";mineList();});
+  if($("#colCls"))$("#colCls").onclick=()=>{pickFor=pickFor===activeClass?"":activeClass;mineList();};
+  $("#tbody").querySelectorAll(".cpick [data-col]").forEach(b=>b.onclick=()=>{setClsColor(activeClass,b.dataset.col);pickFor="";toast("🎨 Farbe für „"+activeClass+"“ gespeichert");mineList();});
+  if($("#ownCol"))$("#ownCol").onchange=e=>{setClsColor(activeClass,e.target.value);pickFor="";toast("🎨 Farbe für „"+activeClass+"“ gespeichert");mineList();};
   $("#tbody").querySelectorAll("[data-mdel]").forEach(b=>b.onclick=async()=>{
     const it=mine().find(x=>x.code===b.dataset.mdel);if(!it)return;
     if(!confirm("Aufgabe „"+it.title+"“ (Code "+it.code+") und alle Abgaben dazu endgültig löschen?"))return;
@@ -413,9 +442,9 @@ function mineList(){
     try{await LW.tools("remove",{code:it.code,secret:it.secret,all:true});}catch(e){}
     LW.save(MINE,mine().filter(x=>x.code!==it.code));toast("🗑 Aufgabe gelöscht");if($("#tMine"))$("#tMine").textContent="📂 Meine Aufgaben ("+mine().length+")";mineList();
   });
-  $("#addCls").onclick=()=>{const n=(prompt("Name der Klasse (z. B. 10b, GG24, GK Englisch):")||"").trim();if(!n)return;const cs=getClasses();if(!cs.includes(n)){cs.push(n);saveClasses(cs);toast("📁 Klasse „"+n+"“ angelegt");}activeClass=n;mineList();};
+  $("#addCls").onclick=()=>{const n=(prompt("Name der Klasse (z. B. 10b, GG24, GK Englisch):")||"").trim();if(!n)return;const cs=getClasses();if(!cs.includes(n)){cs.push(n);saveClasses(cs);toast("📁 Klasse „"+n+"“ angelegt – jetzt noch eine Farbe wählen");pickFor=n;}activeClass=n;mineList();};
   if($("#impCls"))$("#impCls").onclick=()=>{const cs=getClasses();let added=0;randCls.forEach(n=>{if(!cs.includes(n)){cs.push(n);added++;}});saveClasses(cs);toast("📥 "+added+" Klasse(n) übernommen");mineList();};
-  if($("#renCls"))$("#renCls").onclick=()=>{const old=activeClass,nn=(prompt("Neuer Name für Klasse „"+old+"“:",old)||"").trim();if(!nn||nn===old)return;const cs=getClasses();if(cs.includes(nn))return toast("Diesen Klassennamen gibt es schon.");saveClasses(cs.map(x=>x===old?nn:x));const all=mine();all.forEach(m=>{if(m.cls===old)m.cls=nn;});LW.save(MINE,all);activeClass=nn;toast("✏️ Umbenannt in „"+nn+"“");mineList();};
+  if($("#renCls"))$("#renCls").onclick=()=>{const old=activeClass,nn=(prompt("Neuer Name für Klasse „"+old+"“:",old)||"").trim();if(!nn||nn===old)return;const cs=getClasses();if(cs.includes(nn))return toast("Diesen Klassennamen gibt es schon.");saveClasses(cs.map(x=>x===old?nn:x));setClsColor(nn,clsColor(old));const all=mine();all.forEach(m=>{if(m.cls===old)m.cls=nn;});LW.save(MINE,all);activeClass=nn;toast("✏️ Umbenannt in „"+nn+"“");mineList();};
   if($("#delCls"))$("#delCls").onclick=()=>{const old=activeClass;if(!confirm("Klasse „"+old+"“ löschen? Die Aufgaben bleiben unter „Ohne Klasse“ erhalten."))return;saveClasses(getClasses().filter(x=>x!==old));const all=mine();all.forEach(m=>{if(m.cls===old)delete m.cls;});LW.save(MINE,all);activeClass="";toast("🗑 Klasse gelöscht");mineList();};
   $("#tbody").querySelectorAll("[data-code]").forEach(b=>b.onclick=()=>{location.hash="lehrer/"+b.dataset.code;});
   $("#tbody").querySelectorAll("[data-mcls]").forEach(sel=>sel.onchange=()=>{const all=mine(),it=all.find(x=>x.code===sel.dataset.mcls);if(!it)return;if(sel.value)it.cls=sel.value;else delete it.cls;LW.save(MINE,all);toast(sel.value?"📁 Klasse „"+sel.value+"“ zugeordnet":"📂 Aus Klasse entfernt");mineList();});
@@ -614,7 +643,7 @@ async function teacherSession(code){
   const link=location.origin+location.pathname+"?code="+code;
   app.innerHTML=`<p><a href="#lehrer">← Meine Aufgaben</a></p>
   <div class="sheet plain"><div class="codebox"><div class="qr">${LW.qr(link)}</div>
-  <div><h2>${esc(m.title)}</h2><div class="bigcode">${code}</div><p class="muted">Code auf <b>${location.host+location.pathname}</b> eingeben oder QR-Code scannen.</p>
+  <div><h2>${esc(m.title)}${m.cls&&getClasses().includes(m.cls)?`<span class="cls-tag"${ccs(m.cls)} style="vertical-align:middle"><i class="cdot"></i>${esc(m.cls)}</span>`:""}</h2><div class="bigcode">${code}</div><p class="muted">Code auf <b>${location.host+location.pathname}</b> eingeben oder QR-Code scannen.</p>
   <div class="btns noprint"><button class="btn" id="edT">✏️ Aufgabe bearbeiten</button><button class="btn ghost" id="cp">🔗 Link kopieren</button><button class="btn ghost" id="selfB">📷 Selbst korrigieren lassen</button><button class="btn ghost" id="pr">🖨 Drucken</button><button class="btn ghost" id="cls"></button><button class="btn ghost" id="del">🗑 Löschen</button></div></div></div></div>
   <div id="self"></div>
   <div class="sheet plain wide"><div class="fb-head"><h2>Abgaben <span id="cnt"></span><span id="fbq" class="fbq" hidden></span></h2><span style="display:flex;gap:10px;align-items:center"><button class="btn ghost noprint" id="cAll" style="min-height:36px;padding:0 12px;font-size:14px">👁 Alle Kriterien aufdecken</button><button class="btn ghost noprint" id="gAll" style="min-height:36px;padding:0 12px;font-size:14px">👁 Alle Noten aufdecken</button><small id="upd" class="muted"></small></span></div><div class="subs" id="subs"><p class="muted">Lade …</p></div></div>`;
