@@ -22,15 +22,16 @@ a{color:inherit;text-decoration:none}
 
 /* ---------- Seite wächst mit den Karten; unten die Planetenoberfläche ---------- */
 .landscape{position:relative;isolation:isolate;overflow:hidden;background:linear-gradient(180deg,#fef5ee 0%,#fef5ee 45%,#fdf2f1 100%)}
-.landscape:after{content:'';position:absolute;left:0;right:0;bottom:0;height:var(--surf);pointer-events:none;z-index:-1;
-  background:url(art/surface.webp) center bottom/cover no-repeat;
+.landart{position:absolute;left:0;right:0;bottom:0;height:var(--surf);pointer-events:none;z-index:-1;
   -webkit-mask-image:linear-gradient(transparent 0%,rgba(0,0,0,.35) 18%,#000 42%);mask-image:linear-gradient(transparent 0%,rgba(0,0,0,.35) 18%,#000 42%)}
+.landart canvas{display:block;width:100%;height:100%;object-fit:cover;object-position:50% 100%;background:url(art/surface.webp) center bottom/cover no-repeat}
 
 /* ---------- Himmel ---------- */
 /* kein eigener Stapelkontext: so liegen die Aufklapp-Fenster über den Reitern, Himmel und Wolken trotzdem dahinter */
 .sky{position:relative;min-height:clamp(413px,34.8vw,597px);padding-bottom:61px}
 .sky:after{content:'';position:absolute;inset:0;z-index:-2;pointer-events:none;background:linear-gradient(#acd5fa 0%,#dceafa 60%,#fef5ee)}
-.sky:before{content:'';position:absolute;inset:0;pointer-events:none;z-index:-1;background:url(art/sky.webp) center bottom/100% 100% no-repeat;
+/* Himmel: Zeichenfläche für die bewegten Ebenen; das Standbild ist ihr Hintergrund (Laden, „Bewegung reduzieren“) */
+.skyart{display:block;position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:-1;object-fit:fill;background:url(art/sky.webp) center bottom/100% 100% no-repeat;
   -webkit-mask-image:linear-gradient(to bottom,transparent,#000 9%,#000 84%,transparent);mask-image:linear-gradient(to bottom,transparent,#000 9%,#000 84%,transparent)}
 .clouds{position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:-1;-webkit-mask-image:linear-gradient(black 88%,transparent);mask-image:linear-gradient(black 88%,transparent)}
 .clouds div{position:absolute;top:1%;width:26%;min-width:220px;aspect-ratio:3;background:url(art/cloud.webp) center/contain no-repeat;opacity:.72;animation:pass 115s linear infinite;animation-delay:-51s}
@@ -209,13 +210,13 @@ footer{min-height:clamp(250px,28.5vw,670px)}
  .card:hover{transform:translateY(-3px);box-shadow:0 14px 30px #19345620}
  .card:hover .head img{transform:rotate(-4deg) scale(1.06)}
 }
-@media(min-width:1800px){.sky:before{background-size:1800px 100%;-webkit-mask-image:linear-gradient(90deg,transparent,black 13%,black 87%,transparent),linear-gradient(transparent,black 12%,black 84%,transparent);mask-image:linear-gradient(90deg,transparent,black 13%,black 87%,transparent),linear-gradient(transparent,black 12%,black 84%,transparent);-webkit-mask-composite:source-in;mask-composite:intersect;width:1800px;margin:auto}}
+@media(min-width:1800px){.skyart{background-size:100% 100%;-webkit-mask-image:linear-gradient(90deg,transparent,black 13%,black 87%,transparent),linear-gradient(transparent,black 12%,black 84%,transparent);mask-image:linear-gradient(90deg,transparent,black 13%,black 87%,transparent),linear-gradient(transparent,black 12%,black 84%,transparent);-webkit-mask-composite:source-in;mask-composite:intersect;width:1800px;margin:auto}}
 @media(max-width:1190px){
- .wrap{width:93%}.tab{font-size:.94rem;gap:6px;padding:9px 5px}.card{padding:18px}.card .head{gap:11px}h3{font-size:1.2rem}#grid{gap:15px}.hero p{max-width:47%}.sky:before{background-size:cover;background-position:65% center}
+ .wrap{width:93%}.tab{font-size:.94rem;gap:6px;padding:9px 5px}.card{padding:18px}.card .head{gap:11px}h3{font-size:1.2rem}#grid{gap:15px}.hero p{max-width:47%}.skyart{object-fit:cover;object-position:65% 50%;background-size:cover;background-position:65% center}
 }
 @media(max-width:1010px){
  .tab b{display:none}.card .head img{width:64px}.cardfoot{gap:12px}.start{padding:10px 15px}.hero{padding-top:15px}.hero p{max-width:43%}.search{margin-top:15px}
- .sky:before{inset:auto;top:51%;transform:translateY(-50%);width:110%;left:-7.8%;height:auto;aspect-ratio:3;background-size:100% 100%;-webkit-mask-image:linear-gradient(transparent,black 10%,black 80%,transparent);mask-image:linear-gradient(transparent,black 10%,black 80%,transparent)}
+ .skyart{inset:auto;top:51%;transform:translateY(-50%);width:110%;left:-7.8%;height:auto;aspect-ratio:3;object-fit:fill;background-size:100% 100%;-webkit-mask-image:linear-gradient(transparent,black 10%,black 80%,transparent);mask-image:linear-gradient(transparent,black 10%,black 80%,transparent)}
 }
 @media(max-width:900px){
  #grid{grid-template-columns:1fr 1fr}.tab{font-size:.91rem}.tab .ic svg{width:18px}.wrap{width:92%}.topbar{min-height:68px}.card .head img{width:76px}h1{font-size:3.4vw}h1 em{font-size:9vw}.sky{min-height:360px}.intro{font-size:.95rem}.card .head{min-height:65px}
@@ -230,7 +231,7 @@ footer{min-height:clamp(250px,28.5vw,670px)}
  .tabs:has(.tab:nth-child(2):last-child){grid-template-columns:repeat(2,minmax(0,1fr))}
  .tabs:has(.tab:only-child){grid-template-columns:1fr}
  .tab b{display:grid}.tools button.pill,.hello{font-size:.875rem;gap:6px;padding:6px 12px}.tools{gap:6px}.hero p{max-width:47%}.search{width:52%;height:46px}
- .sky:before{-webkit-mask-image:linear-gradient(transparent,black 14%,black 78%,transparent);mask-image:linear-gradient(transparent,black 14%,black 78%,transparent)}
+ .skyart{-webkit-mask-image:linear-gradient(transparent,black 14%,black 78%,transparent);mask-image:linear-gradient(transparent,black 14%,black 78%,transparent)}
  .cardfoot{gap:8px}.card .head img{width:60px}.card{padding:16px}.card .head{gap:9px}.toolbar{min-height:64px}
 }
 @media(max-width:640px){
@@ -240,20 +241,20 @@ footer{min-height:clamp(250px,28.5vw,670px)}
  .tools button.pill,.hello{min-height:38px}.tools button.pill>span:not(.ic){display:none}.tools button.pill{padding:5px 9px}
  #mechip .nm{display:inline!important;max-width:9ch;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
  #prog .ring{width:17px;height:17px}#prog strong{font-size:.86rem}
- .sky:before{width:min(135%,770px);left:-27%;top:47%;-webkit-mask-image:linear-gradient(transparent,black 10%,black 78%,transparent);mask-image:linear-gradient(transparent,black 10%,black 78%,transparent)}
+ .skyart{width:min(135%,770px);left:-27%;top:47%;-webkit-mask-image:linear-gradient(transparent,black 10%,black 78%,transparent);mask-image:linear-gradient(transparent,black 10%,black 78%,transparent)}
  .hero{padding-top:15px}h1{font-size:clamp(1.13rem,4.75vw,1.75rem);letter-spacing:-.05em;max-width:53%;text-wrap:balance}h1 .h1a{white-space:normal}h1 em{font-size:9.85vw;margin:4px 0 5px}.hero p{font-size:.9rem;max-width:46%}.search{width:100%;margin-top:22px;padding-inline:16px 8px;background:#fffffff0}
  .tabbar{padding:6px;border-radius:22px}.tab{font-size:.86rem;gap:5px;white-space:normal;line-height:1.15}.tab b{display:none}.tab:nth-child(-n+3){flex-direction:column;gap:3px;padding-block:8px}.tab:nth-child(n+4){min-height:44px}
  .tabs:has(.tab:nth-child(4):last-child) .tab{flex-direction:row;padding-block:6px}
  #grid{grid-template-columns:1fr;gap:14px}.intro{font-size:.93rem;align-items:flex-start;gap:6px}.intro:before{line-height:1.1}.level select{padding-left:4px;padding-right:24px;font-size:.86rem}.level .ic:first-child{display:none}.toolbar{gap:4px;flex-wrap:wrap;padding:16px 0}
  .card{padding:17px 19px;gap:10px}.card .head img{width:70px}.card .head{gap:15px}h3{font-size:1.25rem}.cardfoot{padding-top:0}
- :root{--surf:260px}.landscape:after{background-position:24% bottom}footer{min-height:225px}
+ :root{--surf:260px}.landart canvas{object-position:24% 100%;background-position:24% bottom}footer{min-height:225px}
  .bank{bottom:-200px;height:340px}.bank div{width:70%!important}.bank div:nth-child(1){left:-25%}.bank div:nth-child(3){left:50%}
  .mist div{width:75%!important}
  #reg .box{padding:24px 20px}.pop{right:-4px}
 }
 @media(max-width:440px){
  .tools{flex-wrap:nowrap;gap:5px}.hello{max-width:46%}#mechip .nm{display:none!important}
- .sky:before{width:136%;left:-27%;top:48%}
+ .skyart{width:136%;left:-27%;top:48%}
  .hero p{max-width:47%;font-size:.875rem}.hero{padding-top:20px}.search{margin-top:24px}
  .tab{font-size:.825rem}
 }
