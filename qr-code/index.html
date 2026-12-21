@@ -126,6 +126,28 @@ body:has(#big:not([hidden])) .lw-help-btn{display:none}
   .pp.c1 .pi b{font-size:28pt}
   .pi span{display:block;font:9pt/1.3 "Nunito Sans",sans-serif;color:#444;word-break:break-all;margin-top:1mm}
 }
+
+/* Gestaltung zum Aufklappen (immer nur ein Bereich offen) */
+.txtbox{margin-top:16px;padding:2px 16px 16px;border-radius:16px;background:#fbf7f0;border:1px solid var(--line)}
+.txtbox label.l i{font-style:normal;text-transform:none;letter-spacing:0;font-weight:600;opacity:.8}
+.accs{margin-top:18px}
+.acc-hint{margin:0 0 8px;font:800 13px "Nunito Sans",sans-serif;color:var(--mut);text-transform:uppercase;letter-spacing:.04em}
+.acc{border:1px solid var(--line);border-radius:14px;background:#fff;margin-bottom:8px;transition:box-shadow .2s,border-color .2s}
+.acc[open]{border-color:var(--bronze2);box-shadow:0 6px 18px rgba(143,98,50,.12)}
+.acc summary{list-style:none;display:flex;align-items:center;gap:12px;padding:11px 14px;cursor:pointer;border-radius:14px;user-select:none}
+.acc summary::-webkit-details-marker{display:none}
+.acc summary:hover{background:#fbf6ee}
+.acc summary:focus-visible{outline:3px solid rgba(216,173,116,.55);outline-offset:2px}
+.acc .ai{width:34px;height:34px;flex:none;display:grid;place-items:center;border-radius:10px;background:#f4ecdf;font-size:18px}
+.acc .at{flex:1;min-width:0;font:800 16px/1.25 "Nunito Sans",sans-serif;color:var(--ink)}
+.acc .sv{display:block;font:600 13px/1.35 "Nunito Sans",sans-serif;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.acc .chev{flex:none;width:30px;height:30px;border-radius:99px;border:1px solid var(--line);display:grid;place-items:center;transition:transform .25s,background .2s}
+.acc .chev::before{content:"";width:8px;height:8px;border-right:2.5px solid var(--bronze3);border-bottom:2.5px solid var(--bronze3);transform:translateY(-2px) rotate(45deg)}
+.acc[open] .chev{transform:rotate(180deg);background:#f4ecdf}
+.acc .ab{padding:0 14px 14px;animation:accIn .22s ease}
+.acc .ab>.sub-l:first-child{margin-top:2px}
+@keyframes accIn{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.acc .ab{animation:none}.acc .chev{transition:none}}
 </style>
 </head>
 <body>
@@ -161,47 +183,70 @@ body:has(#big:not([hidden])) .lw-help-btn{display:none}
         </div>
         <div class="hint" id="hint">Tipp: Link aus der Adresszeile kopieren und hier einfügen.</div>
 
-        <label class="l" for="title">Überschrift über dem Code (freiwillig)</label>
-        <input type="text" id="title" placeholder="z. B. „Scan mich!“ oder „Station 3“" maxlength="50">
-        <div class="row" style="margin-top:8px"><span class="sub-l" style="margin:0">Schriftgröße</span><div class="chips" id="tsizes"></div></div>
-        <span class="sub-l">Schriftfarbe der Überschrift</span>
-        <div class="chips" id="tcols"></div>
-
-        <label class="l" for="cap">Beschriftung unter dem Code (freiwillig)</label>
-        <input type="text" id="cap" placeholder="z. B. „Escape Room – Team 1“ oder „Exit Ticket GI24a“" maxlength="80">
-        <span class="sub-l">Schriftfarbe der Beschriftung</span>
-        <div class="chips" id="ccols"></div>
-
-        <label class="l">Farbe</label>
-        <div class="chips" id="colors"></div>
-
-        <label class="l">Stil</label>
-        <div class="chips" id="styles"></div>
-
-        <label class="l">Ecken („Augen“)</label>
-        <div class="chips" id="eyes"></div>
-        <span class="sub-l">Farbe der Ecken</span>
-        <div class="chips" id="eyecols"></div>
-
-        <label class="l">Hintergrund</label>
-        <div class="chips" id="bgs"></div>
-
-        <label class="l">Rahmen</label>
-        <div class="row">
-          <div class="chips" id="frames"></div>
-          <input type="text" id="banner" maxlength="22" aria-label="Text im Banner" style="width:170px" hidden>
+        <div class="txtbox">
+          <label class="l" for="title">Überschrift über dem Code <i>(freiwillig)</i></label>
+          <input type="text" id="title" placeholder="z. B. „Scan mich!“ oder „Station 3“" maxlength="50">
+          <div class="row" style="margin-top:8px"><span class="sub-l" style="margin:0">Schriftgröße</span><div class="chips" id="tsizes"></div></div>
+          <label class="l" for="cap">Beschriftung unter dem Code <i>(freiwillig)</i></label>
+          <input type="text" id="cap" placeholder="z. B. „Escape Room – Team 1“ oder „Exit Ticket GI24a“" maxlength="80">
         </div>
-        <span class="sub-l">Festliche Rahmen</span>
-        <div class="chips" id="frames2"></div>
 
-        <label class="l">In der Mitte</label>
-        <div class="row">
-          <div class="chips" id="centers"></div>
-          <input type="text" class="emo" id="emo" value="🚀" maxlength="4" aria-label="Emoji für die Mitte" hidden>
-          <input type="text" class="ctx" id="ctext" maxlength="6" aria-label="Text für die Mitte (höchstens 6 Zeichen)" hidden>
-          <input type="file" id="img" accept="image/*" hidden>
+        <div class="accs">
+          <p class="acc-hint">Weitere Gestaltung – zum Aufklappen antippen:</p>
+          <details class="acc">
+            <summary><span class="ai">🎨</span><span class="at">Farbe &amp; Stil<small class="sv"></small></span><span class="chev" aria-hidden="true"></span></summary>
+            <div class="ab">
+              <span class="sub-l">Farbe des Codes</span>
+              <div class="chips" id="colors"></div>
+              <span class="sub-l">Stil der Punkte</span>
+              <div class="chips" id="styles"></div>
+            </div>
+          </details>
+          <details class="acc">
+            <summary><span class="ai">◳</span><span class="at">Ecken („Augen“)<small class="sv"></small></span><span class="chev" aria-hidden="true"></span></summary>
+            <div class="ab">
+              <span class="sub-l">Form</span>
+              <div class="chips" id="eyes"></div>
+              <span class="sub-l">Farbe der Ecken</span>
+              <div class="chips" id="eyecols"></div>
+            </div>
+          </details>
+          <details class="acc">
+            <summary><span class="ai">🔤</span><span class="at">Schriftfarben<small class="sv"></small></span><span class="chev" aria-hidden="true"></span></summary>
+            <div class="ab">
+              <span class="sub-l">Überschrift</span>
+              <div class="chips" id="tcols"></div>
+              <span class="sub-l">Beschriftung unter dem Code</span>
+              <div class="chips" id="ccols"></div>
+            </div>
+          </details>
+          <details class="acc">
+            <summary><span class="ai">🖼️</span><span class="at">Hintergrund &amp; Rahmen<small class="sv"></small></span><span class="chev" aria-hidden="true"></span></summary>
+            <div class="ab">
+              <span class="sub-l">Hintergrund</span>
+              <div class="chips" id="bgs"></div>
+              <span class="sub-l">Rahmen</span>
+              <div class="row">
+                <div class="chips" id="frames"></div>
+                <input type="text" id="banner" maxlength="22" aria-label="Text im Banner" style="width:170px" hidden>
+              </div>
+              <span class="sub-l">Festliche Rahmen</span>
+              <div class="chips" id="frames2"></div>
+            </div>
+          </details>
+          <details class="acc">
+            <summary><span class="ai">⭐</span><span class="at">In der Mitte<small class="sv"></small></span><span class="chev" aria-hidden="true"></span></summary>
+            <div class="ab">
+              <div class="row">
+                <div class="chips" id="centers"></div>
+                <input type="text" class="emo" id="emo" value="🚀" maxlength="4" aria-label="Emoji für die Mitte" hidden>
+                <input type="text" class="ctx" id="ctext" maxlength="6" aria-label="Text für die Mitte (höchstens 6 Zeichen)" hidden>
+                <input type="file" id="img" accept="image/*" hidden>
+              </div>
+              <div class="hint" id="chint"></div>
+            </div>
+          </details>
         </div>
-        <div class="hint" id="chint"></div>
       </div>
 
       <div class="card">
@@ -731,6 +776,23 @@ LW.help("QR-Code-Generator – so geht's","Aus jedem Link einen QR-Code machen �
 ])+`<h3>Mehrere Codes auf einmal</h3><ul><li>Reiter <b>„🗂️ Mehrere Codes“</b>: eine Zeile pro Code, z. B. <code>Team 1 | https://…</code></li><li>Wähle 1, 4, 6 oder 12 Codes pro Seite und drucke das Blatt aus – praktisch für Stationen, Escape Rooms oder Gruppentische. Die Gestaltung aus „Ein Code“ wird übernommen.</li></ul>
 <h3>Gut zu wissen</h3><ul><li><b>Kostenlos und dauerhaft:</b> Der Code wird direkt in deinem Browser berechnet – kein fremder Dienst, kein Abo. Er funktioniert, solange der Link selbst funktioniert.</li><li><b>Ändert sich der Link</b>, braucht es einen neuen Code – der alte zeigt weiter auf die alte Adresse.</li><li><b>WLAN-Codes</b> werden nicht gespeichert – auch nicht unter „Zuletzt erstellt“.</li><li><b>„Zuletzt erstellt“</b> speichert nur auf diesem Gerät. Vor jedem Löschen kommt eine Rückfrage.</li><li>Vor dem Einsatz in der Klasse einmal mit dem eigenen Handy testen – besonders mit Farbverlauf oder etwas in der Mitte.</li></ul>`,true);
 }
+
+/* Aufklapp-Bereiche: immer nur einer offen, Kopfzeile zeigt die aktuelle Auswahl */
+(function(){
+  const $=(q,r=document)=>r.querySelector(q),$$=(q,r=document)=>[...r.querySelectorAll(q)];
+  const accs=$$(".acc");
+  accs.forEach(d=>d.addEventListener("toggle",()=>{if(d.open)accs.forEach(o=>{if(o!==d)o.open=false;});}));
+  const on=box=>box.querySelector('.chip[aria-pressed="true"]');
+  const txt=b=>b?(b.textContent.replace(/\s+/g," ").trim()||"eigene Farbe"):"eigene Farbe";
+  const sums=()=>accs.forEach(d=>{const sv=$(".sv",d);if(!sv)return;const parts=[];
+    $$(".chips",d).forEach(box=>{const b=on(box);
+      if(box.id==="frames2"){if(b)parts[parts.length-1]=txt(b);return;}
+      parts.push(b||box.id!=="frames"?txt(b):"");});
+    sv.textContent=parts.join(" · ");});
+  let t;const later=()=>{cancelAnimationFrame(t);t=requestAnimationFrame(sums);};
+  ["click","input","change"].forEach(e=>document.addEventListener(e,later));
+  sums();
+})();
 </script>
 <script src="/timer-widget.js?v=20261202-2" defer></script>
 </body>
