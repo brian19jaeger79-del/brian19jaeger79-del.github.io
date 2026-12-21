@@ -35,7 +35,9 @@
       prev.disconnect();
     }
   }
-  async function play(key, ctx, enabled = true, destination = ctx?.destination) {
+  /* late: wie viel Verspätung (s) beim Start erlaubt ist. Standard 0.18 s (Klick-Ton, sonst übersprungen).
+     Für den Ankunftsklang größer, weil die neue Seite die Datei erst laden muss – er startet dann trotzdem von vorn. */
+  async function play(key, ctx, enabled = true, destination = ctx?.destination, late = 0) {
     stop();
     if (!enabled || !ctx || !Object.hasOwn(files,key) || ctx.state === 'closed') return false;
     const id = token, started = performance.now();
@@ -43,13 +45,13 @@
       const resume = ctx.state === 'running' ? Promise.resolve() : ctx.resume();
       const [clip] = await Promise.all([buffer(ctx,key), resume]);
       const offset = (performance.now() - started)/1000;
-      if (id !== token || ctx.state !== 'running' || offset > 0.18 || offset >= clip.duration) return false;
+      if (id !== token || ctx.state !== 'running' || offset > Math.max(0.18, late) || offset >= clip.duration) return false;
       const src = ctx.createBufferSource();
       src.buffer = clip;
       src.connect(destination);
       src.onended = () => { if (active === src) active = null; src.disconnect(); };
       active = src;
-      src.start(0, Math.max(offset,0));
+      src.start(0, late ? 0 : Math.max(offset,0));
       return true;
     } catch { if (id === token) stop(); return false; }
   }

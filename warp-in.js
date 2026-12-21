@@ -42,22 +42,24 @@
   var FONT_T = "600 clamp(28px,5vw,46px)/1.15 Georgia,'Times New Roman',serif";
   var FONT_L = "600 15px/1.2 system-ui,'Segoe UI',Roboto,Arial,sans-serif";
   var DEMO = /^\/demo(\/|$)/;
-  /* Rückkehrton (MP3) für Sprünge aus einem Raum zurück zur Lerngalaxie. Der kleine Player wird nachgeladen;
-     die Tondaten werden bei aktiven Effekten vorab geholt. Fehlt etwas, bleibt es still – die Navigation läuft immer. */
+  /* Warp-Klänge (MP3): bei JEDEM Sprung „abflug“ (Eintritt in den Hyperraum, ca. 2 s = Abflug-Animation)
+     und auf der neuen Seite „rueckkehr“ (Austritt aus dem Hyperraum, ca. 2,2 s = Ankunfts-Animation).
+     Der Ankunftsklang spielt nur, wenn der Browser Ton ohne neuen Klick erlaubt (Chrome/Edge meist ja,
+     iPad/Safari nein) – sonst bleibt es still. Fehlt etwas, bleibt es still – die Navigation läuft immer. */
   var sfxOn = function () { try { return localStorage.getItem("lw-sfx") !== "0"; } catch (e) { return true; } };
   if (!window.LerngalaxieWarpAudio && !calm) {
-    var ps = D.createElement("script"); ps.src = "/assets/warp/warp-audio.js?v=1";
+    var ps = D.createElement("script"); ps.src = "/assets/warp/warp-audio.js?v=2";
     ps.onload = function () { if (sfxOn() && !window.__lwOwnSound) window.LerngalaxieWarpAudio.preload(); };
     (D.head || H).appendChild(ps);
   }
   var warpAc = null;
-  function sample(key) {
+  function sample(key, late) {
     var P = window.LerngalaxieWarpAudio; if (!P) return false;
     try {
       if (!sfxOn()) return true;
       var AC = window.AudioContext || window.webkitAudioContext; if (!AC) return true;
       warpAc = warpAc || new AC();
-      P.play(key, warpAc, true);
+      P.play(key, warpAc, true, undefined, late || 0);
     } catch (e) {}
     return true;
   }
@@ -165,7 +167,7 @@
     void o.offsetWidth;
     v.bg.style.transform = "scale(1)";
     v.lab.style.opacity = "1"; v.lab.style.transform = "scale(1)";
-    if (!window.__lwOwnSound) { if (!(isGalaxy(u) && !isGalaxy(location) && sample("rueckkehr"))) whoosh(); }
+    if (!window.__lwOwnSound) { if (!sample("abflug")) whoosh(); }
     /* sobald alles bedeckt ist, die alte Seite nicht mehr zeichnen lassen (spart Rechenzeit) */
     setTimeout(function () { if (D.body) Array.prototype.forEach.call(D.body.children, function (el) { if (el !== o) el.style.visibility = "hidden"; }); }, 1050);
     setTimeout(function () { location.href = u.href; }, 2000);
@@ -190,6 +192,8 @@
   /* ---------- Ankunft (ca. 2,8 s): gleiches Bild, Streifen werden langsamer, Seite blendet weich ein ---------- */
   var trip = takeTrip();
   if (trip && !calm) {
+    /* Austritt aus dem Hyperraum hörbar machen (Player wird ggf. gerade erst nachgeladen) */
+    if (sfxOn()) (function arrive(n) { if (!sample("rueckkehr", 0.8) && n < 30) setTimeout(function () { arrive(n + 1); }, 20); })(0);
     H.style.background = "#060d18";
     var v = build(trip, true), o = v.o;
     sizeBg(v.bg, innerWidth / 2, innerHeight / 2, trip.hy);
