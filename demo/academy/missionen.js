@@ -24,7 +24,7 @@ window.ACA_SECTIONS = [
   ]},
   { id: "grammatik", title: "📚 Grammatik", intro: "Erklärungen, Spickzettel und Übungen – in deinem Tempo, so oft du willst.", items: [
     { icon: "⚽", title: "Simple Past Quest", info: "Regelmäßig, unregelmäßig, Verneinung & Fragen.", href: "/demo/simple-past-quest/", lv: ["10"], tags: ["Klasse 9/10", "Spickzettel"] },
-    { icon: "⏳", title: "Tense Quest", info: "Alle Zeiten bis Klasse 10 – Arcade mit Detektiv-Fällen & Boss-Kampf.", href: "/demo/tense-quest/", lv: ["10"], tags: ["alle Zeiten", "Arcade"] },
+    { icon: "⏳", title: "Tense Trainer", info: "Zeitformen Klasse 5–10 – einzeln, im Vergleich und gemischt, mit Spickzettel.", href: "/demo/tense-quest/", lv: ["10"], tags: ["alle Zeiten", "Arcade"] },
     { icon: "⚙️", title: "Engineering Grammar Lab", info: "Alle Zeiten & Strukturen mit Technik-Themen.", href: "/demo/engineering-lab/", lv: ["13", "all"], tags: ["Berufskolleg", "Spickzettel"] },
     { icon: "📚", title: "Abitur Grammar Lab", info: "Grammatik fürs Abi: Übungen und Spickzettel.", href: "https://jaegers-escaperooms.netlify.app/abitur-lab/", lv: ["11", "13"], tags: ["Oberstufe"] },
   ]},
