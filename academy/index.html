@@ -5,398 +5,88 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Mr. Jaeger's Lerngalaxie Academy · für Lernende</title>
 <meta name="description" content="Escape Rooms, Grammatik-Training, Abi-Training und Listening – zum selbstständigen Üben.">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght,SOFT@9..144,600;9..144,700,100&family=Nunito+Sans:opsz,wght@6..12,400;6..12,600;6..12,700;6..12,800;6..12,900&display=swap" rel="stylesheet">
-<style>
-/* VOICE: fröhlich, motivierend, auf Augenhöhe – „Willkommen an Bord, Kadett!“
-   IDEA: eine Raumfahrt-Akademie am Taghimmel – helle Bahnen, Planet, Rakete, Astronaut als Begleiter
-   COLOUR/TYPE: Himmelblau → Pfirsich, Bronze-Akzente der Lerngalaxie, Pastell-Kacheln; Fraunces + Nunito Sans */
-:root{color-scheme:light;
-  --ink:#16233b;--mut:#5b6679;--line:#e7e0d3;--card:#fff;--navy:#16284a;--bronze:#b9874f;--bronze2:#d8ad74;--bronze3:#f6e2c0;
-  --sky1:#bfe0ff;--sky2:#e7f1ff;--peach:#fff1df;--bg:#fbf8f2}
-*{box-sizing:border-box;min-width:0}
-[hidden]{display:none!important}
-html{background:var(--bg)}
-body{margin:0;color:var(--ink);font:16px/1.55 "Nunito Sans",system-ui,sans-serif;background:var(--bg);overflow-x:clip}
-.wrap{max-width:1200px;margin:0 auto;padding:0 max(4vw,16px)}
-a{color:inherit}
-
-/* ---------- Kopf: heller Himmel ---------- */
-header{position:relative;overflow:hidden;padding:26px 0 110px;
-  background:radial-gradient(600px 340px at 85% 10%,rgba(255,214,153,.55),transparent 70%),
-             radial-gradient(500px 300px at 8% 90%,rgba(200,180,255,.35),transparent 70%),
-             linear-gradient(175deg,var(--sky1) 0%,var(--sky2) 55%,var(--peach) 100%)}
-header::after{content:"";position:absolute;left:-5%;right:-5%;bottom:-60px;height:140px;background:var(--bg);border-radius:50% 50% 0 0/100% 100% 0 0}
-.stars i{position:absolute;width:6px;height:6px;background:#fff;border-radius:50%;opacity:.9;box-shadow:0 0 8px 2px rgba(255,255,255,.9);animation:tw var(--d,3s) ease-in-out infinite;animation-delay:var(--dl,0s)}
-@keyframes tw{50%{opacity:.25;transform:scale(.6)}}
-.cloud{position:absolute;height:34px;border-radius:40px;background:rgba(255,255,255,.85);filter:blur(.3px);animation:cloud linear infinite}
-.cloud::before,.cloud::after{content:"";position:absolute;background:inherit;border-radius:50%}
-.cloud::before{width:44px;height:44px;left:18px;top:-20px}.cloud::after{width:30px;height:30px;left:52px;top:-12px}
-@keyframes cloud{from{translate:-200px 0}to{translate:calc(100vw + 200px) 0}}
-.topbar{position:relative;z-index:3;display:flex;justify-content:flex-end;align-items:center;gap:12px;flex-wrap:wrap}
-.badge{display:inline-flex;align-items:center;gap:8px;font-weight:800;font-size:14px;color:var(--navy);background:rgba(255,255,255,.7);border:1px solid rgba(22,40,74,.1);border-radius:99px;padding:7px 14px;backdrop-filter:blur(6px)}
-.sfx{border:1px solid rgba(22,40,74,.15);background:rgba(255,255,255,.75);color:var(--navy);border-radius:99px;padding:8px 14px;font:800 14px "Nunito Sans",system-ui,sans-serif;cursor:pointer}
-.sfx[aria-pressed=false]{opacity:.65}
-.hero{position:relative;z-index:2;display:grid;grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);align-items:center;gap:24px;margin-top:22px}
-.hello{display:inline-flex;align-items:center;gap:8px;font-weight:800;font-size:15px;color:#8a5a22;background:rgba(255,255,255,.75);border:1px solid rgba(185,135,79,.35);border-radius:99px;padding:6px 14px;margin:0 0 14px}
-.hello i{font-style:normal;display:inline-block;animation:wave 2.6s ease-in-out infinite;transform-origin:70% 70%}
-@keyframes wave{0%,60%,100%{transform:rotate(0)}10%,30%{transform:rotate(16deg)}20%,40%{transform:rotate(-8deg)}}
-h1{font:700 clamp(44px,7vw,84px)/.98 Fraunces,Georgia,serif;font-variation-settings:"SOFT" 100;margin:0 0 14px;color:var(--navy);letter-spacing:-.015em}
-h1 em{font-style:italic;background:linear-gradient(100deg,#b9874f 0%,#e2a55a 30%,#ffd28f 45%,#e2a55a 60%,#b9874f 100%) 0 0/250% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:shimmer 6s ease-in-out infinite}
-@keyframes shimmer{0%,100%{background-position:100% 0}50%{background-position:0 0}}
-h1 .h1a{display:block;white-space:nowrap;font-size:clamp(20px,3.6vw,46px);line-height:1.1;letter-spacing:-.01em}
-h1 .h1a.wrapok{white-space:normal}
-h1 em{display:inline-block;font-size:clamp(64px,10vw,124px);line-height:1.05;padding:0 .22em .24em .04em;margin:0 0 -.2em -.06em}
-/* Fortschritt oben rechts */
-.progwrap{position:relative}
-.prog{display:inline-flex;align-items:center;gap:10px;border:1px solid rgba(185,135,79,.35);background:rgba(255,255,255,.85);color:var(--navy);border-radius:99px;padding:5px 16px 5px 6px;cursor:pointer;backdrop-filter:blur(6px);box-shadow:0 6px 18px rgba(22,40,74,.08);font-family:"Nunito Sans",system-ui,sans-serif;transition:transform .15s}
-.prog:hover{transform:translateY(-1px)}
-.prog .ring{width:42px;height:42px}
-.prog .ring circle{fill:none;stroke-width:5}
-.prog .rb{stroke:#efe7da;fill:#fff!important}
-.prog .rf{stroke:#d8a35e;stroke-linecap:round;transform:rotate(-90deg);transform-origin:22px 22px;stroke-dasharray:113.1;stroke-dashoffset:113.1;transition:stroke-dashoffset 1.2s cubic-bezier(.2,.8,.2,1)}
-.prog .ring text{font-size:15px}
-.prog .pt{display:flex;flex-direction:column;align-items:flex-start;line-height:1.1;text-align:left}
-.prog small{font-size:12px;font-weight:800;color:var(--mut);letter-spacing:.02em}
-.prog b{font:900 19px "Nunito Sans",system-ui,sans-serif;color:var(--navy)}
-.progpanel{position:absolute;right:0;top:calc(100% + 10px);width:min(330px,88vw);background:#fff;border-radius:20px;padding:16px 18px;box-shadow:0 20px 50px rgba(22,40,74,.2);border:1px solid #efe8db;z-index:20;animation:pop .25s ease-out}
-.pp-h{margin:0 0 2px;font:700 19px Fraunces,Georgia,serif;color:var(--navy)}
-.pp-sum{margin:0 0 12px;color:var(--mut);font-size:14px}
-.pp-row{margin:0 0 10px}
-.pp-row .l{display:flex;justify-content:space-between;font-weight:800;font-size:14px;color:#3a4863}
-.pp-bar{height:9px;border-radius:99px;background:#f1ebe0;overflow:hidden;margin-top:4px}
-.pp-bar i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#d8ad74,#f2b84b);transition:width 1s ease-out}
-.pp-note{margin:12px 0 0;font-size:12.5px;color:var(--mut);line-height:1.45}
-.pp-note b{color:var(--navy);font-weight:900}
-/* Glitzer: Knopf schimmert und funkelt, damit man sieht, dass man ihn antippen kann */
-.prog{position:relative;overflow:visible;animation:progGlow 2.8s ease-in-out infinite}
-@keyframes progGlow{0%,100%{box-shadow:0 6px 18px rgba(22,40,74,.08),0 0 0 0 rgba(242,184,75,0)}50%{box-shadow:0 6px 18px rgba(22,40,74,.08),0 0 18px 4px rgba(242,184,75,.45)}}
-.prog .shine{position:absolute;inset:0;border-radius:inherit;overflow:hidden;pointer-events:none}
-.prog .shine::before{content:"";position:absolute;top:-20%;bottom:-20%;width:40%;left:-60%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.95),rgba(255,226,170,.6),transparent);transform:skewX(-20deg);animation:sweep 3.6s ease-in-out infinite}
-@keyframes sweep{0%,55%{left:-60%}100%{left:130%}}
-.prog .spk{position:absolute;pointer-events:none;color:#f2b84b;font-size:13px;line-height:1;text-shadow:0 0 6px rgba(255,210,120,.9);animation:spk 2.4s ease-in-out infinite}
-.prog .spk:nth-of-type(1){top:-9px;left:14px}
-.prog .spk:nth-of-type(2){top:-7px;right:8px;font-size:10px;animation-delay:-.8s;color:#ffd28f}
-.prog .spk:nth-of-type(3){bottom:-8px;right:30px;font-size:11px;animation-delay:-1.5s}
-.prog .spk:nth-of-type(4){bottom:-6px;left:-4px;font-size:9px;animation-delay:-2s;color:#c9b6f7}
-.prog .spk:nth-of-type(5){top:40%;right:-10px;font-size:10px;animation-delay:-.4s;color:#9fc8ee}
-@keyframes spk{0%,100%{opacity:0;transform:scale(.3) rotate(0)}40%,60%{opacity:1;transform:scale(1) rotate(45deg)}}
-.tags span.done{background:#3ec28f;color:#fff}
-.sub{margin:0 0 20px;font-size:18px;color:#34435e;max-width:32em}
-.search{position:relative;display:block;width:min(100%,420px)}
-.search input{width:100%;font:16px "Nunito Sans",system-ui,sans-serif;padding:13px 44px 13px 46px;border-radius:99px;border:2px solid rgba(22,40,74,.12);background:#fff;color:var(--ink);min-height:52px;box-shadow:0 8px 24px rgba(22,40,74,.08)}
-.search input:focus{outline:none;border-color:var(--bronze2);box-shadow:0 0 0 4px rgba(216,173,116,.3)}
-.search svg{position:absolute;left:16px;top:50%;transform:translateY(-50%);width:20px;height:20px;pointer-events:none;stroke:var(--bronze)}
-.search .x{position:absolute;right:8px;top:50%;transform:translateY(-50%);width:34px;height:34px;border:0;border-radius:50%;background:#f1ebe0;color:var(--ink);font:800 16px "Nunito Sans",system-ui,sans-serif;cursor:pointer}
-
-/* Planet mit Umlaufbahn + Astronaut */
-.scene{position:relative;aspect-ratio:1;max-width:420px;width:100%;justify-self:center}
-.orbit{position:absolute;inset:6%;border-radius:50%;border:2px dashed rgba(22,40,74,.18);animation:spin 46s linear infinite}
-.orbit.o2{inset:20%;border-style:solid;border-color:rgba(185,135,79,.25);animation-duration:30s;animation-direction:reverse}
-@keyframes spin{to{rotate:360deg}}
-.orbit b{position:absolute;width:54px;height:54px;margin:-27px;border-radius:50%;display:grid;place-items:center;font-size:26px;background:#fff;box-shadow:0 8px 20px rgba(22,40,74,.15);animation:spin 46s linear infinite reverse}
-.orbit.o2 b{animation-duration:30s;animation-direction:normal}
-.planet{position:absolute;inset:31%;border-radius:50%;background:radial-gradient(circle at 34% 30%,#fff3dc 0 8%,#f3c58b 30%,#d9955a 62%,#b06c3a 100%);box-shadow:0 20px 50px rgba(176,108,58,.35),inset -14px -18px 30px rgba(120,60,20,.25);animation:bob 6s ease-in-out infinite}
-.planet::after{content:"";position:absolute;left:-26%;right:-26%;top:44%;height:16%;border-radius:50%;border:5px solid rgba(124,92,214,.55);border-top-color:transparent;transform:rotate(-14deg)}
-@keyframes bob{50%{translate:0 -8px}}
-.astro{position:absolute;right:-2%;bottom:4%;width:30%;animation:float 5s ease-in-out infinite;filter:drop-shadow(0 10px 18px rgba(22,40,74,.25));cursor:pointer}
-.astro{overflow:visible}
-.astro .aArm{transform-box:view-box;transform-origin:91px 70px;animation:aWave 4.5s ease-in-out infinite}
-@keyframes aWave{0%,46%,100%{transform:rotate(42deg)}6%,18%,30%{transform:rotate(26deg)}12%,24%,36%{transform:rotate(60deg)}}
-.astro .aEye{transform-box:fill-box;transform-origin:center;animation:aBlink 5.2s infinite}
-@keyframes aBlink{0%,40%,44%,100%{transform:scaleY(1)}42%{transform:scaleY(.1)}}
-.astro .aWink{animation:aWinkEye 7s infinite}
-@keyframes aWinkEye{0%,70%,84%,100%{opacity:1}72%,82%{opacity:0}}
-.astro .aWinkLid{opacity:0;animation:aWinkL 7s infinite}
-@keyframes aWinkL{0%,70%,84%,100%{opacity:0}72%,82%{opacity:1}}
-.astro .aSmile{transform-box:fill-box;transform-origin:50% 0;animation:aSmile 7s infinite}
-@keyframes aSmile{0%,68%,86%,100%{transform:scale(1)}72%,82%{transform:scale(1.15,1.3)}}
-@keyframes float{0%,100%{translate:0 0;rotate:-6deg}50%{translate:-8px -14px;rotate:6deg}}
-.bubble{position:absolute;right:-24%;bottom:40%;z-index:2;background:#fff;color:var(--navy);font:800 15px/1.3 "Nunito Sans",system-ui,sans-serif;padding:10px 14px;border-radius:16px 16px 16px 4px;box-shadow:0 10px 24px rgba(22,40,74,.15);max-width:200px;transition:opacity .35s,transform .35s}
-.bubble.out{opacity:0;transform:translateY(6px)}
-.rocket{position:absolute;left:-60px;top:28%;font-size:30px;animation:fly 20s linear infinite;animation-delay:2s;z-index:1}
-@keyframes fly{0%{translate:0 0;rotate:45deg;opacity:0}2%{opacity:1}24%{translate:calc(100vw + 120px) -120px;rotate:50deg;opacity:1}25%,100%{opacity:0;translate:calc(100vw + 120px) -120px}}
-.ufo{position:absolute;right:6%;top:18%;font-size:28px;animation:ufo 9s ease-in-out infinite;z-index:1}
-@keyframes ufo{0%,100%{translate:0 0}25%{translate:-30px 10px}50%{translate:-10px -12px}75%{translate:20px 6px}}
-
-/* ---------- Sphärenklang-Knopf ---------- */
-.snd{display:flex;gap:8px;flex-wrap:wrap}
-.bgm{display:inline-flex;align-items:center;gap:7px;border:1px solid rgba(22,40,74,.15);background:rgba(255,255,255,.75);color:var(--navy);border-radius:99px;padding:8px 14px;font:800 14px "Nunito Sans",system-ui,sans-serif;cursor:pointer}
-.bgm[aria-pressed=true]{background:var(--bronze2);border-color:var(--bronze2)}
-.bgm .eq{display:inline-flex;align-items:flex-end;gap:2px;height:13px}
-.bgm .eq b{width:3px;height:35%;background:currentColor;border-radius:2px}
-.bgm[aria-pressed=true] .eq b{animation:eq 1s ease-in-out infinite}
-.bgm[aria-pressed=true] .eq b:nth-child(2){animation-delay:-.35s}.bgm[aria-pressed=true] .eq b:nth-child(3){animation-delay:-.7s}
-@keyframes eq{0%,100%{height:30%}50%{height:100%}}
-
-/* ---------- Planetenoberfläche: blendet beim Runterscrollen ein ---------- */
-.surface{position:fixed;inset:0;z-index:0;pointer-events:none;opacity:0;will-change:opacity}
-.surface svg{position:absolute;inset:0;width:100%;height:100%}
-.surface .land{transform:translateY(calc((1 - var(--p,0)) * 60px));will-change:transform}
-.surface .blink{animation:blink 2.4s ease-in-out infinite}
-@keyframes blink{50%{opacity:.25}}
-.surface .rover{animation:rover 70s linear infinite}
-@keyframes rover{from{transform:translateX(-200px)}to{transform:translateX(1800px)}}
-.surface .wheel{transform-box:fill-box;transform-origin:center;animation:spin 2s linear infinite}
-.surface .spark{animation:tw 3.4s ease-in-out infinite;transform-box:fill-box;transform-origin:center}
-.surface .waver{transform-box:fill-box;transform-origin:50% 100%;animation:waveArm 1.1s ease-in-out infinite}
-@keyframes waveArm{0%,100%{transform:rotate(-22deg)}50%{transform:rotate(18deg)}}
-.surface .bob{animation:bobP 2.2s ease-in-out infinite}
-@keyframes bobP{50%{transform:translateY(-3px)}}
-.surface .hopx{animation:hopx linear infinite}
-@keyframes hopx{from{transform:translateX(-120px)}to{transform:translateX(1720px)}}
-.surface .hopxr{animation:hopxr linear infinite}
-@keyframes hopxr{from{transform:translateX(1720px) scaleX(-1)}to{transform:translateX(-120px) scaleX(-1)}}
-.surface .hop{animation:hop .62s cubic-bezier(.3,0,.6,1) infinite}
-@keyframes hop{0%,100%{transform:translateY(0) scaleY(.92)}12%{transform:translateY(0) scaleY(1.05)}50%{transform:translateY(-16px)}88%{transform:translateY(0) scaleY(1)}}
-.surface .roam{transform-box:fill-box;transform-origin:center;animation:roam 26s ease-in-out infinite}
-@keyframes roam{0%,6%{transform:translateX(0) scaleX(1)}44%,50%{transform:translateX(170px) scaleX(1)}51%,56%{transform:translateX(170px) scaleX(-1)}94%,100%{transform:translateX(0) scaleX(-1)}}
-.surface .graze{transform-box:fill-box;transform-origin:20% 90%;animation:graze 7s ease-in-out infinite}
-@keyframes graze{0%,40%,100%{transform:rotate(0)}50%,80%{transform:rotate(28deg)}}
-.surface .bfly{animation:bfly 18s ease-in-out infinite}
-@keyframes bfly{0%,100%{transform:translate(0,0)}25%{transform:translate(90px,-40px)}50%{transform:translate(180px,10px)}75%{transform:translate(70px,30px)}}
-.surface .flap{transform-box:fill-box;transform-origin:center;animation:flap .3s ease-in-out infinite alternate}
-@keyframes flap{to{transform:scaleX(.35)}}
-.surface .glow{animation:blink 1.6s ease-in-out infinite}
-header,.tabbar,main,footer{position:relative;z-index:1}
-footer{background:transparent!important}
-.intro,.filters span{text-shadow:0 0 10px rgba(255,255,255,.9),0 0 3px rgba(255,255,255,.9)}
-
-/* ---------- Reiter + Filter ---------- */
-.tabbar{position:relative;z-index:4;margin-top:-62px}
-.tabs{display:flex;gap:6px;flex-wrap:wrap;background:#fff;border-radius:26px;padding:8px;box-shadow:0 14px 40px rgba(22,40,74,.12)}
-.tab{flex:1 1 auto;display:inline-flex;align-items:center;justify-content:center;gap:8px;border:0;background:transparent;border-radius:20px;padding:12px 16px;font:800 16px "Nunito Sans",system-ui,sans-serif;color:#3a4863;cursor:pointer;transition:background .2s,color .2s,transform .15s}
-.tab:hover{background:#f6f0e6}
-.tab[aria-selected=true]{background:var(--navy);color:#fff;box-shadow:0 6px 16px rgba(22,40,74,.25)}
-.tab .n{font-size:12px;background:#efe7da;color:#6b4d2b;border-radius:99px;padding:1px 8px}
-.tab[aria-selected=true] .n{background:var(--bronze2);color:var(--navy)}
-.filters{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:22px 0 4px}
-.filters span{font-weight:800;color:var(--mut);margin-right:4px}
-.chip{border:2px solid var(--line);background:#fff;border-radius:99px;padding:6px 14px;font:800 14px "Nunito Sans",system-ui,sans-serif;color:#3a4863;cursor:pointer}
-.chip[aria-pressed=true]{border-color:var(--bronze);background:#fff3e0;color:#7a4f1c}
-.intro{display:flex;gap:10px;align-items:flex-start;color:var(--mut);font-size:17px;margin:12px 0 18px}
-.intro b{color:var(--bronze)}
-
-/* ---------- Kacheln ---------- */
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:20px;padding-bottom:20px}
-.card{position:relative;display:flex;flex-direction:column;background:var(--card);border-radius:24px;padding:22px 22px 20px;box-shadow:0 1px 0 var(--line),0 10px 30px rgba(22,40,74,.07);border:1px solid #efe8db;transition:transform .2s,box-shadow .2s;opacity:0;animation:pop .45s ease-out forwards;animation-delay:var(--dl,0s)}
-@keyframes pop{from{opacity:0;transform:translateY(14px) scale(.98)}to{opacity:1;transform:none}}
-.card:hover{transform:translateY(-4px);box-shadow:0 1px 0 var(--line),0 18px 40px rgba(22,40,74,.13)}
-.card .head{display:flex;align-items:center;gap:14px;margin-bottom:12px}
-.ico{flex:0 0 auto;width:62px;height:62px;border-radius:50%;display:grid;place-items:center;font-size:30px;background:var(--t,#fff2c9);box-shadow:inset 0 0 0 3px #fff,0 0 0 2px var(--line)}
-.card h3{margin:0;font:700 22px/1.15 Fraunces,Georgia,serif;font-variation-settings:"SOFT" 100}
-.card h3 a{text-decoration:none}
-.card h3 a::after{content:"";position:absolute;inset:0;border-radius:24px}
-.card p{margin:0 0 12px;color:#45526a}
-.tags{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 16px}
-.tags span{background:#f4efe6;border-radius:99px;padding:3px 11px;font-size:13.5px;font-weight:700;color:#4b566b}
-.tags span.lv{background:#e6efff;color:#284a8a}
-.tags span.ki{background:#e3f5ea;color:#226440}
-.tags span.new{background:#ffe7d6;color:#9a4210}
-.go{margin-top:auto;align-self:flex-start;display:inline-flex;align-items:center;gap:8px;background:var(--navy);color:#fff;border-radius:99px;padding:10px 18px;font-weight:900;font-size:15px;transition:background .2s}
-.card:hover .go{background:var(--bronze)}
-.ribbon{position:absolute;top:14px;right:-6px;background:#ff8a3d;color:#fff;font:900 12px "Nunito Sans",system-ui,sans-serif;letter-spacing:.06em;padding:4px 10px;border-radius:8px 0 0 8px;box-shadow:0 4px 10px rgba(255,138,61,.4)}
-.ribbon::after{content:"";position:absolute;right:0;bottom:-6px;border:3px solid #c25a1b;border-right-color:transparent;border-bottom-color:transparent}
-.empty{grid-column:1/-1;text-align:center;color:var(--mut);padding:40px 10px;font-size:18px}
-.sec-title{grid-column:1/-1;margin:14px 0 -4px;font:700 22px Fraunces,serif;color:var(--navy)}
-
-footer{margin:40px 0 0;padding:30px 0 clamp(170px,26vh,260px);text-align:center;color:var(--mut);background:linear-gradient(#fbf8f2,#efe6d6)}
-footer .tip{display:inline-block;background:#fff;border-radius:18px;padding:12px 18px;box-shadow:0 6px 18px rgba(22,40,74,.07);color:#3a4863;font-weight:700}
-
-/* QR für den Beamer */
-#qr{position:fixed;inset:0;z-index:9999;display:flex;align-items:center;justify-content:center;padding:20px;background:rgba(10,20,40,.72);backdrop-filter:blur(6px)}
-#qr .box{background:#fff;border-radius:28px;padding:30px;text-align:center;max-width:560px;width:100%;box-shadow:0 30px 80px rgba(0,0,0,.4)}
-#qr .code{width:min(340px,70vw);margin:10px auto 14px}
-#qr .code svg{width:100%;height:auto;display:block}
-#qr .url{font:900 clamp(18px,3.4vw,28px)/1.2 "Nunito Sans",system-ui,sans-serif;color:var(--navy);word-break:break-all;background:#f4efe6;border-radius:14px;padding:10px 14px}
-#qr h2{font:700 30px Fraunces,serif;margin:0;color:var(--navy)}
-#qr .row{display:flex;gap:10px;justify-content:center;margin-top:16px;flex-wrap:wrap}
-#qr button{border:0;border-radius:99px;padding:12px 20px;font:900 15px "Nunito Sans",system-ui,sans-serif;cursor:pointer;background:#efe7da;color:var(--navy)}
-#qr button.pri{background:var(--navy);color:#fff}
-
-@media(max-width:860px){.hero{grid-template-columns:1fr}.scene{max-width:300px;order:-1;margin-bottom:-10px}.bubble{font-size:13px;right:-13%;bottom:47%;max-width:128px}}
-@media(max-width:560px){.snd .bgm,.snd .sfx{font-size:13px;padding:7px 11px}.tab{font-size:14px;padding:10px 10px}.grid{grid-template-columns:1fr}}
-@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.card{opacity:1}}
-/* ---------- Klassen-Academy: Klassen-Schild, Anmeldung, Name wechseln ---------- */
-.mechip{display:inline-flex;align-items:center;gap:7px;border:1px solid rgba(22,40,74,.15);background:rgba(255,255,255,.85);color:var(--navy);border-radius:99px;padding:8px 14px;font:800 14px "Nunito Sans",system-ui,sans-serif;cursor:pointer;backdrop-filter:blur(6px)}
-.mechip small{font-weight:700;color:var(--mut);font-size:12.5px}
-.mechip:hover{border-color:var(--bronze2)}
-.klasse-tag{display:inline-flex;align-items:center;gap:6px;margin:0 0 0 8px;padding:2px 11px;border-radius:99px;background:var(--navy);color:#fff;font-weight:900;font-size:14px;letter-spacing:.02em}
-#reg{position:fixed;inset:0;z-index:9998;display:flex;align-items:center;justify-content:center;padding:20px;background:rgba(22,40,74,.38);backdrop-filter:blur(7px)}
-#reg .box{position:relative;background:#fff;border-radius:30px;padding:30px 28px 26px;max-width:460px;width:100%;text-align:center;box-shadow:0 30px 80px rgba(22,40,74,.3);animation:pop .4s ease-out}
-#reg .big{font-size:56px;line-height:1;margin:-4px 0 6px;display:inline-block;animation:float 5s ease-in-out infinite}
-#reg h2{font:700 30px/1.15 Fraunces,Georgia,serif;margin:0 0 6px;color:var(--navy)}
-#reg p{margin:0 0 16px;color:#45526a}
-#reg label{display:block;text-align:left;font-weight:900;color:var(--navy);margin:0 0 6px}
-#reg input{width:100%;font:800 20px "Nunito Sans",system-ui,sans-serif;padding:13px 16px;border-radius:16px;border:2px solid var(--line);color:var(--ink);text-align:center;min-height:56px}
-#reg input:focus{outline:none;border-color:var(--bronze2);box-shadow:0 0 0 4px rgba(216,173,116,.3)}
-#reg .hint{font-size:13.5px;color:var(--mut);margin:8px 0 18px;text-align:left}
-#reg .err{color:#c2410c;font-weight:800;font-size:14px;margin:-8px 0 12px;text-align:left}
-#reg .row{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
-#reg button{border:0;border-radius:99px;padding:13px 24px;font:900 16px "Nunito Sans",system-ui,sans-serif;cursor:pointer;background:#efe7da;color:var(--navy)}
-#reg button.pri{background:var(--navy);color:#fff}
-#reg button.pri:hover{background:var(--bronze)}
-#reg .who{display:inline-block;background:#f4efe6;border-radius:12px;padding:3px 10px;font-weight:900;color:var(--navy)}
-#reg .q{font-weight:900;color:var(--navy);margin:0 0 8px;text-align:left}
-#reg .dev{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:0 0 16px}
-#reg .dev button{display:flex;flex-direction:column;align-items:center;gap:3px;padding:14px 10px 12px;border-radius:20px;border:2px solid var(--line);background:#fff;color:var(--ink);font:700 13.5px/1.3 "Nunito Sans",system-ui,sans-serif;transition:border-color .15s,background .15s,transform .15s}
-#reg .dev button big{font-size:30px;line-height:1.1}
-#reg .dev button b{font-size:16px;color:var(--navy)}
-#reg .dev button span{color:var(--mut)}
-#reg .dev button:hover{transform:translateY(-2px)}
-#reg .dev button[aria-checked=true]{border-color:var(--bronze);background:#fff6ea;box-shadow:0 0 0 3px rgba(216,173,116,.3)}
-#reg .stay{display:flex;flex-direction:column;gap:10px}
-@media(max-width:420px){#reg .dev{grid-template-columns:1fr}}
-#kprev{position:fixed;left:50%;bottom:14px;transform:translateX(-50%);z-index:50;display:flex;align-items:center;gap:10px;flex-wrap:wrap;justify-content:center;background:var(--navy);color:#fff;border-radius:99px;padding:8px 10px 8px 18px;font:800 14px "Nunito Sans",system-ui,sans-serif;box-shadow:0 12px 30px rgba(22,40,74,.35);max-width:calc(100vw - 24px)}
-#kprev a{color:var(--navy);background:var(--bronze3);border-radius:99px;padding:6px 12px;text-decoration:none}
-</style>
+<link rel="preload" href="/academy/design/art/sky.webp" as="image">
+<link rel="stylesheet" href="/academy/design/start.css?v=1">
 </head>
 <body>
-<div class="surface" id="surface" aria-hidden="true">
-<svg viewBox="0 0 1600 900" preserveAspectRatio="xMidYMax slice">
-  <defs>
-    <linearGradient id="sfSky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#dcefff"/><stop offset=".5" stop-color="#eef6ff"/><stop offset=".85" stop-color="#f4fbef"/></linearGradient>
-    <radialGradient id="sfPl" cx="35%" cy="30%" r="75%"><stop offset="0" stop-color="#eafff6"/><stop offset=".5" stop-color="#9fdcc8"/><stop offset="1" stop-color="#6bb7a6"/></radialGradient>
-    <linearGradient id="sfG1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#cfe9c8"/><stop offset="1" stop-color="#bfe0b6"/></linearGradient>
-    <linearGradient id="sfG2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#a9d89a"/><stop offset="1" stop-color="#94cc86"/></linearGradient>
-    <linearGradient id="sfG3" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#86c475"/><stop offset="1" stop-color="#6fb260"/></linearGradient>
-    <linearGradient id="sfDome" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f4f9ff"/><stop offset="1" stop-color="#d5e5fb"/></linearGradient>
-  </defs>
-  <rect width="1600" height="900" fill="url(#sfSky)"/>
-  <!-- Himmel: Ringplanet, Mond, Funkeln -->
-  <g opacity=".9"><circle cx="1010" cy="170" r="92" fill="url(#sfPl)"/>
-    <ellipse cx="1010" cy="178" rx="150" ry="30" fill="none" stroke="#a9c4f0" stroke-width="7" opacity=".6" transform="rotate(-12 1010 178)"/>
-    <path d="M918 160a92 92 0 0 0 184 0" fill="none"/></g>
-  <g opacity=".85"><circle cx="560" cy="120" r="34" fill="#fff8ec"/><circle cx="550" cy="112" r="7" fill="#f1e3cf"/><circle cx="572" cy="130" r="5" fill="#f1e3cf"/></g>
-  <g fill="#9fc8ee"><path class="spark" d="M300 210l5 13 13 5-13 5-5 13-5-13-13-5 13-5z" opacity=".7"/><path class="spark" style="animation-delay:-1.2s" d="M1300 300l4 10 10 4-10 4-4 10-4-10-10-4 10-4z" opacity=".6"/><path class="spark" style="animation-delay:-2.1s" d="M760 260l3 8 8 3-8 3-3 8-3-8-8-3 8-3z" opacity=".6"/><path class="spark" style="animation-delay:-.6s" d="M1460 140l4 10 10 4-10 4-4 10-4-10-10-4 10-4z" opacity=".5"/></g>
-  <g class="land">
-    <!-- ferne Hügel -->
-    <path d="M0 600 C180 560 320 585 470 565 C640 540 760 580 900 560 C1060 538 1200 575 1340 555 C1460 540 1540 560 1600 552 V900 H0Z" fill="url(#sfG1)"/>
-    <!-- kleiner Wasserfall -->
-    <path d="M1296 560 q8 40 4 95 h16 q-6-55 -6-95z" fill="#bfe7f6" opacity=".85"/>
-    <!-- mittlere Hügel -->
-    <path d="M0 665 C150 640 300 668 450 650 C620 628 720 672 880 655 C1040 637 1180 668 1320 650 C1450 634 1540 650 1600 645 V900 H0Z" fill="url(#sfG2)"/>
-    <!-- Kuppel-Station -->
-    <g transform="translate(905 655)">
-      <rect x="-6" y="-120" width="4" height="62" fill="#b8c3d6"/><circle class="blink" cx="-4" cy="-124" r="6" fill="#ff9a5c"/>
-      <path d="M-80 0a80 80 0 0 1 160 0z" fill="url(#sfDome)" stroke="#c4d2e6" stroke-width="4"/>
-      <path d="M-50 -30q20-26 50-30" stroke="#fff" stroke-width="7" stroke-linecap="round" fill="none" opacity=".8"/>
-      <rect x="-14" y="-38" width="28" height="38" rx="14" fill="#c9d8ee"/>
-      <circle cx="-44" cy="-22" r="8" fill="#ffe3a8"/><circle cx="44" cy="-22" r="8" fill="#ffe3a8"/>
-      <rect x="80" y="-30" width="70" height="30" rx="15" fill="#eef4fc" stroke="#c4d2e6" stroke-width="3"/><circle cx="118" cy="-15" r="6" fill="#ffe3a8"/>
-    </g>
-    <!-- Flagge -->
-    <g transform="translate(650 655)"><rect x="0" y="-90" width="4" height="92" fill="#9aa6ba"/><path d="M4 -88h52l-12 16 12 16H4z" fill="#f2b84b"/><path d="M24 -76l3 7 7 1-5 5 1 7-6-3-6 3 1-7-5-5 7-1z" fill="#fff7e8"/></g>
-    <!-- Bäume -->
-    <g><rect x="529" y="625" width="7" height="40" rx="3" fill="#a5845f"/><circle cx="532" cy="616" r="26" fill="#5fae5a"/><circle cx="522" cy="608" r="10" fill="#7cc674" opacity=".8"/><rect x="566" y="640" width="6" height="26" rx="3" fill="#a5845f"/><circle cx="569" cy="634" r="17" fill="#6fbb65"/><rect x="1157" y="615" width="7" height="40" rx="3" fill="#a5845f"/><circle cx="1160" cy="606" r="28" fill="#5fae5a"/><circle cx="1150" cy="597" r="10" fill="#7cc674" opacity=".8"/><rect x="1195" y="632" width="6" height="24" rx="3" fill="#a5845f"/><circle cx="1198" cy="626" r="16" fill="#6fbb65"/><circle cx="300" cy="598" r="20" fill="#7cc674" opacity=".7"/><circle cx="330" cy="604" r="15" fill="#7cc674" opacity=".7"/><circle cx="1430" cy="592" r="22" fill="#7cc674" opacity=".7"/></g>
-    <!-- vordere Wiese mit Seen und Blumen -->
-    <path d="M0 730 C200 705 360 735 560 718 C760 700 880 738 1080 722 C1260 708 1420 732 1600 718 V900 H0Z" fill="url(#sfG3)"/>
-    <g fill="#8ccfe8"><ellipse cx="240" cy="790" rx="72" ry="14"/><ellipse cx="640" cy="826" rx="96" ry="17"/><ellipse cx="1380" cy="780" rx="60" ry="12"/></g>
-    <g fill="#d6f1fb" opacity=".8"><ellipse cx="225" cy="786" rx="30" ry="4"/><ellipse cx="620" cy="820" rx="40" ry="5"/><ellipse cx="1370" cy="777" rx="24" ry="3"/></g>
-    <g><g fill="#ffd36e"><circle cx="420" cy="752" r="5"/><circle cx="436" cy="760" r="4"/><circle cx="1240" cy="760" r="5"/><circle cx="610" cy="860" r="5"/><circle cx="1500" cy="850" r="5"/></g><g fill="#ff9fb4"><circle cx="404" cy="762" r="4"/><circle cx="1256" cy="752" r="4"/><circle cx="626" cy="868" r="4"/><circle cx="120" cy="840" r="5"/><circle cx="1010" cy="790" r="4"/></g><g fill="#c7b6f5"><circle cx="1226" cy="770" r="4"/><circle cx="140" cy="828" r="4"/><circle cx="1000" cy="800" r="4"/></g></g>
-    <!-- fröhliche Menschen vor der Station + niedliche Tiere (per Skript gezeichnet) -->
-    <g id="life"></g>
-    <!-- kleiner Rover -->
-    <g class="rover"><g transform="translate(0 708)">
-      <rect x="0" y="-26" width="56" height="20" rx="8" fill="#fff" stroke="#c4d2e6" stroke-width="3"/>
-      <rect x="30" y="-40" width="4" height="16" fill="#9aa6ba"/><rect x="24" y="-46" width="18" height="8" rx="3" fill="#8fb8ec"/>
-      <circle class="wheel" cx="10" cy="-4" r="8" fill="#6d7a90" stroke="#fff" stroke-width="2" stroke-dasharray="4 3"/>
-      <circle class="wheel" cx="46" cy="-4" r="8" fill="#6d7a90" stroke="#fff" stroke-width="2" stroke-dasharray="4 3"/>
-    </g></g>
-  </g>
-</svg></div>
-<header>
-  <div class="stars" aria-hidden="true" id="stars"></div>
-  <div class="cloud" style="top:70px;width:110px;animation-duration:70s" aria-hidden="true"></div>
-  <div class="cloud" style="top:210px;width:80px;animation-duration:95s;animation-delay:-40s;opacity:.8" aria-hidden="true"></div>
-  <div class="rocket" aria-hidden="true">🚀</div>
-  <div class="ufo" aria-hidden="true">🛸</div>
-  <div class="wrap">
-    <div class="topbar">
-      <div class="snd"><button class="bgm" id="bgm" type="button" aria-pressed="true"><span class="eq" aria-hidden="true"><b></b><b></b><b></b></span>Sphärenklang</button><button class="sfx" id="sfx" type="button" aria-pressed="true">🔔 Effekte an</button></div>
-      <button class="mechip" id="mechip" type="button" hidden></button>
-      <div class="progwrap">
-        <button class="prog" id="prog" type="button" aria-expanded="false" aria-controls="progPanel">
-          <span class="shine" aria-hidden="true"></span><i class="spk" aria-hidden="true">✦</i><i class="spk" aria-hidden="true">✦</i><i class="spk" aria-hidden="true">✧</i><i class="spk" aria-hidden="true">✦</i><i class="spk" aria-hidden="true">✧</i>
-          <svg class="ring" viewBox="0 0 44 44" aria-hidden="true"><circle cx="22" cy="22" r="18" class="rb"/><circle cx="22" cy="22" r="18" class="rf" id="progRing"/><text x="22" y="26.5" text-anchor="middle">🪐</text></svg>
-          <span class="pt"><small>Galaxie bereist</small><b id="progPct">0 %</b></span>
+<div class="landscape">
+<div class="mist" aria-hidden="true"><div></div><div></div><div></div></div>
+<header class="sky">
+  <div class="clouds" aria-hidden="true"><div></div><div></div><div></div></div>
+  <div class="bank" aria-hidden="true"><div></div><div></div><div></div><div></div><div></div></div>
+  <div class="wrap topbar">
+    <p class="hello" id="hello"><svg width="32" height="32" viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><circle cx="20" cy="20" r="12" fill="#ffb663"/><path d="M8.5 20C-10 38 14 29 24 24S48 6 30 12"/><path d="M32 1v8m-4-4h8" stroke-linecap="round"/></svg><span id="helloTxt">Welcome aboard, cadet!</span></p>
+    <div class="tools">
+      <button class="pill" id="mechip" type="button" hidden></button>
+      <div class="pop-wrap" id="sndwrap">
+        <button class="pill" id="snd" type="button" aria-expanded="false" aria-controls="sndPanel" title="Sphärenklang und Effekte"><i class="ic" id="sndIco" data-icon="sound"></i><span>Ton</span></button>
+        <div class="pop" id="sndPanel" hidden>
+          <p class="pp-h">Ton</p>
+          <button class="setting" id="bgm" type="button" aria-pressed="true">Sphärenklang<span>An</span></button>
+          <button class="setting" id="sfx" type="button" aria-pressed="true">Effekte<span>An</span></button>
+        </div>
+      </div>
+      <div class="pop-wrap progwrap">
+        <button class="pill" id="prog" type="button" aria-expanded="false" aria-controls="progPanel">
+          <svg class="ring" viewBox="0 0 44 44" aria-hidden="true"><circle cx="22" cy="22" r="18" class="rb"/><circle cx="22" cy="22" r="18" class="rf" id="progRing"/></svg>
+          <span>Galaxie bereist</span><strong id="progPct">0 %</strong>
         </button>
-        <div class="progpanel" id="progPanel" hidden>
-          <p class="pp-h">🚀 Dein Reisetagebuch</p>
+        <div class="pop" id="progPanel" hidden>
+          <p class="pp-h">Dein Reisetagebuch</p>
           <p class="pp-sum" id="progSum"></p>
           <div id="progRows"></div>
           <p class="pp-note">Eine Mission gilt als <b>bereist</b>, wenn du mindestens <b>5 Minuten</b> darin unterwegs warst. Jede Mission zählt gleich viel. Gespeichert wird nur auf diesem Gerät.</p>
         </div>
       </div>
     </div>
-    <div class="hero">
-      <div>
-        <p class="hello" id="hello"><i>👋</i> Welcome aboard, cadet!</p>
-        <h1><span class="h1a" id="h1a">Mr. Jaeger's Lerngalaxie</span> <em>Academy</em></h1>
-        <p class="sub" id="sub">Deine Trainingsbasis für Englisch: Escape Rooms, Grammatik, Abi-Training und Listening. Such dir eine Mission aus – und los geht’s!</p>
-        <label class="search"><input id="q" type="search" placeholder="Suchen, z. B. Simple Past oder Cartoon" autocomplete="off" aria-label="Suchen">
-          <svg viewBox="0 0 24 24" fill="none" stroke-width="2.4" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
-          <button class="x" id="qx" type="button" aria-label="Suche löschen" hidden>✕</button></label>
-      </div>
-      <div class="scene" aria-hidden="true">
-        <div class="orbit"><b style="left:50%;top:0">🔐</b><b style="left:100%;top:50%">📚</b><b style="left:50%;top:100%">🎧</b><b style="left:0;top:50%">🥊</b></div>
-        <div class="orbit o2"><b style="left:85%;top:15%">🖼️</b><b style="left:15%;top:85%">📰</b></div>
-        <div class="planet"></div>
-        <div class="bubble" id="bubble">Ready for a mission?</div>
-        <svg class="astro" id="astro" viewBox="0 0 120 140">
-          <ellipse cx="60" cy="132" rx="28" ry="5" fill="rgba(22,40,74,.12)"/>
-          <rect x="30" y="62" width="60" height="56" rx="22" fill="#fff" stroke="#c9d3e3" stroke-width="3"/>
-          <rect x="22" y="70" width="16" height="34" rx="8" fill="#fff" stroke="#c9d3e3" stroke-width="3" transform="rotate(-28 30 87)"/>
-          <g class="aArm"><rect x="83" y="36" width="16" height="36" rx="8" fill="#fff" stroke="#c9d3e3" stroke-width="3"/><circle cx="91" cy="36" r="8" fill="#fff" stroke="#c9d3e3" stroke-width="3"/></g>
-          <rect x="42" y="84" width="36" height="20" rx="6" fill="#e6efff"/><circle cx="51" cy="94" r="4" fill="#ff8a3d"/><circle cx="62" cy="94" r="4" fill="#3ec28f"/><rect x="69" y="90" width="6" height="8" rx="2" fill="#7c5cd6"/>
-          <circle cx="60" cy="44" r="34" fill="#fff" stroke="#c9d3e3" stroke-width="3"/>
-          <rect x="34" y="28" width="52" height="34" rx="17" fill="#16284a"/>
-          <path d="M44 36q6-5 14-3" stroke="#7fb6ff" stroke-width="4" stroke-linecap="round" fill="none" opacity=".8"/>
-          <circle class="aEye" cx="50" cy="45" r="3.6" fill="#fff"/><circle class="aEye aWink" cx="70" cy="45" r="3.6" fill="#fff"/><path class="aWinkLid" d="M65 45q5 4 10 0" stroke="#fff" stroke-width="2.6" fill="none" stroke-linecap="round"/><circle cx="43" cy="52" r="3" fill="#ff8fa3" opacity=".55"/><circle cx="77" cy="52" r="3" fill="#ff8fa3" opacity=".55"/>
-          <path class="aSmile" d="M50 51q10 11 20 0z" fill="#fff"/><path d="M55 56.5q5 2.6 10 0" fill="#ff9fb4"/>
-          <line x1="86" y1="22" x2="94" y2="8" stroke="#c9d3e3" stroke-width="3"/><circle cx="95" cy="7" r="5" fill="#ff8a3d"/>
-        </svg>
-      </div>
-    </div>
+  </div>
+  <div class="wrap hero">
+    <h1><span class="h1a" id="h1a">Mr. Jaeger's Lerngalaxie</span> <em>Academy</em></h1>
+    <p class="sub" id="sub">Deine Trainingsbasis für Englisch: Escape Rooms, Grammatik, Abi-Training und Listening. Such dir eine Mission aus – und los geht’s!</p>
+    <label class="search"><i class="ic" data-icon="search"></i><input id="q" type="search" placeholder="Mission oder Thema suchen …" autocomplete="off" aria-label="Alle Missionen durchsuchen">
+      <button class="x" id="qx" type="button" aria-label="Suche löschen" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M6 18 18 6"/></svg></button></label>
   </div>
 </header>
 
-<div class="wrap tabbar"><div class="tabs" role="tablist" id="tabs"></div></div>
+<nav class="wrap tabbar" aria-label="Lernbereiche"><div class="tabs" role="tablist" id="tabs" aria-label="Missionen"></div></nav>
 <main class="wrap">
-  <div class="filters" id="filters" role="group" aria-label="Nach Klassenstufe filtern"><span>Meine Stufe:</span></div>
-  <p class="intro" id="intro"></p>
-  <div class="grid" id="grid"></div>
+  <div class="toolbar">
+    <p class="intro" id="intro" role="status"></p>
+    <label class="level" id="filters"><i class="ic" data-icon="sliders"></i><select id="lvSel" aria-label="Meine Stufe"></select><i class="ic" data-icon="down"></i></label>
+  </div>
+  <section class="grid" id="grid" role="tabpanel" tabindex="-1"></section>
 </main>
 <footer aria-hidden="true"></footer>
+</div>
 
-<div id="reg" hidden><form class="box" id="regForm" autocomplete="off">
-  <span class="big" aria-hidden="true">👩‍🚀</span>
+<div id="reg" hidden><form class="box" id="regForm" autocomplete="off" role="dialog" aria-modal="true" aria-labelledby="regH">
+  <span class="big" aria-hidden="true"><svg width="44" height="44" viewBox="0 0 40 40" fill="none" stroke="#172e50" stroke-width="2.2"><circle cx="20" cy="20" r="12" fill="#ffb663"/><path d="M8.5 20C-10 38 14 29 24 24S48 6 30 12"/><path d="M32 1v8m-4-4h8" stroke-linecap="round"/></svg></span>
   <h2 id="regH">Willkommen an Bord!</h2>
   <p id="regP">Bevor es losgeht: zwei kurze Fragen.</p>
   <div id="regMain">
     <p class="q">Woran sitzt du gerade?</p>
     <div class="dev" id="regDev" role="radiogroup" aria-label="Welches Gerät nutzt du?">
-      <button type="button" role="radio" aria-checked="false" data-dev="own"><big>📱</big><b>Mein eigenes Gerät</b><span>Dein Fortschritt bleibt gespeichert.</span></button>
-      <button type="button" role="radio" aria-checked="false" data-dev="school"><big>🏫</big><b>Schul-iPad</b><span>Nach der Stunde bleibt nichts auf dem iPad.</span></button>
+      <button type="button" role="radio" aria-checked="false" data-dev="own"><i class="ic" data-icon="user"></i><b>Mein eigenes Gerät</b><span>Dein Fortschritt bleibt gespeichert.</span></button>
+      <button type="button" role="radio" aria-checked="false" data-dev="school"><i class="ic" data-icon="school"></i><b>Schul-iPad</b><span>Nach der Stunde bleibt nichts auf dem iPad.</span></button>
     </div>
     <label for="regName">Bitte gib deinen Vornamen an</label>
     <input id="regName" maxlength="24" placeholder="z. B. Lukas" autocapitalize="words" spellcheck="false" enterkeyhint="go">
     <p class="hint">Nur deinen <b>Vornamen</b>, mehr nicht. Gibt es deinen Vornamen in deiner Klasse zweimal, häng den ersten Buchstaben deines Nachnamens an (z. B. <i>Lukas M.</i>).</p>
     <p class="err" id="regErr" hidden></p>
-    <div class="row"><button id="regCancel" type="button" hidden>Abbrechen</button><button class="pri" type="submit">Los geht’s 🚀</button></div>
+    <div class="row"><button id="regCancel" type="button" hidden>Abbrechen</button><button class="pri" type="submit">Los geht’s</button></div>
   </div>
   <div class="stay" id="regStay" hidden>
-    <button class="pri" id="stayYes" type="button">Ja, das bin ich 👍</button>
+    <button class="pri" id="stayYes" type="button">Ja, das bin ich</button>
     <button id="stayNo" type="button">Nein, ich bin jemand anderes</button>
   </div>
 </form></div>
 
 <div id="qr" hidden><div class="box">
-  <h2 id="qrH">🚀 Lerngalaxie Academy</h2>
-  <p style="color:#5b6679;margin:4px 0 0">QR-Code scannen oder Adresse eingeben</p>
+  <h2 id="qrH">Lerngalaxie Academy</h2>
+  <p>QR-Code scannen oder Adresse eingeben</p>
   <div class="code" id="qrCode"></div>
   <div class="url" id="qrUrl"></div>
-  <div class="row"><button id="qrCopy" type="button">📋 Link kopieren</button><button class="pri" id="qrClose" type="button">Schließen</button></div>
+  <div class="row"><button id="qrCopy" type="button">Link kopieren</button><button class="pri" id="qrClose" type="button">Schließen</button></div>
 </div></div>
 
 <script src="/lib/qr.js"></script>
@@ -441,6 +131,7 @@ const swDate = (t) => t ? new Date(t).toLocaleDateString("de-DE", { day: "numeri
 function withWriting(code, secs) {
   const w = swOf(code); if (!w.length) return secs;
   const items = w.map((x) => ({ icon: "✍️", title: x.t || "Writing task", sw: x.c, lv: [], href: SW_BASE + "?code=" + encodeURIComponent(x.c),
+    ty: x.ty || "", date: x.d ? swDate(x.d) : "", closed: !!x.x,
     info: [x.ty, x.d ? "gestellt am " + swDate(x.d) : ""].filter(Boolean).join(" · ") || "Schreibauftrag deiner Lehrkraft",
     tags: x.x ? ["🔒 Abgabe beendet"] : ["mit KI-Feedback"] }));
   return secs.filter((s) => s.items.length).concat([{ id: "write", title: "✍️ Schreibaufträge", intro: "Aufträge deiner Lehrkraft: Text schreiben oder Handschrift fotografieren, abgeben – und in Sekunden Rückmeldung bekommen.", items }]);
@@ -448,7 +139,6 @@ function withWriting(code, secs) {
 const sectionsKlasse = (code) => withWriting(code, sectionsFor(code));
 if (KLASSE) SECTIONS = sectionsKlasse(KCODE);
 const LEVELS = [["", "Alle"], ["10", "Klasse 9/10"], ["11", "Klasse 11"], ["13", "Klasse 12/13 · Abi"], ["all", "Berufsschule"]];
-const TINTS = ["#ffe3e0", "#dcebff", "#dff5e8", "#fff2c9", "#ece4ff", "#d9f3f5", "#ffe6cc"];
 const LVNAME = { "10": "Klasse 9/10", "11": "Klasse 11", "13": "Klasse 12/13", all: "Berufsschule" };
 
 const $ = (id) => document.getElementById(id), esc = ACA.esc;
@@ -475,45 +165,152 @@ function drawProgress() {
   $("progRing").style.strokeDashoffset = (113.1 * (1 - done / all.length)).toFixed(1);
   $("prog").setAttribute("aria-label", `Galaxie bereist: ${pct} Prozent – ${done} von ${all.length} Missionen`);
   $("progSum").textContent = done ? `${done} von ${all.length} Missionen bereist – ${pct} % der Galaxie. ${pct >= 100 ? "Wow, du hast alles gesehen! 🏆" : "Weiter so! 🚀"}` : `Noch ${all.length} Missionen warten auf dich. Jede bringt dich ein Stück weiter!`;
-  $("progRows").innerHTML = progSecs().map((s) => { const d = s.items.filter(isDone).length; return `<div class="pp-row"><div class="l"><span>${s.title}</span><span>${d}/${s.items.length}</span></div><div class="pp-bar"><i style="width:${Math.round(d / s.items.length * 100)}%"></i></div></div>`; }).join("");
+  $("progRows").innerHTML = progSecs().map((s) => { const d = s.items.filter(isDone).length; return `<div class="pp-row"><div class="l"><span>${esc(plain(s.title))}</span><span>${d}/${s.items.length}</span></div><div class="pp-bar"><i style="width:${Math.round(d / s.items.length * 100)}%"></i></div></div>`; }).join("");
 }
-$("prog").onclick = (e) => { e.stopPropagation(); const p = $("progPanel"), open = p.hidden; p.hidden = !open; $("prog").setAttribute("aria-expanded", open); if (open) { drawProgress(); LW.sfx.pop(); } };
-document.addEventListener("click", (e) => { if (!$("progPanel").hidden && !e.target.closest(".progwrap")) { $("progPanel").hidden = true; $("prog").setAttribute("aria-expanded", "false"); } });
+/* Aufklapp-Fenster oben rechts: Reisetagebuch und Ton (Klick daneben oder Esc schließt) */
+const POPS = [["prog", "progPanel"], ["snd", "sndPanel"]];
+const closePops = (except) => POPS.forEach(([b, p]) => { if (p !== except && !$(p).hidden) { $(p).hidden = true; $(b).setAttribute("aria-expanded", "false"); } });
+$("prog").onclick = (e) => { e.stopPropagation(); const p = $("progPanel"), open = p.hidden; closePops("progPanel"); p.hidden = !open; $("prog").setAttribute("aria-expanded", open); if (open) { drawProgress(); LW.sfx.pop(); } };
+$("snd").onclick = (e) => { e.stopPropagation(); const p = $("sndPanel"), open = p.hidden; closePops("sndPanel"); p.hidden = !open; $("snd").setAttribute("aria-expanded", open); if (open) LW.sfx.pop(); };
+document.addEventListener("click", (e) => { if (!e.target.closest(".pop-wrap")) closePops(); });
+document.addEventListener("keydown", (e) => { if (e.key !== "Escape") return; const o = POPS.find(([, p]) => !$(p).hidden); if (o) { closePops(); $(o[0]).focus(); } });
 /* Seiten außerhalb der Lerngalaxie (z. B. Abitur Grammar Lab) zählen schon beim Anklicken */
-$("grid").addEventListener("click", (e) => { const a = e.target.closest(".card") && e.target.closest(".card").querySelector("h3 a"); if (!a) return;
+$("grid").addEventListener("click", (e) => { const a = e.target.closest(".card") && e.target.closest(".card").querySelector("a.start"); if (!a) return;
   const k = progKey(a.getAttribute("href")); if (/^https?:/.test(k)) { const o = progData(); if (!o[k]) { o[k] = Date.now(); try { localStorage.setItem("aca-progress", JSON.stringify(o)); } catch (x) {} } } });
 addEventListener("pageshow", () => { drawProgress(); draw(); });
 addEventListener("storage", (e) => { if (e.key === "aca-progress" || e.key === "sw-done") { drawProgress(); draw(); } });
 
+/* ---------- Symbole (Linien-Icons) ---------- */
+const ICON = {
+  write: '<path d="m14 5 5 5M4 20l5-1 12-12a2 2 0 0 0 0-3l-1-1a2 2 0 0 0-3 0L5 15zM13 21h8"/>',
+  stars: '<path d="M10 3q0 9 8 10-8 1-8 9-1-8-8-9 7-1 8-10ZM19 2v6m-3-3h6"/>',
+  calendar: '<rect x="3" y="5" width="18" height="16" rx="3"/><path d="M7 3v4m10-4v4M3 10h18"/>',
+  escape: '<rect x="4" y="10" width="16" height="12" rx="3"/><path d="M7 10V7a5 5 0 0 1 10 0M12 15v2"/>',
+  grammatik: '<path d="M12 6Q7 3 2 5v15q5-2 10 1 5-3 10-1V5q-5-2-10 1v15"/>',
+  abi: '<path d="m2 9 10-5 10 5-10 5zM6 11v6q6 5 12 0v-6m4-2v7"/>',
+  skills: '<path d="M3 16v-4a9 9 0 0 1 18 0v4"/><rect x="3" y="13" width="5" height="8" rx="2"/><rect x="16" y="13" width="5" height="8" rx="2"/>',
+  search: '<circle cx="10.5" cy="10.5" r="7.5"/><path d="m16 16 5 5"/>',
+  user: '<circle cx="12" cy="8" r="4"/><path d="M5 21a7 7 0 0 1 14 0"/>',
+  school: '<rect x="5" y="2" width="14" height="20" rx="3"/><path d="M10 18h4"/>',
+  mute: '<path d="M3 9h4l5-5v16l-5-5H3zM16 10l5 5m0-5-5 5"/>',
+  sound: '<path d="M3 9h4l5-5v16l-5-5H3zM16 8q3 4 0 8m3-11q5 7 0 14"/>',
+  down: '<path d="m6 9 6 6 6-6"/>',
+  sliders: '<path d="M3 7h3m5 0h10M3 17h10m5 0h3"/><circle cx="8.5" cy="7" r="2.5"/><circle cx="15.5" cy="17" r="2.5"/>',
+  clock: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+  check: '<path d="m5 12 5 5 9-10"/>',
+  lock: '<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>',
+};
+const svg = (id) => '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + (ICON[id] || ICON.stars) + '</svg>';
+const paintIcons = (root) => (root || document).querySelectorAll("[data-icon]").forEach((i) => { i.innerHTML = svg(i.dataset.icon); });
+paintIcons();
+/* Reiter-Namen ohne Emoji („🔐 Escape Rooms“ → „Escape Rooms“) */
+const plain = (t) => String(t || "").replace(/^[^\p{L}\p{N}]+/u, "").trim();
+
+/* ---------- Illustrierte Kachel-Motive (nur Bild-IDs aus dieser festen Liste, liegen unter /academy/design/art/) ----------
+   1. feste Zuordnung über die stabile Adresse der Mission
+   2. sonst Titel/Aufgabentyp (eine Summary bekommt ein anderes Motiv als die Analyse desselben Textes)
+   3. sonst ein passendes Ersatzmotiv je Bereich – stabil über die Missions-ID gewählt, nie zufällig */
+const ART = "/academy/design/art/";
+const ART_IDS = ["analysis", "cartoon", "christmas", "doener", "dojo", "dragon", "fighters", "grammar", "letter", "listening", "museum", "ride", "summary", "tense", "undercover", "voyager"];
+const ART_BY_HREF = {
+  "/grand-theft-doener-1/": "doener", "/grand-theft-doener-2/": "undercover", "/grand-theft-doener-3/": "doener",
+  "/grand-theft-doener-4/": "undercover", "/grand-theft-doener-5/": "doener", "/grand-theft-doener-6/": "undercover",
+  "/christmas-carol/": "christmas", "/slay-the-dragon/": "dragon", "/short-story-lab/": "analysis",
+  "/circle-protocol/": "undercover", "/doom-loop/": "analysis", "/whats-yours-is-mine/": "museum",
+  "/lab-lockdown/": "voyager", "/romeo-and-juliet/": "letter",
+  "/simple-past-quest/": "grammar", "/tense-quest/": "tense", "/engineering-lab/": "voyager",
+  "https://jaegers-escaperooms.netlify.app/abitur-lab/": "grammar",
+  "/academy/textanalyse/": "analysis", "/academy/cartoon/": "cartoon", "/operatoren-dojo/": "dojo",
+  "/academy/listening/": "listening", "/academy/vokabeln/": "voyager", "/vokabel-duell/": "fighters",
+};
+const ART_WORDS = [
+  [/summary|zusammenfass/, "summary"], [/along for the ride/, "ride"], [/dragon|drache|fantasy/, "dragon"],
+  [/doner|doener/, "doener"], [/christmas|weihnacht/, "christmas"], [/cartoon|karikatur|comment|kommentar/, "cartoon"],
+  [/letter|brief|e-?mail/, "letter"], [/listening|horverst|podcast|audio/, "listening"], [/vocab|vokabel/, "voyager"],
+  [/word fighters|duell/, "fighters"], [/operator/, "dojo"], [/tense|zeitform/, "tense"], [/grammar|grammatik/, "grammar"],
+  [/museum|kunst|bildanalyse|painting|picture/, "museum"], [/analysis|analyse/, "analysis"],
+];
+const ART_POOL = { escape: ["christmas", "undercover", "museum", "letter", "doener", "voyager"], grammatik: ["grammar", "tense", "summary"],
+  abi: ["analysis", "cartoon", "dojo"], skills: ["listening", "voyager", "fighters"], write: ["analysis", "summary", "letter", "cartoon"] };
+const hash = (t) => { let x = 7; for (const ch of String(t)) x = (x * 31 + ch.codePointAt(0)) >>> 0; return x; };
+function artOf(i, sec) {
+  const pool = ART_POOL[sec] || ART_IDS;
+  let id = i.art && ART_IDS.includes(i.art) ? i.art : ART_BY_HREF[hrefKey(i.href)];
+  if (!id) { const t = norm([i.sw ? i.ty : "", i.title, i.sw ? "" : i.info].join(" ")); const hit = ART_WORDS.find(([re]) => re.test(t)); if (hit) id = hit[1]; }
+  if (!id) id = pool[hash(i.sw || hrefKey(i.href) || i.title) % pool.length];
+  return { id, pool, seed: hash(i.sw || hrefKey(i.href) || i.title) };
+}
+/* gleiches Motiv direkt nebeneinander vermeiden: stabil das nächste passende Ersatzmotiv nehmen */
+function artList(items, sec) {
+  let prev = "";
+  return items.map((i) => { const a = artOf(i, sec); let id = a.id;
+    if (id === prev) { for (let k = 0; k < a.pool.length; k++) { const c = a.pool[(a.seed + k) % a.pool.length]; if (c !== prev) { id = c; break; } } }
+    prev = id; return id; });
+}
+
+const secOf = (i) => (SECTIONS.find((s) => s.items.includes(i)) || {}).id || "";
+const isKiFb = (t) => /KI-Feedback/i.test(t);
 function drawTabs() {
-  $("tabs").innerHTML = SECTIONS.map((s) => `<button class="tab" role="tab" data-id="${s.id}" aria-selected="${s.id === S.tab && !S.q}">${s.title}<span class="n">${s.items.filter(fits).length}</span></button>`).join("");
+  const sel = (id) => id === S.tab && !S.q.trim();
+  $("tabs").innerHTML = SECTIONS.map((s) => `<button class="tab" role="tab" id="tab-${s.id}" aria-controls="grid" data-id="${s.id}" aria-selected="${sel(s.id)}" tabindex="${s.id === S.tab ? 0 : -1}"><i class="ic">${svg(ICON[s.id] ? s.id : "stars")}</i>${esc(plain(s.title))}<b>${s.items.filter(fits).length}</b></button>`).join("");
 }
-function card(i, k) {
-  const tags = (i.tags || []).map((t) => `<span class="${/KI/.test(t) ? "ki" : ""}">${esc(t)}</span>`).join("");
-  const lv = i.lv.filter((x) => x !== "all").map((x) => `<span class="lv">${LVNAME[x]}</span>`).join("");
-  return `<article class="card" style="--dl:${Math.min(k, 10) * 0.04}s">${i.isNew ? '<span class="ribbon">NEU</span>' : ""}
-    <div class="head"><div class="ico" style="--t:${TINTS[k % TINTS.length]}">${i.icon}</div>
-    <h3><a href="${i.href}" data-warp-title="${esc(i.title)}" data-warp-ico="${i.icon}">${esc(i.title)}</a></h3></div>
-    <p>${esc(i.info)}</p><div class="tags">${isDone(i) ? (i.sw ? '<span class="done" title="Diesen Auftrag hast du schon abgegeben">✓ abgegeben</span>' : '<span class="done" title="Diese Mission hast du schon bereist">✓ bereist</span>') : ""}${lv}${tags}</div><span class="go">Los geht’s <span aria-hidden="true">→</span></span></article>`;
+function card(i, artId) {
+  const W = !!i.sw;
+  const tags = (i.tags || []).map((t) => String(t).replace(/^[^\p{L}\p{N}]+/u, "").trim()).filter(Boolean);
+  const kicker = W ? (i.ty || "Schreibauftrag") : (i.isNew ? "Neu" : "");
+  const heading = (kicker ? `<span>${esc(kicker)}</span>` : "") + esc(i.title);
+  let body;
+  if (W) body = `<div class="meta"><i class="ic">${svg("calendar")}</i>${i.date ? "Gestellt am " + esc(i.date) : esc(i.info)}</div>`;
+  else {
+    const lv = i.lv.filter((x) => x !== "all").map((x) => LVNAME[x]);
+    const topic = lv.concat(tags.filter((t) => !isKiFb(t))).join(" · ");
+    body = `<p>${esc(i.info)}</p>` + (topic ? `<div class="meta topic">${esc(topic)}</div>` : "");
+  }
+  const chips = [];
+  if (isDone(i)) chips.push(W ? `<span class="badge done" title="Diesen Auftrag hast du schon abgegeben"><i class="ic">${svg("check")}</i>Abgegeben</span>` : `<span class="badge done" title="Diese Mission hast du schon bereist"><i class="ic">${svg("check")}</i>Bereist</span>`);
+  if (W && i.closed) chips.push(`<span class="badge closed"><i class="ic">${svg("lock")}</i>Abgabe beendet</span>`);
+  else if (tags.some(isKiFb)) chips.push(`<span class="badge"><i class="ic">${svg("stars")}</i>KI-Feedback</span>`);
+  const label = (W ? (i.ty ? i.ty + " – " : "") + i.title + " öffnen" : i.title + " starten");
+  return `<article class="card" data-area="${esc(secOf(i))}"><div class="head"><img src="${ART + artId}.webp" alt="" width="92" height="92" loading="lazy" decoding="async"><h3>${heading}</h3></div>${body}
+    <div class="cardfoot"><div class="chips">${chips.join("")}</div><a class="start" href="${esc(i.href)}" data-warp-title="${esc(i.title)}" data-warp-ico="${esc(i.icon || "🚀")}" data-warp-img="${ART + artId}.webp" aria-label="${esc(label)}">${W ? "Öffnen" : "Starten"}</a></div></article>`;
 }
+const cards = (items, sec) => { const ids = artList(items, sec); return items.map((i, k) => card(i, ids[k])).join(""); };
 function draw() {
   drawTabs();
-  let html = "";
-  if (S.q.trim()) {
-    SECTIONS.forEach((s) => { const it = s.items.filter((i) => fits(i) && match(i)); if (it.length) html += `<h2 class="sec-title">${s.title}</h2>` + it.map(card).join(""); });
-    $("intro").innerHTML = "🔎 Suchergebnisse für <b>„" + esc(S.q.trim()) + "“</b>";
+  let html = "", n = 0;
+  const q = S.q.trim(), g = $("grid");
+  if (q) {
+    SECTIONS.forEach((s) => { const it = s.items.filter((i) => fits(i) && match(i)); n += it.length; if (it.length) html += `<h2 class="sec-title">${esc(plain(s.title))}</h2>` + cards(it, s.id); });
+    $("intro").innerHTML = `${n} ${n === 1 ? "Treffer" : "Treffer"} für <b>„${esc(q)}“</b>`;
+    g.setAttribute("role", "region"); g.setAttribute("aria-label", "Suchergebnisse"); g.removeAttribute("aria-labelledby");
   } else {
     const s = SECTIONS.find((x) => x.id === S.tab), it = s.items.filter(fits);
-    html = it.map(card).join("");
-    $("intro").innerHTML = "<b>✦</b> " + esc(s.intro);
+    n = it.length; html = cards(it, s.id);
+    $("intro").textContent = s.intro;
+    g.setAttribute("role", "tabpanel"); g.removeAttribute("aria-label"); g.setAttribute("aria-labelledby", "tab-" + s.id);
   }
-  $("grid").innerHTML = html || `<p class="empty">🛰️ Hier ist für diese Auswahl noch nichts. Schau in einem anderen Reiter oder wähle „Alle“.</p>`;
+  const filtered = q || S.lv;
+  g.innerHTML = html || (filtered
+    ? `<div class="empty"><h3>Keine passende Mission gefunden</h3><p>Versuch es mit einem anderen Suchwort oder einer anderen Stufe.</p><button class="primary" type="button" id="resetAll">Alle Filter zurücksetzen</button></div>`
+    : `<div class="empty"><h3>Hier ist noch nichts</h3><p>Deine Lehrkraft schaltet hier bald Missionen frei. Schau in einem anderen Reiter vorbei.</p></div>`);
+  const r = $("resetAll"); if (r) r.onclick = () => { S.q = ""; S.lv = ""; $("q").value = ""; $("qx").hidden = true; $("lvSel").value = ""; save(); draw(); $("q").focus(); };
 }
-$("filters").insertAdjacentHTML("beforeend", LEVELS.map(([v, t]) => `<button class="chip" type="button" data-lv="${v}" aria-pressed="${S.lv === v}">${t}</button>`).join(""));
-$("filters").onclick = (e) => { const b = e.target.closest(".chip"); if (!b) return; S.lv = b.dataset.lv; save(); LW.sfx.pop();
-  $("filters").querySelectorAll(".chip").forEach((c) => c.setAttribute("aria-pressed", c === b)); draw(); };
-$("tabs").onclick = (e) => { const b = e.target.closest(".tab"); if (!b) return; S.tab = b.dataset.id; S.q = ""; $("q").value = ""; $("qx").hidden = true; save(); LW.sfx.tap();
-  history.replaceState(null, "", "#" + S.tab); draw(); glideToTabs(); };
+$("lvSel").innerHTML = LEVELS.map(([v, t]) => `<option value="${v}">${v ? t : "Alle Stufen"}</option>`).join("");
+$("lvSel").value = S.lv;
+$("lvSel").onchange = () => { S.lv = $("lvSel").value; save(); LW.sfx.pop(); draw(); };
+function selectTab(id, focus) {
+  S.tab = id; S.q = ""; $("q").value = ""; $("qx").hidden = true; save(); LW.sfx.tap();
+  history.replaceState(null, "", "#" + S.tab); draw();
+  if (focus) { const b = $("tab-" + id); if (b) b.focus(); } else glideToTabs();
+}
+$("tabs").onclick = (e) => { const b = e.target.closest(".tab"); if (b) selectTab(b.dataset.id); };
+/* Pfeiltasten wechseln zwischen den Reitern */
+$("tabs").onkeydown = (e) => {
+  const ids = SECTIONS.map((s) => s.id), k = Math.max(0, ids.indexOf(S.tab));
+  const next = { ArrowLeft: (k + ids.length - 1) % ids.length, ArrowRight: (k + 1) % ids.length, Home: 0, End: ids.length - 1 }[e.key];
+  if (next === undefined) return; e.preventDefault(); selectTab(ids[next], true);
+};
+addEventListener("hashchange", () => { const hh = location.hash.slice(1); if (hh !== S.tab && SECTIONS.some((s) => s.id === hh)) { S.tab = hh; S.q = ""; $("q").value = ""; $("qx").hidden = true; draw(); } });
 $("q").oninput = () => { S.q = $("q").value; $("qx").hidden = !S.q; draw(); };
 $("qx").onclick = () => { $("q").value = ""; S.q = ""; $("qx").hidden = true; draw(); $("q").focus(); };
 /* Enter in der Suche: Tastatur schließen und sanft zu den Ergebnissen gleiten */
@@ -537,20 +334,22 @@ $("grid").addEventListener("pointerenter", (e) => { if (e.target.closest && e.ta
 /* ---------- Klassen-Academy: Kopf anpassen, Anmeldung mit Vornamen, Name wechseln ---------- */
 if (KLASSE) {
   document.title = "Lerngalaxie Academy · " + KLASSE.name;
-  $("hello").innerHTML = '<i>👋</i> Welcome aboard, ' + esc(KLASSE.name) + '!';
+  $("helloTxt").textContent = "Welcome aboard, " + KLASSE.name + "!";
   $("sub").innerHTML = 'Eure Trainingsbasis für Englisch – mit allen Missionen, die ihr gerade braucht. Such dir eine aus und los geht’s!';
   $("filters").hidden = true;
   if (!SECTIONS.some((s) => s.id === S.tab)) S.tab = SECTIONS[0].id;
 }
+/* „/“ springt in die Suche */
+document.addEventListener("keydown", (e) => { const t = e.target; if (e.key === "/" && !/^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName) && !t.isContentEditable && $("reg").hidden) { e.preventDefault(); $("q").focus(); } });
 if (KLASSE && TEACH) {
-  document.body.insertAdjacentHTML("beforeend", `<div id="kprev">👁️ Vorschau: Academy der ${esc(KLASSE.name)} <a href="${location.pathname}?k=alle">Alle Inhalte zeigen</a></div>`);
+  document.body.insertAdjacentHTML("beforeend", `<div id="kprev">Vorschau · Academy der ${esc(KLASSE.name)} <a href="${location.pathname}?k=alle">Alle Inhalte zeigen</a></div>`);
 }
 if (KLASSE && !TEACH && window.ACATrack) {
   const chip = $("mechip"), reg = $("reg"), inp = $("regName"), err = $("regErr");
   let dev = ACATrack.device();
   const paintDev = () => $("regDev").querySelectorAll("[data-dev]").forEach((b) => b.setAttribute("aria-checked", b.dataset.dev === dev));
   $("regDev").onclick = (e) => { const b = e.target.closest("[data-dev]"); if (!b) return; dev = b.dataset.dev; paintDev(); err.hidden = true; LW.sfx.tap(); inp.focus(); };
-  const paintMe = () => { const m = ACATrack.me(); chip.hidden = !(m && m.k === KCODE); if (m) chip.innerHTML = `${m.s ? "🏫" : "👤"} ${esc(m.n)} <small>· Name wechseln</small>`; };
+  const paintMe = () => { const m = ACATrack.me(); chip.hidden = !(m && m.k === KCODE); if (m) { chip.innerHTML = `<i class="ic">${svg(m.s ? "school" : "user")}</i><span class="nm">${esc(m.n)}</span><span><small>· Name wechseln</small></span>`; chip.setAttribute("aria-label", m.n + " – Name wechseln"); } };
   /* mode: "new" erste Anmeldung · "change" Name wechseln · "stay" Schul-iPad nach Pause: „Bist du noch …?“ */
   const open = (mode) => {
     const m = ACATrack.me();
@@ -572,7 +371,7 @@ if (KLASSE && !TEACH && window.ACATrack) {
     const before = ACATrack.me(), m = ACATrack.register(n, KCODE, dev === "school"); if (!m) return;
     reg.hidden = true; paintMe(); LW.sfx.jingle();
     if (!before || before.id !== m.id) { drawProgress(); draw(); }
-    $("bubble").textContent = "Hi " + m.n + "! 🚀"; };
+  };
   $("regCancel").onclick = () => { reg.hidden = true; };
   $("stayYes").onclick = () => { ACATrack.touch(); reg.hidden = true; LW.sfx.pop(); };
   $("stayNo").onclick = () => { open("change"); $("regCancel").hidden = true; };
@@ -602,102 +401,17 @@ if (KLASSE && window.LW_TOOLS_API) {
 
 /* „Mr. Jaeger's Lerngalaxie“ immer in einer Zeile: Schrift notfalls etwas verkleinern */
 { const t = $("h1a");
-  const fit = () => { t.style.fontSize = ""; t.classList.remove("wrapok"); const box = t.parentElement.clientWidth; let fs = parseFloat(getComputedStyle(t).fontSize);
+  const fit = () => { t.style.fontSize = ""; t.classList.remove("wrapok"); if (innerWidth <= 640) return; const box = t.parentElement.clientWidth; let fs = parseFloat(getComputedStyle(t).fontSize);
     while (t.scrollWidth > box && fs > 20) { fs -= 1; t.style.fontSize = fs + "px"; }
     if (t.scrollWidth > box) t.classList.add("wrapok"); };
   fit(); if (document.fonts && document.fonts.ready) document.fonts.ready.then(fit); addEventListener("resize", fit); }
 
 /* Effekte an/aus */
 const sfxBtn = $("sfx");
-const paintSfx = () => { sfxBtn.setAttribute("aria-pressed", LW.soundOn); sfxBtn.textContent = LW.soundOn ? "🔔 Effekte an" : "🔕 Effekte aus"; };
+/* Ton-Knopf oben: Lautsprecher-Symbol zeigt, ob Klang oder Effekte an sind */
+const paintSndIco = () => { const on = $("bgm").getAttribute("aria-pressed") === "true" || LW.soundOn; $("sndIco").innerHTML = svg(on ? "sound" : "mute"); $("snd").setAttribute("aria-label", "Ton: Sphärenklang " + ($("bgm").getAttribute("aria-pressed") === "true" ? "an" : "aus") + ", Effekte " + (LW.soundOn ? "an" : "aus")); };
+const paintSfx = () => { sfxBtn.setAttribute("aria-pressed", LW.soundOn); sfxBtn.querySelector("span").textContent = LW.soundOn ? "An" : "Aus"; paintSndIco(); };
 sfxBtn.onclick = () => { LW.setSound(!LW.soundOn); paintSfx(); LW.sfx.pop(); }; paintSfx();
-
-/* Sterne + Astronaut-Sprüche */
-const st = $("stars"); for (let i = 0; i < 26; i++) { const s = document.createElement("i"); s.style.cssText = `left:${Math.random() * 100}%;top:${Math.random() * 70}%;--d:${2 + Math.random() * 3}s;--dl:${-Math.random() * 3}s;scale:${0.4 + Math.random() * 0.8}`; st.append(s); }
-const LINES = ["Ready for a mission?", "Practice makes perfect! 💪", "Pick a tab – any tab!", "You’ve got this! 🚀", "Grammar is my superpower.", "Abi? Easy peasy. 🎓", "Tap me again! 😄"];
-let li = 0; const bub = $("bubble");
-const next = () => { bub.classList.add("out"); setTimeout(() => { li = (li + 1) % LINES.length; bub.textContent = LINES[li]; bub.classList.remove("out"); }, 350); };
-setInterval(next, 6000); $("astro").onclick = () => { next(); LW.sfx.jingle(); };
-
-/* Leben auf der Planetenoberfläche: winkende Menschen vor der Station, hüpfende Tiere */
-{
-  const person = (x, y, sc, c, dl) => `<g transform="translate(${x} ${y}) scale(${sc})"><g class="bob" style="animation-delay:${dl}s">
-    <ellipse cx="0" cy="1" rx="13" ry="3" fill="rgba(40,80,40,.18)"/>
-    <rect x="-7" y="-19" width="6" height="19" rx="3" fill="${c.pants}"/><rect x="1" y="-19" width="6" height="19" rx="3" fill="${c.pants}"/>
-    <ellipse cx="-4" cy="-1" rx="5" ry="2.6" fill="#5b4636"/><ellipse cx="4" cy="-1" rx="5" ry="2.6" fill="#5b4636"/>
-    <rect x="-11" y="-41" width="22" height="25" rx="9" fill="${c.shirt}"/>
-    ${c.star ? `<path d="M0 -34l2 4.2 4.6.6-3.3 3.2.8 4.6L0 -23.6l-4.1 2.2.8-4.6-3.3-3.2 4.6-.6z" fill="#fff" opacity=".85"/>` : ""}
-    <g transform="rotate(14 -10 -38)"><rect x="-15" y="-39" width="6" height="18" rx="3" fill="${c.shirt}"/><circle cx="-12" cy="-20" r="3.6" fill="${c.skin}"/></g>
-    <g class="waver" style="animation-delay:${dl}s"><rect x="8" y="-58" width="6" height="20" rx="3" fill="${c.shirt}"/><circle cx="11" cy="-60" r="4.2" fill="${c.skin}"/></g>
-    <circle cx="0" cy="-51" r="11" fill="${c.skin}"/>
-    ${c.hair}
-    <circle cx="-4" cy="-52" r="1.6" fill="#2a2a35"/><circle cx="4" cy="-52" r="1.6" fill="#2a2a35"/>
-    <path d="M-4 -47q4 4 8 0" stroke="#7a3b2e" stroke-width="1.6" fill="none" stroke-linecap="round"/>
-    <circle cx="-7" cy="-48" r="2.2" fill="#ff8fa3" opacity=".45"/><circle cx="7" cy="-48" r="2.2" fill="#ff8fa3" opacity=".45"/></g></g>`;
-  const HAIR = {
-    short: (col) => `<path d="M-11 -53a11 11 0 0 1 22 0q-5-6-11-5-6-1-11 5z" fill="${col}"/>`,
-    long: (col) => `<path d="M-12 -50a12 12 0 0 1 24 0v12q-3 2-5 0v-13q-7-5-14 0v13q-2 2-5 0z" fill="${col}"/>`,
-    buns: (col) => `<circle cx="-10" cy="-61" r="5" fill="${col}"/><circle cx="10" cy="-61" r="5" fill="${col}"/><path d="M-11 -53a11 11 0 0 1 22 0q-11-4-22 0z" fill="${col}"/>`,
-    curly: (col) => `<g fill="${col}"><circle cx="-8" cy="-58" r="5"/><circle cx="0" cy="-61" r="5.5"/><circle cx="8" cy="-58" r="5"/><circle cx="-11" cy="-52" r="3.5"/><circle cx="11" cy="-52" r="3.5"/></g>`,
-    cap: (col) => `<path d="M-11 -54a11 11 0 0 1 22 0z" fill="${col}"/><rect x="2" y="-56" width="14" height="3.5" rx="1.7" fill="${col}"/>`,
-  };
-  const P = [
-    [790, 800, 1.35, { skin: "#f2c7a5", shirt: "#ff8a5c", pants: "#3e5a8a", hair: HAIR.long("#8a5a2b") }, 0],
-    [838, 806, 1, { skin: "#8d5a3b", shirt: "#ffd24d", pants: "#4b7bd1", hair: HAIR.curly("#2b1d16"), star: 1 }, -.4],
-    [895, 801, 1.35, { skin: "#e8b98f", shirt: "#62b6ff", pants: "#2f3e5c", hair: HAIR.cap("#e5484d") }, -.7],
-    [946, 808, .95, { skin: "#f6d3b8", shirt: "#b58cf0", pants: "#4a4f7a", hair: HAIR.buns("#e9b44c") }, -.2],
-    [1000, 799, 1.3, { skin: "#c68b5e", shirt: "#fff", pants: "#ff8a3d", hair: HAIR.short("#1f1a1a"), star: 1 }, -.9],
-  ];
-  const bunny = (fur, ear) => `<g><ellipse cx="2" cy="1" rx="13" ry="2.6" fill="rgba(40,80,40,.15)"/>
-    <ellipse cx="0" cy="-10" rx="14" ry="11" fill="${fur}"/><circle cx="-13" cy="-12" r="5" fill="#fff"/>
-    <ellipse cx="9" cy="-33" rx="3.4" ry="10" fill="${fur}" transform="rotate(-12 9 -33)"/><ellipse cx="9" cy="-33" rx="1.6" ry="7" fill="${ear}" transform="rotate(-12 9 -33)"/>
-    <ellipse cx="15" cy="-32" rx="3.4" ry="10" fill="${fur}" transform="rotate(16 15 -32)"/><ellipse cx="15" cy="-32" rx="1.6" ry="7" fill="${ear}" transform="rotate(16 15 -32)"/>
-    <circle cx="12" cy="-20" r="9" fill="${fur}"/><circle cx="15" cy="-22" r="2" fill="#2a2a35"/><circle cx="15.7" cy="-22.7" r=".7" fill="#fff"/>
-    <circle cx="20.5" cy="-19" r="1.5" fill="#ff8fa3"/><circle cx="14" cy="-16.5" r="2.4" fill="#ff8fa3" opacity=".45"/>
-    <ellipse cx="7" cy="-1" rx="6" ry="2.6" fill="${fur}"/></g>`;
-  const fawn = `<g><ellipse cx="0" cy="1" rx="26" ry="3.5" fill="rgba(40,80,40,.16)"/>
-    <rect x="-18" y="-24" width="5" height="24" rx="2.5" fill="#c98a55"/><rect x="-9" y="-24" width="5" height="24" rx="2.5" fill="#b87a48"/>
-    <rect x="9" y="-24" width="5" height="24" rx="2.5" fill="#c98a55"/><rect x="17" y="-24" width="5" height="24" rx="2.5" fill="#b87a48"/>
-    <ellipse cx="0" cy="-31" rx="26" ry="13" fill="#dca06a"/><ellipse cx="2" cy="-26" rx="18" ry="6" fill="#f6dcc0"/>
-    <circle cx="-25" cy="-37" r="4.5" fill="#fff4e6"/>
-    <g fill="#fff5d6"><circle cx="-12" cy="-36" r="2.2"/><circle cx="-3" cy="-39" r="2"/><circle cx="6" cy="-35" r="2.2"/><circle cx="-8" cy="-30" r="1.8"/><path d="M14 -40l1.2 2.6 2.8.4-2 2 .5 2.8-2.5-1.3-2.5 1.3.5-2.8-2-2 2.8-.4z"/></g>
-    <g class="graze"><path d="M16 -38q6-14 14-20l8 6q-6 8-12 18z" fill="#dca06a"/>
-      <ellipse cx="34" cy="-60" rx="9" ry="13" fill="#d89a62" transform="rotate(-30 34 -60)"/>
-      <ellipse cx="28" cy="-70" rx="3.6" ry="8" fill="#d89a62" transform="rotate(-40 28 -70)"/><ellipse cx="28" cy="-70" rx="1.7" ry="5" fill="#ffb3c1" transform="rotate(-40 28 -70)"/>
-      <ellipse cx="39" cy="-73" rx="3.6" ry="8" fill="#d89a62" transform="rotate(20 39 -73)"/><ellipse cx="39" cy="-73" rx="1.7" ry="5" fill="#ffb3c1" transform="rotate(20 39 -73)"/>
-      <ellipse cx="42" cy="-53" rx="6" ry="4.5" fill="#f6dcc0" transform="rotate(-30 42 -53)"/><circle cx="46" cy="-55" r="2" fill="#3a2a22"/>
-      <circle cx="35" cy="-62" r="3" fill="#2a2a35"/><circle cx="36" cy="-63" r="1" fill="#fff"/><circle cx="31" cy="-56" r="2.6" fill="#ff8fa3" opacity=".45"/>
-      <g fill="#ff9fb4"><circle cx="30" cy="-75" r="2"/><circle cx="34" cy="-77" r="2"/></g><circle cx="32" cy="-76" r="1.4" fill="#ffd36e"/></g></g>`;
-  const fluff = (col) => `<g><ellipse cx="0" cy="1" rx="12" ry="2.6" fill="rgba(40,80,40,.15)"/>
-    <path d="M0 -6q-2 -8 -6 -14" stroke="#8d7cc9" stroke-width="2" fill="none"/><path d="M0 -6q2 -8 6 -14" stroke="#8d7cc9" stroke-width="2" fill="none"/>
-    <g transform="translate(0 -16)"><path d="M-7 -14q-3-10-8-12M7 -14q3-10 8-12" stroke="#8d7cc9" stroke-width="2" fill="none" stroke-linecap="round"/>
-    <circle class="glow" cx="-15" cy="-26" r="3.4" fill="#ffd36e"/><circle class="glow" cx="15" cy="-26" r="3.4" fill="#ffd36e" style="animation-delay:-.8s"/>
-    <circle cx="0" cy="0" r="15" fill="${col}"/><circle cx="-8" cy="-9" r="5" fill="${col}"/><circle cx="8" cy="-10" r="5" fill="${col}"/><circle cx="-13" cy="2" r="4" fill="${col}"/><circle cx="13" cy="2" r="4" fill="${col}"/>
-    <circle cx="-5" cy="-2" r="4.2" fill="#fff"/><circle cx="5" cy="-2" r="4.2" fill="#fff"/><circle cx="-4.4" cy="-1.6" r="2.4" fill="#2a2a35"/><circle cx="5.6" cy="-1.6" r="2.4" fill="#2a2a35"/>
-    <path d="M-3 5q3 3 6 0" stroke="#5a3d6e" stroke-width="1.5" fill="none" stroke-linecap="round"/><circle cx="-9" cy="4" r="2.2" fill="#ff8fa3" opacity=".5"/><circle cx="9" cy="4" r="2.2" fill="#ff8fa3" opacity=".5"/></g></g>`;
-  const fly = (c1, c2) => `<g><g class="flap"><path d="M0 0q-12-14-14 -2q2 8 14 2z" fill="${c1}"/><path d="M0 0q12-14 14 -2q-2 8 -14 2z" fill="${c2}"/></g><ellipse cx="0" cy="0" rx="1.6" ry="5" fill="#5a4a6e"/></g>`;
-  let L = P.map(([x, y, sc, c, dl]) => person(x, y, sc, c, dl)).join("");
-  L += `<g transform="translate(545 790)"><g class="roam">${fawn}</g></g>`;
-  L += `<g transform="translate(0 836)"><g class="hopx" style="animation-duration:46s"><g class="hop">${bunny("#fff8f0", "#ffc2cf")}</g></g></g>`;
-  L += `<g transform="translate(0 880)"><g class="hopxr" style="animation-duration:58s;animation-delay:-20s"><g class="hop" style="animation-duration:.7s">${bunny("#e9d3bb", "#ffb3c1")}</g></g></g>`;
-  L += `<g transform="translate(0 858)"><g class="hopx" style="animation-duration:70s;animation-delay:-38s"><g class="hop" style="animation-duration:.55s">${bunny("#d9d2ea", "#ffc2cf")}</g></g></g>`;
-  L += `<g transform="translate(1075 790)"><g class="roam" style="animation-duration:19s;animation-delay:-6s"><g class="hop" style="animation-duration:.9s">${fluff("#c9b6f7")}</g></g></g>`;
-  L += `<g transform="translate(430 815)"><g class="roam" style="animation-duration:23s;animation-delay:-11s"><g class="hop" style="animation-duration:1s">${fluff("#9fe0cf")}</g></g></g>`;
-  L += `<g transform="translate(700 700)"><g class="bfly">${fly("#ffb3c1", "#ffd36e")}</g></g><g transform="translate(1180 640)"><g class="bfly" style="animation-delay:-8s;animation-duration:22s">${fly("#b9d7ff", "#c9b6f7")}</g></g>`;
-  $("life").innerHTML = L;
-}
-
-/* Planetenoberfläche: oben Himmel, beim Runterscrollen blendet die Oberfläche ein */
-const surf = $("surface"), headEl = document.querySelector("header");
-let surfQ = false;
-const paintSurface = () => { surfQ = false;
-  const hh = headEl.offsetHeight, max = Math.max(1, document.documentElement.scrollHeight - innerHeight);
-  const a = Math.min(hh * 0.25, max * 0.3), b = Math.max(a + 1, Math.min(hh, max * 0.9));
-  const p = Math.max(0, Math.min(1, (scrollY - a) / (b - a)));
-  surf.style.opacity = p.toFixed(3); surf.style.setProperty("--p", p.toFixed(3)); };
-const qSurface = () => { if (!surfQ) { surfQ = true; requestAnimationFrame(paintSurface); } };
-addEventListener("scroll", qSurface, { passive: true }); addEventListener("resize", qSurface);
-new MutationObserver(qSurface).observe($("grid"), { childList: true }); paintSurface();
 
 /* Sphärenklang – fröhlich & leise: sanfte Dur-Klangwolken (C–G–Am–F) + helle Glöckchen (Pentatonik) */
 let ac = null, bus = null, verb = null, bgmTimers = [], bgmOn = false;
@@ -739,7 +453,7 @@ function startBgm() {
 }
 function stopBgm() { if (!bgmOn) return; bgmOn = false; bgmTimers.forEach(clearTimeout);
   const t = ac.currentTime; bus.gain.cancelScheduledValues(t); bus.gain.setValueAtTime(bus.gain.value, t); bus.gain.linearRampToValueAtTime(0, t + .8); }
-const paintBgm = () => bgmBtn.setAttribute("aria-pressed", bgmWanted);
+const paintBgm = () => { bgmBtn.setAttribute("aria-pressed", bgmWanted); bgmBtn.querySelector("span").textContent = bgmWanted ? "An" : "Aus"; paintSndIco(); };
 bgmBtn.onclick = () => { bgmWanted = !bgmWanted; try { sessionStorage.setItem("aca-bgm", bgmWanted ? "1" : "0"); } catch (e) {} paintBgm(); bgmWanted ? startBgm() : stopBgm(); };
 paintBgm();
 /* Sphärenklang startet automatisch: sofort, wenn der Browser es erlaubt – sonst beim ersten Tippen/Klicken/Tastendruck */
@@ -753,9 +467,9 @@ addEventListener("pagehide", () => { if (bgmOn) stopBgm(); });
 
 /* QR-Code für den Beamer: …/academy/#qr */
 const URL0 = location.origin + "/academy/" + (KLASSE ? "?k=" + KCODE : "");
-function showQR() { if (KLASSE) $("qrH").textContent = "🚀 Lerngalaxie Academy · " + KLASSE.name; $("qrCode").innerHTML = LW.qr(URL0); $("qrUrl").textContent = URL0.replace(/^https?:\/\//, ""); $("qr").hidden = false; }
+function showQR() { if (KLASSE) $("qrH").textContent = "Lerngalaxie Academy · " + KLASSE.name; $("qrCode").innerHTML = LW.qr(URL0); $("qrUrl").textContent = URL0.replace(/^https?:\/\//, ""); $("qr").hidden = false; }
 $("qrClose").onclick = () => { $("qr").hidden = true; history.replaceState(null, "", location.pathname); };
-$("qrCopy").onclick = async () => { try { await navigator.clipboard.writeText(URL0); $("qrCopy").textContent = "✅ Kopiert"; } catch (e) { $("qrCopy").textContent = URL0; } };
+$("qrCopy").onclick = async () => { try { await navigator.clipboard.writeText(URL0); $("qrCopy").textContent = "Kopiert ✓"; } catch (e) { $("qrCopy").textContent = URL0; } };
 if (location.hash === "#qr") showQR();
 }
 </script>
