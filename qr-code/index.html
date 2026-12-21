@@ -322,6 +322,16 @@ const THEMES={
   sport:{n:"⚽ Sport",c1:"#1f7a55",c2:"#14223a",corner:["⚽","🏀","🏐","🎾"],edge:"🏅",badge:"🏆"},
   school:{n:"🎓 Abschluss / Zeugnis",c1:"#14223a",c2:"#b9874f",corner:["🎓","🎓","📜","📜"],edge:"⭐",badge:"🏅"}};
 const FRAMES2=Object.entries(THEMES).map(([k,v])=>[k,v.n]);
+/* Festliche Rahmen = gezeichnete Bilder (quadratisch, Mitte durchsichtig). Geladen erst bei Bedarf. */
+const FFILE={christmas:"weihnachten",winter:"winter",newyear:"silvester",party:"party",easter:"ostern",summer:"sommer",halloween:"halloween",sport:"sport",school:"abschluss"};
+const FIMG={},FURL={};
+function frameImg(k){
+  if(!FFILE[k])return null;
+  if(!FIMG[k]){const src="/qr-code/rahmen/rahmen-"+FFILE[k]+".webp?v=1",im=new Image();FIMG[k]=im;
+    im.onload=()=>{try{both();}catch(e){}};im.src=src;
+    fetch(src).then(r=>r.blob()).then(b=>new Promise(res=>{const fr=new FileReader();fr.onload=()=>res(fr.result);fr.readAsDataURL(b);})).then(u=>{FURL[k]=u;}).catch(()=>{});}
+  const im=FIMG[k];return im.complete&&im.naturalWidth?im:null;
+}
 const CENTERS=[["none","Nichts"],["emoji","😀 Emoji"],["text","🔤 Text"],["logo","🏫 TSST-Logo"],["image","🖼️ Eigenes Bild"]];
 const TSIZES=[["s","Klein"],["m","Mittel"],["l","Groß"]];
 const SIZES=[[600,"Klein · 600 px"],[1200,"Mittel · 1200 px"],[2400,"Groß · 2400 px"]];
@@ -381,6 +391,11 @@ const SERIF="Fraunces, Georgia, serif",SANS="'Nunito Sans', system-ui, sans-seri
 function lay(m,o){
   const px=o.px,Q=4,tot=m.n+Q*2,u=px/tot,fr=o.frame||"none";
   const th=THEMES[fr];
+  if(th){ // festlicher Rahmen: Quadrat, Überschrift + Code + Beschriftung zusammen in der freien Mitte (80 %)
+    const tH=o.title?Math.round(px*{s:.09,m:.13,l:.18}[o.tsize||"m"]):0,ov=tH?Math.round(u*2.2):0,cH=o.caption?Math.round(px*.13):0;
+    const ch=(tH?tH-ov:0)+px+cH,S=Math.round(Math.max(px,ch)/.8),ox=Math.round((S-px)/2),oy=Math.round((S-ch)/2)+(tH?tH-ov:0);
+    return{px,Q,u,fr,th,pad:0,ins:0,br:0,top:0,tH,ox,oy,cH,bH:0,W:S,H:S,ty:oy+ov-tH*.45,cy:oy+px+cH*.32,bt:oy+px+cH};
+  }
   const pad=fr==="none"?0:Math.round(px*(th?.1:.05)),ins=Math.round(pad*(th?.45:.35));
   const br=fr==="escape"||(th&&th.badge)?Math.round(px*.06):0;
   const top=ins+br;
@@ -435,7 +450,7 @@ const txtFill=(c,v,o,x0,x1)=>v==="code"?paint(c,o.color,x0,0,x1,0):v;
 
 /* ---------- auf ein Canvas zeichnen ---------- */
 function drawFrame(c,L,o,tr){
-  if(L.th){c.save();opsCanvas(c,themeOps(L,o,tr));c.restore();return;}
+  if(L.th){const im=frameImg(L.fr);if(im)c.drawImage(im,0,0,L.W,L.H);return;}
   const g=frameGeo(L),fp=paint(c,o.color,0,0,L.W,L.H),P=new Path2D(rrp(g.x,g.y,g.w,g.h,R4(g.r)));
   c.save();c.strokeStyle=fp;c.fillStyle=fp;c.lineJoin="round";
   if(L.fr==="line"){c.lineWidth=L.px*.018;c.stroke(P);}
@@ -491,7 +506,7 @@ function draw(cv,m,o){
       c.font=`800 ${fs}px ${SANS}`;c.textAlign="center";c.textBaseline="middle";c.fillStyle=paint(c,o.color,X,Y,X+BW,Y+BH);c.fillText(o.ctext,X+BW/2,Y+BH/2+fs*.04);}
   }
   if(o.title){
-    const fs=fit(o.title,W*(L.fr==="escape"||L.th?.78:.9),L.tH*.72,"700",SERIF);
+    const fs=fit(o.title,W*(L.th?.68:L.fr==="escape"?.78:.9),L.tH*.72,"700",SERIF);
     c.font=`700 ${fs}px ${SERIF}`;c.textAlign="center";c.textBaseline="middle";
     c.fillStyle=txtFill(c,o.tcol||"code",o,W*.1,W*.9);c.fillText(o.title,W/2,L.ty);
   }
@@ -510,7 +525,7 @@ function svg(m,o){
   const gd=(id,v,x0,y0,x1,y1)=>{const s=stops(v);if(s.length<2)return s[0];defs+=`<linearGradient id="${id}" gradientUnits="userSpaceOnUse" x1="${f3(x0)}" y1="${f3(y0)}" x2="${f3(x1)}" y2="${f3(y1)}"><stop offset="0" stop-color="${s[0]}"/><stop offset="1" stop-color="${s[1]}"/></linearGradient>`;return`url(#${id})`;};
   const T=(x,y,fs,wt,fam,fill,txt)=>`<text x="${f3(x)}" y="${f3(y)}" font-family="${fam.replace(/"/g,"'")}" font-weight="${wt}" font-size="${f3(fs)}" fill="${fill}" text-anchor="middle" dominant-baseline="central">${esc(txt)}</text>`;
   if(!tr)out+=`<rect width="${W}" height="${H}" fill="${o.bg}"/>`;
-  if(L.th)out+=opsSvg(themeOps(L,o,tr),T);
+  if(L.th){frameImg(L.fr);if(FURL[L.fr])out+=`<image href="${FURL[L.fr]}" x="0" y="0" width="${W}" height="${H}"/>`;}
   else if(L.fr!=="none"){
     const g=frameGeo(L),fp=gd("fg",o.color,0,0,W,H),P=rrp(g.x,g.y,g.w,g.h,R4(g.r));
     if(L.fr==="line")out+=`<path d="${P}" fill="none" stroke="${fp}" stroke-width="${f3(L.px*.018)}"/>`;
@@ -546,7 +561,7 @@ function svg(m,o){
   }
   out+=g+"</g>";
   const tf=(v,id)=>v==="code"?gd(id,o.color,W*.1,0,W*.9,0):v;
-  if(o.title)out+=T(W/2,L.ty,fit(o.title,W*(L.fr==="escape"||L.th?.78:.9),L.tH*.72,"700",SERIF),700,SERIF,tf(o.tcol||"code","tg"),o.title);
+  if(o.title)out+=T(W/2,L.ty,fit(o.title,W*(L.th?.68:L.fr==="escape"?.78:.9),L.tH*.72,"700",SERIF),700,SERIF,tf(o.tcol||"code","tg"),o.title);
   if(o.caption)out+=T(W/2,L.cy,fit(o.caption,L.px*.92,L.cH*.62,"700",SERIF),700,SERIF,tf(o.ccol||"#14223a","cg2"),o.caption);
   return`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" width="${Math.round(W*1.2)}" height="${Math.round(H*1.2)}">${defs?`<defs>${defs}</defs>`:""}${out}</svg>`;
 }
