@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="de">
-<head><script src="/lib/lw-gate.js?v=2" data-mode="all"></script><script>window.__lwOwnSound=true;</script><script src="/warp-in.js?v=6"></script>
+<head><script src="/lib/lw-gate.js?v=2" data-mode="all"></script><script>window.__lwOwnSound=true;</script><script src="/warp-in.js?v=6"></script><script src="/assets/warp/warp-audio.js?v=1"></script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#070e20">
@@ -499,10 +499,11 @@ $('#lens').innerHTML=icon('lens');$('#lens').onclick=()=>$('#query').focus();
 let audio,fx=prefs.get("lw-sfx")!=="0",pad=prefs.get("lw-bgm")==="1",synth=null,voices=[],lastTone=0;
 function wake(){
  if(!fx&&!pad)return;
- try{audio ||= new (window.AudioContext||window.webkitAudioContext)();
+ try{const neu=!audio;audio ||= new (window.AudioContext||window.webkitAudioContext)();if(neu&&fx)void window.LerngalaxieWarpAudio?.preload(audio);
  if(audio.state==='suspended')audio.resume().catch(()=>{});if(pad&&!synth)ambience();}catch(e){}
 }
 for(const ev of ['pointerdown','keydown','touchend'])addEventListener(ev,wake,{passive:true});
+if(fx&&!quiet)void window.LerngalaxieWarpAudio?.preload();
 function tone(start,end,duration,vol,delay=0,wave='sine'){
  if(!fx||!audio)return;
  const t=audio.currentTime+delay,o=audio.createOscillator(),g=audio.createGain();
@@ -514,6 +515,7 @@ function clickTone(){tone(450,750,.115,.056);tone(890,1220,.14,.032,.06)}
 function hover(){if(!audio||audio.state!=='running')return;if(performance.now()-lastTone>115){lastTone=performance.now();tone(860,1100,.065,.022)}}
 function jumpSound(){
  if(!fx||!audio)return;
+ if(window.LerngalaxieWarpAudio){void window.LerngalaxieWarpAudio.play('abflug',audio,fx);return}
  tone(135,940,.58,.087,0,'triangle');tone(78,36,1.3,.24,.29);tone(232,43,.86,.084,.5,'triangle');
  const t=audio.currentTime,b=audio.createBuffer(1,Math.floor(audio.sampleRate*1.38),audio.sampleRate),d=b.getChannelData(0);
  for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;
@@ -540,7 +542,7 @@ function switches(){
  const el=$('#'+id);el.setAttribute('aria-pressed',String(on));el.title=name+(on?' ausschalten':' einschalten');el.innerHTML=icon(k)}
  root.classList.toggle('day',day);document.documentElement.dataset.theme=day?'light':'dark';
 }
-$('#fx').onclick=()=>{fx=!fx;prefs.set('lw-sfx',fx?'1':'0');wake();switches();clickTone()};
+$('#fx').onclick=()=>{fx=!fx;prefs.set('lw-sfx',fx?'1':'0');if(!fx)window.LerngalaxieWarpAudio?.stop();else void window.LerngalaxieWarpAudio?.preload(audio);wake();switches();clickTone()};
 $('#pad').onclick=()=>{pad=!pad;prefs.set('lw-bgm',pad?'1':'0');wake();switches();if(!pad)ambience();clickTone()};
 $('#theme').onclick=()=>{day=!day;prefs.set('lw-theme',day?'light':'dark');switches();clickTone()};
 switches();
@@ -736,7 +738,7 @@ $('#up').onclick=()=>{clickTone();scrollTo({top:0,behavior:quiet?'auto':'smooth'
 document.addEventListener('visibilitychange',()=>{if(!audio)return;if(document.hidden)audio.suspend().catch(()=>{});else if(pad||fx)wake()});
 // Zielerfassung, dann perspektivisch beschleunigte Lichtspuren.
 const warp=$('#warp');let flight=0;
-function resetFlight(){cancelAnimationFrame(flight);departing=false;warp.hidden=true;$('.locked')?.classList.remove('locked')}
+function resetFlight(){cancelAnimationFrame(flight);if(departing)window.LerngalaxieWarpAudio?.stop();departing=false;warp.hidden=true;$('.locked')?.classList.remove('locked')}
 addEventListener('pageshow',e=>{if(e.persisted)resetFlight()});
 function launch(a,card=a){
  if(departing)return;departing=true;clickTone();
