@@ -30,7 +30,7 @@ svg{display:block;flex:none}
 .dusk{background:var(--sky) no-repeat center/100% 100%;transform:scaleX(-1);filter:hue-rotate(100deg) saturate(1.2);mask-image:linear-gradient(120deg,transparent 35%,#000 85%);-webkit-mask-image:linear-gradient(120deg,transparent 35%,#000 85%)}
 .atmos{background:radial-gradient(ellipse 42% 34% at 2% 91%,#ff662088,transparent 83%),radial-gradient(ellipse 56% 65% at 22% 93%,#7c29993b,transparent),linear-gradient(100deg,#03071a9c 5%,#080d2480 40%,transparent 65%)}
 .horizon{mask-image:linear-gradient(transparent 65%,#000 83%);-webkit-mask-image:linear-gradient(transparent 65%,#000 83%);background:linear-gradient(90deg,#41144d85,transparent 60%),var(--sky) center/100% 100%}
-.flare{background:radial-gradient(ellipse 25% 44% at 87.6% 85%,#ffa3396b,#f368151f 55%,transparent 90%),radial-gradient(ellipse 35% 22% at 10% 85%,#ff6e3c88,#9c217442 45%,transparent 87%);mix-blend-mode:screen}
+.flare{background:radial-gradient(ellipse 25% 44% at 87.6% 85%,#ffa339ba,#f3681535 55%,transparent 90%),radial-gradient(ellipse 35% 22% at 10% 85%,#ff6e3c88,#9c217442 45%,transparent 87%);mix-blend-mode:screen}
 #world,#flat,#stars{width:100%;height:100%}
 #stars{position:fixed;z-index:-1;height:100vh;opacity:.88}
 .mist{z-index:-2;background:radial-gradient(ellipse 60% 52% at -5% 68%,#64257066,transparent),radial-gradient(ellipse 22% 22% at 0% 82%,#ff70223d,transparent),radial-gradient(ellipse 40% 40% at 100% 34%,#00598055,transparent),linear-gradient(145deg,#160f2c,transparent 60%)}
@@ -198,16 +198,22 @@ footer{position:relative;margin-top:30px;min-height:250px;height:clamp(290px,25v
 @media(max-width:540px){#jump{font-size:.8rem}#portal .find .field{gap:5px}.copy:after{display:none}}
 
 
+#tabs .n{flex:none;display:inline-flex;align-items:center;justify-content:center;min-width:1.75em;height:1.5em;padding:0 .45em;border-radius:.75em;font-size:.76em;font-weight:700;font-variant-numeric:tabular-nums;line-height:1;background:#93ceff1f;color:#cfe3ff;border:1px solid #93ceff33;text-shadow:none}
+#tabs button.active .n{background:var(--cyan);color:#04121f;border-color:transparent;box-shadow:0 0 10px #4deeff66}
+.day #tabs .n{background:#e3eef9;color:#36506b;border-color:#c5d8ea}.day #tabs button.active .n{background:#0d8fb8;color:#fff}
+@media(max-width:1040px){#tabs .n{font-size:.72em}}
+@media(max-width:630px){#portal #tabs button{gap:5px;padding:0 2.5%}#tabs .n{font-size:.64em;padding:0 .3em;min-width:1.45em;height:1.45em}}
+.space-fade{position:absolute;left:0;right:0;bottom:0;height:24%;background:linear-gradient(transparent,var(--base));pointer-events:none;z-index:5}
 /* Sinkflug beim Scrollen: dezent und fast einfarbig – Wolkendecke, dann Wolkenlücke, zum Schluss zurück in die
    Grundfarbe, aus der unten die Neonstadt auftaucht (--f1/--f2 von 0 bis 1) */
 main{min-height:100vh}
-#descent{position:fixed;inset:0;z-index:-1;pointer-events:none;overflow:hidden;--f1:0;--f2:0;--d1:0;--d2:0;--show:0}
+#descent{position:fixed;inset:0;z-index:-1;pointer-events:none;overflow:hidden;--f1:0;--f2:0;--d1:0;--d2:0;--show:0;--active:0}
 #descent>div{position:absolute;inset:-4% 0;background-size:cover;background-repeat:no-repeat;will-change:opacity,transform}
 .d-f1,.d-f2{filter:saturate(.3) brightness(.7)}
 .d-f1{opacity:var(--f1);background-image:url(assets/flug-1.webp);background-position:38% 70%;transform:translateY(calc(var(--d1)*-3%)) scale(calc(1.05 - var(--d1)*.05))}
 .d-f2{opacity:var(--f2);background-image:url(assets/flug-2.webp);background-position:56% 60%;transform:translateY(calc(var(--d2)*-3%)) scale(calc(1.05 - var(--d2)*.05))}
 @media(max-width:900px){.d-f1{background-image:url(assets/flug-1-klein.webp)}.d-f2{background-image:url(assets/flug-2-klein.webp)}}
-#descent>.d-tint{inset:0;background:linear-gradient(var(--base) 0%,#0a1638e6 45%,#141a4ad9 100%);mix-blend-mode:normal;opacity:calc(1 - var(--show)*.45)}
+#descent>.d-tint{inset:0;background:linear-gradient(var(--base) 0%,#0a1638e6 45%,#141a4ad9 100%);mix-blend-mode:normal;opacity:calc(var(--active)*(1 - var(--show)*.45))}
 .day .d-f1,.day .d-f2{filter:saturate(.25) brightness(1.25)}
 .day #descent>.d-tint{background:linear-gradient(var(--base) 0%,#e9f2ffe0 50%,#dfe9fbd6 100%)}
 #descent>.d-end{inset:0;background:var(--base);opacity:var(--end,0)}
@@ -221,7 +227,7 @@ main{min-height:100vh}
 <div id="space" aria-hidden="true">
  <div class="sky"></div><div class="dusk"></div><div class="atmos"></div>
  <canvas id="flat"></canvas><canvas id="world"></canvas>
- <div class="flare"></div><div class="pass"></div><div id="vessel"></div>
+ <div class="flare"></div><div id="vessel" hidden></div><div class="space-fade"></div>
 </div>
 <canvas id="stars" aria-hidden="true"></canvas>
 <div id="descent" aria-hidden="true"><div class="d-f1"></div><div class="d-f2"></div><div class="d-tint"></div><div class="d-end"></div></div>
@@ -491,7 +497,8 @@ let panAt=-10000,sign=1,departing=false;
 function button(label,fn){const b=document.createElement('button');b.textContent=label;b.onclick=fn;return b}
 bereiche.forEach(([name,key],i)=>{
  const b=button(name,()=>{if(departing)return;clickTone();q.value='';sign=i>=selected?1:-1;selected=i;panAt=performance.now();render();document.querySelector('#portal nav').scrollIntoView({behavior:quiet?'auto':'smooth',block:'start'})});
- b.insertAdjacentHTML('afterbegin',icon(key));b.setAttribute('aria-controls','list');b.title=name+' · '+bereiche[i][2].length+' Angebote';nav.append(b);
+ b.insertAdjacentHTML('afterbegin',icon(key));b.setAttribute('aria-controls','list');const n=document.createElement('span');n.className='n';n.textContent=bereiche[i][2].length;n.setAttribute('aria-label',bereiche[i][2].length+' Angebote');b.append(n);
+ b.title=name+' · '+bereiche[i][2].length+' Angebote';nav.append(b);
 });
 function fold(s){return s.toLowerCase().replace(/oe/g,'ö').replace(/ae/g,'ä').replace(/ue/g,'ü').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/ß/g,'ss').replace(/[^a-z0-9]/g,' ')}
 function render(){
@@ -857,7 +864,7 @@ function descend(){
  descentRaf=0;
  const max=Math.max(1,document.documentElement.scrollHeight-innerHeight),p=Math.min(1,Math.max(0,scrollY/max));
  const st=descent.style,set=(k,v)=>st.setProperty(k,v.toFixed(3)),out=1-ease(.8,.97,p);
- const f1=ease(.05,.28,p)*(1-ease(.42,.62,p)),f2=ease(.42,.62,p)*out;set('--f1',f1);set('--f2',f2);set('--show',Math.max(f1,f2));set('--end',ease(.86,.99,p));
+ const f1=ease(.05,.28,p)*(1-ease(.42,.62,p)),f2=ease(.42,.62,p)*out;set('--f1',f1);set('--f2',f2);set('--show',Math.max(f1,f2));set('--end',ease(.86,.99,p));set('--active',ease(.03,.2,p));
  set('--d1',lin(.05,.62,p));set('--d2',lin(.42,1,p));
  stars.style.opacity=(.88*(1-ease(.05,.28,p))+.35*ease(.82,1,p)).toFixed(3);
 }
