@@ -20,7 +20,7 @@
   function fix(a) {
     var h = a && a.getAttribute && a.getAttribute("href");
     if (h == null || !HOME.test(h)) return;
-    var tab = MAP[(h.split("#")[1] || "")];
+    var tab = /^\/schreibwerkstatt(\/|$)/.test(location.pathname) ? "write" : MAP[(h.split("#")[1] || "")];
     a.setAttribute("href", "/academy/" + (tab ? "#" + tab : ""));
     a.setAttribute("data-warp-title", "Lerngalaxie Academy"); a.setAttribute("data-warp-ico", "🚀");
     if (a.title) a.title = swap(a.title);
@@ -256,7 +256,7 @@
   try {
     if (window.ACATrack || localStorage.getItem("lw-teacher") || !localStorage.getItem("aca-klasse") || !localStorage.getItem("aca-me")) return;
     if (/^\/academy\/(index\.html)?$/.test(location.pathname)) return; /* die Academy bindet es selbst ein */
-    var s = document.createElement("script"); s.src = "/academy/track.js?v=1"; s.defer = true;
+    var s = document.createElement("script"); s.src = "/academy/track.js?v=2"; s.defer = true;
     (document.head || document.documentElement).appendChild(s);
   } catch (e) {}
 })();

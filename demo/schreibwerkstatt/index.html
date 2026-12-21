@@ -206,6 +206,7 @@ button.lights{border:0;background:none;padding:2px;cursor:pointer;border-radius:
 <script src="/demo/lib/tools-config.js"></script>
 <script src="/demo/lib/qr.js"></script>
 <script src="/demo/lib/lw-kit.js?v=20261210"></script>
+<script src="/demo/academy/klassen.js?v=1"></script>
 <script>
 /* Notenvorschlag: immer Notenpunkte + Note (1–6 mit +/-), egal in welcher Form die KI ihn liefert */
 function gradeNP(g){if(!g)return null;const v=String(g.value??"").trim();
@@ -229,6 +230,32 @@ const isTeacher=()=>location.hash.startsWith("#lehrer");
 const paintWho=()=>{$("#who").textContent=isTeacher()?"🎒 Lernenden-Ansicht":"👩‍🏫 Lehrkraft";};
 $("#who").onclick=()=>{location.hash=isTeacher()?"":"lehrer";};
 addEventListener("hashchange",route);
+
+/* ===== Lerngalaxie Academy: Schreibaufträge pro Klasse =====
+   Ist eine Aufgabe einer Klasse zugeordnet, deren Name zu einer Klassen-Academy passt (academy/klassen.js, z. B. „GG26“),
+   erscheint sie dort im Reiter „✍️ Schreibaufträge“. Gespeichert wird die Liste im Apps Script als Academy-Einstellung
+   „sw-<Klassencode>“ (Aktion acaCfgSet, nur von entsperrten Lehrkraft-Geräten). Abgleich automatisch nach jeder Änderung. */
+const ACA_SYNC="sw-aca-sync", clsNorm=s=>String(s||"").toUpperCase().replace(/\s+/g,"");
+let acaT=0;const acaSyncSoon=()=>{clearTimeout(acaT);acaT=setTimeout(acaSync,700);};
+const acaEntry=m=>{let t=String(m.title||"Writing task"),s="";
+  do{s=JSON.stringify({c:m.code,t,ty:String(m.type||"").slice(0,40)||undefined,d:m.at||0,x:m.closed?1:undefined});t=t.slice(0,t.length-8);}while(s.length>195&&t.length>8);return s;};
+async function acaSync(){
+  let token="";try{token=localStorage.getItem("lw-teacher")||"";}catch(e){}
+  const KL=window.ACA_KLASSEN||{};if(!Object.keys(KL).length)return; /* DEMO: kein Passwort nötig */
+  const all=mine(),done=LW.load(ACA_SYNC,{}),next=Object.assign({},done);
+  for(const k of Object.keys(KL)){
+    const n=clsNorm(KL[k].name);
+    const list=all.filter(m=>m.cls&&clsNorm(m.cls)===n).sort((a,b)=>(b.at||0)-(a.at||0)).slice(0,80).map(acaEntry);
+    const sig=JSON.stringify(list);if(done[k]===sig)continue;
+    try{await LW.toolsRaw("acaCfgSet",{token,k:"sw-"+k,missionen:list},30000);next[k]=sig;}catch(e){}
+  }
+  LW.save(ACA_SYNC,next);
+}
+{const _save=LW.save;LW.save=(k,v)=>{_save(k,v);if(k===MINE||k===CLASSES)acaSyncSoon();};}
+/* Lernende, die aus ihrer Klassen-Academy kommen: kein Weg in die Lehrkraft-Ansicht, Vorname schon eingetragen */
+const ACA_STUDENT=/\/demo\/academy\//.test(document.referrer); /* DEMO: nur, wenn man aus der Demo-Academy kommt */
+const acaName=()=>{try{const m=JSON.parse(localStorage.getItem("aca-me")||"null");return m&&m.n||"";}catch(e){return "";}};
+const markDone=code=>{try{const o=LW.load("sw-done",{});o[code]=Date.now();LW.save("sw-done",o);}catch(e){}};
 
 /* ================= Vorlagen ================= */
 const TYPES={
@@ -328,6 +355,7 @@ function chooser(){
 }
 /* ================= Lehrkraft ================= */
 const mine=()=>LW.load(MINE,[]);
+const setClosedLocal=(code,v)=>{const all=mine(),it=all.find(x=>x.code===code);if(it&&!!it.closed!==!!v){if(v)it.closed=1;else delete it.closed;LW.save(MINE,all);}};
 function teacherHome(){
   const list=mine();
   app.innerHTML=`<h1>Schreibwerkstatt <span class="hand">mit KI-Feedback</span></h1>
@@ -560,14 +588,14 @@ function newForm(ed){
     const gb=$("#fGo"),lb=t=>{$(".lb",gb).innerHTML=t;};
     if(ed){gb.disabled=true;gb.classList.add("busy");lb('<i class="spin"></i>Wird gespeichert …');
       try{await LW.tools("update",{code:ed.code,secret:ed.m.secret,config});
-        const all=mine(),it=all.find(x=>x.code===ed.code);if(it){it.title=config.title;if(chosenCls)it.cls=chosenCls;else delete it.cls;LW.save(MINE,all);}
+        const all=mine(),it=all.find(x=>x.code===ed.code);if(it){it.title=config.title;it.type=config.type;if(chosenCls)it.cls=chosenCls;else delete it.cls;LW.save(MINE,all);}
         gb.classList.remove("busy");gb.classList.add("done");lb("✅ Gespeichert!");S.pop&&S.pop();await new Promise(r=>setTimeout(r,700));
         toast("💾 Aufgabe aktualisiert");location.hash="lehrer/"+ed.code;}
       catch(e){$("#fMsg").innerHTML='<p class="err">'+esc(e.message)+"</p>";gb.disabled=false;gb.classList.remove("busy");lb("💾 Änderungen speichern");}
       return;}
     gb.disabled=true;gb.classList.add("busy");lb('<i class="spin"></i>Aufgabe wird erstellt …');
     try{const j=await LW.tools("create",{kind:"write",config});
-      const list=mine();list.unshift({code:j.code,secret:j.secret,title:config.title,at:Date.now(),cls:chosenCls||undefined});LW.save(MINE,list.slice(0,120));
+      const list=mine();list.unshift({code:j.code,secret:j.secret,title:config.title,type:config.type,at:Date.now(),cls:chosenCls||undefined});LW.save(MINE,list.slice(0,120));
       if(chosenCls)activeClass=chosenCls;
       gb.classList.remove("busy");gb.classList.add("done");lb("✅ Fertig – Aufgabe ist erstellt!");S.jingle();await new Promise(r=>setTimeout(r,900));
       location.hash="lehrer/"+j.code;
@@ -596,7 +624,7 @@ async function teacherSession(code){
   $("#del").onclick=async()=>{if(!confirm("Aufgabe und alle Abgaben endgültig löschen?"))return;try{await LW.tools("remove",{code,secret:m.secret,all:true});}catch(e){}
     LW.save(MINE,mine().filter(x=>x.code!==code));location.hash="lehrer";};
   let closed=false;const paintCls=()=>$("#cls").textContent=closed?"🔓 Wieder öffnen":"🔒 Abgabe beenden";paintCls();
-  $("#cls").onclick=async()=>{closed=!closed;paintCls();try{await LW.tools("update",{code,secret:m.secret,config:{closed}});toast(closed?"Keine neuen Abgaben mehr":"Abgabe wieder offen");}catch(e){toast(e.message);}};
+  $("#cls").onclick=async()=>{closed=!closed;paintCls();setClosedLocal(code,closed);try{await LW.tools("update",{code,secret:m.secret,config:{closed}});toast(closed?"Keine neuen Abgaben mehr":"Abgabe wieder offen");}catch(e){toast(e.message);}};
   let known=0,aiUp=0,lastEs=[],lastCfg={};gradesAll=false;gradesShown.clear();critsAll=false;critsShown.clear();
   const paintSubs=()=>{const open=new Set([...document.querySelectorAll("#subs details[open]")].map(d=>d.dataset.id));
     $("#subs").innerHTML=lastEs.length?lastEs.map(e=>subCard(e,open.has(e.id))).join(""):'<p class="muted">Noch keine Abgaben. Die Liste aktualisiert sich von selbst.</p>';
@@ -622,7 +650,7 @@ async function teacherSession(code){
   let busy=false,fails=0,loaded=false;const me=poll=Symbol();
   const load=async()=>{
     if(busy)return;busy=true;
-    try{const j=await LW.tools("list",{code,secret:m.secret},60000);if(poll!==me)return;fails=0;loaded=true;closed=!!j.config.closed;paintCls();
+    try{const j=await LW.tools("list",{code,secret:m.secret},60000);if(poll!==me)return;fails=0;loaded=true;closed=!!j.config.closed;paintCls();setClosedLocal(code,closed);
       if(!aiUp&&LW.aiSys){aiUp=1;LW.aiSys().then(a=>{if(JSON.stringify(a)!==JSON.stringify(j.config.aiSys||null))return LW.tools("update",{code,secret:m.secret,config:{aiSys:a}});}).catch(()=>{});}
       const es=j.entries.sort((a,b)=>a.name.localeCompare(b.name,"de"));
       if(es.length>known&&known)S.pop();known=es.length;
@@ -764,8 +792,8 @@ function studentStart(msg){
   app.innerHTML=`<h1>The Writing Workshop <span class="hand">get feedback!</span></h1>
   <p class="lede">Type your text or take a photo of your handwritten text – you'll get personal feedback in a few seconds.</p>
   ${msg?`<p class="err">${esc(msg)}</p>`:""}
-  <div class="lw-tnote" style="margin:14px 0;padding:12px 16px;border-radius:14px;background:rgba(255,255,255,.92);color:#1b2638;font:15px/1.5 system-ui,-apple-system,sans-serif;display:flex;gap:12px;align-items:center;flex-wrap:wrap"><span style="font-size:26px">👩‍🏫</span><span style="flex:1;min-width:220px"><b>Sie sind Lehrkraft?</b> Den Code bekommen die Lernenden von Ihnen: Sie legen in der <b>Lehrkraft-Ansicht</b> eine Aufgabe an – dann erscheinen Code und QR-Code zum Zeigen am Beamer.</span><a href="#lehrer" style="background:#1b2638;color:#fff;text-decoration:none;font-weight:800;padding:10px 16px;border-radius:12px">Zur Lehrkraft-Ansicht →</a></div><div class="sheet"><div class="row"><div><label>Code from your teacher</label><input id="cCode" value="${esc(pre||(d&&d.code)||"")}" maxlength="6" style="text-transform:uppercase;font-size:24px;letter-spacing:.15em;font-weight:800" autocomplete="off"></div>
-  <div><label>Your first name</label><input id="cName" value="${esc((d&&d.name)||"")}" maxlength="40" autocomplete="off"></div></div>
+  ${ACA_STUDENT?"":`<div class="lw-tnote" style="margin:14px 0;padding:12px 16px;border-radius:14px;background:rgba(255,255,255,.92);color:#1b2638;font:15px/1.5 system-ui,-apple-system,sans-serif;display:flex;gap:12px;align-items:center;flex-wrap:wrap"><span style="font-size:26px">👩‍🏫</span><span style="flex:1;min-width:220px"><b>Sie sind Lehrkraft?</b> Den Code bekommen die Lernenden von Ihnen: Sie legen in der <b>Lehrkraft-Ansicht</b> eine Aufgabe an – dann erscheinen Code und QR-Code zum Zeigen am Beamer.</span><a href="#lehrer" style="background:#1b2638;color:#fff;text-decoration:none;font-weight:800;padding:10px 16px;border-radius:12px">Zur Lehrkraft-Ansicht →</a></div>`}<div class="sheet"><div class="row"><div><label>Code from your teacher</label><input id="cCode" value="${esc(pre||(d&&d.code)||"")}" maxlength="6" style="text-transform:uppercase;font-size:24px;letter-spacing:.15em;font-weight:800" autocomplete="off"></div>
+  <div><label>Your first name</label><input id="cName" value="${esc((d&&d.name)||(ACA_STUDENT?acaName():""))}" maxlength="40" autocomplete="off"></div></div>
   <div class="btns"><button class="btn" id="cGo">Let's write ✍️</button></div><div id="cMsg"></div></div>`;
   $("#cGo").onclick=async()=>{const code=$("#cCode").value.trim().toUpperCase(),name=$("#cName").value.trim();
     if(!code||!name){$("#cMsg").innerHTML='<p class="err">Please enter the code and your name.</p>';return;}
@@ -812,7 +840,7 @@ function writeView(){
     $("#wGo").disabled=true;$("#wMsg").innerHTML=working("Your teacher's assistant is reading …");$("#wMsg").scrollIntoView({behavior:"smooth",block:"center"});
     try{const j=await LW.tools("feedback",{code:d.code,text},120000);
       const x=LW.load(DRAFT,{});x.text=text;x.lastText=text;x.last=j.feedback;x.attempts.push({at:Date.now(),words:j.feedback.words});LW.save(DRAFT,x);
-      await LW.tools("submit",{code:d.code,id:x.id,name:x.name,data:{text,words:j.feedback.words,feedback:j.feedback,attempts:x.attempts,handwritten:!!imgs.length||undefined}}).catch(()=>{});
+      await LW.tools("submit",{code:d.code,id:x.id,name:x.name,data:{text,words:j.feedback.words,feedback:j.feedback,attempts:x.attempts,handwritten:!!imgs.length||undefined}}).then(()=>markDone(d.code)).catch(()=>{});
       const reds=(j.feedback.criteria||[]).filter(c=>c.status==="red").length;reds?S.pop():S.fanfare();
       writeView();$("#fbArea").scrollIntoView({behavior:"smooth"});
     }catch(e){$("#wMsg").innerHTML='<p class="err">'+esc(e.message)+"</p>";$("#wGo").disabled=false;}};
@@ -820,9 +848,9 @@ function writeView(){
 
 function route(){
   poll=null;clearTimeout(pollT);paintWho();
-  if(isTeacher()){$("#who").hidden=false;document.documentElement.lang="de";const hp=location.hash.split("/"),code=hp[1];return code?(hp[2]==="bearbeiten"?editTask(code):teacherSession(code)):teacherHome();}
+  if(isTeacher()){$("#who").hidden=false;acaSyncSoon();document.documentElement.lang="de";const hp=location.hash.split("/"),code=hp[1];return code?(hp[2]==="bearbeiten"?editTask(code):teacherSession(code)):teacherHome();}
   document.documentElement.lang="en";
-  if(location.hash==="#schueler"||new URLSearchParams(location.search).get("code")||LW.load(DRAFT,null)){$("#who").hidden=false;return studentStart();}
+  if(location.hash==="#schueler"||new URLSearchParams(location.search).get("code")||LW.load(DRAFT,null)){$("#who").hidden=ACA_STUDENT;return studentStart();}
   $("#who").hidden=true;document.documentElement.lang="de";chooser();
 }
 route();
