@@ -42,6 +42,25 @@
   var FONT_T = "600 clamp(28px,5vw,46px)/1.15 Georgia,'Times New Roman',serif";
   var FONT_L = "600 15px/1.2 system-ui,'Segoe UI',Roboto,Arial,sans-serif";
   var DEMO = /^\/demo(\/|$)/;
+  /* Rückkehrton (MP3) für Sprünge aus einem Raum zurück zur Lerngalaxie. Der kleine Player wird nachgeladen;
+     die Tondaten werden bei aktiven Effekten vorab geholt. Fehlt etwas, bleibt es still – die Navigation läuft immer. */
+  var sfxOn = function () { try { return localStorage.getItem("lw-sfx") !== "0"; } catch (e) { return true; } };
+  if (!window.LerngalaxieWarpAudio && !calm) {
+    var ps = D.createElement("script"); ps.src = "/assets/warp/warp-audio.js?v=1";
+    ps.onload = function () { if (sfxOn() && !window.__lwOwnSound) window.LerngalaxieWarpAudio.preload(); };
+    (D.head || H).appendChild(ps);
+  }
+  var warpAc = null;
+  function sample(key) {
+    var P = window.LerngalaxieWarpAudio; if (!P) return false;
+    try {
+      if (!sfxOn()) return true;
+      var AC = window.AudioContext || window.webkitAudioContext; if (!AC) return true;
+      warpAc = warpAc || new AC();
+      P.play(key, warpAc, true);
+    } catch (e) {}
+    return true;
+  }
 
   /* ---------- gemeinsames Aussehen ----------
      Alle Bewegungen laufen als CSS-Animationen (transform/opacity) – die erledigt die Grafikkarte,
@@ -146,12 +165,12 @@
     void o.offsetWidth;
     v.bg.style.transform = "scale(1)";
     v.lab.style.opacity = "1"; v.lab.style.transform = "scale(1)";
-    if (!window.__lwOwnSound) whoosh();
+    if (!window.__lwOwnSound) { if (!(isGalaxy(u) && !isGalaxy(location) && sample("rueckkehr"))) whoosh(); }
     /* sobald alles bedeckt ist, die alte Seite nicht mehr zeichnen lassen (spart Rechenzeit) */
     setTimeout(function () { if (D.body) Array.prototype.forEach.call(D.body.children, function (el) { if (el !== o) el.style.visibility = "hidden"; }); }, 1050);
     setTimeout(function () { location.href = u.href; }, 2000);
     addEventListener("pageshow", function (e) {
-      if (!e.persisted) return; leaving = false; if (o.parentNode) o.parentNode.removeChild(o);
+      if (!e.persisted) return; leaving = false; if (window.LerngalaxieWarpAudio) window.LerngalaxieWarpAudio.stop(); if (o.parentNode) o.parentNode.removeChild(o);
       if (D.body) Array.prototype.forEach.call(D.body.children, function (el) { el.style.visibility = ""; });
     });
   }
