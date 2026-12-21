@@ -1,0 +1,992 @@
+<!DOCTYPE html>
+<html lang="de">
+<head><script src="/lib/lw-gate.js?v=2" data-mode="all"></script><script>window.__lwOwnSound=true;</script><script src="/warp-in.js?v=6"></script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<script>try{document.documentElement.dataset.theme=localStorage.getItem("lw-theme")==="light"?"light":"dark"}catch(e){document.documentElement.dataset.theme="dark"}</script>
+<title>Mr. Jaeger's Lerngalaxie</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Orbitron:wght@700;800&family=Rajdhani:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: edel, ruhig, aber einladend – ein Lehrerzimmer mit Humor
+   IDEA: eine kleine Lernwelt – ein Planet, um den Schlüssel, Buch, Zahnrad und Sterne kreisen
+   PICTURE: Bronze-Planet mit Umlaufbahnen im Kopfbereich, sanft drehend
+   COLOUR/TYPE: Nachtblau + Bronze, je Kachel ein heller Pastellton; Fraunces (weich) + Nunito Sans
+   LAYOUT: blauer Kopf, Reiter als Pillen, Kacheln im Raster */
+:root{color-scheme:light dark;
+  --bg:light-dark(#f6f2ea,#0c1626);--card:light-dark(#ffffff,#14233a);--ink:light-dark(#14223a,#eef1f6);
+  --mut:light-dark(#5c6676,#a9b4c4);--line:light-dark(#e6dfd2,#22344f);--chip:light-dark(#f3eee5,#1b2d48);
+  --navy:#0f1d33;--navy2:#1a2f4f;--bronze:#b9874f;--bronze2:#d8ad74;--bronze3:#f1d9b0}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{background:var(--bg)}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Nunito Sans",system-ui,sans-serif;overflow-x:clip}
+.wrap{max-width:1200px;margin:0 auto;padding:0 max(4vw,16px)}
+header{position:relative;overflow:hidden;color:#fff;padding:44px 0 96px;
+  background:radial-gradient(700px 380px at 80% 20%,rgba(216,173,116,.22),transparent 65%),
+             linear-gradient(165deg,var(--navy2),var(--navy) 75%)}
+header::after{content:"";position:absolute;left:0;right:0;bottom:0;height:120px;background:linear-gradient(rgba(15,29,51,0),#0f1d33);pointer-events:none}
+.sky{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.sky i{position:absolute;border-radius:50%;background:#f6e7cc;opacity:.7;animation:tw var(--d,3s) ease-in-out infinite;animation-delay:var(--dl,0s)}
+.sky i.b{box-shadow:0 0 6px 1px rgba(241,217,176,.7)}
+.shoot{position:absolute;width:140px;height:2px;border-radius:2px;background:linear-gradient(90deg,#f6e7cc,rgba(241,217,176,0));opacity:0;transform:rotate(-24deg);animation:shoot 9s ease-in infinite}
+.shoot::after{content:"";position:absolute;left:-2px;top:-2px;width:6px;height:6px;border-radius:50%;background:#fff;box-shadow:0 0 10px 3px rgba(241,217,176,.9)}
+.shoot.s2{animation-delay:4.2s;animation-duration:11s}.shoot.s3{animation-delay:7.5s;animation-duration:13s}
+@keyframes shoot{0%{opacity:0;translate:0 0}2%{opacity:1}9%{opacity:0;translate:-420px 190px}100%{opacity:0;translate:-420px 190px}}
+.rocket{position:absolute;bottom:62px;left:-60px;font-size:26px;animation:fly 24s linear infinite;animation-delay:3s;filter:drop-shadow(0 0 8px rgba(241,217,176,.6))}
+@keyframes fly{0%{translate:0 0;rotate:40deg;opacity:0}2%{opacity:1}22%{translate:calc(100vw + 120px) -90px;rotate:50deg;opacity:1}23%,100%{opacity:0;translate:calc(100vw + 120px) -90px}}
+.nebula{position:absolute;width:520px;height:520px;right:-120px;top:-160px;border-radius:50%;background:radial-gradient(circle at 40% 40%,rgba(216,173,116,.22),rgba(120,150,230,.12) 45%,transparent 70%);filter:blur(10px);animation:drift 18s ease-in-out infinite alternate}
+@keyframes drift{to{translate:-60px 40px;scale:1.12}}
+.hero{position:relative;z-index:2;display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);align-items:center;gap:28px}
+.hero>div:first-child{position:relative;z-index:2}
+.hello{display:inline-flex;align-items:center;gap:8px;font-weight:700;font-size:15px;color:var(--bronze3);background:rgba(216,173,116,.14);border:1px solid rgba(216,173,116,.35);border-radius:99px;padding:6px 14px;margin:0 0 16px}
+.hello i{font-style:normal;display:inline-block;animation:wave 2.6s ease-in-out infinite;transform-origin:70% 70%}
+@keyframes wave{0%,60%,100%{transform:rotate(0)}10%,30%{transform:rotate(16deg)}20%,40%{transform:rotate(-8deg)}}
+h1{font:600 clamp(40px,6.4vw,72px)/1.02 Fraunces,Georgia,serif;font-variation-settings:"SOFT" 100;margin:0 0 14px;letter-spacing:-.01em;text-wrap:balance}
+h1 em{font-style:italic;background:linear-gradient(100deg,var(--bronze) 0%,var(--bronze2) 30%,#fff3dc 45%,var(--bronze2) 60%,var(--bronze) 100%) 0 0/250% 100%;animation:shimmer 6s ease-in-out infinite;-webkit-background-clip:text;background-clip:text;color:transparent}
+@keyframes shimmer{0%,100%{background-position:100% 0}50%{background-position:0 0}}
+.academy-cta{display:inline-flex;align-items:center;gap:9px;margin-top:16px;padding:9px 18px 9px 14px;border-radius:99px;background:#f7efe2;color:#14223a;border:1px solid rgba(216,173,116,.7);font:700 15px/1.2 "Nunito Sans",sans-serif;text-decoration:none;box-shadow:0 4px 14px rgba(0,0,0,.18);transition:transform .15s ease,background .15s ease,box-shadow .15s ease}
+.academy-cta small{font-weight:600;font-size:13.5px;color:#7a5a34}
+.academy-cta .arr{color:#b5854b;transition:transform .15s ease}
+.academy-cta:hover{background:#fffaf2;transform:translateY(-1px);box-shadow:0 6px 18px rgba(0,0,0,.24)}
+.academy-cta:hover .arr{transform:translateX(3px)}
+.academy-cta:focus-visible{outline:none;box-shadow:0 0 0 4px rgba(216,173,116,.45)}
+.academy-cta small{white-space:nowrap}
+@media(max-width:600px){.academy-cta{gap:6px;padding:8px 13px 8px 11px;font-size:13.5px}.academy-cta small{font-size:12px}}
+.sub{margin:0 0 22px;font-size:18px;color:#c7d1df;max-width:34em}
+.search{position:relative;display:block;width:min(100%,400px)}
+.search input{width:100%;font:16px "Nunito Sans",sans-serif;padding:13px 44px 13px 46px;border-radius:99px;border:1.5px solid rgba(216,173,116,.45);background:rgba(255,255,255,.07);color:#fff;min-height:50px}
+.search input::-webkit-search-cancel-button{display:none}
+.search input::placeholder{color:rgba(255,255,255,.65)}
+.search input:focus{background:#fff;color:#14223a;outline:none;border-color:var(--bronze2);box-shadow:0 0 0 4px rgba(216,173,116,.3)}
+.search svg{position:absolute;left:16px;top:50%;transform:translateY(-50%);width:20px;height:20px;pointer-events:none;stroke:var(--bronze3)}
+.search input:focus~svg{stroke:var(--bronze)}
+.search .q-clear{position:absolute;right:8px;top:50%;transform:translateY(-50%);width:34px;height:34px;border:0;border-radius:50%;background:rgba(216,173,116,.24);color:#fff;font:800 16px/1 "Nunito Sans",sans-serif;cursor:pointer;display:grid;place-items:center}
+.search .q-clear[hidden]{display:none}
+.search input:focus~.q-clear{background:rgba(20,34,58,.12);color:#14223a}
+.q-status{margin:10px 0 0;min-height:0;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.q-status[hidden]{display:none}
+.q-jump{border:1px solid rgba(216,173,116,.55);background:rgba(216,173,116,.2);color:var(--bronze3);border-radius:99px;padding:6px 14px;font:700 14px "Nunito Sans",sans-serif;cursor:pointer}
+.q-jump:hover{background:rgba(216,173,116,.34);color:#fff}
+.intro-row{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:0 0 20px}
+.intro-row .intro{margin:0}
+.search-back{border:1px solid rgba(216,173,116,.45);background:rgba(255,255,255,.08);color:var(--bronze3);border-radius:99px;padding:7px 14px;font:700 14px "Nunito Sans",sans-serif;cursor:pointer}
+.search-back:hover{background:rgba(216,173,116,.24);color:#fff}
+.world{width:100%;max-width:420px;justify-self:end;aspect-ratio:1}
+.world svg{width:100%;height:100%;overflow:visible;transition:transform .6s cubic-bezier(.2,.7,.3,1)}
+.bands{animation:bands 14s linear infinite}@keyframes bands{to{transform:translateX(-160px)}}
+.halo{transform-origin:200px 200px;animation:pulse 5s ease-in-out infinite}@keyframes pulse{50%{opacity:.55;transform:scale(1.07)}}
+.moon{transform-origin:200px 200px;animation:spin 12s linear infinite}
+.ringdash{animation:dash 30s linear infinite}@keyframes dash{to{stroke-dashoffset:-180}}
+.float{animation:bob 6s ease-in-out infinite}@keyframes bob{50%{transform:translateY(-8px)}}
+.orbit{transform-origin:200px 200px;animation:spin 60s linear infinite}
+.orbit.b{animation-duration:90s;animation-direction:reverse}
+.orbit .up{transform-box:fill-box;transform-origin:center;animation:spin 60s linear infinite reverse}
+.orbit.b .up{animation:spin 90s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.twinkle{animation:tw 3s ease-in-out infinite}.twinkle:nth-child(2n){animation-delay:1.4s}
+@keyframes tw{50%{opacity:.25}}
+.tabbar{position:relative;z-index:2;margin-top:-50px}
+.tabs{display:grid;grid-template-columns:repeat(3,1fr);justify-content:space-between;gap:4px;background:var(--card);border:1px solid var(--line);border-radius:30px;padding:7px;box-shadow:0 18px 40px -16px rgba(15,29,51,.45)}
+
+.tabs::-webkit-scrollbar{display:none}
+.tabs button{flex:1 1 auto;display:flex;align-items:center;justify-content:center;gap:8px;font:700 15px "Nunito Sans",sans-serif;border:0;background:transparent;color:var(--mut);border-radius:99px;padding:10px 8px;min-height:50px;cursor:pointer;white-space:nowrap;transition:background .2s,color .2s}
+.tabs button:hover{background:var(--chip);color:var(--ink)}
+.tabs button[aria-selected=true]{background:var(--navy);color:#fff;box-shadow:inset 0 0 0 1.5px var(--bronze)}
+.tabs .n{flex:0 0 auto;display:inline-flex;align-items:center;justify-content:center;box-sizing:border-box;min-width:28px;height:22px;padding:0 7px;border-radius:11px;font:800 13px/1 "Nunito Sans",sans-serif;font-variant-numeric:tabular-nums;letter-spacing:0;background:var(--chip);color:var(--mut)}
+.tabs button[aria-selected=true] .n{background:var(--bronze2);color:var(--navy)}
+#panels{padding-top:34px;padding-bottom:48px}
+.panel[hidden]{display:none}
+.panel.in .intro,.panel.in .intro-row,.panel.in .card{animation:rise .55s cubic-bezier(.2,.7,.3,1) both;animation-delay:calc(var(--i,0)*55ms)}
+@keyframes rise{from{opacity:0;transform:translateY(18px) scale(.97)}}
+.tabs button[aria-selected=true] .n{animation:pop .4s}@keyframes pop{50%{transform:scale(1.35)}}
+.intro{display:flex;align-items:center;gap:12px;color:var(--mut);margin:0 0 20px;font-size:17px}
+.intro::before{content:"";flex:none;width:22px;height:22px;background:no-repeat center/contain url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='%23b9874f' d='M12 1.5l2.6 7.9 7.9 2.6-7.9 2.6L12 22.5l-2.6-7.9L1.5 12l7.9-2.6z'/%3E%3C/svg%3E")}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,270px),1fr));gap:20px}
+.card{position:relative;display:flex;flex-direction:column;gap:14px;background:var(--card);color:var(--ink);text-decoration:none;border-radius:18px;padding:20px;border:1px solid var(--line);transition:transform .2s,box-shadow .2s,border-color .2s}
+.card:hover{transform:translateY(-5px);border-color:var(--bronze2);box-shadow:0 22px 36px -20px rgba(15,29,51,.5)}
+.card:has(.card-link:focus-visible){outline:3px solid var(--bronze);outline-offset:3px}
+.card-link{color:inherit;text-decoration:none}
+.card-link::before{content:"";position:absolute;inset:0;border-radius:inherit;z-index:1}
+.card-link:focus-visible{outline:none}
+.top{display:flex;align-items:center;gap:14px}
+.ico{flex:none;width:58px;height:58px;border-radius:50%;display:grid;place-items:center;font-size:28px;background:var(--t);box-shadow:0 0 0 2px var(--card),0 0 0 3.5px var(--bronze2);transition:transform .3s}
+.ico img.ico-img{width:100%;height:100%;object-fit:cover;border-radius:24%;display:block}
+.ico{position:relative}
+.ico::before,.ico::after{content:"✦";position:absolute;color:var(--bronze);font-size:13px;opacity:0;transform:scale(.3);transition:.35s cubic-bezier(.3,1.6,.5,1)}
+.ico::before{top:-6px;right:-6px}.ico::after{bottom:-2px;left:-8px;font-size:10px;transition-delay:.08s}
+.card:hover .ico::before,.card:hover .ico::after{opacity:1;transform:scale(1) rotate(25deg)}
+.card:hover .ico{transform:rotate(-10deg) scale(1.08)}
+.card::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;background:radial-gradient(300px circle at var(--mx,50%) var(--my,0%),rgba(216,173,116,.16),transparent 45%);opacity:0;transition:opacity .25s}
+.card:hover::after{opacity:1}
+.card h3{margin:0;font:600 21px/1.18 Fraunces,Georgia,serif;font-variation-settings:"SOFT" 100}
+.card .sec{display:block;font-size:13px;font-weight:700;color:var(--bronze);margin-bottom:2px}
+.tags{display:flex;flex-wrap:wrap;gap:6px}
+.tags span{font-size:13.5px;font-weight:600;background:var(--chip);color:var(--mut);border-radius:99px;padding:3px 11px;line-height:1.45}
+.tags span.ki{background:light-dark(#e3f3ec,#173a33);color:light-dark(#1d6b4c,#8fdcbc)}
+.go{margin-top:auto;align-self:flex-start;display:inline-flex;align-items:center;gap:8px;font-weight:800;font-size:15px;color:#fff;background:var(--navy);border-radius:99px;padding:8px 16px 8px 18px;transition:background .2s,color .2s}
+:root .go{box-shadow:inset 0 0 0 1px light-dark(transparent,#2c4468)}
+.go::after{content:"→";color:var(--bronze2);transition:transform .2s,color .2s}
+.card:hover .go{background:var(--bronze);color:#fff}
+.card:hover .go::after{transform:translateX(4px);color:#fff}
+.empty{color:var(--mut);font-size:17px}
+footer{color:var(--mut);font-size:14px;padding-bottom:40px}
+footer p{margin:0;padding-top:20px;border-top:1px solid var(--line);display:flex;flex-wrap:wrap;gap:6px 18px;justify-content:space-between}
+.ufo{position:absolute;top:3%;left:0;width:96px;pointer-events:auto;cursor:pointer;animation:ufo 32s linear infinite;animation-delay:6s;opacity:0}
+.ufo svg{display:block;width:100%;overflow:visible;animation:wob 1.6s ease-in-out infinite}
+.ufo .beam{transform-origin:48px 30px;animation:beam 2.2s ease-in-out infinite}
+.ufo .lt{animation:blink 1s steps(2) infinite}.ufo .lt:nth-of-type(2n){animation-delay:.5s}
+.ufo.zip{animation:zip 1s cubic-bezier(.6,0,.9,.3) forwards!important}
+@keyframes ufo{0%{opacity:0;translate:-120px 0}2%{opacity:1}12%{translate:44vw 30px}18%{translate:44vw 30px}30%{translate:62vw -10px;opacity:1}32%,100%{translate:110vw 30px;opacity:0}}
+@keyframes wob{50%{transform:translateY(-6px) rotate(-4deg)}}
+@keyframes beam{0%,100%{opacity:0;transform:scaleY(.4)}40%,60%{opacity:.55;transform:scaleY(1)}}
+@keyframes blink{50%{opacity:.25}}
+@keyframes zip{to{translate:120vw -260px;scale:.2;opacity:0}}
+.astro{position:absolute;bottom:22%;left:-60px;font-size:34px;animation:astro 46s linear infinite;animation-delay:14s;opacity:0}
+@keyframes astro{0%{opacity:0;translate:0 0;rotate:0deg}3%{opacity:.95}45%{translate:55vw -60px;rotate:200deg;opacity:.95}50%,100%{opacity:0;translate:62vw -70px;rotate:230deg}}
+.sat{position:absolute;top:6%;right:-50px;font-size:24px;animation:sat 38s linear infinite;animation-delay:20s;opacity:0}
+@keyframes sat{0%{opacity:0;translate:0 0}3%{opacity:.85}35%{translate:-70vw 50px;opacity:.85}38%,100%{opacity:0;translate:-78vw 56px}}
+.peek{animation:peek 14s ease-in-out infinite;animation-delay:3s}
+@keyframes peek{0%,30%,100%{transform:translate(0,0)}36%,62%{transform:translate(-14px,-34px)}}
+.peek .hand{transform-box:fill-box;transform-origin:50% 100%;animation:hand 14s ease-in-out infinite;animation-delay:3s}
+@keyframes hand{0%,38%,60%,100%{rotate:0deg}42%,50%{rotate:-30deg}46%,54%{rotate:25deg}}
+.sound{position:absolute;top:14px;right:max(4vw,16px);z-index:3;display:flex;gap:8px}
+.sound button{display:flex;align-items:center;gap:7px;font:700 14px "Nunito Sans",sans-serif;color:var(--bronze3);background:rgba(15,29,51,.55);border:1px solid rgba(216,173,116,.4);border-radius:99px;padding:8px 14px;min-height:40px;cursor:pointer;backdrop-filter:blur(6px);transition:background .2s,color .2s}
+.sound button:hover{background:rgba(216,173,116,.2)}
+.sound button[aria-pressed=true]{background:var(--bronze2);color:var(--navy);border-color:var(--bronze2)}
+.sound .eq{display:inline-flex;gap:2px;align-items:flex-end;height:14px}
+.sound .eq b{width:3px;height:30%;background:currentColor;border-radius:2px}
+.sound [aria-pressed=true] .eq b{animation:eq .9s ease-in-out infinite}.sound .eq b:nth-child(2){animation-delay:.2s!important}.sound .eq b:nth-child(3){animation-delay:.4s!important}
+@keyframes eq{50%{height:100%}}
+#warp{position:fixed;inset:0;z-index:50;pointer-events:none;visibility:hidden;background:radial-gradient(circle at var(--wx,50%) var(--wy,50%),#1a2f4f,#060d18 70%);clip-path:circle(0 at var(--wx,50%) var(--wy,50%))}
+#warp.on{visibility:visible;pointer-events:auto}
+#warp canvas{position:absolute;inset:0;width:100%;height:100%}
+#warp .dest{position:absolute;inset:0;display:grid;place-content:center;justify-items:center;gap:14px;text-align:center;color:#fff;padding:20px}
+#warp .big{width:120px;height:120px;border-radius:50%;display:grid;place-items:center;font-size:60px;background:radial-gradient(circle at 35% 30%,#fff7e6,var(--bronze2) 60%,var(--bronze));box-shadow:0 0 60px 10px rgba(216,173,116,.45)}
+#warp .lab{font:600 15px "Nunito Sans",sans-serif;color:var(--bronze3);letter-spacing:.02em}
+#warp .ttl{font:600 clamp(28px,5vw,46px)/1.1 Fraunces,Georgia,serif;font-variation-settings:"SOFT" 100;max-width:16em;text-wrap:balance}
+#warp.wgo{animation:wIn .9s cubic-bezier(.6,0,.4,1) forwards}
+#warp.wgo .big{animation:bigIn 1.6s cubic-bezier(.2,.8,.3,1) both .25s}
+#warp.wgo .dest{animation:dOut .5s ease-in forwards 1.35s}
+#warp.wgo .lab,#warp.wgo .ttl{animation:txtIn .9s ease-out both .6s}
+#warp.wback .dest{animation:txtIn .5s ease-out both}
+#warp.wback.seam .dest{animation:none}
+@keyframes dOut{to{opacity:0;transform:scale(1.25)}}
+#warp.wback{animation:wOut 1.5s cubic-bezier(.65,0,.35,1) forwards .7s;clip-path:circle(150% at 50% 50%)}
+@keyframes wIn{to{clip-path:circle(150% at var(--wx,50%) var(--wy,50%))}}
+@keyframes wOut{from{clip-path:circle(150% at 50% 50%)}to{clip-path:circle(0 at 50% 50%)}}
+@keyframes bigIn{from{transform:scale(.2) rotate(-40deg);opacity:0}70%{transform:scale(1.12) rotate(6deg);opacity:1}to{transform:scale(1)}}
+@keyframes txtIn{from{opacity:0;transform:translateY(14px)}}
+@media(max-width:760px){.hero{grid-template-columns:1fr;gap:14px}.world{order:-1;max-width:190px;justify-self:center;margin:0 auto -4px}}
+@media(max-width:600px){header{padding:64px 0 82px}.sound{left:max(4vw,16px);right:auto}.sound button{font-size:13px;padding:7px 11px}.ufo{width:64px;top:2%}.rocket,.astro{display:none}.world{max-width:165px}.sub{font-size:16.5px}.search{width:100%}.tabs{display:grid;grid-template-columns:repeat(2,1fr);gap:4px;border-radius:24px;padding:6px}.tabs button{padding:8px 8px;font-size:13.5px;white-space:nowrap;min-height:44px;border-radius:99px;gap:6px}}
+@media(prefers-reduced-motion:reduce){.orbit,.orbit .up,.twinkle,.hello i,.sky i,.shoot,.rocket,.nebula,h1 em,.bands,.halo,.moon,.ringdash,.float,.panel.in .intro,.panel.in .intro-row,.panel.in .card,.ufo,.ufo svg,.astro,.sat,.peek,.peek .hand,.sound .eq b{animation:none!important}.shoot,.rocket,.ufo,.astro,.sat{display:none}.card,.ico,.go,.go::after{transition:none}}
+
+/* ===== Weltall unter dem Kopf: Sterne, Nebel je Reiter, Planeten mit Parallax ===== */
+html,body{background:#0f1d33}
+body{position:relative}
+.cosmos{position:absolute;left:0;right:0;bottom:0;top:0;z-index:0;pointer-events:none;overflow:hidden;
+  background:linear-gradient(180deg,#0f1d33 0,#0f1d33 260px,#14294d 100%)}
+.cosmos .neb{position:absolute;inset:0;opacity:0;transition:opacity 1.2s ease}
+.cosmos .neb.on{opacity:1}
+.neb.escape{background:radial-gradient(700px 420px at 12% 18%,rgba(255,110,120,.16),transparent 65%),radial-gradient(600px 380px at 90% 60%,rgba(255,150,90,.10),transparent 65%)}
+.neb.grammatik{background:radial-gradient(700px 420px at 85% 15%,rgba(90,160,255,.18),transparent 65%),radial-gradient(600px 400px at 10% 70%,rgba(80,210,230,.10),transparent 65%)}
+.neb.englisch{background:radial-gradient(700px 420px at 15% 20%,rgba(170,110,255,.18),transparent 65%),radial-gradient(600px 400px at 88% 75%,rgba(255,120,200,.10),transparent 65%)}
+.neb.kollegium{background:radial-gradient(700px 420px at 80% 20%,rgba(255,200,110,.16),transparent 65%),radial-gradient(600px 400px at 12% 75%,rgba(216,173,116,.10),transparent 65%)}
+.neb.sonstiges{background:radial-gradient(700px 420px at 20% 20%,rgba(80,220,180,.15),transparent 65%),radial-gradient(600px 400px at 85% 70%,rgba(120,170,255,.10),transparent 65%)}
+.neb.academies{background:radial-gradient(700px 420px at 75% 20%,rgba(255,196,110,.16),transparent 65%),radial-gradient(600px 400px at 15% 75%,rgba(150,205,255,.12),transparent 65%)}
+.neb.search{background:radial-gradient(800px 460px at 50% 20%,rgba(216,173,116,.12),transparent 65%)}
+.cosmos i{position:absolute;border-radius:50%;background:#f6e7cc;opacity:.65;animation:tw var(--d,3s) ease-in-out infinite;animation-delay:var(--dl,0s)}
+.cosmos i.b{box-shadow:0 0 6px 1px rgba(241,217,176,.7)}
+.cosmos .pl{position:absolute;will-change:transform}
+.cosmos .pl svg{display:block;width:100%;height:auto;animation:plspin 120s linear infinite}
+.cosmos .pl.p2 svg{animation-duration:200s;animation-direction:reverse}
+@keyframes plspin{to{transform:rotate(360deg)}}
+.cosmos .pl.p1{width:min(520px,60vw);right:max(-230px,-22vw);top:180px;opacity:.85}
+.cosmos .pl.p2{width:min(240px,32vw);left:max(-100px,-11vw);top:32%;opacity:.7}
+.cosmos .pl.p3{width:min(180px,26vw);right:6%;top:78%;opacity:.75}
+.cosmos .pl.p4{width:min(340px,40vw);left:30%;top:94%;opacity:.35}
+.tabbar,main#panels,footer{position:relative;z-index:1}
+.intro{color:#c9d3e6}
+.empty{color:#c9d3e6}
+footer{color:#a9b4c4}
+footer p{border-top-color:rgba(255,255,255,.12)}
+.card{box-shadow:0 0 0 1px rgba(216,173,116,.22),0 18px 40px -18px rgba(0,0,0,.65)}
+.card:hover{box-shadow:0 0 0 1px rgba(216,173,116,.55),0 0 34px -6px rgba(216,173,116,.45),0 26px 44px -20px rgba(0,0,0,.7)}
+@media(prefers-reduced-motion:reduce){.cosmos i,.cosmos .pl svg{animation:none!important}.cosmos .neb{transition:none}}
+
+/* Heimatplanet am Seitenende */
+.ground{position:absolute;left:0;right:0;bottom:0;max-height:100%;height:calc(clamp(360px,38vw,520px) + clamp(560px,60vw,820px));
+  background:linear-gradient(180deg,rgba(20,41,77,0) 0,rgba(40,70,140,.85) 25%,#5f8fd2 45%,#9ccdf1 62%,#cdeefb 76%,#eefaff 100%)}
+.ground .land{position:absolute;left:0;right:0;bottom:0;width:100%;height:clamp(360px,38vw,520px)}
+.ground .blades>g{transform-box:fill-box;transform-origin:center;animation:plspin 7s linear infinite}
+.ground .bob{animation:bob 3.4s ease-in-out infinite}
+.ground .win{animation:win 5s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(3px) rotate(2deg)}}
+@keyframes win{50%{fill:#fff1b8}}
+.clouds{position:absolute;left:0;right:0;bottom:calc(clamp(360px,38vw,520px)*.55);height:220px}
+.clouds i{position:absolute;display:block;height:46px;border-radius:50px;background:#fff;opacity:.9;animation:drift linear infinite}
+.clouds i::before,.clouds i::after{content:"";position:absolute;background:#fff;border-radius:50%}
+.clouds i::before{width:56px;height:56px;left:18%;top:-26px}.clouds i::after{width:40px;height:40px;left:52%;top:-18px}
+.clouds .c1{width:150px;top:10%;animation-duration:95s;animation-delay:-20s}
+.clouds .c2{width:110px;top:45%;opacity:.75;animation-duration:120s;animation-delay:-70s}
+.clouds .c3{width:180px;top:70%;animation-duration:140s;animation-delay:-100s}
+.clouds .c4{width:90px;top:30%;opacity:.65;animation-duration:80s;animation-delay:-45s}
+@keyframes drift{from{transform:translateX(-220px)}to{transform:translateX(calc(100vw + 40px))}}
+.balloon{position:absolute;width:clamp(34px,4vw,54px);left:64%;bottom:calc(clamp(360px,38vw,520px)*.62);animation:float 9s ease-in-out infinite}
+@keyframes float{50%{transform:translate(18px,-22px) rotate(3deg)}}
+.birds{position:absolute;width:clamp(70px,8vw,110px);left:0;bottom:calc(clamp(360px,38vw,520px)*.85);animation:fly2 40s linear infinite}
+@keyframes fly2{from{transform:translateX(-20vw)}to{transform:translateX(105vw)}}
+footer{padding-bottom:calc(clamp(360px,38vw,520px)*.5)!important;color:#eef3fb!important}
+footer p{border-top:0!important;font-weight:700;background:rgba(15,29,51,.55);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);border-radius:16px;padding:10px 16px!important;margin-top:24px!important}
+
+.ground .uni{animation:uni 3.2s ease-in-out infinite}
+@keyframes uni{50%{transform:translateY(-4px) rotate(-2deg)}}
+.ground .ride{animation:ride .9s ease-in-out infinite}
+@keyframes ride{50%{transform:translateY(-2px)}}
+.isle{position:absolute;width:clamp(120px,14vw,210px);right:7%;bottom:calc(clamp(360px,38vw,520px)*.78);animation:isle 7s ease-in-out infinite}
+@keyframes isle{50%{transform:translateY(-14px)}}
+.isle .fallw{animation:fallw 1.2s linear infinite}
+@keyframes fallw{50%{opacity:.6}}
+.dragon{position:absolute;width:clamp(90px,10vw,150px);left:0;bottom:calc(clamp(360px,38vw,520px)*.95);animation:dfly 34s linear infinite}
+@keyframes dfly{0%{transform:translate(-20vw,0)}25%{transform:translate(25vw,-30px)}50%{transform:translate(55vw,10px)}75%{transform:translate(85vw,-25px)}100%{transform:translate(120vw,0)}}
+.dragon .wing,.dragon .wing2{transform-box:fill-box;transform-origin:bottom center;animation:flap .5s ease-in-out infinite alternate}
+.dragon .wing2{transform-origin:right bottom}
+@keyframes flap{to{transform:scaleY(.35)}}
+.books{position:absolute;width:clamp(80px,9vw,130px);right:0;bottom:calc(clamp(360px,38vw,520px)*1.05);animation:bfly 48s linear infinite;animation-delay:-12s}
+@keyframes bfly{from{transform:translateX(10vw)}to{transform:translateX(-110vw)}}
+.books .bk{transform-box:fill-box;transform-origin:center;animation:bflap .4s ease-in-out infinite alternate}
+@keyframes bflap{to{transform:scaleY(.6)}}
+
+.ground .nessie{transform-box:fill-box;animation:ness 5s ease-in-out infinite}
+@keyframes ness{0%,100%{transform:translate(0,0)}50%{transform:translate(-10px,4px)}}
+.ground .ship{transform-box:fill-box;transform-origin:center bottom;animation:ship 4s ease-in-out infinite}
+@keyframes ship{0%,100%{transform:rotate(-2deg)}50%{transform:rotate(2deg) translateY(2px)}}
+.ground .smoke{animation:smoke 3s ease-in-out infinite}
+@keyframes smoke{50%{opacity:.4;transform:translate(4px,-4px)}}
+.ground .sub{animation:sub 18s ease-in-out infinite}
+@keyframes sub{0%,100%{transform:translateX(0)}50%{transform:translateX(120px)}}
+.ground .bubbles{animation:bub 1.6s ease-in infinite}
+@keyframes bub{from{transform:translateY(8px);opacity:0}30%{opacity:1}to{transform:translateY(-14px);opacity:0}}
+.ground .spout{transform-box:fill-box;transform-origin:center bottom;animation:spout 3.5s ease-in-out infinite}
+@keyframes spout{0%,60%,100%{transform:scaleY(.2);opacity:0}70%,85%{transform:scaleY(1);opacity:1}}
+.ground .fishjump{animation:jump 4s ease-in-out infinite}
+.ground .fishjump.f2{animation-delay:-2s}
+@keyframes jump{0%,55%,100%{transform:translate(0,0) rotate(0);opacity:0}60%{opacity:1}70%{transform:translate(18px,-38px) rotate(-30deg)}82%{transform:translate(36px,-2px) rotate(40deg);opacity:1}88%{opacity:0}}
+.ground .fishjump{transform-box:fill-box;transform-origin:center}
+@media(prefers-reduced-motion:reduce){.ground *{animation:none!important}}
+
+.card .pair{position:relative;z-index:2;align-self:flex-start;display:inline-flex;align-items:center;gap:6px;margin-top:2px;padding:7px 13px;min-height:36px;border-radius:999px;background:rgba(216,173,116,.16);border:1px dashed rgba(166,120,60,.55);color:light-dark(#8a5a1c,#f1d9b0);text-decoration:none;font-weight:800;font-size:13.5px;cursor:pointer}
+.card .pair:hover{background:rgba(216,173,116,.3)}
+.card .pair:focus-visible{outline:2px solid var(--bronze);outline-offset:2px}
+
+/* =====================================================================
+   NEUES DESIGN (Dez. 2026): Star Wars × Star Trek × Blade Runner
+   Dunkel = Standard („Hauptschirm“), Hell = „Brücke bei Tageslicht“ (Umschalter oben rechts)
+   Schriften: Orbitron (Titel), Rajdhani (Bedienelemente), Inter (Text)
+   ===================================================================== */
+:root{--amber:#e3a75f;--amber2:#f3c88f;--cyan:#6fd8ea;--mag:#e0609e;--hud:rgba(111,216,234,.55);
+  --bg:#070b14;--ink:#e7ecf4;--mut:#9aa8bd;--line:rgba(140,170,210,.16);
+  --panel:linear-gradient(180deg,rgba(18,28,48,.80),rgba(9,15,28,.86));--chipbg:rgba(255,255,255,.045);
+  --f-ui:"Rajdhani","Segoe UI",system-ui,sans-serif;--f-title:"Orbitron","Rajdhani","Segoe UI",sans-serif;--f-text:"Inter","Segoe UI",system-ui,sans-serif}
+:root[data-theme=light]{--amber:#b9732a;--amber2:#d9954a;--cyan:#13809a;--hud:rgba(19,128,154,.5);
+  --bg:#e8ecf2;--ink:#101a2c;--mut:#4d5a6f;--line:rgba(15,30,60,.13);
+  --panel:linear-gradient(180deg,rgba(255,255,255,.92),rgba(246,248,251,.9));--chipbg:#eef1f6}
+html,body{background:var(--bg)!important}
+body{color:var(--ink);font:16px/1.6 var(--f-text);-webkit-font-smoothing:antialiased}
+
+/* ---------- Kopf: Hauptschirm ---------- */
+header{padding:58px 0 118px;
+  background:radial-gradient(900px 520px at 80% 32%,rgba(227,167,95,.17),transparent 62%),
+             radial-gradient(760px 420px at 6% 96%,rgba(111,216,234,.10),transparent 62%),
+             radial-gradient(600px 300px at 55% 110%,rgba(224,96,158,.10),transparent 65%),
+             linear-gradient(180deg,#04070d 0,#081020 62%,#0a1326 100%)}
+header::after{height:150px;background:linear-gradient(rgba(7,11,20,0),var(--bg))}
+header::before{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;
+  background:repeating-linear-gradient(0deg,rgba(255,255,255,.022) 0 1px,transparent 1px 3px)}
+.hglow{position:absolute;inset:0;pointer-events:none;z-index:0;opacity:0;transition:opacity .6s;
+  background:radial-gradient(420px circle at var(--gx,50%) var(--gy,50%),rgba(111,216,234,.10),transparent 60%)}
+header:hover .hglow{opacity:1}
+.nebula{width:720px;height:620px;right:-180px;top:-220px;filter:blur(30px);
+  background:radial-gradient(circle at 40% 45%,rgba(227,167,95,.20),rgba(111,216,234,.08) 45%,transparent 70%)}
+.fog{position:absolute;left:-20%;right:-20%;height:180px;pointer-events:none;filter:blur(26px);opacity:.55;
+  background:radial-gradient(50% 50% at 50% 50%,rgba(120,150,200,.16),transparent 70%);animation:fogmove 46s ease-in-out infinite alternate}
+.fog.f1{bottom:40px}.fog.f2{bottom:120px;opacity:.35;animation-duration:64s;animation-direction:alternate-reverse}
+@keyframes fogmove{from{transform:translateX(-8%)}to{transform:translateX(8%)}}
+.sky i{background:#e9f1ff}
+.sky i.b{box-shadow:0 0 6px 1px rgba(190,225,255,.7)}
+.shoot{background:linear-gradient(90deg,#e6f6ff,rgba(170,220,255,0))}
+.shoot::after{box-shadow:0 0 10px 3px rgba(170,220,255,.9)}
+.world{position:relative}.flare{position:absolute;left:-45%;right:-35%;top:50%;height:2px;z-index:-1;pointer-events:none;
+  background:linear-gradient(90deg,transparent,rgba(140,215,255,.0) 10%,rgba(150,220,255,.55) 62%,rgba(255,236,210,.9) 72%,rgba(150,220,255,.5) 82%,transparent);
+  filter:blur(.6px);opacity:.55;animation:flare 7s ease-in-out infinite}
+@keyframes flare{50%{opacity:.9;transform:scaleX(1.06)}}
+/* vorbeigleitende Schiffe */
+.ship{position:absolute;left:0;top:20%;width:clamp(130px,14vw,210px);opacity:0;pointer-events:none;z-index:1;animation:shipfly 46s linear infinite;animation-delay:5s}
+.ship svg{display:block;width:100%;overflow:visible}
+.ship .eng{animation:eng .18s steps(2) infinite}
+@keyframes eng{50%{opacity:.7}}
+@keyframes shipfly{0%{opacity:0;transform:translate(-25vw,30px) scale(.9)}3%{opacity:.95}30%{opacity:.95;transform:translate(110vw,-40px) scale(1.04)}31%,100%{opacity:0;transform:translate(115vw,-44px)}}
+.ship.s2{top:58%;width:clamp(48px,5vw,72px);animation:shipfly2 30s linear infinite;animation-delay:18s}
+@keyframes shipfly2{0%{opacity:0;transform:translate(110vw,0)}4%{opacity:.8}40%{opacity:.8;transform:translate(-15vw,-26px)}41%,100%{opacity:0;transform:translate(-20vw,-26px)}}
+/* Statuszeile + Titel */
+.hud-line{display:inline-flex;align-items:center;gap:10px;margin:0 0 18px;font:600 13px/1 var(--f-ui);letter-spacing:.32em;text-transform:uppercase;color:var(--cyan)}
+.hud-line .dot{width:7px;height:7px;border-radius:50%;background:#58e0a0;box-shadow:0 0 10px 2px rgba(88,224,160,.7);animation:tw 2.4s ease-in-out infinite}
+.hud-line .sep{width:28px;height:1px;background:var(--hud)}
+h1{font:inherit;margin:0 0 18px;letter-spacing:0;text-wrap:balance}
+h1 .pre{display:block;font:600 clamp(15px,1.7vw,20px)/1 var(--f-ui);letter-spacing:.5em;text-transform:uppercase;color:#c7d2e2;margin:0 0 12px}
+h1 em{display:block;font:800 clamp(30px,4.5vw,64px)/1.05 var(--f-title);font-style:normal;letter-spacing:.05em;text-transform:uppercase;
+  background:linear-gradient(100deg,#b77a3e 0%,#e3a75f 28%,#fff3de 44%,#e3a75f 60%,#b77a3e 100%) 0 0/250% 100%;
+  -webkit-background-clip:text;background-clip:text;color:transparent;animation:shimmer 7s ease-in-out infinite;
+  filter:drop-shadow(0 0 26px rgba(227,167,95,.32))}
+.sub{font:400 17.5px/1.6 var(--f-text);color:#a9b5c8;max-width:33em}
+/* Suche als HUD-Feld */
+.search input{font:500 16px var(--f-text);border-radius:0;border:1px solid rgba(227,167,95,.45);background:rgba(6,11,22,.62);
+  clip-path:polygon(12px 0,100% 0,100% calc(100% - 12px),calc(100% - 12px) 100%,0 100%,0 12px);backdrop-filter:blur(6px)}
+.search input::placeholder{color:rgba(200,214,232,.55)}
+.search input:focus{background:rgba(6,11,22,.9);color:#fff;border-color:var(--cyan);box-shadow:inset 0 0 0 1px rgba(111,216,234,.35)}
+.search svg{stroke:var(--amber2)}.search input:focus~svg{stroke:var(--cyan)}
+.search .q-clear{border-radius:2px;background:rgba(227,167,95,.18);font:700 15px/1 var(--f-ui)}
+.search input:focus~.q-clear{background:rgba(111,216,234,.18);color:#fff}
+.q-jump,.search-back{border-radius:2px;font:700 14px var(--f-ui);letter-spacing:.12em;text-transform:uppercase;border:1px solid rgba(227,167,95,.5);background:rgba(227,167,95,.12);color:var(--amber2)}
+.q-jump:hover,.search-back:hover{background:var(--amber);color:#120c04}
+:root[data-theme=light] .search-back{color:#8a531a;background:rgba(185,115,42,.08)}
+.academy-cta{border-radius:0;margin-top:20px;padding:10px 20px 10px 16px;background:rgba(244,236,224,.94);color:#101a2c;border:0;
+  clip-path:polygon(10px 0,100% 0,100% calc(100% - 10px),calc(100% - 10px) 100%,0 100%,0 10px);
+  font:700 15px/1.2 var(--f-ui);letter-spacing:.06em;box-shadow:none}
+.academy-cta small{font:600 13.5px var(--f-ui);letter-spacing:.04em;color:#7a5a34}
+.academy-cta:hover{background:#fff;box-shadow:none}
+/* Ton- und Design-Schalter */
+.sound{z-index:4}
+.sound button{white-space:nowrap;border-radius:0;font:700 13px var(--f-ui);letter-spacing:.14em;text-transform:uppercase;color:#cfd9e6;
+  background:rgba(6,11,22,.55);border:1px solid rgba(140,170,210,.28);clip-path:polygon(8px 0,100% 0,100% calc(100% - 8px),calc(100% - 8px) 100%,0 100%,0 8px)}
+.sound button:hover{background:rgba(111,216,234,.14);color:#fff}
+.sound button[aria-pressed=true]{background:var(--amber);color:#120c04;border-color:var(--amber)}
+#themeBtn[aria-pressed]{background:rgba(6,11,22,.55);color:#cfd9e6;border-color:rgba(140,170,210,.28)}
+#themeBtn:hover{background:rgba(111,216,234,.14);color:#fff}
+/* Planet mit Zielerfassung */
+.world{max-width:460px}
+.world .hudrot{transform-origin:200px 200px;animation:spin 80s linear infinite}
+.world .hudrot2{transform-origin:200px 200px;animation:spin 50s linear infinite reverse}
+.world .clouds2{animation:bands 40s linear infinite}
+.world .lights{animation:tw 4s ease-in-out infinite}
+.world text{font:600 9px var(--f-ui);letter-spacing:.22em;fill:var(--cyan);opacity:.7}
+
+/* ---------- Weltraum unter dem Kopf ---------- */
+.cosmos{background:linear-gradient(180deg,#0a1326 0,#080d1a 38%,#070b14 100%)}
+.neb.escape{background:radial-gradient(700px 420px at 12% 18%,rgba(230,90,80,.14),transparent 65%),radial-gradient(600px 380px at 90% 60%,rgba(227,167,95,.10),transparent 65%)}
+.neb.grammatik{background:radial-gradient(700px 420px at 85% 15%,rgba(80,150,255,.16),transparent 65%),radial-gradient(600px 400px at 10% 70%,rgba(111,216,234,.10),transparent 65%)}
+.neb.englisch{background:radial-gradient(700px 420px at 15% 20%,rgba(150,100,255,.15),transparent 65%),radial-gradient(600px 400px at 88% 75%,rgba(224,96,158,.10),transparent 65%)}
+.neb.kollegium{background:radial-gradient(700px 420px at 80% 20%,rgba(227,167,95,.15),transparent 65%),radial-gradient(600px 400px at 12% 75%,rgba(224,96,158,.08),transparent 65%)}
+.neb.sonstiges{background:radial-gradient(700px 420px at 20% 20%,rgba(70,210,180,.13),transparent 65%),radial-gradient(600px 400px at 85% 70%,rgba(111,216,234,.09),transparent 65%)}
+.cosmos i{background:#e3ecff}
+.cosmos i.b{box-shadow:0 0 6px 1px rgba(190,225,255,.6)}
+.cosmos .pl.p1{opacity:.55;filter:saturate(.7) brightness(.85)}
+.cosmos .pl.p2{opacity:.45;filter:saturate(.6)}
+
+/* ---------- Reiter: LCARS-Leiste ---------- */
+.tabs{border-radius:30px;padding:7px 30px;border:1px solid var(--line);
+  background:linear-gradient(90deg,var(--amber) 0 20px,transparent 20px calc(100% - 20px),#9a8fd8 calc(100% - 20px)) border-box,rgba(8,14,26,.86);
+  backdrop-filter:blur(10px);box-shadow:0 20px 44px -20px rgba(0,0,0,.85)}
+.tabs button{font:700 15px var(--f-ui);letter-spacing:.07em;text-transform:uppercase;color:var(--mut);border-radius:999px}
+.tabs button:hover{background:rgba(227,167,95,.10);color:var(--ink)}
+.tabs button[aria-selected=true]{background:var(--amber);color:#120c04;box-shadow:0 0 22px -2px rgba(227,167,95,.55)}
+.tabs .n{font:700 13px/1 var(--f-ui);letter-spacing:0;border-radius:3px;background:rgba(255,255,255,.07);color:var(--mut)}
+.tabs button[aria-selected=true] .n{background:#120c04;color:var(--amber2)}
+:root[data-theme=light] .tabs{background:linear-gradient(90deg,var(--amber) 0 20px,transparent 20px calc(100% - 20px),#8a7fcf calc(100% - 20px)) border-box,rgba(255,255,255,.92);box-shadow:0 16px 34px -20px rgba(15,30,60,.4)}
+:root[data-theme=light] .tabs button[aria-selected=true]{color:#fff;box-shadow:none}
+:root[data-theme=light] .tabs button[aria-selected=true] .n{background:rgba(0,0,0,.22);color:#fff}
+:root[data-theme=light] .tabs .n{background:#eef1f6}
+@media(max-width:600px){.tabs{padding:6px 26px;background:linear-gradient(90deg,var(--amber) 0 14px,transparent 14px calc(100% - 14px),#9a8fd8 calc(100% - 14px)) border-box,rgba(8,14,26,.9)}
+  .tabs button{letter-spacing:.08em}}
+
+/* ---------- Kacheln: Holo-Panels ---------- */
+.intro,.empty{color:var(--mut)!important;font:500 16.5px/1.5 var(--f-text)}
+.intro::before{width:28px;height:2px;background:var(--cyan);box-shadow:0 0 8px var(--cyan)}
+.grid{gap:18px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:4px;padding:22px 22px 20px;gap:14px;overflow:hidden;
+  backdrop-filter:blur(8px);box-shadow:0 22px 44px -26px rgba(0,0,0,.9)!important}
+.card::before{content:"";position:absolute;inset:7px;pointer-events:none;opacity:.5;transition:inset .3s,opacity .3s;
+  --c:var(--amber);
+  background:linear-gradient(var(--c),var(--c)) left top/14px 1.5px no-repeat,linear-gradient(var(--c),var(--c)) left top/1.5px 14px no-repeat,
+    linear-gradient(var(--c),var(--c)) right top/14px 1.5px no-repeat,linear-gradient(var(--c),var(--c)) right top/1.5px 14px no-repeat,
+    linear-gradient(var(--c),var(--c)) left bottom/14px 1.5px no-repeat,linear-gradient(var(--c),var(--c)) left bottom/1.5px 14px no-repeat,
+    linear-gradient(var(--c),var(--c)) right bottom/14px 1.5px no-repeat,linear-gradient(var(--c),var(--c)) right bottom/1.5px 14px no-repeat}
+.card::after{background:linear-gradient(180deg,transparent 46%,rgba(150,225,255,.16) 50%,transparent 54%) 0 110%/100% 200% no-repeat,
+  radial-gradient(340px circle at var(--mx,50%) var(--my,0%),rgba(111,216,234,.10),transparent 50%)}
+.card:hover{transform:translateY(-4px);border-color:rgba(227,167,95,.5);box-shadow:0 0 0 1px rgba(227,167,95,.25),0 0 40px -10px rgba(227,167,95,.35),0 28px 50px -24px rgba(0,0,0,.9)!important}
+.card:hover::before{inset:4px;opacity:1}
+.card:hover::after{animation:cscan 1.1s cubic-bezier(.4,0,.2,1) both}
+@keyframes cscan{from{background-position:0 110%,0 0}to{background-position:0 -10%,0 0}}
+.ico{width:54px;height:54px;border-radius:10px;font-size:26px;background:rgba(255,255,255,.04);
+  box-shadow:inset 0 0 0 1px rgba(227,167,95,.38),inset 0 0 18px rgba(111,216,234,.08)}
+.ico::before,.ico::after{content:none}
+.card:hover .ico{transform:scale(1.06);box-shadow:inset 0 0 0 1px var(--amber),0 0 18px -2px rgba(227,167,95,.5)}
+.card h3{font:700 22px/1.15 var(--f-ui);letter-spacing:.01em}
+.card .sec{font:700 12px var(--f-ui);letter-spacing:.22em;text-transform:uppercase;color:var(--cyan)}
+.tags span{font:500 13px/1.45 var(--f-text);background:var(--chipbg);color:var(--mut);border:0;border-radius:3px;padding:3px 9px}
+.tags span.ki{background:rgba(111,216,234,.10);color:var(--cyan);border-color:rgba(111,216,234,.3)}
+.go{border-radius:0;background:transparent!important;color:var(--amber2)!important;font:700 14px var(--f-ui);letter-spacing:.18em;text-transform:uppercase;
+  padding:8px 16px 8px 18px;box-shadow:inset 0 0 0 1px rgba(227,167,95,.55)!important;border-radius:2px;transition:background .2s,color .2s}
+.go::after{content:"›";font-size:18px;line-height:1;color:inherit!important}
+.card:hover .go{background:var(--amber)!important;color:#120c04!important}
+.card .pair{border-radius:3px;border:1px dashed rgba(227,167,95,.5);background:rgba(227,167,95,.08);font:700 13.5px var(--f-ui);letter-spacing:.06em;color:var(--amber2)}
+:root[data-theme=light] .card{box-shadow:0 16px 34px -22px rgba(15,30,60,.45)!important}
+:root[data-theme=light] .card:hover{box-shadow:0 0 0 1px rgba(185,115,42,.3),0 24px 44px -22px rgba(15,30,60,.5)!important}
+:root[data-theme=light] .card::after{background:linear-gradient(180deg,transparent 46%,rgba(19,128,154,.10) 50%,transparent 54%) 0 110%/100% 200% no-repeat,radial-gradient(340px circle at var(--mx,50%) var(--my,0%),rgba(185,115,42,.08),transparent 50%)}
+:root[data-theme=light] .ico{background:#f2f4f8}
+:root[data-theme=light] .go,:root[data-theme=light] .card .pair{color:#8a531a!important}
+:root[data-theme=light] .card:hover .go{color:#fff!important}
+
+/* Gerät-sperren-Knopf */
+button[onclick*="LWGate"]{border-radius:0!important;font:700 13px var(--f-ui)!important;letter-spacing:.16em!important;text-transform:uppercase;
+  background:rgba(6,10,20,.6)!important;border:1px solid var(--line)!important;color:#b9c4d4!important}
+:root[data-theme=light] button[onclick*="LWGate"]{background:rgba(255,255,255,.8)!important;color:var(--mut)!important}
+
+/* ---------- Unten: nächtliche Planeten-Stadt ---------- */
+.ground{background:linear-gradient(180deg,rgba(7,11,20,0) 0,rgba(10,14,28,.6) 30%,#120f22 58%,#1d1427 78%,#24172a 100%)!important}
+.ground canvas{position:absolute;left:0;right:0;bottom:0;width:100%;height:clamp(320px,34vw,500px);display:block}
+.ground .beacon{position:absolute;width:4px;height:4px;margin:-2px 0 0 -2px;border-radius:50%;background:#ff4b4b;box-shadow:0 0 8px 3px rgba(255,75,75,.7);animation:beacon 2.2s steps(1) infinite}
+@keyframes beacon{0%,55%{opacity:1}56%,100%{opacity:.08}}
+.ground .spin{position:absolute;left:0;width:5px;height:2px;border-radius:2px;background:#fff1d6;box-shadow:0 0 8px 2px rgba(255,210,150,.75);animation:spinner linear infinite}
+.ground .spin::after{content:"";position:absolute;right:5px;top:0;width:60px;height:2px;background:linear-gradient(90deg,transparent,rgba(255,200,140,.45))}
+.ground .spin.r{background:#cdf4ff;box-shadow:0 0 8px 2px rgba(111,216,234,.75);animation-name:spinnerR}
+.ground .spin.r::after{right:auto;left:5px;background:linear-gradient(90deg,rgba(111,216,234,.45),transparent)}
+@keyframes spinner{from{transform:translateX(-10vw)}to{transform:translateX(110vw)}}
+@keyframes spinnerR{from{transform:translateX(110vw)}to{transform:translateX(-10vw)}}
+.ground .rain{position:absolute;inset:0;pointer-events:none;opacity:.18;
+  background:repeating-linear-gradient(100deg,transparent 0 22px,rgba(190,210,255,.25) 22px 23px,transparent 23px 47px);
+  -webkit-mask:linear-gradient(transparent,#000 45%);mask:linear-gradient(transparent,#000 45%);animation:rain .5s linear infinite}
+@keyframes rain{to{background-position:-30px 160px}}
+footer p{background:rgba(6,10,20,.62)!important;border:1px solid var(--line)!important;border-radius:3px!important;font:600 14px var(--f-ui)!important;letter-spacing:.08em}
+
+/* ---------- Hell: Brücke bei Tageslicht ---------- */
+:root[data-theme=light] .cosmos{background:
+  linear-gradient(rgba(15,30,60,.045) 1px,transparent 1px) 0 0/56px 56px,
+  linear-gradient(90deg,rgba(15,30,60,.045) 1px,transparent 1px) 0 0/56px 56px,
+  linear-gradient(180deg,#dfe5ee 0,var(--bg) 320px)}
+:root[data-theme=light] .cosmos i,:root[data-theme=light] .cosmos .pl{display:none}
+:root[data-theme=light] .cosmos .neb.on{opacity:.45}
+:root[data-theme=light] .ground{background:linear-gradient(180deg,rgba(232,236,242,0) 0,#d9e0ea 40%,#c9d3e1 70%,#b9c5d6 100%)!important}
+:root[data-theme=light] .ground .rain{display:none}
+:root[data-theme=light] footer p{background:rgba(255,255,255,.78)!important;color:var(--ink)}
+:root[data-theme=light] header::after{background:linear-gradient(rgba(232,236,242,0),var(--bg))}
+
+/* ---------- Filmkorn, Systemstart, Hyperraum (eigene Seite) ---------- */
+.grain{position:fixed;inset:-50%;z-index:40;pointer-events:none;opacity:.05;mix-blend-mode:overlay;
+  background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  animation:grain 1.2s steps(4) infinite}
+@keyframes grain{25%{transform:translate(-3%,2%)}50%{transform:translate(2%,-3%)}75%{transform:translate(-2%,-1%)}}
+:root[data-theme=light] .grain{opacity:.035}
+#boot{position:fixed;inset:0;z-index:70;display:grid;place-content:center;gap:10px;background:#03060c;color:var(--cyan);
+  font:600 14px/1.5 var(--f-ui);letter-spacing:.3em;text-transform:uppercase;text-align:center;transition:opacity .5s ease .1s}
+#boot b{display:block;font:800 clamp(22px,4vw,34px)/1.1 var(--f-title);letter-spacing:.12em;color:var(--amber2)}
+#boot .bar{width:min(320px,70vw);height:2px;margin:10px auto 0;background:rgba(111,216,234,.18);overflow:hidden}
+#boot .bar i{display:block;height:100%;width:100%;background:var(--cyan);box-shadow:0 0 10px var(--cyan);transform-origin:left;animation:bootbar .9s cubic-bezier(.6,0,.3,1) both}
+#boot span{opacity:0;animation:txtIn .4s ease-out both}
+#boot span:nth-of-type(2){animation-delay:.35s}
+@keyframes bootbar{from{transform:scaleX(0)}}
+#boot.off{opacity:0;pointer-events:none}
+#warp{background:radial-gradient(circle at var(--wx,50%) var(--wy,50%),#0b1a36,#01030a 70%)}
+#warp .big{width:110px;height:110px;font-size:40px;background:none;border:1px solid rgba(111,216,234,.6);box-shadow:0 0 40px rgba(111,216,234,.35),inset 0 0 30px rgba(111,216,234,.2)}
+#warp .lab{font:600 13px var(--f-ui);letter-spacing:.45em;text-transform:uppercase;color:var(--cyan)}
+#warp .ttl{font:800 clamp(24px,4.4vw,46px)/1.1 var(--f-title);letter-spacing:.08em;text-transform:uppercase}
+@media(max-width:760px){.world{max-width:220px}}
+@media(max-width:600px){header{padding:70px 0 90px}.hud-line{letter-spacing:.2em;font-size:11.5px}h1 .pre{letter-spacing:.34em}.ship.s2{display:none}.world{max-width:190px}.sound{gap:6px}.sound button{font-size:11.5px;letter-spacing:.06em;padding:7px 9px;min-height:36px}}
+@media(prefers-reduced-motion:reduce){.fog,.ship,.flare,.grain,.world *,.ground *,.card:hover::after,.hud-line .dot{animation:none!important}.ship{display:none}#boot{display:none}}
+</style>
+</head>
+<body>
+<div class="grain" aria-hidden="true"></div>
+<header>
+  <div class="sky" id="sky"><div class="nebula"></div><div class="fog f1"></div><div class="fog f2"></div><span class="shoot" style="top:8%;left:70%"></span><span class="shoot s3" style="top:20%;left:95%"></span>
+    <div class="ship"><svg viewBox="0 0 200 60"><defs><radialGradient id="eg"><stop offset="0" stop-color="#e8fbff"/><stop offset=".35" stop-color="#6fd8ea"/><stop offset="1" stop-color="#6fd8ea" stop-opacity="0"/></radialGradient>
+      <linearGradient id="hl2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#c3cfde"/><stop offset=".5" stop-color="#7d8ba0"/><stop offset="1" stop-color="#323c4c"/></linearGradient></defs>
+      <ellipse class="eng" cx="12" cy="31" rx="16" ry="6" fill="url(#eg)"/><ellipse class="eng" cx="16" cy="31" rx="6" ry="2.4" fill="#f2fdff"/>
+      <path d="M18 23 L150 21 L197 31 L150 40 L18 39 Z" fill="url(#hl2)"/><path d="M38 23 L124 22 L144 26 L58 28Z" fill="#e1e8f1" opacity=".55"/>
+      <rect x="96" y="17" width="24" height="6" rx="1" fill="#8a98ad"/><path d="M46 33h84" stroke="#ffd79a" stroke-width="1.2" stroke-dasharray="2 3" opacity=".85"/>
+      <circle cx="150" cy="30.5" r="1.6" fill="#ff5a5a"/><path d="M18 39 L150 40 L197 31" fill="none" stroke="#11161f" stroke-opacity=".5"/></svg></div>
+    <div class="ship s2"><svg viewBox="0 0 80 24"><defs><radialGradient id="eg2"><stop offset="0" stop-color="#fff4e0"/><stop offset=".4" stop-color="#e3a75f"/><stop offset="1" stop-color="#e3a75f" stop-opacity="0"/></radialGradient></defs>
+      <ellipse class="eng" cx="74" cy="12" rx="9" ry="4" fill="url(#eg2)"/><path d="M2 12 L28 6 L70 8 L70 16 L28 18Z" fill="#8f9bb0"/><path d="M14 11h40" stroke="#dfe7f2" stroke-opacity=".6"/></svg></div>
+  </div>
+  <div class="hglow" id="hglow"></div>
+  <div class="sound"><button type="button" id="themeBtn" title="Design wechseln">☀ Hell</button><button type="button" id="bgm" aria-pressed="false"><span class="eq"><b></b><b></b><b></b></span>Sphärenklang</button><button type="button" id="sfx" aria-pressed="true">🔔 Effekte</button></div>
+  <div class="wrap hero">
+    <div>
+      <p class="hud-line"><span class="dot"></span>TSST<span class="sep"></span>Sternzeit <span id="stardate">2026.97</span></p>
+      <h1><span class="pre">Mr. Jaeger's</span> <em>Lerngalaxie</em></h1>
+      <p class="sub">Escape Rooms, Grammatik-Training und kleine Werkzeuge für den Unterricht – einfach antippen und loslegen.</p>
+      <label class="search"><input type="search" id="q" placeholder="Suchen, z. B. Simple Past" aria-label="Suchen" autocomplete="off"><svg viewBox="0 0 24 24" fill="none" stroke-width="2.4" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><button type="button" class="q-clear" id="qClear" aria-label="Suche löschen" hidden>✕</button></label>
+      <div class="q-status" id="qStatus" aria-live="polite" hidden><button type="button" class="q-jump" id="qJump"></button></div>
+    </div>
+    <div class="world" aria-hidden="true">
+      <div class="flare"></div><svg viewBox="0 0 400 400" id="world"><g class="float">
+        <defs>
+          <radialGradient id="pl" cx="32%" cy="28%" r="82%"><stop offset="0" stop-color="#f6dcb1"/><stop offset=".2" stop-color="#cf955a"/><stop offset=".46" stop-color="#5e4a50"/><stop offset=".72" stop-color="#18223a"/><stop offset="1" stop-color="#070c18"/></radialGradient>
+          <radialGradient id="sh" cx="82%" cy="80%" r="75%"><stop offset="0" stop-color="#02050b" stop-opacity=".92"/><stop offset=".55" stop-color="#02050b" stop-opacity=".55"/><stop offset="1" stop-color="#02050b" stop-opacity="0"/></radialGradient>
+          <linearGradient id="atm" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffe2b8"/><stop offset=".35" stop-color="#9fe6ff" stop-opacity=".7"/><stop offset=".7" stop-color="#6fd8ea" stop-opacity="0"/></linearGradient>
+          <radialGradient id="gl" r=".5"><stop offset=".55" stop-color="#6fd8ea" stop-opacity=".14"/><stop offset="1" stop-color="#6fd8ea" stop-opacity="0"/></radialGradient>
+          <linearGradient id="rg" x1="0" x2="1"><stop offset="0" stop-color="#8d6a45" stop-opacity=".1"/><stop offset=".4" stop-color="#f1d3a4" stop-opacity=".85"/><stop offset=".7" stop-color="#c48a52" stop-opacity=".55"/><stop offset="1" stop-color="#8d6a45" stop-opacity=".1"/></linearGradient>
+          <radialGradient id="mn" cx="35%" cy="30%"><stop offset="0" stop-color="#eef2f8"/><stop offset="1" stop-color="#5c6577"/></radialGradient>
+          <filter id="bl" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="2.6"/></filter>
+          <clipPath id="pc"><circle cx="200" cy="200" r="100"/></clipPath>
+        </defs>
+        <circle class="halo" cx="200" cy="200" r="160" fill="url(#gl)"/>
+        <g class="hudrot2" fill="none" stroke="#6fd8ea"><circle cx="200" cy="200" r="188" stroke-opacity=".28" stroke-dasharray="1 7"/><circle cx="200" cy="200" r="188" stroke-opacity=".6" stroke-width="1.4" stroke-dasharray="40 255"/></g>
+        <g class="hudrot" fill="none" stroke="#6fd8ea"><circle cx="200" cy="200" r="142" stroke-opacity=".5" stroke-dasharray="70 152" stroke-width="1.2"/><path d="M200 50v10M200 340v10M50 200h10M340 200h10" stroke-opacity=".7"/></g>
+        <g transform="rotate(-16 200 200)" fill="none" stroke="url(#rg)"><path d="M26 200 A174 38 0 0 1 374 200" stroke-width="7" opacity=".75"/><path d="M48 200 A152 33 0 0 1 352 200" stroke-width="2.5" opacity=".6"/></g>
+        <circle cx="200" cy="200" r="100" fill="url(#pl)"/>
+        <g clip-path="url(#pc)"><g class="clouds2" fill="none" stroke="#fff" stroke-linecap="round" opacity=".16"><path d="M60 160c40-12 80 8 120-2s40-8 80 2 40 10 80-2 40-8 80 2" stroke-width="7"/><path d="M60 214c40-10 70 6 120-2s50-6 80 2 40 8 80-2 40-6 80 2" stroke-width="5"/><path d="M60 250c50-8 80 6 120-2s40-6 80 2 40 6 80-2" stroke-width="4"/></g>
+          <circle cx="200" cy="200" r="100" fill="url(#sh)"/>
+          <g class="lights" fill="#ffc77a"><circle cx="246" cy="238" r="1.3"/><circle cx="252" cy="242" r="1"/><circle cx="262" cy="230" r="1.4"/><circle cx="238" cy="258" r="1.1"/><circle cx="270" cy="252" r="1.2"/><circle cx="222" cy="270" r="1"/><circle cx="276" cy="218" r="1"/><circle cx="258" cy="266" r="1.3"/><circle cx="231" cy="246" r=".9"/><circle cx="284" cy="238" r="1"/><circle cx="244" cy="278" r="1"/><circle cx="266" cy="244" r=".8" fill="#9fe6ff"/><circle cx="250" cy="226" r=".8" fill="#9fe6ff"/></g></g>
+        <circle cx="200" cy="200" r="100.5" fill="none" stroke="url(#atm)" stroke-width="4" filter="url(#bl)"/>
+        <circle cx="200" cy="200" r="100" fill="none" stroke="url(#atm)" stroke-width="1.2"/>
+        <g transform="rotate(-16 200 200)" fill="none" stroke="url(#rg)"><path d="M26 200 A174 38 0 0 0 374 200" stroke-width="7"/><path d="M48 200 A152 33 0 0 0 352 200" stroke-width="2.5" opacity=".7"/></g>
+        <g class="moon"><circle cx="200" cy="30" r="7.5" fill="url(#mn)"/></g>
+        <g fill="none" stroke="#6fd8ea" stroke-opacity=".55"><path d="M64 94V64h30M336 94V64h-30M64 306v30h30M336 306v30h-30"/></g>
+        <text x="64" y="54">LG-01 · TSST</text><text x="336" y="354" text-anchor="end">ORBIT STABIL</text>
+      </g></svg>
+    </div>
+  </div>
+</header>
+<div class="cosmos" id="cosmos" aria-hidden="true">
+  <div class="neb escape"></div><div class="neb grammatik"></div><div class="neb englisch"></div><div class="neb kollegium"></div><div class="neb sonstiges"></div><div class="neb academies"></div><div class="neb search"></div>
+  <div class="pl p1" data-k=".22"><svg viewBox="0 0 400 400"><defs>
+    <radialGradient id="cP1" cx="35%" cy="30%" r="75%"><stop offset="0" stop-color="#ffe2b8"/><stop offset=".45" stop-color="#d8955a"/><stop offset="1" stop-color="#5a2f3c"/></radialGradient>
+    <linearGradient id="cR1" x1="0" x2="1"><stop offset="0" stop-color="#f1d9b0" stop-opacity="0"/><stop offset=".5" stop-color="#f1d9b0" stop-opacity=".75"/><stop offset="1" stop-color="#f1d9b0" stop-opacity="0"/></linearGradient>
+    <clipPath id="cC1"><circle cx="200" cy="200" r="120"/></clipPath></defs>
+    <circle cx="200" cy="200" r="150" fill="#d8ad74" opacity=".08"/>
+    <circle cx="200" cy="200" r="120" fill="url(#cP1)"/>
+    <g clip-path="url(#cC1)" opacity=".35" fill="#7a3f3a"><path d="M60 150 Q200 120 340 160 L340 172 Q200 134 60 164Z"/><path d="M60 205 Q200 182 340 214 L340 230 Q200 198 60 222Z"/><path d="M60 258 Q200 240 340 262 L340 270 Q200 252 60 268Z"/><ellipse cx="250" cy="236" rx="22" ry="11" fill="#fff1dc" opacity=".6"/></g>
+    <circle cx="200" cy="200" r="120" fill="none" stroke="#fff3df" stroke-opacity=".35" stroke-width="2"/>
+    <ellipse cx="200" cy="205" rx="190" ry="42" fill="none" stroke="url(#cR1)" stroke-width="10" transform="rotate(-16 200 205)"/>
+    <ellipse cx="200" cy="205" rx="168" ry="34" fill="none" stroke="url(#cR1)" stroke-width="4" opacity=".7" transform="rotate(-16 200 205)"/></svg></div>
+  <div class="pl p2" data-k=".12"><svg viewBox="0 0 200 200"><defs><radialGradient id="cP2" cx="35%" cy="30%" r="80%"><stop offset="0" stop-color="#e8edf7"/><stop offset=".6" stop-color="#8c97b3"/><stop offset="1" stop-color="#2b3350"/></radialGradient></defs>
+    <circle cx="100" cy="100" r="80" fill="url(#cP2)"/>
+    <g fill="#4e5878" opacity=".45"><circle cx="70" cy="80" r="14"/><circle cx="120" cy="60" r="8"/><circle cx="125" cy="120" r="18"/><circle cx="80" cy="135" r="7"/><circle cx="148" cy="92" r="5"/></g>
+    <g fill="none" stroke="#f4f7ff" stroke-opacity=".35"><circle cx="70" cy="80" r="14"/><circle cx="125" cy="120" r="18"/></g></svg></div>
+  <div class="ground"><canvas id="city" aria-hidden="true"></canvas><div class="rain"></div></div>
+</div>
+
+<div class="wrap tabbar"><div class="tabs" role="tablist" id="tabs"></div></div>
+<main class="wrap" id="panels"></main>
+<div class="wrap" style="text-align:center;margin:28px auto 0"><button type="button" onclick="window.LWGate&&LWGate.lock()" style="border:1px solid rgba(216,173,116,.5);background:rgba(255,255,255,.08);color:inherit;border-radius:99px;padding:8px 16px;font:700 14px 'Nunito Sans',system-ui,sans-serif;cursor:pointer;opacity:.8">🔒 Dieses Gerät wieder sperren</button></div>
+<footer class="wrap" aria-hidden="true"></footer>
+<div id="warp" aria-hidden="true"><canvas id="wc"></canvas><div class="dest"><div class="big" id="wIco"></div><div class="lab">Betrete …</div><div class="ttl" id="wTtl"></div></div></div>
+<script src="/academy/klassen.js?v=1"></script>
+<script>
+{
+/* ======================================================================
+   INHALT – hier neue Reiter oder Seiten ergänzen.
+   Neuer Reiter:  { id:"...", title:"...", intro:"...", items:[ ... ] }
+   Neue Seite:    { icon:"🎯", title:"...", info:"...", href:"/ordner/" }
+   Die Seiten werden automatisch alphabetisch sortiert.
+   „info“: einzelne Angaben mit „ · “ trennen, sie werden als Schildchen angezeigt.
+   ====================================================================== */
+const SECTIONS = [
+  { id: "sonstiges", title: "🧰 Nützliches", intro: "Praktische Werkzeuge für jede Stunde: Timer, Zufallsauswahl, Pinnwand und mehr.", items: [
+    { icon: "📜", title: "Die Chronik der Lauren", info: "Jahresrückblick als altes Fantasy-Buch · Laurens Reise zum Glutberg · Seiten mit dem Finger umblättern · Karte, Bildtafeln, Gedicht, versiegelter Brief, Ausblick 2027", href: "/chronik-der-lauren/" },
+    { icon: "📝", title: "Arbeitsblatt-Werkstatt", info: "Arbeitsblätter für jedes Fach zusammenklicken · Klasse, Niveau, Aufgabenarten, Differenzierung, Design · Live-Vorschau · Claude recherchiert & baut Word/PDF inkl. Lösung, Tafelbild, Erwartungshorizont oder ganze Reihe · kostenlos", href: "/arbeitsblatt-werkstatt/" },
+    { icon: "🖋️", title: "Schreibwerkstatt", info: "KI-Feedback zu Texten von Lernenden (wie FelloFish) · alle Fächer & eigenes Material · getippt oder handschriftlich (Foto) · Ampel-Kriterien, Fehler, nächste Schritte · Lehrkraft-Ansicht mit Notenvorschlag · mit KI-Feedback", href: "/schreibwerkstatt/#lehrer" },
+    { icon: "💡", iconImg: "/ideen-board/ideen-icon.png", title: "Ideen-Board", info: "Pinnwand wie Padlet & TaskCards … nur besser! · Spalten, freie Pinnwand mit Verbindungen, Mindmap, Kachel-Wand · Lernende pinnen live per QR-Code mit · Bilder, Links, YouTube, Likes & Kommentare", href: "/ideen-board/" },
+    { icon: "🎧", title: "Listening Studio", info: "Hörverstehen finden oder erstellen · echte Aufnahmen (BBC, VOA …) oder eigener KI-Hörtext · A1–C2 · fertiges Arbeitsblatt mit Punkten, Lösung & Notenschlüssel · Drucken/Word · MP3", href: "/hoerverstehen/" },
+    { icon: "📱", title: "QR-Code-Generator", info: "QR-Codes für Links, Texte/Botschaften, WLAN oder E-Mail · Überschrift und Beschriftung · Farben und Verläufe, runde Punkte, eigene Ecken, Rahmen (Scan-mich, Ticket, Escape Room, festlich: Weihnachten, Party, Ostern …) · Emoji, Text oder TSST-Logo in der Mitte · Lesbarkeits-Ampel · Beamer, PNG, SVG, Druckblatt · kostenlos, Codes laufen nie ab", href: "/qr-code/" },
+    { icon: "🪧", title: "Statement-Wand", info: "Mini-Präsentation für den Beamer · Statements & Fragen, Meinungslinie, Zwei Seiten, Vier Ecken · Lernende positionieren sich im Raum · weiter mit Pfeiltasten, Presenter oder Wischen · Titelkarte, live ändern, Countdown", href: "/statement-wand/" },
+    { icon: "⏱️", title: "Timer", info: "Großer Beamer-Timer · Countdown, Stoppuhr & Abläufe wie Think-Pair-Share · Signale, Fokus-Klang, Vollbild · auch als Mini-Timer auf anderen Seiten einblendbar", href: "/timer/" },
+    { icon: "🎰", title: "Der Freiwilligen-Automat", info: "Klassen-Randomizer als Spielautomat & Gruppen-Generator · Klassen anlegen, Joker, Aufgaben-Walze, Timer, Rollen · mit Sound", href: "/randomizer/" },
+  ]},
+  { id: "academies", title: "🏫 Meine Academies", intro: "Die Lerngalaxie Academy für Lernende – für alle oder pro Klasse mit eigenem Link, eigenen Missionen und Fortschritt der Lernenden.", items: [
+    { icon: "🚀", title: "Lerngalaxie Academy (alle Inhalte)", info: "Die Plattform für Lernende · Escape Rooms, Grammatik, Abi-Training (Text- & Cartoon-Analyse), Listening, Vocab Voyager, Word Fighters · nur Inhalte für Lernende · Link: brian19jaeger79-del.github.io/academy", href: "/academy/", link: { t: "📱 QR-Code für den Beamer zeigen", href: "/academy/#qr" } },
+    { icon: "📊", title: "Alle Klassen im Überblick", info: "Links & QR-Codes aller Klassen-Academies · Missionen per Auswahlmenü hinzufügen oder mit ✕ herausnehmen · Lernende melden sich mit Vornamen an (eigenes Gerät oder Schul-iPad) · wer hat was wie lange gemacht, Vocab-Voyager-Fortschritt & Vokabeltests", href: "/academy-klassen/" },
+    /* Pro Klasse eine Kachel – kommt automatisch aus /academy/klassen.js */
+    ...Object.entries(window.ACA_KLASSEN || {}).map(([code, k]) => ({ icon: "🎓", title: "Academy " + k.name, info: (k.stufe || "") + " · eigener Link & QR-Code · Missionen auswählen · Fortschritt der Lernenden", href: "/academy-klassen/#" + code, link: { t: "📱 QR-Code für den Beamer zeigen", href: "/academy-klassen/#" + code + ":qr" } })),
+  ]},
+  { id: "escape", title: "🔐 Escape Rooms", intro: "Spielbare Escape Rooms mit Teams, Live-Ranking und Lehrkraft-Ansicht.", items: [
+    { icon: "🖼", title: "What’s Yours Is Mine", info: "Textanalyse · Guardian „Instagram, an artist and the $100,000 selfies“ · Englisch-LK · 60–90 Minuten · mit KI-Feedback", href: "/whats-yours-is-mine/" },
+    { icon: "👁️", title: "The Circle Protocol", info: "Dystopie & Überwachung · Utopia/Dystopia, Propaganda, Datenschutz, Textanalyse, Passiv · Oberstufe · B2 · ca. 90 Minuten", href: "/circle-protocol/" },
+    { icon: "🤖", title: "TSST Lockdown", info: "KI & Robotik · 13. Klasse · ca. 90 Minuten", href: "/lab-lockdown/" },
+    { icon: "💌", title: "The Letter Must Arrive", info: "Romeo + Juliet (Baz Luhrmann) · 13. Klasse LK", href: "/romeo-and-juliet/" },
+    { icon: "🌱", title: "Doom Loop", info: "Sachtextanalyse · Cavendish „How to break out of the climate doom loop“ · Oberstufe GK · 60–90 Minuten · mit KI-Feedback", href: "/doom-loop/" },
+    { icon: "🐉", title: "Slay the Dragon", info: "Kurzgeschichte „The Dragon“ · Zusammenfassung & Charakterisierung · Klasse 11 · 60 Minuten · mit KI-Feedback", href: "/slay-the-dragon/", link: { t: "🔗 Schritt 2 · Textanalyse: Slay the Dragon Part 2", href: "/short-story-lab/" } },
+    { icon: "🐉", title: "Slay the Dragon Part 2", info: "Textanalyse der Kurzgeschichte „The Dragon“ · Lernpfad für 2 Doppelstunden · Kl. 11 (B2) · Warm-up, Info, Lesen, Spannungskurve, Merkmal-Detektive · Text mit KI-Feedback · Checkpoints & Lehrkraft-Ansicht", href: "/short-story-lab/", link: { t: "🔗 Schritt 1 · Textverständnis: Slay the Dragon", href: "/slay-the-dragon/" } },
+    { icon: "🥙", title: "Grand Theft Döner", info: "Simple Past · Klasse 10 · 45 Minuten", href: "/grand-theft-doener-1/" },
+    { icon: "🎄", title: "The Christmas Carol Quest", info: "Weihnachten · Warum Christen Weihnachten feiern, Bräuche & Weihnachten weltweit, andere Lichterfeste · alle Klassen ab B1 (Bonus für LK) · ca. 60 Minuten · mit Vokabelhilfen", href: "/christmas-carol/" },
+    { icon: "🥙", title: "Grand Theft Döner 2: Undercover", info: "Simple Present & Present Progressive · Klasse 10 · 45 Minuten", href: "/grand-theft-doener-2/" },
+    { icon: "🥙", title: "Grand Theft Döner 3: Tomorrow Never Döners", info: "will & going to · Klasse 10 · 45 Minuten", href: "/grand-theft-doener-3/" },
+    { icon: "🥙", title: "Grand Theft Döner 4: Been There, Döner That", info: "Simple Past & Present Perfect · Klasse 10 · 45 Minuten", href: "/grand-theft-doener-4/" },
+    { icon: "🥙", title: "Grand Theft Döner 5: Back to the Döner", info: "Finale · alle Zeiten gemischt · Klasse 10 · 45 Minuten", href: "/grand-theft-doener-5/" },
+    { icon: "🥙", title: "Grand Theft Döner 6: Smooth Operators", info: "Adjektive & Adverbien · Klasse 10 · 45 Minuten", href: "/grand-theft-doener-6/" },
+  ]},
+  { id: "grammatik", title: "📚 Grammatikübungen", intro: "Übungsseiten zum selbstständigen Lernen und für Live-Quizze in der Klasse.", items: [
+    { icon: "📚", title: "Abitur Grammar Lab", info: "Grammatik-Übungen, Spickzettel & Live-Quiz · Oberstufe", href: "https://jaegers-escaperooms.netlify.app/abitur-lab/" },
+    { icon: "⚙️", title: "Engineering Grammar Lab", info: "Alle Zeiten & Strukturen mit Technik-Themen · Spickzettel & Live-Quiz · Englisch GK Klasse 13 · Berufskolleg", href: "/engineering-lab/" },
+    { icon: "⏳", title: "Tense Quest", info: "Alle Zeiten bis Klasse 10 – einzeln, als Zeitform-Paare und gemischt · Arcade mit Detektiv-Fällen & Boss-Kampf · Spickzettel & Live-Quiz · Klasse 10", href: "/tense-quest/" },
+    { icon: "⚽", title: "Simple Past Quest", info: "Simple Past: regelmäßig, unregelmäßig, Verneinung & Fragen · Spickzettel & Live-Quiz · Klasse 9/10", href: "/simple-past-quest/" },
+  ]},
+  { id: "englisch", title: "🇬🇧 Englisch-Werkzeuge", intro: "Werkzeuge für den Englischunterricht: sprechen, wiederholen, Rückmeldung geben.", items: [
+    { icon: "🎙️", title: "Talk Roulette", info: "Sprechtraining · Themen-Roulette mit Vorbereitungs- und Sprechzeit · ON-AIR-Studio · Beamer", href: "/talk-roulette/" },
+    { icon: "🥊", title: "Word Fighters", info: "Vokabel-Duell · zwei Personen oder Teams an einem iPad · eigene Wortlisten · mit Sound", href: "/vokabel-duell/" },
+    { icon: "🛰️", title: "Vocab Voyager", info: "Vokabeln allein üben wie in einer Sprach-App · Lektionen, Wiederholung nach Lernstand, Vokabeltest mit Note · 23 Wortpakete + eigene Listen (eintippen, per KI oder per Link/QR an die Klasse teilen)", href: "/academy/vokabeln/?lg" },
+    { icon: "🥋", title: "Operator Dojo", info: "Abi-Operatoren trainieren · Lernkarten, AFB, Fehler finden · Gürtel-System · Oberstufe", href: "/operatoren-dojo/" },
+    { icon: "🎟", title: "Exit Ticket", info: "Stundenabschluss per QR-Code · Selbsteinschätzung, Quizfrage, offene Fragen · Live-Auswertung", href: "/exit-ticket/" },
+  ]},
+  { id: "kollegium", title: "🎄 Fürs Kollegium", intro: "Spiele und Aktionen für Kolleginnen und Kollegen.", items: [
+    { icon: "🎓", title: "Lernwelten selbst gestalten", info: "Fortbildung · 15. & 18. Dezember · 7./8. Stunde · Demo zum Ausprobieren, Präsentation, Handout & Vorlagen-Paket", href: "/lernwelten-fortbildung/" },
+    { icon: "🍷", title: "Grand Theft Glühwein", info: "Weihnachtsfeier des Kollegiums · Logikrätsel auf Deutsch · ca. 20 Minuten", href: "/grand-theft-gluehwein/" },
+  ]},
+
+];
+
+/* ---------- Darstellung (muss nicht angepasst werden) ---------- */
+const TINTS = ["#ffe3e0", "#dcebff", "#dff5e8", "#fff2c9", "#ece4ff", "#d9f3f5", "#ffe6cc"];
+const tabs = document.getElementById("tabs"), panels = document.getElementById("panels"), q = document.getElementById("q");
+const qClear = document.getElementById("qClear"), qStatus = document.getElementById("qStatus"), qJump = document.getElementById("qJump");
+const el = (tag, props = {}, kids = []) => { const e = Object.assign(document.createElement(tag), props); kids.forEach(k => e.append(k)); return e; };
+const byTitle = (a, b) => a.title.localeCompare(b.title, "de", { numeric: true, sensitivity: "base" });
+const label = s => s.title.replace(/^\S+\s/, "");
+let n = 0;
+function card(i, s, showSec) {
+  const tags = (i.info || "").split(" · ").filter(Boolean).map(t => el("span", { className: /KI-Feedback/i.test(t) ? "ki" : "", textContent: t }));
+  const mainLink = el("a", { className: "card-link", href: i.href, textContent: i.title });
+  mainLink.setAttribute("data-warp-title", i.title);
+  mainLink.setAttribute("data-warp-ico", i.icon || "✨");
+  if (i.iconImg) mainLink.setAttribute("data-warp-img", i.iconImg);
+  const icoEl = i.iconImg
+    ? el("div", { className: "ico" }, [el("img", { className: "ico-img", src: i.iconImg, alt: "" })])
+    : el("div", { className: "ico", textContent: i.icon || "✨" });
+  const pairEl = i.link ? (() => {
+    const p = el("a", { className: "pair", href: i.link.href, textContent: i.link.t });
+    p.setAttribute("data-warp-ico", "🔗");
+    return p;
+  })() : null;
+  const c = el("article", { className: "card" }, [
+    el("div", { className: "top" }, [
+      icoEl,
+      el("div", {}, [...(showSec ? [el("span", { className: "sec", textContent: label(s) })] : []), el("h3", {}, [mainLink])])
+    ]),
+    el("div", { className: "tags" }, tags),
+    ...(pairEl ? [pairEl] : []),
+    el("span", { className: "go", textContent: "Los geht’s", ariaHidden: "true" })
+  ]);
+  c.style.setProperty("--t", TINTS[(i._k ??= n++) % TINTS.length]);
+  return c;
+}
+SECTIONS.forEach(s => s.items.sort(byTitle));
+SECTIONS.forEach(s => {
+  const b = el("button", { role: "tab", id: "tab-" + s.id, onclick: () => { q.value = ""; qClear.hidden = true; qStatus.hidden = true; show(s.id); glideToTabs(); } }, [label(s), el("span", { className: "n", textContent: s.items.length })]);
+  tabs.append(b);
+  panels.append(el("section", { className: "panel", id: "p-" + s.id, role: "tabpanel" }, [
+    el("p", { className: "intro", textContent: s.intro || "" }),
+    el("div", { className: "grid" }, s.items.map(i => card(i, s, false)))
+  ]));
+});
+const sky = document.getElementById("sky");
+for (let j = 0; j < 90; j++) { const z = Math.random(); const st = el("i", { className: z > .85 ? "b" : "" }); const sz = (z * 2.2 + .8).toFixed(1); Object.assign(st.style, { left: Math.random() * 100 + "%", top: Math.random() * 100 + "%", width: sz + "px", height: sz + "px" }); st.style.setProperty("--d", (2 + Math.random() * 4).toFixed(1) + "s"); st.style.setProperty("--dl", (-Math.random() * 5).toFixed(1) + "s"); sky.prepend(st); }
+const world = document.getElementById("world"), head = document.querySelector("header");
+if (!matchMedia("(prefers-reduced-motion: reduce)").matches) {
+  head.addEventListener("pointermove", e => { const r = head.getBoundingClientRect(); const x = (e.clientX - r.left) / r.width - .5, y = (e.clientY - r.top) / r.height - .5; world.style.transform = `translate(${x * -18}px,${y * -14}px) rotate(${x * 4}deg)`; });
+  head.addEventListener("pointerleave", () => world.style.transform = "");
+}
+panels.addEventListener("pointermove", e => { const c = e.target.closest(".card"); if (!c) return; const r = c.getBoundingClientRect(); c.style.setProperty("--mx", e.clientX - r.left + "px"); c.style.setProperty("--my", e.clientY - r.top + "px"); });
+function animateIn(p) { p.classList.remove("in"); p.querySelectorAll(".card").forEach((c, j) => c.style.setProperty("--i", j + 1)); void p.offsetWidth; p.classList.add("in"); }
+const results = el("section", { className: "panel", id: "p-search", hidden: true });
+panels.append(results);
+let current = SECTIONS[0].id;
+/* Beim Reiter-Klick sanft nach unten gleiten, damit die Kacheln sichtbar werden */
+let glideRAF = 0;
+function glideToTabs() {
+  const bar = document.querySelector(".tabbar"), from = scrollY;
+  const to = Math.max(0, Math.min(from + bar.getBoundingClientRect().top - 12, document.documentElement.scrollHeight - innerHeight));
+  if (Math.abs(to - from) < 8) return;
+  if (matchMedia("(prefers-reduced-motion: reduce)").matches) { scrollTo(0, to); return; }
+  cancelAnimationFrame(glideRAF);
+  const dur = Math.min(1100, 500 + Math.abs(to - from) * .8), t0 = performance.now();
+  const ease = p => p < .5 ? 4 * p * p * p : 1 - (-2 * p + 2) ** 3 / 2;
+  const stop = () => cancelAnimationFrame(glideRAF);
+  addEventListener("wheel", stop, { once: true, passive: true }); addEventListener("touchstart", stop, { once: true, passive: true });
+  const f = now => { const p = Math.min(1, (now - t0) / dur); scrollTo(0, from + (to - from) * ease(p)); if (p < 1) glideRAF = requestAnimationFrame(f); };
+  glideRAF = requestAnimationFrame(f);
+}
+
+/* ---------- Weltall unter dem Kopf ---------- */
+const cosmos = document.getElementById("cosmos"), headEl = document.querySelector("header");
+for (let j = 0; j < 160; j++) { const z = Math.random(); const st = el("i", { className: z > .9 ? "b" : "" }); const sz = (z * 2 + .6).toFixed(1);
+  const ty = Math.pow(Math.random(), 1.6) * 68;
+  Object.assign(st.style, { left: Math.random() * 100 + "%", top: ty + "%", width: sz + "px", height: sz + "px", opacity: (0.75 * (1 - ty / 72)).toFixed(2) });
+  st.style.setProperty("--d", (2 + Math.random() * 5).toFixed(1) + "s"); st.style.setProperty("--dl", (-Math.random() * 6).toFixed(1) + "s"); cosmos.append(st); }
+const placeCosmos = () => { cosmos.style.top = headEl.offsetHeight + "px"; };
+placeCosmos(); addEventListener("resize", placeCosmos);
+const setSky = id => cosmos.querySelectorAll(".neb").forEach(n => n.classList.toggle("on", n.classList.contains(id)));
+const pls = [...cosmos.querySelectorAll(".pl")];
+if (!matchMedia("(prefers-reduced-motion: reduce)").matches) {
+  let ticking = false;
+  const para = () => { ticking = false; const y = scrollY; pls.forEach(p => p.style.transform = `translate3d(0,${(y * +p.dataset.k).toFixed(1)}px,0)`); };
+  addEventListener("scroll", () => { if (!ticking) { ticking = true; requestAnimationFrame(para); } }, { passive: true }); para();
+}
+function show(id) {
+  if (!SECTIONS.some(s => s.id === id)) id = SECTIONS[0].id;
+  current = id; results.hidden = true; setSky(id);
+  SECTIONS.forEach(s => {
+    document.getElementById("tab-" + s.id).setAttribute("aria-selected", s.id === id);
+    document.getElementById("p-" + s.id).hidden = s.id !== id;
+  });
+  animateIn(document.getElementById("p-" + id));
+  const tb = document.getElementById("tab-" + id); tabs.scrollTo({ left: Math.max(0, tb.offsetLeft - 16) });
+  try { history.replaceState(null, "", "#" + id); } catch (e) {}
+}
+function scrollToResults() {
+  const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const y = results.getBoundingClientRect().top + window.scrollY - 24;
+  window.scrollTo({ top: Math.max(0, y), behavior: reduce ? "auto" : "smooth" });
+}
+function clearSearch() {
+  q.value = "";
+  qClear.hidden = true;
+  qStatus.hidden = true;
+  show(current);
+}
+qClear.addEventListener("click", () => { clearSearch(); q.focus(); });
+qJump.addEventListener("click", scrollToResults);
+q.addEventListener("input", () => {
+  const raw = q.value.trim(), t = raw.toLowerCase();
+  qClear.hidden = !raw;
+  if (!t) { qStatus.hidden = true; show(current); return; }
+  const hits = [];
+  const seen = new Set();
+  SECTIONS.forEach(s => s.items.forEach(i => { if (!seen.has(i.href) && (i.title + " " + (i.info || "") + " " + label(s)).toLowerCase().includes(t)) { seen.add(i.href); hits.push([i, s]); } }));
+  hits.sort((a, b) => byTitle(a[0], b[0]));
+  SECTIONS.forEach(s => { document.getElementById("tab-" + s.id).setAttribute("aria-selected", false); document.getElementById("p-" + s.id).hidden = true; });
+  const curSec = SECTIONS.find(s => s.id === current) || SECTIONS[0];
+  const backBtn = el("button", { type: "button", className: "search-back", textContent: "✕ Suche schließen · zurück zu „" + label(curSec) + "“", onclick: clearSearch });
+  results.replaceChildren(
+    el("div", { className: "intro-row" }, [
+      el("p", { className: "intro", textContent: hits.length + " Treffer für „" + raw + "“ (alle Bereiche)" }),
+      backBtn
+    ]),
+    hits.length ? el("div", { className: "grid" }, hits.map(([i, s]) => card(i, s, true))) : el("p", { className: "empty", textContent: "Nichts gefunden. Anderes Stichwort probieren?" })
+  );
+  qJump.textContent = hits.length ? hits.length + " Treffer anzeigen ↓" : "Keine Treffer";
+  qJump.disabled = !hits.length;
+  qStatus.hidden = false;
+  results.hidden = false; setSky("search"); animateIn(results);
+});
+q.addEventListener("keydown", e => {
+  if (e.key === "Escape" && q.value) { e.preventDefault(); clearSearch(); return; }
+  if (e.key !== "Enter") return;
+  e.preventDefault();
+  if (!q.value.trim()) return;
+  q.dispatchEvent(new Event("input"));
+  q.blur();
+  scrollToResults();
+});
+show(location.hash.slice(1));
+
+/* ---------- Klänge (Web Audio, keine Dateien nötig) ---------- */
+let ac = null, master, verb, pad = null, sparkleT = null;
+const store = { get: k => { try { return localStorage.getItem(k); } catch (e) { return null; } }, set: (k, v) => { try { localStorage.setItem(k, v); } catch (e) {} } };
+let sfxOn = store.get("lw-sfx") !== "0", bgmWanted = store.get("lw-bgm") === "1";
+const bgmBtn = document.getElementById("bgm"), sfxBtn = document.getElementById("sfx");
+function audio() {
+  if (!ac) {
+    const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return null;
+    ac = new AC(); master = ac.createGain(); master.gain.value = .9; master.connect(ac.destination);
+    verb = ac.createConvolver(); const len = ac.sampleRate * 3.5, ir = ac.createBuffer(2, len, ac.sampleRate);
+    for (let c = 0; c < 2; c++) { const d = ir.getChannelData(c); for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 2.6); }
+    verb.buffer = ir; const vg = ac.createGain(); vg.gain.value = .55; verb.connect(vg).connect(master);
+  }
+  if (ac.state === "suspended") ac.resume();
+  return ac;
+}
+function tone(f1, f2, t0, dur, type, vol, wet, dest, atk = .008) {
+  const o = ac.createOscillator(), g = ac.createGain();
+  o.type = type; o.frequency.setValueAtTime(f1, t0); if (f2) o.frequency.exponentialRampToValueAtTime(f2, t0 + dur * .8);
+  g.gain.setValueAtTime(0, t0); g.gain.linearRampToValueAtTime(vol, t0 + atk); g.gain.exponentialRampToValueAtTime(.0001, t0 + dur);
+  o.connect(g); if (dest) g.connect(dest); else { g.connect(master); if (wet) g.connect(verb); } o.start(t0); o.stop(t0 + dur + .05);
+}
+const blip = () => { if (!sfxOn || !audio()) return; const t = ac.currentTime; tone(1250, 0, t, .05, "triangle", .04, true); };
+const confirmSnd = () => { if (!sfxOn || !audio()) return; const t = ac.currentTime;
+  tone(1046.5, 0, t, .07, "square", .022, true); tone(1568, 0, t + .08, .14, "square", .02, true); tone(2093, 0, t + .16, .22, "sine", .05, true); };
+const ufoSnd = () => { if (!sfxOn || !audio()) return; const t = ac.currentTime, o = ac.createOscillator(), l = ac.createOscillator(), lg = ac.createGain(), g = ac.createGain();
+  o.type = "sine"; o.frequency.setValueAtTime(500, t); o.frequency.exponentialRampToValueAtTime(1800, t + .9);
+  l.frequency.value = 14; lg.gain.value = 120; l.connect(lg).connect(o.frequency);
+  g.gain.setValueAtTime(.12, t); g.gain.exponentialRampToValueAtTime(.0001, t + 1);
+  o.connect(g); g.connect(master); g.connect(verb); o.start(t); l.start(t); o.stop(t + 1.05); l.stop(t + 1.05); };
+
+/* Sphärenklang: warme Synthesizer-Flächen (Blade-Runner-/Vangelis-Stil) + vereinzelte helle Signaltöne – dezent */
+const CHORDS = [[130.81, 196, 246.94, 329.63], [174.61, 220, 261.63, 329.63], [146.83, 220, 277.18, 369.99], [196, 246.94, 293.66, 392]];
+const SPARK = [1046.5, 1318.5, 1567.98, 1760];
+let swellT = null, bus = null, lp = null;
+function swellNote(f, t0, vol) {
+  [-7, 7].forEach(dt => { const o = ac.createOscillator(), g = ac.createGain(); o.type = "sawtooth"; o.frequency.value = f; o.detune.value = dt;
+    g.gain.setValueAtTime(0, t0); g.gain.linearRampToValueAtTime(vol, t0 + 3); g.gain.linearRampToValueAtTime(0, t0 + 9);
+    o.connect(g); g.connect(lp); o.start(t0); o.stop(t0 + 9.1); });
+}
+function startBgm() {
+  if (pad || !audio()) return;
+  if (!bus) { bus = ac.createGain(); bus.connect(master); bus.connect(verb);
+    lp = ac.createBiquadFilter(); lp.type = "lowpass"; lp.frequency.value = 900; lp.Q.value = .7; lp.connect(bus);
+    const lfo = ac.createOscillator(), lg = ac.createGain(); lfo.frequency.value = .05; lg.gain.value = 420; lfo.connect(lg).connect(lp.frequency); lfo.start(); }
+  bus.gain.cancelScheduledValues(ac.currentTime); bus.gain.setValueAtTime(bus.gain.value, ac.currentTime); bus.gain.linearRampToValueAtTime(1, ac.currentTime + .8);
+  pad = { on: true }; let si = 0;
+  const swell = () => { const t = ac.currentTime; CHORDS[si].forEach((f, k) => swellNote(f, t + k * .35, .0045)); si = (si + 1) % CHORDS.length; swellT = setTimeout(swell, 7000 + Math.random() * 2000); };
+  const spark = () => { const t = ac.currentTime; tone(SPARK[Math.floor(Math.random() * SPARK.length)], 0, t, 2.2, "sine", .012, false, bus); sparkleT = setTimeout(spark, 3500 + Math.random() * 5000); };
+  swell(); sparkleT = setTimeout(spark, 2500);
+}
+function stopBgm() { if (!pad) return; pad = null; clearTimeout(swellT); clearTimeout(sparkleT); }
+function fadeBgm(to, sec) { if (!bus || !ac) return; const t = ac.currentTime; bus.gain.cancelScheduledValues(t); bus.gain.setValueAtTime(bus.gain.value, t); bus.gain.linearRampToValueAtTime(to, t + sec); }
+function noiseSweep(f1, f2, dur, vol, peak = .5) {
+  const t = ac.currentTime, len = ac.sampleRate * dur, buf = ac.createBuffer(1, len, ac.sampleRate), d = buf.getChannelData(0);
+  for (let i = 0; i < len; i++) d[i] = Math.random() * 2 - 1;
+  const src = ac.createBufferSource(), bp = ac.createBiquadFilter(), g = ac.createGain(); src.buffer = buf; bp.type = "bandpass"; bp.Q.value = 2.5;
+  bp.frequency.setValueAtTime(f1, t); bp.frequency.exponentialRampToValueAtTime(f2, t + dur * .9);
+  g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vol, t + dur * peak); g.gain.linearRampToValueAtTime(0, t + dur);
+  src.connect(bp).connect(g); g.connect(master); g.connect(verb); src.start(t);
+}
+const warpSnd = () => { if (!sfxOn || !audio()) return; const t = ac.currentTime;
+  noiseSweep(250, 3800, 1.9, .12, .55); tone(220, 1100, t, 1.7, "sine", .045, true, null, .5);
+  tone(1318.5, 0, t + .85, 1, "sine", .07, true, null, .06); tone(1975.5, 0, t + 1, .9, "sine", .06, true, null, .08);
+  fadeMaster(0, t + 1.5, .45); };
+/* Lautstärke weich auf- bzw. abblenden (verhindert Abreißen beim Seitenwechsel) */
+function fadeMaster(to, at, sec) { const g = master.gain; g.cancelScheduledValues(at); g.setValueAtTime(g.value, at); g.linearRampToValueAtTime(to, at + sec); }
+const arriveSnd = () => { if (!sfxOn || !ac || ac.state !== "running") return; const t = ac.currentTime;
+  noiseSweep(3500, 300, 1.9, .1, .3); tone(1100, 330, t, 1.6, "sine", .04, true, null, .3);
+  tone(783.99, 0, t + 1.05, 1.6, "sine", .06, true, null, .12); tone(1046.5, 0, t + 1.25, 1.9, "sine", .055, true, null, .15); };
+function setBgm(on) { bgmWanted = on; store.set("lw-bgm", on ? "1" : "0"); bgmBtn.setAttribute("aria-pressed", on); on ? startBgm() : stopBgm(); }
+bgmBtn.addEventListener("click", () => { setBgm(!bgmWanted); });
+sfxBtn.setAttribute("aria-pressed", sfxOn); sfxBtn.textContent = sfxOn ? "🔔 Effekte" : "🔕 Effekte";
+sfxBtn.addEventListener("click", () => { sfxOn = !sfxOn; store.set("lw-sfx", sfxOn ? "1" : "0"); sfxBtn.setAttribute("aria-pressed", sfxOn); sfxBtn.textContent = sfxOn ? "🔔 Effekte" : "🔕 Effekte"; });
+if (bgmWanted) bgmBtn.setAttribute("aria-pressed", true);
+/* Ton beim Öffnen/Zurückkommen: sofort, wenn der Browser es erlaubt (Chrome/Edge nach einem Klick auf derselben Seite),
+   sonst beim ersten Tippen, Klicken oder Tastendruck. Nie verspätet nachgereichte Warp-Geräusche. */
+function soundUp() { if (!ac || ac.state !== "running") return; fadeMaster(.9, ac.currentTime, .25); if (bgmWanted) { if (pad) fadeBgm(1, 3); else startBgm(); } }
+const UNLOCK = ["pointerdown", "keydown", "touchstart"];
+function unlockOnGesture() {
+  const go = () => { UNLOCK.forEach(t => removeEventListener(t, go, true)); const a = audio(); if (a) a.resume().then(soundUp).catch(() => {}); };
+  UNLOCK.forEach(t => addEventListener(t, go, true));
+}
+function wakeAudio(withArrive) {
+  if (!bgmWanted && !withArrive && !ac) return;
+  const a = audio(); if (!a) return;
+  if (a.state === "running") { if (withArrive) arriveSnd(); soundUp(); return; }
+  let tooLate = false; setTimeout(() => { tooLate = true; }, 600);
+  a.resume().then(() => { if (a.state !== "running") return; if (withArrive && !tooLate) arriveSnd(); soundUp(); }).catch(() => {});
+  setTimeout(() => { if (!ac || ac.state !== "running") unlockOnGesture(); }, 650);
+}
+
+/* Hover- und Klick-Töne für alle Knöpfe und Kacheln */
+document.addEventListener("pointerover", e => { const t = e.target.closest(".card, button, .ufo"); if (!t || t.contains(e.relatedTarget)) return; if (e.pointerType === "mouse") blip(); });
+document.addEventListener("click", e => {
+  const t = e.target.closest("a.card-link, a.pair, button"); if (!t) return;
+  if (t.matches("a.card-link, a.pair") && !e.ctrlKey && !e.metaKey && !e.shiftKey && e.button === 0) { warpSnd(); fadeBgm(0, 1.4); return; } /* Reise selbst: /warp-in.js */
+  confirmSnd();
+});
+
+/* ---------- Hyperraum-Sprung beim Betreten / Zurückkommen ---------- */
+const warp = document.getElementById("warp"), wc = document.getElementById("wc"), wx = wc.getContext("2d");
+const calm = matchMedia("(prefers-reduced-motion: reduce)");
+let wRAF = 0;
+function streaks(dur, cx, cy, inward) {
+  cancelAnimationFrame(wRAF);
+  const dpr = Math.min(2, devicePixelRatio || 1), W = wc.width = innerWidth * dpr, H = wc.height = innerHeight * dpr;
+  cx *= dpr; cy *= dpr; const R = Math.hypot(W, H);
+  const st = Array.from({ length: 220 }, () => ({ a: Math.random() * Math.PI * 2, d: Math.random() * R * .5 + 10, v: Math.random() * .8 + .4, c: Math.random() < .25 ? "241,217,176" : "220,232,255" }));
+  const X0 = cx, Y0 = cy, XC = W / 2, YC = H / 2;
+  const step = (sp, a) => {
+    wx.fillStyle = "rgba(6,13,24,.35)"; wx.fillRect(0, 0, W, H);
+    cx = X0 + (XC - X0) * a; cy = Y0 + (YC - Y0) * a;
+    st.forEach(s => {
+      const d0 = s.d; s.d += (4 + sp * 90) * s.v * dpr; if (s.d > R) s.d = Math.random() * 40 + 5;
+      const x0 = cx + Math.cos(s.a) * d0, y0 = cy + Math.sin(s.a) * d0, x1 = cx + Math.cos(s.a) * s.d, y1 = cy + Math.sin(s.a) * s.d;
+      wx.strokeStyle = `rgba(${s.c},${.35 + sp * .6})`; wx.lineWidth = (1 + sp * 2.2) * dpr; wx.beginPath(); wx.moveTo(x0, y0); wx.lineTo(x1, y1); wx.stroke();
+    });
+  };
+  if (inward) for (let k = 0; k < 14; k++) step(1, 1); /* Tunnel läuft schon, wenn das Bild erscheint */
+  const ease = p => p < .5 ? 2 * p * p : 1 - (-2 * p + 2) ** 2 / 2;
+  const t0 = performance.now();
+  const frame = now => {
+    const p = Math.min(1, (now - t0) / dur), sp = inward ? (1 - p) ** 2 : p ** 2;
+    step(sp, inward ? 1 : ease(p)); if (p < 1) wRAF = requestAnimationFrame(frame);
+  };
+  wRAF = requestAnimationFrame(frame);
+}
+function warpTo(a) {
+  const href = a.href;
+  try { sessionStorage.setItem("lw-warp", "1"); sessionStorage.setItem("lw-enter", "1"); } catch (e) {}
+  if (calm.matches) { location.href = href; return; }
+  const r = a.getBoundingClientRect(), x = r.left + r.width / 2, y = r.top + r.height / 2;
+  warp.style.setProperty("--wx", x + "px"); warp.style.setProperty("--wy", y + "px");
+  document.getElementById("wIco").textContent = a.querySelector(".ico").textContent;
+  document.getElementById("wTtl").textContent = a.querySelector("h3").textContent;
+  warp.querySelector(".lab").textContent = "Betrete …";
+  warp.className = "on wgo"; streaks(2100, x, y, false);
+  warpSnd(); fadeBgm(0, 1.4);
+  setTimeout(() => { location.href = href; }, 2000);
+}
+function arrive() {
+  let came = false; try { came = sessionStorage.getItem("lw-warp") === "1"; sessionStorage.removeItem("lw-warp"); } catch (e) {}
+  if (!came || calm.matches) { warp.className = ""; document.documentElement.classList.remove("lw-arr"); wakeAudio(false); return; }
+  document.getElementById("wIco").textContent = "🪐"; document.getElementById("wTtl").textContent = "Mr. Jaeger's Lerngalaxie";
+  let lab = "Willkommen zurück in", seam = false; try { const l = sessionStorage.getItem("lw-warp-lab"); if (l) { lab = l; seam = true; } sessionStorage.removeItem("lw-warp-lab"); } catch (e) {}
+  warp.querySelector(".lab").textContent = lab;
+  warp.className = "on wback" + (seam ? " seam" : ""); document.documentElement.classList.remove("lw-arr"); streaks(2300, innerWidth / 2, innerHeight / 2, true);
+  wakeAudio(true);
+  setTimeout(() => { warp.className = ""; }, 2250);
+}
+/* auch beim „Zurück“-Knopf des Browsers (Seite aus dem Zwischenspeicher) */
+arrive(); /* sofort – kein schwarzes Zwischenbild */
+addEventListener("pageshow", e => { if (e.persisted) arrive(); });
+/* ---------- Neues Design: Hell/Dunkel, Sternzeit, Systemstart, Lichtschein, Stadt ---------- */
+const themeBtn = document.getElementById("themeBtn"), root = document.documentElement;
+const isLight = () => root.dataset.theme === "light";
+function paintTheme() { themeBtn.textContent = isLight() ? "☾ Dunkel" : "☀ Hell"; themeBtn.title = isLight() ? "Zum dunklen Design wechseln" : "Zum hellen Design wechseln"; }
+themeBtn.addEventListener("click", () => { root.dataset.theme = isLight() ? "dark" : "light"; store.set("lw-theme", root.dataset.theme); paintTheme(); drawCity(); });
+paintTheme();
+{ const d = new Date(), doy = (d - new Date(d.getFullYear(), 0, 1)) / 864e5; document.getElementById("stardate").textContent = d.getFullYear() + "." + String(Math.min(99, Math.floor(doy / 366 * 100))).padStart(2, "0"); }
+const hglow = document.getElementById("hglow");
+head.addEventListener("pointermove", e => { const r = head.getBoundingClientRect(); hglow.style.setProperty("--gx", e.clientX - r.left + "px"); hglow.style.setProperty("--gy", e.clientY - r.top + "px"); });
+/* kurzer Systemstart – einmal pro Sitzung, nicht nach einem Hyperraumsprung */
+(() => { let seen = false; try { seen = sessionStorage.getItem("lw-boot") === "1"; sessionStorage.setItem("lw-boot", "1"); } catch (e) {}
+  if (seen || calm.matches || document.querySelector(".lww") || warp.classList.contains("on")) return;
+  const b = el("div", { id: "boot" }, [el("span", { textContent: "TSST // Lehrkraft-Terminal" }), el("b", { textContent: "Lerngalaxie" }), el("span", { textContent: "Systeme online" }), el("div", { className: "bar" }, [el("i")])]);
+  b.setAttribute("aria-hidden", "true"); document.body.append(b);
+  setTimeout(() => b.classList.add("off"), 1150); setTimeout(() => b.remove(), 1800); })();
+/* nächtliche Planeten-Stadt am Seitenende (einmal gezeichnet, nur Lichter bewegen sich) */
+const city = document.getElementById("city"), ground = document.querySelector(".ground");
+const rng = s => () => { s = s + 0x6D2B79F5 | 0; let t = Math.imul(s ^ s >>> 15, 1 | s); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
+function drawCity() {
+  if (!city) return;
+  const dpr = Math.min(2, devicePixelRatio || 1), W = city.clientWidth, H = city.clientHeight; if (!W || !H) return;
+  city.width = Math.round(W * dpr); city.height = Math.round(H * dpr);
+  const x = city.getContext("2d"); x.setTransform(dpr, 0, 0, dpr, 0, 0); x.clearRect(0, 0, W, H);
+  const L = isLight(), R = rng(2026), beacons = [];
+  const hz = x.createLinearGradient(0, 0, 0, H); hz.addColorStop(0, "rgba(0,0,0,0)"); hz.addColorStop(1, L ? "rgba(255,255,255,.4)" : "rgba(227,140,90,.26)"); x.fillStyle = hz; x.fillRect(0, 0, W, H);
+  if (!L) { const g = x.createRadialGradient(W * .72, H, 0, W * .72, H, H * 1.1); g.addColorStop(0, "rgba(224,96,158,.2)"); g.addColorStop(1, "rgba(224,96,158,0)"); x.fillStyle = g; x.fillRect(0, 0, W, H); }
+  const layers = L ? [["#aeb9ca", .62, .1], ["#8b99af", .78, .14], ["#65748c", .9, .2]] : [["#18213a", .62, .45], ["#0f1529", .8, .7], ["#05080f", .95, 1]];
+  layers.forEach(([col, hmax, lit], li) => {
+    let px = -20 - R() * 40;
+    while (px < W + 20) {
+      const w = 18 + R() * (li === 2 ? 70 : 48), h = H * (.16 + R() * (hmax - .16)) * [1, .82, .58][li], top = H - h;
+      x.fillStyle = col; x.fillRect(px, top, w, h);
+      let roof = top;
+      if (R() < .25) { const sw = w * .45, sh = h * .12; x.fillRect(px + (w - sw) / 2, top - sh, sw, sh); roof = top - sh; }
+      if (R() < .24) { const ax = px + w * (.3 + R() * .4), ah = 12 + R() * 30; x.fillRect(ax - 1, roof - ah, 2, ah); beacons.push([ax, roof - ah]); }
+      for (let wy = top + 6; wy < H - 4; wy += 6) for (let wx = px + 3; wx < px + w - 3; wx += 5) {
+        if (R() < lit * .2) { const c = R(); x.fillStyle = L ? `rgba(255,255,255,${.3 + R() * .3})` : c < .72 ? `rgba(255,205,140,${.3 + R() * .55})` : c < .92 ? `rgba(150,230,255,${.3 + R() * .5})` : `rgba(255,120,170,${.4 + R() * .4})`; x.fillRect(wx, wy, 2, 3); }
+      }
+      if (li > 0 && !L && h > 70 && R() < .13) { const bw = Math.min(w - 6, 14 + R() * 24), bh = 10 + R() * 22, bx = px + 3, by = top + 10 + R() * h * .35, cc = R() < .5 ? "224,96,158" : "111,216,234";
+        x.shadowColor = `rgba(${cc},.9)`; x.shadowBlur = 18; x.fillStyle = `rgba(${cc},.72)`; x.fillRect(bx, by, bw, bh); x.shadowBlur = 0; }
+      px += w + (R() < .3 ? R() * 14 : 0);
+    }
+    if (li < 2) { const fg = x.createLinearGradient(0, H * .45, 0, H); fg.addColorStop(0, "rgba(0,0,0,0)"); fg.addColorStop(1, L ? "rgba(225,232,242,.4)" : "rgba(40,28,60,.3)"); x.fillStyle = fg; x.fillRect(0, 0, W, H); }
+  });
+  ground.querySelectorAll(".beacon").forEach(b => b.remove());
+  beacons.forEach(([bx, by], k) => { if (k % 2) return; const b = el("i", { className: "beacon" }); b.style.left = bx + "px"; b.style.bottom = (H - by) + "px"; b.style.animationDelay = (-R() * 2).toFixed(2) + "s"; ground.append(b); });
+}
+if (ground && !calm.matches) for (let k = 0; k < 6; k++) { const s = el("i", { className: "spin" + (k % 2 ? " r" : "") });
+  s.style.bottom = `calc(clamp(320px,34vw,500px) * ${(.3 + Math.random() * .6).toFixed(2)})`; s.style.animationDuration = (16 + Math.random() * 26).toFixed(1) + "s"; s.style.animationDelay = (-Math.random() * 30).toFixed(1) + "s"; ground.append(s); }
+let cityT = 0; addEventListener("resize", () => { clearTimeout(cityT); cityT = setTimeout(drawCity, 200); });
+drawCity();
+}
+</script>
+<script src="/timer-widget.js?v=20261202-2" defer></script>
+</body>
+</html>
