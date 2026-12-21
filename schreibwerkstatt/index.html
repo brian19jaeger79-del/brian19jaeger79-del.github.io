@@ -143,6 +143,12 @@ button.lights{border:0;background:none;padding:2px;cursor:pointer;border-radius:
 .mine-del:hover{background:#fde8e8;transform:translateY(-1px)}.mine-del:active{transform:scale(.94)}
 .cls-tag{display:inline-flex;align-items:center;gap:5px;padding:2px 9px;border-radius:999px;background:var(--blue2);color:var(--blue);font:800 12.5px "Nunito Sans";margin-left:6px}
 .cls-tag[style*="--cc"]{background:color-mix(in srgb,var(--cc) 15%,#fff);color:color-mix(in srgb,var(--cc) 78%,#000);box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--cc) 45%,#fff)}
+.mine-row .mine-open{flex-wrap:wrap;row-gap:4px}
+.mine-row .mine-open small{white-space:nowrap}
+.subc{display:inline-flex;flex:0 0 auto;align-items:center;gap:5px;margin-left:auto;padding:2px 10px;border-radius:999px;background:#e3f6ea;color:#16794a;font:800 12.5px "Nunito Sans";white-space:nowrap}
+.subc b{background:#e5484d;color:#fff;border-radius:999px;padding:0 7px;font-weight:800;white-space:nowrap}
+.subc.none{background:#f1f2f4;color:#7a8291}
+.subc.wait{background:none;color:#b0b6c0;padding:2px 4px}
 .cdot{display:inline-block;width:11px;height:11px;border-radius:50%;background:var(--cc,#94a3b8);box-shadow:0 0 0 2px #fff,0 0 0 3px color-mix(in srgb,var(--cc,#94a3b8) 40%,transparent);flex:0 0 auto}
 .clsp[style*="--cc"]{border-color:color-mix(in srgb,var(--cc) 45%,#fff);background:color-mix(in srgb,var(--cc) 8%,#fff)}
 .clsp[style*="--cc"][aria-pressed=true]{background:var(--cc);border-color:var(--cc);color:#fff}
@@ -245,6 +251,20 @@ function clsColor(c){if(!c)return "";const all=clsColors(),k=ckey(c);if(all[k])r
 const setClsColor=(c,col)=>{const all=clsColors();all[ckey(c)]=col;LW.save(CCOLORS,all);};
 const ccs=c=>{const col=clsColor(c);return col?` style="--cc:${col}"`:"";};
 let pickFor="";
+/* Abgaben-Zähler in „Meine Aufgaben“: Anzahl Abgaben pro Aufgabe + „neu“ seit dem letzten Öffnen der Aufgabe */
+const SUBC="sw-subcount", SEEN="sw-seen", subT={};
+function subBadge(code){const c=LW.load(SUBC,{})[code],at=` data-subc="${esc(code)}"`;
+  if(c==null)return `<span class="subc wait"${at} title="Abgaben werden gezählt …">⏳</span>`;
+  const nw=Math.max(0,c-(LW.load(SEEN,{})[code]??c));
+  return c?`<span class="subc"${at} title="${c} ${c===1?"Abgabe":"Abgaben"}${nw?", davon "+nw+" neu seit dem letzten Öffnen":""}">📥 ${c} ${c===1?"Abgabe":"Abgaben"}${nw?` <b>+${nw} neu</b>`:""}</span>`:`<span class="subc none"${at}>noch keine Abgabe</span>`;}
+function setCount(code,n,seen){const all=LW.load(SUBC,{});all[code]=n;LW.save(SUBC,all);
+  const sn=LW.load(SEEN,{});if(seen||sn[code]==null){sn[code]=n;LW.save(SEEN,sn);}}
+let subRun=0;
+async function loadCounts(list){const run=++subRun,q=list.filter(m=>!subT[m.code]||Date.now()-subT[m.code]>60000);
+  const work=async()=>{while(q.length&&run===subRun){const m=q.shift();
+    try{const j=await LW.toolsRaw("list",{code:m.code,secret:m.secret},45000);subT[m.code]=Date.now();setCount(m.code,(j.entries||[]).length);
+      document.querySelectorAll(`[data-subc="${m.code}"]`).forEach(e=>e.outerHTML=subBadge(m.code));}catch(e){}}};
+  await Promise.all([work(),work(),work()]);}
 let activeClass="";
 const toast=t=>{const d=document.createElement("div");d.className="toast";d.textContent=t;document.body.append(d);setTimeout(()=>d.remove(),2600);};
 const words=t=>(t.trim().match(/\S+/g)||[]).length;
@@ -420,7 +440,7 @@ function mineList(){
       <option value="za" ${sortBy==="za"?"selected":""}>🔤 Alphabetisch Z–A</option>
     </select></div>`:""}
     ${filtered.length?`<div class="mine">${filtered.map(m=>`<div class="mine-row"${m.cls&&clsList.includes(m.cls)?ccs(m.cls):""}>
-      <button type="button" class="btn ghost mine-open" data-code="${esc(m.code)}">📝 ${esc(m.title)}${m.cls&&clsList.includes(m.cls)?`<span class="cls-tag"${ccs(m.cls)}><i class="cdot"></i>${esc(m.cls)}</span>`:""} <small>· ${new Date(m.at).toLocaleDateString("de-DE")}</small></button>
+      <button type="button" class="btn ghost mine-open" data-code="${esc(m.code)}">📝 ${esc(m.title)}${m.cls&&clsList.includes(m.cls)?`<span class="cls-tag"${ccs(m.cls)}><i class="cdot"></i>${esc(m.cls)}</span>`:""} <small>· ${new Date(m.at).toLocaleDateString("de-DE")}</small>${subBadge(m.code)}</button>
       <select data-mcls="${esc(m.code)}" aria-label="Klasse zuordnen" title="Klasse zuordnen">
         <option value="" ${!m.cls||!clsList.includes(m.cls)?"selected":""}>📂 Ohne Klasse</option>
         ${clsList.map(c=>`<option value="${esc(c)}" ${m.cls===c?"selected":""}>📁 ${esc(c)}</option>`).join("")}
@@ -430,6 +450,7 @@ function mineList(){
   </div>`;
   if($("#sortSel")){const sel=$("#sortSel"),cs=getComputedStyle(sel),cx=document.createElement("canvas").getContext("2d");cx.font=cs.fontWeight+" "+cs.fontSize+" "+cs.fontFamily;
     const w=Math.max(...[...sel.options].map(o=>cx.measureText(o.text).width));sel.style.width=Math.ceil(w+parseFloat(cs.paddingLeft)+parseFloat(cs.paddingRight)+parseFloat(cs.borderLeftWidth)+parseFloat(cs.borderRightWidth)+8)+"px";}
+  loadCounts(filtered);
   if($("#sortSel"))$("#sortSel").onchange=e=>{LW.save("sw_sort",e.target.value);mineList();};
   $("#tbody").querySelectorAll("[data-cf]").forEach(b=>b.onclick=()=>{activeClass=b.dataset.cf;if(pickFor!==activeClass)pickFor="";mineList();});
   if($("#colCls"))$("#colCls").onclick=()=>{pickFor=pickFor===activeClass?"":activeClass;mineList();};
@@ -682,7 +703,7 @@ async function teacherSession(code){
     try{const j=await LW.tools("list",{code,secret:m.secret},60000);if(poll!==me)return;fails=0;loaded=true;closed=!!j.config.closed;paintCls();setClosedLocal(code,closed);
       if(!aiUp&&LW.aiSys){aiUp=1;LW.aiSys().then(a=>{if(JSON.stringify(a)!==JSON.stringify(j.config.aiSys||null))return LW.tools("update",{code,secret:m.secret,config:{aiSys:a}});}).catch(()=>{});}
       const es=j.entries.sort((a,b)=>a.name.localeCompare(b.name,"de"));
-      if(es.length>known&&known)S.pop();known=es.length;
+      if(es.length>known&&known)S.pop();known=es.length;setCount(code,es.length,true);
       $("#cnt").textContent="("+es.length+")";$("#upd").textContent="aktualisiert "+new Date().toLocaleTimeString("de-DE",{hour:"2-digit",minute:"2-digit"});
       const mx=+(j.config.quota&&j.config.quota.feedback)||0,used=+(j.config.used&&j.config.used.feedback)||0,q=$("#fbq");q.hidden=!mx;if(mx){q.textContent="🎟 "+used+" / "+mx+" Rückmeldungen";q.classList.toggle("full",used>=mx);q.title=used>=mx?"Kontingent aufgebraucht – unter „Aufgabe bearbeiten“ erhöhen":"So viele KI-Rückmeldungen hat diese Aufgabe schon verbraucht";}
       lastEs=es;lastCfg=j.config||{};paintSubs();
