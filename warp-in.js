@@ -42,10 +42,9 @@
   var FONT_T = "600 clamp(28px,5vw,46px)/1.15 Georgia,'Times New Roman',serif";
   var FONT_L = "600 15px/1.2 system-ui,'Segoe UI',Roboto,Arial,sans-serif";
   var DEMO = /^\/demo(\/|$)/;
-  /* Warp-Klänge (MP3): bei JEDEM Sprung „abflug“ (Eintritt in den Hyperraum, ca. 2 s = Abflug-Animation)
-     und auf der neuen Seite „rueckkehr“ (Austritt aus dem Hyperraum, ca. 2,2 s = Ankunfts-Animation).
-     Der Ankunftsklang spielt nur, wenn der Browser Ton ohne neuen Klick erlaubt (Chrome/Edge meist ja,
-     iPad/Safari nein) – sonst bleibt es still. Fehlt etwas, bleibt es still – die Navigation läuft immer. */
+  /* Warp-Klang (MP3): bei JEDEM Sprung genau EIN Klang – „abflug“ (ca. 2 s) läuft zur Abflug-Animation.
+     Bewusst kein zweiter Klang beim Ankommen: den blockieren iPads/Safari, und er käme oft verspätet.
+     Fehlt etwas, bleibt es still – die Navigation läuft immer. */
   var sfxOn = function () { try { return localStorage.getItem("lw-sfx") !== "0"; } catch (e) { return true; } };
   if (!window.LerngalaxieWarpAudio && !calm) {
     var ps = D.createElement("script"); ps.src = "/assets/warp/warp-audio.js?v=2";
@@ -192,8 +191,6 @@
   /* ---------- Ankunft (ca. 2,8 s): gleiches Bild, Streifen werden langsamer, Seite blendet weich ein ---------- */
   var trip = takeTrip();
   if (trip && !calm) {
-    /* Austritt aus dem Hyperraum hörbar machen (Player wird ggf. gerade erst nachgeladen) */
-    if (sfxOn()) (function arrive(n) { if (!sample("rueckkehr", 0.8) && n < 30) setTimeout(function () { arrive(n + 1); }, 20); })(0);
     H.style.background = "#060d18";
     var v = build(trip, true), o = v.o;
     sizeBg(v.bg, innerWidth / 2, innerHeight / 2, trip.hy);
