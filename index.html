@@ -24,7 +24,7 @@ svg{display:block;flex:none}
 .visually{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 .wrap{width:min(93%,1580px);margin-inline:auto}
 #space,.sky,.dusk,.horizon,.atmos,#stars,#world,#flat,.mist,.flare{position:absolute;inset:0;pointer-events:none}
-#space{height:calc(var(--hero) + 32px);overflow:hidden;z-index:-1;background:#04152b}
+#space{height:calc(var(--hero) + 32px);overflow:hidden;z-index:-1;background:#04152b;-webkit-mask-image:linear-gradient(#000 70%,transparent);mask-image:linear-gradient(#000 70%,transparent)}
 .sky,.horizon{background:var(--sky) center/100% 100%}
 .sky{filter:hue-rotate(15deg) saturate(1.05);transform:scale(1.01)}
 .dusk{background:var(--sky) no-repeat center/100% 100%;transform:scaleX(-1);filter:hue-rotate(100deg) saturate(1.2);mask-image:linear-gradient(120deg,transparent 35%,#000 85%);-webkit-mask-image:linear-gradient(120deg,transparent 35%,#000 85%)}
@@ -113,7 +113,7 @@ h2{font:800 clamp(1.18rem,1.52vw,1.7rem)/1.28 Orbitron,Inter,sans-serif;letter-s
 .locked .poster:after{inset:50% auto auto 50%;width:90px;height:90px;border:2px dashed white;border-radius:50%;box-shadow:0 0 16px var(--edge),inset 0 0 16px var(--edge);background:radial-gradient(circle,white 3%,transparent 4% 32%,white 33% 34%,transparent 35%);animation:lock .46s both}
 @keyframes lock{from{transform:translate(-50%,-50%) scale(2.4) rotate(-80deg)}to{transform:translate(-50%,-50%) scale(.8) rotate(45deg)}}
 #warp{position:fixed;inset:0;z-index:50;width:100%;height:100%;pointer-events:none}
-footer{position:relative;margin-top:30px;min-height:250px;height:clamp(290px,25vw,550px);overflow:hidden;isolation:isolate;background:linear-gradient(var(--base),transparent 28%,transparent 81%,#020819eb),url(/galaxie-v2/assets/neonstadt.webp) center 48%/cover}
+footer{position:relative;margin-top:30px;min-height:250px;height:clamp(290px,25vw,550px);overflow:hidden;isolation:isolate;background:linear-gradient(transparent 81%,#020819eb),url(/galaxie-v2/assets/neonstadt.webp) center 48%/cover;-webkit-mask-image:linear-gradient(transparent,#000 42%);mask-image:linear-gradient(transparent,#000 42%)}
 #rain{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 #up{position:absolute;bottom:24px;left:50%;transform:translateX(-50%);padding:11px 22px;background:#061125eb;color:#fff;border:1px solid #85def591;border-radius:7px;font-size:.92rem;white-space:nowrap}
 #up:hover{border-color:white}
@@ -131,7 +131,7 @@ footer{position:relative;margin-top:30px;min-height:250px;height:clamp(290px,25v
 .day .item:nth-child(3n+2){--edge:#552982;--shade:#542e8b}
 .day .tag,.day .action b{background:#f9fcff;border-color:#94acc4}
 .day .card:is(.hot,:focus-visible,.locked) .action b{background:var(--edge);color:white}
-@media(min-width:1900px){#space{width:1920px;left:50%;transform:translateX(-50%);mask-image:linear-gradient(90deg,transparent,#000 8% 92%,transparent);-webkit-mask-image:linear-gradient(90deg,transparent,#000 8% 92%,transparent)}}
+@media(min-width:1900px){#space{width:1920px;left:50%;transform:translateX(-50%);mask-image:linear-gradient(90deg,transparent,#000 8% 92%,transparent),linear-gradient(#000 70%,transparent);-webkit-mask-image:linear-gradient(90deg,transparent,#000 8% 92%,transparent),linear-gradient(#000 70%,transparent);mask-composite:intersect;-webkit-mask-composite:source-in}}
 @media(max-width:1180px){
 .wrap{width:94%}#tabs button{font-size:.875rem;gap:.45em;padding:0 .45em}
 #tabs .icon{width:1.35em} .intro{width:56%}.intro p{max-width:85%}.find{width:86%}
@@ -1040,8 +1040,8 @@ const lin=(a,b,v)=>Math.min(1,Math.max(0,(v-a)/(b-a)));
 function descend(){
  descentRaf=0;
  const max=Math.max(1,document.documentElement.scrollHeight-innerHeight),p=Math.min(1,Math.max(0,scrollY/max));
- const st=descent.style,set=(k,v)=>st.setProperty(k,v.toFixed(3)),out=1-ease(.8,.97,p);
- const f1=ease(.05,.28,p)*(1-ease(.42,.62,p)),f2=ease(.42,.62,p)*out;set('--f1',f1);set('--f2',f2);set('--show',Math.max(f1,f2));set('--end',ease(.86,.99,p));set('--active',ease(.03,.2,p));
+ const st=descent.style,set=(k,v)=>st.setProperty(k,v.toFixed(3)),out=1-ease(.72,.92,p);
+ const f1=ease(.05,.28,p)*(1-ease(.42,.62,p)),f2=ease(.42,.62,p)*out;set('--f1',f1);set('--f2',f2);set('--show',Math.max(f1,f2));set('--end',ease(.78,.96,p));set('--active',ease(.03,.2,p));
  set('--d1',lin(.05,.62,p));set('--d2',lin(.42,1,p));
  stars.style.opacity=(.88*(1-ease(.05,.28,p))+.35*ease(.82,1,p)).toFixed(3);
 }
