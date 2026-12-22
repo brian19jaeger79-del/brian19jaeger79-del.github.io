@@ -22,7 +22,7 @@
 html{background:radial-gradient(ellipse 70% 50% at 85% -5%,rgba(255,214,120,.5),transparent 70%) fixed,radial-gradient(ellipse 60% 50% at 5% 0%,rgba(150,205,255,.5),transparent 70%) fixed,linear-gradient(180deg,#e8f3ff 0%,#f8f4ec 55%,#f4ede0 100%) fixed}
 body{margin:0;color:var(--ink);font:16px/1.5 "Nunito Sans",system-ui,sans-serif;min-height:100vh;overflow-x:clip}
 a{color:var(--bronze3)}
-.band{max-width:1240px;margin:0 auto;padding:clamp(16px,2.5vw,30px) max(4vw,16px) 80px}
+.band{max-width:1320px;margin:0 auto;padding:clamp(16px,2.5vw,30px) max(4vw,16px) 80px}
 .back{font-weight:800;text-decoration:none}
 h1{font:700 clamp(28px,3.6vw,44px)/1.1 Fraunces,Georgia,serif;margin:18px 0 4px;color:var(--bronze3)}
 h1 small{display:block;font:600 16px/1.45 "Nunito Sans",sans-serif;color:var(--mut);margin-top:8px;max-width:60em}
@@ -33,22 +33,30 @@ h3{font:800 15px "Nunito Sans",sans-serif;margin:14px 0 6px;color:var(--bronze3)
 .btn.p{background:var(--navy);border-color:var(--navy);color:#fff}
 .btn.p:hover{background:var(--bronze)}
 .btn.sm{min-height:32px;padding:0 10px;font-size:13.5px;border-radius:10px}
-.btn.del{color:#b42318}
+.btn.del{color:#b42318}.btn.sm.del{font-weight:700}
 .btn.del:hover{border-color:#f0a3a3;background:#fff5f5}
 :focus-visible{outline:3px solid #ffc93c;outline-offset:3px}
-.tabs{display:flex;gap:8px;flex-wrap:wrap;margin:22px 0 18px}
-.tab{display:inline-flex;flex-direction:column;align-items:flex-start;border:2px solid var(--line);background:#fff;border-radius:18px;padding:10px 18px;cursor:pointer;font:900 18px "Nunito Sans",sans-serif;color:var(--navy);transition:transform .15s,border-color .15s}
-.tab small{font:700 12.5px "Nunito Sans",sans-serif;color:var(--mut)}
-.tab:hover{transform:translateY(-2px)}
-.tab[aria-selected=true]{background:var(--navy);border-color:var(--navy);color:#fff}
-.tab[aria-selected=true] small{color:#f1d9b0}
-.grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:18px}
+/* Klassen-Kacheln: bis zu 6 nebeneinander in einer Reihe */
+.tabs{display:grid;grid-template-columns:repeat(var(--n,4),minmax(0,1fr));gap:14px;margin:20px 0 18px}
+.tab{position:relative;display:flex;flex-direction:column;text-align:left;border:3px solid transparent;background:#fff;border-radius:22px;padding:0;overflow:hidden;cursor:pointer;font:700 13.5px/1.35 "Nunito Sans",sans-serif;color:var(--mut);box-shadow:0 8px 22px rgba(22,40,74,.09);transition:transform .15s,box-shadow .15s,border-color .15s}
+.tab .im{display:block;width:100%;height:92px;background:#dfe9f6 center 42%/cover;border-bottom:5px solid var(--cc,var(--bronze2))}
+.tab .tx{display:block;padding:10px 14px 13px}
+.tab .cn{display:block;font:900 24px/1.15 "Nunito Sans",sans-serif;color:var(--navy)}
+.tab .st{display:block;overflow-wrap:break-word;hyphens:auto}
+.tab .nr{display:block;margin-top:7px;color:var(--ink);font-weight:800}
+.tab:hover{transform:translateY(-2px);box-shadow:0 12px 28px rgba(22,40,74,.14)}
+.tab[aria-selected=true]{border-color:var(--navy);background:var(--navy);color:#cfdaf0}
+.tab[aria-selected=true] .cn{color:#fff}.tab[aria-selected=true] .nr{color:#f1d9b0}
+.grid{display:grid;grid-template-columns:minmax(0,340px) minmax(0,1fr);gap:18px;align-items:start}
 .card{background:var(--card);border:1px solid #efe8db;border-radius:24px;padding:20px 22px;box-shadow:0 10px 30px rgba(22,40,74,.07)}
 .card.full{grid-column:1/-1}
-.linkbox{display:flex;gap:16px;align-items:center;flex-wrap:wrap}
-.linkbox .qr{width:132px;flex:0 0 auto;cursor:zoom-in;border-radius:12px;border:1px solid var(--line);padding:6px;background:#fff}
+.linkbox{text-align:center}
+.linkbox .qr{width:172px;margin:10px auto 12px;cursor:zoom-in;border-radius:14px;border:1px solid var(--line);padding:8px;background:#fff}
 .linkbox .qr svg{display:block;width:100%;height:auto}
-.url{font:900 16px/1.3 "Nunito Sans",sans-serif;color:var(--navy);word-break:break-all;background:#f4efe6;border-radius:12px;padding:8px 12px;margin:4px 0 10px}
+.linkbox .btn{flex:1 1 auto;justify-content:center}
+.linkbox .btn.p{flex-basis:100%}
+.how{margin-top:12px;font-size:14px;color:#5a4630}.how summary{cursor:pointer;font-weight:800;color:var(--bronze3)}.how p{margin:6px 0 0}
+.url{font:900 16px/1.3 "Nunito Sans",sans-serif;color:var(--navy);overflow-wrap:anywhere;background:#f4efe6;border-radius:12px;padding:8px 12px;margin:4px 0 10px}
 .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
 .mis{display:flex;flex-wrap:wrap;gap:6px}
 .mis span{display:inline-flex;align-items:center;gap:6px;background:#f4efe6;border-radius:99px;padding:4px 12px;font-weight:700;font-size:14px}
@@ -94,7 +102,7 @@ h3{font:800 15px "Nunito Sans",sans-serif;margin:14px 0 6px;color:var(--bronze3)
 .pill.mid{background:#fff2c9;color:#7a5a12}.pill.low{background:#ffe3e0;color:#9a2a1c}
 .empty{text-align:center;color:var(--mut);padding:30px 10px}
 .err{background:#fff5f5;border:1px solid #f3c1c1;color:#8a1f17;border-radius:14px;padding:12px 14px;font-weight:700}
-.scroll{overflow:auto;max-height:70vh;border-radius:14px}
+.scroll{overflow:auto;max-height:520px;border-radius:14px}
 #big{position:fixed;inset:0;z-index:9999;display:flex;align-items:center;justify-content:center;padding:20px;background:rgba(10,20,40,.72);backdrop-filter:blur(6px)}
 #big .box{background:#fff;border-radius:28px;padding:28px;text-align:center;max-width:600px;width:100%}
 #big .code{width:min(380px,70vw);margin:10px auto 14px}
@@ -103,19 +111,37 @@ h3{font:800 15px "Nunito Sans",sans-serif;margin:14px 0 6px;color:var(--bronze3)
 #dlg{position:fixed;inset:0;z-index:9999;display:flex;align-items:center;justify-content:center;padding:20px;background:rgba(10,20,40,.45)}
 #dlg .box{background:#fff;border-radius:24px;padding:24px;max-width:440px;width:100%;box-shadow:0 30px 70px rgba(0,0,0,.3)}
 #dlg p{margin:6px 0 16px;color:#45526a}
-@media(max-width:900px){.grid{grid-template-columns:1fr}}
-.tcols{display:grid;grid-template-columns:1.25fr 1fr 1fr;gap:22px}
+@media(max-width:900px){.grid{grid-template-columns:1fr}.tabs{grid-template-columns:repeat(2,minmax(0,1fr))}}
+/* Aufgaben: links die drei Bereiche mit Anzahl, rechts die Liste */
+.tsplit{display:grid;grid-template-columns:230px minmax(0,1fr);gap:18px;margin-top:12px}
+.kinds{display:flex;flex-direction:column;gap:10px}
+.kind{display:flex;align-items:center;gap:10px;text-align:left;border:2px solid var(--line);border-radius:16px;background:#fff;padding:12px 14px;min-height:62px;cursor:pointer;font:800 16px/1.2 "Nunito Sans",sans-serif;color:var(--navy)}
+.kind .ic{font-size:22px}.kind .n{margin-left:auto;min-width:32px;text-align:center;border-radius:99px;background:#f4efe6;padding:4px 9px;font-weight:900}
+.kind:hover{border-color:var(--bronze2)}
+.kind[aria-selected=true]{background:var(--navy);border-color:var(--navy);color:#fff}.kind[aria-selected=true] .n{background:#f1d9b0;color:var(--navy)}
+.tpanel{border:1px solid #f1ebe0;border-radius:18px;background:#fffdf9;padding:14px 18px;min-height:206px}
+.tphead{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;padding-bottom:10px;border-bottom:2px solid #f1ebe0}
+.tphead h3{margin:0}
+.tphead select{min-height:32px;border-radius:10px;border:1px solid var(--line);background:#fff;color:var(--ink);font:700 13.5px "Nunito Sans",sans-serif;padding:0 8px;cursor:pointer}
+.tlist{max-height:400px;overflow:auto;padding-right:6px}
+.task:last-child{border-bottom:0}
+.task>div:first-child{flex:1 1 260px}
+/* Missionen: aufklappbar */
+.fold>summary{display:flex;align-items:center;gap:12px;cursor:pointer;list-style:none}
+.fold>summary::-webkit-details-marker{display:none}
+.fold>summary h2{margin:0}.fold>summary .go{margin-left:auto}
+.fold .o{display:none}.fold[open] .o{display:inline}.fold[open] .c{display:none}
+.secs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:12px}.secs .secbox{margin:0}
 .task{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;padding:9px 0;border-bottom:1px dashed #efe6d6;margin-bottom:2px}
-.task+.btn,.vres+.btn,.dev+.btn{margin-top:10px}
-.task .dev,.tcols .dev{font-size:13.5px;color:var(--mut);font-weight:700}
+.dev{font-size:13.5px;color:var(--mut);font-weight:700}
 .vres{display:flex;flex-wrap:wrap;gap:6px;padding:8px 0 10px}.vres>span{background:#f6f9ff;border:1px solid #dfe8f6;border-radius:99px;padding:3px 10px;font-weight:700;font-size:14px}.vres .no{background:#faf6ef;border-color:#eee3d0;color:var(--mut)}
-@media(max-width:1000px){.tcols{grid-template-columns:1fr}}
+@media(max-width:800px){.tsplit,.secs{grid-template-columns:minmax(0,1fr)}.kinds{flex-direction:row}.kind{flex:1 1 0;flex-direction:column;gap:4px;padding:10px 6px;font-size:14px;text-align:center}.kind .n{margin:0}}
 </style>
 </head>
 <body>
 <div class="band">
   <a class="back" href="/demo/#academies">← Mr. Jaeger's Lerngalaxie</a>
-  <h1>🏫 Meine Academies<small>Jede Klasse hat ihre eigene Lerngalaxie Academy mit eigenem Link und nur den Missionen, die sie gerade braucht. Lernende melden sich beim ersten Besuch mit dem Vornamen an – hier siehst du, wer was wie lange gemacht hat.</small></h1>
+  <h1>🏫 Meine Academies<small>Klasse antippen – darunter stehen ihre Aufgaben, der Link mit QR-Code, der Fortschritt und die Missionen.</small></h1>
   <div class="tabs" id="tabs" role="tablist"></div>
   <div id="view"></div>
 </div>
@@ -204,46 +230,83 @@ function people(code) {
 }
 
 /* ---------- Zeichnen ---------- */
+/* Klassenbild wie auf der Startseite: eigene Wahl (Stift) → bild in klassen.js → nächstes freies Bild aus dem Vorrat */
+const PICS = (() => {
+  const pool = (p) => [1, 2, 3, 4, 5].map((i) => "academy-" + p + "-" + i), out = {}, used = new Set(); let ed = {};
+  try { ed = (JSON.parse(localStorage.getItem("lw-kacheln") || "{}") || {}).t || {}; } catch (e) {}
+  CODES.forEach((c) => { const b = String(KL[c].bild || "").trim().toLowerCase().replace(/^academy-/, ""); if (b) used.add(out[c] = "academy-" + b); });
+  CODES.slice().sort((a, b) => KL[a].name.localeCompare(KL[b].name, "de", { numeric: true, sensitivity: "base" })).forEach((c) => { if (out[c]) return;
+    const n = KL[c].name.toUpperCase(), st = String(KL[c].stufe || "").toLowerCase();
+    const P = /^GI/.test(n) ? pool("gi") : /^GG/.test(n) ? pool("gg") : /ingenieur/.test(st) ? pool("gi") : /gestalt|kunst|design/.test(st) ? pool("gg") : ["academy-dschungel", "academy-eis"];
+    used.add(out[c] = P.find((x) => !used.has(x)) || P[used.size % P.length]); });
+  CODES.forEach((c) => { const e = ed[BASE + "academy-klassen/#" + c]; if (e && /^[a-z0-9-]+$/.test(e.b || "")) out[c] = e.b; });
+  return out;
+})();
+const colorOf = (c) => { const x = (LWV.load("lw-class-colors", {}) || {})[KL[c].name.toUpperCase().replace(/\s+/g, "")]; return /^#[0-9a-f]{3,8}$/i.test(x || "") ? x : ""; };
+const plural = (n, a, b) => n + " " + (n === 1 ? a : b);
 function drawTabs() {
-  $("tabs").innerHTML = CODES.map((c) => { const n = DATA ? people(c).list.length : null;
-    return `<button class="tab" role="tab" data-c="${c}" aria-selected="${c === CUR}">${esc(KL[c].name)}<small>${esc(KL[c].stufe || "")}${n != null ? " · " + n + " angemeldet" : ""}</small></button>`; }).join("");
+  $("tabs").style.setProperty("--n", Math.min(6, Math.max(4, CODES.length)));
+  $("tabs").innerHTML = CODES.map((c) => { const n = DATA ? people(c).list.length : null, cnt = (k) => LWV.items(k, c, CFG).length, col = colorOf(c);
+    return `<button class="tab" role="tab" data-c="${c}" data-f="c-${c}" aria-selected="${c === CUR}"${col ? ` style="--cc:${col}"` : ""}><span class="im" style="background-image:url(/galaxie-v2/assets/${PICS[c]}.webp)"></span><span class="tx"><span class="cn">${esc(KL[c].name)}</span><span class="st">${esc(KL[c].stufe || "")}</span><span class="nr">${plural(cnt("sw") + cnt("vt"), "Aufgabe", "Aufgaben")} · ${plural(cnt("ib"), "Board", "Boards")}<br>${n != null ? n + " angemeldet" : "…"}</span></span></button>`; }).join("");
 }
 function linkCard(code) {
-  const K = KL[code], url = linkOf(code);
+  const url = linkOf(code);
+  return `<div class="card linkbox"><h2>🔗 Link für die ${esc(KL[code].name)}</h2>
+    <div class="qr" id="smallQr" title="Groß zeigen (Beamer)">${LW.qr(url)}</div>
+    <div class="url">${esc(url.replace(/^https?:\/\//, "")).replace("/academy/", "/<wbr>academy/")}</div>
+    <div class="row"><button class="btn p" id="copy" type="button">📋 Link kopieren</button><button class="btn" id="showQr" type="button">📱 Beamer</button><a class="btn" href="${url}" target="_blank" rel="noopener">👁️ Vorschau</a></div>
+    <details class="how"><summary>So melden sich Lernende an</summary><p>Beim ersten Öffnen wählen sie <b>eigenes Gerät</b> oder <b>Schul-iPad</b> und geben ihren <b>Vornamen</b> ein. Auf Schul-iPads bleibt nach 20 Minuten Pause nichts gespeichert.</p></details></div>`;
+}
+let MOPEN = false;
+function missionsCard(code) {
   const mine = missionsOf(code).map(hrefKey);
-  return `<div class="card"><h2>🔗 Link für die ${esc(K.name)}</h2>
-    <div class="linkbox"><div class="qr" id="smallQr" title="Groß zeigen (Beamer)">${LW.qr(url)}</div>
-      <div style="flex:1 1 240px"><div class="url">${esc(url.replace(/^https?:\/\//, ""))}</div>
-      <div class="row"><button class="btn p" id="showQr" type="button">📱 QR-Code für den Beamer</button><button class="btn" id="copy" type="button">📋 Link kopieren</button><a class="btn" href="${url}" target="_blank" rel="noopener">👁️ Vorschau</a></div></div></div>
-    <div class="note">Beim ersten Öffnen tippen die Lernenden an, ob sie am <b>eigenen Gerät</b> oder an einem <b>Schul-iPad</b> sitzen, und geben ihren <b>Vornamen</b> ein. Auf Schul-iPads bleibt nach 20 Minuten Pause nichts gespeichert.</div></div>
-    <div class="card"><h2>🪐 Missionen der ${esc(K.name)} (${mine.length})</h2>
-    <p class="dev" style="margin:0">Mit ✕ herausnehmen, mit dem Auswahlmenü hinzufügen – die Klasse sieht nur diese Missionen.</p>
-    ${SECTIONS.map((sec) => { const on = sec.items.filter((i) => mine.includes(hrefKey(i.href))), off = sec.items.filter((i) => !mine.includes(hrefKey(i.href)));
+  return `<details class="card full fold" id="mis"${MOPEN ? " open" : ""}><summary data-f="mis"><h2>🪐 Missionen der ${esc(KL[code].name)} (${mine.length})</h2><span class="btn sm go"><span class="c">Auswählen ▾</span><span class="o">Zuklappen ▴</span></span></summary>
+    <p class="dev" style="margin:8px 0 0">Mit ✕ herausnehmen, mit dem Auswahlmenü hinzufügen – die Klasse sieht nur diese Missionen.</p>
+    <div class="secs">${SECTIONS.map((sec) => { const on = sec.items.filter((i) => mine.includes(hrefKey(i.href))), off = sec.items.filter((i) => !mine.includes(hrefKey(i.href)));
       return `<div class="secbox"><h3>${esc(sec.title)} <small>${on.length} von ${sec.items.length}</small></h3>
         ${on.length ? `<div class="mis">${on.map((i) => `<span class="on">${i.icon} ${esc(i.title)}<button class="x" type="button" data-rm="${esc(hrefKey(i.href))}" aria-label="${esc(i.title)} herausnehmen" title="Herausnehmen">✕</button></span>`).join("")}</div>` : '<span class="none">Noch nichts freigeschaltet.</span>'}
-        <select class="add" data-sec="${sec.id}" ${off.length ? "" : "disabled"} aria-label="${esc(sec.title)} hinzufügen"><option value="">${off.length ? "＋ " + esc(sec.title.replace(/^\S+\s/, "")) + " hinzufügen …" : "✓ Alles aus diesem Bereich ist drin"}</option>${off.map((i) => `<option value="${esc(hrefKey(i.href))}">${i.icon} ${esc(i.title)}</option>`).join("")}</select></div>`; }).join("")}
-    <p class="savest ${SAVE.st}" id="savest">${esc(SAVE.msg)}</p></div>`;
+        <select class="add" data-sec="${sec.id}" data-f="add-${sec.id}" ${off.length ? "" : "disabled"} aria-label="${esc(sec.title)} hinzufügen"><option value="">${off.length ? "＋ " + esc(sec.title.replace(/^\S+\s/, "")) + " hinzufügen …" : "✓ Alles aus diesem Bereich ist drin"}</option>${off.map((i) => `<option value="${esc(hrefKey(i.href))}">${i.icon} ${esc(i.title)}</option>`).join("")}</select></div>`; }).join("")}</div>
+    <p class="savest ${SAVE.st}" id="savest">${esc(SAVE.msg)}</p></details>`;
 }
-/* Aufgaben der Klasse: Schreibaufträge, Vokabelaufträge mit Ergebnissen, Ideen-Boards */
-let OPENV = "";
+/* Aufgaben der Klasse: links Vokabeln / Schreiben / Ideen-Boards mit Anzahl, rechts die sortierbare Liste.
+   Datum: Schreibaufträge speichern es als d, Vokabelaufträge und Boards als at (bei Vokabeln ist d das Testdatum). */
+let OPENV = "", KIND = "", TSORT = (() => { try { return localStorage.getItem("ak-sort") || "neu"; } catch (e) { return "neu"; } })();
+const KINDS = [["vt", "🛰️", "Vokabeln"], ["sw", "✍️", "Schreiben"], ["ib", "💡", "Ideen-Boards"]];
+const madeAt = (kind, x) => +new Date((kind === "sw" ? x.d : x.at) || 0) || 0;
+const day = (t) => t ? new Date(t).toLocaleDateString("de-DE", { day: "numeric", month: "short", year: "numeric" }) : "";
+function sortTasks(kind, list) {
+  const L = list.map((x, i) => ({ x, i, t: madeAt(kind, x) }));
+  if (TSORT === "abc") L.sort((a, b) => String(a.x.t || "").localeCompare(String(b.x.t || ""), "de", { numeric: true, sensitivity: "base" }));
+  else L.sort((a, b) => (b.t - a.t || a.i - b.i) * (TSORT === "alt" ? -1 : 1));
+  return L.map((o) => o.x);
+}
 function tasksCard(code) {
-  const sw = LWV.items("sw", code, CFG), vt = LWV.items("vt", code, CFG), ib = LWV.items("ib", code, CFG), P = DATA ? people(code).list : [];
+  const all = {}; KINDS.forEach(([k]) => { all[k] = LWV.items(k, code, CFG); });
+  const kind = KIND || (KINDS.find(([k]) => all[k].length) || KINDS[0])[0], P = DATA ? people(code).list : [], list = sortTasks(kind, all[kind]);
   const row = (h, sub, act) => `<div class="task"><div>${h}<br><span class="dev">${sub}</span></div>${act || ""}</div>`;
+  const since = (x, w) => { const t = madeAt(kind, x); return t ? w + " " + day(t) : ""; };
   const pill = (x) => `<span class="pill ${x >= 80 ? "" : x >= 50 ? "mid" : "low"}">${x} %</span>`;
-  const V = vt.map((x) => { const id = x.c ? "auf-" + x.c : x.p, did = P.filter((q) => q.vv.best[id] != null).sort((a, b) => a.name.localeCompare(b.name, "de")), not = P.filter((q) => q.vv.best[id] == null).sort((a, b) => a.name.localeCompare(b.name, "de")), avg = did.length ? Math.round(did.reduce((s, q) => s + q.vv.best[id], 0) / did.length) : 0, on = OPENV === id;
-    return row(`<b>${esc(x.t || packName(id))}</b>`, `${x.d ? "Test am " + esc(LWV.date(x.d)) + " · " : ""}${DATA ? did.length + " von " + P.length + " haben den Test gemacht" + (did.length ? " · Ø " + avg + " %" : "") : "Ergebnisse werden geladen …"}`,
-      `<div class="row"><button class="btn sm" type="button" data-vo="${esc(id)}" aria-expanded="${on}">${on ? "Zuklappen" : "Ergebnisse"}</button><button class="btn sm del" type="button" data-un="vt:${esc(x.c ? "c:" + x.c : "p:" + x.p)}" data-t="${esc(x.t || "")}">Zurücknehmen</button></div>`)
-      + (on ? `<div class="vres">${did.map((q) => `<span>${esc(q.name)} ${pill(q.vv.best[id])}</span>`).join("")}${not.map((q) => `<span class="no">${esc(q.name)} · noch offen</span>`).join("") || (did.length ? "" : '<span class="no">Noch niemand angemeldet.</span>')}</div>` : ""); }).join("");
-  return `<div class="card full"><h2>📋 Aufgaben und Ideen-Boards der ${esc(KL[code].name)}</h2><p class="dev" style="margin:0 0 4px">Das sieht die Klasse in ihrer Academy: Vokabeln und Schreiben ganz links im Reiter „Aufgaben“, Pinnwände im eigenen Reiter „Ideen-Boards“.</p><div class="tcols">
-    <div><h3>🛰️ Vokabeln</h3>${V || '<p class="dev">Kein Auftrag. Öffne ein Thema im Vocab Voyager und tippe auf „An Klasse geben“.</p>'}<a class="btn sm" href="/demo/academy/vokabeln/?lg">Zum Vocab Voyager</a></div>
-    <div><h3>✍️ Schreiben</h3>${sw.map((x) => row(`<b>${esc(x.t || "Schreibauftrag")}</b>`, [x.ty, x.x ? "Abgabe beendet" : ""].filter(Boolean).map(esc).join(" · ") || "Schreibauftrag", `<a class="btn sm" href="/demo/schreibwerkstatt/#lehrer/${esc(x.c)}">Öffnen</a>`)).join("") || '<p class="dev">Kein Auftrag. Aufgaben mit dieser Klasse erscheinen automatisch.</p>'}<a class="btn sm" href="/demo/schreibwerkstatt/#lehrer">Zur Schreibwerkstatt</a></div>
-    <div><h3>💡 Ideen-Boards</h3>${ib.map((x) => row(`<b>${esc(x.t || "Ideen-Board")}</b>`, "Pinnwand der Klasse", `<div class="row"><a class="btn sm" href="/demo/ideen-board/#board/${esc(x.c)}">Öffnen</a><button class="btn sm del" type="button" data-un="ib:c:${esc(x.c)}" data-t="${esc(x.t || "")}">Zurücknehmen</button></div>`)).join("") || '<p class="dev">Kein Board freigegeben. Im Ideen-Board bei einem Board im Klassenordner auf „In Academy zeigen“ tippen.</p>'}<a class="btn sm" href="/demo/ideen-board/#lehrer">Zum Ideen-Board</a></div>
-  </div><p class="savest" id="taskst"></p></div>`;
+  const draws = {
+    vt: (x) => { const id = x.c ? "auf-" + x.c : x.p, did = P.filter((q) => q.vv.best[id] != null).sort((a, b) => a.name.localeCompare(b.name, "de")), not = P.filter((q) => q.vv.best[id] == null).sort((a, b) => a.name.localeCompare(b.name, "de")), avg = did.length ? Math.round(did.reduce((s, q) => s + q.vv.best[id], 0) / did.length) : 0, on = OPENV === id;
+      return row(`<b>${esc(x.t || packName(id))}</b>`, [since(x, "aufgegeben"), x.d ? "Test am " + esc(LWV.date(x.d)) : "", DATA ? did.length + " von " + P.length + " haben den Test gemacht" + (did.length ? " · Ø " + avg + " %" : "") : "Ergebnisse werden geladen …"].filter(Boolean).join(" · "),
+        `<div class="row"><button class="btn sm" type="button" data-vo="${esc(id)}" data-f="vo-${esc(id)}" aria-expanded="${on}">${on ? "Zuklappen" : "Ergebnisse"}</button><button class="btn sm del" type="button" data-un="vt:${esc(x.c ? "c:" + x.c : "p:" + x.p)}" data-t="${esc(x.t || "")}">Zurücknehmen</button></div>`)
+        + (on ? `<div class="vres">${did.map((q) => `<span>${esc(q.name)} ${pill(q.vv.best[id])}</span>`).join("")}${not.map((q) => `<span class="no">${esc(q.name)} · noch offen</span>`).join("") || (did.length ? "" : '<span class="no">Noch niemand angemeldet.</span>')}</div>` : ""); },
+    sw: (x) => row(`<b>${esc(x.t || "Schreibauftrag")}</b>`, [since(x, "erstellt"), esc(x.ty || ""), x.x ? "Abgabe beendet" : ""].filter(Boolean).join(" · ") || "Schreibauftrag", `<a class="btn sm" href="/demo/schreibwerkstatt/#lehrer/${esc(x.c)}">Öffnen</a>`),
+    ib: (x) => row(`<b>${esc(x.t || "Ideen-Board")}</b>`, since(x, "freigegeben") || "Pinnwand der Klasse", `<div class="row"><a class="btn sm" href="/demo/ideen-board/#board/${esc(x.c)}">Öffnen</a><button class="btn sm del" type="button" data-un="ib:c:${esc(x.c)}" data-t="${esc(x.t || "")}">Zurücknehmen</button></div>`),
+  };
+  const none = { vt: "Kein Auftrag. Öffne ein Thema im Vocab Voyager und tippe auf „An Klasse geben“.", sw: "Kein Auftrag. Aufgaben mit dieser Klasse erscheinen automatisch.", ib: "Kein Board freigegeben. Im Ideen-Board bei einem Board im Klassenordner auf „In Academy zeigen“ tippen." }[kind];
+  const tool = { vt: '<a class="btn sm" href="/demo/academy/vokabeln/?lg">Zum Vocab Voyager</a>', sw: '<a class="btn sm" href="/demo/schreibwerkstatt/#lehrer">Zur Schreibwerkstatt</a>', ib: '<a class="btn sm" href="/demo/ideen-board/#lehrer">Zum Ideen-Board</a>' }[kind];
+  const K = KINDS.find(([k]) => k === kind);
+  return `<div class="card full"><h2>📋 Aufgaben der ${esc(KL[code].name)}</h2><div class="tsplit">
+    <div class="kinds" role="tablist" aria-label="Bereiche">${KINDS.map(([k, ic, t]) => `<button class="kind" type="button" role="tab" data-kind="${k}" data-f="k-${k}" aria-selected="${k === kind}" aria-controls="tpanel"><span class="ic">${ic}</span>${t}<span class="n">${all[k].length}</span></button>`).join("")}</div>
+    <div class="tpanel" id="tpanel" role="tabpanel"><div class="tphead"><h3>${K[1]} ${K[2]}</h3><div class="row">${list.length > 1 ? `<select id="tsort" data-f="tsort" aria-label="Sortierung">${[["neu", "Neueste zuerst"], ["alt", "Älteste zuerst"], ["abc", "A bis Z"]].map(([v, t]) => `<option value="${v}"${v === TSORT ? " selected" : ""}>${t}</option>`).join("")}</select>` : ""}${tool}</div></div>
+      <div class="tlist" data-scroll="t-${code}-${kind}">${list.map(draws[kind]).join("") || `<p class="dev">${none}</p>`}</div><p class="savest" id="taskst" style="margin:0"></p></div>
+  </div></div>`;
 }
 function studentsCard(code) {
-  if (ERR === "update") return `<div class="card full"><h2>👩‍🚀 Lernende & Fortschritt</h2><div class="err">Das Lerngalaxie-Apps-Script kennt die Academy-Anmeldung noch nicht. Sag Claude: <i>„Aktualisiere mein Lerngalaxie-Apps-Script für die Academies.“</i></div></div>`;
-  if (ERR) return `<div class="card full"><h2>👩‍🚀 Lernende & Fortschritt</h2><div class="err">⚠️ ${esc(ERR)}</div><p><button class="btn" id="reload" type="button">🔄 Noch einmal versuchen</button></p></div>`;
-  if (!DATA) return `<div class="card full"><h2>👩‍🚀 Lernende & Fortschritt</h2><p class="empty">⏳ Lade …</p></div>`;
+  if (ERR === "update") return `<div class="card"><h2>👩‍🚀 Lernende & Fortschritt</h2><div class="err">Das Lerngalaxie-Apps-Script kennt die Academy-Anmeldung noch nicht. Sag Claude: <i>„Aktualisiere mein Lerngalaxie-Apps-Script für die Academies.“</i></div></div>`;
+  if (ERR) return `<div class="card"><h2>👩‍🚀 Lernende & Fortschritt</h2><div class="err">⚠️ ${esc(ERR)}</div><p><button class="btn" id="reload" type="button">🔄 Noch einmal versuchen</button></p></div>`;
+  if (!DATA) return `<div class="card"><h2>👩‍🚀 Lernende & Fortschritt</h2><p class="empty">⏳ Lade …</p></div>`;
   const { list, total } = people(code);
   const val = { name: (P) => P.name.toLowerCase(), last: (P) => P.last, time: (P) => P.time, done: (P) => P.done.size, vv: (P) => P.vv.tot, sure: (P) => P.vv.sure };
   list.sort((a, b) => { const x = val[SORT.k](a), y = val[SORT.k](b); return (x > y ? 1 : x < y ? -1 : 0) * SORT.dir; });
@@ -273,17 +336,23 @@ function studentsCard(code) {
     }
     return h;
   }).join("");
-  return `<div class="card full"><div class="head"><div><h2>👩‍🚀 Lernende & Fortschritt</h2><span class="dev">${LOADED_AT ? "Stand: " + new Date(LOADED_AT).toLocaleTimeString("de-DE", { hour: "2-digit", minute: "2-digit" }) + " · aktualisiert sich jede Minute" : ""}</span></div>
-      <div class="row"><button class="btn" id="reload" type="button">🔄 Aktualisieren</button>${list.length ? '<button class="btn del" id="delAll" type="button">🗑️ Alle Einträge der Klasse löschen</button>' : ""}</div></div>
+  return `<div class="card"><div class="head"><div><h2>👩‍🚀 Lernende & Fortschritt</h2><span class="dev">${LOADED_AT ? "Stand: " + new Date(LOADED_AT).toLocaleTimeString("de-DE", { hour: "2-digit", minute: "2-digit" }) + " · aktualisiert sich jede Minute" : ""}</span></div>
+      <div class="row"><button class="btn" id="reload" type="button">🔄 Aktualisieren</button>${list.length ? '<button class="btn del" id="delAll" type="button">🗑️ Alle löschen</button>' : ""}</div></div>
     <div class="kpis"><div class="kpi"><b>${list.length}</b><span>angemeldet</span></div><div class="kpi"><b>${live}</b><span>gerade aktiv</span></div><div class="kpi"><b>${today}</b><span>heute aktiv</span></div><div class="kpi"><b>${fmtTime(sumT)}</b><span>Lernzeit gesamt</span></div></div>
-    ${list.length ? `<div class="scroll"><table class="tbl"><thead><tr>${th("name", "Name")}${th("last", "Zuletzt aktiv")}${th("time", "Lernzeit")}${th("done", "Missionen bereist")}${th("vv", "Vocab Voyager")}${th("sure", "Wörter sicher")}</tr></thead><tbody>${rows}</tbody></table></div>
+    ${list.length ? `<div class="scroll" data-scroll="p-${code}"><table class="tbl"><thead><tr>${th("name", "Name")}${th("last", "Zuletzt aktiv")}${th("time", "Lernzeit")}${th("done", "Missionen bereist")}${th("vv", "Vocab Voyager")}${th("sure", "Wörter sicher")}</tr></thead><tbody>${rows}</tbody></table></div>
       <p class="dev" style="margin:10px 0 0">Tipp: Zeile antippen für Details (Zeit pro Mission, Vokabeltests, Sitzungen). „Bereist“ = mindestens 5 Minuten in einer Mission. Lernzeit zählt nur, solange die Seite offen und sichtbar ist.</p>`
-      : `<p class="empty">🛰️ Noch niemand angemeldet. Zeig der ${esc(KL[code].name)} den QR-Code – sobald sich jemand mit Vornamen anmeldet, erscheint er hier.</p>`}</div>`;
+      : `<p class="empty">🛰️ Noch niemand angemeldet. Zeig der ${esc(KL[code].name)} den QR-Code – sobald sich jemand mit Vornamen anmeldet, erscheint der Name hier.</p>`}</div>`;
 }
 function draw() {
+  /* Neu zeichnen ohne Sprung: Fokus und Scrollstand der Listen bleiben erhalten */
+  const f = document.activeElement && document.activeElement.dataset ? document.activeElement.dataset.f : "", pos = {};
+  document.querySelectorAll("[data-scroll]").forEach((x) => { pos[x.dataset.scroll] = x.scrollTop; });
   drawTabs();
   if (!CUR) { $("view").innerHTML = '<p class="empty">Noch keine Klassen-Academy angelegt. Sag Claude: „Leg eine Academy für die Klasse … an.“</p>'; return; }
-  $("view").innerHTML = `<div class="grid">${linkCard(CUR)}${tasksCard(CUR)}${studentsCard(CUR)}</div>`;
+  $("view").innerHTML = `<div class="grid">${tasksCard(CUR)}${linkCard(CUR)}${studentsCard(CUR)}${missionsCard(CUR)}</div>`;
+  document.querySelectorAll("[data-scroll]").forEach((x) => { x.scrollTop = pos[x.dataset.scroll] || 0; });
+  if (f) { const el = document.querySelector(`[data-f="${CSS.escape(f)}"]`); if (el) el.focus({ preventScroll: true }); }
+  $("mis").ontoggle = () => { MOPEN = $("mis").open; };
   const url = linkOf(CUR);
   $("showQr").onclick = $("smallQr").onclick = () => { $("bigH").textContent = "🚀 Lerngalaxie Academy · " + KL[CUR].name; $("bigCode").innerHTML = LW.qr(url); $("bigUrl").textContent = url.replace(/^https?:\/\//, ""); $("big").hidden = false; };
   $("copy").onclick = async () => { try { await navigator.clipboard.writeText(url); $("copy").textContent = "✅ Kopiert"; } catch (e) { $("copy").textContent = url; } };
@@ -294,10 +363,13 @@ function draw() {
 /* Missionen hinzufügen / herausnehmen (Reihenfolge wie in der Academy) */
 const ORDER = []; SECTIONS.forEach((sec) => sec.items.forEach((i) => ORDER.push(hrefKey(i.href))));
 const sorted = (list) => Array.from(new Set(list)).sort((a, b) => ORDER.indexOf(a) - ORDER.indexOf(b));
-$("view").addEventListener("change", (e) => { const sel = e.target.closest("select.add"); if (!sel || !sel.value) return;
+$("view").addEventListener("change", (e) => {
+  if (e.target.id === "tsort") { TSORT = e.target.value; try { localStorage.setItem("ak-sort", TSORT); } catch (x) {} draw(); return; }
+  const sel = e.target.closest("select.add"); if (!sel || !sel.value) return;
   saveCfg(CUR, sorted(missionsOf(CUR).map(hrefKey).concat(sel.value))); });
 $("view").addEventListener("click", (e) => {
   const rm = e.target.closest("[data-rm]"); if (rm) { saveCfg(CUR, missionsOf(CUR).map(hrefKey).filter((h) => h !== rm.dataset.rm)); return; }
+  const kd = e.target.closest("[data-kind]"); if (kd) { KIND = kd.dataset.kind; draw(); return; }
   const vo = e.target.closest("[data-vo]"); if (vo) { OPENV = OPENV === vo.dataset.vo ? "" : vo.dataset.vo; draw(); return; }
   const un = e.target.closest("[data-un]");
   if (un) { const [kind, f, ...v] = un.dataset.un.split(":"), item = { [f]: v.join(":") }, code = CUR;
@@ -308,7 +380,7 @@ $("view").addEventListener("click", (e) => {
   const th = e.target.closest("th[data-s]"); if (th) { const k = th.dataset.s; SORT = SORT.k === k ? { k, dir: -SORT.dir } : { k, dir: k === "name" ? 1 : -1 }; draw(); return; }
   const tr = e.target.closest("tr.p"); if (tr) { OPEN = OPEN === tr.dataset.p ? "" : tr.dataset.p; draw(); }
 });
-$("tabs").onclick = (e) => { const b = e.target.closest(".tab"); if (!b) return; CUR = b.dataset.c; OPEN = ""; SAVE = { st: "", msg: "" }; history.replaceState(null, "", "#" + CUR); draw(); };
+$("tabs").onclick = (e) => { const b = e.target.closest(".tab"); if (!b) return; CUR = b.dataset.c; OPEN = OPENV = KIND = ""; SAVE = { st: "", msg: "" }; history.replaceState(null, "", "#" + CUR); draw(); };
 $("bigX").onclick = () => { $("big").hidden = true; };
 $("big").onclick = (e) => { if (e.target.id === "big") $("big").hidden = true; };
 
