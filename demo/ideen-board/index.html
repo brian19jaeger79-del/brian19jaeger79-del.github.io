@@ -893,6 +893,15 @@ body.th-galaxie:not(.ibHome):after{inset:0;background:linear-gradient(180deg,#0e
 .ibLogo{display:inline-flex;align-items:center;gap:10px;font:730 19px var(--fh);letter-spacing:-.7px;color:var(--ib-txt);margin-right:16px}
 .ibLogo b{background:linear-gradient(135deg,#9482ff,#4b42dc);display:grid;place-items:center;color:white;width:35px;height:35px;border-radius:10px}
 .ibLogo svg{width:25px;height:25px}
+/* Meine Boards: Kasten hebt sich farblich ab */
+.panel.ibMine{background:linear-gradient(180deg,#e6e1ff,#efecff);border:1.5px solid #b3a6f7;box-shadow:inset 5px 0 0 #6656dc,0 6px 20px #6656dc1f;overflow:hidden}
+.panel.ibMine .bhd h2{color:#3d30a8}.panel.ibMine .bhint,.panel.ibMine .bsort{color:#545b80!important}
+.panel.ibMine .blist{margin-top:14px}
+.panel.ibMine .bitem{padding:12px 14px;border:1px solid #d3cbfa;border-radius:12px;margin:0 0 8px}
+.panel.ibMine .bitem .mv{background:var(--ib-paper)}
+.ibNight .panel.ibMine{background:linear-gradient(180deg,#2b2560,#231f4d);border-color:#6a5cd0;box-shadow:inset 5px 0 0 #9482ff}
+.ibNight .panel.ibMine .bhd h2{color:#ddd6ff}.ibNight .panel.ibMine .bhint,.ibNight .panel.ibMine .bsort,.ibNight .panel.ibMine>p{color:#c3c4ea!important}
+.ibNight .panel.ibMine .bitem{border-color:#4b4290}
 /* Leuchten am Rand: hier geht es noch weiter */
 .edgeGlow{position:fixed;z-index:15;pointer-events:none;opacity:0;visibility:hidden;transition:opacity .45s,visibility .45s}
 .edgeGlow.on{opacity:1;visibility:visible}
@@ -1395,7 +1404,7 @@ function teacherHome(folder){
   ${folder?`<p class="lede"><a href="#lehrer" style="color:#ffd36e;font-weight:800;text-decoration:none">← Alle Ordner</a></p>`:`<p class="lede">Deine Pinnwände – sortiert nach Klassen. Teilnehmende kommen über den Link oder QR-Code des jeweiligen Boards hinein.</p>`}
   ${folder?"":`<div class="folders">${fs.map(f=>`<a class="fold ${foldCls(f)}" style="${foldSty(f)}" href="#lehrer/f/${encodeURIComponent(f)}"><button class="fpaint" data-fs="${esc(f)}" title="Ordner gestalten">🎨</button><span>${esc((fst(f).em)||"📁")}</span><b>${esc(f)}</b><small>${cnt(f)} Board${cnt(f)===1?"":"s"}</small></a>`).join("")}<button class="fold add" id="nf"><span>＋</span><b>Neuer Ordner</b><small>z. B. eine Klasse</small></button></div>`}
   ${folder?`<div class="folder-actions"><button class="pill" id="pnf">🎨 Ordner gestalten</button><button class="pill" id="rnf">✏️ Ordner umbenennen</button><button class="pill" id="dlf">🗑 Ordner löschen</button></div>`:""}
-  <div class="panel"><div class="bhd"><h2>📚 ${folder?"Boards in "+esc(folder):"Boards ohne Ordner"}</h2>${inF.length>1?`<label class="bsort">Sortieren: <select id="bsort">
+  <div class="panel ${folder||inF.length?"ibMine":""}"><div class="bhd"><h2>📚 ${folder?"Boards in "+esc(folder):"Boards ohne Ordner"}</h2>${inF.length>1?`<label class="bsort">Sortieren: <select id="bsort">
      <option value="az" ${smode==="az"?"selected":""}>A → Z</option><option value="za" ${smode==="za"?"selected":""}>Z → A</option><option value="new" ${smode==="new"?"selected":""}>Neueste zuerst</option><option value="old" ${smode==="old"?"selected":""}>Älteste zuerst</option><option value="own" ${smode==="own"?"selected":""}>✋ Eigene Reihenfolge</option></select></label>`:""}</div>
    ${inF.length>1?`<p class="bhint">Tipp: Boards am Griff ⠿ ziehen, um sie selbst zu ordnen.</p>`:""}
    ${inF.length?`<div class="blist" id="blist">${inF.map(m=>`<div class="bitem" data-bc="${m.code}">${inF.length>1?`<span class="bgrip" title="Ziehen zum Umsortieren">⠿</span>`:""}<a href="#board/${m.code}">📌 ${esc(m.title)}${m.pg>1?`<span class="pgtag" title="Mit anderen Boards als Seiten verknüpft">📑 Seite ${m.pgi||1}/${m.pg}</span>`:""}</a><small>${m.code} · ${new Date(m.at).toLocaleDateString("de-DE")}</small>
