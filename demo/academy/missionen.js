@@ -26,7 +26,7 @@ window.ACA_SECTIONS = [
     { icon: "⚽", title: "Simple Past Quest", info: "Regelmäßig, unregelmäßig, Verneinung & Fragen.", href: "/demo/simple-past-quest/", lv: ["10"], tags: ["Klasse 9/10", "Spickzettel"] },
     { icon: "⏳", title: "Tense Trainer", info: "Zeitformen Klasse 5–10 – einzeln, im Vergleich und gemischt, mit Spickzettel.", href: "/demo/tense-quest/", lv: ["10"], tags: ["alle Zeiten", "Arcade"] },
     { icon: "⚙️", title: "Engineering Grammar Lab", info: "Alle Zeiten & Strukturen mit Technik-Themen.", href: "/demo/engineering-lab/", lv: ["13", "all"], tags: ["Berufskolleg", "Spickzettel"] },
-    { icon: "📚", title: "Abitur Grammar Lab", info: "Grammatik fürs Abi: Übungen und Spickzettel.", href: "https://jaegers-escaperooms.netlify.app/abitur-lab/", lv: ["11", "13"], tags: ["Oberstufe"] },
+    { icon: "📚", title: "Abitur Grammar Lab", info: "Grammatik fürs Abi: Übungen und Spickzettel.", href: "/abitur-lab/", lv: ["11", "13"], tags: ["Oberstufe"] },
   ]},
   { id: "abi", title: "🎓 Abi-Training", intro: "Trainiere die Aufgaben, die im Abi drankommen – mit Tipps, Formulierungshilfen und KI-Rückmeldung.", items: [
     { icon: "📰", title: "Text Analysis Trainer", info: "These, Stilmittel, PEEL-Absätze und komplette Analysen üben – mit Rückmeldung.", href: "/demo/academy/textanalyse/", lv: ["11", "13"], tags: ["Analysis", "mit KI-Feedback"], isNew: true },

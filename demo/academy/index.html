@@ -95,9 +95,10 @@
 <script src="/demo/lib/qr.js"></script>
 <script src="/demo/lib/lw-kit.js"></script>
 <script src="/demo/academy/academy.js"></script>
-<script src="/demo/academy/missionen.js?v=2"></script>
-<script src="/demo/academy/klassen.js?v=1"></script>
-<script src="/demo/academy/track.js?v=3"></script>
+<script src="/demo/academy/missionen.js?v=3"></script>
+<script src="/demo/academy/klassen.js?v=2"></script>
+<script src="/demo/academy/grammatik.js?v=1"></script>
+<script src="/demo/academy/track.js?v=4"></script>
 <script>
 {
 /* Inhalt: missionen.js · Klassen-Freigaben: klassen.js */
@@ -109,7 +110,7 @@ const KL = window.ACA_KLASSEN || {}, TEACH = !!(window.ACATrack && ACATrack.teac
 const kStore = (() => { try { return TEACH ? sessionStorage : localStorage; } catch (e) { return null; } })();
 const kGet = () => { try { return kStore.getItem("aca-klasse") || ""; } catch (e) { return ""; } };
 const kSet = (v) => { try { v ? kStore.setItem("aca-klasse", v) : kStore.removeItem("aca-klasse"); } catch (e) {} };
-const hrefKey = (h) => String(h || "").replace(/^\/demo(?=\/)/, "").replace(/index\.html$/, "");
+const hrefKey = (h) => String(h || "").replace(/^https:\/\/jaegers-escaperooms\.netlify\.app(?=\/abitur-lab\/)/, "").replace(/^\/demo(?=\/)/, "").replace(/index\.html$/, "");
 let KCODE = "";
 { let q = ""; try { q = (new URLSearchParams(location.search).get("k") || "").trim().toLowerCase(); } catch (e) {}
   if (q === "alle" && TEACH) kSet("");
@@ -126,7 +127,8 @@ function sectionsFor(code) {
   const out = ALL_SECTIONS.map((s) => Object.assign({}, s, { items: s.items.filter((i) => keep.has(hrefKey(i.href))) })).filter((s) => s.items.length);
   return out.length ? out : [{ id: "escape", title: "🔐 Missionen", intro: "Deine Lehrkraft schaltet hier bald Missionen für euch frei.", items: [] }];
 }
-/* Reiter „Aufgaben“ (ganz links): Schreibaufträge (sw-, aus der Schreibwerkstatt) und Vokabelaufträge (vt-, aus dem Vocab Voyager).
+/* Reiter „Aufgaben“ (ganz links): Schreibaufträge (sw-, aus der Schreibwerkstatt), Vokabelaufträge (vt-, aus dem Vocab Voyager)
+   und Grammatikaufgaben (gr-, aus „Meine Academies“, Themen siehe grammatik.js).
    Reiter „Ideen-Boards“ (ganz rechts): freigegebene Boards (ib-). Beide erscheinen nur, wenn es etwas gibt. Gespeichert jeweils als Academy-Einstellung „<Kürzel>-<Klassencode>“ (siehe /demo/lib/lw-verbund.js) */
 const listOf = (kind, code) => { const c = cfgAll()[kind + "-" + code]; return Array.isArray(c) ? c.map((s) => { try { return JSON.parse(s); } catch (e) { return null; } }).filter((x) => x && (x.c || x.p)) : []; };
 const vocBest = () => { try { return (JSON.parse(localStorage.getItem("aca-voc") || "{}") || {}).best || {}; } catch (e) { return {}; } };
@@ -138,17 +140,19 @@ const swDone = () => { try { return JSON.parse(localStorage.getItem("sw-done") |
 const swDate = (t) => t ? new Date(t).toLocaleDateString("de-DE", { day: "numeric", month: "long" }) : "";
 /* Was wurde schon geöffnet? aca-seen = {Schlüssel: Zeitpunkt}. Aufgaben: „Neu“ → „Noch offen“ → erledigt. Boards: „Neu“ bis zum ersten Öffnen. */
 const seenAll = () => { try { return JSON.parse(localStorage.getItem("aca-seen") || "{}") || {}; } catch (e) { return {}; } };
-const seenKey = (i) => i.sw ? "sw:" + i.sw : i.task === "voc" ? "vt:" + i.vid : i.task === "ib" ? "ib:" + i.bc : "";
+const seenKey = (i) => i.sw ? "sw:" + i.sw : i.task === "voc" ? "vt:" + i.vid : i.task === "gr" ? "gr:" + i.vid : i.task === "ib" ? "ib:" + i.bc : "";
 const isFresh = (i) => { const k = seenKey(i); return !!k && !seenAll()[k]; };
 const markSeen = (i) => { const k = seenKey(i); if (!k) return; const o = seenAll(); if (o[k]) return; o[k] = Date.now(); try { localStorage.setItem("aca-seen", JSON.stringify(o)); } catch (e) {} };
 /* zählt für die rote Zahl am Reiter: noch nicht erledigte Aufgaben bzw. noch nie geöffnete Boards */
 const isTodo = (i) => i.task === "ib" ? isFresh(i) : !!(i.sw || i.task) && !isDone(i) && !i.closed;
 const taskRank = (i) => isTodo(i) ? 0 : isDone(i) ? 1 : 2;
 function withWriting(code, secs) {
-  const w = swOf(code), voc = listOf("vt", code), ib = listOf("ib", code); if (!w.length && !voc.length && !ib.length) return secs;
+  const w = swOf(code), voc = listOf("vt", code), ib = listOf("ib", code), gr = listOf("gr", code).filter((x) => ACA_GRAM.get(x.p)); if (!w.length && !voc.length && !ib.length && !gr.length) return secs;
   const vItems = voc.map((x) => ({ icon: "🛰️", title: String(x.t || "Vokabeln").replace(/^[^\p{L}\p{N}]+/u, "") || "Vokabeln", task: "voc", vid: vocId(x), lv: [], art: "voyager", due: x.d || "",
     href: "/demo/academy/vokabeln/" + (x.c ? "?auftrag=" + encodeURIComponent(x.c) : "#" + encodeURIComponent(x.p)),
     ty: "Vokabeln", meta: (x.d ? "Test am " + dayOf(x.d) : "Üben und Test machen") + (x.n ? " · " + x.n + " Wörter" : ""), info: "Vokabelauftrag deiner Lehrkraft: Etappen üben, dann den Test zum ganzen Thema machen.", tags: [] }))
+    .concat(gr.map((x) => { const g = ACA_GRAM.get(x.p); return { icon: "📚", title: g.label, task: "gr", vid: x.p, lv: [], art: g.page === "tense-quest" ? "tense" : "grammar", due: x.d || "", href: ACA_GRAM.href(x.p, "/demo"),
+      ty: "Grammatik", meta: g.title + (x.d ? " · bis " + dayOf(x.d) : ""), info: "Grammatikaufgabe deiner Lehrkraft: " + g.title, tags: [] }; }))
     .sort((a, b) => (a.due || "9") < (b.due || "9") ? -1 : 1);
   const bItems = ib.map((x) => ({ icon: "💡", title: x.t || "Ideen-Board", task: "ib", bc: x.c, at: x.at || 0, lv: [], href: "/demo/ideen-board/#board/" + encodeURIComponent(x.c), ty: "Ideen-Board", meta: "Gemeinsame Pinnwand", info: "Pinnwand deiner Klasse", tags: [] }));
   const items = w.map((x) => ({ icon: "✍️", title: x.t || "Writing task", sw: x.c, lv: [], href: SW_BASE + "?code=" + encodeURIComponent(x.c),
@@ -156,7 +160,7 @@ function withWriting(code, secs) {
     info: [x.ty, x.d ? "gestellt am " + swDate(x.d) : ""].filter(Boolean).join(" · ") || "Schreibauftrag deiner Lehrkraft",
     tags: x.x ? ["🔒 Abgabe beendet"] : ["mit KI-Feedback"] }));
   const tasks = vItems.concat(items); bItems.sort((a, b) => b.at - a.at);
-  return (tasks.length ? [{ id: "write", title: "📋 Aufgaben", intro: "Alles, was deine Lehrkraft euch gerade aufgegeben hat: Texte schreiben und Vokabeln lernen.", items: tasks }] : [])
+  return (tasks.length ? [{ id: "write", title: "📋 Aufgaben", intro: "Alles, was deine Lehrkraft euch gerade aufgegeben hat: Texte schreiben, Vokabeln lernen und Grammatik üben.", items: tasks }] : [])
     .concat(secs.filter((s) => s.items.length), bItems.length ? [{ id: "boards", title: "💡 Ideen-Boards", intro: "Die gemeinsamen Pinnwände deiner Klasse: Ideen sammeln, Karten anlegen, nachlesen.", items: bItems }] : []);
 }
 const sectionsKlasse = (code) => withWriting(code, sectionsFor(code));
@@ -176,9 +180,9 @@ const match = (i) => { const n = norm(S.q.trim()); return !n || norm(i.title + "
 
 /* Fortschritt: welche Missionen wurden schon bereist? (schreibt /warp-in.js nach 2 Minuten auf einer Seite) */
 const progKey = (h) => { try { const u = new URL(h, location.href); return u.origin === location.origin ? u.pathname.replace(/index\.html$/, "") : u.href; } catch (e) { return h; } };
-const progData = () => { try { return JSON.parse(localStorage.getItem("aca-progress") || "{}") || {}; } catch (e) { return {}; } };
+const progData = () => { try { const o = JSON.parse(localStorage.getItem("aca-progress") || "{}") || {}, alt = "https://jaegers-escaperooms.netlify.app/abitur-lab/"; if (o[alt] && !o["/abitur-lab/"]) o["/abitur-lab/"] = o[alt]; return o; } catch (e) { return {}; } };
 let PROG = progData();
-const isDone = (i) => i.task === "voc" ? vocBest()[i.vid] != null : i.task ? false : i.sw ? !!swDone()[i.sw] : !!PROG[progKey(i.href)];
+const isDone = (i) => i.task === "voc" ? vocBest()[i.vid] != null : i.task === "gr" ? ACA_GRAM.done(i.vid) : i.task ? false : i.sw ? !!swDone()[i.sw] : !!PROG[progKey(i.href)];
 /* Gibt es offene Aufgaben, startet die Academy im Reiter „Aufgaben“ (außer jemand hat schon selbst einen Reiter gewählt) */
 const startTab = () => { if (!picked && KLASSE && SECTIONS.some((s) => s.id === "write" && s.items.some(isTodo))) S.tab = "write"; };
 startTab();
@@ -247,7 +251,7 @@ const ART_BY_HREF = {
   "/circle-protocol/": "undercover", "/doom-loop/": "analysis", "/whats-yours-is-mine/": "museum",
   "/lab-lockdown/": "voyager", "/romeo-and-juliet/": "letter",
   "/simple-past-quest/": "grammar", "/tense-quest/": "tense", "/engineering-lab/": "voyager",
-  "https://jaegers-escaperooms.netlify.app/abitur-lab/": "grammar",
+  "/abitur-lab/": "grammar",
   "/academy/textanalyse/": "analysis", "/academy/cartoon/": "cartoon", "/demo/academy/mediation/": "letter", "/operatoren-dojo/": "dojo",
   "/academy/listening/": "listening", "/academy/vokabeln/": "voyager", "/vokabel-duell/": "fighters",
 };
@@ -301,7 +305,7 @@ function card(i, artId) {
   }
   const chips = [], fresh = W && isTodo(i) && isFresh(i);
   if (fresh) chips.push(`<span class="badge new">Neu</span>`); else if (W && isTodo(i)) chips.push(`<span class="badge open"><i class="ic">${svg("clock")}</i>Noch offen</span>`);
-  if (isDone(i)) chips.push(W ? `<span class="badge done" title="Diesen Auftrag hast du schon erledigt"><i class="ic">${svg("check")}</i>${i.task === "voc" ? "Test: " + vocBest()[i.vid] + " %" : "Abgegeben"}</span>` : `<span class="badge done" title="Diese Mission hast du schon bereist"><i class="ic">${svg("check")}</i>Bereist</span>`);
+  if (isDone(i)) chips.push(W ? `<span class="badge done" title="Diesen Auftrag hast du schon erledigt"><i class="ic">${svg("check")}</i>${i.task === "voc" ? "Test: " + vocBest()[i.vid] + " %" : i.task === "gr" ? ACA_GRAM.solved(i.vid) + " Sätze geübt" : "Abgegeben"}</span>` : `<span class="badge done" title="Diese Mission hast du schon bereist"><i class="ic">${svg("check")}</i>Bereist</span>`);
   if (W && i.closed) chips.push(`<span class="badge closed"><i class="ic">${svg("lock")}</i>Abgabe beendet</span>`);
   else if (tags.some(isKiFb)) chips.push(`<span class="badge"><i class="ic">${svg("stars")}</i>KI-Feedback</span>`);
   const label = (W ? (i.ty ? i.ty + " – " : "") + i.title + " öffnen" : i.title + " starten");

@@ -13,6 +13,7 @@
    - Lernzeit pro Seite in Sekunden (nur, solange die Seite sichtbar ist)
    - „bereiste“ Missionen (wie oben rechts in der Academy)
    - Vocab Voyager: XP gesamt / letzte 7 Tage, Serie, kennengelernte und sichere Wörter, bester Test pro Thema
+   - Grammatikseiten: richtig gelöste Sätze pro Thema
    Lehrkraft-Geräte (entsperrt) melden nie etwas. */
 (function () {
   "use strict";
@@ -23,7 +24,10 @@
   var SCHOOL_RESET = 20 * 60000, SCHOOL_ASK = 4 * 60000;
   /* Diese Speicherstände gehören einer Person */
   var OWN = ["aca-progress", "aca-voc", "aca-voc-own", "aca-track", "aca-voc-tour", "aca-voc-fliptip", "sw-done", "sw-draft", "aca-seen",
-    "aca-md-text", "aca-md-done", "aca-md-quiz", "aca-draft-md-full", "aca-draft-md-culture", "pw-name"];
+    "aca-md-text", "aca-md-done", "aca-md-quiz", "aca-draft-md-full", "aca-draft-md-culture", "pw-name",
+    "jaegerTenseQuest.v1", "jaegerEngineeringLab.v2", "jaegerAbiturLab", "jaegerPastQuest.v2"];
+  /* Speicherstände der Grammatikseiten (wie in grammatik.js) */
+  var GRAM = { "tense-quest": "jaegerTenseQuest.v1", "engineering-lab": "jaegerEngineeringLab.v2", "abitur-lab": "jaegerAbiturLab", "simple-past-quest": "jaegerPastQuest.v2" };
 
   function raw(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
   function put(k, v) { try { if (v == null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch (e) {} }
@@ -102,12 +106,20 @@
       seen: seen, sure: sure, best: V.best || {}, own: (jget("aca-voc-own", []) || []).length, goal: V.goal || 20 };
   }
 
+  /* ---------- Grammatik: richtig gelöste Sätze pro Thema, z. B. {"engineering-lab/passive": 12} ---------- */
+  function grammar() {
+    var out = {};
+    Object.keys(GRAM).forEach(function (pg) { var s = (jget(GRAM[pg], null) || {}).solved || {};
+      Object.keys(s).forEach(function (k) { if (!s[k]) return; var id = pg + "/" + k.split("-")[0]; out[id] = (out[id] || 0) + 1; }); });
+    return out;
+  }
+
   /* ---------- an die Lehrkraft melden ---------- */
   function send() {
     var m = me(), k = klasse();
     if (teacher || !m || !k || m.k !== k) return;
     lastSent = Date.now(); dirty = false;
-    var data = { n: m.n, s: m.s ? 1 : 0, t: T.t, f: T.f || Date.now(), l: Date.now(), p: jget("aca-progress", {}), vv: vocab() };
+    var data = { n: m.n, s: m.s ? 1 : 0, t: T.t, f: T.f || Date.now(), l: Date.now(), p: jget("aca-progress", {}), vv: vocab(), gr: grammar() };
     var body = JSON.stringify({ action: "acaSave", k: k, id: m.id, name: m.n, data: data });
     try { fetch(window.LW_TOOLS_API, { method: "POST", body: body, keepalive: !DEMO && body.length < 60000 }).catch(function () {}); } catch (e) {}
   }

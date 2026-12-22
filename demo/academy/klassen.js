@@ -6,7 +6,7 @@ window.ACA_KLASSEN = {
     name: "11a", stufe: "Beispiel · Klasse 11",
     missionen: [
       "/christmas-carol/", "/slay-the-dragon/", "/short-story-lab/", "/circle-protocol/",
-      "https://jaegers-escaperooms.netlify.app/abitur-lab/",
+      "/abitur-lab/",
       "/academy/textanalyse/", "/academy/cartoon/", "/operatoren-dojo/",
       "/academy/listening/", "/academy/vokabeln/", "/vokabel-duell/",
     ],

@@ -5,6 +5,7 @@
    1. AUFGABEN PRO KLASSE – gespeichert als Academy-Einstellung (Aktionen acaCfgGet / acaCfgSet):
         sw-<klasse>  Schreibaufträge   (schreibt die Schreibwerkstatt selbst)
         vt-<klasse>  Vokabelaufträge   {p: Themen-ID} oder {c: Code der eigenen Liste}, t Titel, d Testdatum, at
+        gr-<klasse>  Grammatikaufgaben {p: "seite/thema" (siehe /academy/grammatik.js), t Titel, d Datum, at}
         ib-<klasse>  Ideen-Boards      {c: Board-Code, t Titel, at}
       Lesen darf jeder (die Academy braucht es), darum stehen hier NIE Namen. Ändern dürfen nur entsperrte Geräte.
    2. KLASSENLISTE (nur Vornamen) – liegt im geschützten Tabellenblatt „academy“ unter „lw-namen“.

@@ -300,7 +300,7 @@ footer{position:relative;margin-top:30px;min-height:250px;height:clamp(290px,25v
 <footer><div class="footrow"><span id="date"></span><button id="up">Zurück nach oben</button></div></footer>
 <canvas id="warp" hidden aria-hidden="true"></canvas>
 </div>
-<script src="/demo/academy/klassen.js?v=1"></script>
+<script src="/demo/academy/klassen.js?v=2"></script>
 <script src="/demo/lib/tools-config.js"></script>
 <script src="/demo/lib/lw-verbund.js?v=1"></script>
 <script>
@@ -353,7 +353,7 @@ const SECTIONS = [
     { icon: "🥙", title: "Grand Theft Döner 6: Smooth Operators", info: "Adjektive & Adverbien · Klasse 10 · 45 Minuten", href: "/demo/grand-theft-doener-6/" },
   ]},
   { id: "grammatik", title: "📚 Grammatikübungen", intro: "Übungsseiten zum selbstständigen Lernen und für Live-Quizze in der Klasse.", items: [
-    { icon: "📚", title: "Abitur Grammar Lab", info: "Grammatik-Übungen, Spickzettel & Live-Quiz · Oberstufe", href: "https://jaegers-escaperooms.netlify.app/abitur-lab/" },
+    { icon: "📚", title: "Abitur Grammar Lab", info: "Grammatik-Übungen, Spickzettel & Live-Quiz · Oberstufe", href: "/abitur-lab/" },
     { icon: "⚙️", title: "Engineering Grammar Lab", info: "Alle Zeiten & Strukturen mit Technik-Themen · Spickzettel & Live-Quiz · Englisch GK Klasse 13 · Berufskolleg", href: "/demo/engineering-lab/" },
     { icon: "⏳", title: "Tense Trainer", info: "Zeitformen Klasse 5–10 · einzeln, im Vergleich und gemischt · Spickzettel & Live-Quiz · früher Tense Quest", href: "/demo/tense-quest/" },
     { icon: "⚽", title: "Simple Past Quest", info: "Simple Past: regelmäßig, unregelmäßig, Verneinung & Fragen · Spickzettel & Live-Quiz · Klasse 9/10", href: "/demo/simple-past-quest/" },
@@ -390,7 +390,7 @@ const portraits = {
   "/demo/tense-quest/": ["Übt die englischen Zeitformen der Klassen 5–10: einzeln, im Vergleich und gemischt.", "Zeitformen|Klasse 5–10", "tense-quest"],
   "/demo/simple-past-quest/": ["Übt das Simple Past: regelmäßige und unregelmäßige Verben, Verneinung und Fragen.", "Simple Past|Klasse 9–10", "simple-past-quest"],
   "/demo/engineering-lab/": ["Übt die Grammatik fürs Abitur mit Beispielsätzen aus der Technik.", "Abitur|GK 13 Technik", "engineering-lab"],
-  "https://jaegers-escaperooms.netlify.app/abitur-lab/": ["Übt die wichtigsten Grammatikthemen fürs Abitur, mit Spickzettel und Live-Quiz.", "Abitur|Oberstufe", "abitur-lab"],
+  "/abitur-lab/": ["Übt die wichtigsten Grammatikthemen fürs Abitur, mit Spickzettel und Live-Quiz.", "Abitur|Oberstufe", "abitur-lab"],
   "/demo/vokabel-duell/": ["Fordere einen Gegner zum Vokabel-Duell auf einem gemeinsamen Gerät heraus.", "Vokabeln|Duell", "vokabel-duell"],
   "/demo/academy/vokabeln/?lg": ["Wiederhole englische Vokabeln mit eigenen Listen oder fertigen Lektionen.", "Vokabeln|Einzeltraining", "academy-vokabeln"],
   "/demo/academy/mediation/?lg": ["Übe Sprachmittlung: Wichtiges auswählen, umschreiben und passend für die Leserin oder den Leser schreiben.", "Mediation|Oberstufe", "academy-klassen"],
@@ -568,9 +568,11 @@ const nav=$('#tabs'),grid=$('#list'),q=$('#query'),res=$('#results');
 const EDIT_KEYS=['lw-kacheln-1','lw-kacheln-2','lw-kacheln-3','lw-kacheln-4','lw-kacheln-5','lw-kacheln-6','lw-kacheln-7','lw-kacheln-8'],EDIT_PART=190,EDIT_MAX=40;
 // Base64 statt Klartext: keine Anführungszeichen/Umlaute, die beim Speichern aufgebläht würden (max. ca. 9 KB je Schlüssel).
 const pack=t=>btoa(unescape(encodeURIComponent(t))),unpack=t=>decodeURIComponent(escape(atob(t)));
+// Abitur Grammar Lab ist von Netlify hierher umgezogen: gespeicherte Änderungen an der Kachel weiter nutzen
+const umzug=t=>String(t||'').split('https://jaegers-escaperooms.netlify.app/abitur-lab/').join('/abitur-lab/');
 const ORIG=new Map();bereiche.forEach(b=>b[2].forEach(it=>{if(!ORIG.has(it[3]))ORIG.set(it[3],[it[0],it[1],it[2],it[4]])}));
 let EDIT={t:{},o:{}},remoteUsed=EDIT_KEYS.map(()=>false);
-try{const c=JSON.parse(localStorage.getItem('lw-kacheln')||'null');if(c&&c.t&&c.o)EDIT=c}catch(e){}
+try{const c=JSON.parse(umzug(localStorage.getItem('lw-kacheln')||'null'));if(c&&c.t&&c.o)EDIT=c}catch(e){}
 function applyEdits(){
  bereiche.forEach((b,i)=>{
   b[2].forEach(it=>{const o=ORIG.get(it[3]),e=EDIT.t[it[3]]||{};it[0]=e.n||o[0];it[1]=e.d||o[1];it[2]=e.g||o[2];it[4]=e.b||o[3]});
@@ -603,7 +605,7 @@ async function loadEdits(){
   const j=await callTools({action:'acaCfgGet'}),cfg=j.cfg||{};let text='';
   EDIT_KEYS.forEach((k,i)=>{const a=cfg[k];remoteUsed[i]=Array.isArray(a)&&a.length>0;if(Array.isArray(a))text+=a.join('')});
   if(text)text=unpack(text);
-  const next=text?JSON.parse(text):{t:{},o:{}};if(!next.t||!next.o)return;
+  text=umzug(text);const next=text?JSON.parse(text):{t:{},o:{}};if(!next.t||!next.o)return;
   if(JSON.stringify(next)!==JSON.stringify(EDIT)){EDIT=next;try{localStorage.setItem('lw-kacheln',text)}catch(e){}applyEdits();if(!arranging)render()}
  }catch(e){}
 }

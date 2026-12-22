@@ -15,7 +15,7 @@ window.ACA_KLASSEN = {
     name: "GG26", stufe: "Klasse 11 · Gestaltungstechnik",
     missionen: [
       "/christmas-carol/", "/slay-the-dragon/", "/short-story-lab/", "/circle-protocol/",
-      "https://jaegers-escaperooms.netlify.app/abitur-lab/",
+      "/abitur-lab/",
       "/academy/textanalyse/", "/academy/cartoon/", "/operatoren-dojo/",
       "/academy/listening/", "/academy/vokabeln/", "/vokabel-duell/",
     ],
@@ -24,7 +24,7 @@ window.ACA_KLASSEN = {
     name: "GI26", stufe: "Klasse 11 · Ingenieurwissenschaften",
     missionen: [
       "/christmas-carol/", "/slay-the-dragon/", "/short-story-lab/", "/circle-protocol/",
-      "/engineering-lab/", "https://jaegers-escaperooms.netlify.app/abitur-lab/",
+      "/engineering-lab/", "/abitur-lab/",
       "/academy/textanalyse/", "/academy/cartoon/", "/operatoren-dojo/",
       "/academy/listening/", "/academy/vokabeln/", "/vokabel-duell/",
     ],
@@ -33,7 +33,7 @@ window.ACA_KLASSEN = {
     name: "GG24", stufe: "Klasse 13 · Gestaltungstechnik",
     missionen: [
       "/christmas-carol/", "/circle-protocol/", "/doom-loop/", "/whats-yours-is-mine/", "/romeo-and-juliet/",
-      "https://jaegers-escaperooms.netlify.app/abitur-lab/",
+      "/abitur-lab/",
       "/academy/textanalyse/", "/academy/cartoon/", "/operatoren-dojo/",
       "/academy/listening/", "/academy/vokabeln/", "/vokabel-duell/",
     ],
@@ -42,7 +42,7 @@ window.ACA_KLASSEN = {
     name: "GI24a", stufe: "Klasse 13 · Ingenieurwissenschaften",
     missionen: [
       "/christmas-carol/", "/circle-protocol/", "/doom-loop/", "/whats-yours-is-mine/", "/lab-lockdown/", "/romeo-and-juliet/",
-      "/engineering-lab/", "https://jaegers-escaperooms.netlify.app/abitur-lab/",
+      "/engineering-lab/", "/abitur-lab/",
       "/academy/textanalyse/", "/academy/cartoon/", "/operatoren-dojo/",
       "/academy/listening/", "/academy/vokabeln/", "/vokabel-duell/",
     ],

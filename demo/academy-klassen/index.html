@@ -37,7 +37,7 @@ h3{font:800 15px "Nunito Sans",sans-serif;margin:14px 0 6px;color:var(--bronze3)
 .btn.del:hover{border-color:#f0a3a3;background:#fff5f5}
 :focus-visible{outline:3px solid #ffc93c;outline-offset:3px}
 /* Klassen-Kacheln: bis zu 6 nebeneinander in einer Reihe */
-.tabs{display:grid;grid-template-columns:repeat(var(--n,4),minmax(0,1fr));gap:14px;margin:20px 0 18px}
+.tabs{display:grid;grid-template-columns:repeat(var(--n,4),minmax(0,1fr));gap:14px;margin:16px 0 14px}
 .tile{display:flex;flex-direction:column;border:3px solid transparent;background:#fff;border-radius:22px;overflow:hidden;font:700 13.5px/1.35 "Nunito Sans",sans-serif;color:var(--mut);box-shadow:0 8px 22px rgba(22,40,74,.09);transition:transform .15s,box-shadow .15s,border-color .15s}
 .tab{flex:1;display:flex;flex-direction:column;text-align:left;border:0;background:none;padding:0;cursor:pointer;font:inherit;color:inherit}
 .tab:focus-visible,.pv:focus-visible{outline-offset:-4px}
@@ -55,11 +55,11 @@ h3{font:800 15px "Nunito Sans",sans-serif;margin:14px 0 6px;color:var(--bronze3)
 .pv:hover{filter:brightness(1.06)}
 @keyframes pv{0%,55%{transform:translateX(-110%)}85%,100%{transform:translateX(110%)}}
 @media(prefers-reduced-motion:reduce){.pv::after{animation:none}}
-.grid{display:grid;grid-template-columns:minmax(0,340px) minmax(0,1fr);gap:18px;align-items:start}
-.card{background:var(--card);border:1px solid #efe8db;border-radius:24px;padding:20px 22px;box-shadow:0 10px 30px rgba(22,40,74,.07)}
+.grid{display:grid;grid-template-columns:minmax(0,280px) minmax(0,1fr);gap:14px;align-items:start}
+.card{background:var(--card);border:1px solid #efe8db;border-radius:22px;padding:16px 20px;box-shadow:0 10px 30px rgba(22,40,74,.07)}
 .card.full{grid-column:1/-1}
-.linkbox{text-align:center}
-.linkbox .qr{width:172px;margin:10px auto 12px;cursor:zoom-in;border-radius:14px;border:1px solid var(--line);padding:8px;background:#fff}
+.linkbox{text-align:center}.linkbox h2{font-size:20px}
+.linkbox .qr{width:164px;margin:8px auto 10px;cursor:zoom-in;border-radius:14px;border:1px solid var(--line);padding:8px;background:#fff}
 .linkbox .qr svg{display:block;width:100%;height:auto}
 .linkbox .btn{flex:1 1 auto;justify-content:center}
 .linkbox .btn.p{flex-basis:100%}
@@ -116,18 +116,23 @@ h3{font:800 15px "Nunito Sans",sans-serif;margin:14px 0 6px;color:var(--bronze3)
 #big .code{width:min(380px,70vw);margin:10px auto 14px}
 #big .code svg{width:100%;height:auto;display:block}
 #big h2{font-size:32px}
+#gd{position:fixed;inset:0;z-index:9998;display:flex;align-items:center;justify-content:center;padding:20px;background:rgba(10,20,40,.45)}
+#gd form{background:#fff;border-radius:24px;padding:24px;max-width:480px;width:100%;max-height:92vh;overflow:auto;box-shadow:0 30px 70px rgba(0,0,0,.3)}
+#gd label,#gd .lb{display:block;font-weight:800;color:var(--navy);margin:14px 0 5px}
+#gd select,#gd input[type=date]{width:100%;min-height:44px;border:2px solid var(--line);border-radius:12px;background:#fff;color:var(--ink);font:700 16px "Nunito Sans",sans-serif;padding:0 10px}
+#gd .chip{border:2px solid var(--line);background:#fff;border-radius:99px;min-height:40px;padding:0 16px;font:800 15px "Nunito Sans",sans-serif;color:var(--navy);cursor:pointer}#gd .chip[aria-pressed=true]{background:var(--navy);border-color:var(--navy);color:#fff}
 #dlg{position:fixed;inset:0;z-index:9999;display:flex;align-items:center;justify-content:center;padding:20px;background:rgba(10,20,40,.45)}
 #dlg .box{background:#fff;border-radius:24px;padding:24px;max-width:440px;width:100%;box-shadow:0 30px 70px rgba(0,0,0,.3)}
 #dlg p{margin:6px 0 16px;color:#45526a}
 @media(max-width:900px){.grid{grid-template-columns:1fr}.tabs{grid-template-columns:repeat(2,minmax(0,1fr))}}
 /* Aufgaben: links die drei Bereiche mit Anzahl, rechts die Liste */
 .tsplit{display:grid;grid-template-columns:230px minmax(0,1fr);gap:18px;margin-top:12px}
-.kinds{display:flex;flex-direction:column;gap:10px}
-.kind{display:flex;align-items:center;gap:10px;text-align:left;border:2px solid var(--line);border-radius:16px;background:#fff;padding:12px 14px;min-height:62px;cursor:pointer;font:800 16px/1.2 "Nunito Sans",sans-serif;color:var(--navy)}
+.kinds{display:flex;flex-direction:column;gap:8px}
+.kind{display:flex;align-items:center;gap:10px;text-align:left;border:2px solid var(--line);border-radius:16px;background:#fff;padding:8px 14px;min-height:50px;cursor:pointer;font:800 16px/1.2 "Nunito Sans",sans-serif;color:var(--navy)}
 .kind .ic{font-size:22px}.kind .n{margin-left:auto;min-width:32px;text-align:center;border-radius:99px;background:#f4efe6;padding:4px 9px;font-weight:900}
 .kind:hover{border-color:var(--bronze2)}
 .kind[aria-selected=true]{background:var(--navy);border-color:var(--navy);color:#fff}.kind[aria-selected=true] .n{background:#f1d9b0;color:var(--navy)}
-.tpanel{border:1px solid #f1ebe0;border-radius:18px;background:#fffdf9;padding:14px 18px;min-height:206px}
+.tpanel{border:1px solid #f1ebe0;border-radius:18px;background:#fffdf9;padding:12px 18px;min-height:206px}
 .tphead{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;padding-bottom:10px;border-bottom:2px solid #f1ebe0}
 .tphead h3{margin:0}
 .tphead select{min-height:32px;border-radius:10px;border:1px solid var(--line);background:#fff;color:var(--ink);font:700 13.5px "Nunito Sans",sans-serif;padding:0 8px;cursor:pointer}
@@ -143,7 +148,7 @@ h3{font:800 15px "Nunito Sans",sans-serif;margin:14px 0 6px;color:var(--bronze3)
 .task{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;padding:9px 0;border-bottom:1px dashed #efe6d6;margin-bottom:2px}
 .dev{font-size:13.5px;color:var(--mut);font-weight:700}
 .vres{display:flex;flex-wrap:wrap;gap:6px;padding:8px 0 10px}.vres>span{background:#f6f9ff;border:1px solid #dfe8f6;border-radius:99px;padding:3px 10px;font-weight:700;font-size:14px}.vres .no{background:#faf6ef;border-color:#eee3d0;color:var(--mut)}
-@media(max-width:800px){.tsplit,.secs{grid-template-columns:minmax(0,1fr)}.kinds{flex-direction:row}.kind{flex:1 1 0;flex-direction:column;gap:4px;padding:10px 6px;font-size:14px;text-align:center}.kind .n{margin:0}}
+@media(max-width:800px){.tsplit,.secs{grid-template-columns:minmax(0,1fr)}.kinds{flex-direction:row}.kind{flex:1 1 0;flex-direction:column;gap:4px;padding:10px 3px;font-size:12.5px;justify-content:center;text-align:center}.kind .n{margin:0}}
 </style>
 </head>
 <body>
@@ -155,13 +160,22 @@ h3{font:800 15px "Nunito Sans",sans-serif;margin:14px 0 6px;color:var(--bronze3)
 </div>
 
 <div id="big" hidden><div class="box"><h2 id="bigH"></h2><p style="color:#5c6676;margin:2px 0 0">QR-Code scannen oder Adresse eingeben</p><div class="code" id="bigCode"></div><div class="url" id="bigUrl"></div><button class="btn p" id="bigX" type="button">Schließen</button></div></div>
+<div id="gd" hidden><form role="dialog" aria-modal="true" aria-labelledby="gdH"><h2 id="gdH">📚 Grammatikaufgabe geben</h2>
+  <label for="gdP">Seite</label><select id="gdP"></select>
+  <label for="gdT">Thema</label><select id="gdT"></select>
+  <div class="lb">Klassen</div><div class="row" id="gdK"></div>
+  <label for="gdD">Erledigen bis (optional)</label><input type="date" id="gdD">
+  <p class="dev" style="margin:12px 0 0">Die Klasse findet die Aufgabe in ihrer Academy im Reiter „Aufgaben“ und landet mit einem Klick direkt bei diesem Thema.</p>
+  <p class="savest bad" id="gdM" role="status" style="margin:6px 0"></p>
+  <div class="row" style="justify-content:flex-end"><button class="btn" id="gdX" type="button">Abbrechen</button><button class="btn p" id="gdGo" type="submit">Aufgabe geben</button></div></form></div>
 <div id="dlg" hidden><div class="box"><h2 id="dlgH"></h2><p id="dlgP"></p><div class="row" style="justify-content:flex-end"><button class="btn" id="dlgNo" type="button">Abbrechen</button><button class="btn p" id="dlgYes" type="button">Löschen</button></div></div></div>
 
 <script src="/demo/lib/tools-config.js"></script>
 <script src="/demo/lib/qr.js"></script>
 <script src="/demo/lib/lw-kit.js?v=20261209"></script>
-<script src="/demo/academy/missionen.js?v=2"></script>
-<script src="/demo/academy/klassen.js?v=1"></script>
+<script src="/demo/academy/missionen.js?v=3"></script>
+<script src="/demo/academy/klassen.js?v=2"></script>
+<script src="/demo/academy/grammatik.js?v=1"></script>
 <script src="/demo/lib/lw-verbund.js?v=1"></script>
 <script src="/demo/academy/vokabeln/packs.js"></script>
 <script>
@@ -170,7 +184,7 @@ const $ = (id) => document.getElementById(id), esc = LW.esc;
 const BASE = location.pathname.replace(/academy-klassen\/.*$/, "");   /* "/" oder "/demo/" */
 const KL = window.ACA_KLASSEN || {}, CODES = Object.keys(KL);
 const SECTIONS = window.ACA_SECTIONS || [];
-const hrefKey = (h) => String(h || "").replace(/^\/demo(?=\/)/, "").replace(/index\.html$/, "");
+const hrefKey = (h) => String(h || "").replace(/^https:\/\/jaegers-escaperooms\.netlify\.app(?=\/abitur-lab\/)/, "").replace(/^\/demo(?=\/)/, "").replace(/index\.html$/, "");
 const MIS = {}; SECTIONS.forEach((s) => s.items.forEach((i) => { MIS[hrefKey(i.href)] = Object.assign({ sec: s.title }, i); }));
 const linkOf = (code) => location.origin + BASE + "academy/" + (code ? "?k=" + code : "");
 const norm = (s) => String(s || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]/g, "");
@@ -223,13 +237,14 @@ function people(code) {
   const mis = new Set(missionsOf(code).map(hrefKey)), map = {};
   (DATA || []).filter((e) => e.k === code).forEach((e) => {
     const d = e.data || {}, key = norm(e.name) || e.id;
-    const P = map[key] || (map[key] = { key, name: e.name, rows: [], time: 0, per: {}, done: new Set(), last: 0, first: Infinity, own: 0, school: 0,
+    const P = map[key] || (map[key] = { key, name: e.name, rows: [], time: 0, per: {}, done: new Set(), last: 0, first: Infinity, own: 0, school: 0, gr: {},
       vv: { tot: 0, xp7: 0, str: 0, seen: 0, sure: 0, best: {}, time: 0, used: false } });
     P.rows.push(e); d.s ? P.school++ : P.own++;
     if (!/^[A-ZÄÖÜ]/.test(P.name) && /^[A-ZÄÖÜ]/.test(e.name)) P.name = e.name;
     P.last = Math.max(P.last, d.l || 0, e.time || 0); P.first = Math.min(P.first, d.f || e.time || Date.now());
     Object.entries(d.t || {}).forEach(([p, s]) => { const k = hrefKey(p); P.per[k] = (P.per[k] || 0) + (+s || 0); P.time += +s || 0; });
     Object.keys(d.p || {}).forEach((p) => { const k = hrefKey(p); if (mis.has(k)) P.done.add(k); });
+    Object.entries(d.gr || {}).forEach(([k, n]) => { P.gr[k] = Math.max(P.gr[k] || 0, +n || 0); });
     const v = d.vv; if (v) { P.vv.used = true; P.vv.tot += v.tot || 0; P.vv.xp7 += v.xp7 || 0; P.vv.str = Math.max(P.vv.str, v.str || 0); P.vv.seen = Math.max(P.vv.seen, v.seen || 0); P.vv.sure = Math.max(P.vv.sure, v.sure || 0);
       Object.entries(v.best || {}).forEach(([k, x]) => { P.vv.best[k] = Math.max(P.vv.best[k] || 0, +x || 0); }); }
   });
@@ -256,14 +271,13 @@ let TABHTML = "";
 function drawTabs() {
   $("tabs").style.setProperty("--n", Math.min(6, Math.max(4, CODES.length)));
   const html = CODES.map((c) => { const n = DATA ? people(c).list.length : null, cnt = (k) => LWV.items(k, c, CFG).length, col = colorOf(c);
-    return `<div class="tile${c === CUR ? " on" : ""}"${col ? ` style="--cc:${col}"` : ""} role="presentation"><button class="tab" type="button" role="tab" data-c="${c}" data-f="c-${c}" aria-selected="${c === CUR}"><span class="im" style="background-image:url(/galaxie-v2/assets/${PICS[c]}.webp)"></span><span class="tx"><span class="cn">${esc(KL[c].name)}</span><span class="st">${esc(KL[c].stufe || "")}</span><span class="nr">${plural(cnt("sw") + cnt("vt"), "Aufgabe", "Aufgaben")} · ${plural(cnt("ib"), "Board", "Boards")}<br>${n != null ? n + " angemeldet" : "…"}</span></span></button><a class="pv" href="${linkOf(c)}" target="_blank" rel="noopener" data-f="pv-${c}" title="So sieht die Academy der ${esc(KL[c].name)} für die Lernenden aus" aria-label="Vorschau der Academy ${esc(KL[c].name)}">👁️ Vorschau</a></div>`; }).join("");
+    return `<div class="tile${c === CUR ? " on" : ""}"${col ? ` style="--cc:${col}"` : ""} role="presentation"><button class="tab" type="button" role="tab" data-c="${c}" data-f="c-${c}" aria-selected="${c === CUR}"><span class="im" style="background-image:url(/galaxie-v2/assets/${PICS[c]}.webp)"></span><span class="tx"><span class="cn">${esc(KL[c].name)}</span><span class="st">${esc(KL[c].stufe || "")}</span><span class="nr">${plural(cnt("sw") + cnt("vt") + cnt("gr"), "Aufgabe", "Aufgaben")} · ${plural(cnt("ib"), "Board", "Boards")}<br>${n != null ? n + " angemeldet" : "…"}</span></span></button><a class="pv" href="${linkOf(c)}" target="_blank" rel="noopener" data-f="pv-${c}" title="So sieht die Academy der ${esc(KL[c].name)} für die Lernenden aus" aria-label="Vorschau der Academy ${esc(KL[c].name)}">👁️ Vorschau</a></div>`; }).join("");
   if (html !== TABHTML) $("tabs").innerHTML = TABHTML = html;   /* nur bei Änderung, sonst startet der Schimmer neu */
 }
 function linkCard(code) {
   const url = linkOf(code);
   return `<div class="card linkbox"><h2>🔗 Link für die ${esc(KL[code].name)}</h2>
     <div class="qr" id="smallQr" title="Groß zeigen (Beamer)">${LW.qr(url)}</div>
-    <div class="url">${esc(url.replace(/^https?:\/\//, "")).replace("/academy/", "/<wbr>academy/")}</div>
     <div class="row"><button class="btn p" id="copy" type="button">📋 Link kopieren</button><button class="btn" id="showQr" type="button">📱 QR-Code für den Beamer</button></div>
     <details class="how"><summary>So melden sich Lernende an</summary><p>Beim ersten Öffnen wählen sie <b>eigenes Gerät</b> oder <b>Schul-iPad</b> und geben ihren <b>Vornamen</b> ein. Auf Schul-iPads bleibt nach 20 Minuten Pause nichts gespeichert.</p></details></div>`;
 }
@@ -278,10 +292,10 @@ function missionsCard(code) {
         <select class="add" data-sec="${sec.id}" data-f="add-${sec.id}" ${off.length ? "" : "disabled"} aria-label="${esc(sec.title)} hinzufügen"><option value="">${off.length ? "＋ " + esc(sec.title.replace(/^\S+\s/, "")) + " hinzufügen …" : "✓ Alles aus diesem Bereich ist drin"}</option>${off.map((i) => `<option value="${esc(hrefKey(i.href))}">${i.icon} ${esc(i.title)}</option>`).join("")}</select></div>`; }).join("")}</div>
     <p class="savest ${SAVE.st}" id="savest">${esc(SAVE.msg)}</p></details>`;
 }
-/* Aufgaben der Klasse: links Vokabeln / Schreiben / Ideen-Boards mit Anzahl, rechts die sortierbare Liste.
-   Datum: Schreibaufträge speichern es als d, Vokabelaufträge und Boards als at (bei Vokabeln ist d das Testdatum). */
+/* Aufgaben der Klasse: links Vokabeln / Grammatik / Schreiben / Ideen-Boards mit Anzahl, rechts die sortierbare Liste.
+   Datum: Schreibaufträge speichern es als d, Vokabelaufträge und Boards als at (bei Vokabeln und Grammatik ist d das Test- bzw. Abgabedatum). */
 let OPENV = "", KIND = "", TSORT = (() => { try { return localStorage.getItem("ak-sort") || "neu"; } catch (e) { return "neu"; } })();
-const KINDS = [["vt", "🛰️", "Vokabeln"], ["sw", "✍️", "Schreiben"], ["ib", "💡", "Ideen-Boards"]];
+const KINDS = [["vt", "🛰️", "Vokabeln"], ["gr", "📚", "Grammatik"], ["sw", "✍️", "Schreiben"], ["ib", "💡", "Ideen-Boards"]];
 const madeAt = (kind, x) => +new Date((kind === "sw" ? x.d : x.at) || 0) || 0;
 const day = (t) => t ? new Date(t).toLocaleDateString("de-DE", { day: "numeric", month: "short", year: "numeric" }) : "";
 function sortTasks(kind, list) {
@@ -301,11 +315,15 @@ function tasksCard(code) {
       return row(`<b>${esc(x.t || packName(id))}</b>`, [since(x, "aufgegeben"), x.d ? "Test am " + esc(LWV.date(x.d)) : "", DATA ? did.length + " von " + P.length + " haben den Test gemacht" + (did.length ? " · Ø " + avg + " %" : "") : "Ergebnisse werden geladen …"].filter(Boolean).join(" · "),
         `<div class="row"><button class="btn sm" type="button" data-vo="${esc(id)}" data-f="vo-${esc(id)}" aria-expanded="${on}">${on ? "Zuklappen" : "Ergebnisse"}</button><button class="btn sm del" type="button" data-un="vt:${esc(x.c ? "c:" + x.c : "p:" + x.p)}" data-t="${esc(x.t || "")}">Zurücknehmen</button></div>`)
         + (on ? `<div class="vres">${did.map((q) => `<span>${esc(q.name)} ${pill(q.vv.best[id])}</span>`).join("")}${not.map((q) => `<span class="no">${esc(q.name)} · noch offen</span>`).join("") || (did.length ? "" : '<span class="no">Noch niemand angemeldet.</span>')}</div>` : ""); },
+    gr: (x) => { const g = ACA_GRAM.get(x.p), id = "gr:" + x.p, need = ACA_GRAM.need(x.p), n = (q) => ACA_GRAM.count(x.p, q.gr), by = P.slice().sort((a, b) => n(b) - n(a) || a.name.localeCompare(b.name, "de")), did = by.filter((q) => n(q) >= need), on = OPENV === id;
+      return row(`<b>${esc(g ? g.label : x.t || x.p)}</b>`, [g ? esc(g.title) : "", since(x, "aufgegeben"), x.d ? "bis " + esc(LWV.date(x.d)) : "", DATA ? did.length + " von " + P.length + " fertig" : "Ergebnisse werden geladen …"].filter(Boolean).join(" · "),
+        `<div class="row"><a class="btn sm" href="${esc(ACA_GRAM.href(x.p, BASE.replace(/\/$/, "")))}" target="_blank" rel="noopener">Öffnen</a><button class="btn sm" type="button" data-vo="${esc(id)}" data-f="vo-${esc(id)}" aria-expanded="${on}">${on ? "Zuklappen" : "Ergebnisse"}</button><button class="btn sm del" type="button" data-un="gr:p:${esc(x.p)}" data-t="${esc(g ? g.label : x.t || "")}">Zurücknehmen</button></div>`)
+        + (on ? `<div class="vres">${by.map((q) => n(q) ? `<span>${esc(q.name)} <span class="pill ${n(q) >= need ? "" : "mid"}">${n(q)} richtig</span></span>` : `<span class="no">${esc(q.name)} · noch offen</span>`).join("") || '<span class="no">Noch niemand angemeldet.</span>'}</div><p class="dev" style="margin:0 0 8px">Gezählt werden alle richtig gelösten Sätze zu diesem Thema, auch frühere. Fertig = ${need === 1 ? "eine Story-Station geschafft" : "mindestens 10 Sätze richtig"}.</p>` : ""); },
     sw: (x) => row(`<b>${esc(x.t || "Schreibauftrag")}</b>`, [since(x, "erstellt"), esc(x.ty || ""), x.x ? "Abgabe beendet" : ""].filter(Boolean).join(" · ") || "Schreibauftrag", `<a class="btn sm" href="/demo/schreibwerkstatt/#lehrer/${esc(x.c)}">Öffnen</a>`),
     ib: (x) => row(`<b>${esc(x.t || "Ideen-Board")}</b>`, since(x, "freigegeben") || "Pinnwand der Klasse", `<div class="row"><a class="btn sm" href="/demo/ideen-board/#board/${esc(x.c)}">Öffnen</a><button class="btn sm del" type="button" data-un="ib:c:${esc(x.c)}" data-t="${esc(x.t || "")}">Zurücknehmen</button></div>`),
   };
-  const none = { vt: "Kein Auftrag. Öffne ein Thema im Vocab Voyager und tippe auf „An Klasse geben“.", sw: "Kein Auftrag. Aufgaben mit dieser Klasse erscheinen automatisch.", ib: "Kein Board freigegeben. Im Ideen-Board bei einem Board im Klassenordner auf „In Academy zeigen“ tippen." }[kind];
-  const tool = { vt: '<a class="btn sm" href="/demo/academy/vokabeln/?lg">Zum Vocab Voyager</a>', sw: '<a class="btn sm" href="/demo/schreibwerkstatt/#lehrer">Zur Schreibwerkstatt</a>', ib: '<a class="btn sm" href="/demo/ideen-board/#lehrer">Zum Ideen-Board</a>' }[kind];
+  const none = { gr: "Noch keine Grammatikaufgabe. Tippe auf „＋ Aufgabe geben“ und wähle Seite und Thema aus.", vt: "Kein Auftrag. Öffne ein Thema im Vocab Voyager und tippe auf „An Klasse geben“.", sw: "Kein Auftrag. Aufgaben mit dieser Klasse erscheinen automatisch.", ib: "Kein Board freigegeben. Im Ideen-Board bei einem Board im Klassenordner auf „In Academy zeigen“ tippen." }[kind];
+  const tool = { gr: '<button class="btn sm p" type="button" id="grNew" data-f="grNew">＋ Aufgabe geben</button>', vt: '<a class="btn sm" href="/demo/academy/vokabeln/?lg">Zum Vocab Voyager</a>', sw: '<a class="btn sm" href="/demo/schreibwerkstatt/#lehrer">Zur Schreibwerkstatt</a>', ib: '<a class="btn sm" href="/demo/ideen-board/#lehrer">Zum Ideen-Board</a>' }[kind];
   const K = KINDS.find(([k]) => k === kind);
   return `<div class="card full"><h2>📋 Aufgaben der ${esc(KL[code].name)}</h2><div class="tsplit">
     <div class="kinds" role="tablist" aria-label="Bereiche">${KINDS.map(([k, ic, t]) => `<button class="kind" type="button" role="tab" data-kind="${k}" data-f="k-${k}" aria-selected="${k === kind}" aria-controls="tpanel"><span class="ic">${ic}</span>${t}<span class="n">${all[k].length}</span></button>`).join("")}</div>
@@ -337,7 +355,7 @@ function studentsCard(code) {
       const best = Object.entries(P.vv.best).sort((a, b) => b[1] - a[1]);
       const pill = (x) => `<span class="pill ${x >= 80 ? "" : x >= 50 ? "mid" : "low"}">${x} %</span>`;
       h += `<tr class="det"><td colspan="6"><div class="dgrid">
-        <div><h3>⏱️ Zeit pro Mission</h3>${per.length ? "<ul>" + per.map(([p, s]) => { const m = MIS[p]; return `<li><span>${m ? m.icon + " " + esc(m.title) : esc(p)}${P.done.has(p) ? " ✓" : ""}</span><b>${fmtTime(s)}</b></li>`; }).join("") + "</ul>" : '<p class="dev">Noch keine Mission länger als 30 Sekunden geöffnet.</p>'}</div>
+        <div><h3>⏱️ Zeit pro Mission</h3>${per.length ? "<ul>" + per.map(([p, s]) => { const m = MIS[p]; return `<li><span>${m ? m.icon + " " + esc(m.title) : esc(p)}${P.done.has(p) ? " ✓" : ""}</span><b>${fmtTime(s)}</b></li>`; }).join("") + "</ul>" : '<p class="dev">Noch keine Mission länger als 30 Sekunden geöffnet.</p>'}${Object.keys(P.gr).length ? "<h3>📚 Grammatik</h3><ul>" + Object.entries(P.gr).sort((a, b) => b[1] - a[1]).slice(0, 12).map(([k, n]) => { const g = ACA_GRAM.get(k); return g ? `<li><span>${esc(g.label)} <span class="dev">${esc(g.title)}</span></span><b>${n} richtig</b></li>` : ""; }).join("") + "</ul>" : ""}</div>
         <div><h3>🛰️ Vocab Voyager</h3>${P.vv.used ? `<ul><li><span>Übungszeit</span><b>${fmtTime(P.vv.time)}</b></li><li><span>XP gesamt · letzte 7 Tage</span><b>${fmt(P.vv.tot)} · ${fmt(P.vv.xp7)}</b></li><li><span>Wörter kennengelernt · sicher</span><b>${P.vv.seen} · ${P.vv.sure}</b></li><li><span>Lernserie</span><b>${P.vv.str} ${P.vv.str === 1 ? "Tag" : "Tage"}</b></li></ul>
           <h3>Beste Vokabeltests</h3>${best.length ? "<ul>" + best.map(([k, x]) => `<li><span>${esc(packName(k))}</span>${pill(x)}</li>`).join("") + "</ul>" : '<p class="dev">Noch kein Vokabeltest gemacht.</p>'}` : '<p class="dev">Noch nicht im Vocab Voyager geübt.</p>'}</div>
         <div><h3>📒 Sitzungen</h3><ul>${P.rows.sort((a, b) => (b.data.l || b.time) - (a.data.l || a.time)).map((r) => `<li><span>${r.data.s ? "🏫" : "📱"} ${ago(r.data.l || r.time)} · ${fmtTime(Object.values(r.data.t || {}).reduce((a, x) => a + (+x || 0), 0))}</span><button class="btn sm del" type="button" data-del="${esc(r.id)}" data-nm="${esc(r.name)}">Löschen</button></li>`).join("")}</ul>
@@ -380,6 +398,7 @@ $("view").addEventListener("change", (e) => {
 $("view").addEventListener("click", (e) => {
   const rm = e.target.closest("[data-rm]"); if (rm) { saveCfg(CUR, missionsOf(CUR).map(hrefKey).filter((h) => h !== rm.dataset.rm)); return; }
   const kd = e.target.closest("[data-kind]"); if (kd) { KIND = kd.dataset.kind; draw(); return; }
+  if (e.target.closest("#grNew")) { openGram(); return; }
   const vo = e.target.closest("[data-vo]"); if (vo) { OPENV = OPENV === vo.dataset.vo ? "" : vo.dataset.vo; draw(); return; }
   const un = e.target.closest("[data-un]");
   if (un) { const [kind, f, ...v] = un.dataset.un.split(":"), item = { [f]: v.join(":") }, code = CUR;
@@ -394,6 +413,29 @@ $("tabs").onclick = (e) => { const b = e.target.closest(".tab"); if (!b) return;
 $("bigX").onclick = () => { $("big").hidden = true; };
 $("big").onclick = (e) => { if (e.target.id === "big") $("big").hidden = true; };
 
+/* Grammatikaufgabe geben: Seite + Thema + Klassen + optionales Datum → Einstellung „gr-<Klasse>“ */
+function openGram() {
+  const mine = missionsOf(CUR).map(hrefKey), pre = ACA_GRAM.pages.find((p) => mine.includes("/" + p.id + "/")) || ACA_GRAM.pages[0];
+  $("gdP").innerHTML = ACA_GRAM.pages.map((p) => `<option value="${p.id}"${p === pre ? " selected" : ""}>${esc(p.title)}</option>`).join("");
+  $("gdP").onchange = () => { const p = ACA_GRAM.pages.find((x) => x.id === $("gdP").value); $("gdT").innerHTML = p.topics.map(([k, t]) => `<option value="${k}">${esc(t)}</option>`).join("") + '<option value="">Ganze Seite (freie Themenwahl)</option>'; };
+  $("gdP").onchange();
+  $("gdK").innerHTML = CODES.map((c) => `<button class="chip" type="button" data-k="${c}" aria-pressed="${c === CUR}">${esc(KL[c].name)}</button>`).join("");
+  $("gdD").value = ""; $("gdD").min = new Date(Date.now() - new Date().getTimezoneOffset() * 6e4).toISOString().slice(0, 10);
+  $("gdM").textContent = ""; $("gdGo").disabled = false; $("gdGo").textContent = "Aufgabe geben"; $("gd").hidden = false; $("gdP").focus();
+}
+const closeGram = () => { $("gd").hidden = true; const b = $("grNew"); if (b) b.focus(); };
+$("gdK").onclick = (e) => { const b = e.target.closest(".chip"); if (b) b.setAttribute("aria-pressed", b.getAttribute("aria-pressed") !== "true"); };
+$("gdX").onclick = closeGram;
+$("gd").onclick = (e) => { if (e.target.id === "gd") closeGram(); };
+document.addEventListener("keydown", (e) => { if (e.key === "Escape" && !$("gd").hidden) closeGram(); });
+$("gd").querySelector("form").onsubmit = async (e) => { e.preventDefault();
+  const on = [...$("gdK").querySelectorAll("[aria-pressed=true]")].map((b) => b.dataset.k), p = $("gdP").value + ($("gdT").value ? "/" + $("gdT").value : ""), d = $("gdD").value;
+  if (!on.length) { $("gdM").textContent = "Bitte mindestens eine Klasse antippen."; return; }
+  $("gdGo").disabled = true; $("gdGo").textContent = "⏳ Speichere …"; $("gdM").textContent = "";
+  try { for (const c of on) CFG = await LWV.assign("gr", c, { p, t: ACA_GRAM.get(p).label, d: d || undefined, at: Date.now() }); KIND = "gr"; draw(); closeGram(); }
+  catch (x) { draw(); $("gdM").textContent = "⚠️ Nicht gespeichert: " + x.message; $("gdGo").disabled = false; $("gdGo").textContent = "Aufgabe geben"; }
+};
+
 /* Löschen immer mit Rückfrage */
 let onYes = null;
 function ask(h, p, fn, yes) { $("dlgYes").textContent = yes || "Löschen"; $("dlgH").textContent = h; $("dlgP").textContent = p; onYes = fn; $("dlg").hidden = false; $("dlgNo").focus(); }
@@ -407,7 +449,7 @@ async function del(o) {
 
 draw(); load(); loadCfg();
 if (HASH[1] === "qr" && CUR) setTimeout(() => $("showQr").click(), 50);
-setInterval(() => { if (!document.hidden && $("dlg").hidden) load(); }, 60000);
+setInterval(() => { if (!document.hidden && $("dlg").hidden && $("gd").hidden) load(); }, 60000);
 }
 </script>
 </body>

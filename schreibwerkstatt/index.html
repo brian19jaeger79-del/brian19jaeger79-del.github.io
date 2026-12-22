@@ -236,7 +236,7 @@ button.lights{border:0;background:none;padding:2px;cursor:pointer;border-radius:
 <script src="/lib/tools-config.js"></script>
 <script src="/lib/qr.js"></script>
 <script src="/lib/lw-kit.js?v=20261210"></script>
-<script src="/academy/klassen.js?v=1"></script>
+<script src="/academy/klassen.js?v=2"></script>
 <script>
 /* Notenvorschlag: immer Notenpunkte + Note (1–6 mit +/-), egal in welcher Form die KI ihn liefert */
 function gradeNP(g){if(!g)return null;const v=String(g.value??"").trim();
@@ -835,10 +835,10 @@ const GRAM=[
   ["Simple Present (he/she/it + s)",/agreement|third person|3rd person|3\. person|he\/she\/it|simple present|present simple|kongruenz/i,"present","present",""],
   ["Present Progressive",/progressive|continuous|verlaufsform/i,"vspresent","present",""],
   ["Tenses",/tense|zeitform|\bzeit(en)?\b/i,"mixed","mixed",""]];
-const GRAM_PAGES=[["/tense-quest/","Tense Trainer",2],["/engineering-lab/","Engineering Grammar Lab",3],["/simple-past-quest/","Simple Past Quest",4],["https://jaegers-escaperooms.netlify.app/abitur-lab/","Abitur Grammar Lab",0]];
+const GRAM_PAGES=[["/tense-quest/","Tense Trainer",2],["/engineering-lab/","Engineering Grammar Lab",3],["/simple-past-quest/","Simple Past Quest",4],["/abitur-lab/","Abitur Grammar Lab",3]];
 function gramTips(errors){
   const n=new Map();(errors||[]).forEach(e=>{const g=GRAM.find(x=>x[1].test(String(e.rule||"")));if(g)n.set(g,(n.get(g)||0)+1);});
-  let ok=null;try{const k=ACA_STUDENT&&localStorage.getItem("aca-klasse"),K=k&&(window.ACA_KLASSEN||{})[k];if(K){const c=(JSON.parse(localStorage.getItem("aca-cfg")||"{}")||{})[k];ok=(Array.isArray(c)?c:K.missionen||[]).map(h=>String(h).replace(/^\/demo(?=\/)/,""));}}catch(e){}
+  let ok=null;try{const k=ACA_STUDENT&&localStorage.getItem("aca-klasse"),K=k&&(window.ACA_KLASSEN||{})[k];if(K){const c=(JSON.parse(localStorage.getItem("aca-cfg")||"{}")||{})[k];ok=(Array.isArray(c)?c:K.missionen||[]).map(h=>String(h).replace(/^https:\/\/jaegers-escaperooms\.netlify\.app(?=\/abitur-lab\/)/,"").replace(/^\/demo(?=\/)/,""));}}catch(e){}
   return [...n].filter(x=>x[1]>=2).sort((a,b)=>b[1]-a[1]).slice(0,2).map(([g,c])=>{
     const P=GRAM_PAGES.filter(p=>!ok||ok.includes(p[0].replace(/^\/demo(?=\/)/,""))),p=P.find(x=>x[2]&&g[x[2]])||P.find(x=>!x[2]);
     return {t:g[0],n:c,page:p?p[1]:"",href:p?p[0]+(p[2]?"#thema="+g[p[2]]:""):""};});
