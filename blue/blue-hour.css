@@ -88,8 +88,8 @@
 #portal.blue-hour>*{flex:none}
 #portal.blue-hour footer{margin-top:auto}
 /* Planet vollständig deckend: keine Ausblendung über der Kugel */
-/* nur der Lichtschein ganz unten läuft weich aus */
-#portal.blue-hour #space{-webkit-mask-image:linear-gradient(#000 calc(100% - 11px),transparent);mask-image:linear-gradient(#000 calc(100% - 11px),transparent)}
+#portal.blue-hour #space{-webkit-mask-image:none;mask-image:none;contain:strict}
+#portal.blue-hour :is(#world,#flat){will-change:transform}
 /* Räumliche Sternebenen hinter dem Planeten; Himmel und Sterne folgen der Maus unterschiedlich stark */
-#portal.blue-hour #stars{z-index:-2;height:100vh;opacity:.95;-webkit-mask-image:linear-gradient(#000 45%,transparent 92%);mask-image:linear-gradient(#000 45%,transparent 92%)}
-#portal.blue-hour .bh-stage::after{transform:translateX(-50%) translate(var(--sx,0px),var(--sy,0px)) scale(1.05)}
+#portal.blue-hour #stars{z-index:-2;height:calc(var(--hero) + 260px);opacity:.95;-webkit-mask-image:none;mask-image:none;will-change:transform}
+#portal.blue-hour .bh-stage::after{transform:translateX(-50%) var(--sky,translate(0,0)) scale(1.05);will-change:transform}
