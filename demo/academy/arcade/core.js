@@ -24,7 +24,7 @@
   var CHIP_DAY = 60;
   var GAMES = [
     { id: "kometenritt", icon: "☄️", title: "Kometenritt", info: "Halte gedrückt und steig auf, lass los und sink. Bring den kleinen Kometen Juno durch die Kristallschlucht.", cost: 20, ready: true },
-    { id: "ringdrift", icon: "🪐", title: "Ringdrift", info: "Tippe im richtigen Moment und wechsle die Ringbahn. Je knapper, desto mehr Punkte.", cost: 80, ready: true },
+    { id: "sternenhagel", icon: "🚀", title: "Sternenhagel", info: "Weltraum-Shooter wie am Spielautomaten: Weich dem Kugelhagel aus, sammle Extrawaffen und zerlege die Bosse.", cost: 80, ready: true },
     { id: "rover-rumpel", icon: "🛻", title: "Rover Rumpel", info: "Gib Gas über die Mondhügel und schieß Asteroiden, Drohnen und das Mutterschiff aus dem Weg. Salto bringt Extrapunkte.", cost: 150, ready: true },
     { id: "traktorstrahl", icon: "🧲", title: "Traktorstrahl", info: "Schwing dich am Strahl von Asteroid zu Asteroid. Beim Loslassen feuern deine Raketen auf Minen und Drohnen.", cost: 250, ready: true },
     { id: "station-schabernack", icon: "🛸", title: "Station Schabernack", info: "Zwölf Räume, zwölf Gemeinheiten: Böden verschwinden, Türen laufen weg. Schaffst du es bis zum Bordcomputer?", cost: 400, ready: true },
@@ -41,7 +41,9 @@
   function klasse() { try { return (teacher ? sessionStorage : localStorage).getItem("aca-klasse") || ""; } catch (e) { return ""; } }
   function today() { var d = new Date(); return Math.floor((d.getTime() - d.getTimezoneOffset() * 6e4) / 864e5); }
   function blank() { return { e: {}, un: [], ch: 0, d: 0, dn: 0, hs: {}, code: "" }; }
-  function state() { var s = Object.assign(blank(), jget("aca-arc", {})); if (!Array.isArray(s.un)) s.un = []; return s; }
+  function state() { var s = Object.assign(blank(), jget("aca-arc", {})); if (!Array.isArray(s.un)) s.un = [];
+    if (s.un.indexOf("ringdrift") >= 0) s.un = s.un.filter(function (x) { return x !== "ringdrift" && x !== "sternenhagel"; }).concat("sternenhagel"); /* Ringdrift wurde am 22.12.2026 durch Sternenhagel ersetzt */
+    return s; }
   function worth(k, n) { var v = VALUES[k.charAt(0)]; return !v || n < 1 ? 0 : v[0] + (n - 1) * (v[1] || 0); }
   function earned(s) { return Object.keys(s.e).reduce(function (a, k) { return a + worth(k, s.e[k]); }, 0) + (s.bonus || 0); }
   function cost(s) { return GAMES.reduce(function (a, g) { return a + (s.un.indexOf(g.id) >= 0 ? g.cost : 0); }, 0); }
