@@ -1398,7 +1398,7 @@ let acaFresh=false;
 const acaOf=m=>window.LWV&&LWV.teacher()&&m.folder?LWV.classOf(m.folder):null;
 const acaOn=m=>LWV.classes().filter(k=>LWV.items("ib",k.code).some(x=>x.c===m.code));
 const acaBtn=m=>{const k=acaOf(m);if(!k)return "";const on=acaOn(m).some(x=>x.code===k.code);
-  return `<button class="cpb acab" data-aca="${m.code}" aria-pressed="${on}" title="${on?"Die "+esc(k.name)+" sieht dieses Board in ihrer Academy – antippen zum Zurücknehmen":"Board in der Academy der "+esc(k.name)+" im Reiter „Aufgaben“ zeigen"}">${on?"✓ In Academy "+esc(k.name):"🚀 In Academy zeigen"}</button>`;};
+  return `<button class="cpb acab" data-aca="${m.code}" aria-pressed="${on}" title="${on?"Die "+esc(k.name)+" sieht dieses Board in ihrer Academy – antippen zum Zurücknehmen":"Board in der Academy der "+esc(k.name)+" im Reiter „Ideen-Boards“ zeigen"}">${on?"✓ In Academy "+esc(k.name):"🚀 In Academy zeigen"}</button>`;};
 async function acaToggle(b,folder){const m=LW.load(MINE,[]).find(x=>x.code===b.dataset.aca),k=m&&acaOf(m);if(!k)return;const on=b.getAttribute("aria-pressed")==="true";
   if(on&&!confirm(`„${m.title}“ aus der Academy der ${k.name} nehmen?\n\nDas Board und alle Karten bleiben erhalten.`))return;
   b.disabled=true;b.textContent="⏳ Moment …";

@@ -6,7 +6,7 @@
 <title>Mr. Jaeger's Lerngalaxie Academy · für Lernende</title>
 <meta name="description" content="Escape Rooms, Grammatik-Training, Abi-Training und Listening – zum selbstständigen Üben.">
 <link rel="preload" href="/academy/design/art/sky.webp" as="image">
-<link rel="stylesheet" href="/academy/design/start.css?v=2">
+<link rel="stylesheet" href="/academy/design/start.css?v=3">
 <script src="/academy/design/motion.js?v=1" defer></script>
 </head>
 <body>
@@ -97,7 +97,7 @@
 <script src="/academy/academy.js"></script>
 <script src="/academy/missionen.js?v=2"></script>
 <script src="/academy/klassen.js?v=1"></script>
-<script src="/academy/track.js?v=2"></script>
+<script src="/academy/track.js?v=3"></script>
 <script>
 {
 /* Inhalt: missionen.js · Klassen-Freigaben: klassen.js */
@@ -126,8 +126,8 @@ function sectionsFor(code) {
   const out = ALL_SECTIONS.map((s) => Object.assign({}, s, { items: s.items.filter((i) => keep.has(hrefKey(i.href))) })).filter((s) => s.items.length);
   return out.length ? out : [{ id: "escape", title: "🔐 Missionen", intro: "Deine Lehrkraft schaltet hier bald Missionen für euch frei.", items: [] }];
 }
-/* Reiter „Aufgaben“: Schreibaufträge (sw-, aus der Schreibwerkstatt), Vokabelaufträge (vt-, aus dem Vocab Voyager) und
-   Ideen-Boards (ib-), jeweils als Academy-Einstellung „<Kürzel>-<Klassencode>“ (siehe /lib/lw-verbund.js) */
+/* Reiter „Aufgaben“ (ganz links): Schreibaufträge (sw-, aus der Schreibwerkstatt) und Vokabelaufträge (vt-, aus dem Vocab Voyager).
+   Reiter „Ideen-Boards“ (ganz rechts): freigegebene Boards (ib-). Beide erscheinen nur, wenn es etwas gibt. Gespeichert jeweils als Academy-Einstellung „<Kürzel>-<Klassencode>“ (siehe /lib/lw-verbund.js) */
 const listOf = (kind, code) => { const c = cfgAll()[kind + "-" + code]; return Array.isArray(c) ? c.map((s) => { try { return JSON.parse(s); } catch (e) { return null; } }).filter((x) => x && (x.c || x.p)) : []; };
 const vocBest = () => { try { return (JSON.parse(localStorage.getItem("aca-voc") || "{}") || {}).best || {}; } catch (e) { return {}; } };
 const vocId = (x) => x.c ? "auf-" + x.c : x.p;
@@ -136,18 +136,28 @@ const SW_BASE = "/schreibwerkstatt/";
 const swOf = (code) => { const c = cfgAll()["sw-" + code]; return Array.isArray(c) ? c.map((s) => { try { return JSON.parse(s); } catch (e) { return null; } }).filter((x) => x && x.c) : []; };
 const swDone = () => { try { return JSON.parse(localStorage.getItem("sw-done") || "{}") || {}; } catch (e) { return {}; } };
 const swDate = (t) => t ? new Date(t).toLocaleDateString("de-DE", { day: "numeric", month: "long" }) : "";
+/* Was wurde schon geöffnet? aca-seen = {Schlüssel: Zeitpunkt}. Aufgaben: „Neu“ → „Noch offen“ → erledigt. Boards: „Neu“ bis zum ersten Öffnen. */
+const seenAll = () => { try { return JSON.parse(localStorage.getItem("aca-seen") || "{}") || {}; } catch (e) { return {}; } };
+const seenKey = (i) => i.sw ? "sw:" + i.sw : i.task === "voc" ? "vt:" + i.vid : i.task === "ib" ? "ib:" + i.bc : "";
+const isFresh = (i) => { const k = seenKey(i); return !!k && !seenAll()[k]; };
+const markSeen = (i) => { const k = seenKey(i); if (!k) return; const o = seenAll(); if (o[k]) return; o[k] = Date.now(); try { localStorage.setItem("aca-seen", JSON.stringify(o)); } catch (e) {} };
+/* zählt für die rote Zahl am Reiter: noch nicht erledigte Aufgaben bzw. noch nie geöffnete Boards */
+const isTodo = (i) => i.task === "ib" ? isFresh(i) : !!(i.sw || i.task) && !isDone(i) && !i.closed;
+const taskRank = (i) => isTodo(i) ? 0 : isDone(i) ? 1 : 2;
 function withWriting(code, secs) {
   const w = swOf(code), voc = listOf("vt", code), ib = listOf("ib", code); if (!w.length && !voc.length && !ib.length) return secs;
   const vItems = voc.map((x) => ({ icon: "🛰️", title: String(x.t || "Vokabeln").replace(/^[^\p{L}\p{N}]+/u, "") || "Vokabeln", task: "voc", vid: vocId(x), lv: [], art: "voyager", due: x.d || "",
     href: "/academy/vokabeln/" + (x.c ? "?auftrag=" + encodeURIComponent(x.c) : "#" + encodeURIComponent(x.p)),
     ty: "Vokabeln", meta: (x.d ? "Test am " + dayOf(x.d) : "Üben und Test machen") + (x.n ? " · " + x.n + " Wörter" : ""), info: "Vokabelauftrag deiner Lehrkraft: Etappen üben, dann den Test zum ganzen Thema machen.", tags: [] }))
     .sort((a, b) => (a.due || "9") < (b.due || "9") ? -1 : 1);
-  const bItems = ib.map((x) => ({ icon: "💡", title: x.t || "Ideen-Board", task: "ib", lv: [], art: "museum", href: "/ideen-board/#board/" + encodeURIComponent(x.c), ty: "Ideen-Board", meta: "Gemeinsame Pinnwand", info: "Pinnwand deiner Klasse", tags: [] }));
+  const bItems = ib.map((x) => ({ icon: "💡", title: x.t || "Ideen-Board", task: "ib", bc: x.c, at: x.at || 0, lv: [], href: "/ideen-board/#board/" + encodeURIComponent(x.c), ty: "Ideen-Board", meta: "Gemeinsame Pinnwand", info: "Pinnwand deiner Klasse", tags: [] }));
   const items = w.map((x) => ({ icon: "✍️", title: x.t || "Writing task", sw: x.c, lv: [], href: SW_BASE + "?code=" + encodeURIComponent(x.c),
     ty: x.ty || "", date: x.d ? swDate(x.d) : "", closed: !!x.x,
     info: [x.ty, x.d ? "gestellt am " + swDate(x.d) : ""].filter(Boolean).join(" · ") || "Schreibauftrag deiner Lehrkraft",
     tags: x.x ? ["🔒 Abgabe beendet"] : ["mit KI-Feedback"] }));
-  return secs.filter((s) => s.items.length).concat([{ id: "write", title: "📋 Aufgaben", intro: "Alles, was deine Lehrkraft euch gerade aufgegeben hat: Texte schreiben, Vokabeln lernen und gemeinsam Ideen sammeln.", items: vItems.concat(items, bItems) }]);
+  const tasks = vItems.concat(items); bItems.sort((a, b) => b.at - a.at);
+  return (tasks.length ? [{ id: "write", title: "📋 Aufgaben", intro: "Alles, was deine Lehrkraft euch gerade aufgegeben hat: Texte schreiben und Vokabeln lernen.", items: tasks }] : [])
+    .concat(secs.filter((s) => s.items.length), bItems.length ? [{ id: "boards", title: "💡 Ideen-Boards", intro: "Die gemeinsamen Pinnwände deiner Klasse: Ideen sammeln, Karten anlegen, nachlesen.", items: bItems }] : []);
 }
 const sectionsKlasse = (code) => withWriting(code, sectionsFor(code));
 if (KLASSE) SECTIONS = sectionsKlasse(KCODE);
@@ -157,7 +167,7 @@ const LVNAME = { "10": "Klasse 9/10", "11": "Klasse 11", "13": "Klasse 12/13", a
 const $ = (id) => document.getElementById(id), esc = ACA.esc;
 const S = { tab: SECTIONS[0].id, lv: "", q: "" };
 try { const s = JSON.parse(localStorage.getItem("aca-view") || "{}"); if (s.lv != null) S.lv = s.lv; if (s.tab) S.tab = s.tab; } catch (e) {}
-const h = location.hash.slice(1); if (SECTIONS.some((s) => s.id === h)) S.tab = h;
+const h = location.hash.slice(1); let picked = false; if (SECTIONS.some((s) => s.id === h)) { S.tab = h; picked = true; }
 if (KLASSE) S.lv = "";
 const save = () => { try { localStorage.setItem("aca-view", JSON.stringify({ tab: S.tab, lv: S.lv })); } catch (e) {} };
 const fits = (i) => !S.lv || i.lv.includes(S.lv) || i.lv.includes("all") && S.lv === "all";
@@ -169,8 +179,11 @@ const progKey = (h) => { try { const u = new URL(h, location.href); return u.ori
 const progData = () => { try { return JSON.parse(localStorage.getItem("aca-progress") || "{}") || {}; } catch (e) { return {}; } };
 let PROG = progData();
 const isDone = (i) => i.task === "voc" ? vocBest()[i.vid] != null : i.task ? false : i.sw ? !!swDone()[i.sw] : !!PROG[progKey(i.href)];
-/* Aufgaben zählen nicht zum „Galaxie bereist“-Fortschritt */
-const progSecs = () => SECTIONS.filter((s) => s.id !== "write");
+/* Gibt es offene Aufgaben, startet die Academy im Reiter „Aufgaben“ (außer jemand hat schon selbst einen Reiter gewählt) */
+const startTab = () => { if (!picked && KLASSE && SECTIONS.some((s) => s.id === "write" && s.items.some(isTodo))) S.tab = "write"; };
+startTab();
+/* Aufgaben und Boards zählen nicht zum „Galaxie bereist“-Fortschritt */
+const progSecs = () => SECTIONS.filter((s) => s.id !== "write" && s.id !== "boards");
 function drawProgress() {
   PROG = progData();
   const all = progSecs().flatMap((s) => s.items), done = all.filter(isDone).length, pct = Math.round(done / all.length * 100);
@@ -189,13 +202,15 @@ document.addEventListener("click", (e) => { if (!e.target.closest(".pop-wrap")) 
 document.addEventListener("keydown", (e) => { if (e.key !== "Escape") return; const o = POPS.find(([, p]) => !$(p).hidden); if (o) { closePops(); $(o[0]).focus(); } });
 /* Seiten außerhalb der Lerngalaxie (z. B. Abitur Grammar Lab) zählen schon beim Anklicken */
 $("grid").addEventListener("click", (e) => { const a = e.target.closest(".card") && e.target.closest(".card").querySelector("a.start"); if (!a) return;
+  const it = SECTIONS.flatMap((s) => s.items).find((x) => seenKey(x) && x.href === a.getAttribute("href")); if (it) markSeen(it);
   const k = progKey(a.getAttribute("href")); if (/^https?:/.test(k)) { const o = progData(); if (!o[k]) { o[k] = Date.now(); try { localStorage.setItem("aca-progress", JSON.stringify(o)); } catch (x) {} } } });
 addEventListener("pageshow", () => { drawProgress(); draw(); });
-addEventListener("storage", (e) => { if (e.key === "aca-progress" || e.key === "sw-done" || e.key === "aca-voc") { drawProgress(); draw(); } });
+addEventListener("storage", (e) => { if (e.key === "aca-progress" || e.key === "sw-done" || e.key === "aca-seen" || e.key === "aca-voc") { drawProgress(); draw(); } });
 
 /* ---------- Symbole (Linien-Icons) ---------- */
 const ICON = {
   write: '<path d="m14 5 5 5M4 20l5-1 12-12a2 2 0 0 0 0-3l-1-1a2 2 0 0 0-3 0L5 15zM13 21h8"/>',
+  boards: '<path d="M9 18h6m-5 3h4M12 3a6.5 6.5 0 0 0-4 11.6c.7.6 1 1.4 1 2.4h6c0-1 .3-1.8 1-2.4A6.5 6.5 0 0 0 12 3z"/>',
   stars: '<path d="M10 3q0 9 8 10-8 1-8 9-1-8-8-9 7-1 8-10ZM19 2v6m-3-3h6"/>',
   calendar: '<rect x="3" y="5" width="18" height="16" rx="3"/><path d="M7 3v4m10-4v4M3 10h18"/>',
   escape: '<rect x="4" y="10" width="16" height="12" rx="3"/><path d="M7 10V7a5 5 0 0 1 10 0M12 15v2"/>',
@@ -244,7 +259,7 @@ const ART_WORDS = [
   [/museum|kunst|bildanalyse|painting|picture/, "museum"], [/analysis|analyse/, "analysis"],
 ];
 const ART_POOL = { escape: ["christmas", "undercover", "museum", "letter", "doener", "voyager"], grammatik: ["grammar", "tense", "summary"],
-  abi: ["analysis", "cartoon", "dojo"], skills: ["listening", "voyager", "fighters"], write: ["analysis", "summary", "letter", "cartoon"] };
+  abi: ["analysis", "cartoon", "dojo"], skills: ["listening", "voyager", "fighters"], write: ["analysis", "summary", "letter", "cartoon"], boards: ["museum", "cartoon", "ride", "summary"] };
 const hash = (t) => { let x = 7; for (const ch of String(t)) x = (x * 31 + ch.codePointAt(0)) >>> 0; return x; };
 function artOf(i, sec) {
   const pool = ART_POOL[sec] || ART_IDS;
@@ -263,9 +278,14 @@ function artList(items, sec) {
 
 const secOf = (i) => (SECTIONS.find((s) => s.items.includes(i)) || {}).id || "";
 const isKiFb = (t) => /KI-Feedback/i.test(t);
+/* Zahl am Reiter: rot = noch zu tun bzw. neu, sonst Anzahl der Einträge */
+function tabCount(s) {
+  const it = s.items.filter(fits), n = s.id === "write" || s.id === "boards" ? it.filter(isTodo).length : 0;
+  return n ? `<b class="todo" title="${n} ${s.id === "write" ? "noch offen" : "neu"}">${n}<span class="vh"> ${s.id === "write" ? "noch offen" : "neu"}</span></b>` : `<b>${it.length}</b>`;
+}
 function drawTabs() {
   const sel = (id) => id === S.tab && !S.q.trim();
-  $("tabs").innerHTML = SECTIONS.map((s) => `<button class="tab" role="tab" id="tab-${s.id}" aria-controls="grid" data-id="${s.id}" aria-selected="${sel(s.id)}" tabindex="${s.id === S.tab ? 0 : -1}"><i class="ic">${svg(ICON[s.id] ? s.id : "stars")}</i>${esc(plain(s.title))}<b>${s.items.filter(fits).length}</b></button>`).join("");
+  $("tabs").innerHTML = SECTIONS.map((s) => `<button class="tab" role="tab" id="tab-${s.id}" aria-controls="grid" data-id="${s.id}" aria-selected="${sel(s.id)}" tabindex="${s.id === S.tab ? 0 : -1}"><i class="ic">${svg(ICON[s.id] ? s.id : "stars")}</i>${esc(plain(s.title))}${tabCount(s)}</button>`).join("");
 }
 function card(i, artId) {
   const W = !!i.sw || !!i.task;
@@ -273,18 +293,19 @@ function card(i, artId) {
   const kicker = W ? (i.ty || "Schreibauftrag") : (i.isNew ? "Neu" : "");
   const heading = (kicker ? `<span>${esc(kicker)}</span>` : "") + esc(i.title);
   let body;
-  if (W) body = `<div class="meta"><i class="ic">${svg(i.task === "ib" ? "stars" : "calendar")}</i>${i.meta ? esc(i.meta) : i.date ? "Gestellt am " + esc(i.date) : esc(i.info)}</div>`;
+  if (W) body = `<div class="meta"><i class="ic">${svg(i.task === "ib" ? "boards" : "calendar")}</i>${i.meta ? esc(i.meta) : i.date ? "Gestellt am " + esc(i.date) : esc(i.info)}</div>`;
   else {
     const lv = i.lv.filter((x) => x !== "all").map((x) => LVNAME[x]);
     const topic = lv.concat(tags.filter((t) => !isKiFb(t))).join(" · ");
     body = `<p>${esc(i.info)}</p>` + (topic ? `<div class="meta topic">${esc(topic)}</div>` : "");
   }
-  const chips = [];
+  const chips = [], fresh = W && isTodo(i) && isFresh(i);
+  if (fresh) chips.push(`<span class="badge new">Neu</span>`); else if (W && isTodo(i)) chips.push(`<span class="badge open"><i class="ic">${svg("clock")}</i>Noch offen</span>`);
   if (isDone(i)) chips.push(W ? `<span class="badge done" title="Diesen Auftrag hast du schon erledigt"><i class="ic">${svg("check")}</i>${i.task === "voc" ? "Test: " + vocBest()[i.vid] + " %" : "Abgegeben"}</span>` : `<span class="badge done" title="Diese Mission hast du schon bereist"><i class="ic">${svg("check")}</i>Bereist</span>`);
   if (W && i.closed) chips.push(`<span class="badge closed"><i class="ic">${svg("lock")}</i>Abgabe beendet</span>`);
   else if (tags.some(isKiFb)) chips.push(`<span class="badge"><i class="ic">${svg("stars")}</i>KI-Feedback</span>`);
   const label = (W ? (i.ty ? i.ty + " – " : "") + i.title + " öffnen" : i.title + " starten");
-  return `<article class="card" data-area="${esc(secOf(i))}"><div class="head"><img src="${ART + artId}.webp" alt="" width="92" height="92" loading="lazy" decoding="async"><h3>${heading}</h3></div>${body}
+  return `<article class="card${fresh ? " fresh" : ""}" data-area="${esc(secOf(i))}"><div class="head"><img src="${ART + artId}.webp" alt="" width="92" height="92" loading="lazy" decoding="async"><h3>${heading}</h3></div>${body}
     <div class="cardfoot"><div class="chips">${chips.join("")}</div><a class="start" href="${esc(i.href)}" data-warp-title="${esc(i.title)}" data-warp-ico="${esc(i.icon || "🚀")}" data-warp-img="${ART + artId}.webp" aria-label="${esc(label)}">${W ? "Öffnen" : "Starten"}</a></div></article>`;
 }
 const cards = (items, sec) => { const ids = artList(items, sec); return items.map((i, k) => card(i, ids[k])).join(""); };
@@ -297,7 +318,7 @@ function draw() {
     $("intro").innerHTML = `${n} ${n === 1 ? "Treffer" : "Treffer"} für <b>„${esc(q)}“</b>`;
     g.setAttribute("role", "region"); g.setAttribute("aria-label", "Suchergebnisse"); g.removeAttribute("aria-labelledby");
   } else {
-    const s = SECTIONS.find((x) => x.id === S.tab), it = s.items.filter(fits);
+    const s = SECTIONS.find((x) => x.id === S.tab), it = s.items.filter(fits); if (s.id === "write") it.sort((a, b) => taskRank(a) - taskRank(b));
     n = it.length; html = cards(it, s.id);
     $("intro").textContent = s.intro;
     g.setAttribute("role", "tabpanel"); g.removeAttribute("aria-label"); g.setAttribute("aria-labelledby", "tab-" + s.id);
@@ -312,7 +333,7 @@ $("lvSel").innerHTML = LEVELS.map(([v, t]) => `<option value="${v}">${v ? t : "A
 $("lvSel").value = S.lv;
 $("lvSel").onchange = () => { S.lv = $("lvSel").value; save(); LW.sfx.pop(); draw(); };
 function selectTab(id, focus) {
-  S.tab = id; S.q = ""; $("q").value = ""; $("qx").hidden = true; save(); LW.sfx.tap();
+  picked = true; S.tab = id; S.q = ""; $("q").value = ""; $("qx").hidden = true; save(); LW.sfx.tap();
   history.replaceState(null, "", "#" + S.tab); draw();
   if (focus) { const b = $("tab-" + id); if (b) b.focus(); } else glideToTabs();
 }
@@ -323,7 +344,7 @@ $("tabs").onkeydown = (e) => {
   const next = { ArrowLeft: (k + ids.length - 1) % ids.length, ArrowRight: (k + 1) % ids.length, Home: 0, End: ids.length - 1 }[e.key];
   if (next === undefined) return; e.preventDefault(); selectTab(ids[next], true);
 };
-addEventListener("hashchange", () => { const hh = location.hash.slice(1); if (hh !== S.tab && SECTIONS.some((s) => s.id === hh)) { S.tab = hh; S.q = ""; $("q").value = ""; $("qx").hidden = true; draw(); } });
+addEventListener("hashchange", () => { const hh = location.hash.slice(1); if (hh !== S.tab && SECTIONS.some((s) => s.id === hh)) { picked = true; S.tab = hh; S.q = ""; $("q").value = ""; $("qx").hidden = true; draw(); } });
 $("q").oninput = () => { S.q = $("q").value; $("qx").hidden = !S.q; draw(); };
 $("qx").onclick = () => { $("q").value = ""; S.q = ""; $("qx").hidden = true; draw(); $("q").focus(); };
 /* Enter in der Suche: Tastatur schließen und sanft zu den Ergebnissen gleiten */
@@ -406,7 +427,8 @@ if (KLASSE && window.LW_TOOLS_API) {
     try { localStorage.setItem("aca-cfg", JSON.stringify(j.cfg)); } catch (e) {}
     if (snap() === before) return;
     SECTIONS = sectionsKlasse(KCODE);
-    { const hh = location.hash.slice(1); if (SECTIONS.some((s) => s.id === hh)) S.tab = hh; }
+    { const hh = location.hash.slice(1); if (!picked && SECTIONS.some((s) => s.id === hh)) { S.tab = hh; picked = true; } }
+    startTab();
     if (!SECTIONS.some((s) => s.id === S.tab)) S.tab = SECTIONS[0].id;
     draw(); drawProgress();
   }).catch(() => {});

@@ -1435,7 +1435,7 @@ paintDir();
 /* Sternenhimmel */
 $("sky").innerHTML = Array.from({ length: 34 }, () => `<i style="left:${Math.random() * 100}%;top:${Math.random() * 100}%;animation-delay:${(Math.random() * 4).toFixed(2)}s;animation-duration:${(3 + Math.random() * 3).toFixed(2)}s"></i>`).join("");
 stats();
-const AUFTRAG = new URLSearchParams(location.search).get("auftrag");
+const AUFTRAG = new URLSearchParams(location.search).get("auftrag"); if (AUFTRAG) $("backLink").href = "/demo/academy/#write";
 if (AUFTRAG && !location.hash) openTask(AUFTRAG);
 else if (!importFromHash()) { const h = decodeURIComponent(location.hash.slice(1)); if (h && pack(h)) openPack(h); else home(); }
 addEventListener("hashchange", () => { if (/^#t=/.test(location.hash)) importFromHash(); });
