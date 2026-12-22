@@ -93,3 +93,8 @@
 /* Räumliche Sternebenen hinter dem Planeten; Himmel und Sterne folgen der Maus unterschiedlich stark */
 #portal.blue-hour #stars{z-index:-2;height:calc(var(--hero) + 260px);opacity:.95;-webkit-mask-image:none;mask-image:none;will-change:transform}
 #portal.blue-hour .bh-stage::after{transform:translateX(-50%) var(--sky,translate(0,0)) scale(1.05);will-change:transform}
+/* Kachel unter der Maus wird sanft etwas größer (samt Stift und Zusatzlink) */
+#portal.blue-hour .item{transition:scale .28s ease-out}
+@media(hover:hover) and (prefers-reduced-motion:no-preference){
+ #portal.blue-hour :not(.arranging)>.item:hover{scale:1.035;z-index:2}
+}
