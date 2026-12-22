@@ -1,0 +1,95 @@
+/* Nach dem vorhandenen CSS laden. Alle Regeln betreffen nur die Startseite. */
+#portal.blue-hour {
+  position:relative; isolation:isolate; display:flow-root;
+  --city-width:max(100vw,900px);
+  --cyan:#81faff; --gold:#ffb575; --ink:#f7fbff; --aux:#e6eeff;
+  color:var(--ink); background:#102858; min-height:100svh;
+}
+#portal.blue-hour[hidden]{display:none}
+#portal.blue-hour .bh-stage {
+  pointer-events:none; position:absolute; inset:0; z-index:-3; overflow:hidden;
+  background:
+    radial-gradient(ellipse 52% 38% at 1% 58%,#a769be50,transparent),
+    radial-gradient(ellipse 54% 37% at 95% 37%,#3ddaf333,transparent),
+    linear-gradient(#071837,#143671 18%,#26539c 37%,#4b76c5 60%,#6589d8 81%,#9397de);
+}
+.bh-stage::before,.bh-stage::after,.bh-city {content:"";position:absolute;left:50%;transform:translateX(-50%);pointer-events:none}
+.bh-stage::before {
+  width:100%;inset-block:0;
+  background:radial-gradient(circle at 22% 78%,#c9eeff80 .7px,transparent 1.3px) 0 0/193px 137px,
+    radial-gradient(circle at 76% 32%,#fff8 .6px,transparent 1px) 0 0/109px 87px,
+    radial-gradient(circle at 51% 12%,#fce9ff73 1px,transparent 1.4px) 0 0/307px 223px;
+  opacity:.65;
+}
+.bh-stage::after {
+  top:0;width:max(100%,1040px);height:max(49vw,560px);
+  background:url(himmel.webp) center top / 100% auto no-repeat;
+  -webkit-mask-image:linear-gradient(#000 52%,transparent);mask-image:linear-gradient(#000 52%,transparent);
+}
+.bh-city {
+  bottom:0;width:var(--city-width);height:calc(var(--city-width) * .49);
+  background:url(himmel.webp) center bottom / 100% auto no-repeat;z-index:1;
+  -webkit-mask-image:linear-gradient(transparent,#000 34%);mask-image:linear-gradient(transparent,#000 34%);
+}
+.bh-city canvas {width:100%;height:100%;display:block}
+#portal.blue-hour :is(.mist,#rain,.sky,.dusk,.horizon,.atmos,.flare,.pass,#vessel),
+#portal.blue-hour #space::before,#portal.blue-hour #space::after {display:none}
+#portal.blue-hour #space {
+  background:transparent;height:calc(var(--hero) + 110px);
+  -webkit-mask-image:linear-gradient(#000 78%,transparent);mask-image:linear-gradient(#000 78%,transparent)
+}
+#portal.blue-hour #stars {opacity:.24;position:absolute;height:var(--hero)}
+#portal.blue-hour footer {margin:0;background:none;height:calc(var(--city-width) * .322);min-height:0}
+#portal.blue-hour .intro {color:white;text-shadow:0 2px 6px #041842aa}
+#portal.blue-hour .intro p {color:white}
+#portal.blue-hour .find .field {background:linear-gradient(105deg,#313674,#123465)}
+#portal.blue-hour .find input::placeholder {color:#ebf1ff}
+#portal.blue-hour .rail {background:linear-gradient(110deg,#ffbf77,#9cbdff 31%,#6dfcff)}
+#portal.blue-hour #tabs {color:white;background:linear-gradient(105deg,#293568,#153c72 65%,#16518a)}
+#portal.blue-hour #tabs .active {color:#90ffff;background:linear-gradient(transparent,#14708b)}
+#portal.blue-hour #results {padding:8px 14px;background:#0d2759dc;border-radius:10px}
+#portal.blue-hour .item {--edge:#00617a;--shade:#005269;--ink:#0b2145;--aux:#182f53;--lit:#57e7ff55;color:var(--ink)}
+#portal.blue-hour .item:nth-child(3n+2){--edge:#963b0e;--shade:#863306;--lit:#ff924e5a}
+#portal.blue-hour .item:nth-child(3n+3){--edge:#59348c;--shade:#542e83;--lit:#c29aff70}
+#portal.blue-hour .frame {background:linear-gradient(140deg,#c8f6ff,#e1e9ff 60%,#b4ceff)}
+#portal.blue-hour .panel {background:linear-gradient(120deg,#d2e3ff,#afc7f0 55%,#cdd5fa);color:var(--ink)}
+#portal.blue-hour .item:nth-child(even) .panel {background:linear-gradient(140deg,#c3e4ff,#b9ccf3 60%,#d1d6fa)}
+#portal.blue-hour .copy {background:linear-gradient(115deg,#ffffff21,transparent 50%,#ffffff26)}
+#portal.blue-hour .copy h2 {font:750 clamp(1.23rem,1.9vw,1.9rem)/1.22 Inter,Arial,sans-serif;letter-spacing:-.025em;color:var(--ink)}
+#portal.blue-hour .copy p {color:var(--aux)}
+#portal.blue-hour .tag {background:#f2f7ff8c;border-color:#58749c61;color:#10294d}
+#portal.blue-hour .action b {background:#eff6ff;color:var(--shade)}
+#portal.blue-hour .card:is(.hot,:focus-visible,.locked,:hover) .action b {background:var(--edge);color:white}
+#portal.blue-hour .card:is(.hot,:focus-visible,.locked,:hover) .frame {background:var(--edge)}
+#portal.blue-hour .pair {color:#19335b}
+#portal.blue-hour .footrow :is(#date,#up,#lock) {background:#071934ed;color:white;border:1px solid #91d9ff91}
+@media(max-width:760px){
+ #portal.blue-hour #space {height:var(--hero);-webkit-mask-image:linear-gradient(#000 30%,transparent 66%);mask-image:linear-gradient(#000 30%,transparent 66%)}
+ #portal.blue-hour .intro p {text-shadow:0 1px 5px #020f2a}
+}
+@media(min-width:2050px){#portal.blue-hour {--hero:24vw}}
+
+/* Anpassungen an den aktuellen Stand der Startseite */
+#portal.blue-hour :is(#descent,.space-fade){display:none}
+#portal.blue-hour main{min-height:0}
+#portal.blue-hour footer{-webkit-mask-image:none;mask-image:none}
+#portal.blue-hour .arr-btn{background:#0d2759dc;color:#fff;border-color:#9fdcffa6}
+#portal.blue-hour .arr-btn:hover{border-color:#fff}
+#portal.blue-hour .arr-done{background:var(--cyan);color:#04121f;border-color:transparent}
+#portal.blue-hour .arr-help{color:#fff;padding:7px 12px;border-radius:8px;background:#0d2759dc}
+#portal.blue-hour :is(.pen,.mover button){background:#071934ed;color:#fff;border-color:#91d9ff91;--cyan:#81faff}
+#portal.blue-hour #tabs .n{background:#ffffff1f;color:#fff;border-color:#ffffff40}
+#portal.blue-hour #tabs .active .n{background:var(--cyan);color:#04121f;border-color:transparent}
+#portal.blue-hour .card:focus-visible{outline-color:#fff!important}
+#portal.blue-hour.blue-hour .arranging .card{outline-color:#fffc!important}
+@media(min-width:1900px){#portal.blue-hour #space{width:100%;left:0;transform:none}}
+/* Wenige oder keine Treffer auf hohen Bildschirmen: Fußzeile bleibt unten auf der Stadt */
+#portal.blue-hour:not([hidden]){display:flex;flex-direction:column}
+#portal.blue-hour>*{flex:none}
+#portal.blue-hour footer{margin-top:auto}
+/* Planet vollständig deckend: keine Ausblendung über der Kugel */
+/* nur der Lichtschein ganz unten läuft weich aus */
+#portal.blue-hour #space{-webkit-mask-image:linear-gradient(#000 calc(100% - 11px),transparent);mask-image:linear-gradient(#000 calc(100% - 11px),transparent)}
+/* Räumliche Sternebenen hinter dem Planeten; Himmel und Sterne folgen der Maus unterschiedlich stark */
+#portal.blue-hour #stars{z-index:-2;height:100vh;opacity:.95;-webkit-mask-image:linear-gradient(#000 45%,transparent 92%);mask-image:linear-gradient(#000 45%,transparent 92%)}
+#portal.blue-hour .bh-stage::after{transform:translateX(-50%) translate(var(--sx,0px),var(--sy,0px)) scale(1.05)}
