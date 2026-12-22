@@ -34,7 +34,7 @@ window.ACA_SECTIONS = [
     { icon: "🌉", title: "Mediation Trainer", info: "Sprachmittlung üben: Wichtiges auswählen, umschreiben statt übersetzen, für die richtige Person schreiben.", href: "/demo/academy/mediation/", lv: ["11", "13"], tags: ["Mediation", "mit KI-Feedback"], isNew: true },
     { icon: "🥋", title: "Operator Dojo", info: "Abi-Operatoren trainieren: Lernkarten, Anforderungsbereiche, Fehler finden.", href: "/demo/operatoren-dojo/", lv: ["11", "13"], tags: ["Gürtel-System"] },
   ]},
-  { id: "skills", title: "🎧 Hören & Wörter", intro: "Hörverstehen trainieren, Vokabeln allein üben und im Duell festigen.", items: [
+  { id: "skills", title: "🎧 Wortschatz", intro: "Hörverstehen trainieren, Vokabeln allein üben und im Duell festigen.", items: [
     { icon: "🎧", title: "Listening Studio", info: "Erstelle dir deinen eigenen Hörtext – Thema und Niveau wählst du selbst. Mit Aufgaben und Lösung.", href: "/demo/academy/listening/", lv: ["10", "11", "13", "all"], tags: ["A2–C1", "mit KI"], isNew: true },
     { icon: "🛰️", title: "Vocab Voyager", info: "Vokabeln allein trainieren wie in einer Sprach-App: kurze Lektionen, schlaue Wiederholung und ein Vokabeltest mit Note – auch mit eigenen Themen.", href: "/demo/academy/vokabeln/", lv: ["10", "11", "13", "all"], tags: ["allein üben", "Vokabeltest", "eigene Themen"], isNew: true },
     { icon: "🥊", title: "Word Fighters", info: "Vokabel-Duell zu zweit an einem iPad – wer zuerst richtig tippt, trifft.", href: "/demo/vokabel-duell/", lv: ["10", "11", "13", "all"], tags: ["zu zweit", "mit Sound"] },
