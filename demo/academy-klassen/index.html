@@ -38,15 +38,23 @@ h3{font:800 15px "Nunito Sans",sans-serif;margin:14px 0 6px;color:var(--bronze3)
 :focus-visible{outline:3px solid #ffc93c;outline-offset:3px}
 /* Klassen-Kacheln: bis zu 6 nebeneinander in einer Reihe */
 .tabs{display:grid;grid-template-columns:repeat(var(--n,4),minmax(0,1fr));gap:14px;margin:20px 0 18px}
-.tab{position:relative;display:flex;flex-direction:column;text-align:left;border:3px solid transparent;background:#fff;border-radius:22px;padding:0;overflow:hidden;cursor:pointer;font:700 13.5px/1.35 "Nunito Sans",sans-serif;color:var(--mut);box-shadow:0 8px 22px rgba(22,40,74,.09);transition:transform .15s,box-shadow .15s,border-color .15s}
+.tile{display:flex;flex-direction:column;border:3px solid transparent;background:#fff;border-radius:22px;overflow:hidden;font:700 13.5px/1.35 "Nunito Sans",sans-serif;color:var(--mut);box-shadow:0 8px 22px rgba(22,40,74,.09);transition:transform .15s,box-shadow .15s,border-color .15s}
+.tab{flex:1;display:flex;flex-direction:column;text-align:left;border:0;background:none;padding:0;cursor:pointer;font:inherit;color:inherit}
+.tab:focus-visible,.pv:focus-visible{outline-offset:-4px}
 .tab .im{display:block;width:100%;height:92px;background:#dfe9f6 center 42%/cover;border-bottom:5px solid var(--cc,var(--bronze2))}
-.tab .tx{display:block;padding:10px 14px 13px}
+.tab .tx{display:block;padding:10px 14px 10px}
 .tab .cn{display:block;font:900 24px/1.15 "Nunito Sans",sans-serif;color:var(--navy)}
 .tab .st{display:block;overflow-wrap:break-word;hyphens:auto}
 .tab .nr{display:block;margin-top:7px;color:var(--ink);font-weight:800}
-.tab:hover{transform:translateY(-2px);box-shadow:0 12px 28px rgba(22,40,74,.14)}
-.tab[aria-selected=true]{border-color:var(--navy);background:var(--navy);color:#cfdaf0}
-.tab[aria-selected=true] .cn{color:#fff}.tab[aria-selected=true] .nr{color:#f1d9b0}
+.tile:hover{transform:translateY(-2px);box-shadow:0 12px 28px rgba(22,40,74,.14)}
+.tile.on{border-color:var(--navy);background:var(--navy);color:#cfdaf0}
+.tile.on .cn{color:#fff}.tile.on .nr{color:#f1d9b0}
+/* Vorschau-Knopf mit Schimmer */
+.pv{position:relative;overflow:hidden;display:flex;align-items:center;justify-content:center;gap:6px;margin:0 12px 12px;min-height:42px;border-radius:13px;background:linear-gradient(180deg,#f3cf8f,#d8a55c);color:#2a1a07;font:900 15px "Nunito Sans",sans-serif;text-decoration:none;box-shadow:0 4px 12px rgba(185,135,79,.35)}
+.pv::after{content:"";position:absolute;inset:0;background:linear-gradient(105deg,transparent 35%,rgba(255,255,255,.75) 50%,transparent 65%);transform:translateX(-110%);animation:pv 4.5s ease-in-out infinite;pointer-events:none}
+.pv:hover{filter:brightness(1.06)}
+@keyframes pv{0%,55%{transform:translateX(-110%)}85%,100%{transform:translateX(110%)}}
+@media(prefers-reduced-motion:reduce){.pv::after{animation:none}}
 .grid{display:grid;grid-template-columns:minmax(0,340px) minmax(0,1fr);gap:18px;align-items:start}
 .card{background:var(--card);border:1px solid #efe8db;border-radius:24px;padding:20px 22px;box-shadow:0 10px 30px rgba(22,40,74,.07)}
 .card.full{grid-column:1/-1}
@@ -244,20 +252,22 @@ const PICS = (() => {
 })();
 const colorOf = (c) => { const x = (LWV.load("lw-class-colors", {}) || {})[KL[c].name.toUpperCase().replace(/\s+/g, "")]; return /^#[0-9a-f]{3,8}$/i.test(x || "") ? x : ""; };
 const plural = (n, a, b) => n + " " + (n === 1 ? a : b);
+let TABHTML = "";
 function drawTabs() {
   $("tabs").style.setProperty("--n", Math.min(6, Math.max(4, CODES.length)));
-  $("tabs").innerHTML = CODES.map((c) => { const n = DATA ? people(c).list.length : null, cnt = (k) => LWV.items(k, c, CFG).length, col = colorOf(c);
-    return `<button class="tab" role="tab" data-c="${c}" data-f="c-${c}" aria-selected="${c === CUR}"${col ? ` style="--cc:${col}"` : ""}><span class="im" style="background-image:url(/galaxie-v2/assets/${PICS[c]}.webp)"></span><span class="tx"><span class="cn">${esc(KL[c].name)}</span><span class="st">${esc(KL[c].stufe || "")}</span><span class="nr">${plural(cnt("sw") + cnt("vt"), "Aufgabe", "Aufgaben")} · ${plural(cnt("ib"), "Board", "Boards")}<br>${n != null ? n + " angemeldet" : "…"}</span></span></button>`; }).join("");
+  const html = CODES.map((c) => { const n = DATA ? people(c).list.length : null, cnt = (k) => LWV.items(k, c, CFG).length, col = colorOf(c);
+    return `<div class="tile${c === CUR ? " on" : ""}"${col ? ` style="--cc:${col}"` : ""} role="presentation"><button class="tab" type="button" role="tab" data-c="${c}" data-f="c-${c}" aria-selected="${c === CUR}"><span class="im" style="background-image:url(/galaxie-v2/assets/${PICS[c]}.webp)"></span><span class="tx"><span class="cn">${esc(KL[c].name)}</span><span class="st">${esc(KL[c].stufe || "")}</span><span class="nr">${plural(cnt("sw") + cnt("vt"), "Aufgabe", "Aufgaben")} · ${plural(cnt("ib"), "Board", "Boards")}<br>${n != null ? n + " angemeldet" : "…"}</span></span></button><a class="pv" href="${linkOf(c)}" target="_blank" rel="noopener" data-f="pv-${c}" title="So sieht die Academy der ${esc(KL[c].name)} für die Lernenden aus" aria-label="Vorschau der Academy ${esc(KL[c].name)}">👁️ Vorschau</a></div>`; }).join("");
+  if (html !== TABHTML) $("tabs").innerHTML = TABHTML = html;   /* nur bei Änderung, sonst startet der Schimmer neu */
 }
 function linkCard(code) {
   const url = linkOf(code);
   return `<div class="card linkbox"><h2>🔗 Link für die ${esc(KL[code].name)}</h2>
     <div class="qr" id="smallQr" title="Groß zeigen (Beamer)">${LW.qr(url)}</div>
     <div class="url">${esc(url.replace(/^https?:\/\//, "")).replace("/academy/", "/<wbr>academy/")}</div>
-    <div class="row"><button class="btn p" id="copy" type="button">📋 Link kopieren</button><button class="btn" id="showQr" type="button">📱 Beamer</button><a class="btn" href="${url}" target="_blank" rel="noopener">👁️ Vorschau</a></div>
+    <div class="row"><button class="btn p" id="copy" type="button">📋 Link kopieren</button><button class="btn" id="showQr" type="button">📱 QR-Code für den Beamer</button></div>
     <details class="how"><summary>So melden sich Lernende an</summary><p>Beim ersten Öffnen wählen sie <b>eigenes Gerät</b> oder <b>Schul-iPad</b> und geben ihren <b>Vornamen</b> ein. Auf Schul-iPads bleibt nach 20 Minuten Pause nichts gespeichert.</p></details></div>`;
 }
-let MOPEN = false;
+let MOPEN = true;   /* ausgeklappt; Zuklappen gilt bis zum Neuladen */
 function missionsCard(code) {
   const mine = missionsOf(code).map(hrefKey);
   return `<details class="card full fold" id="mis"${MOPEN ? " open" : ""}><summary data-f="mis"><h2>🪐 Missionen der ${esc(KL[code].name)} (${mine.length})</h2><span class="btn sm go"><span class="c">Auswählen ▾</span><span class="o">Zuklappen ▴</span></span></summary>
