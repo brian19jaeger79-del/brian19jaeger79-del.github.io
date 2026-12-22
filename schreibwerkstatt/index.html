@@ -309,7 +309,9 @@ addEventListener("hashchange",route);
    erscheint sie dort im Reiter „📋 Aufgaben“. Gespeichert wird die Liste im Apps Script als Academy-Einstellung
    „sw-<Klassencode>“ (Aktion acaCfgSet, nur von entsperrten Lehrkraft-Geräten). Abgleich automatisch nach jeder Änderung.
    In „Meine Academies“ zurückgenommene Aufträge stehen unter „swx-<Klassencode>“ und werden hier ausgelassen. Wird die Aufgabe
-   aus der Klasse genommen oder gelöscht, fällt auch dieser Vermerk weg. */
+   aus der Klasse genommen oder gelöscht, fällt auch dieser Vermerk weg.
+   Mehrere Geräte: „Meine Aufgaben“ liegt nur auf dem jeweiligen Gerät. Darum ändert jedes Gerät nur seine eigenen Einträge;
+   Aufträge, die es nicht kennt, stammen von einem anderen Gerät und bleiben stehen. */
 const ACA_SYNC="sw-aca-sync", clsNorm=s=>String(s||"").toUpperCase().replace(/\s+/g,"");
 let acaT=0;const acaSyncSoon=()=>{clearTimeout(acaT);acaT=setTimeout(acaSync,700);};
 const acaEntry=m=>{let t=String(m.title||"Writing task"),s="";
@@ -317,21 +319,24 @@ const acaEntry=m=>{let t=String(m.title||"Writing task"),s="";
 async function acaSync(){
   let token="";try{token=localStorage.getItem("lw-teacher")||"";}catch(e){}
   const KL=window.ACA_KLASSEN||{};if(!token||!Object.keys(KL).length)return;
-  const all=mine(),done=LW.load(ACA_SYNC,{}),next=Object.assign({},done),codeOf=s=>{try{return JSON.parse(s).c;}catch(e){return "";}};let cfg=null;
+  const all=mine(),done=LW.load(ACA_SYNC,{}),next=Object.assign({},done),codeOf=s=>{try{return JSON.parse(s).c;}catch(e){return "";}},sent=[];let cfg=null;
   for(const k of Object.keys(KL)){
     const n=clsNorm(KL[k].name);
     const list=all.filter(m=>m.cls&&clsNorm(m.cls)===n).sort((a,b)=>(b.at||0)-(a.at||0)).slice(0,80).map(acaEntry);
-    const sig=JSON.stringify(list);if(done[k]===sig)continue;
+    const sig=JSON.stringify(list);
     try{
       if(!cfg)cfg=(await LW.toolsRaw("acaCfgGet",{},25000)).cfg||{};
       const was=done[k]?JSON.parse(done[k]).map(codeOf):[],now=list.map(codeOf),old=Array.isArray(cfg["swx-"+k])?cfg["swx-"+k]:[];
       const gone=old.filter(s=>{const c=codeOf(s);return now.includes(c)||!was.includes(c);}).map(s=>list[now.indexOf(codeOf(s))]||s),off=gone.map(codeOf);
       if(JSON.stringify(gone)!==JSON.stringify(old))await LW.toolsRaw("acaCfgSet",{token,k:"swx-"+k,missionen:gone},30000);
-      await LW.toolsRaw("acaCfgSet",{token,k:"sw-"+k,missionen:list.filter(s=>!off.includes(codeOf(s)))},30000);next[k]=sig;
+      const srv=Array.isArray(cfg["sw-"+k])?cfg["sw-"+k]:[],dOf=s=>{try{return +JSON.parse(s).d||0;}catch(e){return 0;}};
+      const foreign=srv.filter(s=>{const c=codeOf(s);return c&&!was.includes(c)&&!all.some(m=>m.code===c);});
+      const neu=list.concat(foreign).filter(s=>!off.includes(codeOf(s))).sort((a,b)=>dOf(b)-dOf(a)).slice(0,80);
+      if(JSON.stringify([...neu].sort())!==JSON.stringify([...srv].sort())){await LW.toolsRaw("acaCfgSet",{token,k:"sw-"+k,missionen:neu},30000);if(list.length)sent.push(KL[k].name);}
+      next[k]=sig;
     }catch(e){}
   }
   LW.save(ACA_SYNC,next);
-  const sent=Object.keys(next).filter(k=>next[k]!==done[k]&&next[k]!=="[]").map(k=>KL[k].name);
   if(sent.length)toast("🚀 Schreibaufträge an die Academy übertragen: "+sent.join(", "));
 }
 {const _save=LW.save;LW.save=(k,v)=>{_save(k,v);if(k===MINE||k===CLASSES)acaSyncSoon();};}
