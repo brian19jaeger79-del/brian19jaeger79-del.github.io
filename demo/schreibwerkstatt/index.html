@@ -307,7 +307,9 @@ addEventListener("hashchange",route);
 /* ===== Lerngalaxie Academy: Schreibaufträge pro Klasse =====
    Ist eine Aufgabe einer Klasse zugeordnet, deren Name zu einer Klassen-Academy passt (academy/klassen.js, z. B. „GG26“),
    erscheint sie dort im Reiter „📋 Aufgaben“. Gespeichert wird die Liste im Apps Script als Academy-Einstellung
-   „sw-<Klassencode>“ (Aktion acaCfgSet, nur von entsperrten Lehrkraft-Geräten). Abgleich automatisch nach jeder Änderung. */
+   „sw-<Klassencode>“ (Aktion acaCfgSet, nur von entsperrten Lehrkraft-Geräten). Abgleich automatisch nach jeder Änderung.
+   In „Meine Academies“ zurückgenommene Aufträge stehen unter „swx-<Klassencode>“ und werden hier ausgelassen. Wird die Aufgabe
+   aus der Klasse genommen oder gelöscht, fällt auch dieser Vermerk weg. */
 const ACA_SYNC="sw-aca-sync", clsNorm=s=>String(s||"").toUpperCase().replace(/\s+/g,"");
 let acaT=0;const acaSyncSoon=()=>{clearTimeout(acaT);acaT=setTimeout(acaSync,700);};
 const acaEntry=m=>{let t=String(m.title||"Writing task"),s="";
@@ -315,12 +317,18 @@ const acaEntry=m=>{let t=String(m.title||"Writing task"),s="";
 async function acaSync(){
   let token="";try{token=localStorage.getItem("lw-teacher")||"";}catch(e){}
   const KL=window.ACA_KLASSEN||{};if(!Object.keys(KL).length)return; /* DEMO: kein Passwort nötig */
-  const all=mine(),done=LW.load(ACA_SYNC,{}),next=Object.assign({},done);
+  const all=mine(),done=LW.load(ACA_SYNC,{}),next=Object.assign({},done),codeOf=s=>{try{return JSON.parse(s).c;}catch(e){return "";}};let cfg=null;
   for(const k of Object.keys(KL)){
     const n=clsNorm(KL[k].name);
     const list=all.filter(m=>m.cls&&clsNorm(m.cls)===n).sort((a,b)=>(b.at||0)-(a.at||0)).slice(0,80).map(acaEntry);
     const sig=JSON.stringify(list);if(done[k]===sig)continue;
-    try{await LW.toolsRaw("acaCfgSet",{token,k:"sw-"+k,missionen:list},30000);next[k]=sig;}catch(e){}
+    try{
+      if(!cfg)cfg=(await LW.toolsRaw("acaCfgGet",{},25000)).cfg||{};
+      const was=done[k]?JSON.parse(done[k]).map(codeOf):[],now=list.map(codeOf),old=Array.isArray(cfg["swx-"+k])?cfg["swx-"+k]:[];
+      const gone=old.filter(s=>{const c=codeOf(s);return now.includes(c)||!was.includes(c);}).map(s=>list[now.indexOf(codeOf(s))]||s),off=gone.map(codeOf);
+      if(JSON.stringify(gone)!==JSON.stringify(old))await LW.toolsRaw("acaCfgSet",{token,k:"swx-"+k,missionen:gone},30000);
+      await LW.toolsRaw("acaCfgSet",{token,k:"sw-"+k,missionen:list.filter(s=>!off.includes(codeOf(s)))},30000);next[k]=sig;
+    }catch(e){}
   }
   LW.save(ACA_SYNC,next);
   const sent=Object.keys(next).filter(k=>next[k]!==done[k]&&next[k]!=="[]").map(k=>KL[k].name);

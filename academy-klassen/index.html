@@ -294,7 +294,7 @@ function missionsCard(code) {
 }
 /* Aufgaben der Klasse: links Vokabeln / Grammatik / Schreiben / Ideen-Boards mit Anzahl, rechts die sortierbare Liste.
    Datum: Schreibaufträge speichern es als d, Vokabelaufträge und Boards als at (bei Vokabeln und Grammatik ist d das Test- bzw. Abgabedatum). */
-let OPENV = "", KIND = "", TSORT = (() => { try { return localStorage.getItem("ak-sort") || "neu"; } catch (e) { return "neu"; } })();
+let GOPEN = false, OPENV = "", KIND = "", TSORT = (() => { try { return localStorage.getItem("ak-sort") || "neu"; } catch (e) { return "neu"; } })();
 const KINDS = [["vt", "🛰️", "Vokabeln"], ["gr", "📚", "Grammatik"], ["sw", "✍️", "Schreiben"], ["ib", "💡", "Ideen-Boards"]];
 const madeAt = (kind, x) => +new Date((kind === "sw" ? x.d : x.at) || 0) || 0;
 const day = (t) => t ? new Date(t).toLocaleDateString("de-DE", { day: "numeric", month: "short", year: "numeric" }) : "";
@@ -319,16 +319,19 @@ function tasksCard(code) {
       return row(`<b>${esc(g ? g.label : x.t || x.p)}</b>`, [g ? esc(g.title) : "", since(x, "aufgegeben"), x.d ? "bis " + esc(LWV.date(x.d)) : "", DATA ? did.length + " von " + P.length + " fertig" : "Ergebnisse werden geladen …"].filter(Boolean).join(" · "),
         `<div class="row"><a class="btn sm" href="${esc(ACA_GRAM.href(x.p, BASE.replace(/\/$/, "")))}" target="_blank" rel="noopener">Öffnen</a><button class="btn sm" type="button" data-vo="${esc(id)}" data-f="vo-${esc(id)}" aria-expanded="${on}">${on ? "Zuklappen" : "Ergebnisse"}</button><button class="btn sm del" type="button" data-un="gr:p:${esc(x.p)}" data-t="${esc(g ? g.label : x.t || "")}">Zurücknehmen</button></div>`)
         + (on ? `<div class="vres">${by.map((q) => n(q) ? `<span>${esc(q.name)} <span class="pill ${n(q) >= need ? "" : "mid"}">${n(q)} richtig</span></span>` : `<span class="no">${esc(q.name)} · noch offen</span>`).join("") || '<span class="no">Noch niemand angemeldet.</span>'}</div><p class="dev" style="margin:0 0 8px">Gezählt werden alle richtig gelösten Sätze zu diesem Thema, auch frühere. Fertig = ${need === 1 ? "eine Story-Station geschafft" : "mindestens 10 Sätze richtig"}.</p>` : ""); },
-    sw: (x) => row(`<b>${esc(x.t || "Schreibauftrag")}</b>`, [since(x, "erstellt"), esc(x.ty || ""), x.x ? "Abgabe beendet" : ""].filter(Boolean).join(" · ") || "Schreibauftrag", `<a class="btn sm" href="/schreibwerkstatt/#lehrer/${esc(x.c)}">Öffnen</a>`),
+    sw: (x) => row(`<b>${esc(x.t || "Schreibauftrag")}</b>`, [since(x, "erstellt"), esc(x.ty || ""), x.x ? "Abgabe beendet" : ""].filter(Boolean).join(" · ") || "Schreibauftrag", `<div class="row"><a class="btn sm" href="/schreibwerkstatt/#lehrer/${esc(x.c)}">Öffnen</a><button class="btn sm del" type="button" data-un="sw:c:${esc(x.c)}" data-t="${esc(x.t || "Schreibauftrag")}">Zurücknehmen</button></div>`),
     ib: (x) => row(`<b>${esc(x.t || "Ideen-Board")}</b>`, since(x, "freigegeben") || "Pinnwand der Klasse", `<div class="row"><a class="btn sm" href="/ideen-board/#board/${esc(x.c)}">Öffnen</a><button class="btn sm del" type="button" data-un="ib:c:${esc(x.c)}" data-t="${esc(x.t || "")}">Zurücknehmen</button></div>`),
   };
+  /* Zurückgenommene Schreibaufträge stehen unter „swx-<Klasse>“ – die Schreibwerkstatt überträgt sie dann nicht erneut */
+  const gone = kind === "sw" ? LWV.items("swx", code, CFG).filter((x) => !all.sw.some((y) => y.c === x.c)) : [];
+  const goneBox = gone.length ? `<details class="how"${GOPEN ? " open" : ""} id="gone"><summary data-f="gone">Zurückgenommen (${gone.length})</summary>${gone.map((x) => row(`<b>${esc(x.t || "Schreibauftrag")}</b>`, "nur noch in der Schreibwerkstatt", `<button class="btn sm" type="button" data-back="${esc(x.c)}">Wieder zeigen</button>`)).join("")}</details>` : "";
   const none = { gr: "Noch keine Grammatikaufgabe. Tippe auf „＋ Aufgabe geben“ und wähle Seite und Thema aus.", vt: "Kein Auftrag. Öffne ein Thema im Vocab Voyager und tippe auf „An Klasse geben“.", sw: "Kein Auftrag. Aufgaben mit dieser Klasse erscheinen automatisch.", ib: "Kein Board freigegeben. Im Ideen-Board bei einem Board im Klassenordner auf „In Academy zeigen“ tippen." }[kind];
   const tool = { gr: '<button class="btn sm p" type="button" id="grNew" data-f="grNew">＋ Aufgabe geben</button>', vt: '<a class="btn sm" href="/academy/vokabeln/?lg">Zum Vocab Voyager</a>', sw: '<a class="btn sm" href="/schreibwerkstatt/#lehrer">Zur Schreibwerkstatt</a>', ib: '<a class="btn sm" href="/ideen-board/#lehrer">Zum Ideen-Board</a>' }[kind];
   const K = KINDS.find(([k]) => k === kind);
   return `<div class="card full"><h2>📋 Aufgaben der ${esc(KL[code].name)}</h2><div class="tsplit">
     <div class="kinds" role="tablist" aria-label="Bereiche">${KINDS.map(([k, ic, t]) => `<button class="kind" type="button" role="tab" data-kind="${k}" data-f="k-${k}" aria-selected="${k === kind}" aria-controls="tpanel"><span class="ic">${ic}</span>${t}<span class="n">${all[k].length}</span></button>`).join("")}</div>
     <div class="tpanel" id="tpanel" role="tabpanel"><div class="tphead"><h3>${K[1]} ${K[2]}</h3><div class="row">${list.length > 1 ? `<select id="tsort" data-f="tsort" aria-label="Sortierung">${[["neu", "Neueste zuerst"], ["alt", "Älteste zuerst"], ["abc", "A bis Z"]].map(([v, t]) => `<option value="${v}"${v === TSORT ? " selected" : ""}>${t}</option>`).join("")}</select>` : ""}${tool}</div></div>
-      <div class="tlist" data-scroll="t-${code}-${kind}">${list.map(draws[kind]).join("") || `<p class="dev">${none}</p>`}</div><p class="savest" id="taskst" style="margin:0"></p></div>
+      <div class="tlist" data-scroll="t-${code}-${kind}">${list.map(draws[kind]).join("") || `<p class="dev">${none}</p>`}${goneBox}</div><p class="savest" id="taskst" style="margin:0"></p></div>
   </div></div>`;
 }
 function studentsCard(code) {
@@ -380,6 +383,7 @@ function draw() {
   $("view").innerHTML = `<div class="grid">${tasksCard(CUR)}${linkCard(CUR)}${studentsCard(CUR)}${missionsCard(CUR)}</div>`;
   document.querySelectorAll("[data-scroll]").forEach((x) => { x.scrollTop = pos[x.dataset.scroll] || 0; });
   if (f) { const el = document.querySelector(`[data-f="${CSS.escape(f)}"]`); if (el) el.focus({ preventScroll: true }); }
+  const go = $("gone"); if (go) go.ontoggle = () => { GOPEN = go.open; };
   $("mis").ontoggle = () => { MOPEN = $("mis").open; };
   const url = linkOf(CUR);
   $("showQr").onclick = $("smallQr").onclick = () => { $("bigH").textContent = "🚀 Lerngalaxie Academy · " + KL[CUR].name; $("bigCode").innerHTML = LW.qr(url); $("bigUrl").textContent = url.replace(/^https?:\/\//, ""); $("big").hidden = false; };
@@ -402,8 +406,13 @@ $("view").addEventListener("click", (e) => {
   const vo = e.target.closest("[data-vo]"); if (vo) { OPENV = OPENV === vo.dataset.vo ? "" : vo.dataset.vo; draw(); return; }
   const un = e.target.closest("[data-un]");
   if (un) { const [kind, f, ...v] = un.dataset.un.split(":"), item = { [f]: v.join(":") }, code = CUR;
-    ask("Auftrag zurücknehmen?", `„${un.dataset.t}“ verschwindet aus der Academy der ${KL[code].name}. ${kind === "ib" ? "Das Board und seine Karten bleiben erhalten." : "Bisherige Testergebnisse bleiben erhalten."}`, async () => {
-      try { CFG = await LWV.unassign(kind, code, item); draw(); } catch (x) { $("taskst").className = "savest bad"; $("taskst").textContent = "⚠️ " + x.message; } }, "Zurücknehmen"); return; }
+    ask("Auftrag zurücknehmen?", `„${un.dataset.t}“ verschwindet aus der Academy der ${KL[code].name}. ${kind === "ib" ? "Das Board und seine Karten bleiben erhalten." : kind === "sw" ? "Die Aufgabe und alle Abgaben bleiben in der Schreibwerkstatt erhalten." : "Bisherige Testergebnisse bleiben erhalten."}`, async () => {
+      try {
+        if (kind === "sw") { const full = LWV.items("sw", code, CFG).find((x) => x.c === item.c) || item; await LWV.assign("swx", code, full); }
+        CFG = await LWV.unassign(kind, code, item); draw(); } catch (x) { $("taskst").className = "savest bad"; $("taskst").textContent = "⚠️ " + x.message; } }, "Zurücknehmen"); return; }
+  const bk = e.target.closest("[data-back]");
+  if (bk) { const code = CUR, x = LWV.items("swx", code, CFG).find((y) => y.c === bk.dataset.back); if (!x) return; bk.disabled = true; bk.textContent = "⏳ …";
+    (async () => { try { await LWV.assign("sw", code, x); CFG = await LWV.unassign("swx", code, x); draw(); } catch (er) { draw(); const s = $("taskst"); if (s) { s.className = "savest bad"; s.textContent = "⚠️ " + er.message; } } })(); return; }
   const d = e.target.closest("[data-del]");
   if (d) { e.stopPropagation(); ask("Eintrag löschen?", `Die Sitzung von „${d.dataset.nm}“ (Name und Fortschritt) wird endgültig gelöscht.`, () => del({ ids: [d.dataset.del] })); return; }
   const th = e.target.closest("th[data-s]"); if (th) { const k = th.dataset.s; SORT = SORT.k === k ? { k, dir: -SORT.dir } : { k, dir: k === "name" ? 1 : -1 }; draw(); return; }
