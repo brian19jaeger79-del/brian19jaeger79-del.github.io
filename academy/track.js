@@ -22,7 +22,8 @@
   var DEMO = !!window.__DEMO_MODE__;
   var SCHOOL_RESET = 20 * 60000, SCHOOL_ASK = 4 * 60000;
   /* Diese Speicherstände gehören einer Person */
-  var OWN = ["aca-progress", "aca-voc", "aca-voc-own", "aca-track", "aca-voc-tour", "aca-voc-fliptip", "sw-done", "sw-draft"];
+  var OWN = ["aca-progress", "aca-voc", "aca-voc-own", "aca-track", "aca-voc-tour", "aca-voc-fliptip", "sw-done", "sw-draft",
+    "aca-md-text", "aca-md-done", "aca-md-quiz", "aca-draft-md-full", "aca-draft-md-culture", "pw-name"];
 
   function raw(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
   function put(k, v) { try { if (v == null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch (e) {} }

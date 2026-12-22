@@ -224,6 +224,15 @@ footer{position:relative;margin-top:30px;min-height:250px;height:clamp(290px,25v
 .ed-primary{background:var(--cyan);color:#04121f;border-color:transparent;font-weight:700}.ed-primary:disabled{opacity:.6;cursor:wait}
 .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:50;padding:10px 18px;border-radius:10px;background:#0b1a36f2;border:1px solid #66efff66;color:var(--ink);font-size:.92rem;box-shadow:0 10px 30px #0008}
 @media(max-width:630px){.ed-row{grid-template-columns:1fr}.ed{padding:18px}.ed-actions{flex-wrap:wrap}.arrange{justify-content:flex-start}}
+/* Neu für dich */
+#nfd{margin:16px 0 0;padding:12px 16px;border-radius:12px;background:#0d2759dc;border:1px solid #9fdcff66;color:#fff}
+.nfd-h{display:flex;align-items:center;gap:8px 12px;flex-wrap:wrap}.nfd-h h2{font:700 1.08rem/1.3 Inter,Arial,sans-serif;letter-spacing:0;margin:0}
+#nfdSt{font-size:.88rem;color:#d3e4ff;margin-right:auto}
+#nfdL{display:flex;flex-wrap:wrap;gap:8px}#nfdL:not(:empty){margin-top:10px}
+#nfdL a{display:flex;align-items:center;gap:10px;max-width:100%;padding:8px 13px;border-radius:10px;background:#eef5ff;color:#0b2145;text-decoration:none;border-left:5px solid var(--cc,#00798f);line-height:1.3}
+#nfdL a:hover{background:#fff}#nfdL b{font-size:.98rem;white-space:nowrap}#nfdL span{font-size:.88rem;color:#2b4166;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#nfdL a:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+@media(max-width:630px){#nfdL a{width:100%;flex-direction:column;align-items:flex-start;gap:0}#nfdL span{white-space:normal}}
 /* Nur in der Demo: Hinweiskasten; Platz für das Demo-Schild am unteren Rand */
 #demoNote{margin:18px 0 0;padding:14px 18px;border-radius:12px;border:1px solid #ffd27a99;background:#101f45e8;color:#fff;font-size:.95rem;line-height:1.5}
 #demoNote p{margin:0}#demoNote b{color:#ffd27a}
@@ -271,6 +280,7 @@ footer{position:relative;margin-top:30px;min-height:250px;height:clamp(290px,25v
 <main class="wrap">
 <nav aria-label="Bereiche"><div class="rail"><div id="tabs"></div></div></nav>
 <aside id="demoNote" aria-label="Hinweise zur Demo"><p><b>🧪 Demo zum Ausprobieren.</b> Klickt euch durch alle Räume. Teams, Punkte und geänderte Kacheln bleiben nur in eurem Browser, nichts landet bei echten Klassen. KI-Rückmeldungen sind Beispielantworten.</p><p class="keys"><span>Passwort für Lehrkräfte: <code>demo</code></span><span>Code zum Überspringen: <code>DEMO</code></span></p><details><summary>Tipp: Ranking live testen</summary>Öffnet die Ansicht für Lernende und die für Lehrkräfte im selben Browser in zwei Tabs. Dann seht ihr eure Testteams live im Ranking.</details></aside>
+<section id="nfd" aria-labelledby="nfdH" hidden><div class="nfd-h"><h2 id="nfdH">Neu für dich</h2><span id="nfdSt" role="status"></span><button type="button" id="nfdAll" class="arr-btn" hidden>Alles gesehen</button><button type="button" id="nfdRe" class="arr-btn" aria-label="Jetzt nach Neuem schauen" title="Jetzt nachschauen">↻</button></div><div id="nfdL"></div></section>
 <div id="arrange" class="arrange"><button type="button" id="arrangeBtn" class="arr-btn">⇅ Reihenfolge ändern</button><span id="arrangeHelp" class="arr-help" hidden>Mit ◀ ▶ auf den Kacheln verschieben</span><button type="button" id="arrangeAlpha" class="arr-btn" hidden>Alphabetisch sortieren</button><button type="button" id="arrangeDone" class="arr-btn arr-done" hidden>Fertig</button></div>
 <dialog id="editor" aria-labelledby="edTitle"><form class="ed" onsubmit="return false">
 <h3 id="edTitle">Kachel bearbeiten</h3>
@@ -292,6 +302,7 @@ footer{position:relative;margin-top:30px;min-height:250px;height:clamp(290px,25v
 </div>
 <script src="/demo/academy/klassen.js?v=1"></script>
 <script src="/demo/lib/tools-config.js"></script>
+<script src="/demo/lib/lw-verbund.js?v=1"></script>
 <script>
 'use strict';
 (() => {
@@ -351,6 +362,7 @@ const SECTIONS = [
     { icon: "🎙️", title: "Talk Roulette", info: "Sprechtraining · Themen-Roulette mit Vorbereitungs- und Sprechzeit · ON-AIR-Studio · Beamer", href: "/demo/talk-roulette/" },
     { icon: "🥊", title: "Word Fighters", info: "Vokabel-Duell · zwei Personen oder Teams an einem iPad · eigene Wortlisten · mit Sound", href: "/demo/vokabel-duell/" },
     { icon: "🛰️", title: "Vocab Voyager", info: "Vokabeln allein üben wie in einer Sprach-App · Lektionen, Wiederholung nach Lernstand, Vokabeltest mit Note · 23 Wortpakete + eigene Listen (eintippen, per KI oder per Link/QR an die Klasse teilen)", href: "/demo/academy/vokabeln/?lg" },
+    { icon: "🌉", title: "Mediation Trainer", info: "Sprachmittlung Deutsch → Englisch · Wichtiges auswählen, umschreiben, falsche Freunde, Begriffe erklären, ganze Mediation · eigene Texte, fertige Übungen oder per KI · mit KI-Feedback · Oberstufe · auch in der Academy", href: "/demo/academy/mediation/?lg" },
     { icon: "🥋", title: "Operator Dojo", info: "Abi-Operatoren trainieren · Lernkarten, AFB, Fehler finden · Gürtel-System · Oberstufe", href: "/demo/operatoren-dojo/" },
     { icon: "🎟", title: "Exit Ticket", info: "Stundenabschluss per QR-Code · Selbsteinschätzung, Quizfrage, offene Fragen · Live-Auswertung", href: "/demo/exit-ticket/" },
   ]},
@@ -381,6 +393,7 @@ const portraits = {
   "https://jaegers-escaperooms.netlify.app/abitur-lab/": ["Übt die wichtigsten Grammatikthemen fürs Abitur, mit Spickzettel und Live-Quiz.", "Abitur|Oberstufe", "abitur-lab"],
   "/demo/vokabel-duell/": ["Fordere einen Gegner zum Vokabel-Duell auf einem gemeinsamen Gerät heraus.", "Vokabeln|Duell", "vokabel-duell"],
   "/demo/academy/vokabeln/?lg": ["Wiederhole englische Vokabeln mit eigenen Listen oder fertigen Lektionen.", "Vokabeln|Einzeltraining", "academy-vokabeln"],
+  "/demo/academy/mediation/?lg": ["Übe Sprachmittlung: Wichtiges auswählen, umschreiben und passend für die Leserin oder den Leser schreiben.", "Mediation|Oberstufe", "academy-klassen"],
   "/demo/talk-roulette/": ["Zieh ein Thema, bereite dich kurz vor und sprich frei auf Englisch.", "Sprechen|Partnerarbeit", "talk-roulette"],
   "/demo/operatoren-dojo/": ["Erkenne, was die Aufgabenstellung von dir verlangt, und übe Abi-Operatoren.", "Abitur|Operatoren", "operatoren-dojo"],
   "/demo/lernwelten-fortbildung/": ["Entwickle eigene Lernseiten mit den Vorlagen der Fortbildung.", "Fortbildung|Vorlagen", "lernwelten-fortbildung"],
@@ -815,6 +828,57 @@ if(integrated){
  try{if(sessionStorage.getItem('lw-boot')==='1'||document.querySelector('.lww'))$('#boot').hidden=true;sessionStorage.setItem('lw-boot','1')}catch(e){}
 }
 render();loadEdits();
+/* ===== Neu für dich =====
+   Schaut nach neuen Abgaben (Schreibwerkstatt, Exit Ticket), neuen Karten auf eigenen Ideen-Boards sowie Anmeldungen und
+   Vokabeltests in den Klassen-Academies. Abgaben, Tickets und Boards kennt nur das Gerät, auf dem sie angelegt wurden;
+   die Academy-Neuigkeiten gibt es auf jedem entsperrten Gerät. Was „gesehen“ ist, merkt sich jedes Gerät selbst. */
+(()=>{
+ const N=window.LWV;if(!N||!N.teacher()||!window.LW_TOOLS_API)return;
+ const box=$('#nfd'),L=$('#nfdL'),St=$('#nfdSt'),B=N.BASE,K=N.classes(),DAY=864e5;
+ const pl=(n,a,b)=>n+' '+(n===1?a:b),recent=(l,d,m)=>(Array.isArray(l)?l:[]).filter(x=>x&&x.code&&x.secret&&!x.closed&&Date.now()-(+new Date(x.at)||0)<d*DAY).sort((a,b)=>+new Date(b.at)-+new Date(a.at)).slice(0,m);
+ let items=[],busy=false,last=0;
+ const colour=c=>N.load('lw-class-colors',{})[String(c||'').toUpperCase().replace(/\s+/g,'')]||'';
+ function paint(msg){
+  box.hidden=false;L.replaceChildren();
+  items.forEach(it=>{const a=document.createElement('a'),b=document.createElement('b'),s=document.createElement('span');a.href=it.href;b.textContent=it.t;s.textContent=[it.cls,it.sub].filter(Boolean).join(' · ');a.append(b,s);a.dataset.warpTitle=it.t;
+   const c=colour(it.cls);if(c)a.style.setProperty('--cc',c);
+   a.onclick=e=>{it.seen();if(e.ctrlKey||e.shiftKey||e.altKey||e.metaKey||e.button!==0)return;e.preventDefault();launch(a)};L.append(a)});
+  $('#nfdAll').hidden=!items.length;
+  St.textContent=msg||(items.length?'':'Gerade nichts Neues')+(last?(items.length?'':' · ')+'Stand '+new Date(last).toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit'}):'');
+ }
+ const setIn=(key,k,v)=>{const o=N.load(key,{});o[k]=v;N.save(key,o)};
+ async function check(){
+  if(busy)return;busy=true;$('#nfdRe').disabled=true;paint('Schaue nach …');
+  const out=[],jobs=[];let fail=0,ran=0;
+  recent(N.load('sw-mine',[]),60,8).forEach(m=>jobs.push(async()=>{const n=((await N.api('list',{code:m.code,secret:m.secret},45000)).entries||[]).length,s=N.load('sw-seen',{});setIn('sw-subcount',m.code,n);
+   if(s[m.code]==null)return setIn('sw-seen',m.code,n);const d=n-s[m.code];if(d>0)out.push({o:1,t:pl(d,'neuer Text','neue Texte'),cls:m.cls,sub:m.title,href:B+'/schreibwerkstatt/#lehrer/'+m.code,seen:()=>setIn('sw-seen',m.code,n)})}));
+  recent(N.load('et-mine',[]),21,4).forEach(m=>jobs.push(async()=>{const n=((await N.api('list',{code:m.code,secret:m.secret},45000)).entries||[]).length,s=N.load('nfd-et',{});
+   if(s[m.code]==null)return setIn('nfd-et',m.code,n);const d=n-s[m.code];if(d>0)out.push({o:2,t:pl(d,'neue Ticket-Antwort','neue Ticket-Antworten'),sub:m.title,href:B+'/exit-ticket/#lehrer/'+m.code,seen:()=>setIn('nfd-et',m.code,n)})}));
+  recent(N.load('pw-mine',[]),90,6).forEach(m=>jobs.push(async()=>{const s=N.load('nfd-board',{})[m.code],now=Date.now();if(!s)return setIn('nfd-board',m.code,now);
+   const d=((await N.api('list',{code:m.code,secret:m.secret},45000)).entries||[]).filter(e=>e.data&&e.data.t==='card'&&e.data.name!=='Lehrkraft'&&(e.data.at||e.time)>s).length;
+   if(d)out.push({o:3,t:pl(d,'neue Karte','neue Karten'),cls:m.folder,sub:m.title,href:B+'/ideen-board/#board/'+m.code,seen:()=>setIn('nfd-board',m.code,now)})}));
+  jobs.push(async()=>{const E=(await N.api('acaList',{token:teacherToken()},45000)).entries||[],prev=N.load('nfd-aca',null),now={n:{},b:{}};
+   E.forEach(e=>{if(!K.some(k=>k.code===e.k))return;const who=e.k+'|'+String(e.name).trim().toLowerCase();now.n[who]=1;Object.entries(((e.data||{}).vv||{}).best||{}).forEach(([p,x])=>{const id=who+'|'+p;now.b[id]=Math.max(now.b[id]||0,+x||0)})});
+   if(!prev)return N.save('nfd-aca',now);
+   K.forEach(k=>{const mine=x=>x.startsWith(k.code+'|'),nn=Object.keys(now.n).filter(x=>mine(x)&&!prev.n[x]).length,bb=Object.keys(now.b).filter(x=>mine(x)&&now.b[x]>(prev.b[x]??-1)).length;
+    const seen=()=>{const p=N.load('nfd-aca',{n:{},b:{}});Object.keys(now.n).filter(mine).forEach(x=>p.n[x]=1);Object.keys(now.b).filter(mine).forEach(x=>p.b[x]=now.b[x]);N.save('nfd-aca',p)};
+    const href=B+'/academy-klassen/#'+k.code;
+    if(bb)out.push({o:4,t:pl(bb,'neuer Vokabeltest','neue Vokabeltests'),cls:k.name,sub:'Vocab Voyager',href,seen});
+    if(nn)out.push({o:5,t:nn+' neu angemeldet',cls:k.name,sub:'Academy',href,seen})})});
+  const work=async()=>{while(jobs.length){const j=jobs.shift();ran++;try{await j()}catch(e){fail++}}};
+  await Promise.all([work(),work(),work()]);
+  items=out.sort((a,b)=>a.o-b.o);last=Date.now();busy=false;$('#nfdRe').disabled=false;
+  paint(fail===ran?'Gerade keine Verbindung. Später noch einmal versuchen.':fail?'Ein Teil konnte nicht geprüft werden.':'');
+ }
+ $('#nfdRe').onclick=check;
+ $('#nfdAll').onclick=()=>{items.forEach(i=>i.seen());items=[];paint()};
+ // Demo: Beispiele, damit man sieht, wie es aussieht; ↻ schaut nach echten Neuigkeiten in diesem Browser
+ items=[['4 neue Texte','13b','Comment: Social media (Beispiel)','/schreibwerkstatt/#lehrer'],['6 neue Karten','11a','Ideensammlung (Beispiel)','/ideen-board/'],['3 neue Vokabeltests','11a','Vocab Voyager (Beispiel)','/academy-klassen/']].map(([t,cls,sub,h])=>({t,cls,sub,href:B+h,seen(){}}));paint('So sieht es aus, wenn deine Klassen etwas abgegeben haben.');last=Date.now();
+ document.addEventListener('visibilitychange',()=>{if(!document.hidden&&Date.now()-last>5*6e4)check()});
+ addEventListener('pageshow',e=>{if(e.persisted)check()});
+ // Klassenliste (nur Vornamen) für alle Werkzeuge auf diesem Gerät auffrischen
+ setTimeout(()=>N.namesSync(null).catch(()=>{}),4000);
+})();
 // Planetenmodell. Der Ersatzrenderer zeichnet eine Kugelprojektion, falls WebGL fehlt.
 const world=$('#world'),flat=$('#flat'),sky=$('#space'),stars=$('#stars'),
  sc=stars.getContext('2d'),fc=flat.getContext('2d');

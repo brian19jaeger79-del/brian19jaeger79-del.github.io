@@ -420,7 +420,7 @@
       <button class="btn ghost" type="button" id="pkWeak" hidden>🔁 Schwache Wörter üben</button>
       <button class="btn ghost" type="button" id="pkListen">🎧 Hör-Training</button>
       <button class="btn ghost" type="button" id="pkReset" title="Dieses Thema ganz von vorne beginnen">↺ Neu starten</button>
-      <button class="btn gold testb" type="button" id="pkTest">📝 Vokabeltest zum ganzen Thema</button>
+      <button class="btn testb" type="button" id="pkAssign" hidden>🚀 An Klasse geben</button><button class="btn gold testb" type="button" id="pkTest">📝 Vokabeltest zum ganzen Thema</button>
     </div>
     <div class="dirbar"><b>Lernrichtung:</b><span class="chips dirChips" style="margin:0"></span></div>
     <div id="route"></div>
@@ -442,6 +442,8 @@
 <script src="/lib/tools-config.js"></script>
 <script src="/lib/lw-kit.js"></script>
 <script src="/academy/academy.js"></script>
+<script src="/academy/klassen.js?v=1"></script>
+<script src="/lib/lw-verbund.js?v=1"></script>
 <script src="/academy/vokabeln/packs.js?v=20261218"></script>
 <script src="/academy/vokabeln/scenes.js?v=20261218"></script>
 <script>
@@ -661,11 +663,13 @@ function show(v) { ["vHome", "vPack"].forEach((x) => ($(x).hidden = x !== v)); s
 let PK = null, PKCUR = 0, PKFRESH = false;
 function openPack(id) {
   const p = pack(id); if (!p) return home();
-  PK = id; ST.lastPk = id; save(); show("vPack"); history.replaceState(null, "", "#" + encodeURIComponent(id));
+  PK = id; ST.lastPk = id; save(); show("vPack"); history.replaceState(null, "", location.pathname + (/[?&]lg\b/.test(location.search) ? "?lg" : "") + "#" + encodeURIComponent(id));
   $("pkTitle").textContent = p.label;
   const U = units(p);
   const sn = seenN(id, p.w), su = p.w.filter((w) => sure(id, w)).length;
   $("pkSub").innerHTML = `${p.w.length} Wörter · <b>${sn} kennengelernt</b> · Fortschritt <b>${pct(id, p.w)} %</b>` + (su ? ` · 🧠 ${su} sitzen sicher` : "") + (ST.best[id] != null ? ` · bester Test: <b>${ST.best[id]} %</b>` : "");
+  $("pkAssign").hidden = !TEACH || (!VOC_PACKS[id] && !p.own); if (!$("pkAssign").hidden) $("pkTest").style.marginLeft = "0";
+  taskNote(id);
   paintDir();
   const weak = p.w.filter((w) => seen(id, w) && box(id, w) <= 1).length;
   $("pkWeak").hidden = !weak; $("pkWeak").textContent = "🔁 Schwache Wörter üben (" + weak + ")";
@@ -694,6 +698,69 @@ $("route").onclick = (e) => {
 };
 $("pkHome").onclick = () => { history.replaceState(null, "", location.pathname + location.search); home(); };
 $("pkTest").onclick = () => testSetup(PK, null);
+
+/* ---------- Vokabelaufträge: Lehrkraft gibt ein Thema mit Testdatum an ihre Klassen-Academies ----------
+   Eigene Listen werden dafür einmal im Lerngalaxie-Script abgelegt (Code), fertige Themen nur über ihre ID. */
+const TEACH = !!window.LWV && (LWV.DEMO ? /[?&]lg\b/.test(location.search) : LWV.teacher());
+const taskItem = (id) => { const o = OWN.find((x) => x.id === id); return o ? (o.code ? { c: o.code } : null) : { p: id }; };
+const isTask = (x, id) => { const i = taskItem(id); return !!i && (i.c ? x.c === i.c : x.p === i.p && !x.c); };
+$("pkAssign").onclick = () => assignDlg(PK);
+async function assignDlg(id) {
+  const p = pack(id), K = LWV.classes(); S.tap();
+  if (!K.length) return toast("Es gibt noch keine Klassen-Academy.");
+  dlg(`<h2>🚀 An Klasse geben</h2><p class="muted" style="margin:0"><b>${esc(p.label)}</b> · ${p.w.length} Wörter. Der Auftrag erscheint in der Klassen-Academy im Reiter „Aufgaben“.</p><p class="muted" id="asLoad">⏳ Lade vorhandene Aufträge …</p>`);
+  let cfg = LWV.cfg(), off = ""; try { cfg = await LWV.refresh(); } catch (e) { off = e.message; }
+  if ($("dlg").hidden || !$("asLoad")) return;
+  const has = (k) => LWV.items("vt", k.code, cfg).find((x) => isTask(x, id)), first = K.map(has).find(Boolean), min = new Date(Date.now() - new Date().getTimezoneOffset() * 6e4).toISOString().slice(0, 10);
+  dlg(`<h2>🚀 An Klasse geben</h2><p class="muted" style="margin:0"><b>${esc(p.label)}</b> · ${p.w.length} Wörter. Der Auftrag erscheint in der Klassen-Academy im Reiter „Aufgaben“.</p>
+    <label class="lab">Klassen</label><div class="chips" id="asK">${K.map((k) => `<button class="chip" type="button" data-k="${esc(k.code)}" aria-pressed="${!!has(k)}">${esc(k.name)}</button>`).join("")}</div>
+    <p class="muted small" style="margin:6px 0 0">Markiert = hat den Auftrag. Zum Zurücknehmen einfach abwählen.</p>
+    <label class="lab" for="asD">Testdatum (optional)</label><input type="date" id="asD" class="ans" min="${min}" value="${esc(first && first.d || "")}" style="max-width:240px;font-size:17px">
+    <div class="tip small">Wer hat den Test schon gemacht und mit welchem Ergebnis? Das siehst du unter <b>Meine Academies</b> bei der Klasse. Gezählt wird der Test zum ganzen Thema mit mindestens 10 Wörtern.</div>
+    <p id="asMsg" role="status" style="font-weight:800;color:#a3281b;margin:6px 0 0">${off ? "⚠️ " + esc(off) : ""}</p>
+    <div class="row"><button class="btn gold" id="asGo" type="button" ${off ? "disabled" : ""}>Speichern</button><button class="btn ghost" id="asX" type="button">Schließen</button></div>`);
+  $("asX").onclick = closeDlg;
+  $("asK").onclick = (e) => { const b = e.target.closest(".chip"); if (!b) return; b.setAttribute("aria-pressed", b.getAttribute("aria-pressed") !== "true"); S.tap(); };
+  $("asGo").onclick = async () => {
+    const on = new Set([...$("asK").querySelectorAll("[aria-pressed=true]")].map((b) => b.dataset.k)), d = $("asD").value, go = $("asGo");
+    const drop = K.filter((k) => has(k) && !on.has(k.code));
+    if (drop.length && !confirm("Auftrag „" + p.label + "“ bei " + drop.map((k) => k.name).join(", ") + " zurücknehmen?")) return;
+    go.disabled = true; go.textContent = "⏳ Speichere …";
+    try {
+      const o = OWN.find((x) => x.id === id), body = o ? { l: o.l, e: o.e, w: o.w } : null, sig = o ? JSON.stringify(body) : "";
+      if (o && on.size) {
+        if (sig.length > 40000) throw new Error("Die Liste ist zu lang. Teile sie bitte in zwei Themen auf.");
+        if (o.code && o.sent !== sig) { try { await LW.toolsRaw("update", { code: o.code, secret: o.secret, config: body }); } catch (e) { if (!/Zugriff/.test(e.message)) throw e; delete o.code; } }
+        if (!o.code) { const j = await LW.toolsRaw("create", { kind: "vocab", config: body }); o.code = j.code; o.secret = j.secret; }
+        o.sent = sig; saveOwn();
+      }
+      for (const k of K) {
+        if (on.has(k.code)) await LWV.assign("vt", k.code, Object.assign({}, taskItem(id), { t: o ? o.e + " " + o.l : p.label, n: p.w.length, d: d || undefined, at: Date.now() }));
+        else if (has(k)) await LWV.unassign("vt", k.code, has(k));
+      }
+      closeDlg(); S.good(); toast(on.size ? "🚀 Auftrag steht in der Academy: " + K.filter((k) => on.has(k.code)).map((k) => k.name).join(", ") : "Auftrag zurückgenommen");
+    } catch (e) { $("asMsg").textContent = "⚠️ " + e.message; go.disabled = false; go.textContent = "Speichern"; }
+  };
+}
+/* Lernende: Hinweis im Thema, wenn es ein Auftrag ihrer Klasse ist */
+function taskNote(id) {
+  const old = $("taskNote"); if (old) old.remove();
+  const kl = !TEACH && LW_KLASSE(); if (!kl || !window.LWV) return;
+  const x = LWV.items("vt", kl).find((y) => y.c ? "auf-" + y.c === id : y.p === id); if (!x) return;
+  const done = ST.best[id] != null;
+  $("pkSub").insertAdjacentHTML("afterend", `<p class="tip" id="taskNote">${done ? "✅ <b>Auftrag erledigt:</b> dein bester Test hat " + ST.best[id] + " %. Du kannst dich jederzeit verbessern." : "📋 <b>Auftrag deiner Lehrkraft</b>" + (x.d ? " · Test am <b>" + esc(LWV.date(x.d)) + "</b>" : "") + ". Übe die Etappen und mach dann den <b>Vokabeltest zum ganzen Thema</b> mit mindestens 10 Wörtern."}</p>`);
+}
+function LW_KLASSE() { try { return localStorage.getItem("aca-klasse") || sessionStorage.getItem("aca-klasse") || ""; } catch (e) { return ""; } }
+/* …/vokabeln/?auftrag=CODE: Liste der Lehrkraft holen und als eigenes Thema öffnen */
+async function openTask(code) {
+  code = String(code || "").toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 10); const id = "auf-" + code;
+  home(); if (!pack(id)) toast("⏳ Dein Vokabelauftrag wird geladen …");
+  try {
+    const c = (await LW.toolsRaw("session", { code })).config || {}, w = (Array.isArray(c.w) ? c.w : []).filter((x) => Array.isArray(x) && x[0] && x[1]).slice(0, 400).map((x) => x.slice(0, 3).map((s) => String(s).slice(0, 200)));
+    if (w.length) { const o = OWN.find((x) => x.id === id), n = { id, l: String(c.l || "Vokabelauftrag").slice(0, 60), e: String(c.e || "📋").slice(0, 4), w }; o ? Object.assign(o, n) : OWN.push(n); saveOwn(); }
+  } catch (e) { if (!pack(id)) return toast("⚠️ Der Auftrag konnte nicht geladen werden: " + e.message); }
+  openPack(id);
+}
 $("pkWeak").onclick = () => startLesson(PK, "weak");
 $("pkListen").onclick = () => startListen(PK);
 $("pkReset").onclick = async () => {
@@ -1299,9 +1366,9 @@ $("newTxt").onclick = () => {
 };
 
 /* eigene Themen bearbeiten: langer Druck / Stift im Themen-Kopf */
-$("pkTitle").addEventListener("click", () => { const o = OWN.find((x) => x.id === PK); if (o) editor(o); });
+$("pkTitle").addEventListener("click", () => { const o = OWN.find((x) => x.id === PK); if (o && !/^auf-/.test(o.id)) editor(o); });
 const obs = new MutationObserver(() => { const o = OWN.find((x) => x.id === PK); const t = $("pkTitle");
-  if (o && !t.querySelector(".ed")) t.insertAdjacentHTML("beforeend", ' <button class="pill ed" type="button" style="vertical-align:middle;font-size:15px">✏️ bearbeiten / teilen</button>'); });
+  if (o && !/^auf-/.test(o.id) && !t.querySelector(".ed")) t.insertAdjacentHTML("beforeend", ' <button class="pill ed" type="button" style="vertical-align:middle;font-size:15px">✏️ bearbeiten / teilen</button>'); });
 obs.observe($("pkTitle"), { childList: true });
 
 /* ---------- Einstellungen ---------- */
@@ -1368,7 +1435,9 @@ paintDir();
 /* Sternenhimmel */
 $("sky").innerHTML = Array.from({ length: 34 }, () => `<i style="left:${Math.random() * 100}%;top:${Math.random() * 100}%;animation-delay:${(Math.random() * 4).toFixed(2)}s;animation-duration:${(3 + Math.random() * 3).toFixed(2)}s"></i>`).join("");
 stats();
-if (!importFromHash()) { const h = decodeURIComponent(location.hash.slice(1)); if (h && pack(h)) openPack(h); else home(); }
+const AUFTRAG = new URLSearchParams(location.search).get("auftrag");
+if (AUFTRAG && !location.hash) openTask(AUFTRAG);
+else if (!importFromHash()) { const h = decodeURIComponent(location.hash.slice(1)); if (h && pack(h)) openPack(h); else home(); }
 addEventListener("hashchange", () => { if (/^#t=/.test(location.hash)) importFromHash(); });
 
 /* ---------- Einführungstour: nur beim allerersten Besuch ---------- */

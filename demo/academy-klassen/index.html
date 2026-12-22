@@ -104,6 +104,12 @@ h3{font:800 15px "Nunito Sans",sans-serif;margin:14px 0 6px;color:var(--bronze3)
 #dlg .box{background:#fff;border-radius:24px;padding:24px;max-width:440px;width:100%;box-shadow:0 30px 70px rgba(0,0,0,.3)}
 #dlg p{margin:6px 0 16px;color:#45526a}
 @media(max-width:900px){.grid{grid-template-columns:1fr}}
+.tcols{display:grid;grid-template-columns:1.25fr 1fr 1fr;gap:22px}
+.task{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;padding:9px 0;border-bottom:1px dashed #efe6d6;margin-bottom:2px}
+.task+.btn,.vres+.btn,.dev+.btn{margin-top:10px}
+.task .dev,.tcols .dev{font-size:13.5px;color:var(--mut);font-weight:700}
+.vres{display:flex;flex-wrap:wrap;gap:6px;padding:8px 0 10px}.vres>span{background:#f6f9ff;border:1px solid #dfe8f6;border-radius:99px;padding:3px 10px;font-weight:700;font-size:14px}.vres .no{background:#faf6ef;border-color:#eee3d0;color:var(--mut)}
+@media(max-width:1000px){.tcols{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
@@ -120,8 +126,9 @@ h3{font:800 15px "Nunito Sans",sans-serif;margin:14px 0 6px;color:var(--bronze3)
 <script src="/demo/lib/tools-config.js"></script>
 <script src="/demo/lib/qr.js"></script>
 <script src="/demo/lib/lw-kit.js?v=20261209"></script>
-<script src="/demo/academy/missionen.js?v=1"></script>
+<script src="/demo/academy/missionen.js?v=2"></script>
 <script src="/demo/academy/klassen.js?v=1"></script>
+<script src="/demo/lib/lw-verbund.js?v=1"></script>
 <script src="/demo/academy/vokabeln/packs.js"></script>
 <script>
 {
@@ -138,7 +145,7 @@ const ago = (t) => { if (!t) return "–"; const d = (Date.now() - t) / 6e4; if 
   if (dt.toDateString() === td.toDateString()) return "heute " + dt.toLocaleTimeString("de-DE", { hour: "2-digit", minute: "2-digit" });
   const y = new Date(td); y.setDate(td.getDate() - 1); if (dt.toDateString() === y.toDateString()) return "gestern " + dt.toLocaleTimeString("de-DE", { hour: "2-digit", minute: "2-digit" });
   return dt.toLocaleDateString("de-DE", { weekday: "short", day: "numeric", month: "numeric" }); };
-const packName = (id) => (window.VOC_PACKS && VOC_PACKS[id] && VOC_PACKS[id].label) || (/^own/.test(id) || !window.VOC_PACKS ? "📝 eigenes Thema" : id);
+const packName = (id) => /^auf-/.test(id) ? (() => { for (const c of CODES) { const x = LWV.items("vt", c, CFG).find((y) => "auf-" + y.c === id); if (x) return x.t; } return "📋 früherer Auftrag"; })() : (window.VOC_PACKS && VOC_PACKS[id] && VOC_PACKS[id].label) || (/^own/.test(id) || !window.VOC_PACKS ? "📝 eigenes Thema" : id);
 const fmt = (n) => Number(n || 0).toLocaleString("de-DE");
 
 const HASH = decodeURIComponent(location.hash.slice(1)).split(":");
@@ -217,6 +224,22 @@ function linkCard(code) {
         <select class="add" data-sec="${sec.id}" ${off.length ? "" : "disabled"} aria-label="${esc(sec.title)} hinzufügen"><option value="">${off.length ? "＋ " + esc(sec.title.replace(/^\S+\s/, "")) + " hinzufügen …" : "✓ Alles aus diesem Bereich ist drin"}</option>${off.map((i) => `<option value="${esc(hrefKey(i.href))}">${i.icon} ${esc(i.title)}</option>`).join("")}</select></div>`; }).join("")}
     <p class="savest ${SAVE.st}" id="savest">${esc(SAVE.msg)}</p></div>`;
 }
+/* Aufgaben der Klasse: Schreibaufträge, Vokabelaufträge mit Ergebnissen, Ideen-Boards */
+let OPENV = "";
+function tasksCard(code) {
+  const sw = LWV.items("sw", code, CFG), vt = LWV.items("vt", code, CFG), ib = LWV.items("ib", code, CFG), P = DATA ? people(code).list : [];
+  const row = (h, sub, act) => `<div class="task"><div>${h}<br><span class="dev">${sub}</span></div>${act || ""}</div>`;
+  const pill = (x) => `<span class="pill ${x >= 80 ? "" : x >= 50 ? "mid" : "low"}">${x} %</span>`;
+  const V = vt.map((x) => { const id = x.c ? "auf-" + x.c : x.p, did = P.filter((q) => q.vv.best[id] != null).sort((a, b) => a.name.localeCompare(b.name, "de")), not = P.filter((q) => q.vv.best[id] == null).sort((a, b) => a.name.localeCompare(b.name, "de")), avg = did.length ? Math.round(did.reduce((s, q) => s + q.vv.best[id], 0) / did.length) : 0, on = OPENV === id;
+    return row(`<b>${esc(x.t || packName(id))}</b>`, `${x.d ? "Test am " + esc(LWV.date(x.d)) + " · " : ""}${DATA ? did.length + " von " + P.length + " haben den Test gemacht" + (did.length ? " · Ø " + avg + " %" : "") : "Ergebnisse werden geladen …"}`,
+      `<div class="row"><button class="btn sm" type="button" data-vo="${esc(id)}" aria-expanded="${on}">${on ? "Zuklappen" : "Ergebnisse"}</button><button class="btn sm del" type="button" data-un="vt:${esc(x.c ? "c:" + x.c : "p:" + x.p)}" data-t="${esc(x.t || "")}">Zurücknehmen</button></div>`)
+      + (on ? `<div class="vres">${did.map((q) => `<span>${esc(q.name)} ${pill(q.vv.best[id])}</span>`).join("")}${not.map((q) => `<span class="no">${esc(q.name)} · noch offen</span>`).join("") || (did.length ? "" : '<span class="no">Noch niemand angemeldet.</span>')}</div>` : ""); }).join("");
+  return `<div class="card full"><h2>📋 Aufgaben der ${esc(KL[code].name)}</h2><p class="dev" style="margin:0 0 4px">Das sieht die Klasse in ihrer Academy im Reiter „Aufgaben“.</p><div class="tcols">
+    <div><h3>🛰️ Vokabeln</h3>${V || '<p class="dev">Kein Auftrag. Öffne ein Thema im Vocab Voyager und tippe auf „An Klasse geben“.</p>'}<a class="btn sm" href="/demo/academy/vokabeln/?lg">Zum Vocab Voyager</a></div>
+    <div><h3>✍️ Schreiben</h3>${sw.map((x) => row(`<b>${esc(x.t || "Schreibauftrag")}</b>`, [x.ty, x.x ? "Abgabe beendet" : ""].filter(Boolean).map(esc).join(" · ") || "Schreibauftrag", `<a class="btn sm" href="/demo/schreibwerkstatt/#lehrer/${esc(x.c)}">Öffnen</a>`)).join("") || '<p class="dev">Kein Auftrag. Aufgaben mit dieser Klasse erscheinen automatisch.</p>'}<a class="btn sm" href="/demo/schreibwerkstatt/#lehrer">Zur Schreibwerkstatt</a></div>
+    <div><h3>💡 Ideen-Boards</h3>${ib.map((x) => row(`<b>${esc(x.t || "Ideen-Board")}</b>`, "Pinnwand der Klasse", `<div class="row"><a class="btn sm" href="/demo/ideen-board/#board/${esc(x.c)}">Öffnen</a><button class="btn sm del" type="button" data-un="ib:c:${esc(x.c)}" data-t="${esc(x.t || "")}">Zurücknehmen</button></div>`)).join("") || '<p class="dev">Kein Board freigegeben. Im Ideen-Board bei einem Board im Klassenordner auf „In Academy zeigen“ tippen.</p>'}<a class="btn sm" href="/demo/ideen-board/#lehrer">Zum Ideen-Board</a></div>
+  </div><p class="savest" id="taskst"></p></div>`;
+}
 function studentsCard(code) {
   if (ERR === "update") return `<div class="card full"><h2>👩‍🚀 Lernende & Fortschritt</h2><div class="err">Das Lerngalaxie-Apps-Script kennt die Academy-Anmeldung noch nicht. Sag Claude: <i>„Aktualisiere mein Lerngalaxie-Apps-Script für die Academies.“</i></div></div>`;
   if (ERR) return `<div class="card full"><h2>👩‍🚀 Lernende & Fortschritt</h2><div class="err">⚠️ ${esc(ERR)}</div><p><button class="btn" id="reload" type="button">🔄 Noch einmal versuchen</button></p></div>`;
@@ -260,7 +283,7 @@ function studentsCard(code) {
 function draw() {
   drawTabs();
   if (!CUR) { $("view").innerHTML = '<p class="empty">Noch keine Klassen-Academy angelegt. Sag Claude: „Leg eine Academy für die Klasse … an.“</p>'; return; }
-  $("view").innerHTML = `<div class="grid">${linkCard(CUR)}${studentsCard(CUR)}</div>`;
+  $("view").innerHTML = `<div class="grid">${linkCard(CUR)}${tasksCard(CUR)}${studentsCard(CUR)}</div>`;
   const url = linkOf(CUR);
   $("showQr").onclick = $("smallQr").onclick = () => { $("bigH").textContent = "🚀 Lerngalaxie Academy · " + KL[CUR].name; $("bigCode").innerHTML = LW.qr(url); $("bigUrl").textContent = url.replace(/^https?:\/\//, ""); $("big").hidden = false; };
   $("copy").onclick = async () => { try { await navigator.clipboard.writeText(url); $("copy").textContent = "✅ Kopiert"; } catch (e) { $("copy").textContent = url; } };
@@ -275,6 +298,11 @@ $("view").addEventListener("change", (e) => { const sel = e.target.closest("sele
   saveCfg(CUR, sorted(missionsOf(CUR).map(hrefKey).concat(sel.value))); });
 $("view").addEventListener("click", (e) => {
   const rm = e.target.closest("[data-rm]"); if (rm) { saveCfg(CUR, missionsOf(CUR).map(hrefKey).filter((h) => h !== rm.dataset.rm)); return; }
+  const vo = e.target.closest("[data-vo]"); if (vo) { OPENV = OPENV === vo.dataset.vo ? "" : vo.dataset.vo; draw(); return; }
+  const un = e.target.closest("[data-un]");
+  if (un) { const [kind, f, ...v] = un.dataset.un.split(":"), item = { [f]: v.join(":") }, code = CUR;
+    ask("Auftrag zurücknehmen?", `„${un.dataset.t}“ verschwindet aus der Academy der ${KL[code].name}. ${kind === "ib" ? "Das Board und seine Karten bleiben erhalten." : "Bisherige Testergebnisse bleiben erhalten."}`, async () => {
+      try { CFG = await LWV.unassign(kind, code, item); draw(); } catch (x) { $("taskst").className = "savest bad"; $("taskst").textContent = "⚠️ " + x.message; } }, "Zurücknehmen"); return; }
   const d = e.target.closest("[data-del]");
   if (d) { e.stopPropagation(); ask("Eintrag löschen?", `Die Sitzung von „${d.dataset.nm}“ (Name und Fortschritt) wird endgültig gelöscht.`, () => del({ ids: [d.dataset.del] })); return; }
   const th = e.target.closest("th[data-s]"); if (th) { const k = th.dataset.s; SORT = SORT.k === k ? { k, dir: -SORT.dir } : { k, dir: k === "name" ? 1 : -1 }; draw(); return; }
@@ -286,7 +314,7 @@ $("big").onclick = (e) => { if (e.target.id === "big") $("big").hidden = true; }
 
 /* Löschen immer mit Rückfrage */
 let onYes = null;
-function ask(h, p, fn) { $("dlgH").textContent = h; $("dlgP").textContent = p; onYes = fn; $("dlg").hidden = false; $("dlgNo").focus(); }
+function ask(h, p, fn, yes) { $("dlgYes").textContent = yes || "Löschen"; $("dlgH").textContent = h; $("dlgP").textContent = p; onYes = fn; $("dlg").hidden = false; $("dlgNo").focus(); }
 $("dlgNo").onclick = () => { $("dlg").hidden = true; onYes = null; };
 $("dlgYes").onclick = () => { $("dlg").hidden = true; const f = onYes; onYes = null; if (f) f(); };
 async function del(o) {

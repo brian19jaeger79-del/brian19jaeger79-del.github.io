@@ -337,6 +337,8 @@ body.beamer .beamexit:hover{background:rgba(58,11,63,.95)}
       <button class="btn" id="allOn">Alle aktivieren</button>
       <button class="btn" id="jokerReset">Joker zurücksetzen</button>
     </div>
+    <div class="row cloudrow"><button class="btn" id="cloudBtn" type="button">☁️ Klassenliste für alle Geräte</button><button class="btn" id="acaNames" type="button" hidden>🚀 Vornamen aus der Academy holen</button></div>
+    <p class="note" id="cloudSt" role="status"></p>
     <p class="note">Klick auf einen Namen streicht ihn raus (z. B. wenn jemand fehlt), nochmal klicken holt ihn zurück. Das × löscht ihn ganz.</p>
   </section>
   <section class="card" id="histCard">
@@ -386,6 +388,16 @@ body.beamer .beamexit:hover{background:rgba(58,11,63,.95)}
   </div>
 </details>
 </main></div>
+<dialog id="cloudDlg" aria-labelledby="cloudH"><form method="dialog"><h2 id="cloudH">☁️ Eine Klassenliste für alle Geräte</h2>
+<p>Deine Klassen stehen dann auf jedem Gerät bereit, das du als Lehrkraft entsperrt hast: hier im Automaten, in Talk Roulette, Word Fighters, der Statement-Wand und allen anderen Werkzeugen mit Klassenauswahl.</p>
+<p><b>Gespeichert werden nur Vornamen</b>, in deiner Google-Tabelle. Lesen können sie nur entsperrte Lehrkraft-Geräte. Bitte schau kurz drüber:</p>
+<div id="cloudPrev"></div><p id="cloudErr" class="cerr" role="alert"></p>
+<div class="row"><button class="btn p" id="cloudGo" type="button">Einschalten</button><button class="btn" value="x">Abbrechen</button></div></form></dialog>
+<style>.cloudrow{margin-top:10px}#cloudDlg{width:min(620px,94vw);max-height:88vh;border:0;border-radius:22px;padding:22px 24px;color:#1b2638;background:#fffdf8;box-shadow:0 30px 80px #0007}#cloudDlg::backdrop{background:#08102099}#cloudDlg h2{margin:0 0 8px;color:inherit}#cloudDlg p{margin:0 0 10px;font-size:15.5px;line-height:1.5}
+#cloudPrev{max-height:38vh;overflow:auto;margin:0 0 12px;padding:0 5px 4px}#cloudPrev h3{margin:10px 0 6px;font-size:16px;color:inherit}#cloudPrev label{display:grid;grid-template-columns:1fr auto 1fr;gap:8px;align-items:center;padding:3px 0;font-size:15px}#cloudPrev input{font:inherit;padding:6px 9px;border:1px solid #c9c0ae;border-radius:9px;width:100%;color:#1b2638;background:#fff}#cloudPrev .same{font-size:14.5px;color:#56617a;margin:2px 0 6px}#cloudDlg .cerr{color:#b3261e;font-weight:700}#cloudDlg .cerr:empty{display:none}</style>
+<script src="/demo/lib/tools-config.js"></script>
+<script src="/demo/academy/klassen.js?v=1"></script>
+<script src="/demo/lib/lw-verbund.js?v=1"></script>
 
 <script>
 {
@@ -404,9 +416,24 @@ if(!Array.isArray(st.tasksOff))st.tasksOff=[];
 if(!Array.isArray(st.roles))st.roles=DEF_ROLES.slice();
 st.groups.forEach(g=>{["off","out","hist","jokers"].forEach(k=>{if(!Array.isArray(g[k]))g[k]=[]});if(Array.isArray(g.teams)&&g.teams.length&&Array.isArray(g.teams[0]))g.teams=g.teams.map(t=>({title:null,members:t.map(n=>({n,r:""}))}))});
 {const eb=document.getElementById("extrasBox");if(st.exOpen===false)eb.open=false;eb.addEventListener("toggle",()=>{st.exOpen=eb.open;try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}});}
+/* ---------- Klassenliste für alle Geräte (Abgleich: /demo/lib/lw-verbund.js) ---------- */
+let cloudT=0,cloudBusy=false,cloudSig="";
+const cloudMsg=t=>{document.getElementById("cloudSt").textContent=t};
+const listSig=()=>JSON.stringify(st.groups.map(g=>[g.name,g.names]));
+function cloudSoon(){if(!window.LWV||!LWV.namesOn()||listSig()===cloudSig)return;clearTimeout(cloudT);cloudT=setTimeout(cloudSync,1200)}
+async function cloudSync(){
+  if(!window.LWV||!LWV.teacher())return;if(cloudBusy||spinning||dealing){clearTimeout(cloudT);cloudT=setTimeout(cloudSync,1500);return}
+  cloudBusy=true;const before=listSig();if(LWV.namesOn())cloudMsg("Klassenliste wird abgeglichen …");
+  try{const r=await LWV.namesSync(st);
+    if(r.changed){showStatic();render();showTeams()}cloudSig=before===listSig()||r.changed?listSig():"";save();
+    cloudMsg(LWV.namesOn()?"✅ Klassenliste auf allen deinen Geräten gleich · "+new Date().toLocaleTimeString("de-DE",{hour:"2-digit",minute:"2-digit"}):"Diese Liste liegt nur auf diesem Gerät.")}
+  catch(e){cloudMsg("⚠️ Abgleich nicht möglich: "+e.message+" Hier auf dem Gerät ist alles gespeichert.")}
+  finally{cloudBusy=false;cloudPaint()}
+}
+function cloudPaint(){const on=LWV.namesOn(),k=LWV.classOf(G().name);document.getElementById("cloudBtn").textContent=on?"🔄 Jetzt abgleichen":"☁️ Klassenliste für alle Geräte";document.getElementById("acaNames").hidden=!k}
 const abc=a=>a.sort((x,y)=>x.localeCompare(y,"de",{sensitivity:"base"}));
 st.groups.forEach(g=>{if(Array.isArray(g.names))abc(g.names)});
-const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}};
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}cloudSoon()};
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const $=id=>document.getElementById(id);
 const R1=$("reel"),R2=$("reel2"),cab=$("cab"),go=$("lever");
@@ -745,6 +772,34 @@ $("addForm").addEventListener("submit",e=>{
   $("newName").value.split(/[,;]/).map(s=>s.trim()).filter(Boolean).forEach(v=>{if(!g.names.includes(v))g.names.push(v);g.off=g.off.filter(x=>x!==v)});abc(g.names);
   $("newName").value="";render();$("newName").focus();
 });
+$("cloudBtn").addEventListener("click",async()=>{
+  if(LWV.namesOn())return cloudSync();
+  const L=st.groups.filter(g=>g.names.length&&!LWV.isSample(g.names));
+  $("cloudErr").textContent="";
+  $("cloudPrev").innerHTML=L.length?L.map((g,i)=>{const m=LWV.firstNames(g.names),ch=g.names.filter(n=>m[n]!==n),sm=g.names.filter(n=>m[n]===n);
+    return `<h3>${esc(g.name)}</h3>${sm.length?`<p class="same">${sm.map(esc).join(", ")}</p>`:""}${ch.map(n=>`<label><span>${esc(n)}</span><span>→</span><input data-g="${i}" data-n="${esc(n)}" value="${esc(m[n])}" maxlength="24" aria-label="Vorname für ${esc(n)}"></label>`).join("")}`}).join(""):'<p class="same">Hier sind noch keine eigenen Klassen angelegt. Beim Einschalten werden vorhandene Klassen von deinen anderen Geräten geholt.</p>';
+  $("cloudDlg").showModal();
+  $("cloudGo").onclick=async()=>{
+    const b=$("cloudGo"),maps=L.map(g=>{const m={};g.names.forEach(n=>m[n]=n);return m});
+    for(const x of $("cloudPrev").querySelectorAll("input")){const v=x.value.trim();if(!v){x.focus();$("cloudErr").textContent="Bitte jeden Vornamen ausfüllen.";return}maps[+x.dataset.g][x.dataset.n]=v}
+    for(let i=0;i<L.length;i++){const v=Object.values(maps[i]).map(x=>x.toLowerCase());if(new Set(v).size<v.length){$("cloudErr").textContent="In "+L[i].name+" kommt ein Vorname doppelt vor. Häng bitte den ersten Buchstaben des Nachnamens an, z. B. Lukas M.";return}}
+    b.disabled=true;b.textContent="Wird eingeschaltet …";
+    try{const rem=await LWV.namesPull();
+      L.forEach((g,i)=>{LWV.rename(g,maps[i]);const r=rem.find(x=>!x.x&&LWV.norm(x.n)===LWV.norm(g.name));if(r)(r.l||[]).forEach(n=>{if(!g.names.some(y=>y.toLowerCase()===n.toLowerCase()))g.names.push(n)});abc(g.names)});
+      LWV.namesEnable();$("cloudDlg").close();render();await cloudSync()}
+    catch(e){$("cloudErr").textContent="Das hat nicht geklappt: "+e.message}
+    finally{b.disabled=false;b.textContent="Einschalten"}
+  };
+});
+$("acaNames").addEventListener("click",async e=>{
+  const g=G(),k=LWV.classOf(g.name),b=e.currentTarget;if(!k)return;b.disabled=true;
+  try{const have=LWV.isSample(g.names)?[]:g.names,n=(await LWV.academyNames(k.code)).filter(x=>!have.some(y=>y.toLowerCase()===x.toLowerCase()));
+    if(!n.length)cloudMsg("In der Academy der "+k.name+" ist niemand angemeldet, der hier noch fehlt.");
+    else if(confirm(n.length+(n.length===1?" Vorname":" Vornamen")+" aus der Academy der "+k.name+" zur Klasse „"+g.name+"“ hinzufügen?\n\n"+n.join(", "))){if(LWV.isSample(g.names)){g.names=[];g.off=[];g.out=[];g.jokers=[]}g.names.push(...n);abc(g.names);showStatic();render();cloudMsg("✅ "+n.length+" Vornamen übernommen.")}}
+  catch(x){cloudMsg("⚠️ "+x.message)}finally{b.disabled=false}
+});
+$("gsel").addEventListener("change",()=>cloudPaint());
+if(window.LWV){cloudSig=LWV.namesOn()?"":listSig();cloudPaint();setTimeout(cloudSync,900);document.addEventListener("visibilitychange",()=>{if(!document.hidden&&LWV.namesOn())cloudSync()})}
 $("musBtn").addEventListener("click",()=>{if(mus.on){musStop();st.music=false}else{musStart();st.music=true}save()});
 if(st.music!==false){st.music=true;musStart();const go1=()=>{if(!st.music)return;if(!mus.on)musStart();else if(ac&&ac.state==="suspended")ac.resume()};["pointerdown","keydown","touchstart"].forEach(ev=>document.addEventListener(ev,go1,{once:true,capture:true}))}
 $("noRepeat").addEventListener("change",e=>{st.noRepeat=e.target.checked;render()});

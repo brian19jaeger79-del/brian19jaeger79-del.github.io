@@ -1144,6 +1144,8 @@ body.th-tafel:not(.ibHome):not(.th-farbe) #bgfx,.ibViewArt[data-t=tafel]{backgro
 <script src="/demo/lib/tools-config.js"></script>
 <script src="/demo/lib/qr.js"></script>
 <script src="/demo/lib/lw-kit.js?v=20261209"></script>
+<script src="/demo/academy/klassen.js?v=1"></script>
+<script src="/demo/lib/lw-verbund.js?v=1"></script>
 <script>
 {
 const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)],esc=LW.esc,S=LW.sfx,root=$("#root");
@@ -1390,6 +1392,24 @@ function startScreen(){
   $("#jb").onclick=go;$("#jc").onkeydown=e=>{if(e.key==="Enter")go();};
 }
 
+/* ================= Boards in der Klassen-Academy zeigen (Einstellung „ib-<Klasse>“, siehe /demo/lib/lw-verbund.js) =================
+   Nur für Boards in einem Ordner, dessen Name zu einer Klassen-Academy passt (z. B. „GG26“) – und nur, wenn die Lehrkraft es antippt. */
+let acaFresh=false;
+const acaOf=m=>window.LWV&&LWV.teacher()&&m.folder?LWV.classOf(m.folder):null;
+const acaOn=m=>LWV.classes().filter(k=>LWV.items("ib",k.code).some(x=>x.c===m.code));
+const acaBtn=m=>{const k=acaOf(m);if(!k)return "";const on=acaOn(m).some(x=>x.code===k.code);
+  return `<button class="cpb acab" data-aca="${m.code}" aria-pressed="${on}" title="${on?"Die "+esc(k.name)+" sieht dieses Board in ihrer Academy – antippen zum Zurücknehmen":"Board in der Academy der "+esc(k.name)+" im Reiter „Aufgaben“ zeigen"}">${on?"✓ In Academy "+esc(k.name):"🚀 In Academy zeigen"}</button>`;};
+async function acaToggle(b,folder){const m=LW.load(MINE,[]).find(x=>x.code===b.dataset.aca),k=m&&acaOf(m);if(!k)return;const on=b.getAttribute("aria-pressed")==="true";
+  if(on&&!confirm(`„${m.title}“ aus der Academy der ${k.name} nehmen?\n\nDas Board und alle Karten bleiben erhalten.`))return;
+  b.disabled=true;b.textContent="⏳ Moment …";
+  try{on?await LWV.unassign("ib",k.code,{c:m.code}):await LWV.assign("ib",k.code,{c:m.code,t:m.title,at:Date.now()});toast(on?"Aus der Academy genommen":"🚀 Die "+k.name+" sieht das Board jetzt in ihrer Academy");}
+  catch(e){toast("⚠️ "+e.message);}teacherHome(folder);}
+/* gelöschte oder in eine andere Klasse verschobene Boards aus der Academy nehmen */
+async function acaDrop(m,keep){if(!window.LWV||!LWV.teacher())return;for(const k of acaOn(m))if(k.code!==keep)try{await LWV.unassign("ib",k.code,{c:m.code});}catch(e){}}
+/* Lernende aus der Klassen-Academy: Vorname steht schon fest, Weg zurück in die Academy */
+const ACA_ME=(()=>{try{if(localStorage.getItem("lw-teacher"))return null;const k=localStorage.getItem("aca-klasse"),n=JSON.parse(localStorage.getItem("aca-me")||"null");return k&&n&&n.n&&n.k===k?n:null;}catch(e){return null;}})();
+if(ACA_ME)LW.save("pw-name",ACA_ME.n);
+
 /* ================= Lehrkraft-Übersicht ================= */
 const FOLD="pw-folders";
 const folders=()=>{let f=LW.load(FOLD,null);if(!f){f=[];LW.save(FOLD,f);}return f;};
@@ -1408,7 +1428,7 @@ function teacherHome(folder){
      <option value="az" ${smode==="az"?"selected":""}>A → Z</option><option value="za" ${smode==="za"?"selected":""}>Z → A</option><option value="new" ${smode==="new"?"selected":""}>Neueste zuerst</option><option value="old" ${smode==="old"?"selected":""}>Älteste zuerst</option><option value="own" ${smode==="own"?"selected":""}>✋ Eigene Reihenfolge</option></select></label>`:""}</div>
    ${inF.length>1?`<p class="bhint">Tipp: Boards am Griff ⠿ ziehen, um sie selbst zu ordnen.</p>`:""}
    ${inF.length?`<div class="blist" id="blist">${inF.map(m=>`<div class="bitem" data-bc="${m.code}">${inF.length>1?`<span class="bgrip" title="Ziehen zum Umsortieren">⠿</span>`:""}<a href="#board/${m.code}">📌 ${esc(m.title)}${m.pg>1?`<span class="pgtag" title="Mit anderen Boards als Seiten verknüpft">📑 Seite ${m.pgi||1}/${m.pg}</span>`:""}</a><small>${m.code} · ${new Date(m.at).toLocaleDateString("de-DE")}</small>
-     <select class="mv" data-mv="${m.code}" title="In anderen Ordner verschieben"><option value="__" selected disabled hidden>↪ Verschieben</option>${m.folder?`<option value="">📂 ohne Ordner</option>`:""}${fs.filter(f=>f!==m.folder).map(f=>`<option value="${esc(f)}">📁 ${esc(f)}</option>`).join("")}</select><button class="lnb" data-lnk="${m.code}" title="Mit einem anderen Board als Seite verknüpfen (Reiter oben im Board)">🔗 Verknüpfen</button><button class="cpb" data-cp="${m.code}" title="Board kopieren – z. B. in eine andere Klasse">⧉ Kopieren</button><button class="delb" data-del="${m.code}" title="Board endgültig löschen">🗑 Löschen</button></div>`).join("")}</div>`:`<p style="color:var(--mut)">${folder?"Noch keine Boards in diesem Ordner – leg unten eins an.":"Keine Boards ohne Ordner."}</p>`}</div>
+     <select class="mv" data-mv="${m.code}" title="In anderen Ordner verschieben"><option value="__" selected disabled hidden>↪ Verschieben</option>${m.folder?`<option value="">📂 ohne Ordner</option>`:""}${fs.filter(f=>f!==m.folder).map(f=>`<option value="${esc(f)}">📁 ${esc(f)}</option>`).join("")}</select>${acaBtn(m)}<button class="lnb" data-lnk="${m.code}" title="Mit einem anderen Board als Seite verknüpfen (Reiter oben im Board)">🔗 Verknüpfen</button><button class="cpb" data-cp="${m.code}" title="Board kopieren – z. B. in eine andere Klasse">⧉ Kopieren</button><button class="delb" data-del="${m.code}" title="Board endgültig löschen">🗑 Löschen</button></div>`).join("")}</div>`:`<p style="color:var(--mut)">${folder?"Noch keine Boards in diesem Ordner – leg unten eins an.":"Keine Boards ohne Ordner."}</p>`}</div>
   <div class="panel"><h2>✨ Neues Board${folder?" in "+esc(folder):""}</h2>
    <label style="font-weight:800">Titel</label><input id="nt" type="text" placeholder="z. B. Brainstorming: Social Media" style="width:100%;font:18px Inter;padding:10px 12px;border:2px solid var(--line);border-radius:12px">
    ${folder?"":`<label style="font-weight:800;display:block;margin-top:12px">Ordner</label><select id="nfo" style="font:16px Inter;padding:8px 10px;border-radius:10px;border:2px solid var(--line)"><option value="">📂 ohne Ordner</option>${fs.map(f=>`<option>${esc(f)}</option>`).join("")}</select>`}
@@ -1427,15 +1447,17 @@ function teacherHome(folder){
     const cfg={...(LW.load("pw-gast",0)?{noAI:true,check:false}:{}),title,desc:"",layout:lay,theme:th,...(th==="farbe"?{bg:nbg}:{}),lang,cols:[{id:rid("c"),title:""},{id:rid("c"),title:""},{id:rid("c"),title:""}],allowPost:true,showNames:true,likes:true,comments:true,locked:false,sort:"new"};
     try{const j=await LW.tools("create",{kind:"board",config:cfg});const l=LW.load(MINE,[]);l.unshift({code:j.code,secret:j.secret,title,at:Date.now(),folder:fo||undefined});LW.save(MINE,l.slice(0,200));mkb.classList.remove("busy");mkb.classList.add("done");mkb.querySelector(".lb").textContent="✅ Fertig – los geht's!";await new Promise(r=>setTimeout(r,650));S.pop&&S.pop();location.hash="board/"+j.code;}
     catch(e){mkb.disabled=false;mkb.classList.remove("busy");mkb.querySelector(".lb").textContent="📌 Board erstellen";$("#err").textContent="⚠️ "+(e.message==="setup"?"Das Ideen-Board braucht das Lerngalaxie-Script.":e.message);}};
-  $$("[data-mv]").forEach(sel=>sel.onchange=()=>{const l=LW.load(MINE,[]),m=l.find(x=>x.code===sel.dataset.mv);if(!m)return;m.folder=sel.value||undefined;LW.save(MINE,l);toast(sel.value?"📁 nach „"+sel.value+"“ verschoben":"📂 aus dem Ordner genommen");teacherHome(folder);});
+  $$("[data-mv]").forEach(sel=>sel.onchange=()=>{const l=LW.load(MINE,[]),m=l.find(x=>x.code===sel.dataset.mv);if(!m)return;m.folder=sel.value||undefined;LW.save(MINE,l);{const nk=acaOf(m);acaDrop(m,nk&&nk.code);}toast(sel.value?"📁 nach „"+sel.value+"“ verschoben":"📂 aus dem Ordner genommen");teacherHome(folder);});
   $$("[data-cp]").forEach(b=>b.onclick=()=>copyBoard(b.dataset.cp,folder));
+  $$("[data-aca]").forEach(b=>b.onclick=()=>acaToggle(b,folder));
+  if(folder&&window.LWV&&LWV.teacher()&&LWV.classOf(folder)&&!acaFresh){acaFresh=true;const s0=JSON.stringify(LWV.cfg());LWV.refresh().then(c=>{if(JSON.stringify(c)!==s0&&location.hash==="#lehrer/f/"+encodeURIComponent(folder)&&!document.activeElement.matches("input,select,textarea"))teacherHome(folder);}).catch(()=>{});}
   $$("[data-lnk]").forEach(b=>b.onclick=()=>linkFromList(b.dataset.lnk,folder));
   $$("[data-del]").forEach(b=>b.onclick=async()=>{const m=LW.load(MINE,[]).find(x=>x.code===b.dataset.del);if(!m||!confirm(`Board „${m.title}“ mit allen Karten dauerhaft löschen?\n\nDas lässt sich nicht rückgängig machen.`))return;
     const it=b.closest(".bitem");if(it)it.classList.add("deleting");$$(".bitem button,.bitem select",it||document).forEach(x=>x.disabled=true);
     b.innerHTML='<i class="spin"></i>Wird gelöscht …';
     try{const j=await LW.tools("list",{code:m.code,secret:m.secret}),pg=(Array.isArray(j.config.pages)?j.config.pages:[]).filter(p=>p.c!==m.code);
       for(const p of pg){const o=LW.load(MINE,[]).find(x=>x.code===p.c);if(o)try{await LW.tools("update",{code:o.code,secret:o.secret,config:{pages:pg.length>1?pg:[]}});}catch(e){}}}catch(e){}
-    try{await LW.tools("remove",{code:m.code,secret:m.secret,all:true});}catch(e){}LW.save(MINE,LW.load(MINE,[]).filter(x=>x.code!==m.code));
+    try{await LW.tools("remove",{code:m.code,secret:m.secret,all:true});}catch(e){}LW.save(MINE,LW.load(MINE,[]).filter(x=>x.code!==m.code));await acaDrop(m);
     if(it){b.textContent="✅ Gelöscht";it.classList.add("gone");await new Promise(r=>setTimeout(r,450));}toast(`🗑 „${m.title}“ gelöscht`);teacherHome(folder);});
   if($("#bsort"))$("#bsort").onchange=()=>{const o=LW.load("pw-bsort",{});o[fkey]=$("#bsort").value;LW.save("pw-bsort",o);if(o[fkey]==="own"&&!sown.length){const ow=LW.load("pw-border",{});ow[fkey]=inF.map(m=>m.code);LW.save("pw-border",ow);}teacherHome(folder);};
   boardDrag(fkey,folder);
@@ -1543,7 +1565,7 @@ async function openBoard(code,sub,anon,ro,opt){opt=opt||{};
   const mine=ro?null:LW.load(MINE,[]).find(x=>x.code===code);
   B={code,ro:!!ro,secret:mine?mine.secret:null,teacher:!!mine,cfg:null,es:[],own:new Set(LW.load("pw-own-"+code,[])),imgs:{},sig:"",link:null,zoom:1,sub:!!sub&&!mine,anon:!!anon&&!mine,localLang:LW.load("pw-wlang-"+code,null),ek:!mine&&!ro&&!sub&&opt.ek||"",tpl:!!opt.tpl,fb:!mine&&!!opt.fb,show:!mine&&!!sub&&!!opt.show,live:!mine&&!!sub&&!!opt.live,nocm:!!opt.nocm,leer:!!opt.leer,nolk:!mine&&!!opt.nolk,pro:!!opt.pro,tNames:!!opt.tNames,tLk:!!opt.tLk,rcols:new Set(!mine&&opt.rcols||[]),done:!!LW.load("pw-done-"+code,0)};
   try{await load(true);}catch(e){root.innerHTML=`<div class="home"><div class="panel"><h2>Hoppla</h2><p>${e.message==="Code nicht gefunden"?"Diesen Code gibt es nicht – bitte prüfen.":esc(e.message)}</p>${mine?`<a class="btn" href="#lehrer" style="display:inline-block;text-decoration:none">← Meine Boards</a>`:""}</div></div>`;return;}
-  if(B.teacher){const pg=pagesOf();markMine(pg||[],pg?[]:[B.code]);}
+  if(B.teacher){{const o=LW.load("nfd-board",{});o[B.code]=Date.now();LW.save("nfd-board",o);} /* „Neu für dich“ auf der Startseite: gesehen */const pg=pagesOf();markMine(pg||[],pg?[]:[B.code]);}
   if(!B.teacher&&!B.ro&&B.cfg.showNames&&!B.anon&&!LW.load("pw-name","")){askName(()=>render(true));}else render(true);
   poll=setInterval(()=>{if(!document.hidden&&!DRAG&&!EDITING&&!document.querySelector(".ov,.qrbig"))load().catch(()=>{});},B.teacher?3500:4500);
 }
@@ -1613,7 +1635,7 @@ function render(first){
   const visibleCount=allCards.length-hiddenCount;
   const keepX=$(".cols")?$(".cols").scrollLeft:0,cw=$(".canvasWrap"),keepC=cw?[cw.scrollLeft,cw.scrollTop]:null,keepY=scrollY;
   root.innerHTML=`${c.locked?'<div class="lockbar">🔒 Das Board ist gerade gesperrt – nur ansehen.</div>':""}
-  <div class="top">${B.teacher?`<a class="back" href="${(()=>{const m=LW.load(MINE,[]).find(x=>x.code===B.code);return m&&m.folder?"#lehrer/f/"+encodeURIComponent(m.folder):"#lehrer";})()}">← Meine Boards</a>`:`<span class="back brand"><img src="ideen-icon.png" alt="">Ideen-Board${B.tpl?" · ⧉ Vorlage":B.ro?" · 👀 nur ansehen":""}</span>`}<span class="sp"></span>
+  <div class="top">${B.teacher?`<a class="back" href="${(()=>{const m=LW.load(MINE,[]).find(x=>x.code===B.code);return m&&m.folder?"#lehrer/f/"+encodeURIComponent(m.folder):"#lehrer";})()}">← Meine Boards</a>`:`${ACA_ME?`<a class="back" href="/demo/academy/#write">← Academy</a>`:""}<span class="back brand"><img src="ideen-icon.png" alt="">Ideen-Board${B.tpl?" · ⧉ Vorlage":B.ro?" · 👀 nur ansehen":""}</span>`}<span class="sp"></span>
    <button class="codechip sharechip" id="share" title="Board teilen – QR-Codes und Links zeigen"><svg class="shic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/></svg>Board teilen</button>
    ${B.teacher&&(c.hide||hiddenCount>0)?`<button class="pill acc reveal-btn" id="rev" title="Alle Karten für die Klasse aufdecken">🎉 Alle aufdecken (${hiddenCount||allCards.length})</button>`:""}
    ${B.teacher&&(!c.hide||visibleCount>0)?`<button class="pill" id="covall" title="Alle Karten für die Klasse abdecken">🙈 Alle abdecken</button>`:""}

@@ -837,6 +837,8 @@ if(restoredAwards)save();else updateStats();
 
 document.getElementById('levelBtn').onclick=openProgress;document.getElementById('awardsBtn').onclick=openProgress;
 document.getElementById('backToTopics').onclick=()=>setLevel(level);
+/* Direktlink aus der Schreibwerkstatt: …/#thema=passive öffnet die Übungsauswahl zu diesem Thema */
+{const t=(location.hash.match(/^#thema=([a-z]+)$/)||[])[1];if(t&&document.querySelector('.mode[data-mode="'+t+'"]')){history.replaceState(null,'',location.pathname+location.search);setLevel(level);const wait=setInterval(()=>{if(document.querySelector('dialog[open]'))return;clearInterval(wait);showExercisePicker(t)},400)}}
 document.getElementById('heroCheat').onclick=e=>{const d=document.querySelector('#overviewDetails');if(d.hidden)document.querySelector('#viewOverview').click()};
 </script><dialog class="profileDialog" id="profileDialog" aria-labelledby="profileTitle">
 <form id="profileForm">

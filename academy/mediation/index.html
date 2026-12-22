@@ -1,0 +1,349 @@
+<!DOCTYPE html>
+<html lang="de">
+<head><script src="/warp-in.js?v=6"></script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Mediation Trainer · Lerngalaxie Academy</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght,SOFT@9..144,600;9..144,700,100&family=Nunito+Sans:opsz,wght@6..12,400;6..12,700;6..12,800;6..12,900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/academy/academy.css?v=1">
+<style>
+.paper{background:#fffdf8;border:1px solid var(--line);border-radius:18px;padding:20px 22px;font:17px/1.75 Georgia,"Times New Roman",serif;color:#1e2533;max-height:540px;overflow:auto}
+.paper .hd b{display:block;font:700 23px/1.25 var(--serif);color:var(--navy)}
+.paper .hd span{font:14px var(--f);color:var(--mut)}
+.paper p{margin:.8em 0 0}
+.brief{margin:14px 0 0;padding:14px 16px;border-radius:16px;background:#16284a;color:#fff}
+.brief b{color:#f2c58a}
+.brief dl{display:grid;grid-template-columns:auto 1fr;gap:4px 14px;margin:10px 0 0;font-size:15.5px}
+.brief dt{color:#f2c58a;font-weight:900}.brief dd{margin:0}
+.tcards{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:12px;margin-top:8px}
+.tcard{text-align:left;border:2px solid var(--line);border-radius:18px;background:#fff;padding:14px 16px;font:inherit;color:inherit;cursor:pointer}
+.tcard:hover{border-color:var(--bronze2)}
+.tcard b{display:block;color:var(--navy);font-weight:900;line-height:1.3}
+.tcard span{display:block;font-size:14.5px;color:var(--mut);margin-top:4px}
+.sent{cursor:pointer;border-radius:5px;padding:2px 1px;box-decoration-break:clone;-webkit-box-decoration-break:clone}
+.sent:hover{background:#fff3e0}
+.sent:focus-visible{outline:3px solid var(--bronze2);outline-offset:1px}
+.sent[aria-pressed=true]{background:#ffe19a}
+.checked .sent{cursor:help}
+.checked .hit{background:#bfe9d0}.checked .miss{background:#fff;box-shadow:inset 0 -3px 0 #2fa56c}.checked .wrong{background:#ffd3cd}
+.legend{display:flex;gap:8px 18px;flex-wrap:wrap;font-size:14.5px;font-weight:700;margin:10px 0}
+.legend i{display:inline-block;width:18px;height:14px;border-radius:4px;margin-right:6px;vertical-align:-2px}
+.why{min-height:3.2em}
+.qz .word{font:700 26px/1.3 var(--serif);color:var(--navy);background:#fffdf8;border:1px solid var(--line);border-radius:16px;padding:16px 18px;margin:10px 0}
+.qz .word small{display:block;font:16px/1.5 var(--f);color:var(--mut);margin-top:4px}
+.qz .ans{display:grid;gap:8px}
+.qz .ans button{border:2px solid var(--line);background:#fff;border-radius:14px;padding:12px 14px;font:700 16px/1.4 var(--f);cursor:pointer;color:var(--navy);text-align:left}
+.qz .ans button:hover:enabled{border-color:var(--bronze2)}
+.qz .ans button:disabled{cursor:default;opacity:1}
+.qz .ans button.r{border-color:#2fa56c;background:#e7f6ee}.qz .ans button.w{border-color:#e07a6d;background:#ffeceb}
+.qz .stat{display:flex;gap:14px;flex-wrap:wrap;font-weight:900;color:var(--navy)}
+.gl{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:10px}
+.gl div{background:#fff;border:1px solid var(--line);border-radius:14px;padding:10px 14px}
+.gl b{color:var(--navy)}.gl em{color:#5a6a85}
+.layout{white-space:pre-line;background:#fffdf8;border:1px solid var(--line);border-radius:14px;padding:12px 16px;font-size:16px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top"><a class="back" href="/academy/#abi" id="backLink">← Lerngalaxie Academy</a><span class="pill" id="left"></span></div>
+  <h1>🌉 Mediation <em>Trainer</em></h1>
+  <p class="lede">Ein deutscher Text, eine Person, die kein Deutsch kann, und du dazwischen. Hier übst du, das Wichtige auszuwählen, frei zu umschreiben und passend für deine Leserin oder deinen Leser zu schreiben.</p>
+
+  <section class="box" id="srcBox">
+    <h2>1 · Choose your text</h2>
+    <div class="chips" id="srcTabs">
+      <button class="chip" type="button" data-m="set" aria-pressed="true">📰 Fertige Übungen</button>
+      <button class="chip" type="button" data-m="gen" aria-pressed="false">✨ Neuen Text erstellen</button>
+      <button class="chip" type="button" data-m="own" aria-pressed="false">📋 Text aus dem Unterricht</button>
+    </div>
+    <div id="mSet"><div class="tcards" id="setList" style="margin-top:14px"></div></div>
+    <div id="mGen" hidden>
+      <label class="lab" for="topic">Thema</label>
+      <input type="text" id="topic" maxlength="140" placeholder="z. B. Tempolimit auf Autobahnen">
+      <div class="chips" id="ideas" style="margin-top:8px"></div>
+      <div class="grid2">
+        <div><label class="lab">Was schreibst du?</label><div class="chips" id="ttype"></div></div>
+        <div><label class="lab">Kurs</label><div class="chips" id="course"></div></div>
+      </div>
+      <div class="row" style="margin-top:16px"><button class="btn gold" id="gen" type="button">✨ Text erstellen</button><span class="muted small">kostet 1 Rückmeldung · ca. 30 Sekunden</span></div>
+    </div>
+    <div id="mOwn" hidden>
+      <label class="lab" for="ownTitle">Titel und Quelle (optional)</label>
+      <input type="text" id="ownTitle" maxlength="200" placeholder="z. B. Azubis dringend gesucht – Westfälische Nachrichten, 2026">
+      <label class="lab" for="ownText">Deutscher Text</label>
+      <textarea id="ownText" style="min-height:220px" placeholder="Text hier einfügen (Absätze mit Leerzeile trennen)"></textarea>
+      <label class="lab" for="ownTask">Aufgabe (mit Adressat und Textsorte)</label>
+      <textarea id="ownTask" style="min-height:90px" placeholder="z. B. Your Irish friend Aoife wants to do an apprenticeship in Germany. Write an e-mail in which you explain …"></textarea>
+      <div class="row" style="margin-top:14px"><button class="btn" id="useOwn" type="button">Text übernehmen</button></div>
+    </div>
+    <div id="srcMsg" role="status"></div>
+  </section>
+
+  <section id="main" hidden>
+    <div class="box">
+      <div class="row" style="justify-content:space-between"><h2 style="margin:0">📄 Your text</h2><div class="row"><button class="btn ghost" id="toggleText" type="button" style="padding:8px 14px">Text ein-/ausklappen</button><button class="btn ghost" id="changeText" type="button" style="padding:8px 14px">Anderer Text</button></div></div>
+      <div class="brief" id="brief"></div>
+      <div id="paperWrap" style="margin-top:12px"><div class="paper" id="paper"></div></div>
+    </div>
+    <div class="box"><h2>2 · Training stations</h2>
+      <p class="muted" style="margin-top:0">Am besten der Reihe nach. Du kannst aber auch direkt springen.</p>
+      <div class="grid2" id="stations"></div></div>
+    <section class="box" id="stage" hidden></section>
+  </section>
+</div>
+
+<script src="/lib/tools-config.js"></script>
+<script src="/lib/lw-kit.js"></script>
+<script src="/academy/academy.js?v=2"></script>
+<script>
+{
+const $ = (id) => document.getElementById(id), esc = ACA.esc;
+const paintLeft = () => { $("left").textContent = "🤖 Heute noch " + ACA.left("feedback") + " Rückmeldungen"; };
+paintLeft(); setInterval(paintLeft, 4000);
+if (/[?&]lg\b/.test(location.search)) { $("backLink").href = "/#englisch"; $("backLink").textContent = "← Mr. Jaeger's Lerngalaxie"; }
+
+/* ---------- Fertige Übungen (eigene Texte, Personen und Orte erfunden) ----------
+   s: Sätze [Text, 1 = wichtig für die Aufgabe / 0 = weglassen, Begründung]; "" trennt Absätze */
+const SETS = [
+  { id: "ausbildung", icon: "🔧", title: "Zwei Tage Schule, drei Tage Werkstatt", source: "Übungstext der Academy", type: "e-mail", level: "GK",
+    who: "Aoife (18), Freundin aus Irland", why: "Sie überlegt, ob eine Ausbildung in Deutschland etwas für sie wäre.",
+    task: "Your Irish friend Aoife is thinking about doing an apprenticeship in Germany. Write her an e-mail in which you explain how the dual system works and what its advantages and difficulties are.",
+    s: [["Montagmorgen, halb acht, es riecht nach Öl und Kaffee.", 0, "Stimmung am Textanfang. Für Aoifes Frage unwichtig."],
+      ["Mira Tenhagen, 19, zieht sich die Arbeitshandschuhe an und lacht.", 0, "Name und Szene der Beispielperson helfen Aoife nicht weiter."],
+      ["Sie macht eine duale Ausbildung: Drei Tage pro Woche arbeitet sie im Betrieb, an zwei Tagen besucht sie die Berufsschule.", 1, "Das ist der Kern des Systems. Genau das will Aoife wissen."], "",
+      ["Je nach Beruf dauert die Ausbildung zwischen zwei und dreieinhalb Jahren.", 1, "Die Dauer ist für ihre Entscheidung wichtig."],
+      ["Anders als Studierende verdienen Auszubildende vom ersten Tag an eigenes Geld, wenn auch anfangs nicht viel.", 1, "Ein klarer Vorteil mit einer kleinen Einschränkung."],
+      ["Miras Chef hat den Betrieb vor zwölf Jahren von seinem Vater übernommen.", 0, "Hintergrund zum Betrieb, hat mit dem System nichts zu tun."], "",
+      ["Am Ende steht eine Prüfung vor der Kammer, deren Abschluss in ganz Deutschland anerkannt ist.", 1, "Wichtig: Was hat man am Ende in der Hand?"],
+      ["Viele Betriebe übernehmen ihre Azubis danach, weil Fachkräfte fehlen.", 1, "Gute Jobaussichten sind ein starker Vorteil."],
+      ["In der Mittagspause gibt es bei Miras Kollegen meistens belegte Brötchen.", 0, "Nettes Detail, aber überflüssig."], "",
+      ["Schwierig wird es für Bewerberinnen und Bewerber aus dem Ausland vor allem in der Berufsschule, denn der Unterricht findet auf Deutsch statt.", 1, "Für Aoife vielleicht der wichtigste Punkt überhaupt."],
+      ["Deshalb verlangen die meisten Betriebe Deutschkenntnisse auf dem Niveau B1.", 1, "Eine konkrete Voraussetzung, die sie kennen muss."],
+      ["Mira selbst möchte später noch den Meister machen und irgendwann nach Kanada reisen.", 0, "Miras private Pläne sind für Aoife nicht wichtig."]] },
+  { id: "pfand", icon: "♻️", title: "25 Cent, die niemand liegen lässt", source: "Übungstext der Academy", type: "blog post", level: "GK",
+    who: "Leserinnen und Leser eines internationalen Schulblogs", why: "Sie sollen verstehen, wie das deutsche Pfandsystem funktioniert und was es bringt.",
+    task: "Your school runs an international blog about everyday ideas that help the environment. Write a blog post in which you explain the German deposit system for bottles and cans, and say what it achieves and what critics complain about.",
+    s: [["Wer an einem Samstag vor dem Supermarkt am Marktplatz steht, hört es klirren.", 0, "Szenischer Einstieg, enthält keine Information für den Blog."],
+      ["Wer in Deutschland eine Einwegflasche oder Dose kauft, zahlt 25 Cent Pfand zusätzlich zum Preis.", 1, "So funktioniert das System. Ohne diesen Satz geht es nicht."],
+      ["Bringt man die leere Flasche zurück, bekommt man das Geld wieder.", 1, "Der zweite Teil des Prinzips."],
+      ["Der Automat am Marktplatz ist blau und wurde erst im Frühjahr aufgestellt.", 0, "Ein örtliches Detail ohne Nutzen für die Leserschaft."], "",
+      ["Zurückgeben kann man die Flaschen in fast jedem Supermarkt, egal wo man sie gekauft hat.", 1, "Praktisch und für Leute aus anderen Ländern überraschend."],
+      ["Der Automat druckt einen Bon aus, den man an der Kasse einlöst.", 1, "Erklärt den Ablauf Schritt für Schritt."],
+      ["Rentner Heinz Overkamp bringt seine Flaschen immer mit dem Fahrrad.", 0, "Einzelperson, für den Blog egal."], "",
+      ["Der größte Teil der Flaschen und Dosen kommt auf diese Weise zurück und wird wiederverwertet.", 1, "Das ist die Wirkung, nach der die Aufgabe fragt."],
+      ["Auf Straßen und in Parks liegt seitdem deutlich weniger Müll.", 1, "Noch ein Ergebnis des Systems."],
+      ["Kritiker bemängeln, dass viele Menschen Pfandflaschen für besonders umweltfreundlich halten, obwohl Einwegflaschen nach einmaligem Gebrauch zerkleinert werden.", 1, "Die Aufgabe verlangt ausdrücklich die Kritik."],
+      ["Außerdem kostet der Betrieb der Automaten die Läden Platz und Geld.", 1, "Zweiter Kritikpunkt."],
+      ["Der Marktplatz selbst soll im kommenden Jahr neu gepflastert werden.", 0, "Hat mit dem Thema nichts zu tun."]] },
+  { id: "handy", icon: "📵", title: "Ein Schulhof ohne Bildschirme", source: "Übungstext der Academy", type: "formal letter", level: "LK",
+    who: "Ms Harding, Schulleiterin eurer Partnerschule in England", why: "Sie plant ein Handyverbot und möchte wissen, welche Erfahrungen eine deutsche Schule gemacht hat.",
+    task: "Ms Harding, the head teacher of your partner school in England, is planning a phone ban. She has asked your class for information. Write a formal letter in which you inform her about the experience of the German school described in the article: the rules, the results and the problems.",
+    s: [["Es ist laut geworden auf dem Schulhof der Gesamtschule am Lindenweg, und Schulleiterin Petra Voss findet das wunderbar.", 0, "Einstieg mit Stimmung. Der Name der Schulleiterin ist für den Brief entbehrlich."],
+      ["Seit einem Jahr müssen alle Handys von der ersten Stunde bis zum Unterrichtsschluss ausgeschaltet in der Tasche bleiben.", 1, "Die zentrale Regel. Danach fragt Ms Harding."],
+      ["Nur die Oberstufe darf ihre Geräte in einem eigenen Raum benutzen.", 1, "Eine wichtige Ausnahme von der Regel."], "",
+      ["Die Schule liegt am Stadtrand, direkt neben einem kleinen Wald.", 0, "Die Lage spielt für das Handyverbot keine Rolle."],
+      ["Laut einer Umfrage unter den Lehrkräften können sich viele Klassen seitdem besser konzentrieren.", 1, "Ein Ergebnis. Genau das ist gefragt."],
+      ["Auch Streit wegen heimlich aufgenommener Fotos und Videos kommt seltener vor.", 1, "Noch ein Ergebnis und ein gutes Argument."],
+      ["In der großen Pause wird wieder Tischtennis gespielt, die Schläger hat der Förderverein bezahlt.", 0, "Höchstens als kleines Beispiel. Wer bezahlt hat, ist unwichtig."], "",
+      ["Ganz ohne Probleme läuft es allerdings nicht: Einige Eltern beschwerten sich, weil sie ihre Kinder tagsüber nicht erreichen konnten.", 1, "Ein Problem, auf das sich Ms Harding vorbereiten kann."],
+      ["Die Schule richtete daraufhin ein Telefon im Sekretariat ein, das alle benutzen dürfen.", 1, "Die Lösung dazu. Für Ms Harding besonders nützlich."],
+      ["Zudem kostet das Kontrollieren die Lehrkräfte viel Zeit.", 1, "Ein weiteres Problem."],
+      ["Entscheidend sei gewesen, sagt Voss, dass die Schülervertretung die Regeln mit ausgearbeitet habe.", 1, "Ein wertvoller Rat für eine Schule, die das noch vorhat."],
+      ["Sie selbst telefoniert übrigens am liebsten noch mit dem Festnetz.", 0, "Eine private Bemerkung."]] },
+];
+
+/* ---------- Auswahl ---------- */
+const IDEAS = ["Tempolimit auf Autobahnen", "Ladenschluss am Sonntag", "Karneval im Betrieb", "Deutschlandticket", "Schützenfest auf dem Land", "Freiwilliges Soziales Jahr", "Mülltrennung im Alltag", "Vier-Tage-Woche im Handwerk"];
+const G = Object.assign({ type: "e-mail", course: "GK" }, LW.load("aca-md-form", {}));
+const chip = (id, opts, k) => { $(id).innerHTML = opts.map(([v, t]) => `<button class="chip" type="button" data-v="${v}" aria-pressed="${G[k] === v}">${t}</button>`).join("");
+  $(id).onclick = (e) => { const b = e.target.closest(".chip"); if (!b) return; G[k] = b.dataset.v; LW.save("aca-md-form", G); $(id).querySelectorAll(".chip").forEach((c) => c.setAttribute("aria-pressed", c === b)); LW.sfx.tap(); }; };
+chip("ttype", [["e-mail", "Personal e-mail"], ["formal letter", "Formal letter"], ["blog post", "Blog post"], ["article", "Article"]], "type");
+chip("course", [["GK", "Grundkurs"], ["LK", "Leistungskurs"]], "course");
+$("ideas").innerHTML = IDEAS.map((t) => `<button class="chip" type="button">${t}</button>`).join("");
+$("ideas").onclick = (e) => { const b = e.target.closest(".chip"); if (b) { $("topic").value = b.textContent; LW.sfx.tap(); } };
+$("srcTabs").onclick = (e) => { const b = e.target.closest(".chip"); if (!b) return; $("srcTabs").querySelectorAll(".chip").forEach((c) => c.setAttribute("aria-pressed", c === b)); [["mSet", "set"], ["mGen", "gen"], ["mOwn", "own"]].forEach(([i, m]) => { $(i).hidden = b.dataset.m !== m; }); };
+$("setList").innerHTML = SETS.map((x) => `<button class="tcard" type="button" data-id="${x.id}"><b>${x.icon} ${esc(x.title)}</b><span>${x.level === "LK" ? "Leistungskurs" : "Grundkurs"} · ${esc(x.type)}<br>für ${esc(x.who)}</span></button>`).join("");
+$("setList").onclick = (e) => { const b = e.target.closest(".tcard"); if (!b) return; const x = SETS.find((y) => y.id === b.dataset.id); LW.sfx.jingle(); setText(x); };
+
+let T = LW.load("aca-md-text", null);
+const plainText = (t) => { let o = "", neu = true; t.s.forEach((x) => { if (x === "") { o += "\n\n"; neu = true; } else { o += (neu ? "" : " ") + x[0]; neu = false; } }); return o; };
+$("gen").onclick = async () => {
+  const topic = $("topic").value.trim() || LW.pick(IDEAS), lk = G.course === "LK";
+  $("srcMsg").innerHTML = '<div class="loader"><div class="orb"></div><div><b>Dein Übungstext wird geschrieben …</b><br><span class="muted small">ca. 20–40 Sekunden</span></div></div>'; $("gen").disabled = true;
+  try {
+    const sys = "You are an experienced materials writer for English mediation tasks (Sprachmittlung, German → English) at a German Berufskolleg / gymnasiale Oberstufe (" + (lk ? "Leistungskurs" : "Grundkurs") + "). " +
+      "Write ONE ORIGINAL German newspaper-style text (" + (lk ? "about 330" : "about 250") + " words, never copy existing articles) about the topic, with some culture-specific German terms that need explaining abroad. " +
+      "Mix information that is relevant for the task with details that should be left out (atmosphere, names, side stories): roughly two thirds relevant. All people and places are fictional. Do not invent precise statistics about the real world. Use gender-neutral German where possible. " +
+      "Then write a mediation task in English for this text type: " + G.type + ". It names a concrete addressee without German and a clear purpose, and it asks for specific aspects only. " +
+      'Answer ONLY with JSON: {"title":"German headline","who":"addressee, in German, short","why":"purpose, in German, one sentence","task":"task in English, 2 sentences","s":[{"t":"one German sentence","r":1,"y":"short reason in German why it is relevant (r=1) or can be left out (r=0)","p":0}]} – one entry per sentence in text order, p=1 if a new paragraph starts with this sentence.';
+    const j = await ACA.ai(sys, "Topic: " + topic, 4000), s = [];
+    (Array.isArray(j.s) ? j.s : []).forEach((x) => { if (!x || !x.t) return; if (+x.p && s.length) s.push(""); s.push([String(x.t), +x.r ? 1 : 0, String(x.y || "")]); });
+    if (s.filter(Boolean).length < 5 || !j.task) throw new Error("Der Text ist unvollständig zurückgekommen. Bitte versuch es noch einmal.");
+    setText({ id: "gen", icon: "✨", title: j.title || topic, source: "Von der KI geschriebener Übungstext", type: G.type, level: G.course, who: j.who || "", why: j.why || "", task: j.task, s });
+    $("srcMsg").innerHTML = ""; LW.sfx.jingle();
+  } catch (e) { $("srcMsg").innerHTML = '<div class="err">⚠️ ' + esc(e.message) + "</div>"; LW.sfx.bad(); }
+  finally { $("gen").disabled = false; paintLeft(); }
+};
+$("useOwn").onclick = () => {
+  const text = $("ownText").value.trim(), task = $("ownTask").value.trim();
+  if (ACA.words(text) < 60) { $("srcMsg").innerHTML = '<div class="warn">Der Text ist zu kurz. Füge bitte den ganzen Text ein (mindestens etwa 60 Wörter).</div>'; return; }
+  if (ACA.words(task) < 6) { $("srcMsg").innerHTML = '<div class="warn">Bitte trag die Aufgabe ein: Für wen schreibst du, welche Textsorte und worum geht es?</div>'; return; }
+  const [title, ...src] = $("ownTitle").value.split(/\s+[–-]\s+/), s = [];
+  text.replace(/\r/g, "").split(/\n\s*\n/).forEach((p, i) => { if (i) s.push(""); (p.replace(/\s+/g, " ").trim().match(/.+?(?:[.!?…]+["“”»«)]*(?=\s+["„»(]?[A-ZÄÖÜ0-9])|$)/g) || [p]).forEach((x) => { if (x.trim()) s.push([x.trim(), null, ""]); }); });
+  setText({ id: "own", icon: "📋", title: title || "Dein Text", source: src.join(" – "), type: "", level: G.course, who: "", why: "", task, s });
+  $("srcMsg").innerHTML = "";
+};
+function setText(t) { T = t; LW.save("aca-md-text", t); $("stage").hidden = true; show(); scrollTo({ top: 0, behavior: "smooth" }); }
+function show() {
+  $("srcBox").hidden = !!T; $("main").hidden = !T; if (!T) return;
+  $("paper").innerHTML = `<div class="hd"><b>${esc(T.title)}</b><span>${esc(T.source || "")}</span></div>` + plainText(T).split(/\n\n+/).map((p) => `<p lang="de">${esc(p)}</p>`).join("");
+  $("brief").innerHTML = `<b>Task:</b> <span lang="en">${esc(T.task)}</span>` + (T.who ? `<dl><dt>Für wen?</dt><dd>${esc(T.who)}</dd><dt>Wozu?</dt><dd>${esc(T.why)}</dd></dl>` : "");
+  drawStations();
+}
+$("changeText").onclick = () => { if (!confirm("Einen anderen Text wählen? Dein Entwurf zu diesem Text wird gelöscht.")) return; try { localStorage.removeItem("aca-draft-md-full"); localStorage.removeItem("aca-draft-md-culture"); } catch (e) {} T = null; LW.save("aca-md-text", null); show(); scrollTo({ top: 0, behavior: "smooth" }); };
+$("toggleText").onclick = () => { $("paperWrap").hidden = !$("paperWrap").hidden; };
+
+/* ---------- Stationen ---------- */
+const DONE = LW.load("aca-md-done", {});
+const ST = [
+  { id: "tools", icon: "🧰", t: "Toolbox", s: "Regeln, Aufbau und Formulierungen", tint: "#e6efff" },
+  { id: "pick", icon: "🖍️", t: "Pick & Leave", s: "Markieren, was für die Aufgabe wichtig ist", tint: "#fff2c9" },
+  { id: "words", icon: "💬", t: "Say It Differently", s: "Deutsche Begriffe und falsche Freunde – Quiz", tint: "#ffe3e0" },
+  { id: "culture", icon: "🌍", t: "Explain It", s: "Einen typisch deutschen Begriff erklären", tint: "#dff5e8" },
+  { id: "full", icon: "📝", t: "Full Mediation", s: "Die ganze Aufgabe mit Notenpunkte-Einschätzung", tint: "#ece4ff" },
+];
+function drawStations() { $("stations").innerHTML = ST.map((s) => `<button class="station" type="button" data-id="${s.id}" style="--t:${s.tint}">${DONE[s.id] ? '<span class="done">✔ geschafft</span>' : ""}<big>${s.icon}</big><b>${s.t}</b><span>${s.s}</span></button>`).join(""); }
+$("stations").onclick = (e) => { const b = e.target.closest(".station"); if (!b) return; LW.sfx.pop(); openStation(b.dataset.id); };
+const done = (id) => { DONE[id] = 1; LW.save("aca-md-done", DONE); drawStations(); };
+
+const PHR = {
+  start: ["I've just read an article about … and thought of you.", "You asked me about …, so here is what I found out.", "I am writing to inform you about …", "According to the article, …", "The article deals with …"],
+  explain: ["This is a kind of …", "It is similar to … in your country.", "In Germany, … means that …", "There is no exact English word for it, but …", "… , which is a person/place/thing that …"],
+  link: ["What might be interesting for you is that …", "One advantage is that …", "On the other hand, …", "However, critics point out that …", "Another important point is …", "As a result, …"],
+  end: ["I hope this helps you.", "Let me know if you have any questions.", "Please do not hesitate to contact us if you need further information.", "What do you think about it?"],
+};
+const RULES = `<ul>
+<li><b>Nicht übersetzen, sondern vermitteln:</b> Gib den Inhalt mit eigenen Worten wieder. Niemand erwartet jeden Satz.</li>
+<li><b>Für wen?</b> Wer liest deinen Text, und was weiß diese Person schon über Deutschland? Danach richten sich Ton und Erklärungen.</li>
+<li><b>Wozu?</b> Nimm nur Informationen, nach denen die Aufgabe fragt. Namen, Beispiele und Stimmung kannst du meist weglassen.</li>
+<li><b>Erkläre, was man im Ausland nicht kennt:</b> zum Beispiel Berufsschule, Pfand oder Verein.</li>
+<li><b>Wort fehlt? Umschreiben!</b> Ein Oberbegriff mit Relativsatz hilft fast immer: <i>a place where …, a person who …, a thing you use to …</i></li>
+<li><b>Nichts dazuerfinden:</b> Deine Meinung und Zusatzwissen gehören nur hinein, wenn die Aufgabe danach fragt.</li>
+<li><b>Textsorte einhalten:</b> Anrede, Einstieg, Absätze und Schluss müssen passen. Anders als in der Analyse sind <i>I</i> und <i>you</i> hier erlaubt.</li></ul>`;
+
+/* Quiz: [Vorgabe, Zusatz, richtig, falsch, falsch, Merksatz] */
+const BANK = [
+  ["der Feierabend", "Umschreibe den Begriff.", "the time after work when you can relax", "the evening of a party", "a public holiday", "„Feier“ führt in die Irre: Gemeint ist einfach das Ende des Arbeitstags."],
+  ["die Berufsschule", "Umschreibe den Begriff.", "a school that apprentices attend while they are training in a company", "a high school for very good students", "a university for engineers", "„vocational school“ versteht nicht jeder. Eine kurze Erklärung hilft."],
+  ["das Pfand", "Umschreibe den Begriff.", "a small amount of money you get back when you return the bottle", "a pound of glass", "a tax on plastic", "Das passende Wort ist „deposit“."],
+  ["der Verein", "Umschreibe den Begriff.", "a local club that people join to do sports or a hobby together", "a union of workers in a factory", "an online community", "„club“ trifft es meistens. „union“ ist eine Gewerkschaft."],
+  ["der Hausmeister", "Umschreibe den Begriff.", "the person who looks after the building and repairs things", "the person who owns the house", "the best student in the house", "Auf Englisch: „caretaker“ (BE) oder „janitor“ (AE)."],
+  ["der Betriebsrat", "Umschreibe den Begriff.", "a group elected by the employees to represent their interests in the company", "the managers of a company", "advice on how to run a business", "Auf Englisch: „works council“."],
+  ["das Praktikum", "Umschreibe den Begriff.", "a few weeks of work experience in a company", "a practical exam", "a doctor's practice", "„work placement“ (BE) oder „internship“ (AE), nicht „practice“."],
+  ["ehrenamtlich", "Umschreibe den Begriff.", "doing work for others without being paid", "having a very important job", "being honest at work", "Auf Englisch: „voluntary“ oder „as a volunteer“."],
+  ["Ich bekomme eine Nachricht.", "Achtung, falscher Freund: Was passt?", "I get a message.", "I become a message.", "I overcome a message.", "„to become“ heißt „werden“."],
+  ["Er ist sehr sensibel.", "Achtung, falscher Freund: Was passt?", "He is very sensitive.", "He is very sensible.", "He is very sensational.", "„sensible“ heißt „vernünftig“."],
+  ["Das ist eventuell möglich.", "Achtung, falscher Freund: Was passt?", "That might be possible.", "That is eventually possible.", "That is finally possible.", "„eventually“ heißt „schließlich“."],
+  ["der Chef", "Achtung, falscher Freund: Was passt?", "the boss", "the chef", "the chief cook", "Ein „chef“ steht in der Küche."],
+  ["Die Firma will die Regeln kontrollieren.", "Achtung, falscher Freund: Was passt?", "The company wants to check whether the rules are followed.", "The company wants to control the rules.", "The company wants to steer the rules.", "„to control“ heißt eher „steuern, beherrschen“."],
+  ["die aktuelle Lage", "Achtung, falscher Freund: Was passt?", "the current situation", "the actual situation", "the acute situation", "„actual“ heißt „tatsächlich“."],
+  ["Azubis sind Mangelware.", "Gib den Sinn wieder.", "It is hard to find enough apprentices.", "Apprentices are missing goods.", "Apprentices are of poor quality.", "Bildhafte Sprache nie wörtlich übertragen."],
+  ["Das ist nicht mein Bier.", "Gib den Sinn wieder.", "That's none of my business.", "That is not my beer.", "I don't drink alcohol.", "Bei Redewendungen zählt die Bedeutung."],
+  ["Die Schule drückt ein Auge zu.", "Gib den Sinn wieder.", "The school decides not to be strict about it.", "The school closes an eye.", "The school is looking for a solution.", "Auf Englisch gibt es auch „to turn a blind eye“."],
+  ["Der Betrieb stellt neue Leute ein.", "Gib den Sinn wieder.", "The company is hiring new people.", "The company is putting new people in.", "The company is stopping new people.", "„einstellen“ heißt je nach Satz „hire“, „adjust“ oder „stop“."],
+  ["Man muss sich rechtzeitig anmelden.", "Gib den Sinn wieder.", "You have to register in time.", "One must announce himself right-timely.", "You mustn't register on time.", "„you mustn't“ heißt „du darfst nicht“."],
+  ["Seit zwei Jahren gilt die Regel.", "Gib den Sinn wieder.", "The rule has been in place for two years.", "The rule is valid since two years.", "The rule was made since two years.", "Dauer bis heute: Present Perfect mit „for“."],
+];
+const TERMS = ["Berufsschule", "Meister", "Schützenfest", "Karneval", "Pfand", "Kaffee und Kuchen", "Abitur", "Verein", "Spargelzeit", "Sonntagsruhe"];
+
+function openStation(id) {
+  const st = $("stage"); st.hidden = false; const s = ST.find((x) => x.id === id);
+  st.innerHTML = `<div class="row" style="justify-content:space-between"><h2 style="margin:0">${s.icon} ${s.t}</h2><button class="btn ghost" id="closeSt" type="button" style="padding:8px 14px">✕ schließen</button></div><div id="stBody" style="margin-top:10px"></div>`;
+  $("closeSt").onclick = () => { st.hidden = true; $("stations").scrollIntoView({ behavior: "smooth" }); };
+  const body = $("stBody");
+  if (id === "tools") {
+    const ph = (t, l) => `<p class="small muted" style="margin:12px 0 0">${t}</p><div class="phrases">${l.map((p) => `<button type="button">${esc(p)}</button>`).join("")}</div>`;
+    body.innerHTML = "<h3>📏 Die Regeln</h3>" + RULES + `<h3 style="margin-top:16px">✉️ Aufbau</h3><div class="gl"><div><b>Personal e-mail</b><br>Hi Aoife, … · Bezug zur Person · Informationen in Absätzen · persönlicher Schluss · Best wishes / Take care</div><div><b>Formal letter</b><br>Dear Ms Harding, … · Grund des Schreibens · sachliche Absätze, keine Kurzformen · Angebot für Rückfragen · Yours sincerely</div><div><b>Blog post / article</b><br>Überschrift · Einstieg, der neugierig macht · klare Absätze · kurzer Schlussgedanke</div></div><h3 style="margin-top:16px">🧰 Formulierungen (antippen = kopieren)</h3>` +
+      ph("Einstieg", PHR.start) + ph("Begriffe erklären", PHR.explain) + ph("Verbinden", PHR.link) + ph("Schluss", PHR.end);
+    body.querySelectorAll(".phrases button").forEach((b) => b.onclick = async () => { const t = b.textContent; try { await navigator.clipboard.writeText(t); b.textContent = "✅ kopiert"; setTimeout(() => { b.textContent = t; }, 1200); } catch (e) {} });
+    done("tools");
+  }
+  if (id === "pick") pick(body);
+  if (id === "words") words(body);
+  if (id === "culture") {
+    body.innerHTML = `<p class="muted" style="margin-top:0">Such dir einen Begriff aus und erkläre ihn jemandem, der noch nie in Deutschland war.</p><div class="chips" id="terms">${TERMS.map((t) => `<button class="chip" type="button" aria-pressed="false">${t}</button>`).join("")}</div><div id="cw"></div>`;
+    $("terms").onclick = (e) => { const b = e.target.closest(".chip"); if (!b) return; $("terms").querySelectorAll(".chip").forEach((c) => c.setAttribute("aria-pressed", c === b)); LW.sfx.tap(); const t = b.textContent;
+      ACA.writer($("cw"), { key: "md-culture", minWords: 25, pronounCheck: false, task: `Explain the German term <b>“${esc(t)}”</b> in 2–4 sentences to someone who has never been to Germany.`,
+        hint: "<ol><li>Oberbegriff: Was ist es? <i>a kind of …, a place where …</i></li><li>Das Besondere: Wer macht das, wann, warum?</li><li>Vergleich: Kennt deine Leserin oder dein Leser etwas Ähnliches?</li></ol>",
+        phrases: PHR.explain, placeholder: "It is a kind of …", role: NOANALYSIS + "The student explains ONE culture-specific German term to a person abroad.",
+        criteria: ["Correct: the explanation is factually right", "Clear: understandable without any knowledge of Germany, general term plus specific features", "Paraphrase: own words, no word-for-word translation, German word not simply repeated", "Language accuracy"],
+        model: "a natural 2-sentence model explanation of this term", context: () => "TERM: " + t, onDone: () => done("culture") }); };
+  }
+  if (id === "full") ACA.writer(body, {
+    key: "md-full", minWords: T.level === "LK" ? 220 : 160, grade: true, pronounCheck: false, task: esc(T.task),
+    hint: "<ol><li>Unterstreiche in der Aufgabe: Wer liest? Welche Textsorte? Welche Aspekte?</li><li>Markiere im Text nur, was dazu passt (Station „Pick & Leave“).</li><li>Notiere Stichworte auf Englisch und leg den deutschen Text dann weg.</li><li>Schreib frei nach deinen Stichworten.</li></ol>",
+    checklist: ["Anrede, Einstieg und Schluss passen zur Textsorte", "alle verlangten Aspekte sind drin", "Nebensachen, Namen und Beispiele weggelassen", "deutsche Besonderheiten kurz erklärt", "keine wörtliche Übersetzung", "nichts dazuerfunden", "Ton passt zur Person"],
+    phrases: PHR.start.concat(PHR.explain, PHR.link, PHR.end), placeholder: T.type === "formal letter" ? "Dear …," : "Hi …,",
+    role: NOANALYSIS + "You assess a COMPLETE mediation (Sprachmittlung) from German into English. Compare the student text carefully with the German source text in MATERIAL and with the task. Point out missing relevant information, unnecessary details, invented information and word-for-word translation.",
+    criteria: ["Task and purpose: covers the aspects the task asks for", "Selection: relevant information only, factually correct, nothing invented", "Addressee: tone, register and explanations of culture-specific terms suit the reader", "Text type: typical layout and structure, logical paragraphs", "Mediation, not translation: own words, successful paraphrasing", "Language: accuracy, range, linking words"],
+    context: () => "GERMAN SOURCE TEXT: " + T.title + "\n" + plainText(T).slice(0, 7000) + (T.who ? "\n\nADDRESSEE: " + T.who + "\nPURPOSE: " + T.why : ""), onDone: () => done("full"),
+  });
+  st.scrollIntoView({ behavior: "smooth", block: "start" });
+}
+const NOANALYSIS = "IMPORTANT: This is a MEDIATION exercise, NOT a text analysis. Ignore the house rules about analyses (thesis, PEEL, quotations with line references, no I/we/you): in a mediation first and second person are fine and quotations are not needed. ";
+
+/* ---------- Pick & Leave ---------- */
+async function pick(body) {
+  if (T.s.some((x) => x && x[1] == null)) {
+    body.innerHTML = '<p>Bei deinem eigenen Text muss die KI zuerst prüfen, welche Sätze zur Aufgabe passen.</p><div class="row"><button class="btn gold" id="cls" type="button">🤖 Text vorbereiten</button><span class="muted small">kostet 1 Rückmeldung</span></div><div id="clsMsg" role="status"></div>';
+    $("cls").onclick = async () => { const L = T.s.filter(Boolean); $("cls").disabled = true; $("clsMsg").innerHTML = '<div class="loader"><div class="orb"></div><div><b>Der Text wird vorbereitet …</b></div></div>';
+      try { const j = await ACA.ai("You prepare a mediation exercise (German → English). Decide for every numbered German sentence whether its information is relevant for the task (r=1) or can be left out (r=0), with a short reason in German (max 15 words). " + 'Answer ONLY with JSON: {"r":[{"n":1,"r":1,"y":"…"}]} with one entry per sentence.', "TASK: " + T.task + "\n\nSENTENCES:\n" + L.map((x, i) => (i + 1) + ". " + x[0]).join("\n").slice(0, 9000), 3000);
+        (j.r || []).forEach((x) => { const y = L[+x.n - 1]; if (y) { y[1] = +x.r ? 1 : 0; y[2] = String(x.y || ""); } }); if (L.some((x) => x[1] == null)) { L.forEach((x) => { x[1] = null; }); throw new Error("Die Prüfung war unvollständig. Bitte versuch es noch einmal."); }
+        LW.save("aca-md-text", T); pick(body); } catch (e) { $("clsMsg").innerHTML = '<div class="err">⚠️ ' + esc(e.message) + "</div>"; $("cls").disabled = false; } finally { paintLeft(); } };
+    return;
+  }
+  let i = -1, h = "<p>"; T.s.forEach((x) => { if (x === "") h += "</p><p>"; else { i++; h += `<span class="sent" role="button" tabindex="0" aria-pressed="false" data-i="${i}" lang="de">${esc(x[0])}</span> `; } });
+  body.innerHTML = `<p style="margin-top:0">Tippe alle Sätze an, die du für die Aufgabe <b>brauchst</b>. Den Rest lässt du liegen.</p><div class="tip"><b>Task:</b> <span lang="en">${esc(T.task)}</span></div><div class="paper" id="pk">${h}</p></div><div class="row" style="margin-top:12px"><button class="btn gold" id="pkGo" type="button">Auswahl prüfen</button><span class="muted small" id="pkN"></span></div><div id="pkOut" role="status"></div>`;
+  const L = T.s.filter(Boolean), P = $("pk"), S = [...P.querySelectorAll(".sent")]; let checked = false;
+  const cnt = () => { const n = S.filter((x) => x.getAttribute("aria-pressed") === "true").length; $("pkN").textContent = n + (n === 1 ? " Satz" : " Sätze") + " ausgewählt"; }; cnt();
+  const hit = (e) => { const s = e.target.closest(".sent"); if (!s) return; if (checked) { const x = L[+s.dataset.i]; $("pkWhy").innerHTML = `<b>${x[1] ? "Wichtig" : "Kann weg"}:</b> ${esc(x[2] || "")}`; return; } s.setAttribute("aria-pressed", s.getAttribute("aria-pressed") !== "true"); LW.sfx.tap(); cnt(); };
+  P.onclick = hit; P.onkeydown = (e) => { if ((e.key === "Enter" || e.key === " ") && e.target.closest(".sent")) { e.preventDefault(); hit(e); } };
+  $("pkGo").onclick = () => {
+    if (checked) return pick(body);
+    if (!S.some((x) => x.getAttribute("aria-pressed") === "true")) { $("pkOut").innerHTML = '<div class="warn">Wähle erst ein paar Sätze aus.</div>'; return; }
+    checked = true; P.classList.add("checked"); let ok = 0, miss = 0, wrong = 0;
+    S.forEach((s, k) => { const on = s.getAttribute("aria-pressed") === "true", r = !!L[k][1]; if (on === r) ok++; s.classList.add(on && r ? "hit" : !on && r ? "miss" : on ? "wrong" : "ok0"); if (!on && r) miss++; if (on && !r) wrong++; });
+    const p = Math.round(100 * ok / L.length);
+    $("pkOut").innerHTML = `<div class="${p >= 80 ? "ok" : "tip"}"><b>${ok} von ${L.length} Sätzen richtig eingeschätzt.</b> ${miss ? miss + (miss === 1 ? " wichtiger Satz fehlt. " : " wichtige Sätze fehlen. ") : ""}${wrong ? wrong + (wrong === 1 ? " Satz brauchst du nicht." : " Sätze brauchst du nicht.") : ""}${!miss && !wrong ? "Perfekte Auswahl!" : ""}</div><div class="legend"><span><i style="background:#bfe9d0"></i>richtig gewählt</span><span><i style="box-shadow:inset 0 -3px 0 #2fa56c"></i>hätte dazugehört</span><span><i style="background:#ffd3cd"></i>kann weg</span></div><div class="tip why" id="pkWhy">Tippe einen Satz an. Dann siehst du, warum er wichtig ist oder nicht.</div>`;
+    $("pkGo").textContent = "Noch einmal"; p >= 80 ? LW.sfx.fanfare() : LW.sfx.good(); if (p >= 70) done("pick");
+  };
+}
+
+/* ---------- Say It Differently (ohne KI, unbegrenzt) ---------- */
+function words(body) {
+  const S = LW.load("aca-md-quiz", { right: 0, total: 0 }); let bag = [], streak = 0;
+  body.innerHTML = '<div class="qz"><div class="stat" id="qSt"></div><div id="qB"></div></div>';
+  const stat = () => { $("qSt").innerHTML = `<span>✅ ${S.right} von ${S.total} richtig</span><span>🔥 ${streak} in Folge</span>`; };
+  const next = () => {
+    if (!bag.length) bag = LW.shuffle(BANK); const q = bag.pop(), o = LW.shuffle([q[2], q[3], q[4]]); stat();
+    $("qB").innerHTML = `<div class="word" lang="de">${esc(q[0])}<small>${esc(q[1])}</small></div><div class="ans">${o.map((x) => `<button type="button" lang="en">${esc(x)}</button>`).join("")}</div><div id="qO" role="status"></div>`;
+    const B = [...$("qB").querySelectorAll(".ans button")];
+    B.forEach((b, k) => b.onclick = () => { const ok = o[k] === q[2]; B.forEach((x, m) => { x.disabled = true; if (o[m] === q[2]) x.classList.add("r"); }); if (!ok) b.classList.add("w");
+      S.total++; if (ok) { S.right++; streak++; } else streak = 0; LW.save("aca-md-quiz", S); stat(); ok ? (streak % 5 === 0 ? LW.sfx.fanfare() : LW.sfx.good()) : LW.sfx.bad(); if (S.right >= 10) done("words");
+      $("qO").innerHTML = `<div class="${ok ? "ok" : "tip"}">${ok ? "<b>Genau!</b> " : "<b>Merk dir:</b> "}${esc(q[5])}</div><button class="btn" type="button" id="qN">Weiter</button>`; $("qN").onclick = next; $("qN").focus({ preventScroll: true }); });
+  };
+  next();
+}
+
+show();
+LW.help("Mediation Trainer – so geht’s", "Sprachmittlung Schritt für Schritt", LW.steps([
+  ["Text wählen", "Nimm eine fertige Übung, lass dir einen Text schreiben oder füge einen aus dem Unterricht ein."],
+  ["Auswählen", "Markiere, was für die Aufgabe wichtig ist, und lass den Rest weg."],
+  ["Umschreiben", "Übe Begriffe, falsche Freunde und Redewendungen (ohne Limit)."],
+  ["Schreiben", "Schreib die ganze Mediation und hol dir eine Rückmeldung mit Notenpunkte-Einschätzung."],
+]) + "<p class='small'>Pro Gerät gibt es täglich " + ACA.LIMITS.feedback + " KI-Rückmeldungen (für alle Trainer zusammen). Deine Entwürfe werden auf diesem Gerät gespeichert.</p>", true);
+}
+</script>
+</body>
+</html>
