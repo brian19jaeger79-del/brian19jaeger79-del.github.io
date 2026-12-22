@@ -1,5 +1,7 @@
 /* Lerngalaxie Academy – gemeinsamer Rahmen der Arcade-Spiele: Start, Pause, Ende, Ton, Punkte, Chips, Klassen-Sperre.
    ArcadeGame({ id, title, how, chips: Punkte pro Chip, reset(), step(dt), draw(ctx,w,h), down(), up(), song: [Töne], tempo })
+   Für die Pixel-Spiele (pixel.js) zusätzlich: FX {name: f(t,tone,noise)}, beat(n,zeit,schritt,tone,noise) statt song,
+   after(dt) läuft nach dem Rundenende weiter (Explosionen), endTitle() = eigene Überschrift, endDelay in ms.
    Rückgabe: { over(), pop(t), fx(name), get playing } – Zeichenfläche ist immer 600 Einheiten hoch (hochkant: 600 breit). */
 window.ArcadeGame = function (G) {
   "use strict";
@@ -13,11 +15,15 @@ window.ArcadeGame = function (G) {
   var ac = null, bus, on = (function () { try { return localStorage.getItem("lw-sfx") !== "0"; } catch (e) { return true; } })(), nextT = 0, ni = 0;
   function audio() { try { if (!ac) { ac = new (window.AudioContext || window.webkitAudioContext)(); bus = ac.createGain(); bus.connect(ac.destination); } bus.gain.value = on ? 1 : 0; if (ac.state === "suspended") ac.resume(); } catch (e) {} }
   function tone(f, at, d, v, ty, to) { if (!ac) return; var o = ac.createOscillator(), g = ac.createGain(); o.type = ty || "sine"; o.frequency.setValueAtTime(f, at); if (to) o.frequency.exponentialRampToValueAtTime(to, at + d); g.gain.setValueAtTime(.0001, at); g.gain.linearRampToValueAtTime(v, at + .012); g.gain.exponentialRampToValueAtTime(.0001, at + d); o.connect(g); g.connect(bus); o.start(at); o.stop(at + d + .03); }
+  var nb = null; /* Rauschen für Explosionen und Schlagzeug */
+  function noise(at, d, v, f, to) { if (!ac) return; if (!nb) { nb = ac.createBuffer(1, ac.sampleRate, ac.sampleRate); var q = nb.getChannelData(0); for (var i = 0; i < q.length; i++) q[i] = Math.random() * 2 - 1; }
+    var s = ac.createBufferSource(), l = ac.createBiquadFilter(), g = ac.createGain(); s.buffer = nb; s.loop = true; l.type = "lowpass"; l.frequency.setValueAtTime(f || 4000, at); if (to) l.frequency.exponentialRampToValueAtTime(to, at + d);
+    g.gain.setValueAtTime(v, at); g.gain.exponentialRampToValueAtTime(.0001, at + d); s.connect(l); l.connect(g); g.connect(bus); s.start(at, Math.random() * .5); s.stop(at + d + .02); }
   var FX = { star: function (t) { tone(988, t, .12, .07, "triangle"); tone(1480, t + .06, .18, .06, "triangle"); }, swap: function (t) { tone(420, t, .12, .06, "sine", 700); }, close: function (t) { tone(784, t, .1, .08, "triangle"); tone(1175, t + .07, .2, .08, "triangle"); },
     shield: function (t) { [523, 659, 988].forEach(function (f, i) { tone(f, t + i * .07, .3, .07); }); }, bump: function (t) { tone(300, t, .35, .14, "triangle", 90); }, over: function (t) { [523, 440, 349, 262].forEach(function (f, i) { tone(f, t + i * .13, .35, .09, "triangle"); }); } };
-  function fx(n) { if (ac && on) FX[n](ac.currentTime); }
+  function fx(n) { if (ac && on) ((G.FX || {})[n] || FX[n])(ac.currentTime, tone, noise); }
   function music() { if (!ac || mode !== "play") return; var st = 60 / G.tempo / 2; if (nextT < ac.currentTime) nextT = ac.currentTime + .05;
-    while (nextT < ac.currentTime + .25) { var n = G.song[ni % G.song.length]; if (n) tone(n, nextT, st * 1.9, .028, "triangle"); if (ni % 8 === 0) tone((G.bass || [131])[(ni / 8 | 0) % (G.bass || [131]).length], nextT, st * 6, .05); nextT += st; ni++; } }
+    while (nextT < ac.currentTime + .25) { if (G.beat) { G.beat(ni, nextT, st, tone, noise); nextT += st; ni++; continue; } var n = G.song[ni % G.song.length]; if (n) tone(n, nextT, st * 1.9, .028, "triangle"); if (ni % 8 === 0) tone((G.bass || [131])[(ni / 8 | 0) % (G.bass || [131]).length], nextT, st * 6, .05); nextT += st; ni++; } }
   function sndLabel() { $("snd").textContent = on ? "🔊" : "🔇"; $("snd").setAttribute("aria-label", on ? "Ton ausschalten" : "Ton einschalten"); }
   $("snd").onclick = function () { on = !on; try { localStorage.setItem("lw-sfx", on ? "1" : "0"); } catch (e) {} audio(); sndLabel(); this.blur(); }; sndLabel();
 
@@ -35,7 +41,7 @@ window.ArcadeGame = function (G) {
   function over() { if (mode !== "play") return; mode = "end"; fx("over"); score = Math.floor(score);
     var r = A.finish(G.id, score, Math.min(12, Math.floor(score / G.chips)));
     setTimeout(function () { if (mode !== "end") return;
-      show("<p style=\"margin:0;font-weight:700\">" + (r.record && score ? "🏆 Neuer Rekord!" : "Runde vorbei") + '</p><div class="big">' + score + '</div><div class="nums"><div><b>+' + r.chips + '</b>Arcade-Chips</div><div><b>' + r.best + '</b>Rekord</div></div>' + (r.left ? "" : "<p>Für heute hast du alle Chips gesammelt. Spielen kannst du trotzdem weiter.</p>") + '<button class="go" type="button" id="go">Noch einmal</button>' + back); $("go").onclick = start; }, 750); }
+      show("<p style=\"margin:0;font-weight:700\">" + (r.record && score ? "🏆 Neuer Rekord!" : (G.endTitle && G.endTitle()) || "Runde vorbei") + '</p><div class="big">' + score + '</div><div class="nums"><div><b>+' + r.chips + '</b>Arcade-Chips</div><div><b>' + r.best + '</b>Rekord</div></div>' + (r.left ? "" : "<p>Für heute hast du alle Chips gesammelt. Spielen kannst du trotzdem weiter.</p>") + '<button class="go" type="button" id="go">Noch einmal</button>' + back); $("go").onclick = start; }, G.endDelay || 750); }
 
   /* ---------- Steuerung: Finger, Maus oder Leertaste ---------- */
   cv.addEventListener("pointerdown", function (e) { e.preventDefault(); if (mode === "play") G.down(); });
@@ -46,7 +52,7 @@ window.ArcadeGame = function (G) {
   D.addEventListener("visibilitychange", function () { if (D.hidden) pause(); });
 
   var pops = [];
-  function tick(dt) { if (mode === "play") G.step(dt); pops = pops.filter(function (p) { p.t -= dt; p.y -= 40 * dt; return p.t > 0; }); }
+  function tick(dt) { if (mode === "play") G.step(dt); else if (mode === "end" && G.after) G.after(dt); pops = pops.filter(function (p) { p.t -= dt; p.y -= 40 * dt; return p.t > 0; }); }
   function paint() { x.setTransform(k, 0, 0, k, 0, 0); G.draw(x, W, H, mode);
     x.textAlign = "center"; x.font = "700 24px Space,sans-serif"; pops.forEach(function (p) { x.globalAlpha = Math.min(1, p.t * 2); x.fillStyle = p.c || "#b55824"; x.fillText(p.s, p.x, p.y); }); x.globalAlpha = 1;
     var s = Math.floor(score); if (s !== shown) $("sc").textContent = shown = s; }
