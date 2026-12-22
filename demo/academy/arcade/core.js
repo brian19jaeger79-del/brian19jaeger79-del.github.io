@@ -35,7 +35,9 @@
   function raw(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
   function jget(k, d) { try { var v = JSON.parse(raw(k)); return v == null ? d : v; } catch (e) { return d; } }
   function jset(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
+  /* Lehrkraft-Testmodus: alle fertigen Spiele offen, nichts wird gezählt. Echt: nur entsperrte Geräte. Demo: über „Alle Spiele testen“ (nur dieser Tab). */
   var teacher = !DEMO && !!raw("lw-teacher");
+  if (DEMO) try { if (/[?&]arctest=1/.test(location.search)) sessionStorage.setItem("arc-test", "1"); teacher = sessionStorage.getItem("arc-test") === "1"; } catch (e) {}
   function klasse() { try { return (teacher ? sessionStorage : localStorage).getItem("aca-klasse") || ""; } catch (e) { return ""; } }
   function today() { var d = new Date(); return Math.floor((d.getTime() - d.getTimezoneOffset() * 6e4) / 864e5); }
   function blank() { return { e: {}, un: [], ch: 0, d: 0, dn: 0, hs: {}, code: "" }; }
