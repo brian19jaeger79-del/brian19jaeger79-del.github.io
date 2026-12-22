@@ -893,6 +893,17 @@ body.th-galaxie:not(.ibHome):after{inset:0;background:linear-gradient(180deg,#0e
 .ibLogo{display:inline-flex;align-items:center;gap:10px;font:730 19px var(--fh);letter-spacing:-.7px;color:var(--ib-txt);margin-right:16px}
 .ibLogo b{background:linear-gradient(135deg,#9482ff,#4b42dc);display:grid;place-items:center;color:white;width:35px;height:35px;border-radius:10px}
 .ibLogo svg{width:25px;height:25px}
+/* Leuchten am Rand: hier geht es noch weiter */
+.edgeGlow{position:fixed;z-index:15;pointer-events:none;opacity:0;visibility:hidden;transition:opacity .45s,visibility .45s}
+.edgeGlow.on{opacity:1;visibility:visible}
+.edgeGlow i{position:absolute;inset:0;animation:edgePulse 2.4s ease-in-out infinite}
+.edgeGlow.r i{background:radial-gradient(ellipse 100% 50% at 100% 50%,#fffffff2 0,#b9adffc9 14%,#8b78ff73 45%,transparent 100%)}
+.edgeGlow.l i{background:radial-gradient(ellipse 100% 50% at 0 50%,#fffffff2 0,#b9adffc9 14%,#8b78ff73 45%,transparent 100%)}
+.edgeGlow.d i{background:radial-gradient(ellipse 50% 100% at 50% 100%,#fffffff2 0,#b9adffc9 14%,#8b78ff73 45%,transparent 100%)}
+.edgeGlow.u i{background:radial-gradient(ellipse 50% 100% at 50% 0,#fffffff2 0,#b9adffc9 14%,#8b78ff73 45%,transparent 100%)}
+@keyframes edgePulse{0%,100%{opacity:.28}50%{opacity:.95}}
+@media(prefers-reduced-motion:reduce){.edgeGlow i{animation:none;opacity:.65}}
+@media print{.edgeGlow{display:none}}
 .ibHome .top a.ibLogo{font-size:19px;cursor:pointer;border-radius:10px;transition:opacity .15s}.ibHome .top a.ibLogo:hover{opacity:.78}.ibHome .top a.ibLogo:focus-visible{outline:2px solid #6656dc;outline-offset:4px}
 @media(max-width:780px){.ibHome .top a.ibLogo{font-size:16px}}@media(max-width:520px){.ibHome .top a.ibLogo{font-size:15px}}
 .top .pill,.top .codechip,.ibBtn,.folder-actions .pill{cursor:pointer;min-height:37px;display:inline-flex;align-items:center;justify-content:center;gap:6px;border:1px solid var(--ib-border);border-radius:9px;padding:8px 11px;background:var(--ib-paper);color:var(--ib-txt);font:560 13px/1.3 Inter,system-ui,sans-serif;box-shadow:none;text-decoration:none;backdrop-filter:none}
@@ -3300,5 +3311,38 @@ new MutationObserver(ch=>{for(const r of ch)for(const e of r.addedNodes)if(e.nod
 init();
 })()
 
+</script><script>
+/* Leuchten am Rand, solange in dieser Richtung noch Karten oder Spalten liegen */
+(()=>{
+ const root=document.querySelector('#root')||document.querySelector('.stage')?.parentNode;if(!root)return;
+ const G={},W=44;for(const k of ['r','l','d','u']){const e=document.createElement('div');e.className='edgeGlow '+k;e.setAttribute('aria-hidden','true');e.innerHTML='<i></i>';document.body.append(e);G[k]=e}
+ const put=(k,on,x,y,w,h)=>{const e=G[k];if(on)Object.assign(e.style,{left:x+'px',top:y+'px',width:w+'px',height:h+'px'});e.classList.toggle('on',!!on)};
+ let raf=0;
+ function check(){
+  raf=0;
+  const cw=root.querySelector('.canvasWrap'),cols=root.querySelector('.cols'),box=cw||cols||root.querySelector('.stage .grid');
+  if(!box){for(const k in G)G[k].classList.remove('on');return}
+  const b=box.getBoundingClientRect(),vh=innerHeight,vw=document.documentElement.clientWidth,tol=14;
+  const L=Math.max(0,b.left),R=Math.min(vw,b.right),T=Math.max(0,b.top),D=cw?Math.min(vh,b.bottom):vh;
+  const page=document.scrollingElement,pageMore=page.scrollHeight-page.clientHeight-page.scrollTop>3;
+  const moreX=box.scrollWidth-box.clientWidth-box.scrollLeft>3,moreY=cw&&cw.scrollHeight-cw.clientHeight-cw.scrollTop>3;
+  let r=false,l=false,d=false,u=false;
+  for(const el of box.querySelectorAll('.card')){
+   const q=el.getBoundingClientRect();if(!q.width||!q.height)continue;
+   if(cw){if(q.right>R+tol)r=true;if(q.left<L-tol)l=true;if(q.top<T-tol)u=true}
+   if(q.bottom>D+tol&&(cw||(q.right>L&&q.left<R)))d=true;
+  }
+  if(cols)for(const el of cols.querySelectorAll('.col'))if(el.getBoundingClientRect().right>R+tol)r=true;
+  r=r&&moreX;d=d&&(pageMore||moreY);l=l&&box.scrollLeft>3;u=u&&(cw.scrollTop>3||page.scrollTop>3);
+  const Y=Math.min(vh,cw?b.bottom:Math.max(b.bottom,0)),h=Math.max(0,Y-T);
+  put('r',r&&h>30,R-W,T,W,h);put('l',l&&h>30,L,T,W,h);put('d',d,L,D-W,R-L,W);put('u',u,L,T,R-L,W);
+ }
+ const ask=()=>{if(!raf)raf=requestAnimationFrame(check)};
+ document.addEventListener('scroll',ask,{capture:true,passive:true});addEventListener('resize',ask);
+ for(const t of ['load','animationend','transitionend','toggle'])document.addEventListener(t,e=>{if(root.contains(e.target))ask()},true);
+ new MutationObserver(ask).observe(root,{childList:true,subtree:true,characterData:true,attributes:true,attributeFilter:['style','class']});
+ if(window.ResizeObserver)new ResizeObserver(ask).observe(root);
+ ask();
+})();
 </script></body>
 </html>
