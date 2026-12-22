@@ -835,7 +835,7 @@ render();loadEdits();
   box.hidden=false;L.replaceChildren();
   items.forEach(it=>{const a=document.createElement('a'),b=document.createElement('b'),s=document.createElement('span');a.href=it.href;b.textContent=it.t;s.textContent=[it.cls,it.sub].filter(Boolean).join(' · ');a.append(b,s);a.dataset.warpTitle=it.t;
    const c=colour(it.cls);if(c)a.style.setProperty('--cc',c);
-   a.onclick=e=>{it.seen();if(e.ctrlKey||e.shiftKey||e.altKey||e.metaKey||e.button!==0)return;e.preventDefault();launch(a)};L.append(a)});
+   a.onclick=e=>{if(!it.keep)it.seen();if(e.ctrlKey||e.shiftKey||e.altKey||e.metaKey||e.button!==0)return;e.preventDefault();launch(a)};L.append(a)});
   $('#nfdAll').hidden=!items.length;
   St.textContent=msg||(items.length?'':'Gerade nichts Neues')+(last?(items.length?'':' · ')+'Stand '+new Date(last).toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit'}):'');
  }
@@ -844,7 +844,7 @@ render();loadEdits();
   if(busy)return;busy=true;$('#nfdRe').disabled=true;paint('Schaue nach …');
   const out=[],jobs=[];let fail=0,ran=0;
   recent(N.load('sw-mine',[]),60,8).forEach(m=>jobs.push(async()=>{const n=((await N.api('list',{code:m.code,secret:m.secret},45000)).entries||[]).length,s=N.load('sw-seen',{});setIn('sw-subcount',m.code,n);
-   if(s[m.code]==null)return setIn('sw-seen',m.code,n);const d=n-s[m.code];if(d>0)out.push({o:1,t:pl(d,'neuer Text','neue Texte'),cls:m.cls,sub:m.title,href:B+'/schreibwerkstatt/#lehrer/'+m.code,seen:()=>setIn('sw-seen',m.code,n)})}));
+   if(s[m.code]==null)return setIn('sw-seen',m.code,n);const d=n-s[m.code];if(d>0)out.push({o:1,keep:1,t:pl(d,'neuer Text','neue Texte'),cls:m.cls,sub:m.title,href:B+'/schreibwerkstatt/#lehrer/'+m.code,seen:()=>setIn('sw-seen',m.code,n)})}));
   recent(N.load('et-mine',[]),21,4).forEach(m=>jobs.push(async()=>{const n=((await N.api('list',{code:m.code,secret:m.secret},45000)).entries||[]).length,s=N.load('nfd-et',{});
    if(s[m.code]==null)return setIn('nfd-et',m.code,n);const d=n-s[m.code];if(d>0)out.push({o:2,t:pl(d,'neue Ticket-Antwort','neue Ticket-Antworten'),sub:m.title,href:B+'/exit-ticket/#lehrer/'+m.code,seen:()=>setIn('nfd-et',m.code,n)})}));
   recent(N.load('pw-mine',[]),90,6).forEach(m=>jobs.push(async()=>{const s=N.load('nfd-board',{})[m.code],now=Date.now();if(!s)return setIn('nfd-board',m.code,now);

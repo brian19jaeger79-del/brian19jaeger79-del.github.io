@@ -123,6 +123,7 @@ button.grade{border:0;font:inherit;font-weight:800;cursor:pointer}
 button.lights{border:0;background:none;padding:2px;cursor:pointer;border-radius:8px}button.lights:hover{background:#eef1f7}
 .sub.ccov .crit .dot{background:#d5dae5!important;box-shadow:inset 0 0 0 2px #b8c0d2}
 .fbq{display:inline-block;margin-left:8px;font-size:13.5px;font-weight:800;padding:2px 10px;border-radius:999px;background:#eef1f7;color:#4a5570;vertical-align:middle}
+.fbq[hidden]{display:none}
 .fbq.full{background:#fde8e8;color:#a32222}
 /* Lehrkraft-Ansicht */
 .subs{display:grid;gap:10px}
@@ -147,6 +148,15 @@ button.lights{border:0;background:none;padding:2px;cursor:pointer;border-radius:
 .mine-row .mine-open small{white-space:nowrap}
 .subc{display:inline-flex;flex:0 0 auto;align-items:center;gap:5px;margin-left:auto;padding:2px 10px;border-radius:999px;background:#e3f6ea;color:#16794a;font:800 12.5px "Nunito Sans";white-space:nowrap}
 .subc b{background:#e5484d;color:#fff;border-radius:999px;padding:0 7px;font-weight:800;white-space:nowrap}
+.nbadge{display:inline-block;margin-left:6px;padding:1px 9px;border-radius:999px;background:#d63a40;color:#fff;font:800 12px/1.6 "Nunito Sans";letter-spacing:.03em;vertical-align:1px;white-space:nowrap}
+.nbadge.rev{background:#a85a00}
+.sub.isnew{border-color:#e9a3a6;background:#fffafa}.sub.isrev{border-color:#e3bd85;background:#fffdf8}
+.sub .when{display:block;font-weight:600;font-size:14px;color:#55607a;margin-top:2px}
+.subbar{display:flex;justify-content:space-between;align-items:center;gap:8px 14px;flex-wrap:wrap;margin:10px 0 12px}
+.subbar .srt{display:flex;align-items:center;gap:8px;margin-left:auto;flex-wrap:wrap}.subbar label{margin:0;font-weight:700}
+.subbar select{width:auto;max-width:100%;padding-right:34px}
+.subbar[hidden],.subbar [hidden]{display:none!important}
+.subbar .btn{min-height:36px;padding:0 12px;font-size:14px}
 .subc.none{background:#f1f2f4;color:#7a8291}
 .subc.wait{background:none;color:#b0b6c0;padding:2px 4px}
 .cdot{display:inline-block;width:11px;height:11px;border-radius:50%;background:var(--cc,#94a3b8);box-shadow:0 0 0 2px #fff,0 0 0 3px color-mix(in srgb,var(--cc,#94a3b8) 40%,transparent);flex:0 0 auto}
@@ -252,18 +262,36 @@ function clsColor(c){if(!c)return "";const all=clsColors(),k=ckey(c);if(all[k])r
 const setClsColor=(c,col)=>{const all=clsColors();all[ckey(c)]=col;LW.save(CCOLORS,all);};
 const ccs=c=>{const col=clsColor(c);return col?` style="--cc:${col}"`:"";};
 let pickFor="";
-/* Abgaben-Zähler in „Meine Aufgaben“: Anzahl Abgaben pro Aufgabe + „neu“ seit dem letzten Öffnen der Aufgabe */
+/* Abgaben-Zähler in „Meine Aufgaben“: Anzahl Abgaben pro Aufgabe + „neu“ = Texte, die noch nicht aufgeklappt wurden */
 const SUBC="sw-subcount", SEEN="sw-seen", subT={};
 function subBadge(code){const c=LW.load(SUBC,{})[code],at=` data-subc="${esc(code)}"`;
   if(c==null)return `<span class="subc wait"${at} title="Abgaben werden gezählt …">⏳</span>`;
-  const nw=Math.max(0,c-(LW.load(SEEN,{})[code]??c));
-  return c?`<span class="subc"${at} title="${c} ${c===1?"Abgabe":"Abgaben"}${nw?", davon "+nw+" neu seit dem letzten Öffnen":""}">📥 ${c} ${c===1?"Abgabe":"Abgaben"}${nw?` <b>+${nw} neu</b>`:""}</span>`:`<span class="subc none"${at}>noch keine Abgabe</span>`;}
+  const un=LW.load(UNREAD,{})[code],nw=un!=null?un:Math.max(0,c-(LW.load(SEEN,{})[code]??c));
+  return c?`<span class="subc"${at} title="${c} ${c===1?"Abgabe":"Abgaben"}${nw?", davon "+nw+" neu oder überarbeitet und noch nicht angesehen":""}">📥 ${c} ${c===1?"Abgabe":"Abgaben"}${nw?` <b>+${nw} neu</b>`:""}</span>`:`<span class="subc none"${at}>noch keine Abgabe</span>`;}
 function setCount(code,n,seen){const all=LW.load(SUBC,{});all[code]=n;LW.save(SUBC,all);
   const sn=LW.load(SEEN,{});if(seen||sn[code]==null){sn[code]=n;LW.save(SEEN,sn);}}
+/* Welche Texte sind neu? Pro Aufgabe merkt sich das Gerät, welche Abgabe in welchem Stand schon angesehen wurde:
+   sw-read = {Code:{Abgabe-ID:Abgabezeit}}. Fehlt die ID → „NEU“, ist die Abgabe jünger als der Eintrag → „ÜBERARBEITET“. */
+const READ="sw-read", UNREAD="sw-unread";
+const subTime=e=>{const a=(e.data&&e.data.attempts)||[];return +e.time||+(a.length&&a[a.length-1].at)||0;};
+const firstTime=e=>{const a=(e.data&&e.data.attempts)||[];return +(a.length&&a[0].at)||+e.time||0;};
+/* Beim ersten Mal (Aufgaben von früher): alles gilt als angesehen, außer den seit dem letzten Öffnen dazugekommenen */
+function readInit(code,es){const all=LW.load(READ,{});if(all[code])return;
+  const sn=LW.load(SEEN,{})[code],nw=sn==null?0:Math.max(0,es.length-sn),o={};
+  [...es].sort((a,b)=>firstTime(b)-firstTime(a)).slice(nw).forEach(e=>o[e.id]=subTime(e));all[code]=o;
+  const keep=new Set(mine().map(m=>m.code));Object.keys(all).forEach(c=>{if(!keep.has(c))delete all[c];});LW.save(READ,all);}
+function subState(code,e,all){const r=((all||LW.load(READ,{}))[code]||{})[e.id];if(r==null)return String(e.id).startsWith("t-")?"":"new";return subTime(e)>r?"rev":"";}
+function countUnread(code,es){const all=LW.load(READ,{}),n=es.filter(e=>subState(code,e,all)).length,u=LW.load(UNREAD,{});u[code]=n;LW.save(UNREAD,u);return n;}
+function markRead(code,es){const all=LW.load(READ,{}),o=all[code]=all[code]||{};es.forEach(e=>o[e.id]=subTime(e));LW.save(READ,all);}
+function forgetRead(code,id){const all=LW.load(READ,{});if(all[code]){delete all[code][id];LW.save(READ,all);}}
+const clock=t=>new Date(t).toLocaleTimeString("de-DE",{hour:"2-digit",minute:"2-digit"});
+function when(t){if(!t)return "";const d=new Date(t),n=new Date(),y=new Date(n.getFullYear(),n.getMonth(),n.getDate()-1),day=d.toDateString();
+  const dt=d.toLocaleDateString("de-DE",{day:"2-digit",month:"2-digit",year:"numeric"});
+  return (day===n.toDateString()?"heute, ":day===y.toDateString()?"gestern, ":d.toLocaleDateString("de-DE",{weekday:"short"}).replace(".","")+", ")+dt+", "+clock(t)+" Uhr";}
 let subRun=0;
 async function loadCounts(list){const run=++subRun,q=list.filter(m=>!subT[m.code]||Date.now()-subT[m.code]>60000);
   const work=async()=>{while(q.length&&run===subRun){const m=q.shift();
-    try{const j=await LW.toolsRaw("list",{code:m.code,secret:m.secret},45000);subT[m.code]=Date.now();setCount(m.code,(j.entries||[]).length);
+    try{const j=await LW.toolsRaw("list",{code:m.code,secret:m.secret},45000);subT[m.code]=Date.now();readInit(m.code,j.entries||[]);countUnread(m.code,j.entries||[]);setCount(m.code,(j.entries||[]).length);
       document.querySelectorAll(`[data-subc="${m.code}"]`).forEach(e=>e.outerHTML=subBadge(m.code));}catch(e){}}};
   await Promise.all([work(),work(),work()]);}
 let activeClass="";
@@ -646,7 +674,7 @@ function newForm(ed){
       return;}
     gb.disabled=true;gb.classList.add("busy");lb('<i class="spin"></i>Aufgabe wird erstellt …');
     try{const j=await LW.tools("create",{kind:"write",config});
-      const list=mine();list.unshift({code:j.code,secret:j.secret,title:config.title,type:config.type,at:Date.now(),cls:chosenCls||undefined});LW.save(MINE,list.slice(0,120));
+      const list=mine();list.unshift({code:j.code,secret:j.secret,title:config.title,type:config.type,at:Date.now(),cls:chosenCls||undefined});LW.save(MINE,list.slice(0,120));readInit(j.code,[]);
       if(chosenCls)activeClass=chosenCls;
       gb.classList.remove("busy");gb.classList.add("done");lb("✅ Fertig – Aufgabe ist erstellt!");S.jingle();await new Promise(r=>setTimeout(r,900));
       location.hash="lehrer/"+j.code;
@@ -668,7 +696,7 @@ async function teacherSession(code){
   <div><h2>${esc(m.title)}${m.cls&&getClasses().includes(m.cls)?`<span class="cls-tag"${ccs(m.cls)} style="vertical-align:middle"><i class="cdot"></i>${esc(m.cls)}</span>`:""}</h2><div class="bigcode">${code}</div><p class="muted">Code auf <b>${location.host+location.pathname}</b> eingeben oder QR-Code scannen.</p>
   <div class="btns noprint"><button class="btn" id="edT">✏️ Aufgabe bearbeiten</button><button class="btn ghost" id="cp">🔗 Link kopieren</button><button class="btn ghost" id="selfB">📷 Selbst korrigieren lassen</button><button class="btn ghost" id="pr">🖨 Drucken</button><button class="btn ghost" id="cls"></button><button class="btn ghost" id="del">🗑 Löschen</button></div></div></div></div>
   <div id="self"></div>
-  <div class="sheet plain wide"><div class="fb-head"><h2>Abgaben <span id="cnt"></span><span id="fbq" class="fbq" hidden></span></h2><span style="display:flex;gap:10px;align-items:center"><button class="btn ghost noprint" id="cAll" style="min-height:36px;padding:0 12px;font-size:14px">👁 Alle Kriterien aufdecken</button><button class="btn ghost noprint" id="gAll" style="min-height:36px;padding:0 12px;font-size:14px">👁 Alle Noten aufdecken</button><small id="upd" class="muted"></small></span></div><div class="subs" id="subs"><p class="muted">Lade …</p></div></div>`;
+  <div class="sheet plain wide"><div class="fb-head"><h2>Abgaben <span id="cnt"></span><span id="fbq" class="fbq" hidden></span></h2><span style="display:flex;gap:10px;align-items:center"><button class="btn ghost noprint" id="cAll" style="min-height:36px;padding:0 12px;font-size:14px">👁 Alle Kriterien aufdecken</button><button class="btn ghost noprint" id="gAll" style="min-height:36px;padding:0 12px;font-size:14px">👁 Alle Noten aufdecken</button><small id="upd" class="muted"></small></span></div><div class="subbar noprint" id="subbar" hidden><button type="button" class="btn ghost" id="rAll" hidden>✓ Alle als angesehen markieren</button><span class="srt"><label for="subSort">↕️ Sortieren:</label><select id="subSort"><option value="new">📅 Neueste zuerst</option><option value="old">📅 Älteste zuerst</option><option value="az">🔤 Name A–Z</option></select></span></div><div class="subs" id="subs"><p class="muted">Lade …</p></div></div>`;
   $("#cp").onclick=()=>{navigator.clipboard&&navigator.clipboard.writeText(link).then(()=>toast("Link kopiert"));};
   $("#pr").onclick=()=>{document.querySelectorAll("details").forEach(d=>d.open=true);print();};
   $("#selfB").onclick=()=>selfCorrect(m);$("#edT").onclick=()=>{location.hash="lehrer/"+code+"/bearbeiten";};
@@ -677,8 +705,14 @@ async function teacherSession(code){
   let closed=false;const paintCls=()=>$("#cls").textContent=closed?"🔓 Wieder öffnen":"🔒 Abgabe beenden";paintCls();
   $("#cls").onclick=async()=>{closed=!closed;paintCls();setClosedLocal(code,closed);try{await LW.tools("update",{code,secret:m.secret,config:{closed}});toast(closed?"Keine neuen Abgaben mehr":"Abgabe wieder offen");}catch(e){toast(e.message);}};
   let known=0,aiUp=0,lastEs=[],lastCfg={};gradesAll=false;gradesShown.clear();critsAll=false;critsShown.clear();
-  const paintSubs=()=>{const open=new Set([...document.querySelectorAll("#subs details[open]")].map(d=>d.dataset.id));
-    $("#subs").innerHTML=lastEs.length?lastEs.map(e=>subCard(e,open.has(e.id))).join(""):'<p class="muted">Noch keine Abgaben. Die Liste aktualisiert sich von selbst.</p>';
+  let subSort=LW.load("sw_subsort","new");if(!["new","old","az"].includes(subSort))subSort="new";$("#subSort").value=subSort;
+  const byName=(a,b)=>a.name.localeCompare(b.name,"de",{sensitivity:"base",numeric:true});
+  const sortEs=()=>lastEs.sort(subSort==="az"?byName:subSort==="old"?(a,b)=>subTime(a)-subTime(b)||byName(a,b):(a,b)=>subTime(b)-subTime(a)||byName(a,b));
+  const paintNew=()=>{const n=countUnread(code,lastEs);$("#cnt").innerHTML="("+lastEs.length+")"+(n?` <span class="nbadge">${n} neu</span>`:"");$("#rAll").hidden=!n;$("#subbar").hidden=!lastEs.length;};
+  $("#subSort").onchange=ev=>{subSort=ev.target.value;LW.save("sw_subsort",subSort);sortEs();paintSubs();};
+  $("#rAll").onclick=()=>{markRead(code,lastEs);paintSubs();};
+  const paintSubs=()=>{paintNew();const all=LW.load(READ,{}),open=new Set([...document.querySelectorAll("#subs details[open]")].map(d=>d.dataset.id));
+    $("#subs").innerHTML=lastEs.length?lastEs.map(e=>subCard(e,open.has(e.id),subState(code,e,all))).join(""):'<p class="muted">Noch keine Abgaben. Die Liste aktualisiert sich von selbst.</p>';
     $("#gAll").textContent=gradesAll?"🙈 Alle Noten verdecken":"👁 Alle Noten aufdecken";
     $("#cAll").textContent=critsAll?"🙈 Alle Kriterien verdecken":"👁 Alle Kriterien aufdecken";};
   $("#gAll").onclick=()=>{gradesAll=!gradesAll;gradesShown.clear();paintSubs();};
@@ -690,24 +724,28 @@ async function teacherSession(code){
       try{const r=Object.assign({},lastCfg.resets||{});r[id]=(+r[id]||0)+1;
         await LW.tools("update",{code,secret:m.secret,config:{resets:r}});lastCfg.resets=r;
         await LW.tools("remove",{code,secret:m.secret,id});
-        lastEs=lastEs.filter(x=>x.id!==id);known=lastEs.length;$("#cnt").textContent="("+known+")";paintSubs();
+        forgetRead(code,id);lastEs=lastEs.filter(x=>x.id!==id);known=lastEs.length;paintSubs();
         toast("↺ Zurückgesetzt – "+e.name+" kann neu abgeben");
       }catch(err){toast(err.message);rb.disabled=false;rb.textContent="↺ Abgabe zurücksetzen";}
       return;}
     const cb=ev.target.closest("[data-c]");if(cb){ev.preventDefault();ev.stopPropagation();
       const id=cb.dataset.c;if(critsAll){critsAll=false;lastEs.forEach(e=>{if(e.id!==id)critsShown.add(e.id);});}else if(critsShown.has(id))critsShown.delete(id);else critsShown.add(id);paintSubs();return;}
-    const b=ev.target.closest("[data-g]");if(!b)return;ev.preventDefault();ev.stopPropagation();
+    const b=ev.target.closest("[data-g]");
+    if(!b){const su=ev.target.closest("summary"),de=su&&su.parentElement,e=de&&de.matches(".sub")&&lastEs.find(x=>x.id===de.dataset.id);
+      if(e&&subState(code,e)){markRead(code,[e]);de.classList.remove("isnew","isrev");const nb=su.querySelector(".nbadge");if(nb)nb.remove();paintNew();}
+      return;}
+    ev.preventDefault();ev.stopPropagation();
     const id=b.dataset.g;if(gradesAll){gradesAll=false;lastEs.forEach(e=>{if(e.id!==id)gradesShown.add(e.id);});}else if(gradesShown.has(id))gradesShown.delete(id);else gradesShown.add(id);paintSubs();});
   let busy=false,fails=0,loaded=false;const me=poll=Symbol();
   const load=async()=>{
     if(busy)return;busy=true;
     try{const j=await LW.tools("list",{code,secret:m.secret},60000);if(poll!==me)return;fails=0;loaded=true;closed=!!j.config.closed;paintCls();setClosedLocal(code,closed);
       if(!aiUp&&LW.aiSys){aiUp=1;LW.aiSys().then(a=>{if(JSON.stringify(a)!==JSON.stringify(j.config.aiSys||null))return LW.tools("update",{code,secret:m.secret,config:{aiSys:a}});}).catch(()=>{});}
-      const es=j.entries.sort((a,b)=>a.name.localeCompare(b.name,"de"));
+      const es=j.entries;readInit(code,es);
       if(es.length>known&&known)S.pop();known=es.length;setCount(code,es.length,true);
-      $("#cnt").textContent="("+es.length+")";$("#upd").textContent="aktualisiert "+new Date().toLocaleTimeString("de-DE",{hour:"2-digit",minute:"2-digit"});
+      $("#upd").textContent="aktualisiert "+new Date().toLocaleTimeString("de-DE",{hour:"2-digit",minute:"2-digit"});
       const mx=+(j.config.quota&&j.config.quota.feedback)||0,used=+(j.config.used&&j.config.used.feedback)||0,q=$("#fbq");q.hidden=!mx;if(mx){q.textContent="🎟 "+used+" / "+mx+" Rückmeldungen";q.classList.toggle("full",used>=mx);q.title=used>=mx?"Kontingent aufgebraucht – unter „Aufgabe bearbeiten“ erhöhen":"So viele KI-Rückmeldungen hat diese Aufgabe schon verbraucht";}
-      lastEs=es;lastCfg=j.config||{};paintSubs();
+      lastEs=es;lastCfg=j.config||{};sortEs();paintSubs();
     }catch(e){if(poll!==me)return;fails++;
       if(e.message==="setup")$("#subs").innerHTML='<p class="err">Apps Script noch nicht eingerichtet.</p>';
       else if(loaded)$("#upd").textContent="⏳ Server gerade langsam – neuer Versuch läuft automatisch";
@@ -718,14 +756,15 @@ async function teacherSession(code){
   clearTimeout(pollT);load();
 }
 let gradesAll=false;const gradesShown=new Set();let critsAll=false;const critsShown=new Set();
-function subCard(e,open){
+function subCard(e,open,st){
+  const t=subTime(e),hist=(d0=>d0.length>1?d0.map((a,i)=>(i+1)+". Abgabe: "+when(+a.at)).join(" · "):"")(((e.data||{}).attempts||[]).filter(a=>a&&a.at));
   const d=e.data||{},f=d.feedback||{},tries=d.attempts?d.attempts.length:0;
   const crs=f.criteria||[],cshow=critsAll||critsShown.has(e.id);
   const lights=!crs.length?"":cshow?`<button type="button" class="lights" data-c="${esc(e.id)}" title="Kriterien wieder verdecken">${crs.map(c=>`<i class="${esc(c.status)}"></i>`).join("")}</button>`:`<button type="button" class="gcov" data-c="${esc(e.id)}" title="Kriterien aufdecken">🙈 Kriterien</button>`;
   const show=gradesAll||gradesShown.has(e.id);
   const g=f.grade?(show?`<button type="button" class="grade" data-g="${esc(e.id)}" title="Note wieder verdecken">${esc(gradeShort(f.grade))}</button>`:`<button type="button" class="gcov" data-g="${esc(e.id)}" title="Notenvorschlag aufdecken">🙈 Note</button>`):"";
-  return `<details class="sub${crs.length&&!cshow?" ccov":""}" data-id="${esc(e.id)}" ${open?"open":""}><summary><span>${esc(e.name)} <small class="muted">· ${d.words||0} Wörter · ${tries} Abgabe${tries===1?"":"n"}${d.handwritten?" · ✍️ Foto":""}</small></span><span style="display:flex;gap:10px;align-items:center">${lights}${g}</span></summary>
-  <div class="sub-acts noprint"><button type="button" class="btn ghost" data-reset="${esc(e.id)}">↺ Abgabe zurücksetzen</button><small class="muted">Löscht diese Abgabe – ${esc(e.name)} kann danach wieder neu abgeben (z. B. bei falschem Link).</small></div>
+  return `<details class="sub${crs.length&&!cshow?" ccov":""}${st==="new"?" isnew":st==="rev"?" isrev":""}" data-id="${esc(e.id)}" ${open?"open":""}><summary><span>${esc(e.name)}${st==="new"?'<b class="nbadge">NEU</b>':st==="rev"?'<b class="nbadge rev">ÜBERARBEITET</b>':""} <small class="muted">· ${d.words||0} Wörter · ${tries} Abgabe${tries===1?"":"n"}${d.handwritten?" · ✍️ Foto":""}</small>${t?`<span class="when">🕒 ${tries>1?"zuletzt abgegeben":"abgegeben"}: ${when(t)}</span>`:""}</span><span style="display:flex;gap:10px;align-items:center">${lights}${g}</span></summary>
+  <div class="sub-acts noprint"><button type="button" class="btn ghost" data-reset="${esc(e.id)}">↺ Abgabe zurücksetzen</button><small class="muted">Löscht diese Abgabe – ${esc(e.name)} kann danach wieder neu abgeben (z. B. bei falschem Link).</small></div>${hist?`<p class="muted" style="font-size:14px;margin:6px 0">🕒 ${hist}</p>`:""}
   ${f.grade&&show?`<p><b>Notenvorschlag (KI, nur Orientierung):</b> ${esc(gradeLong(f.grade))} – ${esc(f.grade.reason||"")}</p>`:""}
   ${f.summary?feedbackHtml(f,true,false,d.text||""):`<h3>Text</h3><div class="stu-text">${esc(d.text||"")}</div>`}</details>`;
 }
@@ -933,7 +972,7 @@ function route(){
 }
 route();
 LW.help("Schreibwerkstatt – so geht's","KI-Rückmeldung zu Texten von Lernenden – wie FelloFish, nur in deiner Lerngalaxie.",LW.steps(STEPS)+`<h3>Einstellungen beim Anlegen</h3><ul><li><b>Textsorte:</b> wählt passende Kriterien vor (bei „Analysis“ z. B. These ohne Titel/Autor/Jahr, PEEL, kein I/we/you).</li><li><b>Abgaben pro Person:</b> „2“ = Entwurf mit Feedback + überarbeitete Endfassung.</li><li><b>Rückmeldungen insgesamt:</b> begrenzt die KI-Rückmeldungen der ganzen Aufgabe (alle Lernenden zusammen). Den Stand siehst du bei den Abgaben (🎟); erhöhen kannst du über „Aufgabe bearbeiten“.</li><li><b>Noten in deiner Ansicht:</b> sind erst verdeckt (🙈 Note) – antippen deckt sie einzeln auf, „👁 Alle Noten aufdecken“ alle auf einmal. Beim nächsten Öffnen sind sie wieder verdeckt.</li><li><b>Kriterien-Punkte (grün/gelb/rot):</b> sind ebenfalls erst verdeckt (🙈 Kriterien) – einzeln antippen oder „👁 Alle Kriterien aufdecken“.</li><li><b>Hinweise an die KI:</b> z. B. „Achte besonders auf if-clauses“ – sehen die Lernenden nicht.</li><li><b>Notenvorschlag:</b> sieht standardmäßig nur du (grobe Orientierung, keine Note!).</li></ul>
-<h3>Gut zu wissen</h3><ul><li>Eine Rückmeldung kostet grob 2–4 Cent über deinen Claude-Schlüssel.</li><li>Datenschutz: nur Vornamen verwenden, keine persönlichen Inhalte.</li><li>„🔒 Abgabe beenden“ schließt die Aufgabe für neue Abgaben.</li><li>„↺ Abgabe zurücksetzen“ (in einer aufgeklappten Abgabe) löscht diese Abgabe – die Person kann danach wieder ganz neu abgeben, z. B. wenn sie den falschen Link erwischt hat. Ist ihre Seite noch offen, tippt sie auf „↻ Check again“ oder gibt den Code einfach neu ein.</li><li>„🖨 Drucken“ druckt alle Texte mit Feedback.</li></ul>`);
+<h3>Gut zu wissen</h3><ul><li>Bei jeder Abgabe stehen Datum und Uhrzeit. <b>NEU</b> bzw. <b>ÜBERARBEITET</b> bleibt stehen, bis du den Text auf diesem Gerät aufklappst. Über der Liste kannst du nach Datum oder Name sortieren.</li><li>Eine Rückmeldung kostet grob 2–4 Cent über deinen Claude-Schlüssel.</li><li>Datenschutz: nur Vornamen verwenden, keine persönlichen Inhalte.</li><li>„🔒 Abgabe beenden“ schließt die Aufgabe für neue Abgaben.</li><li>„↺ Abgabe zurücksetzen“ (in einer aufgeklappten Abgabe) löscht diese Abgabe – die Person kann danach wieder ganz neu abgeben, z. B. wenn sie den falschen Link erwischt hat. Ist ihre Seite noch offen, tippt sie auf „↻ Check again“ oder gibt den Code einfach neu ein.</li><li>„🖨 Drucken“ druckt alle Texte mit Feedback.</li></ul>`);
 }
 </script>
 <script src="/demo/timer-widget.js?v=20261202-2" defer></script>
