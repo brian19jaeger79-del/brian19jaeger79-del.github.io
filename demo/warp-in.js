@@ -208,7 +208,30 @@
   try {
     if (window.ACATrack || localStorage.getItem("lw-teacher") || !localStorage.getItem("aca-klasse") || !localStorage.getItem("aca-me")) return;
     if (/^\/demo\/academy\/(index\.html)?$/.test(location.pathname)) return; /* die Academy bindet es selbst ein */
-    var s = document.createElement("script"); s.src = "/demo/academy/track.js?v=4"; s.defer = true;
+    var s = document.createElement("script"); s.src = "/demo/academy/track.js?v=5"; s.defer = true;
     (document.head || document.documentElement).appendChild(s);
+    if (!window.ARC) { var c = document.createElement("script"); c.src = "/demo/academy/arcade/core.js?v=1"; c.defer = true; (document.head || document.documentElement).appendChild(c); }
+  } catch (e) {}
+})();
+
+/* Arcade: Escape Room geschafft? Die Räume melden ihr Ende mit „finishedAt“ an die Rangliste. Hier wird nur mitgelesen und
+   auf dem Gerät gemerkt („aca-rooms“: Raum → Anzahl). Zählt ab 15 Minuten Spielzeit, Testläufe und Doppelmeldungen nie. */
+(function () {
+  try {
+    var m = location.pathname.match(/^\/(?:demo\/)?(grand-theft-[a-z0-9-]+|christmas-carol|slay-the-dragon|circle-protocol|doom-loop|whats-yours-is-mine|lab-lockdown|romeo-and-juliet)\//);
+    if (!m || !window.fetch || !localStorage.getItem("aca-me") || localStorage.getItem("lw-teacher")) return;
+    var F = window.fetch;
+    window.fetch = function (u, o) {
+      try {
+        if (o && typeof o.body === "string" && o.body.indexOf("finishedAt") > 0) {
+          var b = JSON.parse(o.body), t = b.team && typeof b.team === "object" ? b.team : b, id = String(t.teamId || t.id || "");
+          if (id && +t.finishedAt > 0 && !t.test && +t.finishedAt - +t.startedAt >= 15 * 60000 && +(t.solved || t.done || 0) > 0) {
+            var K = "aca-rooms", L = "aca-rooms-last", all = JSON.parse(localStorage.getItem(K) || "{}"), last = JSON.parse(sessionStorage.getItem(L) || "{}");
+            if (last[m[1]] !== id) { last[m[1]] = id; sessionStorage.setItem(L, JSON.stringify(last)); all[m[1]] = (all[m[1]] || 0) + 1; localStorage.setItem(K, JSON.stringify(all)); }
+          }
+        }
+      } catch (e) {}
+      return F.apply(this, arguments);
+    };
   } catch (e) {}
 })();

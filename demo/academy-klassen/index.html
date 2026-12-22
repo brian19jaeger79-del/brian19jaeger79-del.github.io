@@ -282,6 +282,15 @@ function linkCard(code) {
     <details class="how"><summary>So melden sich Lernende an</summary><p>Beim ersten Öffnen wählen sie <b>eigenes Gerät</b> oder <b>Schul-iPad</b> und geben ihren <b>Vornamen</b> ein. Auf Schul-iPads bleibt nach 20 Minuten Pause nichts gespeichert.</p></details></div>`;
 }
 let MOPEN = true;   /* ausgeklappt; Zuklappen gilt bis zum Neuladen */
+/* Arcade der Klasse sperren/öffnen: Einstellung „ar-<Klasse>“ = ["zu"], leer = offen */
+const arcShut = (code) => (CFG["ar-" + code] || [])[0] === "zu";
+let ARCST = "";
+function arcadeCard(code) { const z = arcShut(code);
+  return `<div class="card full"><div class="head" style="margin:0"><div><h2>🕹️ Arcade der ${esc(KL[code].name)}: ${z ? "gesperrt" : "offen"}</h2><span class="dev">${z ? "Die Klasse kann gerade nicht spielen, sammelt aber weiter Sternenstaub." : "Die Klasse kann freigeschaltete Spiele spielen. Laufende Spiele stoppen nach dem Sperren in höchstens einer Minute."}</span></div><button class="btn${z ? " p" : ""}" id="arcT" data-f="arcT" type="button">${z ? "🔓 Arcade öffnen" : "🔒 Arcade sperren"}</button></div><p class="savest bad" role="status" style="margin:0">${esc(ARCST)}</p></div>`; }
+async function arcToggle(code) { const next = arcShut(code) ? [] : ["zu"], b = $("arcT"); b.disabled = true; b.textContent = "⏳ Speichere …"; ARCST = "";
+  try { let token = ""; try { token = localStorage.getItem("lw-teacher") || ""; } catch (e) {}
+    await LW.toolsRaw("acaCfgSet", { token, k: "ar-" + code, missionen: next }, 30000); CFG["ar-" + code] = next; try { localStorage.setItem("aca-cfg", JSON.stringify(CFG)); } catch (e) {} }
+  catch (e) { ARCST = "⚠️ Nicht gespeichert: " + e.message; } draw(); }
 function missionsCard(code) {
   const mine = missionsOf(code).map(hrefKey);
   return `<details class="card full fold" id="mis"${MOPEN ? " open" : ""}><summary data-f="mis"><h2>🪐 Missionen der ${esc(KL[code].name)} (${mine.length})</h2><span class="btn sm go"><span class="c">Auswählen ▾</span><span class="o">Zuklappen ▴</span></span></summary>
@@ -380,7 +389,7 @@ function draw() {
   document.querySelectorAll("[data-scroll]").forEach((x) => { pos[x.dataset.scroll] = x.scrollTop; });
   drawTabs();
   if (!CUR) { $("view").innerHTML = '<p class="empty">Noch keine Klassen-Academy angelegt. Sag Claude: „Leg eine Academy für die Klasse … an.“</p>'; return; }
-  $("view").innerHTML = `<div class="grid">${tasksCard(CUR)}${linkCard(CUR)}${studentsCard(CUR)}${missionsCard(CUR)}</div>`;
+  $("view").innerHTML = `<div class="grid">${tasksCard(CUR)}${arcadeCard(CUR)}${linkCard(CUR)}${studentsCard(CUR)}${missionsCard(CUR)}</div>`;
   document.querySelectorAll("[data-scroll]").forEach((x) => { x.scrollTop = pos[x.dataset.scroll] || 0; });
   if (f) { const el = document.querySelector(`[data-f="${CSS.escape(f)}"]`); if (el) el.focus({ preventScroll: true }); }
   const go = $("gone"); if (go) go.ontoggle = () => { GOPEN = go.open; };
@@ -402,6 +411,7 @@ $("view").addEventListener("change", (e) => {
 $("view").addEventListener("click", (e) => {
   const rm = e.target.closest("[data-rm]"); if (rm) { saveCfg(CUR, missionsOf(CUR).map(hrefKey).filter((h) => h !== rm.dataset.rm)); return; }
   const kd = e.target.closest("[data-kind]"); if (kd) { KIND = kd.dataset.kind; draw(); return; }
+  if (e.target.closest("#arcT")) { arcToggle(CUR); return; }
   if (e.target.closest("#grNew")) { openGram(); return; }
   const vo = e.target.closest("[data-vo]"); if (vo) { OPENV = OPENV === vo.dataset.vo ? "" : vo.dataset.vo; draw(); return; }
   const un = e.target.closest("[data-un]");

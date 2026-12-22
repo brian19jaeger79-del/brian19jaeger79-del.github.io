@@ -1,0 +1,58 @@
+/* Lerngalaxie Academy – gemeinsamer Rahmen der Arcade-Spiele: Start, Pause, Ende, Ton, Punkte, Chips, Klassen-Sperre.
+   ArcadeGame({ id, title, how, chips: Punkte pro Chip, reset(), step(dt), draw(ctx,w,h), down(), up(), song: [Töne], tempo })
+   Rückgabe: { over(), pop(t), fx(name), get playing } – Zeichenfläche ist immer 600 Einheiten hoch (hochkant: 600 breit). */
+window.ArcadeGame = function (G) {
+  "use strict";
+  var D = document, A = window.ARC, HOME = A.BASE + "/academy/#arcade", $ = function (i) { return D.getElementById(i); };
+  D.body.insertAdjacentHTML("beforeend", '<canvas id="cv" aria-label="' + G.title + '"></canvas><div class="hud"><a href="' + HOME + '" data-warp-title="Arcade" data-warp-ico="🕹️">← Arcade</a><span class="sc" id="sc">0</span><button id="snd" type="button"></button><button id="ps" type="button" aria-label="Pause">⏸</button></div><div class="over" id="ov"><div class="box" id="bx" role="dialog" aria-live="polite"></div></div>');
+  var cv = $("cv"), x = cv.getContext("2d"), W = 0, H = 0, k = 1, mode = "menu", score = 0, shown = -1, last = 0, startedAt = 0;
+  function size() { var r = Math.min(2, devicePixelRatio || 1), w = innerWidth, h = innerHeight; cv.width = w * r; cv.height = h * r; k = Math.min(w, h) / 600 * r; if (w > h) { H = 600; W = 600 * w / h; } else { W = 600; H = 600 * h / w; } }
+  addEventListener("resize", size); size();
+
+  /* ---------- Ton ---------- */
+  var ac = null, bus, on = (function () { try { return localStorage.getItem("lw-sfx") !== "0"; } catch (e) { return true; } })(), nextT = 0, ni = 0;
+  function audio() { try { if (!ac) { ac = new (window.AudioContext || window.webkitAudioContext)(); bus = ac.createGain(); bus.connect(ac.destination); } bus.gain.value = on ? 1 : 0; if (ac.state === "suspended") ac.resume(); } catch (e) {} }
+  function tone(f, at, d, v, ty, to) { if (!ac) return; var o = ac.createOscillator(), g = ac.createGain(); o.type = ty || "sine"; o.frequency.setValueAtTime(f, at); if (to) o.frequency.exponentialRampToValueAtTime(to, at + d); g.gain.setValueAtTime(.0001, at); g.gain.linearRampToValueAtTime(v, at + .012); g.gain.exponentialRampToValueAtTime(.0001, at + d); o.connect(g); g.connect(bus); o.start(at); o.stop(at + d + .03); }
+  var FX = { star: function (t) { tone(988, t, .12, .07, "triangle"); tone(1480, t + .06, .18, .06, "triangle"); }, swap: function (t) { tone(420, t, .12, .06, "sine", 700); }, close: function (t) { tone(784, t, .1, .08, "triangle"); tone(1175, t + .07, .2, .08, "triangle"); },
+    shield: function (t) { [523, 659, 988].forEach(function (f, i) { tone(f, t + i * .07, .3, .07); }); }, bump: function (t) { tone(300, t, .35, .14, "triangle", 90); }, over: function (t) { [523, 440, 349, 262].forEach(function (f, i) { tone(f, t + i * .13, .35, .09, "triangle"); }); } };
+  function fx(n) { if (ac && on) FX[n](ac.currentTime); }
+  function music() { if (!ac || mode !== "play") return; var st = 60 / G.tempo / 2; if (nextT < ac.currentTime) nextT = ac.currentTime + .05;
+    while (nextT < ac.currentTime + .25) { var n = G.song[ni % G.song.length]; if (n) tone(n, nextT, st * 1.9, .028, "triangle"); if (ni % 8 === 0) tone((G.bass || [131])[(ni / 8 | 0) % (G.bass || [131]).length], nextT, st * 6, .05); nextT += st; ni++; } }
+  function sndLabel() { $("snd").textContent = on ? "🔊" : "🔇"; $("snd").setAttribute("aria-label", on ? "Ton ausschalten" : "Ton einschalten"); }
+  $("snd").onclick = function () { on = !on; try { localStorage.setItem("lw-sfx", on ? "1" : "0"); } catch (e) {} audio(); sndLabel(); this.blur(); }; sndLabel();
+
+  /* ---------- Fenster ---------- */
+  function show(h) { $("bx").innerHTML = h; $("ov").hidden = false; var b = $("bx").querySelector(".go"); if (b) b.focus({ preventScroll: true }); }
+  var back = '<a class="lnk" href="' + HOME + '" data-warp-title="Arcade" data-warp-ico="🕹️">Zurück zur Arcade</a>';
+  function closed() { mode = "closed"; show("<h1>Die Arcade macht Pause</h1><p>Deine Lehrkraft hat sie gerade geschlossen. Dein Stand ist gespeichert.</p><a class=\"go\" href=\"" + HOME + '" data-warp-title="Lerngalaxie Academy">Zur Academy</a>'); }
+  function menu() { mode = "menu";
+    if (A.locked()) return closed();
+    if (!A.open(G.id)) { mode = "closed"; return show("<h1>Noch nicht freigeschaltet</h1><p>Sammle Sternenstaub mit Aufgaben und schalte " + G.title + " in der Arcade frei.</p><a class=\"go\" href=\"" + HOME + '" data-warp-title="Arcade">Zur Arcade</a>'); }
+    var b = A.state().hs[G.id]; show("<h1>" + G.title + "</h1><p>" + G.how + "</p>" + (b ? "<p><b>Dein Rekord: " + b + "</b></p>" : "") + '<button class="go" type="button" id="go">Los geht’s</button>' + back); $("go").onclick = start; }
+  function start() { audio(); score = 0; ni = 0; G.reset(W, H); $("ov").hidden = true; mode = "play"; startedAt = Date.now(); if (D.activeElement) D.activeElement.blur(); }
+  function pause() { if (mode !== "play") return; mode = "pause"; G.up && G.up(); show('<h1>Pause</h1><p>Durchatmen. Es geht genau hier weiter.</p><button class="go" type="button" id="go">Weiter</button>' + back); $("go").onclick = function () { audio(); $("ov").hidden = true; mode = "play"; }; }
+  $("ps").onclick = pause;
+  function over() { if (mode !== "play") return; mode = "end"; fx("over"); score = Math.floor(score);
+    var r = A.finish(G.id, score, Math.min(12, Math.floor(score / G.chips)));
+    setTimeout(function () { if (mode !== "end") return;
+      show("<p style=\"margin:0;font-weight:700\">" + (r.record && score ? "🏆 Neuer Rekord!" : "Runde vorbei") + '</p><div class="big">' + score + '</div><div class="nums"><div><b>+' + r.chips + '</b>Arcade-Chips</div><div><b>' + r.best + '</b>Rekord</div></div>' + (r.left ? "" : "<p>Für heute hast du alle Chips gesammelt. Spielen kannst du trotzdem weiter.</p>") + '<button class="go" type="button" id="go">Noch einmal</button>' + back); $("go").onclick = start; }, 750); }
+
+  /* ---------- Steuerung: Finger, Maus oder Leertaste ---------- */
+  cv.addEventListener("pointerdown", function (e) { e.preventDefault(); if (mode === "play") G.down(); });
+  ["pointerup", "pointercancel"].forEach(function (n) { addEventListener(n, function () { if (G.up) G.up(); }); });
+  addEventListener("keydown", function (e) { if (e.key === "Escape" || e.key === "p") return pause(); if ((e.code === "Space" || e.key === "ArrowUp") && mode === "play") { e.preventDefault(); if (!e.repeat) G.down(); } });
+  addEventListener("keyup", function (e) { if ((e.code === "Space" || e.key === "ArrowUp") && G.up) G.up(); });
+  D.addEventListener("contextmenu", function (e) { e.preventDefault(); });
+  D.addEventListener("visibilitychange", function () { if (D.hidden) pause(); });
+
+  var pops = [];
+  function tick(dt) { if (mode === "play") G.step(dt); pops = pops.filter(function (p) { p.t -= dt; p.y -= 40 * dt; return p.t > 0; }); }
+  function paint() { x.setTransform(k, 0, 0, k, 0, 0); G.draw(x, W, H, mode);
+    x.textAlign = "center"; x.font = "700 24px Space,sans-serif"; pops.forEach(function (p) { x.globalAlpha = Math.min(1, p.t * 2); x.fillStyle = p.c || "#b55824"; x.fillText(p.s, p.x, p.y); }); x.globalAlpha = 1;
+    var s = Math.floor(score); if (s !== shown) $("sc").textContent = shown = s; }
+  function loop(t) { var dt = Math.min(.05, (t - last) / 1000 || 0); last = t; for (var n = Math.ceil(dt / .017) || 1, i = 0; i < n; i++) tick(dt / n); music(); paint(); requestAnimationFrame(loop); }
+  G.reset(W, H); menu(); requestAnimationFrame(loop);
+  setTimeout(function () { A.pull().catch(function () {}); }, 400);
+  var guard = function () { A.checkLock().then(function (z) { if (z && mode !== "closed") closed(); }); }; guard(); setInterval(function () { if (!D.hidden) guard(); }, 45000);
+  return { over: over, fx: fx, add: function (n) { score += n; }, pop: function (s, px, py, c) { pops.push({ s: s, x: px, y: py, t: .9, c: c }); }, get score() { return score; }, get mode() { return mode; } };
+};

@@ -1,12 +1,12 @@
 <!DOCTYPE html>
 <html lang="de">
-<head><script src="/warp-in.js?v=6"></script>
+<head><script src="/warp-in.js?v=7"></script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Mr. Jaeger's Lerngalaxie Academy · für Lernende</title>
 <meta name="description" content="Escape Rooms, Grammatik-Training, Abi-Training und Listening – zum selbstständigen Üben.">
 <link rel="preload" href="/academy/design/art/sky.webp" as="image">
-<link rel="stylesheet" href="/academy/design/start.css?v=4">
+<link rel="stylesheet" href="/academy/design/start.css?v=5">
 <script src="/academy/design/motion.js?v=1" defer></script>
 </head>
 <body>
@@ -98,7 +98,8 @@
 <script src="/academy/missionen.js?v=4"></script>
 <script src="/academy/klassen.js?v=2"></script>
 <script src="/academy/grammatik.js?v=1"></script>
-<script src="/academy/track.js?v=4"></script>
+<script src="/academy/track.js?v=5"></script>
+<script src="/academy/arcade/core.js?v=1"></script>
 <script>
 {
 /* Inhalt: missionen.js · Klassen-Freigaben: klassen.js */
@@ -112,6 +113,8 @@ const kGet = () => { try { return kStore.getItem("aca-klasse") || ""; } catch (e
 const kSet = (v) => { try { v ? kStore.setItem("aca-klasse", v) : kStore.removeItem("aca-klasse"); } catch (e) {} };
 const hrefKey = (h) => String(h || "").replace(/^https:\/\/jaegers-escaperooms\.netlify\.app(?=\/abitur-lab\/)/, "").replace(/^\/demo(?=\/)/, "").replace(/index\.html$/, "");
 let KCODE = "";
+const arcSection = () => ({ id: "arcade", title: "🕹️ Arcade", intro: "Lernen bringt Sternenstaub. Damit schaltest du Spiele frei.", items: ARC.GAMES.map((g) => ({ arc: g.id, title: g.title, info: g.info, href: "", lv: [], tags: [] })) });
+const withArcade = (secs) => secs.filter((s) => s.id !== "arcade").concat(arcSection());
 { let q = ""; try { q = (new URLSearchParams(location.search).get("k") || "").trim().toLowerCase(); } catch (e) {}
   if (q === "alle" && TEACH) kSet("");
   else if (q && KL[q]) { KCODE = q; kSet(q); }
@@ -163,8 +166,8 @@ function withWriting(code, secs) {
   return (tasks.length ? [{ id: "write", title: "📋 Aufgaben", intro: "Alles, was deine Lehrkraft euch gerade aufgegeben hat: Texte schreiben, Vokabeln lernen und Grammatik üben.", items: tasks }] : [])
     .concat(secs.filter((s) => s.items.length), bItems.length ? [{ id: "boards", title: "💡 Ideen-Boards", intro: "Die gemeinsamen Pinnwände deiner Klasse: Ideen sammeln, Karten anlegen, nachlesen.", items: bItems }] : []);
 }
-const sectionsKlasse = (code) => withWriting(code, sectionsFor(code));
-if (KLASSE) SECTIONS = sectionsKlasse(KCODE);
+const sectionsKlasse = (code) => withArcade(withWriting(code, sectionsFor(code)));
+SECTIONS = KLASSE ? sectionsKlasse(KCODE) : withArcade(SECTIONS);
 const LEVELS = [["", "Alle"], ["10", "Klasse 9/10"], ["11", "Klasse 11"], ["13", "Klasse 12/13 · Abi"], ["all", "Berufsschule"]];
 const LVNAME = { "10": "Klasse 9/10", "11": "Klasse 11", "13": "Klasse 12/13", all: "Berufsschule" };
 
@@ -187,7 +190,7 @@ const isDone = (i) => i.task === "voc" ? vocBest()[i.vid] != null : i.task === "
 const startTab = () => { if (!picked && KLASSE && SECTIONS.some((s) => s.id === "write" && s.items.some(isTodo))) S.tab = "write"; };
 startTab();
 /* Aufgaben und Boards zählen nicht zum „Galaxie bereist“-Fortschritt */
-const progSecs = () => SECTIONS.filter((s) => s.id !== "write" && s.id !== "boards");
+const progSecs = () => SECTIONS.filter((s) => s.id !== "write" && s.id !== "boards" && s.id !== "arcade");
 function drawProgress() {
   PROG = progData();
   const all = progSecs().flatMap((s) => s.items), done = all.filter(isDone).length, pct = Math.round(done / all.length * 100);
@@ -208,11 +211,12 @@ document.addEventListener("keydown", (e) => { if (e.key !== "Escape") return; co
 $("grid").addEventListener("click", (e) => { const a = e.target.closest(".card") && e.target.closest(".card").querySelector("a.start"); if (!a) return;
   const it = SECTIONS.flatMap((s) => s.items).find((x) => seenKey(x) && x.href === a.getAttribute("href")); if (it) markSeen(it);
   const k = progKey(a.getAttribute("href")); if (/^https?:/.test(k)) { const o = progData(); if (!o[k]) { o[k] = Date.now(); try { localStorage.setItem("aca-progress", JSON.stringify(o)); } catch (x) {} } } });
-addEventListener("pageshow", () => { drawProgress(); draw(); });
+addEventListener("pageshow", () => { ARC.collect(); drawProgress(); draw(); });
 addEventListener("storage", (e) => { if (e.key === "aca-progress" || e.key === "sw-done" || e.key === "aca-seen" || e.key === "aca-voc") { drawProgress(); draw(); } });
 
 /* ---------- Symbole (Linien-Icons) ---------- */
 const ICON = {
+  arcade: '<rect x="2" y="7" width="20" height="12" rx="6"/><path d="M7 11v4m-2-2h4M15.5 14.5h.01M18 11.5h.01"/>',
   write: '<path d="m14 5 5 5M4 20l5-1 12-12a2 2 0 0 0 0-3l-1-1a2 2 0 0 0-3 0L5 15zM13 21h8"/>',
   boards: '<path d="M9 18h6m-5 3h4M12 3a6.5 6.5 0 0 0-4 11.6c.7.6 1 1.4 1 2.4h6c0-1 .3-1.8 1-2.4A6.5 6.5 0 0 0 12 3z"/>',
   stars: '<path d="M10 3q0 9 8 10-8 1-8 9-1-8-8-9 7-1 8-10ZM19 2v6m-3-3h6"/>',
@@ -284,6 +288,7 @@ const secOf = (i) => (SECTIONS.find((s) => s.items.includes(i)) || {}).id || "";
 const isKiFb = (t) => /KI-Feedback/i.test(t);
 /* Zahl am Reiter: rot = noch zu tun bzw. neu, sonst Anzahl der Einträge */
 function tabCount(s) {
+  if (s.id === "arcade") return ARC.locked() ? "" : `<b>${ARC.GAMES.filter((g) => g.ready && ARC.open(g.id)).length}/${ARC.GAMES.length}</b>`;
   const it = s.items.filter(fits), n = s.id === "write" || s.id === "boards" ? it.filter(isTodo).length : 0;
   return n ? `<b class="todo" title="${n} ${s.id === "write" ? "noch offen" : "neu"}">${n}<span class="vh"> ${s.id === "write" ? "noch offen" : "neu"}</span></b>` : `<b>${it.length}</b>`;
 }
@@ -313,17 +318,47 @@ function card(i, artId) {
     <div class="cardfoot"><div class="chips">${chips.join("")}</div><a class="start" href="${esc(i.href)}" data-warp-title="${esc(i.title)}" data-warp-ico="${esc(i.icon || "🚀")}" data-warp-img="${ART + artId}.webp" aria-label="${esc(label)}">${W ? "Öffnen" : "Starten"}</a></div></article>`;
 }
 const cards = (items, sec) => { const ids = artList(items, sec); return items.map((i, k) => card(i, ids[k])).join(""); };
+/* ---------- Reiter „Arcade“: Spiele mit Sternenstaub freischalten (Regeln, Werte und Code: arcade/core.js) ---------- */
+let arcMsg = "";
+function arcadeHtml() {
+  if (ARC.locked()) return `<div class="empty"><h3>Die Arcade macht gerade Pause</h3><p>Deine Lehrkraft öffnet sie wieder. Sternenstaub sammelst du trotzdem weiter.</p></div>`;
+  const s = ARC.state(), d = ARC.dust(s);
+  const bar = ARC.teacher ? `<div class="arcbar"><p class="arct"><b>Lehrkraft-Vorschau:</b> Alle fertigen Spiele sind für dich offen. Punkte werden nicht gezählt.</p></div>`
+    : `<div class="arcbar"><div class="arcn"><b>✨ ${d}</b><span>Sternenstaub</span></div><div class="arcn"><b>🪙 ${s.ch || 0}</b><span>Arcade-Chips · heute noch ${ARC.chipsLeft()}</span></div>
+      <div class="arcc">${s.code ? `<span>Dein Code</span><b>${esc(s.code)}</b><small>Aufschreiben! Damit geht es auf jedem Gerät weiter.</small>` : `<span>Auf einem anderen Gerät weiterspielen?</span><button type="button" data-arc="new">Code erstellen</button>`}<button type="button" class="q" data-arc="use">Code eingeben</button></div>
+      ${ARC.DEMO ? `<button type="button" class="q" data-arc="demo">Demo: +50 Sternenstaub</button>` : ""}
+      <p class="arcm" role="status">${esc(arcMsg)}</p>
+      <details class="arch"><summary>So sammelst du Sternenstaub</summary><p>Escape Room geschafft: <b>100</b> · Text abgegeben: <b>40</b> · Vokabeltest ab 50 %: <b>20</b> · Vokabel-Etappe (12 neue Wörter): <b>10</b> · 10 Grammatiksätze richtig: <b>10</b> · Trainingsseite 5 Minuten genutzt: <b>10</b>. Wiederholungen bringen weniger.</p><p>Arcade-Chips bekommst du beim Spielen. Damit gibt es bald neue Hintergründe.</p></details></div>`;
+  return bar + ARC.GAMES.map((g) => { const op = g.ready && ARC.open(g.id), can = g.ready && d >= g.cost, best = s.hs[g.id];
+    const foot = op ? `<a class="start" href="${ARC.BASE}/academy/arcade/${g.id}/" data-warp-title="${esc(g.title)}" data-warp-ico="${g.icon}">Spielen</a>` : !g.ready ? `<span class="badge closed">Kommt bald</span>`
+      : can ? `<button class="start" type="button" data-unlock="${g.id}">Freischalten</button>` : `<span class="badge closed"><i class="ic">${svg("lock")}</i>Noch ${g.cost - d} ✨</span>`;
+    return `<article class="card arcg${op ? "" : " shut"}" data-area="arcade"><div class="head"><span class="arci" data-g="${g.id}" aria-hidden="true">${g.icon}</span><h3>${op ? "" : `<span>${g.cost} Sternenstaub</span>`}${esc(g.title)}</h3></div><p>${esc(g.info)}</p><div class="cardfoot"><div class="chips">${best ? `<span class="badge done">Rekord: ${best}</span>` : ""}</div>${foot}</div></article>`; }).join("");
+}
+$("grid").addEventListener("click", async (e) => {
+  const u = e.target.closest("[data-unlock]"), b = e.target.closest("[data-arc]"); if (!u && !b) return; e.stopPropagation();
+  if (u) { const g = ARC.GAMES.find((x) => x.id === u.dataset.unlock); if (ARC.unlock(g.id)) { LW.sfx.jingle(); ARC.toast(g.title + " ist freigeschaltet! 🎉"); } return; }
+  if (b.dataset.arc === "demo") return ARC.demoBonus(50);
+  try {
+    if (b.dataset.arc === "new") { b.disabled = true; b.textContent = "Moment …"; const c = await ARC.newCode(); arcMsg = "Dein Code ist " + c + ". Schreib ihn dir auf!"; }
+    else { const c = prompt("Dein Arcade-Code (z. B. KOMET-47):"); if (!c) return;
+      if (ARC.state().code && !confirm("Auf diesem Gerät ist schon der Code " + ARC.state().code + " aktiv. Wirklich zum anderen Code wechseln?")) return;
+      arcMsg = "Einen Moment …"; draw(); await ARC.useCode(c); arcMsg = "Willkommen zurück! Dein Stand ist da."; LW.sfx.good(); }
+  } catch (x) { arcMsg = "⚠️ " + (x.name === "AbortError" || x instanceof TypeError ? "Keine Verbindung. Versuch es gleich noch einmal." : x.message); }
+  draw();
+});
+ARC.onChange(() => { if (S.tab === "arcade") draw(); });
+
 function draw() {
   drawTabs();
   let html = "", n = 0;
   const q = S.q.trim(), g = $("grid");
   if (q) {
-    SECTIONS.forEach((s) => { const it = s.items.filter((i) => fits(i) && match(i)); n += it.length; if (it.length) html += `<h2 class="sec-title">${esc(plain(s.title))}</h2>` + cards(it, s.id); });
+    SECTIONS.filter((s) => s.id !== "arcade").forEach((s) => { const it = s.items.filter((i) => fits(i) && match(i)); n += it.length; if (it.length) html += `<h2 class="sec-title">${esc(plain(s.title))}</h2>` + cards(it, s.id); });
     $("intro").innerHTML = `${n} ${n === 1 ? "Treffer" : "Treffer"} für <b>„${esc(q)}“</b>`;
     g.setAttribute("role", "region"); g.setAttribute("aria-label", "Suchergebnisse"); g.removeAttribute("aria-labelledby");
   } else {
     const s = SECTIONS.find((x) => x.id === S.tab), it = s.items.filter(fits); if (s.id === "write") it.sort((a, b) => taskRank(a) - taskRank(b));
-    n = it.length; html = cards(it, s.id);
+    n = it.length; html = s.id === "arcade" ? arcadeHtml() : cards(it, s.id);
     $("intro").textContent = s.intro;
     g.setAttribute("role", "tabpanel"); g.removeAttribute("aria-label"); g.setAttribute("aria-labelledby", "tab-" + s.id);
   }
@@ -422,12 +457,12 @@ if (KLASSE && !TEACH && window.ACATrack) {
   document.addEventListener("visibilitychange", () => { if (document.hidden) return; const m = ACATrack.me();
     if (ACATrack.expire()) location.reload(); else if (m && ACATrack.idle() && reg.hidden) open("stay"); });
 }
-draw(); setTimeout(drawProgress, 400);
+ARC.collect(); draw(); setTimeout(drawProgress, 400); ARC.pull().catch(() => {});
 /* Klassen-Academy: aktuelle Missionsliste nachladen (Änderungen der Lehrkraft gelten sofort) */
 if (KLASSE && window.LW_TOOLS_API) {
   fetch(window.LW_TOOLS_API, { method: "POST", body: JSON.stringify({ action: "acaCfgGet" }) }).then((r) => r.json()).then((j) => {
     if (!j || !j.ok || !j.cfg) return;
-    const snap = () => JSON.stringify([missionsOf(KCODE), swOf(KCODE), listOf("vt", KCODE), listOf("ib", KCODE)]), before = snap();
+    const snap = () => JSON.stringify([missionsOf(KCODE), swOf(KCODE), listOf("vt", KCODE), listOf("ib", KCODE), ARC.locked()]), before = snap();
     try { localStorage.setItem("aca-cfg", JSON.stringify(j.cfg)); } catch (e) {}
     if (snap() === before) return;
     SECTIONS = sectionsKlasse(KCODE);

@@ -23,7 +23,7 @@
   var DEMO = !!window.__DEMO_MODE__;
   var SCHOOL_RESET = 20 * 60000, SCHOOL_ASK = 4 * 60000;
   /* Diese Speicherstände gehören einer Person */
-  var OWN = ["aca-progress", "aca-voc", "aca-voc-own", "aca-track", "aca-voc-tour", "aca-voc-fliptip", "sw-done", "sw-draft", "aca-seen",
+  var OWN = ["aca-progress", "aca-voc", "aca-voc-own", "aca-track", "aca-voc-tour", "aca-voc-fliptip", "aca-arc", "aca-arc-seen", "aca-rooms", "sw-done", "sw-draft", "aca-seen",
     "aca-md-text", "aca-md-done", "aca-md-quiz", "aca-draft-md-full", "aca-draft-md-culture", "pw-name",
     "jaegerTenseQuest.v1", "jaegerEngineeringLab.v2", "jaegerAbiturLab", "jaegerPastQuest.v2"];
   /* Speicherstände der Grammatikseiten (wie in grammatik.js) */
@@ -62,7 +62,7 @@
     if (name.length < 2 || !k) return null;
     var old = me(), m;
     if (old && !old.s === !school && old.k === k && norm(old.n) === norm(name)) { touch(); return old; } /* derselbe Mensch */
-    if (old) { send(); if (old.s) wipeOwn(); else stash(old.id); }
+    if (old) { if (window.ARC) { ARC.collect(); ARC.push(true); } send(); if (old.s) wipeOwn(); else stash(old.id); }
     if (school) {
       /* Schul-iPad: immer frisch starten, keine Spuren der vorherigen Person */
       wipeOwn(); m = { id: "s-" + uuid(), n: name, k: k, s: 1, a: Date.now() };
