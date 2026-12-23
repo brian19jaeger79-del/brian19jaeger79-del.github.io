@@ -12,7 +12,8 @@
    - Vorname, Klasse, Geräteart, zuletzt aktiv
    - Lernzeit pro Seite in Sekunden (nur, solange die Seite sichtbar ist)
    - „bereiste“ Missionen (wie oben rechts in der Academy)
-   - Vocab Voyager: XP gesamt / letzte 7 Tage, Serie, kennengelernte und sichere Wörter, bester Test pro Thema
+   - Vocab Voyager: richtige Antworten gesamt / letzte 7 Tage, Serie, kennengelernte und sichere Wörter, bester Test pro Thema
+   - insgesamt verdienter Sternenstaub (sd)
    - Grammatikseiten: richtig gelöste Sätze pro Thema
    Lehrkraft-Geräte (entsperrt) melden nie etwas. */
 (function () {
@@ -104,8 +105,8 @@
     var xp = V.xp || {}, w = V.w || {}, xp7 = 0, days = 0;
     Object.keys(xp).forEach(function (k) { if (+k > today - 7) { xp7 += +xp[k] || 0; if (+xp[k] > 0) days++; } });
     var seen = 0, sure = 0; Object.keys(w).forEach(function (k) { seen++; if ((w[k] || {}).b >= 3) sure++; });
-    return { tot: V.total || 0, xp7: xp7, d7: days, today: xp[today] || 0, str: (V.last >= today - 1 ? V.streak || 0 : 0),
-      seen: seen, sure: sure, best: V.best || {}, own: (jget("aca-voc-own", []) || []).length, goal: V.goal || 20 };
+    return { u: V.u || 1, tot: V.total || 0, xp7: xp7, d7: days, today: xp[today] || 0, str: (V.last >= today - 1 ? V.streak || 0 : 0),
+      seen: seen, sure: sure, best: V.best || {}, own: (jget("aca-voc-own", []) || []).length, goal: V.goal || 10 };
   }
 
   /* ---------- Grammatik: richtig gelöste Sätze pro Thema, z. B. {"engineering-lab/passive": 12} ---------- */
@@ -121,7 +122,7 @@
     var m = me(), k = klasse();
     if (teacher || !m || !k || m.k !== k) return;
     lastSent = Date.now(); dirty = false;
-    var data = { n: m.n, s: m.s ? 1 : 0, t: T.t, f: T.f || Date.now(), l: Date.now(), p: jget("aca-progress", {}), vv: vocab(), gr: grammar() };
+    var data = { n: m.n, s: m.s ? 1 : 0, t: T.t, f: T.f || Date.now(), l: Date.now(), p: jget("aca-progress", {}), vv: vocab(), gr: grammar(), sd: window.ARC ? ARC.earned() : 0 };
     var body = JSON.stringify({ action: "acaSave", k: k, id: m.id, name: m.n, data: data });
     try { fetch(window.LW_TOOLS_API, { method: "POST", body: body, keepalive: !DEMO && body.length < 60000 }).catch(function () {}); } catch (e) {}
   }

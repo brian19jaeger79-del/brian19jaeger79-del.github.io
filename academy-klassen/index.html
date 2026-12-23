@@ -238,7 +238,7 @@ function people(code) {
   const mis = new Set(missionsOf(code).map(hrefKey)), map = {};
   (DATA || []).filter((e) => e.k === code).forEach((e) => {
     const d = e.data || {}, key = norm(e.name) || e.id;
-    const P = map[key] || (map[key] = { key, name: e.name, rows: [], time: 0, per: {}, done: new Set(), last: 0, first: Infinity, own: 0, school: 0, gr: {},
+    const P = map[key] || (map[key] = { key, name: e.name, rows: [], time: 0, per: {}, done: new Set(), last: 0, first: Infinity, own: 0, school: 0, gr: {}, sd: 0,
       vv: { tot: 0, xp7: 0, str: 0, seen: 0, sure: 0, best: {}, time: 0, used: false } });
     P.rows.push(e); d.s ? P.school++ : P.own++;
     if (!/^[A-ZÄÖÜ]/.test(P.name) && /^[A-ZÄÖÜ]/.test(e.name)) P.name = e.name;
@@ -246,7 +246,9 @@ function people(code) {
     Object.entries(d.t || {}).forEach(([p, s]) => { const k = hrefKey(p); P.per[k] = (P.per[k] || 0) + (+s || 0); P.time += +s || 0; });
     Object.keys(d.p || {}).forEach((p) => { const k = hrefKey(p); if (mis.has(k)) P.done.add(k); });
     Object.entries(d.gr || {}).forEach(([k, n]) => { P.gr[k] = Math.max(P.gr[k] || 0, +n || 0); });
-    const v = d.vv; if (v) { P.vv.used = true; P.vv.tot += v.tot || 0; P.vv.xp7 += v.xp7 || 0; P.vv.str = Math.max(P.vv.str, v.str || 0); P.vv.seen = Math.max(P.vv.seen, v.seen || 0); P.vv.sure = Math.max(P.vv.sure, v.sure || 0);
+    P.sd = Math.max(P.sd, +d.sd || 0);
+    const v = d.vv, f = v && v.u === 2 ? 1 : .5; /* alte Meldungen: XP, etwa zwei pro richtiger Antwort */
+    if (v) { P.vv.used = true; P.vv.tot += Math.round((v.tot || 0) * f); P.vv.xp7 += Math.round((v.xp7 || 0) * f); P.vv.str = Math.max(P.vv.str, v.str || 0); P.vv.seen = Math.max(P.vv.seen, v.seen || 0); P.vv.sure = Math.max(P.vv.sure, v.sure || 0);
       Object.entries(v.best || {}).forEach(([k, x]) => { P.vv.best[k] = Math.max(P.vv.best[k] || 0, +x || 0); }); }
   });
   Object.values(map).forEach((P) => { P.vv.time = P.per["/academy/vokabeln/"] || 0; if (P.vv.time > 0) P.vv.used = true; });
@@ -363,10 +365,10 @@ function studentsCard(code) {
     const st = now - P.last < 10 * 6e4 ? "live" : new Date(P.last).toDateString() === new Date().toDateString() ? "today" : "";
     const pc = total ? Math.round(P.done.size / total * 100) : 0;
     const devs = [P.own ? "📱 eigenes Gerät" : "", P.school ? "🏫 Schul-iPad" + (P.school > 1 ? " (" + P.school + " Sitzungen)" : "") : ""].filter(Boolean).join(" · ");
-    let h = `<tr class="p${OPEN === P.key ? " open" : ""}" data-p="${esc(P.key)}"><td><span class="nm">${esc(P.name)}</span><br><span class="dev">${devs}</span></td>
+    let h = `<tr class="p${OPEN === P.key ? " open" : ""}" data-p="${esc(P.key)}"><td><span class="nm">${esc(P.name)}</span><br><span class="dev">${devs}${P.sd ? " · ✨ " + fmt(P.sd) + " verdient" : ""}</span></td>
       <td><span class="dot ${st}"></span>${ago(P.last)}</td><td><b>${fmtTime(P.time)}</b></td>
       <td>${P.done.size}/${total}<span class="bar"><i style="width:${pc}%"></i></span></td>
-      <td>${P.vv.used ? `<b>${fmt(P.vv.tot)} XP</b><br><span class="dev">7 Tage: ${fmt(P.vv.xp7)} XP${P.vv.str > 1 ? " · 🔥 " + P.vv.str + " Tage" : ""}</span>` : '<span class="dev">noch nicht genutzt</span>'}</td>
+      <td>${P.vv.used ? `<b>${fmt(P.vv.tot)} richtig</b><br><span class="dev">7 Tage: ${fmt(P.vv.xp7)}${P.vv.str > 1 ? " · 🔥 " + P.vv.str + " Tage" : ""}</span>` : '<span class="dev">noch nicht genutzt</span>'}</td>
       <td>${P.vv.used ? `🧠 ${P.vv.sure} <span class="dev">von ${P.vv.seen}</span>` : "–"}</td></tr>`;
     if (OPEN === P.key) {
       const per = Object.entries(P.per).filter(([, s]) => s >= 30).sort((a, b) => b[1] - a[1]);
@@ -374,7 +376,7 @@ function studentsCard(code) {
       const pill = (x) => `<span class="pill ${x >= 80 ? "" : x >= 50 ? "mid" : "low"}">${x} %</span>`;
       h += `<tr class="det"><td colspan="6"><div class="dgrid">
         <div><h3>⏱️ Zeit pro Mission</h3>${per.length ? "<ul>" + per.map(([p, s]) => { const m = MIS[p]; return `<li><span>${m ? m.icon + " " + esc(m.title) : esc(p)}${P.done.has(p) ? " ✓" : ""}</span><b>${fmtTime(s)}</b></li>`; }).join("") + "</ul>" : '<p class="dev">Noch keine Mission länger als 30 Sekunden geöffnet.</p>'}${Object.keys(P.gr).length ? "<h3>📚 Grammatik</h3><ul>" + Object.entries(P.gr).sort((a, b) => b[1] - a[1]).slice(0, 12).map(([k, n]) => { const g = ACA_GRAM.get(k); return g ? `<li><span>${esc(g.label)} <span class="dev">${esc(g.title)}</span></span><b>${n} richtig</b></li>` : ""; }).join("") + "</ul>" : ""}</div>
-        <div><h3>🛰️ Vocab Voyager</h3>${P.vv.used ? `<ul><li><span>Übungszeit</span><b>${fmtTime(P.vv.time)}</b></li><li><span>XP gesamt · letzte 7 Tage</span><b>${fmt(P.vv.tot)} · ${fmt(P.vv.xp7)}</b></li><li><span>Wörter kennengelernt · sicher</span><b>${P.vv.seen} · ${P.vv.sure}</b></li><li><span>Lernserie</span><b>${P.vv.str} ${P.vv.str === 1 ? "Tag" : "Tage"}</b></li></ul>
+        <div><h3>🛰️ Vocab Voyager</h3>${P.vv.used ? `<ul><li><span>Übungszeit</span><b>${fmtTime(P.vv.time)}</b></li><li><span>Richtige Antworten gesamt · letzte 7 Tage</span><b>${fmt(P.vv.tot)} · ${fmt(P.vv.xp7)}</b></li><li><span>Wörter kennengelernt · sicher</span><b>${P.vv.seen} · ${P.vv.sure}</b></li><li><span>Lernserie</span><b>${P.vv.str} ${P.vv.str === 1 ? "Tag" : "Tage"}</b></li></ul>
           <h3>Beste Vokabeltests</h3>${best.length ? "<ul>" + best.map(([k, x]) => `<li><span>${esc(packName(k))}</span>${pill(x)}</li>`).join("") + "</ul>" : '<p class="dev">Noch kein Vokabeltest gemacht.</p>'}` : '<p class="dev">Noch nicht im Vocab Voyager geübt.</p>'}</div>
         <div><h3>📒 Sitzungen</h3><ul>${P.rows.sort((a, b) => (b.data.l || b.time) - (a.data.l || a.time)).map((r) => `<li><span>${r.data.s ? "🏫" : "📱"} ${ago(r.data.l || r.time)} · ${fmtTime(Object.values(r.data.t || {}).reduce((a, x) => a + (+x || 0), 0))}</span><button class="btn sm del" type="button" data-del="${esc(r.id)}" data-nm="${esc(r.name)}">Löschen</button></li>`).join("")}</ul>
           <p class="dev" style="margin-top:8px">Angemeldet seit ${P.first < Infinity ? new Date(P.first).toLocaleDateString("de-DE") : "–"}</p></div>

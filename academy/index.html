@@ -99,8 +99,8 @@
 <script src="/academy/missionen.js?v=5"></script>
 <script src="/academy/klassen.js?v=2"></script>
 <script src="/academy/grammatik.js?v=1"></script>
-<script src="/academy/track.js?v=7"></script>
-<script src="/academy/arcade/core.js?v=9"></script>
+<script src="/academy/track.js?v=8"></script>
+<script src="/academy/arcade/core.js?v=10"></script>
 <script src="/academy/arcade/ships.js?v=1"></script>
 <script src="/academy/arcade/shop.js?v=3"></script>
 <script>
@@ -342,7 +342,7 @@ function arcadeHtml() {
       <div class="arcc">${s.code ? `<span>Dein Code</span><b>${esc(s.code)}</b><small>Aufschreiben! Damit geht es auf jedem Gerät weiter.</small>` : `<span>Auf einem anderen Gerät weiterspielen?</span><button type="button" data-arc="new">Code erstellen</button>`}<button type="button" class="q" data-arc="use">Code eingeben</button><button type="button" class="q" data-arc="team">Team-Code einlösen</button></div>
       ${ARC.DEMO ? `<button type="button" class="q" data-arc="demo">Demo: +50 Sternenstaub</button><button type="button" class="q" data-arc="demo3">Demo: +300 Sternenstaub</button>` : ""}
       <p class="arcm" role="status">${esc(arcMsg)}</p>
-      <details class="arch"><summary>So sammelst du Sternenstaub</summary><p>Escape Room geschafft: <b>100</b> · Schreibauftrag abgegeben: <b>60</b> · Trainer, ganzer Text mit Rückmeldung oder Hörverstehen ab 50 %: <b>25</b> · Trainer, einzelne Station, Quiz oder Gürtel: <b>10</b> · Vokabeltest: <b>10</b> ab 50 %, <b>20</b> ab 80 % · 12 gekonnte Wörter: <b>10</b> · 10 Grammatiksätze richtig: <b>10</b>, in jedem Level neu. Wiederholungen bringen oft weniger, eigene Vokabelthemen zählen nicht.</p><p>Im Escape Room erscheint am Ende ein <b>Team-Code</b>. Damit bekommen alle im Team ihren Sternenstaub.</p><p>Du entscheidest: neue Spiele freischalten oder im Shop Outfits, Welten, Raumschiffe und Titel holen. Beim Spielen gibt es keinen Sternenstaub, nur Rekorde.</p></details></div>`;
+      <details class="arch"><summary>So sammelst du Sternenstaub</summary><p>Escape Room geschafft: <b>100</b> · Schreibauftrag abgegeben: <b>60</b> · Trainer, ganzer Text mit Rückmeldung oder Hörverstehen ab 50 %: <b>25</b> · Trainer, einzelne Station, Quiz oder Gürtel: <b>10</b> · Vokabeltest: <b>10</b> ab 50 %, <b>20</b> ab 80 % · 12 gekonnte Wörter: <b>10</b> · Tagesziel im Vocab Voyager: <b>5</b> · 10 Grammatiksätze richtig: <b>5</b> (leicht), <b>8</b> (mittel) oder <b>10</b> (schwer). Wiederholungen bringen oft weniger, eigene Vokabelthemen zählen nicht.</p><p>Kleine Übungen (Grammatik, Vokabeln, Quiz, Stationen) bringen zusammen höchstens <b>${ARC.SMALL_DAY}</b> am Tag. Was du darüber hinaus schaffst, zählt am nächsten Tag.</p><p>Im Escape Room erscheint am Ende ein <b>Team-Code</b>. Damit bekommen alle im Team ihren Sternenstaub.</p><p>Du entscheidest: neue Spiele freischalten oder im Shop Outfits, Welten, Raumschiffe und Titel holen. Beim Spielen gibt es keinen Sternenstaub, nur Rekorde.</p></details></div>`;
   const sw = `<div class="arcsw" role="group" aria-label="Arcade-Bereich"><button type="button" data-view="games" aria-pressed="${arcView === "games"}">🕹️ Spiele</button><button type="button" data-view="shop" aria-pressed="${arcView === "shop"}">🛍️ Shop</button></div>`;
   if (arcView === "shop") return bar + sw + ACA_SHOP.html();
   return bar + sw + ARC.GAMES.map((g) => { const op = g.ready && ARC.open(g.id), can = g.ready && d >= g.cost, best = s.hs[g.id];

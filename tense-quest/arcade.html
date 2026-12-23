@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#0b2240">
-<title>Arcade · Mr Jaeger’s Tense Quest</title>
+<title>Arcade · Mr Jaeger’s Tense Trainer</title>
 <link rel="preload" href="fonts/inter-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/fraunces-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
 <style>
@@ -575,8 +575,8 @@ let timerId=null;const stop=()=>{clearInterval(timerId);timerId=null};
 function home(){
   stop();
   const L=st.level, solved=D.cases[L].filter((c,i)=>st.cases[L+'-'+i]).length;
-  app.innerHTML=`<div class="arcTop"><a href="./">← Back to the Tense Quest</a><span class="pill">🏆 Boss wins: ${st.bossWins}</span></div>
-  <section class="arcHero"><div class="eyebrow">Tense Quest</div><h1>The <em>Arcade</em></h1><p>Four games for your tense skills. Solve cases, beat the clock, defeat the boss – and take revenge on your own mistakes.</p></section>
+  app.innerHTML=`<div class="arcTop"><a href="./">← Back to the Tense Trainer</a><span class="pill">🏆 Boss wins: ${st.bossWins}</span></div>
+  <section class="arcHero"><div class="eyebrow">Tense Trainer</div><h1>The <em>Arcade</em></h1><p>Four games for your tense skills. Solve cases, beat the clock, defeat the boss – and take revenge on your own mistakes.</p></section>
   <div class="lvPick" role="group" aria-label="Difficulty">${D.levels.map((n,i)=>`<button aria-pressed="${i===L}" data-l="${i}">${['🌱','⚓','👑'][i]} ${esc(n)}</button>`).join('')}</div>
   <div class="games">
    <button class="game" data-g="det"><span class="gi">🕵️</span><b>Tense Detective</b><span>Every case hides 5 tense mistakes. Find them and fix them.</span><small>${solved}/${D.cases[L].length} cases solved</small></button>
