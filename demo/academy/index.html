@@ -6,7 +6,7 @@
 <title>DEMO · Mr. Jaeger's Lerngalaxie Academy · für Lernende</title>
 <meta name="description" content="Escape Rooms, Grammatik-Training, Abi-Training und Listening – zum selbstständigen Üben.">
 <link rel="preload" href="/academy/design/art/sky.webp" as="image">
-<link rel="stylesheet" href="/academy/design/start.css?v=13">
+<link rel="stylesheet" href="/academy/design/start.css?v=14">
 <script src="/academy/design/look.js?v=5"></script>
 <script src="/academy/design/motion.js?v=6" defer></script>
 </head>
@@ -102,10 +102,10 @@
 <script src="/demo/academy/klassen.js?v=2"></script>
 <script src="/demo/academy/grammatik.js?v=1"></script>
 <script src="/demo/academy/track.js?v=9"></script>
-<script src="/demo/academy/arcade/core.js?v=15"></script>
+<script src="/demo/academy/arcade/core.js?v=16"></script>
 <script src="/demo/academy/arcade/ships.js?v=1"></script>
 <script src="/demo/academy/arcade/modelle.js?v=1"></script>
-<script src="/demo/academy/arcade/shop.js?v=5"></script>
+<script src="/demo/academy/arcade/shop.js?v=6"></script>
 <script src="/demo/academy/tour.js?v=1"></script>
 <script>
 {
@@ -342,14 +342,14 @@ const cards = (items, sec) => { const ids = artList(items, sec); return items.ma
 /* ---------- Reiter „Lumina Station“ (id arcade): Lumina eintauschen (Regeln, Werte und Code: arcade/core.js, Abteilungen: arcade/shop.js) ---------- */
 let arcMsg = "";
 const arcTime = () => { const l = ARC.playLeft(); return l === Infinity ? "frei" : l <= 0 ? "vorbei" : l < 60 ? "unter 1 Min." : "noch " + Math.ceil(l / 60) + " Min."; };
+const lxBtn = `<button type="button" class="lxb" data-arc="info" aria-haspopup="dialog">Lumina erklärt</button>`;
 function arcadeHtml() {
   const s = ARC.state(), d = ARC.dust(s);
-  const bar = ARC.teacher ? `<div class="arcbar"><p class="arct"><b>Lehrkraft-Vorschau:</b> Alle fertigen Spiele sind für dich offen. Punkte werden nicht gezählt.</p></div>`
-    : `<div class="arcbar"><div class="arcn"><b>✨ ${d}</b><span>Lumina</span></div>${ACA_SHOP.playing() && !ARC.locked() ? `<div class="arcn"><b>🎮 ${arcTime()}</b><span>Spielzeit heute</span></div>` : ""}
+  const bar = ARC.teacher ? `<div class="arcbar"><p class="arct"><b>Lehrkraft-Vorschau:</b> Alle fertigen Spiele sind für dich offen. Punkte werden nicht gezählt.</p>${lxBtn}</div>`
+    : `<div class="arcbar"><div class="arcn"><b>✨ ${d}</b><span>Lumina</span></div>${lxBtn}${ACA_SHOP.playing() && !ARC.locked() ? `<div class="arcn"><b>🎮 ${arcTime()}</b><span>Spielzeit heute</span></div>` : ""}
       <div class="arcc">${s.code ? `<span>Dein Code</span><b>${esc(s.code)}</b><small>Aufschreiben! Damit geht es auf jedem Gerät weiter.</small>` : `<span>Auf einem anderen Gerät weiterspielen?</span><button type="button" data-arc="new">Code erstellen</button>`}<button type="button" class="q" data-arc="use">Code eingeben</button><button type="button" class="q" data-arc="team">Team-Code einlösen</button></div>
       ${ARC.DEMO ? `<button type="button" class="q" data-arc="demo">Demo: +50 Lumina</button><button type="button" class="q" data-arc="demo3">Demo: +300 Lumina</button>` : ""}
-      <p class="arcm" role="status">${esc(arcMsg)}</p>
-      <details class="arch"><summary>So sammelst du Lumina</summary><p>Escape Room geschafft: <b>100</b> · Schreibauftrag abgegeben: <b>60</b> · Trainer, ganzer Text mit Rückmeldung oder Hörverstehen ab 50 %: <b>25</b> · Trainer, einzelne Station, Quiz oder Gürtel: <b>10</b> · Vokabeltest: <b>10</b> ab 50 %, <b>20</b> ab 80 % · 12 gekonnte Wörter: <b>10</b> · Tagesziel im Vocab Voyager: <b>5</b> · 10 Grammatiksätze richtig: <b>5</b> (leicht), <b>8</b> (mittel) oder <b>10</b> (schwer). Wiederholungen bringen oft weniger, eigene Vokabelthemen zählen nicht.</p><p>Kleine Übungen (Grammatik, Vokabeln, Quiz, Stationen) bringen zusammen höchstens <b>${ARC.SMALL_DAY}</b> am Tag. Was du darüber hinaus schaffst, zählt am nächsten Tag.</p><p>Im Escape Room erscheint am Ende ein <b>Team-Code</b>. Damit bekommen alle im Team ihre Lumina.</p><p>Du entscheidest: Outfits, Welten, Titel und Spielfiguren holen (gehören dir für immer) oder ein Spiel für einen Tag leihen (${Math.min(...ARC.GAMES.map((g) => g.rent))} bis ${Math.max(...ARC.GAMES.map((g) => g.rent))}). Der erste Tag mit jedem Spiel ist gratis. Beim Spielen gibt es keine Lumina, nur Rekorde.</p></details></div>`;
+      <p class="arcm" role="status">${esc(arcMsg)}</p></div>`;
   return bar + ACA_SHOP.html(() => ARC.locked() ? `<div class="empty"><h3>Die Spiele machen gerade Pause</h3><p>Deine Lehrkraft öffnet sie wieder. Outfits, Welten und Titel kannst du trotzdem holen.</p></div>` : gamesHtml(s, d));
 }
 function gamesHtml(s, d) {
@@ -361,6 +361,7 @@ function gamesHtml(s, d) {
 $("grid").addEventListener("click", async (e) => {
   if (e.target.closest(".shop,.arcg") && ACA_SHOP.click(e)) return;
   const b = e.target.closest("[data-arc]"); if (!b) return; e.stopPropagation();
+  if (b.dataset.arc === "info") return ACA_SHOP.explain();
   if (b.dataset.arc === "demo") return ARC.demoBonus(50);
   if (b.dataset.arc === "demo3") return ARC.demoBonus(300);
   try {

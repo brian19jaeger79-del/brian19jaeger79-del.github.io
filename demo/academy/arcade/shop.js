@@ -95,6 +95,32 @@ window.ACA_SHOP = (function () {
       c.fillStyle = Math.floor(t * 24) % 2 ? "#ffec27" : "#ffa300"; c.fillRect(X - 1, Y + 8, 3, 3 + Math.floor(t * 18) % 3); c.drawImage(im, X - 8, Y - 9);
       if (!still && d.open) raf = requestAnimationFrame(loop); })(t0); }
 
+  /* ---------- Fenster „Lumina erklärt“ (Knopf oben in der Lumina Station). Werte kommen aus core.js, bleiben also immer aktuell ---------- */
+  function explain() {
+    var V = ARC.VALUES, L = ARC.LEVELS, r = ARC.GAMES.map(function (g) { return g.rent; }), lo = Math.min.apply(0, r), hi = Math.max.apply(0, r);
+    var row = function (img, t, sub, n) { return '<li><img src="/academy/design/art/' + img + '.webp" alt="" width="52" height="52" loading="lazy"><span><b>' + t + "</b><small>" + sub + '</small></span><strong>' + n + " " + COIN + "</strong></li>"; };
+    cancelAnimationFrame(raf); sfx("pop");
+    var d = dlg('<div class="lx"><h2 tabindex="-1">Lumina erklärt</h2><p>Lumina ✨ bekommst du nur fürs Lernen. Sie werden automatisch gutgeschrieben, wenn du mit deinem Namen angemeldet bist.</p>' +
+      "<h3>Große Aufgaben</h3><ul>" +
+      row("chest", "Escape Room schaffen", "Ab 15 Minuten Spielzeit. Noch einmal gespielt: " + V.x[1] + " ✨", V.x[0]) +
+      row("typewriter", "Schreibauftrag abgeben", "Einmal pro Auftrag", V.w[0]) +
+      row("analysis", "Ganzen Text im Trainer schreiben", "Mit Rückmeldung, zum Beispiel im Text Analysis Trainer oder im Mediation Trainer", V.a[0]) +
+      row("listening", "Hörverstehen im Listening Studio", "Ab 50 % richtig", V.a[0]) +
+      "</ul><h3>Kleine Übungen</h3><ul>" +
+      row("voyager", "Vokabeltest machen", "Ab 50 % richtig: " + V.t[0] + " ✨, ab 80 %: " + (V.t[0] + V.t[1]) + " ✨", V.t[0] + "–" + (V.t[0] + V.t[1])) +
+      row("summary", "12 Wörter richtig können", "Im Vocab Voyager. Beim selben Thema danach je " + V.v[1] + " ✨", V.v[0]) +
+      row("stardust", "Tagesziel im Vocab Voyager", "Einmal am Tag", V.d[0]) +
+      row("grammar", "10 Grammatiksätze lösen", "Leicht " + L[0][0] + ", mittel " + L[1][0] + ", schwer " + L[2][0] + " ✨. Beim selben Thema und Level danach weniger", L[0][0] + "–" + L[2][0]) +
+      row("dojo", "Trainer-Station oder Dojo-Gürtel", "Jede Aufgabe zählt einmal", V.b[0]) +
+      row("fighters", "Word Fighters spielen", "Einmal am Tag", V.b[0]) +
+      '</ul><p class="lh">Kleine Übungen bringen zusammen höchstens <b>' + ARC.SMALL_DAY + " ✨ am Tag</b>. Was darüber liegt, bekommst du am nächsten Tag.</p>" +
+      "<h3>Gut zu wissen</h3><p><b>Team-Code:</b> Am Ende eines Escape Rooms erscheint ein Code. Löst ihn hier in der Station ein, dann bekommen alle im Team ihre Lumina.</p>" +
+      "<p><b>Ausgeben:</b> Outfits, Welten, Titel und Spielfiguren gehören dir für immer. Ein Spiel leihst du für " + lo + " bis " + hi + " ✨ einen Tag lang, der erste Tag ist gratis.</p>" +
+      "<p><b>Keine Lumina</b> gibt es fürs Spielen in der Station und für eigene Vokabelthemen.</p>" +
+      '<div class="sf"><button type="button" class="sb pri" data-x="1">Alles klar</button></div></div>');
+    d.scrollTop = 0; d.setAttribute("aria-label", "Lumina erklärt"); d.querySelector("h2").focus({ preventScroll: true });
+  }
+
   function click(e) {
     var b = e.target.closest("button"); if (!b) return false; var q = b.dataset, x = ARC.item(q.try || q.buy || q.wear || q.yes || "");
     if (q.cat) { cat = q.cat; sfx("tap"); redraw(); var n = D.querySelector('.sc[data-cat="' + cat + '"]'); if (n) n.focus({ preventScroll: true }); }
@@ -109,5 +135,5 @@ window.ACA_SHOP = (function () {
   function done(id) { if (trying) stop(true); sync(); focus(id); }
   function sync() { ACA_LOOK.sync(); paint(); if (trying) bar(); }
   var redraw = function () {};
-  return { html: html, cat: function () { return cat; }, show: function (c) { cat = c; }, playing: function () { return cat === "g" || !!MOD[cat]; }, modelBtn: modelBtn, click: click, sync: sync, paint: paint, stop: stop, onDraw: function (f) { redraw = f; } };
+  return { html: html, cat: function () { return cat; }, show: function (c) { cat = c; }, playing: function () { return cat === "g" || !!MOD[cat]; }, modelBtn: modelBtn, explain: explain, click: click, sync: sync, paint: paint, stop: stop, onDraw: function (f) { redraw = f; } };
 })();
