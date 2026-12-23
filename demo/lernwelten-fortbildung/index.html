@@ -4,8 +4,6 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Lernwelten selbst gestalten · Fortbildung</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,700;1,9..144,600;1,9..144,700&family=Nunito+Sans:opsz,wght@6..12,400;6..12,600;6..12,800&display=swap" rel="stylesheet">
 <style>
 /* Banner-Look der Fortbildung: Nachtviolett, Gold→Rosa-Verlauf, goldene Pillen */
 :root{--bg:#1a1238;--bg2:#2b1d55;--card:#251a4a;--line:rgba(255,255,255,.12);--txt:#f5f1ff;--mut:#b8aedb;--gold:#ffd36b;--gold2:#f5b941;--pink:#ff8fc8}
@@ -92,6 +90,59 @@ h2 small.opt{font:800 12px "Nunito Sans";letter-spacing:.15em;text-transform:upp
 @media (max-width:620px){.files.two,.steps.five{grid-template-columns:1fr}.feat{grid-template-columns:1fr 1fr}.files,.steps{grid-template-columns:1fr}}
 .zt{display:inline-block;margin-top:6px;color:var(--gold);font-weight:700;font-size:14px}code{font-family:ui-monospace,Consolas,monospace;background:rgba(0,0,0,.06);padding:1px 5px;border-radius:5px;font-size:.92em}
 </style>
+<link rel="stylesheet" href="/lernwelten-fortbildung/stil.css?v=20261224">
+<style>
+.wrap{max-width:1180px}
+h1,h2,.fb h3,.step b,.locked h3,.soonbox h3{font-family:Inter,system-ui,sans-serif}
+.top{min-height:28px}.back{font-weight:600;text-shadow:0 1px 6px #050a24}
+/* Kopf */
+.banner{margin:clamp(6px,2vw,22px) 0 0;padding:0;background:none;border:0;box-shadow:none;border-radius:0;overflow:visible;text-align:center}
+.banner,.banner *{text-shadow:0 2px 12px #050a24b0}
+.kick{font:700 clamp(12px,1.3vw,16px)/1.4 Orbitron,Inter,sans-serif;letter-spacing:.42em;color:#fff;gap:1em}
+.kick::before{width:2.1em;height:3px;background:var(--gold2);transform:skewX(-40deg);box-shadow:0 0 10px #fb8c42b0}.kick::after{display:none}
+h1{margin:.12em 0 0;font:700 clamp(33px,7.6vw,84px)/1.05 Orbitron,Inter,sans-serif;letter-spacing:.02em}
+h1 em{font-style:normal;font-weight:700;font-size:.47em;letter-spacing:.15em;margin:.25em -.15em 0 0;padding:0;background:none;color:#ffcf9b;-webkit-text-fill-color:currentColor}
+h1 img{display:block;width:min(100%,960px);height:auto;margin:clamp(-46px,-3.6vw,-12px) auto clamp(-52px,-4vw,-14px)}
+.when{border-radius:0;margin-top:22px;padding:1px;clip-path:var(--small);background:var(--frame);color:var(--txt);box-shadow:none}
+.when b{display:block;padding:9px 24px;clip-path:var(--small);background:linear-gradient(105deg,#2b1a3f,#0a2a4c);font-weight:600;text-shadow:none}
+.worlds{display:grid;grid-template-columns:repeat(6,1fr);gap:14px;margin:clamp(24px,3.4vw,40px) 0 0;padding:0;list-style:none}
+.worlds li{animation:auf .7s cubic-bezier(.2,.9,.3,1) backwards;animation-delay:calc(var(--k)*.08s)}
+@keyframes auf{from{opacity:0;transform:translateY(22px)}}
+.worlds img{display:block;width:min(118px,82%);aspect-ratio:1;margin:0 auto 10px;filter:brightness(1.2) drop-shadow(0 0 14px #58c8ff77)}
+.worlds b{display:block;font-weight:600;line-height:1.25}.worlds small{display:block;color:#dfe9f8;font-size:14px;line-height:1.35;margin-top:2px}
+.banner .los .btn{text-shadow:none;text-wrap:balance;line-height:1.25;padding-block:8px}
+.los{text-align:center;margin:clamp(26px,3vw,38px) 0 0}.los .btn{min-height:54px;padding:0 30px;font-size:18px}
+/* Karten: abgeschrägte Ecken mit Verlaufsrahmen wie in der Lerngalaxie */
+h2{font-weight:600;font-size:clamp(24px,3vw,32px);margin:52px 0 6px;letter-spacing:-.01em}.lede{color:#dfe9f8;max-width:70ch}
+h2 .soon{font-family:inherit;font-weight:600}
+.file,.soonbox,.giftbox{border:0;border-radius:0;clip-path:var(--cut);padding:1.5px;background:var(--frame);box-shadow:none}
+.file.must{border:0;box-shadow:none;padding:2.5px;background:linear-gradient(115deg,#ffb26a,#ffd9ab 45%,#ffba72)}
+.file>*{background:linear-gradient(160deg,#17346b,#102650)}
+.thumb{height:auto;aspect-ratio:16/8.4;clip-path:polygon(15px 0,calc(100% - 15px) 0,100% 15px,100% 100%,0 100%,0 15px);background:#0a1a3c}
+.thumb img{object-position:center;filter:brightness(1.12);transition:transform .6s cubic-bezier(.2,.7,.2,1)}.file:hover .thumb.bild img{transform:scale(1.035)}
+.fb{padding:20px 22px 22px;gap:8px;clip-path:polygon(0 0,100% 0,100% calc(100% - 15px),calc(100% - 15px) 100%,15px 100%,0 calc(100% - 15px))}
+.tag{font:600 13px/1.4 Inter,sans-serif;letter-spacing:0;text-transform:none;border-radius:0;padding:0;background:none;color:var(--gold)}
+.fb h3{font-weight:600;font-size:22px;margin:0}.fb p{color:#dbe6f6;font-size:16px}.fb .size{font-size:14px}.zt{font-weight:600;font-size:15px;color:var(--gold)}
+.warn{border:0;border-left:3px solid var(--gold2);border-radius:0 8px 8px 0;background:#ffba7218;font-size:15px;color:#ffe9d2}
+.btn.word{background:linear-gradient(180deg,#a6ecff,#66cdf2);color:#08233c}.btn.word:hover{box-shadow:none}
+.files{gap:22px}.files.stack .thumb{width:380px;aspect-ratio:auto;clip-path:polygon(15px 0,100% 0,100% 100%,15px 100%,0 calc(100% - 15px),0 15px)}
+.files.stack .fb{clip-path:polygon(0 0,calc(100% - 15px) 0,100% 15px,100% calc(100% - 15px),calc(100% - 15px) 100%,0 100%)}
+.files.stack .thumb img{object-position:top}.files.stack .thumb.bild img{object-position:center}
+.soonbox,.giftbox{display:block;margin-top:14px;padding:1.5px}
+.innen{display:grid;grid-template-columns:minmax(0,340px) minmax(0,1fr);align-items:center;clip-path:var(--cut);background:linear-gradient(160deg,#17346b,#102650)}
+.innen .pic{align-self:stretch;min-height:190px;position:relative}.innen .pic img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;filter:brightness(1.12)}
+.innen .pic.sym{display:grid;place-items:center}.innen .pic.sym img{position:static;width:130px;height:130px;object-fit:contain;filter:brightness(1.2) drop-shadow(0 0 16px #58c8ff77)}
+.innen .txt{padding:26px 28px}.innen h3{margin:0 0 6px;font-weight:600;font-size:24px;color:var(--gold)}.innen p{margin:0;color:#dbe6f6;opacity:1}
+.locked{display:grid;gap:0}.gform{margin-top:14px}.gform input{border-radius:10px;border-color:#8cc9ee80;font:600 17px Inter,sans-serif;letter-spacing:.1em}.gerr{font-weight:600;color:#ffc9e2}
+.giftbox .open{padding:26px 24px;clip-path:var(--cut);background:linear-gradient(160deg,#17346b,#102650)}
+code{background:#ffffff1c}.lesen{list-style:none;margin:18px 0 0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:26px}.lesen li{display:grid;grid-template-columns:96px minmax(0,1fr);gap:16px;align-items:start;border-top:1px solid #8cc9ee66;padding-top:18px}.lesen img{width:96px;height:72px;object-fit:cover;object-position:top;border-radius:6px}.lesen h3{margin:0;font:600 17px/1.3 Inter,sans-serif}.lesen p{margin:4px 0 0;color:#dbe6f6;font-size:14px}.lesen .btns{padding-top:10px;margin:0}
+@media (max-width:1000px){.lesen{grid-template-columns:minmax(0,1fr);gap:18px}}
+.foot{margin-top:46px;font-size:16px}
+@media (max-width:1000px){.worlds{grid-template-columns:repeat(3,1fr);row-gap:22px}}
+@media (max-width:700px){.files.two,.innen{grid-template-columns:minmax(0,1fr)}.files.stack .thumb{width:auto;aspect-ratio:16/8.4;clip-path:polygon(15px 0,calc(100% - 15px) 0,100% 15px,100% 100%,0 100%,0 15px)}.files.stack .fb{clip-path:polygon(0 0,100% 0,100% calc(100% - 15px),calc(100% - 15px) 100%,15px 100%,0 calc(100% - 15px))}.worlds{gap:18px 8px}.worlds b{font-size:15px}.worlds small{font-size:13px}.innen .txt{padding:20px}.when b{padding:9px 16px;font-size:15px}.los .btn{padding:0 18px;font-size:16px}}
+@media (prefers-reduced-motion:reduce){.worlds li,.btn.main::after{animation:none}.thumb img{transition:none}}
+</style>
+<link rel="stylesheet" href="/lernwelten-fortbildung/szenen.css?v=20261224">
 </head>
 <body>
 
@@ -102,90 +153,71 @@ h2 small.opt{font:800 12px "Nunito Sans";letter-spacing:.15em;text-transform:upp
   if(r&&r.origin===location.origin&&/^\/(index\.html)?$/.test(r.pathname))sessionStorage.setItem(k,"1");if(sessionStorage.getItem(k)==="1")a.hidden=false;}catch(e){}})();</script>
 
   <section class="banner" aria-label="Fortbildung Lernwelten selbst gestalten">
-    <div class="bgrid">
-      <div class="feat">
-        <div class="f"><i>🔑</i><div><b>Escape Rooms</b><small>Teams, Punkte, Live-Ranking</small></div></div>
-        <div class="f"><i>📝</i><div><b>Übungsseiten</b><small>mit Sofort-Feedback</small></div></div>
-        <div class="f"><i>🎓</i><div><b>Prüfungstrainer</b><small>für die Abschlussprüfung</small></div></div>
-      </div>
-      <div class="mid">
-        <div class="kick">FORTBILDUNG</div>
-        <h1>Lernwelten<em>selbst gestalten</em></h1>
-        <div class="when"><span>📅 Montag, 18. Januar 2027</span><span>🕐 7./8. Stunde</span></div>
-      </div>
-      <div class="feat r">
-        <div class="f"><i>💬</i><div><b>Schreibaufgaben</b><small>mit KI-Rückmeldung</small></div></div>
-        <div class="f"><i>🏆</i><div><b>Live-Quiz</b><small>für die ganze Klasse</small></div></div>
-        <div class="f"><i>🔧</i><div><b>Fachbegriff-Trainer</b><small>Kfz · Holz · IT · Sprachen</small></div></div>
-      </div>
-    </div>
+    <div class="kick">FORTBILDUNG</div>
+    <h1><img src="/lernwelten-fortbildung/bilder/titel.webp" width="1400" height="420" alt="Lernwelten selbst gestalten"></h1>
+    <div class="when"><b>Montag, 18. Januar 2027 · 7./8. Stunde</b></div>
+    <ul class="worlds">
+      <li style="--k:0"><img src="/lernwelten-fortbildung/bilder/sym-escape.webp" alt="" width="118" height="118"><b>Escape Rooms</b><small>Teams, Punkte, Live-Ranking</small></li>
+      <li style="--k:1"><img src="/lernwelten-fortbildung/bilder/sym-uebung.webp" alt="" width="118" height="118"><b>Übungsseiten</b><small>mit Sofort-Feedback</small></li>
+      <li style="--k:2"><img src="/lernwelten-fortbildung/bilder/sym-pruefung.webp" alt="" width="118" height="118"><b>Prüfungstrainer</b><small>für die Abschlussprüfung</small></li>
+      <li style="--k:3"><img src="/lernwelten-fortbildung/bilder/sym-ki.webp" alt="" width="118" height="118"><b>Schreibaufgaben</b><small>mit KI-Rückmeldung</small></li>
+      <li style="--k:4"><img src="/lernwelten-fortbildung/bilder/sym-quiz.webp" alt="" width="118" height="118"><b>Live-Quiz</b><small>für die ganze Klasse</small></li>
+      <li style="--k:5"><img src="/lernwelten-fortbildung/bilder/sym-fach.webp" alt="" width="118" height="118"><b>Fachbegriffe</b><small>Kfz · Holz · IT · Sprachen</small></li>
+    </ul>
+    <p class="los"><a class="btn main" href="#vorab">↓ Hier geht's los: erst zu Hause einrichten</a></p>
   </section>
 
-  <h2>🏠 Vorab zu Hause</h2>
-  <p class="lede">Bitte <b>vor dem 18. Januar 2027</b> die drei Konten anlegen (ca. 20 Minuten) – das Verknüpfen machen wir gemeinsam in der Fortbildung. Wer mag, klickt sich schon mal durch meine Lerngalaxie.</p>
+  <h2 id="vorab">Vorab zu Hause</h2>
+  <p class="lede">Bitte <b>vor eurem Fortbildungstermin</b> die drei Konten anlegen (ca. 20 Minuten) – das Verknüpfen machen wir gemeinsam in der Fortbildung. Wer mag, klickt sich schon mal durch meine Lerngalaxie.</p>
   <div class="files two">
     <article class="file must">
-      <div class="thumb zip">🧭</div>
+      <div class="thumb bild"><span class="sz ko" role="img" aria-label="Goldener Kompass auf einer Sternkarte"><span class="b"><img class="grund" src="/lernwelten-fortbildung/bilder/kompass-grund.webp" alt=""><span class="teller"><img src="/lernwelten-fortbildung/bilder/kompass-nadel.webp" alt=""></span><img class="knopf" src="/lernwelten-fortbildung/bilder/kompass-knopf.webp" alt=""><i class="stern" style="left:46.6%;top:81.3%"></i><i class="stern" style="left:61.3%;top:85.2%;animation-delay:.7s"></i><i class="stern" style="left:74%;top:63.6%;animation-delay:1.4s"></i></span></span></div>
       <div class="fb"><span class="tag">Bitte vorher erledigen</span><h3>Schritt für Schritt einrichten</h3>
-        <p>Claude (am besten mit <b>Claude Pro</b>, ca. 20 € im Monat), GitHub und ein privates Google-Konto – ich nehme euch an die Hand: Links, Sätze für Claude zum Kopieren und ein Häkchen nach jedem Schritt.</p>
+        <p>Claude (am besten mit <b>Claude Pro</b>, ca. 20 € im Monat), GitHub und ein privates Google-Konto – ich nehme euch an die Hand: Links, Sätze für Claude zum Kopieren – und der nächste Schritt öffnet sich erst, wenn der vorige erledigt ist.</p>
         <span class="size">ca. 20 Minuten · Fortschritt wird gespeichert</span>
-        <a class="zt" href="vorbereitung/Zugangsdaten-Zettel.pdf" target="_blank" rel="noopener">🖨️ Zugangsdaten-Zettel zum Ausdrucken</a>
-        <div class="btns"><a class="btn" href="vorbereitung/" data-warp-title="Einrichtung">🧭 Einrichtung starten</a></div></div>
+        <a class="zt" href="/lernwelten-fortbildung/vorbereitung/Zugangsdaten-Zettel.pdf?v=3" target="_blank" rel="noopener">Zugangsdaten-Zettel zum Ausdrucken</a> <span class="size">– oder in der Einrichtung am Computer ausfüllen und als Word/PDF speichern</span>
+        <div class="btns"><a class="btn" href="vorbereitung/?v=2" data-warp-title="Einrichtung">Einrichtung starten</a></div></div>
     </article>
     <article class="file">
-      <div class="thumb zip">🪐</div>
+      <div class="thumb bild"><span class="sz pl2" role="img" aria-label="Planet als Hologramm über einem Projektor"><span class="b"><img class="grund" src="/lernwelten-fortbildung/bilder/demo-grund.webp" alt=""><span class="strahl"></span><span class="schwebe"><img src="/lernwelten-fortbildung/bilder/demo-planet.webp" alt=""><canvas width="256" height="256"></canvas></span></span></span></div>
       <div class="fb"><span class="tag">Demo · freiwillig</span><h3>Lerngalaxie zum Ausprobieren</h3>
         <p>Alle Escape Rooms, Grammatik-Trainer und Werkzeuge – mit Teams, Ranking und Lehrkraft-Ansicht. Alles bleibt in eurem Browser, nichts landet bei echten Klassen.</p>
         <div class="warn">🔑 Lehrkraft-Ansicht überall: Passwort <b>demo</b> · Lehrkraft-Code <b>DEMO</b>. Tipp: Lernenden- und Lehrkraft-Ansicht in zwei Tabs öffnen.</div>
         <span class="size">KI-Rückmeldungen sind im Demo Beispielantworten.</span>
-        <div class="btns"><a class="btn" href="/demo/">🚀 Demo öffnen</a></div></div>
+        <div class="btns"><a class="btn" href="/demo/">Demo öffnen</a></div></div>
     </article>
   </div>
 
-  <h2>🎓 In der Fortbildung: die Unterlagen <span class="soon" data-soon>(wird am 18.01. freigeschaltet)</span></h2>
-  <div class="soonbox" data-soon><div class="bow">🔒</div><div><h3>Noch etwas Geduld …</h3><p>Präsentation, Handout und Vorlagen-Paket gibt's ab dem <b>18. Januar</b> – dann gehen wir das in der Fortbildung gemeinsam durch. Bis dahin reicht die Einrichtung oben. 🙂</p></div></div>
+  <h2>In der Fortbildung: das Vorlagen-Paket <span class="soon" data-soon>(wird am 18.01. freigeschaltet)</span></h2>
+  <div class="soonbox" data-soon><div class="innen"><div class="pic sym"><img class="wackel" src="/lernwelten-fortbildung/bilder/sym-escape.webp" alt=""></div><div class="txt"><h3>Noch etwas Geduld …</h3><p>Das Vorlagen-Paket gibt's ab dem <b>18. Januar</b> – dann gehen wir es in der Fortbildung gemeinsam durch. Bis dahin reicht die Einrichtung oben. 🙂</p></div></div></div>
   <div data-later hidden>
-  <p class="lede">Alles, was ihr in der Fortbildung braucht – zum Ansehen und Herunterladen.</p>
+  <p class="lede">Das ist der Download, mit dem wir in der Fortbildung starten.</p>
   <div class="files stack">
     <article class="file must">
-      <div class="thumb zip">🗂️</div>
-      <div class="fb"><span class="tag">① Zuerst herunterladen · Vorlagen-Paket</span><h3>Vorlagen für Claude</h3>
+      <div class="thumb bild"><img src="/lernwelten-fortbildung/bilder/vorlagen.webp" alt="Werkzeugkiste, aus der Bausteine und Planeten schweben" loading="lazy"></div>
+      <div class="fb"><span class="tag">Bitte herunterladen</span><h3>Vorlagen für Claude</h3>
         <p>Vorlagen für Übungsseiten und Escape Rooms samt <b>einem</b> Google-Script für alles (Ranking, Lehrkraft-Ansicht &amp; Werkzeuge) und der Vorlage für euer Claude-Projekt.</p>
         <div class="warn">💡 <b>Nicht entpacken!</b> Die ganze Zip-Datei einfach in den Claude-Chat ziehen – Claude holt sich daraus, was es braucht.</div>
         <span class="size">ZIP · 230 KB</span>
-        <div class="btns"><a class="btn" href="Vorlagen-Paket.zip?v=20261214b" download="Vorlagen-Paket.zip">⬇ Herunterladen</a><a class="btn word" href="Saetze-fuer-Claude.docx?v=20261213" download="Saetze-fuer-Claude.docx">⬇ 📝 Sätze für Claude (Word)</a></div>
+        <div class="btns"><a class="btn" href="/lernwelten-fortbildung/Vorlagen-Paket.zip?v=20261214b" download="Vorlagen-Paket.zip">⬇ Herunterladen</a><a class="btn word" href="/lernwelten-fortbildung/Saetze-fuer-Claude.docx?v=20261213" download="Saetze-fuer-Claude.docx">⬇ Sätze für Claude (Word)</a></div>
         <span class="size">Alle „Sag Claude“-Sätze der Fortbildung in der richtigen Reihenfolge – zum Kopieren und Einfügen.</span></div>
-    </article>
-    <article class="file">
-      <div class="thumb"><img class="fit" src="slide.jpg" alt="Titelfolie der Präsentation"></div>
-      <div class="fb"><span class="tag">② Präsentation</span><h3>Eigene Lernwelten bauen</h3>
-        <p>Die Folien der Fortbildung: Teil A (Vorbereitung), Teil B (GitHub verbinden, Übungsseite, ein Google-Script für alles, euer Escape Room, eure eigene Lerngalaxie, Claude dauerhaft einrichten), Teil C (KI-Rückmeldung) und ein Anhang für Interessierte.</p>
-        <span class="size">PowerPoint · 33 Folien · 4,8 MB</span>
-        <div class="btns"><a class="btn" href="Praesentation-Eigene-Lernwelten-bauen.pptx?v=20261215e" download="Praesentation-Eigene-Lernwelten-bauen.pptx">⬇ Herunterladen</a></div></div>
-    </article>
-    <article class="file">
-      <div class="thumb"><img src="handout.jpg" alt="Erste Seite des Handouts"></div>
-      <div class="fb"><span class="tag">③ Handout</span><h3>Lernwelten selbst bauen</h3>
-        <p>Die drei Stufen, die Sätze für Claude zum Nachsprechen, was ihr danach noch selbst macht, Datenschutz &amp; Hilfe und ein Anhang für Interessierte – zum Ausdrucken.</p>
-        <span class="size">PDF · 4 Seiten · 790 KB</span>
-        <div class="btns"><a class="btn" href="Handout-Lernwelten-selbst-bauen.pdf?v=20261215a" target="_blank" rel="noopener">👀 Ansehen</a><a class="btn ghost" href="Handout-Lernwelten-selbst-bauen.pdf?v=20261215a" download>⬇ Herunterladen</a></div></div>
     </article>
   </div>
   </div>
 
-  <h2 id="bonus">🎁 B4: Eure eigene Lerngalaxie <span class="soon" data-soon>(wird am 18.01. freigeschaltet)</span></h2>
-  <div class="soonbox" data-soon><div class="bow">🎁</div><div><h3>Noch eingepackt …</h3><p>Das Geschenk gibt's in der Fortbildung – ab dem <b>18. Januar</b> könnt ihr es hier mit dem Codewort auspacken.</p></div></div>
+  <h2 id="bonus">B4: Eure eigene Lerngalaxie <span class="soon" data-soon>(wird am 18.01. freigeschaltet)</span></h2>
+  <div class="soonbox" data-soon><div class="innen"><div class="pic"><span class="sz gx" role="img" aria-label="Geschenkkarton, über dem sich eine Galaxie dreht"><span class="b"><img class="grund" src="/lernwelten-fortbildung/bilder/galaxie-grund.webp" alt=""><span class="scheibe"><img src="/lernwelten-fortbildung/bilder/galaxie-scheibe.webp" alt=""></span><span class="kern"></span><img class="vorn" src="/lernwelten-fortbildung/bilder/galaxie-vorn.webp" alt=""></span></span></div><div class="txt"><h3>Noch eingepackt …</h3><p>Das Geschenk gibt's in der Fortbildung – ab dem <b>18. Januar</b> könnt ihr es hier mit dem Codewort auspacken.</p></div></div></div>
   <div class="giftbox" id="gift" data-later hidden>
-    <div class="locked">
-      <div class="bow">🎁</div>
-      <div><h3>Noch eingepackt …</h3><p>Das Geschenk gibt's in der Fortbildung (Schritt B4) – mit dem Codewort, das ihr dort bekommt.</p>
+    <div class="locked innen">
+      <div class="pic"><span class="sz gx" role="img" aria-label="Geschenkkarton, über dem sich eine Galaxie dreht"><span class="b"><img class="grund" src="/lernwelten-fortbildung/bilder/galaxie-grund.webp" alt=""><span class="scheibe"><img src="/lernwelten-fortbildung/bilder/galaxie-scheibe.webp" alt=""></span><span class="kern"></span><img class="vorn" src="/lernwelten-fortbildung/bilder/galaxie-vorn.webp" alt=""></span></span></div>
+      <div class="txt"><h3>Noch eingepackt …</h3><p>Das Geschenk gibt's in der Fortbildung (Schritt B4) – mit dem Codewort, das ihr dort bekommt.</p>
         <form id="gf" class="gform"><input id="gc" placeholder="Codewort" autocomplete="off" aria-label="Codewort"><button class="btn" type="submit">Auspacken</button></form><div id="gerr" class="gerr"></div></div>
     </div>
     <div class="open" hidden>
       <p class="lede" style="margin-bottom:14px">Die komplette Lerngalaxie als Vorlage – Claude macht daraus eure eigene: mit eurem Namen, eurem Fach, euren Reitern.</p>
-      <div class="files two">
+      <div class="files stack">
         <article class="file">
-          <div class="thumb zip">🪐</div>
+          <div class="thumb bild"><span class="sz gx" role="img" aria-label="Geschenkkarton, über dem sich eine Galaxie dreht"><span class="b"><img class="grund" src="/lernwelten-fortbildung/bilder/galaxie-grund.webp" alt=""><span class="scheibe"><img src="/lernwelten-fortbildung/bilder/galaxie-scheibe.webp" alt=""></span><span class="kern"></span><img class="vorn" src="/lernwelten-fortbildung/bilder/galaxie-vorn.webp" alt=""></span></span></div>
           <div class="fb"><span class="tag">Vorlage</span><h3>Eure eigene Lerngalaxie</h3>
             <p>Über 20 Seiten: Escape Rooms, Grammatik-Trainer, Englisch-Werkzeuge mit Listening Studio, Timer, Ideen-Board, Statement-Wand, QR-Code-Generator, Arbeitsblatt-Werkstatt, Freiwilligen-Automat … <b>Neu: die Lerngalaxie Academy</b> – eure eigene Seite nur für Lernende, mit dem Vokabeltrainer Vocab Voyager, dazu ein Passwort-Schutz für euren Lehrkraft-Bereich. Namen der Lernenden sind durch Fantasienamen ersetzt.</p>
             <div class="warn">💡 <b>Nicht entpacken!</b> Zip in einen neuen Claude-Chat ziehen und sagen: „Hier ist meine Lerngalaxie-Vorlage. Mach daraus meine eigene Lerngalaxie – nimm meine Übungsseite und meinen Escape Room mit auf – und stell sie auf meiner GitHub-Seite online.“ Claude fragt dann zuerst nach dem Namen eurer Lerngalaxie, eurer Anrede, euren Fächern und eurem GitHub-Namen.</div>
@@ -193,15 +225,17 @@ h2 small.opt{font:800 12px "Nunito Sans";letter-spacing:.15em;text-transform:upp
             <span class="size">ZIP · 14 MB</span>
             <div class="btns"><a class="btn" href="/lernwelten-fortbildung/Lerngalaxie-Vorlage.zip?v=20261215a" download="Lerngalaxie-Vorlage.zip">⬇ Herunterladen</a></div></div>
         </article>
-        <article class="file">
-          <div class="thumb"><img src="bonus.jpg" alt="Bonus-Handout"></div>
-          <div class="fb"><span class="tag">Bonus-Handout</span><h3>In 3 Schritten zur eigenen Lerngalaxie</h3>
-            <p>Was drinsteckt, die Sätze für Claude und was sofort geht bzw. das Google-Script braucht – auf einer Seite.</p>
-            <span class="size">PDF · 1 Seite</span>
-            <div class="btns"><a class="btn" href="Bonus-Eure-eigene-Lerngalaxie.pdf?v=20261215a" target="_blank" rel="noopener">👀 Ansehen</a><a class="btn ghost" href="Bonus-Eure-eigene-Lerngalaxie.pdf?v=20261215a" download>⬇ Herunterladen</a></div></div>
-        </article>
       </div>
     </div>
+  </div>
+  <h2 id="nachlesen">Präsentation und Handouts <span class="soon" data-soon>(wird am 18.01. freigeschaltet)</span></h2>
+  <p class="lede">Zum Nachlesen, wenn ihr mögt. In der Fortbildung braucht ihr davon nichts herunterzuladen.</p>
+  <div data-later hidden>
+    <ul class="lesen">
+      <li><img src="/lernwelten-fortbildung/slide.jpg" alt="Titelfolie der Präsentation" loading="lazy"><div><h3>Präsentation</h3><p>PowerPoint · 38 Folien · 5,3 MB</p><div class="btns"><a class="btn ghost" href="/lernwelten-fortbildung/Praesentation-Eigene-Lernwelten-bauen.pptx?v=20261224" download="Praesentation-Eigene-Lernwelten-bauen.pptx">Herunterladen</a></div></div></li>
+      <li><img src="/lernwelten-fortbildung/handout.jpg" alt="Erste Seite des Handouts" loading="lazy"><div><h3>Handout: Lernwelten selbst bauen</h3><p>PDF · 4 Seiten · 790 KB</p><div class="btns"><a class="btn ghost" href="/lernwelten-fortbildung/Handout-Lernwelten-selbst-bauen.pdf?v=20261215a" target="_blank" rel="noopener">Ansehen</a></div></div></li>
+      <li id="lesen-bonus" hidden><img src="/lernwelten-fortbildung/bonus.jpg" alt="Bonus-Handout" loading="lazy"><div><h3>Handout: In 3 Schritten zur eigenen Lerngalaxie</h3><p>PDF · 1 Seite</p><div class="btns"><a class="btn ghost" href="/lernwelten-fortbildung/Bonus-Eure-eigene-Lerngalaxie.pdf?v=20261215a" target="_blank" rel="noopener">Ansehen</a></div></div></li>
+    </ul>
   </div>
   <p class="foot">Hängen geblieben? Screenshot an Claude + sagen, was nicht geht. Und sonst: Brian Jaeger fragen – per Teams-Chat oder im Lehrerzimmer. 🙂</p>
 </div>
@@ -214,15 +248,15 @@ h2 small.opt{font:800 12px "Nunito Sans";letter-spacing:.15em;text-transform:upp
   /* Geschenk: öffnet mit dem Codewort aus der Fortbildung – nach dem Termin automatisch */
   var CODES=["GALAXIS","GALAXIE"],OPEN_AFTER=new Date("2027-01-18T16:00:00+01:00"),g=document.getElementById("gift");
   var key="lw-fortbildung-geschenk";
-  function open(anim){g.querySelector(".locked").hidden=true;var o=g.querySelector(".open");o.hidden=false;if(anim){g.classList.add("pop");confetti();}}
+  function open(anim){g.querySelector(".locked").hidden=true;var o=g.querySelector(".open");o.hidden=false;document.getElementById("lesen-bonus").hidden=false;if(anim){g.classList.add("pop");confetti();}}
   try{if(localStorage.getItem(key)==="1"||Date.now()>OPEN_AFTER)open(false);}catch(e){if(Date.now()>OPEN_AFTER)open(false);}
   document.getElementById("gf").onsubmit=function(e){e.preventDefault();var v=document.getElementById("gc").value.trim().toUpperCase().replace(/\s+/g,"");
     if(CODES.indexOf(v)>=0){try{localStorage.setItem(key,"1");}catch(err){}open(true);}else{var er=document.getElementById("gerr");er.textContent="Hmm, das ist es noch nicht 🙂";g.classList.remove("shake");void g.offsetWidth;g.classList.add("shake");}};
-  function confetti(){var c=["#ffd36b","#ff8fc8","#a78bff","#5fd0ff","#5ce1a8"];for(var i=0;i<90;i++){var d=document.createElement("i");d.className="cf";d.style.left=Math.random()*100+"vw";d.style.background=c[i%c.length];
+  function confetti(){var c=["#ffba72","#ffd9ab","#c9a6ff","#74ecff","#4d9fdc"];for(var i=0;i<90;i++){var d=document.createElement("i");d.className="cf";d.style.left=Math.random()*100+"vw";d.style.background=c[i%c.length];
     d.style.animationDuration=(2+Math.random()*2.5)+"s";d.style.animationDelay=(Math.random()*.6)+"s";d.style.transform="rotate("+Math.random()*360+"deg)";document.body.appendChild(d);setTimeout(function(x){return function(){x.remove();};}(d),5500);}}
 })();
 </script>
-<script src="intro.js?v=20261223a"></script>
-<script src="banner-anim.js?v=202612020641"></script>
+<script src="/lernwelten-fortbildung/intro.js?v=20261224"></script>
+<script src="/lernwelten-fortbildung/szenen.js?v=20261224"></script>
 </body>
 </html>

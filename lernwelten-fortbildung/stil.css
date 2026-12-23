@@ -1,0 +1,19 @@
+/* Gemeinsamer Look der Fortbildungsseiten – angelehnt an die Startseite der Lerngalaxie (Dezember 2026) */
+@font-face{font-family:Inter;src:url(/galaxie-v2/assets/inter-regular.woff);font-weight:400;font-display:swap}
+@font-face{font-family:Inter;src:url(/galaxie-v2/assets/inter-semibold.woff);font-weight:600 900;font-display:swap}
+@font-face{font-family:Orbitron;src:url(/galaxie-v2/assets/orbitron-bold.ttf);font-weight:600 900;font-display:swap}
+:root{color-scheme:dark;--bg:#0b1c44;--bg2:#17386f;--card:#122a5a;--line:#8cc9ee40;--txt:#f4fbff;--mut:#cfdcf0;--gold:#ffc68a;--gold2:#ffba72;--pink:#c9a6ff;--cyan:#74ecff;
+  --frame:linear-gradient(115deg,#ffb26a,#a97bd6 34%,#4d9fdc 70%,#74ecff);
+  --cut:polygon(16px 0,calc(100% - 16px) 0,100% 16px,100% calc(100% - 16px),calc(100% - 16px) 100%,16px 100%,0 calc(100% - 16px),0 16px);
+  --small:polygon(9px 0,calc(100% - 9px) 0,100% 9px,100% calc(100% - 9px),calc(100% - 9px) 100%,9px 100%,0 calc(100% - 9px),0 9px)}
+html{background:#0b1c44}
+body{font-family:Inter,system-ui,"Segoe UI",Arial,sans-serif;background:none;position:relative;isolation:isolate}
+body::before{content:"";position:absolute;z-index:-2;inset:0;background:linear-gradient(180deg,#0a1a45 0,#17417f 900px,#1b4c8c 1500px,#123468 100%)}
+body::after{content:"";position:absolute;z-index:-1;left:0;right:0;top:0;height:min(980px,100%);background:url(bilder/weltraum.webp) center top/cover;-webkit-mask-image:linear-gradient(#000 35%,transparent);mask-image:linear-gradient(#000 35%,transparent);pointer-events:none}
+a:focus-visible,button:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+.btn{font-family:Inter,system-ui,sans-serif;font-weight:600;border-radius:0;clip-path:var(--small);color:#1c1230;background:linear-gradient(180deg,#ffd9ab,#ffba72);box-shadow:none;transition:filter .2s,transform .2s}
+.btn::after{display:none}
+.btn:hover,.btn:focus-visible{transform:none;filter:brightness(1.1);box-shadow:none}.btn:active{transform:translateY(1px)}
+.btn:focus-visible{outline-offset:-5px;outline-color:#2b1a3f}
+.btn.ghost{clip-path:none;border-radius:10px;border:1px solid #8cc9ee80;background:#0b2350;color:var(--txt)}.btn.ghost:hover{border-color:var(--gold);color:var(--gold);box-shadow:none}
+.btn.main::after{display:block;animation-duration:5.5s}

@@ -4,8 +4,6 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Vorbereitung · Lernwelten selbst gestalten</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,700;1,9..144,600;1,9..144,700&family=Nunito+Sans:opsz,wght@6..12,400;6..12,600;6..12,800&display=swap" rel="stylesheet">
 <style>
 :root{--bg:#1a1238;--bg2:#2b1d55;--card:#251a4a;--line:rgba(255,255,255,.12);--txt:#f5f1ff;--mut:#b8aedb;--gold:#ffd36b;--gold2:#f5b941;--pink:#ff8fc8;--ok:#5ce1a8}
 *{box-sizing:border-box;min-width:0}
@@ -84,6 +82,69 @@ code{background:rgba(255,255,255,.1);border-radius:6px;padding:1px 6px;font-size
 .addrrow input{width:auto!important;flex:1 1 160px!important;height:auto!important;margin:0!important;font:inherit;padding:8px 10px;border-radius:10px;border:1.5px solid rgba(255,255,255,.35);background:rgba(0,0,0,.25);color:#fff}
 .myaddr{margin:10px auto 0;max-width:520px;background:rgba(255,211,107,.12);border:1.5px solid rgba(255,211,107,.6);border-radius:14px;padding:12px 16px;font-size:15px}
 .myaddr b{display:block;font-size:22px;color:#ffd36b;margin:4px 0;word-break:break-all}.myaddr small{opacity:.8}
+/* Schritt für Schritt aufklappen */
+.r{display:none}.r.on{display:block;animation:in .45s cubic-bezier(.2,1.2,.4,1)}
+.r+.r{margin-top:12px}
+.rhead{display:flex;align-items:center;gap:10px;font:800 13px "Nunito Sans";letter-spacing:.08em;text-transform:uppercase;color:var(--gold);margin:4px 0 6px}
+.rhead i{font-style:normal;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;background:rgba(255,211,107,.15);border:1px solid rgba(255,211,107,.45);letter-spacing:0}
+.r.done .rhead i{background:var(--ok);border-color:var(--ok);color:#14301f}
+.say .txt{display:block;line-height:1.55}
+.say .acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;font-style:normal}
+.say.big{font-size:17.5px;border-width:2px;box-shadow:0 0 0 4px rgba(255,211,107,.08)}
+.say.big::before{content:"🎙 Das sagt ihr Claude:";font-size:13px}
+.say .cp{position:static}
+.open{margin-top:10px;display:flex;width:fit-content}.open[disabled]{opacity:.55;cursor:default;transform:none!important;filter:none!important}
+.open.hide{display:none}
+.cbox{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:6px;background:#fff;border:2px solid #1d5a3f;flex:0 0 22px;font:900 15px/1 "Nunito Sans";color:#1d7a52;transition:transform .2s}
+.open.checked .cbox::after{content:"✓"}.open.checked .cbox{transform:scale(1.15)}
+.r.done .open,.open.checked{opacity:.85;cursor:default;transform:none!important;filter:none!important}
+.hint{font-size:14px;color:var(--mut);margin-top:6px}
+ol.mini{margin:8px 0 0;padding-left:22px;color:var(--txt);font-size:15.5px}ol.mini li{margin:3px 0}
+.me ol.mini{color:inherit}
+/* Formular Zugangsdaten */
+.zfwrap{margin-top:12px;border:1.5px solid rgba(255,211,107,.45);border-radius:16px;background:rgba(255,255,255,.04)}
+.zfwrap>summary{display:none!important;}
+.zbox{margin-top:12px;border:2px solid rgba(255,211,107,.75);border-radius:16px;padding:14px 16px;background:linear-gradient(135deg,rgba(255,211,107,.14),rgba(255,143,200,.08));box-shadow:0 0 0 4px rgba(255,211,107,.06)}
+.ztxt{font-size:16px}
+.zmini{margin-top:10px;border:1.5px dashed rgba(255,211,107,.55);border-radius:14px;padding:8px 12px;background:rgba(255,211,107,.06)}
+.zmini .zrow{grid-template-columns:240px 1fr}.fillhint{margin-top:8px;font-size:14.5px;color:#ffe3a3}.fillhint.ok{color:var(--ok)}
+.zhint{font-size:13.5px;color:var(--mut);margin-top:4px}
+@media (max-width:640px){.zmini .zrow{grid-template-columns:1fr}}
+.zbtns{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:10px}
+.zbtns .btn.ghost.sm{min-height:46px;padding:0 14px;font-size:14px}
+#zf0{border:0;background:none}#zf0 .zform{padding:4px 0 0}
+.zfwrap>summary{cursor:pointer;list-style:none;padding:12px 14px;font-weight:800;color:var(--gold)}
+.zfwrap>summary::-webkit-details-marker{display:none}
+.zfwrap>summary::after{content:" ▾"}.zfwrap[open]>summary::after{content:" ▴"}
+.zfwrap .zform{padding:0 14px 14px}
+.zf4{margin:18px auto 0;max-width:640px;text-align:left;border:2px solid rgba(255,211,107,.6);border-radius:18px;padding:16px;background:rgba(255,211,107,.06)}
+.zf4 h3{margin:0 0 4px;font:700 22px Fraunces,serif;color:var(--gold)}
+.zgrp{border:1px solid var(--line);border-radius:14px;padding:10px 12px;margin-top:10px;background:rgba(0,0,0,.15)}
+.zgrp>b{display:block;margin-bottom:6px}
+.zrow{display:grid;grid-template-columns:190px 1fr;gap:8px;align-items:center;margin:6px 0}
+.zrow>span{font-size:14.5px;font-weight:700;color:var(--mut)}
+.zrow input[type=text],.zrow input[type=email],.zrow textarea{width:100%;font:inherit;font-size:16px;padding:8px 10px;border-radius:10px;border:1.5px solid rgba(255,255,255,.3);background:rgba(0,0,0,.25);color:#fff}
+.zrow textarea{min-height:64px;resize:vertical}
+.zrow input:focus,.zrow textarea:focus{outline:none;border-color:var(--gold)}
+.zrow .opts{display:flex;gap:16px;flex-wrap:wrap;font-weight:700}
+.zrow .opts input{width:20px;height:20px;accent-color:#5ce1a8;vertical-align:-4px;margin-right:4px}
+.zrow .site{font-weight:800;color:var(--gold);word-break:break-all}
+.zdl{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}
+.btn.word{background:linear-gradient(90deg,#5b9bff,#2f6fe8);color:#fff;box-shadow:0 6px 16px -8px rgba(80,140,255,.7)}
+.zwarn{margin-top:10px;font-size:14px;color:#ffe3a3}
+.nudge2{animation:nudge .5s 2;box-shadow:0 0 0 3px rgba(255,215,107,.6)!important}
+@media (max-width:640px){.zrow{grid-template-columns:1fr;gap:2px}}
+</style>
+<link rel="stylesheet" href="/lernwelten-fortbildung/stil.css?v=20261224">
+<style>
+h1{font:700 clamp(27px,5vw,50px)/1.12 Orbitron,Inter,sans-serif;text-shadow:0 2px 12px #050a24b0}
+h1 em{font-style:normal;background:none;color:#ffcf9b;-webkit-text-fill-color:currentColor}
+.back{font-weight:600;text-shadow:0 1px 6px #050a24}.lede{color:#eaf2fd;text-shadow:0 1px 8px #050a24}
+.prog{background:#0d2555ee;border-radius:14px;padding:12px;border:1px solid var(--line)}
+.bar i{background:linear-gradient(90deg,#ffb26a,#b58be0,#74ecff)}
+.step{border:1px solid #8cc9ee66;border-radius:18px;background:linear-gradient(160deg,#17346b,#102650);box-shadow:none}
+.step h2,.zf4 h3{font-family:Inter,sans-serif;font-weight:600}.say{background:#0a1c42}.toast{background:#0a1c42}
+.dots button,.say::before,.rhead,kbd,.cbox{font-family:Inter,system-ui,sans-serif;font-weight:600}
 </style>
 </head>
 <body>
@@ -105,9 +166,10 @@ code{background:rgba(255,255,255,.1);border-radius:6px;padding:1px 6px;font-size
       <div class="t"><span class="n">🐙</span><div><b>GitHub</b><p>Stellt eure Seiten kostenlos ins Internet – mit eurer eigenen Adresse.</p></div></div>
       <div class="t"><span class="n">📊</span><div><b>Google</b><p>Speichert später Teams, Punkte und das Live-Ranking eurer Escape Rooms.</p></div></div>
     </div>
-    <div class="deadline">📅 Bitte <b>vor dem 18. Januar 2027</b> erledigen – dauert ca. 20 Minuten.</div>
+    <div class="deadline">📅 Bitte <b>vor eurem Fortbildungstermin</b> (Montag, 18. Januar 2027) erledigen – dauert ca. 20 Minuten.</div>
     <div class="tip">🧰 Ihr braucht: einen Laptop/Computer, eure E-Mail-Adresse und euer Handy (für Bestätigungscodes).</div>
-    <div class="zettel"><span>🖨️ <b>Tipp:</b> Druckt euch den Zugangsdaten-Zettel aus und tragt unterwegs alles ein – dann habt ihr in der Fortbildung alles parat.</span><a class="btn sm" href="Zugangsdaten-Zettel.pdf" target="_blank" rel="noopener">🖨️ Zettel öffnen</a></div>
+    <div class="tip">👉 So funktioniert diese Seite: Es geht immer <b>ein Schritt nach dem anderen</b>. Der nächste Schritt öffnet sich erst, wenn ihr den vorherigen bestätigt habt – so geht nichts verloren.</div>
+    <div class="zettel"><span>📝 <b>Eure Zugangsdaten tragt ihr unterwegs direkt hier ein</b> – nach jedem Schritt ein, zwei Felder. Am Ende habt ihr daraus euren fertigen Zettel als <b>Word- oder PDF-Datei</b>.</span><a class="btn ghost sm" href="/lernwelten-fortbildung/vorbereitung/Zugangsdaten-Zettel.pdf?v=3" target="_blank" rel="noopener">🖨️ Lieber auf Papier</a></div>
     <div class="nav"><span></span><button class="btn" data-next>Los geht's →</button></div>
   </section>
 
@@ -115,50 +177,96 @@ code{background:rgba(255,255,255,.1);border-radius:6px;padding:1px 6px;font-size
   <section class="step" data-s="1">
     <div class="sh"><span class="big">🤖</span><div><h2>Schritt 1 · Claude einrichten</h2></div></div>
     <p class="sub">Das Einzige, was ihr ganz allein macht – ab dann hilft euch Claude bei allem.</p>
-    <div class="todo">
-      <div class="t"><span class="n">1</span><div><b>Konto anlegen</b><p>Auf <b>claude.ai</b> mit eurer E-Mail-Adresse registrieren und den Code aus der Mail eingeben.</p>
-        <a class="btn sm link" href="https://claude.ai" target="_blank" rel="noopener">↗ claude.ai öffnen</a>
-        <div class="pro"><b>⭐ Dringende Empfehlung: das Abo „Claude Pro“ abschließen</b>
-          <p>Mit der Gratis-Version ist das Kontingent schnell aufgebraucht – gerade beim Escape Room und beim Einrichten eurer eigenen Lerngalaxie in der Fortbildung. Mit <b>Pro</b> (ca. <b>20 € im Monat</b>, monatlich kündbar) könnt ihr in Ruhe durcharbeiten. Abschließen: auf claude.ai bei <b>„Upgrade“</b> den Plan <b>Pro</b> wählen.</p>
-          <p class="ok">✅ <b>Herr Jaeger bestätigt:</b> Das ist völlig in Ordnung und genau so gedacht – ihr macht damit nichts falsch.</p></div></div></div>
-      <div class="t"><span class="n">2</span><div><b>App für den Computer installieren</b><p>Geht bequemer als im Browser – z. B. für Screenshots und Sprechen.</p>
-        <a class="btn sm link" href="https://claude.ai/download" target="_blank" rel="noopener">⬇ Claude-App herunterladen</a></div></div>
-      <div class="t"><span class="n">3</span><div><b>Kurz ausprobieren: Sprechen &amp; Screenshot</b><p>Ab jetzt gilt: Hängt ihr irgendwo – Screenshot an Claude und sagen, was nicht geht.</p>
-        <div class="keys">
-          <div class="key"><b>📸 Screenshot · Windows</b><kbd>Win</kbd> + <kbd>Umschalt</kbd> + <kbd>S</kbd> → Bereich markieren → im Chat <kbd>Strg</kbd> + <kbd>V</kbd></div>
-          <div class="key"><b>📸 Screenshot · Mac</b><kbd>⌘</kbd> + <kbd>⇧</kbd> + <kbd>ctrl</kbd> + <kbd>4</kbd> → markieren → im Chat <kbd>⌘</kbd> + <kbd>V</kbd></div>
-          <div class="key"><b>🎙 Sprechen statt tippen</b>Im Eingabefeld aufs Mikrofon tippen – oder Windows <kbd>Win</kbd> + <kbd>H</kbd> · Mac 2× <kbd>fn</kbd></div>
-        </div>
-        <div class="say">Hallo Claude! Ich bereite mich auf eine Fortbildung vor, in der ich mit dir Lernwebseiten für meinen Unterricht baue. Erkläre mir kurz, wie ich dir Screenshots schicke.<button class="btn sm ghost cp" data-copy>📋 Kopieren</button></div></div></div>
-    </div>
-    <label class="check"><input type="checkbox" data-ck="claude"> Ich habe ein Claude-Konto (am besten mit Pro) und kann Claude etwas fragen.</label>
+
+    <div class="r" data-r="0"><div class="rhead"><i>1</i> Konto anlegen</div>
+      <div class="me">Auf <b>claude.ai</b> registrieren:
+        <ol class="mini"><li>„Mit Google fortfahren“ <b>oder</b> eure E-Mail-Adresse eingeben.</li><li>Bei E-Mail: den Code bzw. Link aus der Mail von Anthropic öffnen (evtl. im Spam-Ordner).</li><li>Falls gefragt: Name eingeben und Handynummer per SMS-Code bestätigen.</li></ol></div>
+      <a class="btn sm link" href="https://claude.ai" target="_blank" rel="noopener">↗ claude.ai öffnen</a>
+      <div class="pro"><b>⭐ Dringende Empfehlung: das Abo „Claude Pro“ abschließen</b>
+        <p>Mit der Gratis-Version ist das Kontingent schnell aufgebraucht – gerade beim Escape Room und beim Einrichten eurer eigenen Lerngalaxie in der Fortbildung. Mit <b>Pro</b> (ca. <b>20 € im Monat</b>, monatlich kündbar) könnt ihr in Ruhe durcharbeiten. Abschließen: auf claude.ai bei <b>„Upgrade“</b> den Plan <b>Pro</b> wählen.</p>
+        <p class="ok">✅ <b>Herr Jaeger bestätigt:</b> Das ist völlig in Ordnung und genau so gedacht – ihr macht damit nichts falsch.</p></div>
+      <div class="hint">✍️ Merkt euch, mit welcher E-Mail ihr angemeldet seid – die tragt ihr gleich für euren Zettel ein.</div>
+      <button class="btn ok open" data-open><span class="cbox"></span> Konto ist angelegt – weiter</button></div>
+
+    <div class="r" data-r="1"><div class="rhead"><i>2</i> App für den Computer installieren</div>
+      <p class="hint" style="margin-top:0">Geht bequemer als im Browser – z. B. für Screenshots und Sprechen.</p>
+      <div class="me"><ol class="mini"><li>App herunterladen und die Datei öffnen (Windows: „Ausführen“ bzw. „Ja“, Mac: in den Programme-Ordner ziehen).</li><li>App starten und mit <b>demselben Konto</b> anmelden wie eben.</li></ol></div>
+      <a class="btn sm link" href="https://claude.ai/download" target="_blank" rel="noopener">⬇ Claude-App herunterladen</a>
+      <div class="tip">💡 Installieren klappt nicht (z. B. Dienstrechner ohne Admin-Rechte)? Kein Problem – dann nehmt einfach claude.ai im Browser.</div>
+      <button class="btn ok open" data-open><span class="cbox"></span> App läuft (oder ich nutze den Browser) – weiter</button></div>
+
+    <div class="r" data-r="2"><div class="rhead"><i>3</i> Kurz ausprobieren: Sprechen &amp; Screenshot</div>
+      <p class="hint" style="margin-top:0">Ab jetzt gilt: Hängt ihr irgendwo – Screenshot an Claude und sagen, was nicht geht.</p>
+      <div class="keys">
+        <div class="key"><b>📸 Screenshot · Windows</b><kbd>Win</kbd> + <kbd>Umschalt</kbd> + <kbd>S</kbd> → Bereich markieren → im Chat <kbd>Strg</kbd> + <kbd>V</kbd></div>
+        <div class="key"><b>📸 Screenshot · Mac</b><kbd>⌘</kbd> + <kbd>⇧</kbd> + <kbd>ctrl</kbd> + <kbd>4</kbd> → markieren → im Chat <kbd>⌘</kbd> + <kbd>V</kbd></div>
+        <div class="key"><b>🎙 Sprechen statt tippen</b>Im Eingabefeld aufs Mikrofon tippen – oder Windows <kbd>Win</kbd> + <kbd>H</kbd> · Mac 2× <kbd>fn</kbd></div>
+      </div>
+      <div class="say big"><span class="txt">Hallo Claude! Ich bereite mich auf eine Fortbildung vor, in der ich mit dir Lernwebseiten für meinen Unterricht baue. Erkläre mir kurz, wie ich dir Screenshots schicke.</span>
+        <div class="acts"><button class="btn sm cp" data-copy>📋 Satz kopieren</button><button class="btn sm ghost" data-spoke>🎙 Ich spreche ihn lieber ein</button></div></div>
+      <button class="btn ok open" data-open data-needsay disabled><span class="cbox"></span> Hab ich Claude geschickt – Claude hat geantwortet</button><div class="hint needhint">☝️ Erst den Satz kopieren (oder einsprechen) und in Claude abschicken.</div></div>
+
+    <div class="r" data-r="3"><div class="rhead"><i>4</i> Für euren Zettel eintragen</div>
+      <div class="zmini">
+        <label class="zrow"><span>Euer Name:</span><input type="text" data-z="name" autocomplete="name" placeholder="z. B. Petra Müller"></label>
+        <label class="zrow"><span>Claude – angemeldet mit E-Mail:</span><input type="email" data-z="claudeMail" autocomplete="off" placeholder="name@beispiel.de"></label>
+        <div class="zrow"><span>Claude-Version:</span><div class="opts"><label><input type="radio" name="zplan1" data-z="plan" value="Gratis">Gratis</label><label><input type="radio" name="zplan1" data-z="plan" value="Pro">Pro</label></div></div>
+        <div class="zhint">🔐 Keine Passwörter – alles bleibt nur in diesem Browser.</div></div>
+      <button class="btn ok open" data-open><span class="cbox"></span> Eingetragen – weiter zu GitHub</button></div>
+
     <div class="nav"><button class="btn ghost" data-prev>← Zurück</button><button class="btn" data-next>Weiter zu GitHub →</button></div>
   </section>
 
   <!-- 2 GitHub -->
   <section class="step" data-s="2">
-    <div class="sh"><span class="big">🐙</span><div><h2>Schritt 2 · GitHub &amp; eure Website-Adresse</h2></div></div>
-    <p class="sub">Ab jetzt einfach Claude fragen – Claude führt euch Klick für Klick. Den Satz unten kopieren und in Claude einfügen (oder einsprechen).</p>
-    <div class="say">Hilf mir Schritt für Schritt, ein kostenloses GitHub-Konto anzulegen und meine Website-Adresse deinname.github.io einzurichten. Ich bin kein Technik-Profi – erkläre mir jeden Klick.<button class="btn sm ghost cp" data-copy>📋 Kopieren</button></div>
-    <div class="me">Benutzernamen und Passwort wählen, E-Mail bestätigen. Der Benutzername wird Teil eurer Adresse, z. B. <code>mueller-englisch.github.io</code> – also lieber kurz, <b>nur Kleinbuchstaben</b> (Bindestrich ist okay) und ohne Bezug zu Lernenden. GitHub unterscheidet später groß und klein – mit einem kleingeschriebenen Namen gibt es keine Verwechslungen.</div>
-    <a class="btn sm link" href="https://github.com/signup" target="_blank" rel="noopener">↗ github.com/signup öffnen</a>
-    <div class="tip">💡 GitHub mit Claude <b>verbinden</b> machen wir gemeinsam in der Fortbildung (Schritt B0, ca. 5 Minuten) – heute reicht das Konto mit eurer Adresse.</div>
-    <div class="addr"><label for="addr">✍️ Eure Adresse hier eintragen (wird nur auf diesem Gerät gespeichert):</label>
-      <div class="addrrow"><span>https://</span><input id="addr" type="text" autocomplete="off" spellcheck="false" placeholder="mueller-englisch"><span>.github.io</span></div></div>
-    <label class="check"><input type="checkbox" data-ck="github"> Ich habe ein GitHub-Konto und kenne meine Adresse (…github.io).</label>
+    <div class="sh"><span class="big">🐙</span><div><h2>Schritt 2 · GitHub-Konto anlegen</h2></div></div>
+    <p class="sub">Ab jetzt macht ihr nichts mehr allein: <b>Zuerst Claude Bescheid sagen</b> – Claude führt euch dann Klick für Klick.</p>
+
+    <div class="r" data-r="0"><div class="rhead"><i>1</i> Zuerst: Claude Bescheid sagen</div>
+      <div class="say big"><span class="txt">Hilf mir Schritt für Schritt, ein kostenloses GitHub-Konto anzulegen. Nur das Konto – das Verbinden mit dir und meine Website machen wir später gemeinsam in einer Fortbildung. Ich bin kein Technik-Profi: Erkläre mir jeden Klick einzeln und warte, bis ich „erledigt“ sage. Wenn etwas anders aussieht, schicke ich dir einen Screenshot.</span>
+        <div class="acts"><button class="btn sm cp" data-copy>📋 Satz kopieren</button><button class="btn sm ghost" data-spoke>🎙 Ich spreche ihn lieber ein</button></div></div>
+      <div class="hint">So geht's: Satz kopieren → in Claude einfügen (<kbd>Strg</kbd>/<kbd>⌘</kbd> + <kbd>V</kbd>) → abschicken.</div>
+      <button class="btn ok open" data-open data-needsay disabled><span class="cbox"></span> Hab ich Claude geschickt – weiter</button><div class="hint needhint">☝️ Erst den Satz kopieren (oder einsprechen) und in Claude abschicken.</div></div>
+
+    <div class="r" data-r="1"><div class="rhead"><i>2</i> Mit Claude zusammen: Konto anlegen</div>
+      <a class="btn sm link" href="https://github.com/signup" target="_blank" rel="noopener">↗ github.com/signup öffnen</a>
+      <div class="me">Das tippt ihr selbst ein:
+        <ol class="mini"><li>E-Mail-Adresse und ein Passwort.</li><li><b>Benutzername</b> – wird Teil eurer Adresse, z. B. <code>mueller-englisch</code>: kurz, <b>nur Kleinbuchstaben</b> (Bindestrich ist okay), ohne Bezug zu Lernenden.</li><li>Evtl. ein kleines Rätsel lösen („Verify“) – das ist normal.</li><li>Den Code aus der GitHub-Mail eingeben (evtl. im Spam-Ordner).</li><li>Fragen nach Team, Interessen oder Bezahl-Plänen: überspringen bzw. „Free“/„Continue for free“.</li></ol></div>
+      <div class="tip">💡 Irgendwas sieht anders aus? Screenshot an Claude – Claude weiß weiter.</div>
+      <button class="btn ok open" data-open><span class="cbox"></span> Konto angelegt und E-Mail bestätigt – weiter</button></div>
+
+    <div class="r" data-r="2"><div class="rhead"><i>3</i> Für euren Zettel: Adresse &amp; E-Mail</div>
+      <p class="hint" style="margin-top:0">Eure Adresse ist euer Benutzername + <code>.github.io</code> – einrichten müsst ihr dafür heute nichts.</p>
+      <div class="addr"><label for="addr">✍️ Euren GitHub-Benutzernamen hier eintragen (wird nur auf diesem Gerät gespeichert):</label>
+        <div class="addrrow"><span>https://</span><input id="addr" type="text" autocomplete="off" spellcheck="false" placeholder="mueller-englisch"><span>.github.io</span></div></div>
+      <div class="zmini"><label class="zrow"><span>📝 GitHub – angemeldet mit E-Mail:</span><input type="email" data-z="ghMail" autocomplete="off" placeholder="name@beispiel.de"></label></div>
+      <div class="tip">💡 GitHub mit Claude <b>verbinden</b> machen wir gemeinsam in der Fortbildung (Schritt B0, ca. 5 Minuten).</div>
+      <div class="fillhint" data-fill="github">☝️ Benutzername und E-Mail eintragen – dann geht's weiter zu Google.</div></div>
     <div class="nav"><button class="btn ghost" data-prev>← Zurück</button><button class="btn" data-next>Weiter zu Google →</button></div>
   </section>
 
   <!-- 3 Google -->
   <section class="step" data-s="3">
     <div class="sh"><span class="big">📊</span><div><h2>Schritt 3 · Google-Konto bereithalten</h2></div></div>
-    <p class="sub">Für Live-Ranking, Lehrkraft-Ansicht und Werkzeuge. Am besten ein <b>privates</b> Google-Konto (Gmail) – Schulkonten sperren die nötigen Scripts oft.</p>
-    <div class="say">Hilf mir, ein kostenloses Google-Konto anzulegen – oder prüf mit mir, ob mein vorhandenes Google-Konto Google Apps Script nutzen kann.<button class="btn sm ghost cp" data-copy>📋 Kopieren</button></div>
-    <div class="me">Noch keins? Auf accounts.google.com anlegen (Name, Passwort, Handynummer zur Bestätigung).</div>
-    <a class="btn sm link" href="https://accounts.google.com/signup" target="_blank" rel="noopener">↗ Google-Konto anlegen</a>
-    <div class="t" style="margin-top:12px"><span class="n">✔</span><div><b>Kurztest: Darf euer Konto Scripts?</b><p>Mit dem Google-Konto angemeldet <b>script.google.com</b> öffnen. Seht ihr „Neues Projekt“ oben links? Perfekt – mehr ist heute nicht nötig. Die Scripts richten wir gemeinsam in der Fortbildung ein.</p>
-      <a class="btn sm ghost link" href="https://script.google.com" target="_blank" rel="noopener">↗ script.google.com testen</a></div></div>
-    <label class="check"><input type="checkbox" data-ck="google"> Ich habe ein Google-Konto und sehe bei script.google.com „Neues Projekt“.</label>
+    <p class="sub">Für Live-Ranking, Lehrkraft-Ansicht und Werkzeuge. Nehmt ein <b>privates</b> Google-Konto (Gmail) – Schulkonten sperren die nötigen Scripts oft.</p>
+
+    <div class="r" data-r="0"><div class="rhead"><i>1</i> Zuerst: Claude Bescheid sagen</div>
+      <div class="say big"><span class="txt">Hilf mir Schritt für Schritt: Ich brauche ein privates Google-Konto (kein Schulkonto) und will prüfen, ob ich damit auf script.google.com ein neues Projekt anlegen kann. Erkläre mir jeden Klick einzeln und warte, bis ich „erledigt“ sage. Mehr müssen wir heute nicht einrichten.</span>
+        <div class="acts"><button class="btn sm cp" data-copy>📋 Satz kopieren</button><button class="btn sm ghost" data-spoke>🎙 Ich spreche ihn lieber ein</button></div></div>
+      <button class="btn ok open" data-open data-needsay disabled><span class="cbox"></span> Hab ich Claude geschickt – weiter</button><div class="hint needhint">☝️ Erst den Satz kopieren (oder einsprechen) und in Claude abschicken.</div></div>
+
+    <div class="r" data-r="1"><div class="rhead"><i>2</i> Mit Claude zusammen: privates Google-Konto</div>
+      <div class="me"><b>Schon ein privates Gmail-Konto?</b> Dann einfach weiter. <b>Noch keins?</b> Anlegen mit Name, Passwort und Handynummer zur Bestätigung.</div>
+      <a class="btn sm link" href="https://accounts.google.com/signup" target="_blank" rel="noopener">↗ Google-Konto anlegen</a>
+      <button class="btn ok open" data-open><span class="cbox"></span> Ich habe ein privates Google-Konto – weiter</button></div>
+
+    <div class="r" data-r="2"><div class="rhead"><i>3</i> Kurztest: Darf euer Konto Scripts?</div>
+      <div class="me"><ol class="mini"><li><b>script.google.com</b> öffnen (Knopf unten).</li><li>Oben rechts aufs runde Profilbild schauen: Ist das euer <b>privates</b> Konto? Wenn nicht: draufklicken und zum privaten Konto wechseln.</li><li>Kommt eine Startseite, auf „Start Scripting“ bzw. „Jetzt loslegen“ klicken.</li><li>Seht ihr oben links <b>„Neues Projekt“</b>? Perfekt – mehr ist heute nicht nötig.</li></ol></div>
+      <a class="btn sm link" href="https://script.google.com" target="_blank" rel="noopener">↗ script.google.com testen</a>
+      <div class="tip">💡 Fehlermeldung oder falsches Konto? Am einfachsten ein privates Browser-Fenster öffnen (<kbd>Strg</kbd>/<kbd>⌘</kbd> + <kbd>Umschalt</kbd> + <kbd>N</kbd>), dort nur mit dem privaten Konto anmelden – oder Screenshot an Claude.</div>
+      <div class="zmini"><label class="zrow"><span>📝 Für euren Zettel – Google-Konto (E-Mail):</span><input type="email" data-z="gMail" autocomplete="off" placeholder="name@gmail.com"></label></div>
+      <label class="check"><input type="checkbox" data-ck="google"> Ich habe ein Google-Konto und sehe bei script.google.com „Neues Projekt“.</label>
+      <div class="fillhint" data-fill="google">☝️ Google-E-Mail eintragen und den Haken setzen – dann seid ihr fertig.</div></div>
     <div class="nav"><button class="btn ghost" data-prev>← Zurück</button><button class="btn" data-next>Fertig? →</button></div>
   </section>
 
@@ -167,12 +275,30 @@ code{background:rgba(255,255,255,.1);border-radius:6px;padding:1px 6px;font-size
     <div class="big" id="fbig">🎉</div>
     <h2 id="ftitle">Startklar!</h2>
     <p class="sub" id="fsub">Mehr müsst ihr vorab nicht tun. Bringt zur Fortbildung mit:</p>
-    <div class="myaddr" id="myaddr" hidden>Eure Website-Adresse:<b id="myaddrv"></b><small>Am besten auf den Zugangsdaten-Zettel schreiben.</small></div>
+    <div class="myaddr" id="myaddr" hidden>Eure Website-Adresse:<b id="myaddrv"></b><small>Steht auch im Zugangsdaten-Formular unten.</small></div>
     <div class="todo" style="text-align:left;max-width:520px;margin:14px auto">
       <div class="t"><span class="n">💻</span><div><b>Laptop</b><p>mit der Claude-App (am besten mit Claude Pro)</p></div></div>
-      <div class="t"><span class="n">🔑</span><div><b>Eure Zugangsdaten</b><p>Claude · GitHub · Google</p></div></div>
+      <div class="t"><span class="n">🔑</span><div><b>Eure Zugangsdaten</b><p>Claude · GitHub · Google – und euer Handy für Bestätigungscodes</p></div></div>
       <div class="t"><span class="n">💡</span><div><b>Ein Thema aus eurem Unterricht</b><p>für eine Übungsseite und vielleicht einen Escape Room</p></div></div>
     </div>
+    <div class="zf4" id="zf4"><h3>📝 Euer fertiger Zugangsdaten-Zettel</h3><p class="hint" style="margin:0">Alles, was ihr unterwegs eingetragen habt – noch einmal prüfen, eure Idee ergänzen und als <b>Word- oder PDF-Datei</b> speichern. <b>Das ist der letzte Schritt.</b></p><div class="slot">  <div class="zform" id="zform">
+    <div class="zgrp"><b>👤 Ich</b>
+      <label class="zrow"><span>Name:</span><input type="text" data-z="name" autocomplete="name" placeholder="z. B. Petra Müller"></label></div>
+    <div class="zgrp"><b>🤖 Claude (claude.ai)</b>
+      <label class="zrow"><span>Angemeldet mit E-Mail:</span><input type="email" data-z="claudeMail" autocomplete="off" placeholder="name@beispiel.de"></label>
+      <div class="zrow"><span>Version:</span><div class="opts"><label><input type="radio" name="zplan4" data-z="plan" value="Gratis">Gratis</label><label><input type="radio" name="zplan4" data-z="plan" value="Pro">Pro</label></div></div></div>
+    <div class="zgrp"><b>🐙 GitHub (github.com)</b>
+      <label class="zrow"><span>Benutzername:</span><input type="text" data-z="ghUser" autocomplete="off" spellcheck="false" placeholder="mueller-englisch"></label>
+      <label class="zrow"><span>Angemeldet mit E-Mail:</span><input type="email" data-z="ghMail" autocomplete="off" placeholder="name@beispiel.de"></label>
+      <div class="zrow"><span>Meine Website-Adresse:</span><span class="site" id="zsite">https://…github.io</span></div></div>
+    <div class="zgrp"><b>📊 Google (privates Konto)</b>
+      <label class="zrow"><span>Google-Konto (E-Mail):</span><input type="email" data-z="gMail" autocomplete="off" placeholder="name@gmail.com"></label>
+      <div class="zrow"><span>script.google.com getestet?</span><label class="opts"><span><input type="checkbox" data-z="scriptOk">Ja, ich sehe „Neues Projekt“</span></label></div></div>
+    <div class="zgrp"><b>💡 Meine Idee für die Fortbildung</b>
+      <label class="zrow"><span>Thema / Klasse / Fach:</span><textarea data-z="idee" placeholder="z. B. Simple Past, Klasse 10, Englisch"></textarea></label></div>
+    <div class="zwarn">🔐 <b>Keine Passwörter</b> eintragen – die gehören in einen Passwort-Manager oder in den Browser. Eure Angaben bleiben nur in diesem Browser auf diesem Gerät.</div>
+    <div class="zdl"><button class="btn word" type="button" data-dl="docx">⬇ Als Word-Datei speichern</button><button class="btn" type="button" data-dl="pdf">⬇ Als PDF speichern</button><button class="btn ghost sm" type="button" data-zclear style="min-height:46px">🧹 Formular leeren</button></div>
+  </div></div></div>
     <div class="tip" style="text-align:left">🪐 Noch Lust? Klickt euch durch die <a href="/demo/">Lerngalaxie-Demo</a> (Passwort <b>demo</b>, Lehrkraft-Code <b>DEMO</b>) – so sieht das aus, was ihr bauen werdet.</div>
     <div class="nav" style="justify-content:center"><button class="btn ghost" data-prev>← Zurück</button><a class="btn" href="../?direkt">Zur Fortbildungsseite</a></div>
   </section>
@@ -181,37 +307,138 @@ code{background:rgba(255,255,255,.1);border-radius:6px;padding:1px 6px;font-size
 </div>
 <script>
 (function(){
-  var KEY="lw-vorbereitung",st={s:0,ck:{}};try{st=Object.assign(st,JSON.parse(localStorage.getItem(KEY)||"{}"));}catch(e){}
+  var KEY="lw-vorbereitung",st={s:0,ck:{},rv:{},z:{}};
+  /* Testlink ?neu: Fortschritt in diesem Browser zurücksetzen – wie beim ersten Besuch */
+  try{if(/[?&]neu\b/.test(location.search)){localStorage.removeItem(KEY);history.replaceState(null,"",location.pathname);}}catch(e){}try{st=Object.assign(st,JSON.parse(localStorage.getItem(KEY)||"{}"));}catch(e){}
+  st.rv=st.rv||{};st.z=st.z||{};
   var steps=[].slice.call(document.querySelectorAll(".step")),dots=[].slice.call(document.querySelectorAll("#dots button")),need=["claude","github","google"];
   function save(){try{localStorage.setItem(KEY,JSON.stringify(st));}catch(e){}}
   function toast(t){var d=document.createElement("div");d.className="toast";d.textContent=t;document.body.appendChild(d);setTimeout(function(){d.remove();},2200);}
   function confetti(){var c=["#ffd36b","#ff8fc8","#a78bff","#5fd0ff","#5ce1a8"];for(var i=0;i<90;i++){var d=document.createElement("i");d.className="cf";d.style.left=Math.random()*100+"vw";d.style.background=c[i%c.length];d.style.animationDuration=(2+Math.random()*2.5)+"s";d.style.animationDelay=(Math.random()*.6)+"s";document.body.appendChild(d);setTimeout(function(x){return function(){x.remove();};}(d),5500);}}
+
+  /* Unterschritte: der nächste öffnet sich erst nach bewusstem Klick */
+  var em=function(v){return /\S+@\S+\.\S+/.test(String(v||""));};
+  function isDone(k){if(k==="claude")return !!st.ck.claude;if(k==="github")return !!st.addr&&em(st.z.ghMail);if(k==="google")return !!st.ck.google&&em(st.z.gMail);return false;}
+  function paintR(k){var blocks=[].slice.call(steps[k].querySelectorAll(".r"));if(!blocks.length)return;
+    var lvl=(k>0&&k<4&&isDone(need[k-1]))?blocks.length:(st.rv[k]||0);
+    blocks.forEach(function(b,j){var on=j<=lvl,dn=j<lvl;b.classList.toggle("on",on);b.classList.toggle("done",dn);var o=b.querySelector("[data-open]");if(o){o.classList.toggle("checked",dn);if(dn)o.disabled=true;}});
+    steps[k].querySelectorAll("[data-fill]").forEach(function(h){var ok=isDone(h.dataset.fill);h.classList.toggle("ok",ok);h.textContent=ok?"✅ Alles eingetragen – weiter geht's unten.":h.dataset.txt;});}
+  document.querySelectorAll("[data-fill]").forEach(function(h){h.dataset.txt=h.textContent;});
+  steps.forEach(function(s,k){s.querySelectorAll(".r").forEach(function(b,j){var o=b.querySelector("[data-open]");if(!o)return;
+    o.onclick=function(){if(o.disabled||o.classList.contains("checked"))return;o.classList.add("checked");
+      setTimeout(function(){st.rv[k]=Math.max(st.rv[k]||0,j+1);var last=!s.querySelectorAll(".r")[j+1];
+        if(last&&k===1){st.ck.claude=true;save();toast("✅ Claude ist eingerichtet!");show(2,true);return;}
+        save();paintR(k);var nx=s.querySelectorAll(".r")[j+1];if(nx)setTimeout(function(){nx.scrollIntoView({behavior:"smooth",block:"start"});},80);},450);};});});
+  function sayDone(box){var r=box.closest(".r");if(!r)return;var o=r.querySelector("[data-needsay]");if(o){o.disabled=false;var h=r.querySelector(".needhint");if(h)h.style.display="none";}}
+  document.querySelectorAll("[data-spoke]").forEach(function(b){b.onclick=function(){sayDone(b.closest(".say"));toast("👍 Dann jetzt einsprechen und abschicken");};});
+
   var show=function(i,scroll){st.s=i;save();steps.forEach(function(s,k){s.classList.toggle("on",k===i);});
-    var done=need.filter(function(k){return st.ck[k];}).length;
-    dots.forEach(function(d,k){d.classList.toggle("cur",k===i);d.classList.toggle("done",k>0&&k<4&&!!st.ck[need[k-1]]||(k===4&&done===3));});
+    var done=need.filter(isDone).length;
+    dots.forEach(function(d,k){d.classList.toggle("cur",k===i);d.classList.toggle("done",k>0&&k<4&&isDone(need[k-1])||(k===4&&done===3));});
     document.getElementById("bar").style.width=Math.round((done/3)*100)+"%";
-    if(i===4){var all=done===3;document.getElementById("fbig").textContent=all?"🎉":"🙂";document.getElementById("ftitle").textContent=all?"Startklar!":"Fast geschafft!";
-      document.getElementById("fsub").textContent=all?"Mehr müsst ihr vorab nicht tun. Bringt zur Fortbildung mit:":"Es fehlt noch: "+need.filter(function(k){return!st.ck[k];}).map(function(k){return{claude:"Claude",github:"GitHub",google:"Google"}[k];}).join(", ")+" – tippt oben auf den Schritt. Bringt zur Fortbildung mit:";
+    paintR(i);
+    if(i===4){var all=done===3&&!!st.saved;document.getElementById("fbig").textContent=all?"🎉":"🙂";document.getElementById("ftitle").textContent=all?"Startklar!":"Fast geschafft!";
+      document.getElementById("fsub").textContent=all?"Mehr müsst ihr vorab nicht tun. Bringt zur Fortbildung mit:":(done<3?"Es fehlt noch: "+need.filter(function(k){return!isDone(k);}).map(function(k){return{claude:"Claude",github:"GitHub",google:"Google"}[k];}).join(", ")+" – tippt oben auf den Schritt.":"Letzter Schritt: Speichert unten euren Zugangsdaten-Zettel als Word- oder PDF-Datei.")+" Bringt zur Fortbildung mit:";
       if(all&&!st.party){st.party=1;save();confetti();}}
-    if(scroll)window.scrollTo({top:0,behavior:"smooth"});}
-  var names={claude:"Claude-Konto",github:"GitHub-Konto",google:"Google-Konto"};
-  function gate(k){var c=steps[k].querySelector("[data-ck]");if(!c)return;var lab=c.closest(".check");
-    var n=steps[k].querySelector(".gate");if(!n){n=document.createElement("div");n.className="gate";lab.parentNode.insertBefore(n,lab.nextSibling);}
-    n.innerHTML="☝️ <b>Erst abhaken, dann geht's weiter:</b> Hast du dein "+names[c.dataset.ck]+" schon eingerichtet? Dann setz oben den Haken.";
-    lab.classList.remove("nudge");void lab.offsetWidth;lab.classList.add("nudge");
-    lab.scrollIntoView({behavior:"smooth",block:"center"});}
-  function firstOpen(t){for(var k=1;k<t&&k<4;k++)if(!st.ck[need[k-1]])return k;return -1;}
+    var a=st.addr,box=document.getElementById("myaddr");box.hidden=!a;if(a)document.getElementById("myaddrv").textContent=a+".github.io";
+    if(scroll)window.scrollTo({top:0,behavior:"smooth"});};
+  function nudge(el){if(!el)return;el.classList.remove("nudge2");void el.offsetWidth;el.classList.add("nudge2");}
+  function gate(k){var S=steps[k],blocks=[].slice.call(S.querySelectorAll(".r")),lvl=st.rv[k]||0,n=S.querySelector(".gate");if(!n){n=document.createElement("div");n.className="gate";}
+    var cur=blocks[Math.min(lvl,blocks.length-1)],tgt,msg;
+    if(lvl<blocks.length-1||(k===1)){tgt=cur.querySelector("[data-open]")||cur;msg="☝️ <b>Noch nicht ganz:</b> Erst diesen Schritt erledigen und auf den grünen Knopf mit dem Kästchen klicken – dann öffnet sich der nächste.";}
+    else if(k===2){tgt=!st.addr?document.getElementById("addr"):S.querySelector('[data-z="ghMail"]');msg="☝️ <b>Fast:</b> Bitte noch "+(!st.addr?"euren GitHub-Benutzernamen":"eure GitHub-E-Mail")+" eintragen – dann geht's weiter.";}
+    else{tgt=!em(st.z.gMail)?S.querySelector('[data-z="gMail"]'):S.querySelector(".check");msg="☝️ <b>Fast:</b> Bitte noch "+(!em(st.z.gMail)?"eure Google-E-Mail eintragen":"den Haken setzen")+" – dann seid ihr fertig.";}
+    n.innerHTML=msg;cur.appendChild(n);nudge(tgt);if(tgt&&tgt.focus&&tgt.tagName==="INPUT"&&tgt.type!=="checkbox")tgt.focus({preventScroll:true});
+    (tgt||cur).scrollIntoView({behavior:"smooth",block:"center"});}
+  function refresh(){show(st.s);var S=steps[st.s],g=S&&S.querySelector(".gate");if(g&&st.s>0&&st.s<4&&isDone(need[st.s-1]))g.remove();}
+  function firstOpen(t){for(var k=1;k<t&&k<4;k++)if(!isDone(need[k-1]))return k;return -1;}
   function go(t){var f=firstOpen(t);if(f<0){show(t,true);return;}if(f!==st.s)show(f,false);gate(f);}
   document.querySelectorAll("[data-next]").forEach(function(b){b.onclick=function(){go(Math.min(4,st.s+1));};});
   document.querySelectorAll("[data-prev]").forEach(function(b){b.onclick=function(){show(Math.max(0,st.s-1),true);};});
   dots.forEach(function(d){d.onclick=function(){var t=+d.dataset.go;if(t<=st.s)show(t,true);else go(t);};});
-  document.querySelectorAll("[data-ck]").forEach(function(c){c.checked=!!st.ck[c.dataset.ck];c.onchange=function(){st.ck[c.dataset.ck]=c.checked;var g=c.closest(".step").querySelector(".gate");if(g&&c.checked)g.remove();if(!c.checked)st.party=0;save();show(st.s);if(c.checked)toast("✅ Super – abgehakt!");};});
-  document.querySelectorAll("[data-copy]").forEach(function(b){b.onclick=function(){var t=b.parentNode.firstChild.textContent.trim();
-    var done=function(){var o=b.textContent;b.textContent="✅ Kopiert";setTimeout(function(){b.textContent=o;},1500);toast("Jetzt in Claude einfügen: Strg/⌘ + V");};
-    if(navigator.clipboard&&window.isSecureContext)navigator.clipboard.writeText(t).then(done,function(){prompt("Kopieren:",t);});else prompt("Kopieren:",t);};});
-  var ai=document.getElementById("addr"),clean=function(v){return String(v||"").trim().toLowerCase().replace(/^https?:\/\//,"").replace(/\.github\.io.*$/,"").replace(/[^a-z0-9-]/g,"");};
-  ai.value=st.addr||"";ai.oninput=function(){st.addr=clean(ai.value);save();show(st.s);};ai.onblur=function(){ai.value=st.addr||"";};
-  var _show=show;show=function(i,sc){_show(i,sc);var a=st.addr,box=document.getElementById("myaddr");box.hidden=!a;if(a)document.getElementById("myaddrv").textContent=a+".github.io";};
+  document.querySelectorAll("[data-ck]").forEach(function(c){c.checked=!!st.ck[c.dataset.ck];c.onchange=function(){st.ck[c.dataset.ck]=c.checked;var g=c.closest(".step").querySelector(".gate");if(g&&c.checked)g.remove();if(!c.checked)st.party=0;
+    if(c.dataset.ck==="google"&&c.checked&&!st.z.scriptOk){st.z.scriptOk=true;fillZ();}save();show(st.s);if(c.checked)toast("✅ Super – abgehakt!");};});
+  document.querySelectorAll("[data-copy]").forEach(function(b){b.onclick=function(){var box=b.closest(".say"),t=box.querySelector(".txt").textContent.trim();
+    var done=function(){var o=b.textContent;b.textContent="✅ Kopiert";setTimeout(function(){b.textContent=o;},1500);toast("Jetzt in Claude einfügen: Strg/⌘ + V");sayDone(box);};
+    if(navigator.clipboard&&window.isSecureContext)navigator.clipboard.writeText(t).then(done,function(){prompt("Kopieren:",t);sayDone(box);});else{prompt("Kopieren:",t);sayDone(box);}};});
+
+  /* GitHub-Adresse (gleich mit dem Formular) */
+  var ai=document.getElementById("addr"),clean=function(v){return String(v||"").trim().toLowerCase().replace(/ä/g,"ae").replace(/ö/g,"oe").replace(/ü/g,"ue").replace(/ß/g,"ss").replace(/^https?:\/\//,"").replace(/\.github\.io.*$/,"").replace(/[^a-z0-9-]/g,"");};
+  ai.value=st.addr||"";ai.oninput=function(){st.addr=clean(ai.value);save();fillZ();refresh();};ai.onblur=function(){ai.value=st.addr||"";};
+
+  /* Zugangsdaten-Formular */
+  var zEls=[].slice.call(document.querySelectorAll("[data-z]"));
+  function zv(){var z=Object.assign({},st.z);z.ghUser=st.addr||"";z.site=z.ghUser?"https://"+z.ghUser+".github.io":"";return z;}
+  function fillZ(){zEls.forEach(function(el){var k=el.dataset.z;if(el.type==="radio")el.checked=(st.z.plan===el.value);else if(el.type==="checkbox")el.checked=!!st.z[k];else if(k==="ghUser"){if(document.activeElement!==el)el.value=st.addr||"";}else if(document.activeElement!==el)el.value=st.z[k]||"";});
+    var z=zv();document.getElementById("zsite").textContent=z.site||"https://…github.io";}
+  zEls.forEach(function(el){var k=el.dataset.z;var h=function(){if(el.type==="radio"){if(el.checked)st.z.plan=el.value;}else if(el.type==="checkbox")st.z[k]=el.checked;else if(k==="ghUser"){st.addr=clean(el.value);ai.value=st.addr;}else st.z[k]=el.value;save();fillZ();refresh();};
+    el.addEventListener("input",h);el.addEventListener("change",h);if(k==="ghUser")el.addEventListener("blur",function(){el.value=st.addr||"";});});
+  document.querySelector("[data-zclear]").onclick=function(){if(!confirm("Wirklich alle Einträge im Formular löschen?"))return;st.z={};st.addr="";st.saved=0;st.party=0;ai.value="";save();fillZ();show(st.s);toast("🧹 Formular geleert");};
+
+  function rows(z){return[
+    ["Ich",[["Name",z.name]]],
+    ["Claude (claude.ai)",[["Angemeldet mit E-Mail",z.claudeMail],["Version",z.plan]]],
+    ["GitHub (github.com)",[["Benutzername",z.ghUser],["Angemeldet mit E-Mail",z.ghMail],["Meine Website-Adresse",z.site]]],
+    ["Google (privates Konto)",[["Google-Konto (E-Mail)",z.gMail],["script.google.com getestet?",z.scriptOk?"Ja, ich sehe „Neues Projekt“":""]]],
+    ["Meine Idee für die Fortbildung",[["Thema / Klasse / Fach",z.idee]]]];}
+  function fname(ext){var n=(st.z.name||"").trim().replace(/[^A-Za-z0-9ÄÖÜäöüß \-]/g,"").replace(/\s+/g,"-");return "Zugangsdaten-Lernwelten"+(n?"-"+n:"")+"."+ext;}
+  function saveBlob(blob,name){var a=document.createElement("a"),u=URL.createObjectURL(blob);a.href=u;a.download=name;document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(u);a.remove();},1500);toast("⬇ "+name+" wird gespeichert");}
+
+  /* Word (.docx) – ohne Fremd-Bibliothek erzeugt */
+  var CRC=(function(){var t=[];for(var n=0;n<256;n++){var c=n;for(var k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;t[n]=c>>>0;}return t;})();
+  function crc32(u){var c=0xFFFFFFFF;for(var i=0;i<u.length;i++)c=CRC[(c^u[i])&255]^(c>>>8);return(c^0xFFFFFFFF)>>>0;}
+  function zip(files){var enc=new TextEncoder(),parts=[],cd=[],off=0;
+    files.forEach(function(f){var nm=enc.encode(f.name),d=enc.encode(f.data),c=crc32(d),h=new DataView(new ArrayBuffer(30));
+      h.setUint32(0,0x04034b50,true);h.setUint16(4,20,true);h.setUint16(6,0,true);h.setUint16(8,0,true);h.setUint16(10,0,true);h.setUint16(12,0x21,true);h.setUint32(14,c,true);h.setUint32(18,d.length,true);h.setUint32(22,d.length,true);h.setUint16(26,nm.length,true);h.setUint16(28,0,true);
+      parts.push(h.buffer,nm,d);var e=new DataView(new ArrayBuffer(46));e.setUint32(0,0x02014b50,true);e.setUint16(4,20,true);e.setUint16(6,20,true);e.setUint16(12,0,true);e.setUint16(14,0x21,true);e.setUint32(16,c,true);e.setUint32(20,d.length,true);e.setUint32(24,d.length,true);e.setUint16(28,nm.length,true);e.setUint32(42,off,true);
+      cd.push(e.buffer,nm);off+=30+nm.length+d.length;});
+    var cdSize=cd.reduce(function(s,b){return s+(b.byteLength||b.length);},0),end=new DataView(new ArrayBuffer(22));end.setUint32(0,0x06054b50,true);end.setUint16(8,files.length,true);end.setUint16(10,files.length,true);end.setUint32(12,cdSize,true);end.setUint32(16,off,true);
+    return new Blob(parts.concat(cd,[end.buffer]),{type:"application/vnd.openxmlformats-officedocument.wordprocessingml.document"});}
+  function x(s){return String(s==null?"":s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");}
+  function run(t,o){o=o||{};var rp="<w:rPr><w:rFonts w:ascii=\"Calibri\" w:hAnsi=\"Calibri\"/>"+(o.b?"<w:b/>":"")+(o.i?"<w:i/>":"")+(o.c?"<w:color w:val=\""+o.c+"\"/>":"")+"<w:sz w:val=\""+(o.sz||22)+"\"/></w:rPr>";
+    return String(t).split("\n").map(function(l,i){return "<w:r>"+rp+(i?"<w:br/>":"")+"<w:t xml:space=\"preserve\">"+x(l)+"</w:t></w:r>";}).join("");}
+  function para(inner,o){o=o||{};return "<w:p><w:pPr><w:spacing w:before=\""+(o.before||0)+"\" w:after=\""+(o.after==null?80:o.after)+"\"/>"+(o.shd?"<w:shd w:val=\"clear\" w:color=\"auto\" w:fill=\""+o.shd+"\"/>":"")+"</w:pPr>"+inner+"</w:p>";}
+  function cell(inner,w,fill,span){return "<w:tc><w:tcPr><w:tcW w:w=\""+w+"\" w:type=\"dxa\"/>"+(span?"<w:gridSpan w:val=\""+span+"\"/>":"")+(fill?"<w:shd w:val=\"clear\" w:color=\"auto\" w:fill=\""+fill+"\"/>":"")+"<w:tcMar><w:top w:w=\"80\" w:type=\"dxa\"/><w:bottom w:w=\"80\" w:type=\"dxa\"/></w:tcMar></w:tcPr>"+inner+"</w:tc>";}
+  function makeDocx(){var z=zv(),b="";
+    b+=para(run("FORTBILDUNG · LERNWELTEN SELBST GESTALTEN",{b:1,c:"B07A10",sz:18}),{after:40});
+    b+=para(run("Mein Zugangsdaten-Zettel",{b:1,c:"2B1D55",sz:40}),{after:120});
+    b+=para(run("Keine Passwörter aufschreiben! Handy für Bestätigungscodes mitbringen.",{i:1,c:"555555",sz:20}),{after:200});
+    var tbl="<w:tbl><w:tblPr><w:tblW w:w=\"9360\" w:type=\"dxa\"/><w:tblBorders>"+["top","left","bottom","right","insideH","insideV"].map(function(s){return "<w:"+s+" w:val=\"single\" w:sz=\"4\" w:space=\"0\" w:color=\"C9C2E6\"/>";}).join("")+"</w:tblBorders><w:tblLayout w:type=\"fixed\"/></w:tblPr><w:tblGrid><w:gridCol w:w=\"3400\"/><w:gridCol w:w=\"5960\"/></w:tblGrid>";
+    rows(z).forEach(function(g){tbl+="<w:tr>"+cell(para(run(g[0],{b:1,c:"FFFFFF",sz:24}),{after:0}),9360,"3A2470",2)+"</w:tr>";
+      g[1].forEach(function(r){tbl+="<w:tr>"+cell(para(run(r[0]+":",{b:1,sz:21,c:"444444"}),{after:0}),3400,"F3F0FB")+cell(para(run(r[1]||" ",{sz:22}),{after:0}),5960)+"</w:tr>";});});
+    tbl+="</w:tbl>";b+=tbl;
+    b+=para(run("Fortbildung „Lernwelten selbst gestalten“ · Montag, 18. Januar 2027 · 7./8. Stunde · Hilfe: Screenshot an Claude – oder Brian Jaeger fragen",{c:"777777",sz:18}),{before:240});
+    var doc="<?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"yes\"?><w:document xmlns:w=\"http://schemas.openxmlformats.org/wordprocessingml/2006/main\"><w:body>"+b+"<w:sectPr><w:pgSz w:w=\"11906\" w:h=\"16838\"/><w:pgMar w:top=\"1134\" w:right=\"1134\" w:bottom=\"1134\" w:left=\"1134\" w:header=\"708\" w:footer=\"708\" w:gutter=\"0\"/></w:sectPr></w:body></w:document>";
+    return zip([
+      {name:"[Content_Types].xml",data:"<?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"yes\"?><Types xmlns=\"http://schemas.openxmlformats.org/package/2006/content-types\"><Default Extension=\"rels\" ContentType=\"application/vnd.openxmlformats-package.relationships+xml\"/><Default Extension=\"xml\" ContentType=\"application/xml\"/><Override PartName=\"/word/document.xml\" ContentType=\"application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml\"/></Types>"},
+      {name:"_rels/.rels",data:"<?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"yes\"?><Relationships xmlns=\"http://schemas.openxmlformats.org/package/2006/relationships\"><Relationship Id=\"rId1\" Type=\"http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument\" Target=\"word/document.xml\"/></Relationships>"},
+      {name:"word/document.xml",data:doc}]);}
+
+  /* PDF – mit jsPDF (liegt in /lib, wird erst beim Klick geladen) */
+  function withPdf(cb){if(window.jspdf)return cb(window.jspdf.jsPDF);var s=document.createElement("script");s.src="/lib/jspdf.umd.min.js";s.onload=function(){cb(window.jspdf.jsPDF);};s.onerror=function(){alert("PDF konnte nicht erstellt werden – bitte die Word-Datei nehmen.");};document.head.appendChild(s);}
+  function makePdf(J){var z=zv(),d=new J({unit:"mm",format:"a4"}),W=210,M=16,y=16;
+    d.setFillColor(43,29,85);d.roundedRect(M,y,W-2*M,26,4,4,"F");
+    d.setTextColor(255,211,107);d.setFont("helvetica","bold");d.setFontSize(8.5);d.text("FORTBILDUNG",M+7,y+8);
+    d.setTextColor(255,255,255);d.setFontSize(17);d.text("Lernwelten selbst gestalten",M+7,y+17);
+    d.setFillColor(255,211,107);d.roundedRect(W-M-58,y+8,52,10,5,5,"F");d.setTextColor(42,26,8);d.setFontSize(9.5);d.text("Mein Zugangsdaten-Zettel",W-M-32,y+14.6,{align:"center"});
+    y+=34;d.setTextColor(40,32,70);d.setFont("helvetica","normal");d.setFontSize(10);
+    d.text("Keine Passwörter aufschreiben! Handy für Bestätigungscodes mitbringen.",M,y);y+=6;
+    rows(z).forEach(function(g){var lines=[];g[1].forEach(function(r){var v=d.splitTextToSize(String(r[1]||""),W-2*M-70);lines.push([r[0],v.length?v:[""]]);});
+      var h=12+lines.reduce(function(s,l){return s+Math.max(1,l[1].length)*5.5+3;},0);
+      if(y+h>280){d.addPage();y=16;}
+      d.setDrawColor(201,194,230);d.setLineWidth(.4);d.roundedRect(M,y,W-2*M,h,3,3,"S");
+      d.setFont("helvetica","bold");d.setFontSize(12);d.setTextColor(43,29,85);d.text(g[0],M+5,y+7);var yy=y+14;
+      lines.forEach(function(l){d.setFont("helvetica","bold");d.setFontSize(10);d.setTextColor(80,72,110);d.text(l[0]+":",M+5,yy);
+        d.setFont("helvetica","normal");d.setFontSize(11);d.setTextColor(20,16,40);l[1].forEach(function(t,i){d.text(t,M+68,yy+i*5.5);});
+        d.setDrawColor(150,140,200);d.setLineWidth(.2);var ly=yy+(l[1].length-1)*5.5+1.5;d.line(M+67,ly,W-M-5,ly);yy+=Math.max(1,l[1].length)*5.5+3;});
+      y+=h+5;});
+    d.setFont("helvetica","normal");d.setFontSize(8.5);d.setTextColor(120,115,140);
+    d.text("Fortbildung „Lernwelten selbst gestalten“ · Montag, 18. Januar 2027 · 7./8. Stunde · Hilfe: Screenshot an Claude – oder Brian Jaeger fragen",M,287);
+    return d.output("blob");}
+  document.querySelectorAll("[data-dl]").forEach(function(b){b.onclick=function(){if(!st.saved){st.saved=1;save();setTimeout(function(){show(st.s);},300);}if(b.dataset.dl==="docx")saveBlob(makeDocx(),fname("docx"));else withPdf(function(J){saveBlob(makePdf(J),fname("pdf"));});};});
+  window.__lwTest={makeDocx:makeDocx,makePdf:makePdf,st:st};
+
+  fillZ();
   var f0=firstOpen(st.s||0);show(f0<0?(st.s||0):f0);
 })();
 </script>
