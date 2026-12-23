@@ -201,14 +201,15 @@ void main(){vec3 a=texture(M,vec2(u.x,u.y*.498+.001)).rgb,b=texture(M,vec2(u.x,u
     raf = requestAnimationFrame(frame); var raw = (now - (last || now)) / 1000, dt = Math.min(.05, raw); last = now;
     if (phase === 2) {                                   /* der Film läuft: hier nur Klang und Ende */
       var T = video.currentTime, j = T * 24; gaps.push(raw);
-      if (j > 4) once("fan", heroFanfare); if (j > 86) once("build", buildSnd); if (j > 134) once("turn", turnWhoosh); if (j > 216) once("warp", warpSnd);
+      if (!NEU) {
+      if (j > 4) once("fan", heroFanfare); if (j > 86) once("build", buildSnd); if (j > 134) once("turn", turnWhoosh); if (j > 216) once("warp", warpSnd); }
       if (j > 290 || video.ended) { flash.style.opacity = 1; done(); }
       return;
     }
     if (!clicked) { if (!calm) { turn += dt; wob += dt; measure(raw); } draw(now, 0); drawSats(calm ? 0 : now); return; }
     var since = now - clicked, m = sm(since / 1150); turn = mix(from.t, from.t1, m); wob = mix(from.w, from.w1, m); draw(now, m); if (since < 700) drawSats(now);
     if (phase === 0 && since > 1150 && video.readyState >= 3) {
-      phase = 1; var shown = function () { if (phase !== 1) return; phase = 1.5; root.classList.add("film"); setTimeout(function () { root.classList.add("nurfilm"); phase = 2; last = 0; }, 300); };
+      phase = 1; var shown = function () { if (phase !== 1) return; phase = 1.5; if (NEU && szene) { var soll = KF + video.currentTime; if (Math.abs(ac.currentTime - szene.t0 - soll) > .07) szeneAb(soll, true); } root.classList.add("film"); setTimeout(function () { root.classList.add("nurfilm"); phase = 2; last = 0; }, 300); };
       if (video.requestVideoFrameCallback) video.requestVideoFrameCallback(shown); else video.addEventListener("timeupdate", shown, { once: true });
       var p = video.play(); if (p && p.catch) p.catch(ohneFilm);
     }
@@ -220,6 +221,16 @@ void main(){vec3 a=texture(M,vec2(u.x,u.y*.498+.001)).rgb,b=texture(M,vec2(u.x,u
   /* ---------- Sphärenklang & Fanfare (schnelle Hall-Erzeugung ohne Klick-Ruckler) ---------- */
   var ac = null, master, verb, bus, on = true, timers = [];
   try { on = localStorage.getItem("lwf-sound") !== "0"; } catch (e) {}
+  /* ENTWURF Filmton (?klang=neu): zwei fertige Tondateien statt der erzeugten Töne. klang-weltraum = Schleife vor dem Klick (Sekunde 1 bis 25),
+     klang-szene = Ton ab dem Klick, der Film beginnt darin bei 1,25 s. Gebaut mit neu-material/werkzeuge/klang-szene.py */
+  var NEU = /[?&]klang=neu\b/.test(location.search), KF = 1.25, roh = {}, buf = {}, laut = null, szene = null, szGain = null;
+  if (NEU) ["weltraum", "szene"].forEach(function (n) { roh[n] = fetch(B + "klang-" + n + ".mp3?v=1").then(function (r) { if (!r.ok) throw 0; return r.arrayBuffer(); }).catch(function () { return null; }); });
+  function decode() { Object.keys(roh).forEach(function (n) { var r = roh[n]; delete roh[n]; r.then(function (a) { return a && ac.decodeAudioData(a); }).then(function (b) { buf[n] = b; if (n === "weltraum") { playing = false; wake(); } }).catch(function () {}); }); }
+  function szeneAb(pos, blende) {
+    if (!buf.szene || !audio() || ended) return; var t = ac.currentTime, g = ac.createGain(), s = ac.createBufferSource(); s.buffer = buf.szene; s.connect(g).connect(master);
+    g.gain.setValueAtTime(blende ? 0 : 1, t); if (blende) g.gain.linearRampToValueAtTime(1, t + .12); if (szGain) { szGain.gain.setValueAtTime(1, t); szGain.gain.linearRampToValueAtTime(0, t + .12); }
+    s.start(t, Math.max(0, pos)); szene = { t0: t - pos }; szGain = g;
+  }
   var sndBtn = root.querySelector(".snd");
   function label() { sndBtn.textContent = on ? "🔊 Klang an" : "🔇 Klang aus"; sndBtn.setAttribute("aria-pressed", on); }
   label();
@@ -231,7 +242,7 @@ void main(){vec3 a=texture(M,vec2(u.x,u.y*.498+.001)).rgb,b=texture(M,vec2(u.x,u
       var mul = Math.exp(-4.2 / len);
       for (var c = 0; c < 2; c++) { var d = ir.getChannelData(c), env = 1; for (var i = 0; i < len; i++) { d[i] = (Math.random() * 2 - 1) * env; env *= mul; } }
       verb.buffer = ir; var vg = ac.createGain(); vg.gain.value = .52; verb.connect(vg).connect(master);
-      bus = ac.createGain(); bus.gain.value = 0; bus.connect(master); bus.connect(verb);
+      bus = ac.createGain(); bus.gain.value = 0; bus.connect(master); if (!NEU) bus.connect(verb); else { master.gain.value = on ? .9 : 0; decode(); }
     }
     if (ac.state === "suspended") ac.resume();
     return ac;
@@ -246,8 +257,9 @@ void main(){vec3 a=texture(M,vec2(u.x,u.y*.498+.001)).rgb,b=texture(M,vec2(u.x,u
   function swellNote(f, t0) { var o = ac.createOscillator(), g = ac.createGain(); o.type = "sine"; o.frequency.value = f;
     g.gain.setValueAtTime(0, t0); g.gain.linearRampToValueAtTime(.013, t0 + 2.2); g.gain.linearRampToValueAtTime(0, t0 + 6); o.connect(g); g.connect(bus); o.start(t0); o.stop(t0 + 6.1); }
   function startAmb() {
-    if (playing || !on || !audio() || ac.state !== "running") return; playing = true;
+    if (playing || !on || clicked || !audio() || ac.state !== "running") return; if (NEU && !buf.weltraum) return; playing = true;
     var t = ac.currentTime; bus.gain.cancelScheduledValues(t); bus.gain.setValueAtTime(bus.gain.value, t); bus.gain.linearRampToValueAtTime(1, t + 1.2);
+    if (NEU) { if (!laut) { laut = ac.createBufferSource(); laut.buffer = buf.weltraum; laut.loop = true; laut.loopStart = 1; laut.loopEnd = 25; laut.connect(bus); laut.start(0, 1); } return; }
     var si = 0;
     (function swell() { if (!playing) return; var t = ac.currentTime; SW[si].forEach(function (f, k) { swellNote(f, t + k * .25); }); si = (si + 1) % SW.length; timers.push(setTimeout(swell, 5500 + Math.random() * 2500)); })();
     (function spark() { if (!playing) return; var t = ac.currentTime, i0 = Math.floor(Math.random() * SP.length), run = Math.random() < .5 ? 3 : 1;
@@ -259,7 +271,7 @@ void main(){vec3 a=texture(M,vec2(u.x,u.y*.498+.001)).rgb,b=texture(M,vec2(u.x,u
   function wake() { if (!on) return; var a = audio(); if (!a) return; if (a.state === "running") startAmb(); else a.resume().then(startAmb).catch(function () {}); }
   ["pointerdown", "keydown", "touchstart"].forEach(function (ev) { root.addEventListener(ev, wake, { capture: true, passive: true }); });
   wake();
-  sndBtn.addEventListener("click", function (e) { e.stopPropagation(); on = !on; try { localStorage.setItem("lwf-sound", on ? "1" : "0"); } catch (x) {} label(); on ? wake() : stopAmb(.4); });
+  sndBtn.addEventListener("click", function (e) { e.stopPropagation(); on = !on; try { localStorage.setItem("lwf-sound", on ? "1" : "0"); } catch (x) {} label(); if (NEU && on) audio(); if (NEU && ac) master.gain.setTargetAtTime(on ? .9 : 0, ac.currentTime, .08); on ? wake() : stopAmb(.4); });
   function heroFanfare() { if (!on || !audio()) return; var t = ac.currentTime;
     [[392, .12, .38, .052], [523.25, .36, .42, .065], [659.25, .62, .44, .065], [783.99, .90, .70, .07], [1046.5, 1.22, 1.3, .06]].forEach(function (n) {
       tone(n[0], 0, t + n[1], n[2], "triangle", n[3], null, .045);
@@ -286,15 +298,16 @@ void main(){vec3 a=texture(M,vec2(u.x,u.y*.498+.001)).rgb,b=texture(M,vec2(u.x,u
     if (ended) return; ended = true;
     try { var v = video.getVideoPlaybackQuality(); window.__lwiStat = { bilder: v.totalVideoFrames, ausgelassen: v.droppedVideoFrames, film: src.replace(/.*\//, "") }; } catch (e) {}
     try { history.replaceState(Object.assign({}, history.state || {}, { lwiDone: 1 }), ""); } catch (e) {}
-    root.classList.add("gone"); document.documentElement.style.overflow = prevOverflow; window.scrollTo(0, 0); stopAmb(1.2); removeEventListener("keydown", esc);
+    root.classList.add("gone"); document.documentElement.style.overflow = prevOverflow; window.scrollTo(0, 0); stopAmb(1.2);
+    if (NEU && ac && szGain && !(phase === 2 && video.currentTime > 11.5)) szGain.gain.setTargetAtTime(0, ac.currentTime, .3);   /* übersprungen: Ton ausblenden */ removeEventListener("keydown", esc);
     setTimeout(function () { cancelAnimationFrame(raf); video.pause(); video.onerror = null; video.removeAttribute("src"); video.load(); if (blobUrl) URL.revokeObjectURL(blobUrl); removeEventListener("resize", size); if (root.parentNode) root.parentNode.removeChild(root);
       if (gl) { var x = gl.getExtension("WEBGL_lose_context"); if (x) x.loseContext(); } }, 1050);
-    if (ac) setTimeout(function () { try { ac.close(); } catch (e) {} }, 4500);
+    if (ac) setTimeout(function () { try { ac.close(); } catch (e) {} }, NEU ? 7500 : 4500);
     try { dispatchEvent(new Event("lwi-done")); } catch (e) {}
   }
   function launch() {
     if (clicked || ended) return; wake(); if (calm) { done(); return; }
-    loadFilm(); clicked = performance.now(); root.classList.add("go"); stopAmb(1.6); setTimeout(function () { if (!ended) root.classList.add("spaet"); }, 5500);
+    loadFilm(); clicked = performance.now(); if (NEU) szeneAb(0); root.classList.add("go"); stopAmb(1.6); setTimeout(function () { if (!ended) root.classList.add("spaet"); }, 5500);
     /* Planet dreht sich schwungvoll genau in die Stellung des ersten Filmbilds */
     var d = ((T0 - turn) % UM + UM) % UM, w = ((T0 - wob) % WM + WM) % WM; if (w > WM / 2) w -= WM; from = { t: turn, t1: turn + d, w: wob, w1: wob + w };
   }

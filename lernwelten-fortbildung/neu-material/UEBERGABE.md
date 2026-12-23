@@ -23,3 +23,5 @@ Live-Quiz (der Netlify-Server lässt nur Brians Adresse zu).
 ## Seite
 - „Überspringen“ erscheint 5,5 Sekunden nach dem Klick, „Hier geht's los“ 2,5 Sekunden nach dem Film (szenen.js/.css).
 - Startbereich und „Vorab zu Hause“ richten sich nach der Fensterhöhe. Titel oben: dieselben Shader wie im Startbild (szenen.js).
+- ENTWURF neuer Filmton, wartet auf Brians Freigabe: /lernwelten-fortbildung/?klang=neu (bilder/klang-szene.mp3, klang-weltraum.mp3, gebaut mit werkzeuge/klang-szene.py).
+  Nach Freigabe in intro.js `NEU` fest auf true setzen und die alten Töne entfernen.
