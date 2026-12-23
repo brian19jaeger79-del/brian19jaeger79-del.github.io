@@ -156,3 +156,6 @@ html.we-wechsel::view-transition-new(root){z-index:2}
 /* Nur in der Demo: Hinweiskasten passend zur Welt */
 #portal.blue-hour[data-neu] #demoNote{background:var(--w-dunkel);border-color:var(--w-linie)}
 #portal.blue-hour[data-neu] #demoNote :is(b,summary){color:var(--w-akzent)}
+/* Beim Öffnen einer Kachel: Blatt bzw. Zahnrad statt Zielerfassung */
+#portal.blue-hour[data-neu] .locked .poster:after{border:0;border-radius:0;box-shadow:none;background:#fffbe8;width:104px;height:104px;-webkit-mask:var(--w-zeichen) center/contain no-repeat;mask:var(--w-zeichen) center/contain no-repeat;animation:we-los .5s cubic-bezier(.2,.8,.3,1) both}
+@keyframes we-los{from{transform:translate(-50%,-50%) scale(.3) rotate(-120deg);opacity:0}to{transform:translate(-50%,-50%) scale(1.15) rotate(60deg);opacity:1}}

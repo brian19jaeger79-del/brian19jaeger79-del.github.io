@@ -3,7 +3,7 @@
   'use strict';
   if (window.LerngalaxieWarpAudio) return;
   const root = new URL('.', document.currentScript.src);
-  const files = {abflug: 'warp-abflug.mp3', rueckkehr: 'warp-rueckkehr.mp3'};
+  const files = {abflug: 'warp-abflug.mp3', rueckkehr: 'warp-rueckkehr.mp3', natur: 'reise-natur.mp3', steampunk: 'reise-steampunk.mp3'};
   const raw = new Map(), decoded = new WeakMap();
   let active, token = 0;
   function load(key) {
@@ -24,7 +24,8 @@
     return cache.get(key);
   }
   function preload(ctx) {
-    return Promise.allSettled(Object.keys(files).map(k => ctx ? buffer(ctx,k) : load(k)));
+    let w = null; try { w = localStorage.getItem('lw-welt'); } catch {} // nur den Klang der gewählten Welt laden
+    return Promise.allSettled((w === 'natur' || w === 'steampunk' ? [w] : ['abflug','rueckkehr']).map(k => ctx ? buffer(ctx,k) : load(k)));
   }
   function stop() {
     token++;
