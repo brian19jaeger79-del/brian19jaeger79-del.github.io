@@ -37,11 +37,10 @@ window.ACA_SECTIONS = [
     { icon: "🖼️", title: "Painting Analysis Trainer", info: "Gemälde beschreiben, analysieren und kommentieren – mit acht bekannten Werken von van Gogh bis Cassatt oder einem eigenen Bild.", href: "/demo/academy/gemaelde/", lv: ["11", "13"], tags: ["Painting", "mit KI-Feedback"], isNew: true },
     { icon: "📊", title: "Chart & Graph Trainer", info: "Diagramme lesen und auf Englisch auswerten: Fakten prüfen, Trendwörter, Beschreibung und Erklärung.", href: "/demo/academy/charts/", lv: ["11", "13"], tags: ["Charts", "mit KI-Feedback"], isNew: true },
     { icon: "✂️", title: "Summary Trainer", info: "Texte zusammenfassen: Hauptaussagen finden, mit TATT beginnen, in eigenen Worten kürzen.", href: "/demo/academy/summary/", lv: ["11", "13"], tags: ["Summary", "mit KI-Feedback"], isNew: true },
-    { icon: "🎓", title: "Abi Simulator", info: "Probeprüfung mit Uhr: Mediation, Schreiben und teilweise Hörverstehen, danach eine Gesamteinschätzung. Je zwei Prüfungen für Technik und Gestaltung.", href: "/demo/academy/abi-simulator/", lv: ["13"], tags: ["Probeprüfung", "mit KI-Feedback"], isNew: true },
+    { icon: "🎓", title: "Abi Simulator", info: "Probeprüfung mit Uhr: Mediation, Schreiben und teilweise Hörverstehen, danach eine Gesamteinschätzung. Mit Prüfungen passend zu deinem Bildungsgang.", href: "/demo/academy/abi-simulator/", lv: ["13"], tags: ["Probeprüfung", "mit KI-Feedback"], isNew: true },
     { icon: "🥋", title: "Operator Dojo", info: "Abi-Operatoren trainieren: Lernkarten, Anforderungsbereiche, Fehler finden.", href: "/demo/operatoren-dojo/", lv: ["11", "13"], tags: ["Gürtel-System"] },
   ]},
-  { id: "skills", title: "🎧 Wortschatz", intro: "Hörverstehen trainieren, Vokabeln allein üben und im Duell festigen.", items: [
-    { icon: "🎧", title: "Listening Studio", info: "Erstelle dir deinen eigenen Hörtext – Thema und Niveau wählst du selbst. Mit Aufgaben und Lösung.", href: "/demo/academy/listening/", lv: ["10", "11", "13", "all"], tags: ["A2–C1", "mit KI"], isNew: true },
+  { id: "skills", title: "🔤 Wortschatz", intro: "Vokabeln allein üben und im Duell festigen.", items: [
     { icon: "🛰️", title: "Vocab Voyager", info: "Vokabeln allein trainieren wie in einer Sprach-App: kurze Lektionen, schlaue Wiederholung und ein Vokabeltest mit Note – auch mit eigenen Themen.", href: "/demo/academy/vokabeln/", lv: ["10", "11", "13", "all"], tags: ["allein üben", "Vokabeltest", "eigene Themen"], isNew: true },
     { icon: "🥊", title: "Word Fighters", info: "Vokabel-Duell zu zweit an einem iPad – wer zuerst richtig tippt, trifft.", href: "/demo/vokabel-duell/", lv: ["10", "11", "13", "all"], tags: ["zu zweit", "mit Sound"] },
   ]},
