@@ -6,7 +6,7 @@
 <title>Mr. Jaeger's Lerngalaxie Academy · für Lernende</title>
 <meta name="description" content="Escape Rooms, Grammatik-Training, Abi-Training und Listening – zum selbstständigen Üben.">
 <link rel="preload" href="/academy/design/art/sky.webp" as="image">
-<link rel="stylesheet" href="/academy/design/start.css?v=7">
+<link rel="stylesheet" href="/academy/design/start.css?v=8">
 <script src="/academy/design/look.js?v=1"></script>
 <script src="/academy/design/motion.js?v=2" defer></script>
 </head>
@@ -250,27 +250,37 @@ const plain = (t) => String(t || "").replace(/^[^\p{L}\p{N}]+/u, "").trim();
    2. sonst Titel/Aufgabentyp (eine Summary bekommt ein anderes Motiv als die Analyse desselben Textes)
    3. sonst ein passendes Ersatzmotiv je Bereich – stabil über die Missions-ID gewählt, nie zufällig */
 const ART = "/academy/design/art/";
-const ART_IDS = ["analysis", "cartoon", "christmas", "doener", "dojo", "dragon", "fighters", "grammar", "letter", "listening", "museum", "ride", "summary", "tense", "undercover", "voyager"];
+const ART_IDS = ["analysis", "bridge", "camera", "cartoon", "chart", "chest", "christmas", "climate", "desoto", "doener", "doener-gala", "doener-koffer", "doener-orakel", "doener-portal", "dojo", "dragon", "fighters", "film", "football", "gears", "grammar", "letter", "liberty", "listening", "masks", "microphone", "museum", "phonebox", "plant", "robot", "robotlock", "scales", "social", "stardust", "storybook", "summary", "tense", "trophy", "typewriter", "undercover", "voyager", "world"];
+/* Vorrat für neue Arcade-Spiele: arcade-automat, arcade-joystick, arcade-gleiter (Spielbilder heißen arcade-<Spiel-ID>.webp) */
 const ART_BY_HREF = {
-  "/grand-theft-doener-1/": "doener", "/grand-theft-doener-2/": "undercover", "/grand-theft-doener-3/": "doener",
-  "/grand-theft-doener-4/": "undercover", "/grand-theft-doener-5/": "doener", "/grand-theft-doener-6/": "undercover",
-  "/christmas-carol/": "christmas", "/slay-the-dragon/": "dragon", "/short-story-lab/": "analysis",
-  "/circle-protocol/": "undercover", "/doom-loop/": "analysis", "/whats-yours-is-mine/": "museum",
-  "/lab-lockdown/": "voyager", "/romeo-and-juliet/": "letter",
-  "/simple-past-quest/": "grammar", "/tense-quest/": "tense", "/engineering-lab/": "voyager",
+  "/grand-theft-doener-1/": "doener", "/grand-theft-doener-2/": "undercover", "/grand-theft-doener-3/": "doener-orakel",
+  "/grand-theft-doener-4/": "doener-koffer", "/grand-theft-doener-5/": "doener-portal", "/grand-theft-doener-6/": "doener-gala",
+  "/christmas-carol/": "christmas", "/slay-the-dragon/": "dragon", "/short-story-lab/": "storybook",
+  "/circle-protocol/": "camera", "/doom-loop/": "climate", "/whats-yours-is-mine/": "museum",
+  "/lab-lockdown/": "robotlock", "/romeo-and-juliet/": "letter",
+  "/simple-past-quest/": "football", "/tense-quest/": "tense", "/engineering-lab/": "gears",
   "/abitur-lab/": "grammar",
-  "/academy/textanalyse/": "analysis", "/academy/cartoon/": "cartoon", "/academy/mediation/": "letter", "/academy/comment/": "summary", "/operatoren-dojo/": "dojo",
+  "/academy/textanalyse/": "analysis", "/academy/cartoon/": "cartoon", "/academy/mediation/": "bridge", "/academy/comment/": "scales", "/operatoren-dojo/": "dojo",
   "/academy/listening/": "listening", "/academy/vokabeln/": "voyager", "/vokabel-duell/": "fighters",
 };
+/* Reihenfolge zählt: Summary und Brief zuerst, dann das Thema, zuletzt der allgemeine Aufgabentyp */
 const ART_WORDS = [
-  [/summary|zusammenfass/, "summary"], [/along for the ride/, "ride"], [/dragon|drache|fantasy/, "dragon"],
-  [/doner|doener/, "doener"], [/christmas|weihnacht/, "christmas"], [/cartoon|karikatur|comment|kommentar/, "cartoon"],
-  [/letter|brief|e-?mail/, "letter"], [/listening|horverst|podcast|audio/, "listening"], [/vocab|vokabel/, "voyager"],
+  [/summary|zusammenfass/, "summary"], [/letter|\bbrief|e-?mail/, "letter"],
+  [/along for the ride/, "desoto"], [/dragon|drache|fantasy/, "dragon"], [/doner|doener/, "doener"], [/christmas|weihnacht/, "christmas"],
+  [/climate|klima|doom loop/, "climate"], [/environment|umwelt|sustainab|nachhaltig/, "plant"],
+  [/dystop|surveillance|uberwach|orwell|big brother/, "camera"], [/social media|instagram|tiktok|influencer|smartphone/, "social"],
+  [/\bki\b|\bai\b|artificial intelligence|robot/, "robot"], [/american dream|\busa\b|america|new york/, "liberty"],
+  [/britain|british|england|london|brexit|\buk\b/, "phonebox"], [/globali|travel|reise|migration/, "world"],
+  [/shakespeare|theat|drama|macbeth|hamlet/, "masks"], [/\bfilm|movie|trailer/, "film"], [/engineering|maschine/, "gears"],
+  [/statisti|diagramm|\bgraphs?\b|\bcharts?\b/, "chart"], [/creative writing|kreatives schreiben|diary|tagebuch|\bblog/, "typewriter"],
+  [/mediation|sprachmittl/, "bridge"], [/speaking|speech|presentation|prasentation|vortrag|interview/, "microphone"],
+  [/cartoon|karikatur/, "cartoon"], [/comment|kommentar|discussion|erorter|debat/, "scales"],
+  [/listening|horverst|podcast|audio/, "listening"], [/vocab|vokabel/, "voyager"],
   [/word fighters|duell/, "fighters"], [/operator/, "dojo"], [/tense|zeitform/, "tense"], [/grammar|grammatik/, "grammar"],
   [/museum|kunst|bildanalyse|painting|picture/, "museum"], [/analysis|analyse/, "analysis"],
 ];
-const ART_POOL = { escape: ["christmas", "undercover", "museum", "letter", "doener", "voyager"], grammatik: ["grammar", "tense", "summary"],
-  abi: ["analysis", "cartoon", "dojo"], skills: ["listening", "voyager", "fighters"], write: ["analysis", "summary", "letter", "cartoon"], boards: ["museum", "cartoon", "ride", "summary"] };
+const ART_POOL = { escape: ["chest", "undercover", "masks", "museum", "stardust", "film"], grammatik: ["grammar", "tense", "summary"],
+  abi: ["analysis", "scales", "dojo", "trophy"], skills: ["listening", "voyager", "fighters", "microphone"], write: ["analysis", "summary", "typewriter", "letter"], boards: ["museum", "cartoon", "world", "summary"] };
 const hash = (t) => { let x = 7; for (const ch of String(t)) x = (x * 31 + ch.codePointAt(0)) >>> 0; return x; };
 function artOf(i, sec) {
   const pool = ART_POOL[sec] || ART_IDS;
@@ -335,9 +345,9 @@ function arcadeHtml() {
   const sw = `<div class="arcsw" role="group" aria-label="Arcade-Bereich"><button type="button" data-view="games" aria-pressed="${arcView === "games"}">🕹️ Spiele</button><button type="button" data-view="shop" aria-pressed="${arcView === "shop"}">🛍️ Chip-Shop</button></div>`;
   if (arcView === "shop") return bar + sw + ACA_SHOP.html();
   return bar + sw + ARC.GAMES.map((g) => { const op = g.ready && ARC.open(g.id), can = g.ready && d >= g.cost, best = s.hs[g.id];
-    const foot = op ? `<a class="start" href="${ARC.BASE}/academy/arcade/${g.id}/" data-warp-title="${esc(g.title)}" data-warp-ico="${g.icon}">Spielen</a>` : !g.ready ? `<span class="badge closed">Kommt bald</span>`
+    const foot = op ? `<a class="start" href="${ARC.BASE}/academy/arcade/${g.id}/" data-warp-title="${esc(g.title)}" data-warp-ico="${g.icon}" data-warp-img="${ART}arcade-${g.id}.webp">Spielen</a>` : !g.ready ? `<span class="badge closed">Kommt bald</span>`
       : can ? `<button class="start" type="button" data-unlock="${g.id}">Freischalten</button>` : `<span class="badge closed"><i class="ic">${svg("lock")}</i>Noch ${g.cost - d} ✨</span>`;
-    return `<article class="card arcg${op ? "" : " shut"}" data-area="arcade"><div class="head"><span class="arci" data-g="${g.id}" aria-hidden="true">${g.icon}</span><h3>${op ? "" : `<span>${g.cost} Sternenstaub</span>`}${esc(g.title)}</h3></div><p>${esc(g.info)}</p><div class="cardfoot"><div class="chips">${best ? `<span class="badge done">Rekord: ${best}</span>` : ""}</div>${foot}</div></article>`; }).join("");
+    return `<article class="card arcg${op ? "" : " shut"}" data-area="arcade"><div class="head"><img class="arci" src="${ART}arcade-${g.id}.webp" alt="" width="92" height="92" loading="lazy" decoding="async"><h3>${op ? "" : `<span>${g.cost} Sternenstaub</span>`}${esc(g.title)}</h3></div><p>${esc(g.info)}</p><div class="cardfoot"><div class="chips">${best ? `<span class="badge done">Rekord: ${best}</span>` : ""}</div>${foot}</div></article>`; }).join("");
 }
 $("grid").addEventListener("click", async (e) => {
   const v = e.target.closest("[data-view]"); if (v) { arcView = v.dataset.view; LW.sfx.tap(); draw(); const n = document.querySelector(`[data-view="${arcView}"]`); if (n) n.focus({ preventScroll: true }); return; }
