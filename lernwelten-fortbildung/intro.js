@@ -122,7 +122,7 @@
   var root = document.createElement("div"); root.id = "lwi"; root.setAttribute("role", "dialog"); root.setAttribute("aria-label", "Willkommen zur Fortbildung Lernwelten selbst gestalten");
   root.innerHTML =
     '<canvas class="lw-bg"></canvas><div class="lw-aur"><i></i><i></i><i></i></div>' +
-    '<div class="lw-top"><div class="lw-kick">— FORTBILDUNG —</div><h1>Lernwelten <em>selbst gestalten</em></h1><span class="lw-date">15. &amp; 18. Dezember · 7./8. Stunde</span></div>' +
+    '<div class="lw-top"><div class="lw-kick">— FORTBILDUNG —</div><h1>Lernwelten <em>selbst gestalten</em></h1><span class="lw-date">Montag, 18. Januar 2027 · 7./8. Stunde</span></div>' +
     '<div class="lw-stage"><div class="lw-ring back"></div><button class="lw-planet" type="button" aria-label="Planet anklicken: zur Fortbildung reisen">' + PLANET_SVG + '</button><div class="lw-ring front"></div>' +
     SATS.map(function (s) { var ic = s[2] ? '<img src="' + s[2] + '" alt="" style="width:100%;height:100%;object-fit:cover;border-radius:50%;display:block">' : s[0]; return '<button type="button" class="lw-sat" aria-label="' + s[1] + ': zur Fortbildung"><b>' + ic + '</b><span>' + s[1] + '</span></button>'; }).join("") + '</div>' +
     '<div class="lw-heroes" aria-hidden="true">' +
