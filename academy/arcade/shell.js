@@ -2,14 +2,19 @@
    ArcadeGame({ id, title, how, chips: Punkte pro Chip, reset(), step(dt), draw(ctx,w,h), down(), up(), song: [Töne], tempo })
    Für die Pixel-Spiele (pixel.js) zusätzlich: FX {name: f(t,tone,noise)}, beat(n,zeit,schritt,tone,noise) statt song,
    after(dt) läuft nach dem Rundenende weiter (Explosionen), endTitle() = eigene Überschrift, endDelay in ms.
+   fit: true = Auflösung begrenzen und bei Ruckeln automatisch senken (für gemalte Spiele mit großen Bildern).
    Rückgabe: { over(), pop(t), fx(name), get playing } – Zeichenfläche ist immer 600 Einheiten hoch (hochkant: 600 breit). */
 window.ArcadeGame = function (G) {
   "use strict";
   var D = document, A = window.ARC, HOME = A.BASE + "/academy/#arcade", $ = function (i) { return D.getElementById(i); };
   D.body.insertAdjacentHTML("beforeend", '<canvas id="cv" aria-label="' + G.title + '"></canvas><div class="hud"><a href="' + HOME + '" data-warp-title="Arcade" data-warp-ico="🕹️">← Arcade</a><span class="sc" id="sc">0</span><button id="snd" type="button"></button><button id="ps" type="button" aria-label="Pause">⏸</button></div><div class="over" id="ov"><div class="box" id="bx" role="dialog" aria-live="polite"></div></div>');
-  var cv = $("cv"), x = cv.getContext("2d"), W = 0, H = 0, k = 1, mode = "menu", score = 0, shown = -1, last = 0, startedAt = 0;
-  function size() { var r = Math.min(2, devicePixelRatio || 1), w = innerWidth, h = innerHeight; cv.width = w * r; cv.height = h * r; k = Math.min(w, h) / 600 * r; if (w > h) { H = 600; W = 600 * w / h; } else { W = 600; H = 600 * h / w; } }
+  var cv = $("cv"), x = cv.getContext("2d", G.fit ? { alpha: false } : undefined), qual = 1, W = 0, H = 0, k = 1, mode = "menu", score = 0, shown = -1, last = 0, startedAt = 0;
+  function size() { var r = Math.min(2, devicePixelRatio || 1), w = innerWidth, h = innerHeight; if (G.fit) r = Math.min(r, Math.sqrt(2.6e6 / (w * h))) * qual; cv.width = w * r; cv.height = h * r; k = Math.min(w, h) / 600 * r; if (w > h) { H = 600; W = 600 * w / h; } else { W = 600; H = 600 * h / w; } }
+  if (G.fit) try { qual = +sessionStorage.getItem("arc-qual") || 1; } catch (e) {}
   addEventListener("resize", size); size();
+  /* Läuft es auf diesem Gerät über 2 Sekunden lang zu langsam, wird das Bild etwas gröber gezeichnet (höchstens zweimal) */
+  var slow = 0, avg = 1 / 60;
+  function watch(dt) { if (mode !== "play" || Date.now() - startedAt < 1500) return; slow = avg > .0205 ? slow + dt : 0; if (slow > 2 && qual > .66) { slow = 0; qual *= .81; try { sessionStorage.setItem("arc-qual", qual); } catch (e) {} size(); } }
 
   /* ---------- Ton ---------- */
   var ac = null, bus, on = (function () { try { return localStorage.getItem("lw-sfx") !== "0"; } catch (e) { return true; } })(), nextT = 0, ni = 0;
@@ -56,7 +61,7 @@ window.ArcadeGame = function (G) {
   function paint() { x.setTransform(k, 0, 0, k, 0, 0); G.draw(x, W, H, mode);
     x.textAlign = "center"; x.font = "700 24px Space,sans-serif"; pops.forEach(function (p) { x.globalAlpha = Math.min(1, p.t * 2); x.fillStyle = p.c || "#b55824"; x.fillText(p.s, p.x, p.y); }); x.globalAlpha = 1;
     var s = Math.floor(score); if (s !== shown) $("sc").textContent = shown = s; }
-  function loop(t) { var dt = Math.min(.05, (t - last) / 1000 || 0); last = t; for (var n = Math.ceil(dt / .017) || 1, i = 0; i < n; i++) tick(dt / n); music(); paint(); requestAnimationFrame(loop); }
+  function loop(t) { var dt = Math.min(.05, (t - last) / 1000 || 0); last = t; if (G.fit) { avg += (dt - avg) * .08; watch(dt); if (Math.abs(dt - avg) < .006) dt = avg; } for (var n = Math.ceil(dt / .017) || 1, i = 0; i < n; i++) tick(dt / n); music(); paint(); requestAnimationFrame(loop); }
   G.reset(W, H); menu(); requestAnimationFrame(loop);
   setTimeout(function () { A.pull().catch(function () {}); }, 400);
   var guard = function () { A.checkLock().then(function (z) { if (z && mode !== "closed") closed(); }); }; guard(); setInterval(function () { if (!D.hidden) guard(); }, 45000);
