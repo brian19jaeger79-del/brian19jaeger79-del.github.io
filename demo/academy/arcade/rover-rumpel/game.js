@@ -4,7 +4,8 @@
 (function () {
   "use strict";
   var V = PX.V, rnd = PX.rnd, S = PX.spr, on = PX.on;
-  var BODY = S(`
+  var MO = (window.ACA_MODELS && window.ARC && ACA_MODELS.r[ARC.worn().r]) || null; /* gewähltes Modell, siehe modelle.js */
+  var BODY = S(MO && MO.txt || `
 ......ppppp.........
 ....pp77ccppp.......
 ...pp7cccccipp......
@@ -16,7 +17,7 @@
 9999988888888999944.
 .44444444444444444..
 ..qqq5.......5qqq...
-`), WHEEL = S(`
+`, MO && { pal: MO.pal }), WHEEL = S(`
 ..qqqqq..
 .q55555q.
 q5566655q
@@ -26,7 +27,7 @@ q56rrr65q
 q5566655q
 .q55555q.
 ..qqqqq..
-`), GUN = S(`
+`, MO && { pal: MO.w }), GUN = S(`
 rr66666
 r777777
 rr66666

@@ -3,7 +3,8 @@
 (function () {
   "use strict";
   var V = PX.V, rnd = PX.rnd, S = PX.spr, on = PX.on, FLOOR = 300;
-  var SHIP = S(`
+  var MO = (window.ACA_MODELS && window.ARC && ACA_MODELS.m[ARC.worn().m]) || null; /* gewähltes Modell, siehe modelle.js */
+  var SHIP = S(MO && MO.txt || `
 .rr.............
 .r6rr...........
 ..r66rrrrr......

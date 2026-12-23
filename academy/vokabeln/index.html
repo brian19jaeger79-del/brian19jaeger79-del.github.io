@@ -379,7 +379,7 @@
 <div class="sky" id="sky" aria-hidden="true"></div>
 <div class="wrap">
   <div class="top"><a class="back" href="/academy/#skills" id="backLink">← Lerngalaxie Academy</a>
-    <div class="stats"><span class="stat" id="stStreak" title="Tage am Stück geübt">🔥 0</span><button class="stat stbtn" id="stXp" type="button" title="Tagesziel & Aussprache einstellen">⭐ 0 <span class="bar"><i></i></span></button><button class="stat stbtn" id="stTot" type="button" title="Sternenstaub & Rang">✨ 0 <span class="bar"><i></i></span></button><button class="stat stbtn" id="stWords" type="button" title="Liste deiner sicheren Wörter">🧠 0</button><button class="stat stbtn" id="stVoice" type="button" title="Aussprache: British oder American">🇬🇧 British</button><button class="pill bgm" id="bgmBtn" type="button" aria-pressed="true" title="Hintergrundmusik an/aus"><span class="eq" aria-hidden="true"><b></b><b></b><b></b></span><span class="ic">🎵</span><span class="bl">Musik an</span></button></div></div>
+    <div class="stats"><span class="stat" id="stStreak" title="Tage am Stück geübt">🔥 0</span><button class="stat stbtn" id="stXp" type="button" title="Tagesziel & Aussprache einstellen">⭐ 0 <span class="bar"><i></i></span></button><button class="stat stbtn" id="stTot" type="button" title="Lumina & Rang">✨ 0 <span class="bar"><i></i></span></button><button class="stat stbtn" id="stWords" type="button" title="Liste deiner sicheren Wörter">🧠 0</button><button class="stat stbtn" id="stVoice" type="button" title="Aussprache: British oder American">🇬🇧 British</button><button class="pill bgm" id="bgmBtn" type="button" aria-pressed="true" title="Hintergrundmusik an/aus"><span class="eq" aria-hidden="true"><b></b><b></b><b></b></span><span class="ic">🎵</span><span class="bl">Musik an</span></button></div></div>
 
   <!-- ================= START ================= -->
   <section id="vHome">
@@ -442,7 +442,7 @@
 <script src="/lib/tools-config.js"></script>
 <script src="/lib/lw-kit.js"></script>
 <script src="/academy/academy.js"></script>
-<script src="/academy/arcade/core.js?v=11"></script>
+<script src="/academy/arcade/core.js?v=12"></script>
 <script src="/academy/klassen.js?v=2"></script>
 <script src="/lib/lw-verbund.js?v=1"></script>
 <script src="/academy/vokabeln/packs.js?v=20261218"></script>
@@ -452,8 +452,8 @@
 const $ = (id) => document.getElementById(id), esc = ACA.esc, S = LW.sfx;
 const UNIT = 12, NEWMAX = 4, GOALS = [10, 25, 50, 75, 100, 150, 200, 300, 500] /* richtige Antworten pro Tag */;
 const GOALN = { 10: "locker", 25: "normal", 50: "ehrgeizig", 75: "🤓 Nerd", 100: "🧠 English Geek", 150: "🎭 Shakespeare", 200: "🫖 Teatime mit dem King", 300: "🧑‍🚀 Captain Vocab", 500: "🌌 Galaxy Boss" };
-/* Ränge der Galaxie-Reise nach insgesamt verdientem Sternenstaub (Ausgeben senkt den Rang nicht): Schwelle, Symbol, Name.
-   Sternenstaub selbst: Werte und Regeln in /academy/arcade/core.js. DUST = was auf Lehrkraft-Geräten als Vorschau zählt. */
+/* Ränge der Galaxie-Reise nach insgesamt verdienten Lumina (Ausgeben senkt den Rang nicht): Schwelle, Symbol, Name.
+   Lumina selbst: Werte und Regeln in /academy/arcade/core.js. DUST = was auf Lehrkraft-Geräten als Vorschau zählt. */
 const RANKS = [[0, "🚀", "Space Cadet"], [60, "🛰️", "Explorer"], [200, "🪐", "Navigator"], [450, "👩‍🚀", "Commander"], [900, "🧑‍🚀", "Captain Vocab"], [1800, "🌌", "Galaxy Legend"]];
 const DUST = /^[vtd]:/, dustNow = () => window.ARC ? ARC.here(DUST) : { n: 0, sum: 0 };
 const rankOf = (x) => { let i = 0; RANKS.forEach((r, j) => { if (x >= r[0]) i = j; }); return i; };
@@ -521,11 +521,11 @@ function stats() {
   $("stXp").innerHTML = done ? "⭐ " + xp + ' richtig <span style="color:#21915b">· ' + (goalTitle(ST.goal) ? esc(goalTitle(ST.goal)) + " ✓" : "Tagesziel ✓") + "</span>" : "⭐ " + xp + " von " + ST.goal + ' richtig <span class="bar"><i style="width:' + Math.min(100, 100 * xp / ST.goal) + '%"></i></span>';
   $("stXp").title = "Tagesziel: " + ST.goal + " richtige Antworten" + (done ? " – geschafft!" : "");
   const D = dustNow(), tot = D.sum, ri = rankOf(tot), r = RANKS[ri], nx = RANKS[ri + 1];
-  $("stTot").innerHTML = "✨ " + fmt(D.n) + " Sternenstaub" + (nx ? ' <span class="bar"><i style="width:' + Math.min(100, 100 * (tot - r[0]) / (nx[0] - r[0])) + '%"></i></span>' : ' <span style="color:#7c8cf0">· ' + esc(r[2]) + "</span>");
+  $("stTot").innerHTML = "✨ " + fmt(D.n) + " Lumina" + (nx ? ' <span class="bar"><i style="width:' + Math.min(100, 100 * (tot - r[0]) / (nx[0] - r[0])) + '%"></i></span>' : ' <span style="color:#7c8cf0">· ' + esc(r[2]) + "</span>");
   $("stTot").title = "Insgesamt verdient: " + fmt(tot) + " · Rang: " + r[2] + (nx ? " · noch " + fmt(nx[0] - tot) + " bis " + nx[2] : "");
   $("stWords").textContent = "🧠 " + Object.values(ST.w).filter((r) => r.b >= 3).length + " sicher";
 }
-/* Lektion oder Test beendet: n richtige Antworten zählen, Sternenstaub gutschreiben. Gibt den Zuwachs an Sternenstaub zurück. */
+/* Lektion oder Test beendet: n richtige Antworten zählen, Lumina gutschreiben. Gibt den Zuwachs an Lumina zurück. */
 function addXp(n) {
   const t = today(); ST.xp[t] = (ST.xp[t] || 0) + n; ST.total = (ST.total || 0) + n;
   if (ST.last !== t) { ST.streak = ST.last === t - 1 ? ST.streak + 1 : 1; ST.last = t; }
@@ -535,7 +535,7 @@ function addXp(n) {
   if (r1 > r0) setTimeout(() => { const r = RANKS[r1]; S.fanfare(); confetti(); toast("🎖️ Neuer Rang: " + r[1] + " " + r[2] + "!"); }, 900);
   return plus;
 }
-/* Feld „Sternenstaub“ am Ende einer Lektion: Gewinn oder wie viel noch fehlt */
+/* Feld „Lumina“ am Ende einer Lektion: Gewinn oder wie viel noch fehlt */
 function dustKpi(id, plus) {
   if (!window.ARC) return "–"; if (plus > 0) return "+" + plus; if (!id || id[0] === "_" || /^own-/.test(id)) return "–";
   if (ARC.smallLeft() < 5) return "morgen mehr";
@@ -545,7 +545,7 @@ function dustKpi(id, plus) {
 function goalCheck(total) {
   const k = today() + ":" + ST.goal;
   if (total < ST.goal || ST.goalCel === k) return;
-  ST.goalCel = k; save(); if (window.LWTask) LWTask("d:voc", today()); /* einmal am Tag Sternenstaub */
+  ST.goalCel = k; save(); if (window.LWTask) LWTask("d:voc", today()); /* einmal am Tag Lumina */
   setTimeout(goalWin, 900);
 }
 function goalWin() {
@@ -777,7 +777,7 @@ $("pkWeak").onclick = () => startLesson(PK, "weak");
 $("pkListen").onclick = () => startListen(PK);
 $("pkReset").onclick = async () => {
   S.tap();
-  if (!(await ask("↺ Thema neu starten?", "Dein ganzer Lernstand in „" + esc(pack(PK).label) + "“ wird gelöscht – alle Etappen, Sterne und der beste Test. Du beginnst wieder bei Etappe 1. Dein Sternenstaub und deine Merkliste bleiben erhalten.<br><br>Das lässt sich nicht rückgängig machen.", "Ja, neu starten"))) return;
+  if (!(await ask("↺ Thema neu starten?", "Dein ganzer Lernstand in „" + esc(pack(PK).label) + "“ wird gelöscht – alle Etappen, Sterne und der beste Test. Du beginnst wieder bei Etappe 1. Deine Lumina und deine Merkliste bleiben erhalten.<br><br>Das lässt sich nicht rückgängig machen.", "Ja, neu starten"))) return;
   pack(PK).w.forEach((w) => delete ST.w[key(PK, w)]); delete ST.best[PK]; if (ST.grow) delete ST.grow[PK]; save(); stats(); openPack(PK); scrollTo(0, 0); toast("↺ Neustart – viel Spaß mit Etappe 1!");
 };
 /* ---------- Start-Hinweise: zur aktuellen Etappe führen ---------- */
@@ -1044,7 +1044,7 @@ function lessonEnd() {
   const goal = (ST.xp[today()] || 0) >= ST.goal && (ST.xp[today()] || 0) - xp < ST.goal;
   $("stage").innerHTML = `<div class="end"><div class="big">${acc >= 90 ? "🏆" : acc >= 70 ? "🚀" : "🌱"}</div><h2>${acc >= 90 ? "Mission complete!" : acc >= 70 ? "Well done!" : "Weiter so – Übung macht den Meister!"}</h2>
     ${goal ? '<p class="ok" style="display:inline-block">🎉 Tagesziel geschafft!' + (goalTitle(ST.goal) ? " Heute bist du: <b>" + esc(goalTitle(ST.goal)) + "</b>" : "") + ' 🔥 ' + ST.streak + (ST.streak === 1 ? " Tag" : " Tage") + " am Stück</p>" : ""}
-    <div class="kpis"><div class="kpi"><small>✨ Sternenstaub</small><b>${dustKpi(L.id, plus)}</b></div><div class="kpi"><small>🎯 Treffer</small><b>${acc} %</b></div><div class="kpi"><small>🔥 Beste Serie</small><b>${L.best}</b></div></div>
+    <div class="kpis"><div class="kpi"><small>✨ Lumina</small><b>${dustKpi(L.id, plus)}</b></div><div class="kpi"><small>🎯 Treffer</small><b>${acc} %</b></div><div class="kpi"><small>🔥 Beste Serie</small><b>${L.best}</b></div></div>
     ${L.wrong.size ? `<p class="muted">${L.listen ? "Diese Wörter hast du nicht gleich erkannt" : "Diese Wörter kommen bald nochmal"}: ${L.words.filter((x) => L.wrong.has(key(x.pk, x.w))).map((x) => "<b>" + esc(x.w[0]) + "</b>").join(", ")}</p><p><button class="btn ghost" type="button" id="favAll">🔖 Alle in die Merkliste</button></p>` : ""}
     ${nu ? `<div class="unlock"><div class="ul-ic">🔓</div><b>Etappe ${nu} ist freigeschaltet!</b><span>Du hast alle Wörter von Etappe ${nu - 1} kennengelernt. Möchtest du mit Etappe ${nu} weitermachen – oder ${stay ? "noch bei Etappe " + stay + " bleiben und weiter üben" : "erst noch hier weiterüben"}? Zurück kannst du jederzeit.</span>
       <div class="row" style="justify-content:center;margin-top:12px"><button class="btn gold" id="goNext" type="button">🚀 Weiter mit Etappe ${nu}</button>${stay ? `<button class="btn" id="stayHere" type="button">↻ Bei Etappe ${stay} bleiben</button>` : ""}</div></div>` : ""}
@@ -1186,7 +1186,7 @@ function testEnd() {
     const pts = L.res.reduce((s, x) => s + (x.r === "ok" ? 1 : x.r === "typo" ? .5 : 0), 0), p = Math.round(100 * pts / L.res.length);
     if (L.unit == null && L.id[0] !== "_" && L.res.length >= Math.min(10, pack(L.id).w.length)) ST.best[L.id] = Math.max(ST.best[L.id] || 0, p);
   };
-  saveRes(); const plus = addXp(L.res.filter((x) => x.r === "ok" || x.r === "typo").length); S.fanfare(); const p = paint(); if (plus > 0) $("stage").querySelector(".grade").insertAdjacentHTML("afterend", `<p class="ok" style="display:inline-block">✨ +${plus} Sternenstaub</p>`); if (p >= 80) confetti();
+  saveRes(); const plus = addXp(L.res.filter((x) => x.r === "ok" || x.r === "typo").length); S.fanfare(); const p = paint(); if (plus > 0) $("stage").querySelector(".grade").insertAdjacentHTML("afterend", `<p class="ok" style="display:inline-block">✨ +${plus} Lumina</p>`); if (p >= 80) confetti();
 }
 function startPractice(id, ws) {
   const old = L; quit(); ws = ws.slice(0, 10); /* ws: [{pk,w}] */
@@ -1405,8 +1405,8 @@ $("stXp").onclick = () => { S.tap(); settingsDlg(); };
 function totalDlg() {
   const D = dustNow(), tot = D.sum, ri = rankOf(tot), r = RANKS[ri], nx = RANKS[ri + 1], t = today();
   const wk = Object.keys(ST.xp).filter((k) => +k > t - 7).reduce((a, k) => a + (+ST.xp[k] || 0), 0);
-  dlg(`<h2>✨ Dein Sternenstaub</h2>
-    <div class="rk-big"><span class="ri">${r[1]}</span><b>${fmt(D.n)} ✨</b><small>${window.ARC && ARC.teacher ? "Vorschau für Lehrkräfte: nur diese Seite" : `zum Eintauschen in der <a href="${ARC.BASE}/academy/#arcade">Stardust Station</a>`}</small><br><small>Rang: ${esc(r[2])} · insgesamt verdient: ${fmt(tot)}</small></div>
+  dlg(`<h2>✨ Deine Lumina</h2>
+    <div class="rk-big"><span class="ri">${r[1]}</span><b>${fmt(D.n)} ✨</b><small>${window.ARC && ARC.teacher ? "Vorschau für Lehrkräfte: nur diese Seite" : `zum Eintauschen in der <a href="${ARC.BASE}/academy/#arcade">Lumina Station</a>`}</small><br><small>Rang: ${esc(r[2])} · insgesamt verdient: ${fmt(tot)}</small></div>
     ${nx ? `<div class="rk-bar"><i style="width:${Math.min(100, 100 * (tot - r[0]) / (nx[0] - r[0]))}%"></i></div><p class="muted small" style="margin:0;text-align:center">noch <b>${fmt(nx[0] - tot)}</b> bis ${nx[1]} ${esc(nx[2])}</p>` : `<p class="muted small" style="margin:0;text-align:center">Höchster Rang erreicht – legendär! 🌟</p>`}
     <div class="rk-kpis"><span>⭐ heute ${fmt(ST.xp[t] || 0)} richtig</span><span>📅 letzte 7 Tage ${fmt(wk)} richtig</span></div>
     <p class="muted small" style="margin:8px 0 0"><b>So sammelst du hier:</b> 12 gekonnte Wörter +10, danach +5 je Thema · Vokabeltest +10 ab 50 %, +20 ab 80 % · Tagesziel +5. Alle kleinen Übungen zusammen bringen höchstens ${window.ARC ? ARC.SMALL_DAY : 60} am Tag, der Rest zählt morgen. Eigene Themen zählen nicht.</p>
@@ -1435,7 +1435,7 @@ function sureDlg() {
 }
 $("stWords").onclick = () => { S.tap(); sureDlg(); };
 async function resetAll() {
-  if (!(await ask("🧹 Alles zurücksetzen?", "Dein kompletter Lernstand in <b>allen</b> Themen wird gelöscht: Etappen, sichere Wörter, Tagesziel-Stand, Serie, beste Tests und Merkliste. Dein Sternenstaub und deine eigenen Themen bleiben erhalten.<br><br>Das lässt sich nicht rückgängig machen.", "Weiter"))) return settingsDlg();
+  if (!(await ask("🧹 Alles zurücksetzen?", "Dein kompletter Lernstand in <b>allen</b> Themen wird gelöscht: Etappen, sichere Wörter, Tagesziel-Stand, Serie, beste Tests und Merkliste. Deine Lumina und deine eigenen Themen bleiben erhalten.<br><br>Das lässt sich nicht rückgängig machen.", "Weiter"))) return settingsDlg();
   if (!(await ask("Wirklich ganz von vorne?", "Letzte Sicherheitsfrage: Möchtest du jetzt wirklich bei null anfangen?", "Ja, alles löschen"))) return settingsDlg();
   Object.assign(ST, { w: {}, xp: {}, total: 0, streak: 0, last: -1, lastPk: "", best: {}, fav: [], grow: {}, goalCel: "" }); save(); stats();
   history.replaceState(null, "", location.pathname + location.search); home(); scrollTo(0, 0); toast("🧹 Alles zurückgesetzt – gute Reise von vorne! 🚀");
@@ -1460,7 +1460,7 @@ function tour() {
   const steps = [
     { t: "👋 Willkommen an Bord!", p: "Hier trainierst du deine englischen Vokabeln – in kurzen Lektionen, mit schlauer Wiederholung und einem Vokabeltest am Ende. Ich zeige dir kurz, was es hier alles gibt." },
     { el: () => $("stXp"), t: "⭐ Dein Tagesziel", p: "Hier oben setzt du dir jeden Tag ein Ziel. <b>Tippe jetzt auf ⭐ und such dir ein Tagesziel aus</b> – danach geht’s weiter.", goal: true },
-    { el: () => $("stTot"), t: "✨ Dein Sternenstaub", p: "Für gekonnte Wörter, Vokabeltests und dein Tagesziel bekommst du Sternenstaub. Den gibst du in der „Stardust Station“ der Academy aus. Je mehr du insgesamt verdienst, desto höher dein Rang – vom Space Cadet bis zur Galaxy Legend." },
+    { el: () => $("stTot"), t: "✨ Deine Lumina", p: "Für gekonnte Wörter, Vokabeltests und dein Tagesziel bekommst du Lumina. Die gibst du in der „Lumina Station“ der Academy aus. Je mehr du insgesamt verdienst, desto höher dein Rang – vom Space Cadet bis zur Galaxy Legend." },
     { el: () => $("favTile"), t: "🔖 Meine Merkliste", p: "Wörter, die noch nicht sitzen, kannst du dir merken. Sie landen in deiner Merkliste – dort kannst du sie jederzeit gezielt üben." },
     { el: () => boxOf("packList"), t: "🌌 Themen", p: "Hier suchst du dir ein Thema aus. Der Balken zeigt dir, wie weit du schon bist." },
     { el: () => $("lsGo") && $("lsGo").closest(".box"), t: "🎧 Hör-Training", p: "Extra-Training für die Ohren: Du hörst ein englisches Wort und wählst aus, welches es war. Am besten mit Kopfhörern." },

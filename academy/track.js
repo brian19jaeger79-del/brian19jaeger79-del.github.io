@@ -13,7 +13,7 @@
    - Lernzeit pro Seite in Sekunden (nur, solange die Seite sichtbar ist)
    - „bereiste“ Missionen (wie oben rechts in der Academy)
    - Vocab Voyager: richtige Antworten gesamt / letzte 7 Tage, Serie, kennengelernte und sichere Wörter, bester Test pro Thema
-   - insgesamt verdienter Sternenstaub (sd)
+   - insgesamt verdiente Lumina (sd)
    - Grammatikseiten: richtig gelöste Sätze pro Thema
    Lehrkraft-Geräte (entsperrt) melden nie etwas. */
 (function () {

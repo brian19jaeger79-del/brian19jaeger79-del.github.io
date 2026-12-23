@@ -19,7 +19,9 @@
   function load(k, u, w) { if (k in I) return; I[k] = null; var i = new Image(); i.onload = function () { I[k] = i; if (w) for (var n in chunks) if (chunks[n].ws.indexOf(w) >= 0) chunks[n].old = true; }; i.onerror = function () { delete I[k]; }; i.src = u; }
   function need(n) { var w = WORLDS[n % WORLDS.length]; if (w.asked) return; w.asked = 1; load(w.id + "/sky", DA + w.sky + ".webp"); ["wand", "kristall-1", "kristall-2", "kristall-3", "kristall-4", "kristall-5"].forEach(function (x) { load(w.id + "/" + x, ART + w.id + "/" + x + ".webp?v=1", w.id); }); ["berge-fern", "berge-nah"].forEach(function (x) { load(w.id + "/" + x, ART + w.id + "/" + x + ".webp?v=1"); }); }
   var chunks = {}, pool = [], layers = {}, sprites = {}, k = 0, kw = 0, kh = 0, CP, CU, flash = 0, banner = 0, world = 0;
-  ["juno", "schweif", "splitter"].forEach(function (n) { load(n, ART + n + ".webp?v=1"); }); load("planet", DA + "motion/planet.webp");
+  /* gewählter Komet: juno-<key>.webp, dazu passender Schweif und Funken [außen, innen] */
+  var SK = window.ARC && ARC.worn().k || "", TC = { rosen: ["#ff8fc0", "#ffe3ef"], amethyst: ["#b58aff", "#efe2ff"], smaragd: ["#6fdc7a", "#ecffc4"], nacht: ["#5aaeff", "#dff2ff"] }[SK];
+  load("juno", ART + "juno" + (SK ? "-" + SK : "") + ".webp?v=1"); load("schweif", ART + "schweif" + (TC ? "-" + SK : "") + ".webp?v=1"); load("splitter", ART + "splitter.webp?v=1"); if (!TC) TC = ["#ffb14a", "#fff0b0"]; load("planet", DA + "motion/planet.webp");
   var N = 262, A = 330, C = 392;
   function mid(x) { return H / 2 + Math.sin(x / 430 + seed) * 85 + Math.sin(x / 210 + seed * 2) * 26; }
   function gap(x) { return Math.max(250, 410 - x / 130); }
@@ -102,7 +104,7 @@
         var gw = 200 + Math.sin(t * 5) * 16; c.drawImage(i, gx - gw / 2, 0, gw, H); for (i = 0; i < 14; i++) spark(c, gx + Math.sin(i * 2.7 + t) * 46, H - (i * 83 + t * 120) % H, 5 + i % 3 * 2.5, "#ffd873"); } }
     var sp = spr("splitter", 52, 52); items.forEach(function (i) { var x = i.x - d, y = i.y + Math.sin(t * 4 + i.x) * 4; if (x > W + 40) return; if (!sp) return spark(c, x, y, 17, "#ffc64e"); c.save(); c.translate(x, y); c.rotate(Math.sin(t * 2.2 + i.x) * .22); c.drawImage(sp, -26, -26, 52, 52); c.restore(); });
     /* Funkenspur entlang der Flugbahn */
-    for (i = tail.length - 1; i > 4; i -= 2) { var e = tail[i], z = 1 - i / tail.length, o = Math.sin(e.x * 1.7) * 15 * (1.2 - z); c.globalAlpha = z * .9; spark(c, e.x - d - i * 2.4, e.y + o, 3 + 4 * z * Math.abs(Math.sin(e.x + t * 5)), i % 3 ? "#ffb14a" : "#fff0b0"); }
+    for (i = tail.length - 1; i > 4; i -= 2) { var e = tail[i], z = 1 - i / tail.length, o = Math.sin(e.x * 1.7) * 15 * (1.2 - z); c.globalAlpha = z * .9; spark(c, e.x - d - i * 2.4, e.y + o, 3 + 4 * z * Math.abs(Math.sin(e.x + t * 5)), i % 3 ? TC[0] : TC[1]); }
     bits.forEach(function (b) { c.globalAlpha = Math.min(1, b.t * 2.5); spark(c, b.x - d, b.y, 9 + 3 * Math.sin(t * 14 + b.r), b.c); });
     var al = safe && Math.floor(t * 12) % 2 ? .45 : 1, sc = .45, sw = spr("schweif", 346 * sc, 167 * sc), ju = spr("juno", 59.4, 60.3); c.globalAlpha = al; c.save(); c.translate(X, P.y);
     /* Schweif: Bild mit Drehpunkt PX/PY = Mitte von Juno, zwei leicht flackernde Lagen */

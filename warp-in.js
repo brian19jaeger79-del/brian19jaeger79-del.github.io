@@ -258,11 +258,11 @@
     if (/^\/academy\/(index\.html)?$/.test(location.pathname)) return; /* die Academy bindet es selbst ein */
     var s = document.createElement("script"); s.src = "/academy/track.js?v=8"; s.defer = true;
     (document.head || document.documentElement).appendChild(s);
-    if (!window.ARC) { var c = document.createElement("script"); c.src = "/academy/arcade/core.js?v=11"; c.defer = true; (document.head || document.documentElement).appendChild(c); }
+    if (!window.ARC) { var c = document.createElement("script"); c.src = "/academy/arcade/core.js?v=12"; c.defer = true; (document.head || document.documentElement).appendChild(c); }
   } catch (e) {}
 })();
 
-/* Sternenstaub für Trainer: Seiten melden eine erledigte Aufgabe mit LWTask("a:ta", "full/…") (a = groß, b = klein, Werte in arcade/core.js).
+/* Lumina für Trainer: Seiten melden eine erledigte Aufgabe mit LWTask("a:ta", "full/…") (a = groß, b = klein, Werte in arcade/core.js).
    Gemerkt in „aca-tasks“, jede Kennung zählt nur einmal. Nur für angemeldete Lernende. LWTask.id(text) macht aus einem Text eine kurze Kennung. */
 window.LWTask = function (kind, id) {
   try {
@@ -275,7 +275,7 @@ window.LWTask.id = function (t) { var h = 5381; t = String(t || ""); for (var i 
 
 /* Arcade: Escape Room geschafft? Die Räume melden ihr Ende mit „finishedAt“ an die Rangliste. Hier wird nur mitgelesen und
    auf dem Gerät gemerkt („aca-rooms“: Raum → Anzahl). Zählt ab 15 Minuten Spielzeit, Testläufe und Doppelmeldungen nie.
-   Für die anderen im Team erscheint ein Team-Code (Einlösen in der Academy, Reiter „Stardust Station“; Gegenstück: redeem in arcade/core.js). */
+   Für die anderen im Team erscheint ein Team-Code (Einlösen in der Academy, Reiter „Lumina Station“; Gegenstück: redeem in arcade/core.js). */
 (function () {
   try {
     var m = location.pathname.match(/^\/(?:demo\/)?(grand-theft-[a-z0-9-]+|christmas-carol|slay-the-dragon|circle-protocol|doom-loop|whats-yours-is-mine|lab-lockdown|romeo-and-juliet)\//);
@@ -295,7 +295,7 @@ window.LWTask.id = function (t) { var h = 5381; t = String(t || ""); for (var i 
     function card(c, n) {
       var d = document.createElement("div"); d.id = "lw-teamcode"; d.setAttribute("role", "status");
       d.style.cssText = "position:fixed;right:14px;bottom:14px;z-index:2147480000;width:min(330px,calc(100vw - 28px));box-sizing:border-box;background:#193257;color:#fff;border:2px solid #f1d9b0;border-radius:20px;padding:16px 18px;font:400 15px/1.4 system-ui,sans-serif;text-align:left;box-shadow:0 14px 40px #0007";
-      d.innerHTML = '<button type="button" aria-label="Schließen" style="position:absolute;right:8px;top:8px;width:40px;height:40px;border:0;border-radius:50%;background:#ffffff22;color:#fff;font:700 17px system-ui;cursor:pointer">✕</button><b style="display:block;padding-right:40px">✨ Sternenstaub fürs Team</b><span style="display:block;font:700 27px/1.3 ui-monospace,Consolas,monospace;letter-spacing:.04em;color:#ffe3b3;margin:6px 0;user-select:text;-webkit-user-select:text">TEAM-' + c + "</span>Schreibt den Code auf. In der Lerngalaxie Academy löst ihn " + (n === 1 ? "das andere Teammitglied" : "jedes andere Teammitglied") + " in der „Stardust Station“ ein. Er gilt 14 Tage.";
+      d.innerHTML = '<button type="button" aria-label="Schließen" style="position:absolute;right:8px;top:8px;width:40px;height:40px;border:0;border-radius:50%;background:#ffffff22;color:#fff;font:700 17px system-ui;cursor:pointer">✕</button><b style="display:block;padding-right:40px">✨ Lumina fürs Team</b><span style="display:block;font:700 27px/1.3 ui-monospace,Consolas,monospace;letter-spacing:.04em;color:#ffe3b3;margin:6px 0;user-select:text;-webkit-user-select:text">TEAM-' + c + "</span>Schreibt den Code auf. In der Lerngalaxie Academy löst ihn " + (n === 1 ? "das andere Teammitglied" : "jedes andere Teammitglied") + " in der „Lumina Station“ ein. Er gilt 14 Tage.";
       d.querySelector("button").onclick = function () { d.remove(); }; document.body.appendChild(d);
     }
     window.fetch = function (u, o) {

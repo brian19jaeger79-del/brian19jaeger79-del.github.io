@@ -5,7 +5,8 @@
   "use strict";
   var V = PX.V, rnd = PX.rnd, S = PX.spr, on = PX.on, RW = 240, RH = 130, U = 10;
   var BP = { pal: { w: "#fff1e8", s: "#8a90ab", y: "#29adff" } };
-  function bot(l) { return S("\n....a....\n....s....\n.wwwwwww.\nwwsssssws\nwsyy7yy7s\nwsyyyyyys\nwwsssssss\n.99aaa99.\n.9w9aa9s.\n" + l, BP); }
+  var MO = (window.ACA_MODELS && window.ARC && ACA_MODELS.b[ARC.worn().b]) || null; /* gewählter Avatar, siehe modelle.js */
+  function bot(l) { if (MO) { var m = ACA_MODELS.bot(MO, l); return S(m.txt, { pal: m.pal }); } return S("\n....a....\n....s....\n.wwwwwww.\nwwsssssws\nwsyy7yy7s\nwsyyyyyys\nwwsssssss\n.99aaa99.\n.9w9aa9s.\n" + l, BP); }
   var B0 = bot(".999999..\n.qq..qq..\n.rr..rr..\n"), B1 = bot(".999999..\nqq....qq.\nr......rr\n"), B2 = bot(".999999..\n..qqqq...\n..rrr....\n"), BJ = bot(".999999..\nqqq..qqq.\n.........\n");
   var DOOR = S(`
 .kkkkkkkkkk.

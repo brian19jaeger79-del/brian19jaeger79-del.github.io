@@ -1,7 +1,7 @@
-/* Lerngalaxie Academy – Arcade: Sternenstaub, Freischaltungen, Shop, Spielzeit und persönlicher Code
+/* Lerngalaxie Academy – Arcade: Lumina, Freischaltungen, Shop, Spielzeit und persönlicher Code
    Eingebunden in der Academy, in den Arcade-Spielen und (über /warp-in.js) auf allen Lernseiten angemeldeter Lernender.
 
-   STERNENSTAUB ist die einzige Währung (seit 23.12.2026). Es gibt ihn NUR fürs Lernen; ausgegeben wird er für Spiele (GAMES) oder im Shop (SHOP).
+   LUMINA sind die einzige Währung (bis 23.12.2026 „Sternen-Staub“). Es gibt sie NUR fürs Lernen; ausgegeben werden sie für Spiele (GAMES) oder im Shop (SHOP).
    Werte in VALUES. Jede Aufgabe zählt über einen Schlüssel, Wiederholungen bringen weniger:
      x:<raum>                Escape Room beendet (mind. 15 Minuten gespielt) – auch über einen Team-Code (siehe redeem)
      g:<seite/thema/level>   je 10 richtig gelöste Sätze, je schwerer das Level, desto mehr (LEVELS)
@@ -15,8 +15,8 @@
    a und b meldet die Seite selbst mit LWTask("a:ta", "<eindeutig>") (warp-in.js); jede Kennung zählt nur einmal.
    GEGEN FARMEN: kleine Übungen (SMALL) bringen zusammen höchstens SMALL_DAY am Tag. Was darüber liegt, wird am nächsten Tag gutgeschrieben.
    Anzeige auf den Übungsseiten: here(), gramLine(), smallLeft().
-   SPIELE bringen nur Rekorde. SPIELZEIT pro Tag: Einstellung „ar-<Klasse>“, Standard PLAY_MIN Minuten.
-   SHOP: alles nur Optik. gold: 1 = braucht zusätzlich GOLD_DUST insgesamt verdienten Sternenstaub.
+   SPIELE: Der erste Tag mit jedem Spiel ist gratis (tr), danach leiht man es für einen Tag (rent in GAMES; rt = zuletzt geliehen am, rl = wie oft). Spiele bringen nur Rekorde. SPIELZEIT pro Tag: Einstellung „ar-<Klasse>“, Standard PLAY_MIN Minuten.
+   SHOP: alles nur Optik. gold: 1 = braucht zusätzlich GOLD_DUST insgesamt verdienten Lumina.
      Gespeichert: by = Gekauftes, fr = davon noch mit den früheren Arcade-Chips bezahlt (kostet keinen Staub), on = angezogen, ot = wann zuletzt gewechselt.
      Kontostand = verdient minus Preise. Preise deshalb nur mit Bedacht ändern.
 
@@ -35,12 +35,12 @@
   var SMALL = /^[gvtbd]:/, SMALL_DAY = 60;
   var PLAY_MIN = 20;
   var GAMES = [
-    { id: "kometenritt", icon: "☄️", title: "Kometenritt", info: "Halte gedrückt und steig auf, lass los und sink. Bring den kleinen Kometen Juno durch die Kristallschlucht.", cost: 20, ready: true },
-    { id: "sternenhagel", icon: "🚀", title: "Sternenhagel", info: "Weltraum-Shooter wie am Spielautomaten: Weich dem Kugelhagel aus, sammle Extrawaffen und zerlege die Bosse.", cost: 80, ready: true },
-    { id: "rover-rumpel", icon: "🛻", title: "Rover Rumpel", info: "Spring über Krater und Stacheln, dreh Saltos in der Luft und schieß Asteroiden, Drohnen und das Mutterschiff ab.", cost: 150, ready: true },
-    { id: "traktorstrahl", icon: "🧲", title: "Traktorstrahl", info: "Schwing dich am Strahl von Asteroid zu Asteroid. Beim Loslassen feuern deine Raketen auf Minen und Drohnen.", cost: 250, ready: true },
-    { id: "station-schabernack", icon: "🛸", title: "Station Schabernack", info: "Zwölf Räume, zwölf Gemeinheiten: Böden verschwinden, Türen laufen weg. Schaffst du es bis zum Bordcomputer?", cost: 400, ready: true },
-    { id: "imbiss", icon: "🍜", title: "Imbiss am Ende der Milchstraße", info: "Koche für hungrige Aliens, verteidige das Dach gegen Asteroiden und baue deinen Imbiss aus.", cost: 600, ready: true },
+    { id: "kometenritt", icon: "☄️", title: "Kometenritt", info: "Halte gedrückt und steig auf, lass los und sink. Bring den kleinen Kometen Juno durch die Kristallschlucht.", rent: 5, ready: true },
+    { id: "sternenhagel", icon: "🚀", title: "Sternenhagel", info: "Weltraum-Shooter wie am Spielautomaten: Weich dem Kugelhagel aus, sammle Extrawaffen und zerlege die Bosse.", rent: 8, ready: true },
+    { id: "rover-rumpel", icon: "🛻", title: "Rover Rumpel", info: "Spring über Krater und Stacheln, dreh Saltos in der Luft und schieß Asteroiden, Drohnen und das Mutterschiff ab.", rent: 8, ready: true },
+    { id: "traktorstrahl", icon: "🧲", title: "Traktorstrahl", info: "Schwing dich am Strahl von Asteroid zu Asteroid. Beim Loslassen feuern deine Raketen auf Minen und Drohnen.", rent: 6, ready: true },
+    { id: "station-schabernack", icon: "🛸", title: "Station Schabernack", info: "Zwölf Räume, zwölf Gemeinheiten: Böden verschwinden, Türen laufen weg. Schaffst du es bis zum Bordcomputer?", rent: 8, ready: true },
+    { id: "imbiss", icon: "🍜", title: "Imbiss am Ende der Milchstraße", info: "Koche für hungrige Aliens, verteidige das Dach gegen Asteroiden und baue deinen Imbiss aus.", rent: 10, ready: true },
   ];
   /* Shop: Kürzel vor dem Punkt = Art (o Outfit, w Welt, s Raumschiff, t Titel). Kürzel nie ändern, sie stehen in den Spielständen. */
   var GOLD_DUST = 300;
@@ -51,6 +51,12 @@
     ["w.herbst", "Herbstwelt", 70], ["w.strand", "Strandplanet", 70], ["w.mondnacht", "Mondnacht", 75], ["w.kirsch", "Kirschblüten", 75], ["w.winter", "Winterdorf", 80], ["w.zucker", "Süßigkeitenwelt", 80],
     ["w.eisringe", "Eisringe", 85], ["w.dschungel", "Dschungelplanet", 85], ["w.neonstadt", "Neonstadt", 95], ["w.glut", "Glutwelt", 95], ["w.unterwasser", "Unterwasserwelt", 100], ["w.loch", "Schwarzes Loch", 100 /* , 0, 1 = kommt bald */],
     ["s.pfeil", "Roter Pfeil", 20], ["s.biene", "Brummer", 25], ["s.ufo", "Untertasse", 30], ["s.hai", "Sternenhai", 30], ["s.rakete", "Retro-Rakete", 35], ["s.pizza", "Pizzablitz", 40], ["s.gold", "Goldener Falke", 150, 1],
+    /* Modelle für die Spiele: k Kometen, r Rover, m Gleiter, b Avatare, i Imbiss – gezeichnet in modelle.js bzw. kometenritt/art */
+    ["k.rubin", "Rubin", 20], ["k.rosen", "Rosenquarz", 20], ["k.amethyst", "Amethyst", 25], ["k.smaragd", "Smaragd", 25], ["k.nacht", "Nachtkomet", 30], ["k.gold", "Goldstück", 40],
+    ["r.taxi", "Mondtaxi", 20], ["r.kaefer", "Krabbelkäfer", 20], ["r.eis", "Eiswagen", 25], ["r.gurke", "Gurkenmobil", 30], ["r.feuerwehr", "Feuerwehr", 30], ["r.flitzer", "Roter Flitzer", 40],
+    ["m.papier", "Papierflieger", 15], ["m.banane", "Fliegende Banane", 20], ["m.libelle", "Libelle", 25], ["m.wal", "Weltraumwal", 25], ["m.komet", "Feuerkugel", 30], ["m.drache", "Minidrache", 40],
+    ["b.kuerbis", "Kürbiskopf", 20], ["b.pinguin", "Pinguin", 20], ["b.katze", "Bordkatze", 25], ["b.astro", "Astronaut", 25], ["b.ninja", "Ninja", 30], ["b.pirat", "Pirat", 30],
+    ["i.ozean", "Ozeanbude", 15], ["i.minze", "Minzbude", 15], ["i.watte", "Zuckerwatte", 20], ["i.lava", "Lavagrill", 20], ["i.regenbogen", "Regenbogenbude", 30],
     ["t.mond", "Mondsüchtig", 10], ["t.komet", "Komet auf Kurs", 10], ["t.atmo", "Außer Atmosphäre", 10], ["t.schwerelos", "Team Schwerelos", 10], ["t.snack", "Snack-Kommando", 10], ["t.wlan", "Sucht WLAN im All", 10],
     ["t.montag", "Montags im Schwarzen Loch", 10], ["t.vulkan", "Vokabel-Vulkan", 10], ["t.grammatik", "Grammatik-Rakete", 10], ["t.profi", "Past-Perfect-Profi", 10], ["t.turbo", "Turbo mit Schlafmodus", 10], ["t.galaktisch", "Galaktisch gut", 10], ["t.legende", "Legende der Galaxie", 150, 1]
   ].map(function (a) { return { id: a[0], kind: a[0].charAt(0), key: a[0].slice(2), title: a[1], cost: a[2], gold: !!a[3], soon: !!a[4] }; });
@@ -64,16 +70,19 @@
   if (DEMO) try { if (/[?&]arctest=1/.test(location.search)) sessionStorage.setItem("arc-test", "1"); teacher = sessionStorage.getItem("arc-test") === "1"; } catch (e) {}
   function klasse() { try { return (teacher ? sessionStorage : localStorage).getItem("aca-klasse") || ""; } catch (e) { return ""; } }
   function today() { var d = new Date(); return Math.floor((d.getTime() - d.getTimezoneOffset() * 6e4) / 864e5); }
-  function blank() { return { e: {}, un: [], hs: {}, code: "", by: [], fr: [], tc: [], pd: 0, ps: 0, sd: 0, sn: 0, on: {}, ot: 0 }; }
+  function blank() { return { e: {}, un: [], tr: {}, rt: {}, rl: {}, hs: {}, code: "", by: [], fr: [], tc: [], pd: 0, ps: 0, sd: 0, sn: 0, on: {}, ot: 0 }; }
   /* Stände aus der Zeit mit Arcade-Chips (vor dem 23.12.2026): Gekauftes bleibt kostenlos erhalten, bestandene Tests zählen voll */
-  function mig(s) { if (s.v >= 2) return s; s.v = 2; s.fr = (Array.isArray(s.by) ? s.by : []).slice(); s.e = Object.assign({}, s.e);
-    Object.keys(s.e).forEach(function (k) { if (k.charAt(0) === "t") s.e[k] = 2; }); delete s.ch; delete s.d; delete s.dn; return s; }
+  function mig(s) {
+    if (!(s.v >= 2)) { s.v = 2; s.fr = (Array.isArray(s.by) ? s.by : []).slice(); s.e = Object.assign({}, s.e);
+      Object.keys(s.e).forEach(function (k) { if (k.charAt(0) === "t") s.e[k] = 2; }); delete s.ch; delete s.d; delete s.dn; }
+    if (s.v < 3) { s.v = 3; s.un = []; s.tr = {}; s.rt = {}; s.rl = {}; } /* seit 23.12.2026 Leihen statt Freischalten: Ausgegebenes kommt zurück */
+    return s; }
   function state() { var s = Object.assign(blank(), jget("aca-arc", {})); if (!Array.isArray(s.un)) s.un = []; if (!Array.isArray(s.by)) s.by = []; if (!Array.isArray(s.tc)) s.tc = []; mig(s); if (!s.on || typeof s.on !== "object") s.on = {};
     if (s.un.indexOf("ringdrift") >= 0) s.un = s.un.filter(function (x) { return x !== "ringdrift" && x !== "sternenhagel"; }).concat("sternenhagel"); /* Ringdrift wurde am 22.12.2026 durch Sternenhagel ersetzt */
     return s; }
   function worth(k, n) { var v = VALUES[k.charAt(0)], l = /^g:.*\/([0-2])$/.exec(k); if (l) v = LEVELS[+l[1]]; if (k.charAt(0) === "t") n = Math.min(n, 2); return !v || n < 1 ? 0 : v[0] + (n - 1) * (v[1] || 0); }
   function earned(s) { return Object.keys(s.e).reduce(function (a, k) { return a + worth(k, s.e[k]); }, 0) + (s.bonus || 0); }
-  function cost(s) { return GAMES.reduce(function (a, g) { return a + (s.un.indexOf(g.id) >= 0 ? g.cost : 0); }, 0) + SHOP.reduce(function (a, x) { return a + (s.by.indexOf(x.id) >= 0 && s.fr.indexOf(x.id) < 0 ? x.cost : 0); }, 0); }
+  function cost(s) { return GAMES.reduce(function (a, g) { return a + ((s.rl || {})[g.id] || 0) * g.rent; }, 0) + SHOP.reduce(function (a, x) { return a + (s.by.indexOf(x.id) >= 0 && s.fr.indexOf(x.id) < 0 ? x.cost : 0); }, 0); }
   function dust(s) { s = s || state(); return Math.max(0, earned(s) - cost(s)); }
 
   function item(id) { return SHOP.find(function (x) { return x.id === id; }); }
@@ -95,7 +104,7 @@
     var A = jget("aca-tasks", {}) || {}, z = {}; Object.keys(A).forEach(function (k) { var p = k.split("|")[0]; if (/^[abd]:/.test(p)) z[p] = (z[p] || 0) + 1; }); Object.keys(z).forEach(function (p) { add(p, z[p]); });
     return c;
   }
-  /* Neues gutschreiben. Gibt den Zuwachs an Sternenstaub zurück. */
+  /* Neues gutschreiben. Gibt den Zuwachs an Lumina zurück. */
   function collect() {
     if (teacher) return 0;
     var c = counts(), seen = jget("aca-arc-seen", {}), s = state(), before = earned(s), ch = false;
@@ -109,7 +118,7 @@
         ch = true; seen[k] = (seen[k] || 0) + 1; s.e[k] = n; } });
     if (!ch) return 0;
     jset("aca-arc-seen", seen); put(s);
-    var plus = earned(s) - before; if (plus > 0) toast("+" + plus + (document.documentElement.lang === "en" ? " stardust ✨" : " Sternenstaub ✨")); return plus;
+    var plus = earned(s) - before; if (plus > 0) toast("+" + plus + (document.documentElement.lang === "en" ? " Lumina ✨" : " Lumina ✨")); return plus;
   }
 
   /* ---------- Anzeige auf den Übungsseiten ----------
@@ -121,10 +130,10 @@
   function gramLine(pg, topic, level, fresh) {
     var id = "g:" + pg + "/" + topic + "/" + level, story = topic === "story", u = story ? 1 : 10, s = (jget(GRAM[pg], null) || {}).solved || {}, pre = topic + "-" + level;
     var n = Object.keys(s).filter(function (k) { return s[k] && (k === pre || k.indexOf(pre + "-") === 0); }).length, got = teacher ? 0 : jget("aca-arc-seen", {})[id] || 0, m = Math.floor(n / u);
-    if (!fresh) return "You have already collected this one. New " + (story ? "stories" : "sentences") + " bring stardust ✨";
-    if (m < got || (m === got && n % u === 0)) return "You already have the stardust for this ✨";
-    if (n % u === 0) { var g = worth(id, m) - worth(id, m - 1); return smallLeft() < g ? "Daily limit reached: this stardust arrives tomorrow ✨" : "+" + g + " stardust ✨"; }
-    var r = u - n % u; return r + " more " + (r === 1 ? "sentence" : "sentences") + " until +" + (worth(id, m + 1) - worth(id, m)) + " stardust ✨"; }
+    if (!fresh) return "You have already collected this one. New " + (story ? "stories" : "sentences") + " bring Lumina ✨";
+    if (m < got || (m === got && n % u === 0)) return "You already have the Lumina for this ✨";
+    if (n % u === 0) { var g = worth(id, m) - worth(id, m - 1); return smallLeft() < g ? "Daily limit reached: these Lumina arrive tomorrow ✨" : "+" + g + " Lumina ✨"; }
+    var r = u - n % u; return r + " more " + (r === 1 ? "sentence" : "sentences") + " until +" + (worth(id, m + 1) - worth(id, m)) + " Lumina ✨"; }
 
   /* ---------- Speichern und zusammenführen ---------- */
   var subs = [];
@@ -134,6 +143,7 @@
     for (k in b.e || {}) o.e[k] = Math.max(o.e[k] || 0, +b.e[k] || 0);
     for (k in b.hs || {}) o.hs[k] = Math.max(o.hs[k] || 0, +b.hs[k] || 0);
     o.un = a.un.concat((b.un || []).filter(function (x) { return a.un.indexOf(x) < 0; }));
+    var y, tr = Object.assign({}, a.tr), rt = Object.assign({}, a.rt), rl = Object.assign({}, a.rl); for (y in b.tr || {}) tr[y] = tr[y] ? Math.min(tr[y], b.tr[y]) : b.tr[y]; for (y in b.rt || {}) rt[y] = Math.max(rt[y] || 0, b.rt[y]); for (y in b.rl || {}) rl[y] = Math.max(rl[y] || 0, b.rl[y]); o.tr = tr; o.rt = rt; o.rl = rl;
     var bb = Array.isArray(b.by) ? b.by : []; o.by = (a.by || []).concat(bb.filter(function (x) { return (a.by || []).indexOf(x) < 0; }));
     var bf = b.fr || []; o.fr = o.by.filter(function (x) { return (a.fr || []).indexOf(x) >= 0 || bf.indexOf(x) >= 0; }); o.tc = join(a.tc, b.tc);
     if ((+b.ot || 0) > (a.ot || 0)) { o.on = b.on || {}; o.ot = +b.ot; }
@@ -179,17 +189,17 @@
       if (!r) throw new Error("Diesen Code gibt es in deiner Klasse nicht. Schau noch einmal genau hin.");
       var s = state(), o = mig(Object.assign(blank(), r)); if (!Array.isArray(o.by)) o.by = [];
       if (!s.code) { Object.keys(s.e).forEach(function (k) { o.e[k] = VALUES[k.charAt(0)] && VALUES[k.charAt(0)].length > 1 ? (o.e[k] || 0) + s.e[k] : 1; });
-        s.un.forEach(function (x) { if (o.un.indexOf(x) < 0) o.un.push(x); }); o.tc = join(o.tc, s.tc); if (o.pd === s.pd) o.ps = Math.max(o.ps || 0, s.ps || 0); else if ((s.pd || 0) > (o.pd || 0)) { o.pd = s.pd; o.ps = s.ps; }
+        Object.keys(s.tr).forEach(function (x) { o.tr[x] = o.tr[x] ? Math.min(o.tr[x], s.tr[x]) : s.tr[x]; }); Object.keys(s.rt).forEach(function (x) { o.rt[x] = Math.max(o.rt[x] || 0, s.rt[x]); }); Object.keys(s.rl).forEach(function (x) { o.rl[x] = (o.rl[x] || 0) + s.rl[x]; }); o.tc = join(o.tc, s.tc); if (o.pd === s.pd) o.ps = Math.max(o.ps || 0, s.ps || 0); else if ((s.pd || 0) > (o.pd || 0)) { o.pd = s.pd; o.ps = s.ps; }
         if (o.sd === s.sd) o.sn = Math.min(SMALL_DAY, (o.sn || 0) + (s.sn || 0)); else if ((s.sd || 0) > (o.sd || 0)) { o.sd = s.sd; o.sn = s.sn; }
         s.by.forEach(function (x) { if (o.by.indexOf(x) < 0) { o.by.push(x); if (s.fr.indexOf(x) >= 0) o.fr.push(x); } }); if ((s.ot || 0) > (o.ot || 0)) { o.on = s.on; o.ot = s.ot; } }
       o.code = c; put(o); return c; });
   }
 
-  /* ---------- Team-Code: Sternenstaub für alle im Escape-Room-Team ----------
+  /* ---------- Team-Code: Lumina für alle im Escape-Room-Team ----------
      warp-in.js legt am Ende eines Raums einen Code an (Raum „arcade-team“: r = Escape Room, n = freie Plätze, at = Zeitpunkt). */
   function redeem(input) {
     var m = String(input || "").toUpperCase().replace(/[^A-Z0-9]/g, "").match(/^(?:TEAM)?([A-Z0-9]{5})$/), c = m && m[1];
-    if (teacher) return Promise.reject(new Error("Als Lehrkraft sammelst du keinen Sternenstaub."));
+    if (teacher) return Promise.reject(new Error("Als Lehrkraft sammelst du keine Lumina."));
     if (!c) return Promise.reject(new Error("Ein Team-Code sieht zum Beispiel so aus: TEAM-K7M3P"));
     if (state().tc.indexOf(c) >= 0) return Promise.reject(new Error("Diesen Team-Code hast du schon eingelöst."));
     return teams("arcade-team").then(function (l) { var id = keyOf("team:" + c), t = l.find(function (x) { return x.teamId === id; }), r = t && read(t), s = state();
@@ -210,11 +220,14 @@
 
   /* ---------- Spiele ---------- */
   function game(id) { return GAMES.find(function (g) { return g.id === id; }); }
-  function open(id) { return teacher || state().un.indexOf(id) >= 0; }
-  function unlock(id) { var g = game(id), s = state(); if (!g || !g.ready || s.un.indexOf(id) >= 0 || dust(s) < g.cost) return false; s.un.push(id); put(s); return true; }
+  /* Darf ich spielen? "test" = erster Tag gratis (noch nie gespielt), "today" = heute frei (Testtag oder geliehen), "rent" = erst leihen */
+  function access(id) { if (teacher) return "today"; var s = state(), t = today(); return !s.tr[id] ? "test" : s.tr[id] === t || s.rt[id] === t ? "today" : "rent"; }
+  /* Runde beginnt: startet beim ersten Mal den Gratis-Tag */
+  function begin(id) { var a = access(id); if (a === "rent") return false; if (a === "test") { var s = state(); s.tr = Object.assign({}, s.tr); s.tr[id] = today(); put(s); } return true; }
+  function rent(id) { var g = game(id), s = state(); if (!g || access(id) !== "rent" || dust(s) < g.rent) return false; s.rt = Object.assign({}, s.rt); s.rl = Object.assign({}, s.rl); s.rt[id] = today(); s.rl[id] = (s.rl[id] || 0) + 1; put(s); return true; }
   /* ---------- Shop ---------- */
   function owns(id) { return teacher || state().by.indexOf(id) >= 0; }
-  /* Was fehlt zum Kauf? "" = kaufbar, "own", "soon", "gold" (goldene Stücke), "dust" (zu wenig Sternenstaub) */
+  /* Was fehlt zum Kauf? "" = kaufbar, "own", "soon", "gold" (goldene Stücke), "dust" (zu wenig Lumina) */
   function why(id) { var x = item(id), s = state(); return !x || x.soon ? "soon" : owns(id) ? "own" : x.gold && earned(s) < GOLD_DUST ? "gold" : dust(s) < x.cost ? "dust" : ""; }
   function buy(id) { if (teacher || why(id)) return false; var s = state(); s.by.push(id); s.on = Object.assign({}, s.on); s.on[id.charAt(0)] = id.slice(2); s.ot = Date.now(); put(s); return true; }
   /* anziehen; key "" = Original. Lehrkräfte probieren nur in diesem Tab. */
@@ -239,7 +252,7 @@
     setTimeout(function () { d.style.transform = "translate(-50%,-80px)"; setTimeout(function () { d.remove(); }, 600); }, 3600);
   }
 
-  window.ARC = { GAMES: GAMES, VALUES: VALUES, PLAY_MIN: PLAY_MIN, SMALL_DAY: SMALL_DAY, here: here, smallLeft: smallLeft, gramLine: gramLine, BASE: BASE, DEMO: DEMO, teacher: teacher, state: state, dust: dust, collect: collect, open: open, unlock: unlock, finish: finish, limit: limit, playLeft: playLeft, addPlay: addPlay, redeem: redeem,
+  window.ARC = { GAMES: GAMES, VALUES: VALUES, PLAY_MIN: PLAY_MIN, SMALL_DAY: SMALL_DAY, here: here, smallLeft: smallLeft, gramLine: gramLine, BASE: BASE, DEMO: DEMO, teacher: teacher, state: state, dust: dust, collect: collect, game: game, access: access, begin: begin, rent: rent, finish: finish, limit: limit, playLeft: playLeft, addPlay: addPlay, redeem: redeem,
     locked: locked, checkLock: checkLock, newCode: newCode, useCode: useCode, pull: pull, push: push, klasse: klasse, toast: toast, onChange: function (f) { subs.push(f); },
     SHOP: SHOP, GOLD_DUST: GOLD_DUST, item: item, earned: function () { return earned(state()); }, owns: owns, why: why, buy: buy, wear: wear, worn: worn,
     demoBonus: function (n) { if (!DEMO) return; var s = state(); s.bonus = (s.bonus || 0) + n; put(s); } };

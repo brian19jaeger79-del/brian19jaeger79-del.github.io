@@ -1,4 +1,4 @@
-/* Lerngalaxie Academy – bewegte Welten der Stardust Station (WebGL2, ohne Bibliotheken).
+/* Lerngalaxie Academy – bewegte Welten der Lumina Station (WebGL2, ohne Bibliotheken).
    Wird von motion.js erst geladen, wenn jemand eine gekaufte Welt trägt oder anprobiert.
    Gemalt wird auf das vorhandene Standbild (art/shop/w-<welt>-himmel/-land.webp); Masken, Planetenkarten und Figuren liegen in
    art/shop/bewegt: m- und p- = Bewegungsmasken, t- = Planetenkarte, s- = Figuren (Lage im Bild: ATLAS).
