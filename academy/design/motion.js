@@ -4,7 +4,8 @@
    - Die ursprünglichen Bilder (sky.webp / surface.webp) stehen als Hintergrund der Zeichenflächen da:
      beim Laden, bei „Bewegung reduzieren“ und falls etwas nicht lädt, sieht man einfach das Standbild.
    - Gezeichnet wird nur, solange die Fläche sichtbar und der Tab aktiv ist (max. 30 Bilder/s).
-   - Gekaufte Welten und Outfits (look.js) ersetzen Bild und Astronaut; dazu kommen Schnee, Blätter, Funken usw. (FX).
+   - Gekaufte Welten und Outfits (look.js) ersetzen Bild und Astronaut; die Bewegung der Welten zeichnet worlds.js auf eine
+     eigene Fläche direkt unter dieser hier (ohne WebGL2 oder bei „Bewegung reduzieren“ bleibt das Standbild).
    - Alle Ebenen liegen auf einer gemeinsamen Zeichenfläche von 2172 × 724 px (Koordinaten ab links oben). */
 (function () {
   "use strict";
@@ -25,30 +26,8 @@
   const WIND = 0.9;
 
   const LK = window.ACA_LOOK, look = () => LK ? LK.now : { w: "", o: "" }, custom = () => { const l = look(); return !!(l.w || l.o); };
-  /* ---------- Bewegung der gekauften Welten: reine Funktionen der Zeit, nichts wird gespeichert ---------- */
   const rnd = (i, k) => { const v = Math.sin(i * 127.1 + k * 311.7) * 43758.5453; return v - Math.floor(v); };
-  const mod = (v, m) => ((v % m) + m) % m, TAU = Math.PI * 2;
-  const glowCache = {};
-  function dot(c, x, y, r, col, a) { /* weicher Lichtpunkt, einmal vorgezeichnet */
-    let g = glowCache[col]; if (!g) { g = glowCache[col] = document.createElement("canvas"); g.width = g.height = 64; const q = g.getContext("2d"), f = q.createRadialGradient(32, 32, 0, 32, 32, 32); f.addColorStop(0, `rgba(${col},1)`); f.addColorStop(.25, `rgba(${col},.55)`); f.addColorStop(1, `rgba(${col},0)`); q.fillStyle = f; q.fillRect(0, 0, 64, 64); }
-    c.globalAlpha = Math.max(0, Math.min(1, a)); c.drawImage(g, x - r, y - r, r * 2, r * 2); }
   function star(c, x, y, r, a, col) { c.globalAlpha = Math.max(0, a); c.fillStyle = col || "#fff"; c.beginPath(); for (let i = 0; i < 8; i++) { const q = i % 2 ? r * .16 : r, w = i * Math.PI / 4; c.lineTo(x + Math.cos(w) * q, y + Math.sin(w) * q); } c.fill(); }
-  function fall(i, t, vy, vx, sway) { const z = .5 + rnd(i, 3), y = mod(rnd(i, 1) * 800 + t * vy * z, 800) - 38; return [mod(rnd(i, 2) * (W + 120) + t * vx * z + Math.sin(t * (.5 + rnd(i, 4)) + i) * sway, W + 120) - 60, y, z]; }
-  const FX = {
-    snow(c, t, i) { const [x, y, z] = fall(i, t, 34, -9, 16); c.globalAlpha = .55 + rnd(i, 5) * .4; c.fillStyle = "#fff"; c.beginPath(); c.arc(x, y, 1.6 + z * 2.6, 0, TAU); c.fill(); },
-    petals(c, t, i) { const [x, y, z] = fall(i, t, 30, 24, 26), a = t * (.5 + rnd(i, 6)) + i; c.save(); c.translate(x, y); c.rotate(a); c.scale(1, .35 + .65 * Math.abs(Math.sin(a * 1.3))); c.globalAlpha = .9; c.fillStyle = ["#ffc4d6", "#ffaec7", "#ffe0ea"][i % 3]; c.beginPath(); c.moveTo(0, -8 * z); c.quadraticCurveTo(9 * z, -2 * z, 0, 9 * z); c.quadraticCurveTo(-9 * z, -2 * z, 0, -8 * z); c.fill(); c.restore(); },
-    leaves(c, t, i) { const [x, y, z] = fall(i, t, 40, 26, 40), a = Math.sin(t * (.7 + rnd(i, 6) * .6) + i) * 1.4 + i; c.save(); c.translate(x, y); c.rotate(a); c.scale(1, .4 + .6 * Math.abs(Math.cos(a * 1.1))); c.globalAlpha = .95; c.fillStyle = ["#c8461c", "#e2791f", "#f0a92e", "#9c2f18"][i % 4]; c.beginPath(); c.moveTo(0, -13 * z); c.quadraticCurveTo(12 * z, -3 * z, 0, 13 * z); c.quadraticCurveTo(-12 * z, -3 * z, 0, -13 * z); c.fill(); c.strokeStyle = "#5e1d0c88"; c.lineWidth = 1.2; c.beginPath(); c.moveTo(0, -11 * z); c.lineTo(0, 18 * z); c.stroke(); c.restore(); },
-    candy(c, t, i) { const [x, y, z] = fall(i, t, 26, 6, 14), a = t * (.4 + rnd(i, 6)) + i; c.save(); c.translate(x, y); c.rotate(a); c.globalAlpha = .92; c.lineCap = "round"; c.lineWidth = 5 * z; c.strokeStyle = ["#ff7fae", "#7cc6ff", "#ffd45e", "#8fe0b0", "#c79bff"][i % 5]; c.beginPath(); c.moveTo(-6 * z, 0); c.lineTo(6 * z, 0); c.stroke(); c.restore(); },
-    embers(c, t, i) { const z = .5 + rnd(i, 3), y = 760 - mod(rnd(i, 1) * 800 + t * 46 * z, 800), x = mod(rnd(i, 2) * W + Math.sin(t * .8 + i) * 26 + t * 8, W); dot(c, x, y, 5 + z * 7, i % 3 ? "255,140,40" : "255,205,95", (.45 + .5 * Math.sin(t * (3 + z * 3) + i)) * Math.min(1, y / 260)); },
-    bubbles(c, t, i) { const z = .4 + rnd(i, 3), y = 760 - mod(rnd(i, 1) * 800 + t * 40 * z, 800), x = rnd(i, 2) * W + Math.sin(t * 1.1 + i) * 11, r = 3 + z * 8; c.globalAlpha = .6; c.lineWidth = 1.6; c.strokeStyle = "#eaffff"; c.beginPath(); c.arc(x, y, r, 0, TAU); c.stroke(); c.globalAlpha = .75; c.fillStyle = "#fff"; c.beginPath(); c.arc(x - r * .35, y - r * .35, r * .2, 0, TAU); c.fill(); },
-    flies(c, t, i) { const x = rnd(i, 2) * W + Math.sin(t * (.23 + rnd(i, 4) * .2) + i) * 70, y = 190 + rnd(i, 1) * 500 + Math.cos(t * (.3 + rnd(i, 5) * .25) + i * 2) * 34; dot(c, x, y, 11 + rnd(i, 3) * 8, i % 4 ? "255,232,120" : "150,255,190", .15 + .85 * Math.pow(Math.max(0, Math.sin(t * (.7 + rnd(i, 6)) + i * 1.7)), 2)); },
-    stars(c, t, i) { star(c, rnd(i, 2) * W, rnd(i, 1) * 330 + 10, 4 + rnd(i, 3) * 7, .1 + .85 * Math.pow(Math.max(0, Math.sin(t * (.5 + rnd(i, 4) * .8) + i * 2.1)), 3)); },
-    lights(c, t, i) { dot(c, 1475 + (rnd(i, 2) - .5) * 210 * (.25 + rnd(i, 1)), 170 + rnd(i, 1) * 330, 13, i % 3 ? "255,225,130" : "255,150,120", .1 + .7 * Math.pow(Math.max(0, Math.sin(t * (.9 + rnd(i, 4)) + i * 2.3)), 2)); },
-    glint(c, t, i, f) { const X = f[2] == null ? 0 : f[2], Y = f[3] == null ? 30 : f[3], w = f[4] || W, h = f[5] || 300; star(c, X + rnd(i, 2) * w - (f[2] == null ? 0 : w / 2), Y + rnd(i, 1) * h, 6 + rnd(i, 3) * 9, .95 * Math.pow(Math.max(0, Math.sin(t * (.8 + rnd(i, 4)) + i * 2.4)), 4)); },
-    neon(c, t, i) { const d = i % 2 ? 1 : -1, x = mod(rnd(i, 2) * (W + 200) + d * t * (34 + rnd(i, 3) * 40), W + 200) - 100, y = 90 + rnd(i, 1) * 250 + Math.sin(t * .6 + i) * 5, col = i % 3 ? "120,240,255" : "255,150,220"; dot(c, x - d * 9, y, 8, col, .5); dot(c, x, y, 9, col, .95); },
-    shoot(c, t) { const n = Math.floor(t / 9), p = (t - n * 9) / 1.1; if (p > 1) return; const x = 150 + rnd(n, 1) * 900 + p * 330, y = 30 + rnd(n, 2) * 120 + p * 120, g = c.createLinearGradient(x - 110, y - 40, x, y); g.addColorStop(0, "#fff0"); g.addColorStop(1, "#fff"); c.globalAlpha = Math.sin(p * Math.PI); c.strokeStyle = g; c.lineWidth = 3; c.lineCap = "round"; c.beginPath(); c.moveTo(x - 110, y - 40); c.lineTo(x, y); c.stroke(); }
-  };
-  function fx(c, list, t) { (list || []).forEach((f, n) => { for (let i = 0; i < f[1]; i++) FX[f[0]](c, t, i + n * 100 + 1, f); }); c.globalAlpha = 1; }
   /* Funkeln auf besonderen Outfits: Punkte auf der Zeichenfläche */
   const SHINE = { gold: ["#fff6c8", 11], silber: ["#ffffff", 6], ritter: ["#ffffff", 6], galaxie: ["#e6d2ff", 9] };
   const SPOTS = [[1810, 160], [1905, 255], [1850, 340], [1770, 330], [1690, 395], [1560, 370], [1480, 420], [1400, 555], [1335, 505], [1940, 370], [1620, 290], [1720, 480]];
@@ -118,12 +97,30 @@
     return { canvas: out, box: b, build, render, get k() { return k; } };
   }
 
+  /* worlds.js wird erst geholt, wenn wirklich eine gekaufte Welt zu sehen ist */
+  let wjs = null, noGL = false;
+  const worldsJs = () => wjs || (wjs = new Promise((ok, no) => {
+    if (!window.WebGL2RenderingContext) { noGL = true; return no("kein WebGL2"); }
+    const s = document.createElement("script"); s.src = "/academy/design/worlds.js?v=1"; s.onload = () => ok(window.ACA_WORLDS); s.onerror = () => { wjs = null; no("worlds.js"); }; document.head.appendChild(s); }));
+
   /* ---------- eine bewegte Fläche ---------- */
-  function Scene(cv, names, draw, prepare) {
+  function Scene(cv, part, names, draw, prepare) {
     const ctx = cv.getContext("2d");
     const S = { im: null, k: 0, ready: false, visible: false, t: 0, wind: 0, last: 0, raf: 0, shown: false, prep: prepare };
-    S.resize = () => { if (!S.ready || RM.matches && !custom()) return; const k = fitCanvas(cv); if (!k) return; if (k !== S.k) { S.k = k; if (S.prep) S.prep(k); } paint(); };
-    function paint() { ctx.setTransform(S.k, 0, 0, S.k, 0, 0); draw(ctx, S); if (!S.shown) { S.shown = true; cv.classList.add("live"); } }
+    S.resize = () => { if (!S.ready || RM.matches && !custom()) return; const k = fitCanvas(cv); if (!k) return; if (k !== S.k) { S.k = k; S.wiped = false; if (S.prep) S.prep(k); } paint(); };
+    /* bewegte Welt: eigene Zeichenfläche mit denselben Klassen (gleicher Zuschnitt, gleiche Maske) direkt unter dieser */
+    function drop() { S.glFor = ""; S.wiped = false; if (S.gl) { S.gl.close(); S.gl = null; cv.classList.remove("over"); } }
+    function world() {
+      const w = S.look.w; if (S.glFor === w) return; drop(); if (!w || RM.matches || noGL) return; S.glFor = w;
+      worldsJs().then((A) => S.glFor === w ? A.open(w, part, S.im["w-" + w + "-" + part]) : null).then((g) => {
+        if (!g) return; if (S.glFor !== w || S.gl) return g.close();
+        S.gl = g; g.canvas.className = cv.className; g.canvas.setAttribute("aria-hidden", "true"); paint(); cv.before(g.canvas); cv.classList.add("over"); S.kick();
+      }).catch((e) => { console.warn("Bewegte Welt nicht verfügbar, Standbild bleibt.", e); });
+    }
+    function paint() {
+      if (S.gl && S.gl.lost) { drop(); S.lost = (S.lost || 0) + 1; if (S.lost < 3) world(); }
+      if (S.gl) { S.gl.size(S.k * W); S.gl.draw(S.t); }
+      ctx.setTransform(S.k, 0, 0, S.k, 0, 0); draw(ctx, S); if (!S.shown) { S.shown = true; cv.classList.add("live"); } }
     function frame(now) {
       S.raf = 0; if (!S.run()) return;
       if (!S.last || now - S.last >= 1000 / 31) { const dt = S.last ? Math.min(0.075, (now - S.last) / 1000) : 0; S.t += dt; S.wind += dt * WIND; S.last = now; paint(); }
@@ -136,8 +133,9 @@
     S.load = () => {
       const l = look(), key = l.w + "/" + l.o; if (S.want === key) return; S.want = key;
       const need = names(l).filter((n) => !S.im[n]);
-      Promise.all(need.map(load)).then((arr) => { need.forEach((n, i) => { S.im[n] = arr[i]; }); if (S.want !== key) return; S.look = l; S.ready = true; S.k = 0; S.resize(); S.kick(); }).catch(() => { if (S.want === key) S.want = ""; });
+      Promise.all(need.map(load)).then((arr) => { need.forEach((n, i) => { S.im[n] = arr[i]; }); if (S.want !== key) return; S.look = l; S.ready = true; S.k = 0; if (S.glFor !== l.w) drop(); S.resize(); S.kick(); world(); }).catch(() => { if (S.want === key) S.want = ""; });
     };
+    S.world = world;
     S.change = () => { if (S.visible && (!RM.matches || custom())) S.load(); else { S.want = ""; if (RM.matches) still(cv); } };
     new IntersectionObserver((es) => { es.forEach((e) => { S.visible = e.isIntersecting; if (S.visible && (!RM.matches || custom())) S.load(); S.kick(); }); }, { rootMargin: "300px 0px" }).observe(cv);
     return S;
@@ -147,18 +145,16 @@
   let planet = null;
   const STD = ["sky-bg", "ring-back", "planet", "ring-front", "planet-map", "planet-light"];
   const still = (cv) => { const c = cv.getContext("2d"); c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, cv.width, cv.height); };
-  const sky = Scene(skyCv, (l) => (l.w ? ["w-" + l.w + "-himmel"] : STD).concat(l.o ? "o-" + l.o : "astronaut"), (c, S) => {
+  const sky = Scene(skyCv, "himmel", (l) => (l.w ? ["w-" + l.w + "-himmel"] : STD).concat(l.o ? "o-" + l.o : "astronaut"), (c, S) => {
     const im = S.im, t = S.t, drift = 3 * Math.sin(t * 0.49);
     const put = (n, dx, dy) => { const b = BOX[n]; c.drawImage(im[n], b[0] + dx, b[1] + dy, b[2] - b[0], b[3] - b[1]); };
     const L = S.look, ax = 1.6 * Math.sin(0.63 * t), ay = drift + 4 * Math.sin(0.93 * t);
     const crew = () => { if (!L.o) return put("astronaut", ax, ay); c.drawImage(im["o-" + L.o], FIT[0] + ax, FIT[1] + ay, FIT[2], FIT[3]); shine(c, L.o, t, ax, ay); };
     if (L.w) {
-      const X = LK.WORLDS[L.w]; c.drawImage(im["w-" + L.w + "-himmel"], 0, 0, W, H);
-      if (X.glow) { c.globalCompositeOperation = "lighter"; dot(c, X.glow[0], X.glow[1], X.glow[2], X.glow[3], .1 + .09 * Math.sin(t * .8)); c.globalCompositeOperation = "source-over"; c.globalAlpha = 1; }
-      /* links hinter der Schrift liegt das Treiben unter dem Schleier, rechts zieht es vor dem Astronauten vorbei */
-      const half = (x) => { c.save(); c.beginPath(); c.rect(x, 0, W * .5, H); c.clip(); fx(c, X.a, t); c.restore(); }; half(0);
+      const X = LK.WORLDS[L.w]; if (S.gl) c.clearRect(0, 0, W, H); else c.drawImage(im["w-" + L.w + "-himmel"], 0, 0, W, H);
+      /* ruhiger Schleier hinter der Schrift */
       const v = c.createLinearGradient(0, 0, W * .56, 0); v.addColorStop(0, `rgba(${X.veil},.46)`); v.addColorStop(.6, `rgba(${X.veil},.34)`); v.addColorStop(1, `rgba(${X.veil},0)`); c.fillStyle = v; c.fillRect(0, 0, W * .56, H);
-      crew(); half(W * .5); return;
+      crew(); return;
     }
     c.drawImage(im["sky-bg"], 0, 0, W, H);
     put("ring-back", 0, drift);
@@ -173,9 +169,9 @@
   });
 
   /* Landschaft: Hintergrund mit Masten → Rotoren → Gräser */
-  const land = Scene(landCv, (l) => l.w ? ["w-" + l.w + "-land"] : ["surface-bg", "rotor-01", "rotor-02", "rotor-03", "rotor-04", "rotor-05", "grass-1", "grass-2", "grass-3", "grass-4"], (c, S) => {
+  const land = Scene(landCv, "land", (l) => l.w ? ["w-" + l.w + "-land"] : ["surface-bg", "rotor-01", "rotor-02", "rotor-03", "rotor-04", "rotor-05", "grass-1", "grass-2", "grass-3", "grass-4"], (c, S) => {
     const im = S.im, w = S.wind, k = S.k;
-    if (S.look.w) { c.drawImage(im["w-" + S.look.w + "-land"], 0, 0, W, H); fx(c, LK.WORLDS[S.look.w].b, S.t); return; }
+    if (S.look.w) { if (S.gl) { if (!S.wiped) c.clearRect(0, 0, W, H); S.wiped = true; } else c.drawImage(im["w-" + S.look.w + "-land"], 0, 0, W, H); return; }
     c.drawImage(im["surface-bg"], 0, 0, W, H);
     ROTORS.forEach(([x, y, period], i) => {
       const n = "rotor-0" + (i + 1), b = BOX[n];
@@ -200,7 +196,7 @@
   /* „Bewegung reduzieren“ eingeschaltet: Standbild (Original) zeigen */
   const onRM = () => {
     if (RM.matches) { [skyCv, landCv].forEach(still); if (custom()) { sky.change(); land.change(); sky.resize(); land.resize(); } }
-    else { sky.k = land.k = 0; sky.resize(); land.resize(); sky.kick(); land.kick(); }
+    else { sky.k = land.k = 0; sky.resize(); land.resize(); sky.world(); land.world(); sky.kick(); land.kick(); }
   };
   addEventListener("acalook", () => { sky.change(); land.change(); });
   if (RM.addEventListener) RM.addEventListener("change", onRM); else if (RM.addListener) RM.addListener(onRM);

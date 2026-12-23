@@ -1,27 +1,26 @@
 /* Lerngalaxie Academy – gekauftes Aussehen der Übersichtsseite (Chip-Shop): Welt, Outfit und Titel.
-   Hier stehen die Farben und die Bewegung jeder Welt; gezeichnet wird in motion.js.
+   Hier stehen die Farben jeder Welt; bewegt werden sie in worlds.js, eingebunden von motion.js.
    Muss im <head> stehen: So ist die richtige Welt schon beim ersten Bild da.
    NEUE WELT: Bilder w-<kürzel>-himmel.webp und w-<kürzel>-land.webp (3:1) plus kleine Fassungen mit „-s“ nach art/shop legen,
-   unten eintragen und in arcade/core.js (SHOP) mit Preis ergänzen.
+   unten eintragen und in arcade/core.js (SHOP) mit Preis ergänzen. Ohne Szene in worlds.js bleibt die Welt ein Standbild.
      sky/page/land = Farben: Himmel oben, hinter den Karten, Übergang zur Landschaft · hero/text = Schrift im Himmel / hinter den Karten
-     em = Verlauf „Academy“ · veil = ruhige Fläche hinter der Überschrift · cloud = Deckkraft der ziehenden Wolken
-     a/b = Bewegung im Himmel / in der Landschaft [Art, Anzahl] · glow = pulsierendes Leuchten [x, y, Radius, Farbe] auf 2172 × 724 */
+     em = Verlauf „Academy“ · veil = ruhige Fläche hinter der Überschrift · cloud = Deckkraft der ziehenden Wolken */
 (function () {
   "use strict";
   var ART = "/academy/design/art/", NIGHT = ["#ffe9b8", "#ffc566", "#ffab5e"], D = document.documentElement;
   var WORLDS = {
-    mondnacht: { sky: "#263756", page: "#3d5e82", land: "#173357", hero: "#fff", text: "#fff", em: NIGHT, veil: "20,36,70", cloud: .16, a: [["stars", 46], ["shoot", 1]], b: [["flies", 34], ["stars", 12]], glow: [1615, 322, 400, "190,220,255"] },
-    neonstadt: { sky: "#5f5089", page: "#c693a7", land: "#ada4cb", hero: "#fff", text: "#26193f", em: ["#fff0b8", "#ffd27a", "#ffc0a0"], veil: "66,42,104", cloud: .3, a: [["stars", 18], ["neon", 9]], b: [["neon", 16]], glow: [1615, 322, 400, "255,130,140"] },
-    eisringe: { sky: "#1b3150", page: "#76aabb", land: "#8fc0d4", hero: "#fff", text: "#0c2238", em: ["#e6fffb", "#9df0e4", "#7fd6ff"], veil: "18,44,72", cloud: .2, a: [["stars", 26], ["snow", 46], ["shoot", 1]], b: [["snow", 80]], glow: [1615, 322, 390, "140,240,255"] },
-    glut: { sky: "#3f1822", page: "#8a4537", land: "#774841", hero: "#fff", text: "#fff", em: ["#ffe39a", "#ffb04a", "#ff8a3c"], veil: "58,16,26", cloud: 0, a: [["embers", 44]], b: [["embers", 64]], glow: [1615, 322, 380, "255,120,30"] },
-    unterwasser: { sky: "#6fc9d7", page: "#5aa4b3", land: "#4eafc1", hero: "#fff", text: "#052a35", em: ["#fff6c9", "#ffe58a", "#ffd9a8"], veil: "8,78,100", cloud: 0, a: [["bubbles", 40]], b: [["bubbles", 46], ["glint", 10]], glow: [1540, 240, 330, "230,215,255"] },
-    loch: { sky: "#15161f", page: "#2a2c3e", land: "#131725", hero: "#fff", text: "#fff", em: NIGHT, veil: "14,16,28", cloud: 0, a: [["stars", 60], ["shoot", 1]], b: [["stars", 34], ["flies", 36]], glow: [1590, 320, 470, "255,180,90"] },
-    kirsch: { sky: "#e3c2d1", page: "#f7d3c6", land: "#dfb6bf", hero: "#3b1c3d", text: "#4a2a45", em: ["#a8315f", "#c9447a", "#93284f"], veil: "255,236,238", cloud: .6, a: [["petals", 40]], b: [["petals", 60]] },
-    zucker: { sky: "#b1bde5", page: "#e8d1d9", land: "#f7d3db", hero: "#32235c", text: "#43305f", em: ["#a72b78", "#c93f8c", "#7c3aa8"], veil: "255,244,252", cloud: .7, a: [["candy", 38], ["stars", 10]], b: [["candy", 46]] },
-    dschungel: { sky: "#355a4a", page: "#c6aa6c", land: "#5e6c51", hero: "#fff", text: "#1f2a16", em: ["#fff2b0", "#ffd970", "#ffe29a"], veil: "22,56,44", cloud: .12, a: [["flies", 26]], b: [["flies", 46]] },
-    strand: { sky: "#4ba4d6", page: "#e1e9e4", land: "#68b1da", hero: "#08284e", text: "#1d3f5c", em: ["#0b2f6b", "#123f86", "#0a2858"], veil: "225,248,255", cloud: .75, a: [["glint", 8]], b: [["glint", 34, 1180, 420, 900, 190]] },
-    winter: { sky: "#4a4c78", page: "#d3a8a6", land: "#99a9c8", hero: "#fff", text: "#33203f", em: NIGHT, veil: "52,42,92", cloud: .25, a: [["snow", 70], ["stars", 14]], b: [["snow", 110], ["lights", 26]], glow: [1615, 322, 400, "255,220,130"] },
-    herbst: { sky: "#dc9072", page: "#ebb78b", land: "#b08b78", hero: "#3d1710", text: "#4a2415", em: ["#7a1f12", "#98301a", "#6a1a10"], veil: "255,214,160", cloud: .45, a: [["leaves", 30]], b: [["leaves", 50]] }
+    mondnacht: { sky: "#263756", page: "#3d5e82", land: "#173357", hero: "#fff", text: "#fff", em: NIGHT, veil: "20,36,70", cloud: .16 },
+    neonstadt: { sky: "#5f5089", page: "#c693a7", land: "#ada4cb", hero: "#fff", text: "#26193f", em: ["#fff0b8", "#ffd27a", "#ffc0a0"], veil: "66,42,104", cloud: .3 },
+    eisringe: { sky: "#1b3150", page: "#76aabb", land: "#8fc0d4", hero: "#fff", text: "#0c2238", em: ["#e6fffb", "#9df0e4", "#7fd6ff"], veil: "18,44,72", cloud: .2 },
+    glut: { sky: "#3f1822", page: "#8a4537", land: "#774841", hero: "#fff", text: "#fff", em: ["#ffe39a", "#ffb04a", "#ff8a3c"], veil: "58,16,26", cloud: 0 },
+    unterwasser: { sky: "#6fc9d7", page: "#5aa4b3", land: "#4eafc1", hero: "#fff", text: "#052a35", em: ["#fff6c9", "#ffe58a", "#ffd9a8"], veil: "8,78,100", cloud: 0 },
+    loch: { sky: "#15161f", page: "#2a2c3e", land: "#131725", hero: "#fff", text: "#fff", em: NIGHT, veil: "14,16,28", cloud: 0 },
+    kirsch: { sky: "#e3c2d1", page: "#f7d3c6", land: "#dfb6bf", hero: "#3b1c3d", text: "#4a2a45", em: ["#a8315f", "#c9447a", "#93284f"], veil: "255,236,238", cloud: .6 },
+    zucker: { sky: "#b1bde5", page: "#e8d1d9", land: "#f7d3db", hero: "#32235c", text: "#43305f", em: ["#a72b78", "#c93f8c", "#7c3aa8"], veil: "255,244,252", cloud: .7 },
+    dschungel: { sky: "#355a4a", page: "#c6aa6c", land: "#5e6c51", hero: "#fff", text: "#1f2a16", em: ["#fff2b0", "#ffd970", "#ffe29a"], veil: "22,56,44", cloud: .12 },
+    strand: { sky: "#4ba4d6", page: "#e1e9e4", land: "#68b1da", hero: "#08284e", text: "#1d3f5c", em: ["#0b2f6b", "#123f86", "#0a2858"], veil: "225,248,255", cloud: .75 },
+    winter: { sky: "#4a4c78", page: "#d3a8a6", land: "#99a9c8", hero: "#fff", text: "#33203f", em: NIGHT, veil: "52,42,92", cloud: .25 },
+    herbst: { sky: "#dc9072", page: "#ebb78b", land: "#b08b78", hero: "#3d1710", text: "#4a2415", em: ["#7a1f12", "#98301a", "#6a1a10"], veil: "255,214,160", cloud: .45 }
   };
   function read() { /* noch vor core.js: nur lesen, die Prüfung macht ARC.worn() */
     try { var demo = !!window.__DEMO_MODE__, t = demo ? (sessionStorage.getItem("arc-test") === "1" || /[?&]arctest=1/.test(location.search)) : !!localStorage.getItem("lw-teacher");

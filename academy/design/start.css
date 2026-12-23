@@ -247,6 +247,9 @@ footer{min-height:clamp(250px,28.5vw,670px)}
 #shopdlg h2{margin-top:16px}#shopdlg p{color:var(--muted);margin:6px 0 18px}#shopdlg p b{color:var(--ink)}#shopdlg .sf{justify-content:flex-end}.hangar{display:block;width:100%;image-rendering:pixelated;border-radius:13px}
 @media(max-width:640px){.shop{padding:16px 13px}.sgrid{grid-template-columns:1fr 1fr;gap:10px}.sgrid.wide{grid-template-columns:1fr}.sitem{padding:9px}.sitem .sb{flex:1 1 100%;padding-inline:8px}#dustBtn strong{font-size:.86rem}.hello.hasme .ttl{display:block}#mechip .ttl{display:none}#trybar{border-radius:22px;padding:11px;width:calc(100vw - 20px)}#trybar span:first-child{flex-basis:100%;text-align:center}}
 
+/* Bewegte Welt (worlds.js): zweite Zeichenfläche genau unter der ersten; die obere trägt dann nur noch Schleier und Astronaut */
+canvas.skyart.over,.landart canvas.over{background:none}
+.landart canvas+canvas{position:absolute;inset:0}
 /* ---------- Gekaufte Welt: Farben aus look.js ---------- */
 html.look,html.look body{background:var(--l-land)}
 .look .landscape{background:linear-gradient(180deg,var(--l-page) 0%,var(--l-page) 42%,var(--l-land) 100%)}
@@ -255,6 +258,8 @@ html.look,html.look body{background:var(--l-land)}
 .look h1 em{background-image:var(--l-em)}
 .look .intro,.look .sec-title,.look .level,.look .level .ic{color:var(--l-text)}.look .level option{color:#172e50}.look .intro:before,.look .intro b{color:inherit}.look .level select:hover{background:#fff3}
 @media(max-width:640px){.look .sky:after{background:linear-gradient(var(--l-sky) 0%,var(--l-sky) 38%,var(--l-page) 84%)}}
+/* früher deckend, damit Schlitten, Luftschiff und Kraniche oben in der Landschaft zu sehen sind */
+.look .landart{-webkit-mask-image:linear-gradient(transparent 0%,rgba(0,0,0,.7) 11%,#000 25%);mask-image:linear-gradient(transparent 0%,rgba(0,0,0,.7) 11%,#000 25%)}
 .look .clouds,.look .mist{opacity:var(--l-cloud)}.look .bank{opacity:calc(var(--l-cloud)*.8);background:none}
 @media(hover:hover) and (prefers-reduced-motion:no-preference){
  .card:hover{transform:translateY(-3px) scale(1.035);z-index:2;box-shadow:0 14px 30px #19345620}
