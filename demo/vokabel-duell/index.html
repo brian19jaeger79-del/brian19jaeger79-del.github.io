@@ -347,7 +347,8 @@ function answer(p,b){
   else{b.classList.add("no");locked[p]=true;$("#h"+(p+1)).classList.add("locked");ARC.wrong();
     if(locked[0]&&locked[1]){busy=true;log.push([cur.q,cur.a,-1]);document.querySelectorAll(".opts button").forEach(x=>{if(x.textContent===cur.a)x.classList.add("ok");});setTimeout(()=>countdown(next),900);}}
 }
-function ko(p){$("#win").innerHTML=esc(p?($("#a2").textContent):($("#a1").textContent))+"<br>WINS!";
+function ko(p){if(window.LWTask)LWTask("b:vd",new Date().toLocaleDateString("sv")); /* höchstens einmal am Tag */
+  $("#win").innerHTML=esc(p?($("#a2").textContent):($("#a1").textContent))+"<br>WINS!";
   $("#review").innerHTML="<b>Die Wörter dieser Runde:</b><br>"+log.map(l=>`${l[2]<0?"❔":l[2]?"🔵":"🔴"} ${esc(l[0])} → <b>${esc(l[1])}</b>`).join("<br>");
   $("#again").hidden=!!TOUR&&!eff().rematch;$("#ko").classList.add("on");Music.stop();ARC.ko();ARC.win();if(st.music)setTimeout(()=>Music.play("title"),3500);}
 $("#skip").onclick=()=>{if(!busy){log.push([cur.q,cur.a,-1]);next();}};

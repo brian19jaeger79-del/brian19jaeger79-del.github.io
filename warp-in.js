@@ -256,26 +256,55 @@
   try {
     if (window.ACATrack || localStorage.getItem("lw-teacher") || !localStorage.getItem("aca-klasse") || !localStorage.getItem("aca-me")) return;
     if (/^\/academy\/(index\.html)?$/.test(location.pathname)) return; /* die Academy bindet es selbst ein */
-    var s = document.createElement("script"); s.src = "/academy/track.js?v=6"; s.defer = true;
+    var s = document.createElement("script"); s.src = "/academy/track.js?v=7"; s.defer = true;
     (document.head || document.documentElement).appendChild(s);
-    if (!window.ARC) { var c = document.createElement("script"); c.src = "/academy/arcade/core.js?v=8"; c.defer = true; (document.head || document.documentElement).appendChild(c); }
+    if (!window.ARC) { var c = document.createElement("script"); c.src = "/academy/arcade/core.js?v=9"; c.defer = true; (document.head || document.documentElement).appendChild(c); }
   } catch (e) {}
 })();
 
+/* Sternenstaub für Trainer: Seiten melden eine erledigte Aufgabe mit LWTask("a:ta", "full/…") (a = groß, b = klein, Werte in arcade/core.js).
+   Gemerkt in „aca-tasks“, jede Kennung zählt nur einmal. Nur für angemeldete Lernende. LWTask.id(text) macht aus einem Text eine kurze Kennung. */
+window.LWTask = function (kind, id) {
+  try {
+    if (!localStorage.getItem("aca-me") || localStorage.getItem("lw-teacher")) return;
+    var K = "aca-tasks", all = JSON.parse(localStorage.getItem(K) || "{}") || {}, k = kind + "|" + id;
+    if (!all[k]) { all[k] = Date.now(); localStorage.setItem(K, JSON.stringify(all)); if (window.ARC && window.ARC.collect) setTimeout(function () { window.ARC.collect(); }, 900); }
+  } catch (e) {}
+};
+window.LWTask.id = function (t) { var h = 5381; t = String(t || ""); for (var i = 0; i < t.length; i++) h = ((h * 33) ^ t.charCodeAt(i)) >>> 0; return h.toString(36) + "-" + t.length; };
+
 /* Arcade: Escape Room geschafft? Die Räume melden ihr Ende mit „finishedAt“ an die Rangliste. Hier wird nur mitgelesen und
-   auf dem Gerät gemerkt („aca-rooms“: Raum → Anzahl). Zählt ab 15 Minuten Spielzeit, Testläufe und Doppelmeldungen nie. */
+   auf dem Gerät gemerkt („aca-rooms“: Raum → Anzahl). Zählt ab 15 Minuten Spielzeit, Testläufe und Doppelmeldungen nie.
+   Für die anderen im Team erscheint ein Team-Code (Einlösen in der Academy, Reiter „Arcade“; Gegenstück: redeem in arcade/core.js). */
 (function () {
   try {
     var m = location.pathname.match(/^\/(?:demo\/)?(grand-theft-[a-z0-9-]+|christmas-carol|slay-the-dragon|circle-protocol|doom-loop|whats-yours-is-mine|lab-lockdown|romeo-and-juliet)\//);
-    if (!m || !window.fetch || !localStorage.getItem("aca-me") || localStorage.getItem("lw-teacher")) return;
+    if (!m || !window.fetch || localStorage.getItem("lw-teacher")) return;
     var F = window.fetch;
+    /* freie Plätze: Zahl der Teammitglieder (falls eingetragen, sonst 4), minus die Person, die hier angemeldet ist */
+    function seats(t, me) { var n = String(t.members || "").split(/[,;&\n]|\s(?:und|and)\s/).filter(function (x) { return x.trim(); }).length; return Math.min(6, n ? n - (me ? 1 : 0) : 4); }
+    function teamCode(room, n) {
+      if (n < 1 || room === "grand-theft-gluehwein") return;
+      var A = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789", c = "", i, r = new Uint32Array(5); crypto.getRandomValues(r); for (i = 0; i < 5; i++) c += A[r[i] % A.length];
+      var h = 5381, s = "arc:team:" + c; for (i = 0; i < s.length; i++) h = ((h * 33) ^ s.charCodeAt(i)) >>> 0;
+      var api = window.ER_API || "https://script.google.com/macros/s/AKfycbyW2AUqQaOUYNukqbZRJ2twrAwBbTyzFmUTBi3DvuWqcy3OeU6_U5TIUXd42b-YMJq4/exec";
+      F.call(window, api + "?room=arcade-team", { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify({ action: "save", team: { teamId: "a" + h.toString(36) + "-" + s.length, team: "Team-Code", message: JSON.stringify({ r: room, n: n, at: Date.now() }), updatedAt: Date.now() } }) })
+        .then(function (q) { return q.json(); }).then(function (j) { if (j && j.ok) card(c, n); }).catch(function () {});
+    }
+    function card(c, n) {
+      var d = document.createElement("div"); d.id = "lw-teamcode"; d.setAttribute("role", "status");
+      d.style.cssText = "position:fixed;right:14px;bottom:14px;z-index:2147480000;width:min(330px,calc(100vw - 28px));box-sizing:border-box;background:#193257;color:#fff;border:2px solid #f1d9b0;border-radius:20px;padding:16px 18px;font:400 15px/1.4 system-ui,sans-serif;text-align:left;box-shadow:0 14px 40px #0007";
+      d.innerHTML = '<button type="button" aria-label="Schließen" style="position:absolute;right:8px;top:8px;width:40px;height:40px;border:0;border-radius:50%;background:#ffffff22;color:#fff;font:700 17px system-ui;cursor:pointer">✕</button><b style="display:block;padding-right:40px">✨ Sternenstaub fürs Team</b><span style="display:block;font:700 27px/1.3 ui-monospace,Consolas,monospace;letter-spacing:.04em;color:#ffe3b3;margin:6px 0;user-select:text;-webkit-user-select:text">TEAM-' + c + "</span>Schreibt den Code auf. In der Lerngalaxie Academy löst ihn " + (n === 1 ? "das andere Teammitglied" : "jedes andere Teammitglied") + " unter „Arcade“ ein. Er gilt 14 Tage.";
+      d.querySelector("button").onclick = function () { d.remove(); }; document.body.appendChild(d);
+    }
     window.fetch = function (u, o) {
       try {
         if (o && typeof o.body === "string" && o.body.indexOf("finishedAt") > 0) {
           var b = JSON.parse(o.body), t = b.team && typeof b.team === "object" ? b.team : b, id = String(t.teamId || t.id || "");
           if (id && +t.finishedAt > 0 && !t.test && +t.finishedAt - +t.startedAt >= 15 * 60000 && +(t.solved || t.done || 0) > 0) {
-            var K = "aca-rooms", L = "aca-rooms-last", all = JSON.parse(localStorage.getItem(K) || "{}"), last = JSON.parse(sessionStorage.getItem(L) || "{}");
-            if (last[m[1]] !== id) { last[m[1]] = id; sessionStorage.setItem(L, JSON.stringify(last)); all[m[1]] = (all[m[1]] || 0) + 1; localStorage.setItem(K, JSON.stringify(all)); }
+            var K = "aca-rooms", L = "aca-rooms-last", all = JSON.parse(localStorage.getItem(K) || "{}"), last = JSON.parse(sessionStorage.getItem(L) || "{}"), me = !!localStorage.getItem("aca-me");
+            if (last[m[1]] !== id) { last[m[1]] = id; sessionStorage.setItem(L, JSON.stringify(last)); if (me) { all[m[1]] = (all[m[1]] || 0) + 1; localStorage.setItem(K, JSON.stringify(all)); } teamCode(m[1], seats(t, me)); }
           }
         }
       } catch (e) {}

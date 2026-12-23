@@ -211,7 +211,7 @@ const ST = [
 ];
 function drawStations() { $("stations").innerHTML = ST.map((s) => `<button class="station" type="button" data-id="${s.id}" style="--t:${s.tint}">${DONE[s.id] ? '<span class="done">✔ geschafft</span>' : ""}<big>${s.icon}</big><b>${s.t}</b><span>${s.s}</span></button>`).join(""); }
 $("stations").onclick = (e) => { const b = e.target.closest(".station"); if (!b) return; LW.sfx.pop(); openStation(b.dataset.id); };
-const done = (id) => { DONE[id] = 1; LW.save("aca-cm-done", DONE); drawStations(); };
+const done = (id) => { DONE[id] = 1; LW.save("aca-cm-done", DONE); drawStations(); if (window.LWTask && id !== "tools" && !ACA.weak) LWTask((id === "full" ? "a:" : "b:") + "cm", id + (["puzzle"].includes(id) ? "" : "/" + LWTask.id(T && (T.title + "|" + JSON.stringify(T.text || ""))))); };
 
 const PHR = {
   intro: ["Nowadays, … is a topic that is widely discussed.", "The question whether … has become more and more important.", "The author claims that …", "The statement suggests that …"],

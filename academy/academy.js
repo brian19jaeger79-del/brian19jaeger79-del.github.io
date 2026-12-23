@@ -127,7 +127,11 @@
       if (j.model) h += '<details class="help"><summary>⭐ Beispiel (erst selbst verbessern, dann aufklappen)</summary><p style="margin:8px 0 0">' + esc(j.model) + "</p></details>";
       out.innerHTML = h + "</div>";
       out.scrollIntoView({ behavior: "smooth", block: "start" });
+      /* Sternenstaub nur für ernsthafte Versuche: Mindestlänge fast erreicht und nicht alles „rot“ */
+      const cr = j.criteria || [];
+      ACA.weak = (c.minWords && ACA.words(ta.value) < c.minWords * .6) || (j.np != null && +j.np < 3) || (cr.length > 0 && cr.every((x) => x.rating === "red"));
       if (c.onDone) c.onDone(j);
+      ACA.weak = false;
     }
     return { get value() { return ta.value; }, set value(v) { ta.value = v; ta.oninput(); } };
   };

@@ -177,7 +177,7 @@ function drawStations() {
   $("stations").innerHTML = ST.map((s) => `<button class="station" data-id="${s.id}" style="--t:${s.tint}">${DONE[s.id] ? '<span class="done">✔ geschafft</span>' : ""}<big>${s.icon}</big><b>${s.t}</b><span>${s.s}</span></button>`).join("");
 }
 $("stations").onclick = (e) => { const b = e.target.closest(".station"); if (!b) return; LW.sfx.pop(); openStation(b.dataset.id); };
-const done = (id) => { DONE[id] = 1; LW.save("aca-ta-done", DONE); drawStations(); };
+const done = (id) => { DONE[id] = 1; LW.save("aca-ta-done", DONE); drawStations(); if (window.LWTask && id !== "tools" && !ACA.weak) LWTask((id === "full" ? "a:" : "b:") + "ta", id + (["detective"].includes(id) ? "" : "/" + LWTask.id(T && (T.title + "|" + JSON.stringify(T.text || ""))))); };
 
 const PHR = {
   thesis: ["In the article, the author criticises …", "The author tries to convince the reader that …", "This intention becomes evident through …", "by means of …", "the use of emotive language and rhetorical questions", "the clear structure, moving from … to …", "The author's main intention is to …", "presents … as …"],

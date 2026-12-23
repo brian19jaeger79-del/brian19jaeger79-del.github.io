@@ -215,7 +215,7 @@ const ST = [
 ];
 function drawStations() { $("stations").innerHTML = ST.map((s) => `<button class="station" type="button" data-id="${s.id}" style="--t:${s.tint}">${DONE[s.id] ? '<span class="done">✔ geschafft</span>' : ""}<big>${s.icon}</big><b>${s.t}</b><span>${s.s}</span></button>`).join(""); }
 $("stations").onclick = (e) => { const b = e.target.closest(".station"); if (!b) return; LW.sfx.pop(); openStation(b.dataset.id); };
-const done = (id) => { DONE[id] = 1; LW.save("aca-md-done", DONE); drawStations(); };
+const done = (id) => { DONE[id] = 1; LW.save("aca-md-done", DONE); drawStations(); if (window.LWTask && id !== "tools" && !ACA.weak) LWTask((id === "full" ? "a:" : "b:") + "md", id + (["words"].includes(id) ? "" : "/" + LWTask.id(T && (T.title + "|" + JSON.stringify(T.text || ""))))); };
 
 const PHR = {
   start: ["I've just read an article about … and thought of you.", "You asked me about …, so here is what I found out.", "I am writing to inform you about …", "According to the article, …", "The article deals with …"],

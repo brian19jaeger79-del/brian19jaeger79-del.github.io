@@ -266,6 +266,7 @@ function paintResult() {
   const p = Math.round(100 * CUR.score / Math.max(1, CUR.max));
   const msg = p >= 90 ? "Outstanding! 🌟" : p >= 70 ? "Great job! 🚀" : p >= 50 ? "Good effort – keep going! 💪" : "Keep practising – listen once more with the transcript. 🎧";
   $("result").innerHTML = `<big>${CUR.score} / ${CUR.max}</big><b style="font-size:20px">${msg}</b>` + (CUR.pending ? `<p class="muted small" style="margin:8px 0 0">Noch ${CUR.pending} Antwort(en) selbst prüfen – siehe oben.</p>` : "");
+  if (!CUR.pending && p >= 50 && window.LWTask) LWTask("a:ls", LWTask.id(CUR.set.title + JSON.stringify(CUR.set.script || "")));
 }
 $("again").onclick = () => { CUR.checked = false; open(CUR); };
 $("newOne").onclick = () => { stop(); $("work").hidden = true; $("setup").hidden = false; scrollTo({ top: 0, behavior: "smooth" }); };

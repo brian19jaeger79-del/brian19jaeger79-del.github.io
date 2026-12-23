@@ -23,7 +23,8 @@
   var DEMO = !!window.__DEMO_MODE__;
   var SCHOOL_RESET = 20 * 60000, SCHOOL_ASK = 4 * 60000;
   /* Diese Speicherstände gehören einer Person */
-  var OWN = ["aca-progress", "aca-voc", "aca-voc-own", "aca-track", "aca-voc-tour", "aca-voc-fliptip", "aca-arc", "aca-arc-seen", "aca-rooms", "sw-done", "sw-draft", "aca-seen",
+  var OWN = ["aca-progress", "aca-voc", "aca-voc-own", "aca-track", "aca-voc-tour", "aca-voc-fliptip", "aca-arc", "aca-arc-seen", "aca-rooms", "sw-done", "sw-draft", "aca-seen", "aca-tasks", "od-best",
+    "aca-ta-text", "aca-ta-done", "aca-ta-peel", "aca-ta-quiz", "aca-draft-ta-thesis", "aca-draft-ta-peel", "aca-draft-ta-full", "aca-ct-done",
     "aca-md-text", "aca-md-done", "aca-md-quiz", "aca-draft-md-full", "aca-draft-md-culture", "pw-name",
     "aca-cm-text", "aca-cm-done", "aca-cm-plan", "aca-cm-peel", "aca-draft-cm-intro", "aca-draft-cm-peel", "aca-draft-cm-counter", "aca-draft-cm-end", "aca-draft-cm-full",
     "jaegerTenseQuest.v1", "jaegerEngineeringLab.v2", "jaegerAbiturLab", "jaegerPastQuest.v2"];

@@ -142,7 +142,7 @@ function drawStations() {
   $("stations").innerHTML = ST.filter((s) => !(s.id === "spot" && C.own)).map((s) => `<button class="station" data-id="${s.id}" style="--t:${s.tint}">${DONE[dk(s.id)] ? '<span class="done">✔ geschafft</span>' : ""}<big>${s.icon}</big><b>${s.t}</b><span>${s.s}</span></button>`).join("");
 }
 $("stations").onclick = (e) => { const b = e.target.closest(".station"); if (b) { LW.sfx.pop(); openStation(b.dataset.id); } };
-const done = (id) => { DONE[dk(id)] = 1; LW.save("aca-ct-done", DONE); drawStations(); };
+const done = (id) => { DONE[dk(id)] = 1; LW.save("aca-ct-done", DONE); drawStations(); if (window.LWTask && id !== "tools" && !ACA.weak) LWTask((id === "full" ? "a:" : "b:") + "ct", id + ([].includes(id) ? "" : "/" + (C.own ? LWTask.id(C.img) : C.id))); };
 
 const PHR = {
   describe: ["The cartoon shows …", "The cartoon deals with the topic of …", "In the foreground, …", "In the background, …", "In the middle / centre, …", "On the left-hand side, …", "On the right-hand side, …", "In the top right corner, …", "… is sitting / standing next to …", "… is holding …", "… is wearing …", "In the speech bubble, … says: “…”", "The caption reads: “…”", "The label “…” can be seen on …", "The cartoon is drawn in colour."],
@@ -175,7 +175,7 @@ function openStation(id) {
       const b = e.target.closest("button"); if (!b || a.dataset.done) return; a.dataset.done = 1; n++;
       const ok = b.dataset.r === "1"; if (ok) right++; b.classList.add(ok ? "r" : "w"); if (!ok) a.querySelector("[data-r='1']").classList.add("r");
       ok ? LW.sfx.good() : LW.sfx.bad();
-      if (n === C.quiz.length) { $("spotRes").innerHTML = `<div class="${right === n ? "ok" : "tip"}">${right} / ${n} richtig. ${right === n ? "🎉 Stark – jetzt ab zu ② Analyse!" : "💡 Schau dir die richtigen Antworten an – sie helfen dir bei der Analyse."}</div>`; if (right === n) LW.sfx.fanfare(); done("spot"); }
+      if (n === C.quiz.length) { $("spotRes").innerHTML = `<div class="${right === n ? "ok" : "tip"}">${right} / ${n} richtig. ${right === n ? "🎉 Stark – jetzt ab zu ② Analyse!" : "💡 Schau dir die richtigen Antworten an – sie helfen dir bei der Analyse."}</div>`; if (right === n) LW.sfx.fanfare(); ACA.weak = right / n < .7; done("spot"); ACA.weak = false; }
     });
   }
   if (id === "describe") ACA.writer(body, Object.assign(base, {

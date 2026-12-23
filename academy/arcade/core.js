@@ -1,30 +1,34 @@
-/* Lerngalaxie Academy – Arcade: Sternenstaub, Arcade-Chips, Freischaltungen und persönlicher Code
+/* Lerngalaxie Academy – Arcade: Sternenstaub, Freischaltungen, Shop, Spielzeit und persönlicher Code
    Eingebunden in der Academy, in den Arcade-Spielen und (über /warp-in.js) auf allen Lernseiten angemeldeter Lernender.
 
-   STERNENSTAUB (fürs Lernen) – Werte in VALUES. Jede Aufgabe zählt über einen Schlüssel, Wiederholungen bringen weniger:
-     x:<raum>          Escape Room beendet (Meldung mit finishedAt, mind. 15 Minuten gespielt)
-     g:<seite/thema>   je 10 richtig gelöste Sätze
-     v:<vokabelthema>  je 12 neu kennengelernte Wörter (= eine Etappe)
-     t:<vokabelthema>  Vokabeltest mit mindestens 50 %
-     w:<code>          Schreibauftrag abgegeben
-     m:<seite>         andere Trainingsseite 5 Minuten genutzt
-   ARCADE-CHIPS (fürs Spielen) – Tageslimit CHIP_DAY; ausgegeben werden sie im Chip-Shop (Liste SHOP, Oberfläche: shop.js).
-     Gespeichert: ch = insgesamt verdiente Chips, by = Gekauftes, on = was gerade angezogen ist, ot = wann zuletzt gewechselt.
-     Kontostand = verdient minus Preise des Gekauften (so bleibt das Zusammenführen zweier Geräte einfach). Preise deshalb nur mit Bedacht ändern.
-     Alles im Shop ist nur Optik. gold: 1 = braucht zusätzlich GOLD_DUST insgesamt verdienten Sternenstaub.
+   STERNENSTAUB ist die einzige Währung (seit 23.12.2026). Es gibt ihn NUR fürs Lernen; ausgegeben wird er für Spiele (GAMES) oder im Shop (SHOP).
+   Werte in VALUES. Jede Aufgabe zählt über einen Schlüssel, Wiederholungen bringen weniger:
+     x:<raum>                Escape Room beendet (mind. 15 Minuten gespielt) – auch über einen Team-Code (siehe redeem)
+     g:<seite/thema/level>   je 10 richtig gelöste Sätze
+     v:<vokabelthema>        je 12 gekonnte Wörter (mindestens einmal richtig); eigene Themen („own-…“) zählen nicht
+     t:<vokabelthema>        Vokabeltest: ab 50 % Stufe 1, ab 80 % Stufe 2
+     w:<code>                Schreibauftrag abgegeben
+     a:<trainer>             großer Trainer-Auftrag (ganzer Text mit Rückmeldung, Hörverstehen ab 50 %)
+     b:<trainer>             kleiner Trainer-Auftrag (einzelne Station, Quiz, Gürtel)
+     m:<seite>               alt (5 Minuten auf einer Trainingsseite) – wird nicht mehr vergeben, Verdientes bleibt
+   a und b meldet die Seite selbst mit LWTask("a:ta", "<eindeutig>") (warp-in.js); jede Kennung zählt nur einmal.
+   SPIELE bringen nur Rekorde. SPIELZEIT pro Tag: Einstellung „ar-<Klasse>“, Standard PLAY_MIN Minuten.
+   SHOP: alles nur Optik. gold: 1 = braucht zusätzlich GOLD_DUST insgesamt verdienten Sternenstaub.
+     Gespeichert: by = Gekauftes, fr = davon noch mit den früheren Arcade-Chips bezahlt (kostet keinen Staub), on = angezogen, ot = wann zuletzt gewechselt.
+     Kontostand = verdient minus Preise. Preise deshalb nur mit Bedacht ändern.
 
    SPEICHER: „aca-arc“ = Stand der Person, „aca-arc-seen“ = was auf diesem Gerät schon gezählt wurde.
    Mit dem persönlichen Code (z. B. KOMET-47) liegt der Stand zusätzlich im Escape-Room-Script, Raum „arcade-<Klasse>“,
    ohne Namen. Stände werden zusammengeführt (immer der höhere Wert), es geht also nichts verloren.
-   KLASSE SPERREN: Academy-Einstellung „ar-<Klasse>“ = ["zu"] (Schalter in „Meine Academies“). */
+   KLASSE: Academy-Einstellung „ar-<Klasse>“ (in „Meine Academies“): "zu" = gesperrt, "zeit:30" = Spielzeit pro Tag in Minuten, "zeit:0" = ohne Limit. */
 (function () {
   "use strict";
   if (window.ARC) return;
   var DEMO = !!window.__DEMO_MODE__, BASE = DEMO ? "/demo" : "";
   var API = window.ER_API || "https://script.google.com/macros/s/AKfycbyW2AUqQaOUYNukqbZRJ2twrAwBbTyzFmUTBi3DvuWqcy3OeU6_U5TIUXd42b-YMJq4/exec";
   var TOOLS = window.LW_TOOLS_API || "https://script.google.com/macros/s/AKfycbzQBfwrQ2E-7wpzvCrNYM_j0jGOEIhP2y-BaULryU-rTfek6Pl3SYUnadO587SkIx6UwA/exec";
-  var VALUES = { x: [100, 25], g: [10, 5], v: [10, 5], t: [20], w: [40], m: [10] };  /* erstes Mal, danach (fehlt = nur einmal) */
-  var CHIP_DAY = 60;
+  var VALUES = { x: [100, 25], g: [10, 5], v: [10, 5], t: [10, 10], w: [60], a: [25, 25], b: [10, 10], m: [10] };  /* erstes Mal, danach (fehlt = nur einmal) */
+  var PLAY_MIN = 20;
   var GAMES = [
     { id: "kometenritt", icon: "☄️", title: "Kometenritt", info: "Halte gedrückt und steig auf, lass los und sink. Bring den kleinen Kometen Juno durch die Kristallschlucht.", cost: 20, ready: true },
     { id: "sternenhagel", icon: "🚀", title: "Sternenhagel", info: "Weltraum-Shooter wie am Spielautomaten: Weich dem Kugelhagel aus, sammle Extrawaffen und zerlege die Bosse.", cost: 80, ready: true },
@@ -33,17 +37,17 @@
     { id: "station-schabernack", icon: "🛸", title: "Station Schabernack", info: "Zwölf Räume, zwölf Gemeinheiten: Böden verschwinden, Türen laufen weg. Schaffst du es bis zum Bordcomputer?", cost: 400, ready: true },
     { id: "imbiss", icon: "🍜", title: "Imbiss am Ende der Milchstraße", info: "Koche für hungrige Aliens, verteidige das Dach gegen Asteroiden und baue deinen Imbiss aus.", cost: 600, ready: true },
   ];
-  /* Chip-Shop: Kürzel vor dem Punkt = Art (o Outfit, w Welt, s Raumschiff, t Titel). Kürzel nie ändern, sie stehen in den Spielständen. */
+  /* Shop: Kürzel vor dem Punkt = Art (o Outfit, w Welt, s Raumschiff, t Titel). Kürzel nie ändern, sie stehen in den Spielständen. */
   var GOLD_DUST = 300;
   var SHOP = [
-    ["o.streifen", "Hotdog-Matrose", 100], ["o.tarn", "Expedition", 100], ["o.silber", "Silber", 100], ["o.hase", "Hase", 110], ["o.leopard", "Leopard", 110], ["o.fussball", "Anpfiff", 110],
-    ["o.regenbogen", "Regenbogen", 120], ["o.strand", "Strandurlaub", 120], ["o.doener", "Döner-Pause", 120], ["o.weihnachten", "Weihnachten", 120], ["o.gaming", "Gaming", 130], ["o.nacht", "Nachtmission", 140],
-    ["o.ritter", "Ritter", 140], ["o.dino", "Dino", 150], ["o.galaxie", "Galaxie", 150], ["o.gold", "Pures Gold", 500, 1],
-    ["w.herbst", "Herbstwelt", 200], ["w.strand", "Strandplanet", 200], ["w.mondnacht", "Mondnacht", 220], ["w.kirsch", "Kirschblüten", 220], ["w.winter", "Winterdorf", 240], ["w.zucker", "Süßigkeitenwelt", 240],
-    ["w.eisringe", "Eisringe", 260], ["w.dschungel", "Dschungelplanet", 260], ["w.neonstadt", "Neonstadt", 280], ["w.glut", "Glutwelt", 280], ["w.unterwasser", "Unterwasserwelt", 300], ["w.loch", "Schwarzes Loch", 300 /* , 0, 1 = kommt bald */],
-    ["s.pfeil", "Roter Pfeil", 60], ["s.biene", "Brummer", 70], ["s.ufo", "Untertasse", 80], ["s.hai", "Sternenhai", 90], ["s.rakete", "Retro-Rakete", 100], ["s.pizza", "Pizzablitz", 120], ["s.gold", "Goldener Falke", 500, 1],
-    ["t.mond", "Mondsüchtig", 30], ["t.komet", "Komet auf Kurs", 30], ["t.atmo", "Außer Atmosphäre", 30], ["t.schwerelos", "Team Schwerelos", 30], ["t.snack", "Snack-Kommando", 30], ["t.wlan", "Sucht WLAN im All", 30],
-    ["t.montag", "Montags im Schwarzen Loch", 30], ["t.vulkan", "Vokabel-Vulkan", 30], ["t.grammatik", "Grammatik-Rakete", 30], ["t.profi", "Past-Perfect-Profi", 30], ["t.turbo", "Turbo mit Schlafmodus", 30], ["t.galaktisch", "Galaktisch gut", 30], ["t.legende", "Legende der Galaxie", 500, 1]
+    ["o.streifen", "Hotdog-Matrose", 35], ["o.tarn", "Expedition", 35], ["o.silber", "Silber", 35], ["o.hase", "Hase", 40], ["o.leopard", "Leopard", 40], ["o.fussball", "Anpfiff", 40],
+    ["o.regenbogen", "Regenbogen", 40], ["o.strand", "Strandurlaub", 40], ["o.doener", "Döner-Pause", 40], ["o.weihnachten", "Weihnachten", 40], ["o.gaming", "Gaming", 45], ["o.nacht", "Nachtmission", 45],
+    ["o.ritter", "Ritter", 45], ["o.dino", "Dino", 50], ["o.galaxie", "Galaxie", 50], ["o.gold", "Pures Gold", 150, 1],
+    ["w.herbst", "Herbstwelt", 70], ["w.strand", "Strandplanet", 70], ["w.mondnacht", "Mondnacht", 75], ["w.kirsch", "Kirschblüten", 75], ["w.winter", "Winterdorf", 80], ["w.zucker", "Süßigkeitenwelt", 80],
+    ["w.eisringe", "Eisringe", 85], ["w.dschungel", "Dschungelplanet", 85], ["w.neonstadt", "Neonstadt", 95], ["w.glut", "Glutwelt", 95], ["w.unterwasser", "Unterwasserwelt", 100], ["w.loch", "Schwarzes Loch", 100 /* , 0, 1 = kommt bald */],
+    ["s.pfeil", "Roter Pfeil", 20], ["s.biene", "Brummer", 25], ["s.ufo", "Untertasse", 30], ["s.hai", "Sternenhai", 30], ["s.rakete", "Retro-Rakete", 35], ["s.pizza", "Pizzablitz", 40], ["s.gold", "Goldener Falke", 150, 1],
+    ["t.mond", "Mondsüchtig", 10], ["t.komet", "Komet auf Kurs", 10], ["t.atmo", "Außer Atmosphäre", 10], ["t.schwerelos", "Team Schwerelos", 10], ["t.snack", "Snack-Kommando", 10], ["t.wlan", "Sucht WLAN im All", 10],
+    ["t.montag", "Montags im Schwarzen Loch", 10], ["t.vulkan", "Vokabel-Vulkan", 10], ["t.grammatik", "Grammatik-Rakete", 10], ["t.profi", "Past-Perfect-Profi", 10], ["t.turbo", "Turbo mit Schlafmodus", 10], ["t.galaktisch", "Galaktisch gut", 10], ["t.legende", "Legende der Galaxie", 150, 1]
   ].map(function (a) { return { id: a[0], kind: a[0].charAt(0), key: a[0].slice(2), title: a[1], cost: a[2], gold: !!a[3], soon: !!a[4] }; });
   var WORDS = ["KOMET", "MOND", "MARS", "VENUS", "SATURN", "ORBIT", "NOVA", "STERN", "ROVER", "RAKETE", "NEBEL", "KRATER", "SONNE", "PLUTO", "TITAN", "ATLAS", "LUNA", "ASTRO", "GALAXIE", "METEOR", "PULSAR", "QUASAR", "APOLLO", "POLAR", "ZENIT", "KOSMOS", "SONDE", "MODUL", "FUNKE", "AURORA"];
 
@@ -55,40 +59,44 @@
   if (DEMO) try { if (/[?&]arctest=1/.test(location.search)) sessionStorage.setItem("arc-test", "1"); teacher = sessionStorage.getItem("arc-test") === "1"; } catch (e) {}
   function klasse() { try { return (teacher ? sessionStorage : localStorage).getItem("aca-klasse") || ""; } catch (e) { return ""; } }
   function today() { var d = new Date(); return Math.floor((d.getTime() - d.getTimezoneOffset() * 6e4) / 864e5); }
-  function blank() { return { e: {}, un: [], ch: 0, d: 0, dn: 0, hs: {}, code: "", by: [], on: {}, ot: 0 }; }
-  function state() { var s = Object.assign(blank(), jget("aca-arc", {})); if (!Array.isArray(s.un)) s.un = []; if (!Array.isArray(s.by)) s.by = []; if (!s.on || typeof s.on !== "object") s.on = {};
+  function blank() { return { e: {}, un: [], hs: {}, code: "", by: [], fr: [], tc: [], pd: 0, ps: 0, on: {}, ot: 0 }; }
+  /* Stände aus der Zeit mit Arcade-Chips (vor dem 23.12.2026): Gekauftes bleibt kostenlos erhalten, bestandene Tests zählen voll */
+  function mig(s) { if (s.v >= 2) return s; s.v = 2; s.fr = (Array.isArray(s.by) ? s.by : []).slice(); s.e = Object.assign({}, s.e);
+    Object.keys(s.e).forEach(function (k) { if (k.charAt(0) === "t") s.e[k] = 2; }); delete s.ch; delete s.d; delete s.dn; return s; }
+  function state() { var s = Object.assign(blank(), jget("aca-arc", {})); if (!Array.isArray(s.un)) s.un = []; if (!Array.isArray(s.by)) s.by = []; if (!Array.isArray(s.tc)) s.tc = []; mig(s); if (!s.on || typeof s.on !== "object") s.on = {};
     if (s.un.indexOf("ringdrift") >= 0) s.un = s.un.filter(function (x) { return x !== "ringdrift" && x !== "sternenhagel"; }).concat("sternenhagel"); /* Ringdrift wurde am 22.12.2026 durch Sternenhagel ersetzt */
     return s; }
-  function worth(k, n) { var v = VALUES[k.charAt(0)]; return !v || n < 1 ? 0 : v[0] + (n - 1) * (v[1] || 0); }
+  function worth(k, n) { var v = VALUES[k.charAt(0)]; if (k.charAt(0) === "t") n = Math.min(n, 2); return !v || n < 1 ? 0 : v[0] + (n - 1) * (v[1] || 0); }
   function earned(s) { return Object.keys(s.e).reduce(function (a, k) { return a + worth(k, s.e[k]); }, 0) + (s.bonus || 0); }
-  function cost(s) { return GAMES.reduce(function (a, g) { return a + (s.un.indexOf(g.id) >= 0 ? g.cost : 0); }, 0); }
+  function cost(s) { return GAMES.reduce(function (a, g) { return a + (s.un.indexOf(g.id) >= 0 ? g.cost : 0); }, 0) + SHOP.reduce(function (a, x) { return a + (s.by.indexOf(x.id) >= 0 && s.fr.indexOf(x.id) < 0 ? x.cost : 0); }, 0); }
   function dust(s) { s = s || state(); return Math.max(0, earned(s) - cost(s)); }
 
   function item(id) { return SHOP.find(function (x) { return x.id === id; }); }
-  function chips(s) { s = s || state(); return Math.max(0, (s.ch || 0) - SHOP.reduce(function (a, x) { return a + (s.by.indexOf(x.id) >= 0 ? x.cost : 0); }, 0)); }
 
   /* ---------- Was wurde auf diesem Gerät gelernt? → Anzahl pro Schlüssel ---------- */
   var GRAM = { "tense-quest": "jaegerTenseQuest.v1", "engineering-lab": "jaegerEngineeringLab.v2", "abitur-lab": "jaegerAbiturLab", "simple-past-quest": "jaegerPastQuest.v2" };
   var ROOMS = /^\/(grand-theft-|christmas-carol|slay-the-dragon|circle-protocol|doom-loop|whats-yours-is-mine|lab-lockdown|romeo-and-juliet)/;
-  var MIS = /^\/(academy\/(textanalyse|cartoon|mediation|comment|listening)|operatoren-dojo|vokabel-duell|short-story-lab)\/$/;
   function counts() {
     var c = {}, add = function (k, n) { if (n > 0) c[k] = n; };
     var R = jget("aca-rooms", {}); Object.keys(R).forEach(function (r) { add("x:" + r, R[r]); });
     Object.keys(GRAM).forEach(function (pg) { var s = (jget(GRAM[pg], null) || {}).solved || {}, t = {};
-      Object.keys(s).forEach(function (k) { if (s[k]) { var id = pg + "/" + k.split("-")[0]; t[id] = (t[id] || 0) + 1; } });
-      Object.keys(t).forEach(function (id) { add("g:" + id, /\/story$/.test(id) ? t[id] : Math.floor(t[id] / 10)); }); });
+      Object.keys(s).forEach(function (k) { if (s[k]) { var q = k.split("-"), id = pg + "/" + q[0] + "/" + q[1]; t[id] = (t[id] || 0) + 1; } });
+      Object.keys(t).forEach(function (id) { add("g:" + id, /\/story\//.test(id) ? t[id] : Math.floor(t[id] / 10)); }); });
     var V = jget("aca-voc", null) || {}, w = {};
-    Object.keys(V.w || {}).forEach(function (k) { var p = k.split("|")[0]; w[p] = (w[p] || 0) + 1; });
+    Object.keys(V.w || {}).forEach(function (k) { var p = k.split("|")[0]; if (/^own-/.test(p) || !V.w[k] || !(V.w[k].b >= 1)) return; w[p] = (w[p] || 0) + 1; });
     Object.keys(w).forEach(function (p) { add("v:" + p, Math.floor(w[p] / 12)); });
-    Object.keys(V.best || {}).forEach(function (p) { if (+V.best[p] >= 50) add("t:" + p, 1); });
+    Object.keys(V.best || {}).forEach(function (p) { if (!/^own-/.test(p)) add("t:" + p, +V.best[p] >= 80 ? 2 : +V.best[p] >= 50 ? 1 : 0); });
     Object.keys(jget("sw-done", {}) || {}).forEach(function (k) { add("w:" + k, 1); });
-    Object.keys(jget("aca-progress", {}) || {}).forEach(function (p) { p = p.replace(/^\/demo(?=\/)/, ""); if (MIS.test(p)) add("m:" + p, 1); });
+    var A = jget("aca-tasks", {}) || {}, z = {}; Object.keys(A).forEach(function (k) { var p = k.split("|")[0]; if (/^[ab]:/.test(p)) z[p] = (z[p] || 0) + 1; }); Object.keys(z).forEach(function (p) { add(p, z[p]); });
     return c;
   }
   /* Neues gutschreiben. Gibt den Zuwachs an Sternenstaub zurück. */
   function collect() {
     if (teacher) return 0;
     var c = counts(), seen = jget("aca-arc-seen", {}), s = state(), before = earned(s), ch = false;
+    if (!seen._2) { /* Umstellung: schon Gezähltes unter den neuen Schlüsseln merken, damit nichts doppelt zählt */
+      if (Object.keys(seen).length) Object.keys(c).forEach(function (k) { if (k.charAt(0) === "g") { if (seen[k.replace(/\/\d+$/, "")]) seen[k] = c[k]; } else if (k.charAt(0) === "t" && seen[k]) seen[k] = 2; });
+      seen._2 = 1; jset("aca-arc-seen", seen); }
     Object.keys(c).forEach(function (k) { var d = c[k] - (seen[k] || 0); if (d <= 0) return; ch = true; seen[k] = c[k];
       s.e[k] = VALUES[k.charAt(0)].length > 1 ? (s.e[k] || 0) + d : 1; });
     if (!ch) return 0;
@@ -100,15 +108,17 @@
   var subs = [];
   function put(s, quiet) { jset("aca-arc", s); if (!quiet) pushSoon(); subs.forEach(function (f) { try { f(s); } catch (e) {} }); }
   function merge(a, b) { /* höherer Wert gewinnt */
-    var o = Object.assign(blank(), a), k; o.e = Object.assign({}, a.e); o.hs = Object.assign({}, a.hs);
+    b = mig(Object.assign({}, b)); var o = Object.assign(blank(), a), k; o.e = Object.assign({}, a.e); o.hs = Object.assign({}, a.hs);
     for (k in b.e || {}) o.e[k] = Math.max(o.e[k] || 0, +b.e[k] || 0);
     for (k in b.hs || {}) o.hs[k] = Math.max(o.hs[k] || 0, +b.hs[k] || 0);
     o.un = a.un.concat((b.un || []).filter(function (x) { return a.un.indexOf(x) < 0; }));
     var bb = Array.isArray(b.by) ? b.by : []; o.by = (a.by || []).concat(bb.filter(function (x) { return (a.by || []).indexOf(x) < 0; }));
+    var bf = b.fr || []; o.fr = o.by.filter(function (x) { return (a.fr || []).indexOf(x) >= 0 || bf.indexOf(x) >= 0; }); o.tc = join(a.tc, b.tc);
     if ((+b.ot || 0) > (a.ot || 0)) { o.on = b.on || {}; o.ot = +b.ot; }
-    o.ch = Math.max(a.ch || 0, +b.ch || 0); o.bonus = Math.max(a.bonus || 0, +b.bonus || 0) || undefined;
-    if ((b.d || 0) > (a.d || 0)) { o.d = b.d; o.dn = b.dn; } else if (b.d === a.d) o.dn = Math.max(a.dn || 0, b.dn || 0);
+    o.bonus = Math.max(a.bonus || 0, +b.bonus || 0) || undefined;
+    if ((b.pd || 0) > (a.pd || 0)) { o.pd = b.pd; o.ps = b.ps; } else if (b.pd === a.pd) o.ps = Math.max(a.ps || 0, b.ps || 0);
     return o; }
+  function join(a, b) { a = a || []; return a.concat((b || []).filter(function (x) { return a.indexOf(x) < 0; })); }
   function room() { return "arcade-" + (klasse() || "alle"); }
   function keyOf(code) { var h = 5381, t = "arc:" + code; for (var i = 0; i < t.length; i++) h = ((h * 33) ^ t.charCodeAt(i)) >>> 0; return "a" + h.toString(36) + "-" + t.length; }
   function norm(code) { var m = String(code || "").toUpperCase().replace(/[^A-Z0-9]/g, "").match(/^([A-Z]+)(\d{2})$/); return m && WORDS.indexOf(m[1]) >= 0 ? m[1] + "-" + m[2] : ""; }
@@ -116,7 +126,7 @@
     var ctl = new AbortController(), t = setTimeout(function () { ctl.abort(); }, ms || 20000);
     return fetch(url, Object.assign({ signal: ctl.signal }, opt)).then(function (r) { return r.json(); }).finally(function () { clearTimeout(t); });
   }
-  function teams() { return call(API + "?room=" + room() + "&action=teams", { cache: "no-store" }).then(function (j) { if (!j || !j.ok) throw new Error("Keine Verbindung"); return j.teams || []; }); }
+  function teams(r) { return call(API + "?room=" + (r || room()) + "&action=teams", { cache: "no-store" }).then(function (j) { if (!j || !j.ok) throw new Error("Keine Verbindung"); return j.teams || []; }); }
   function read(t) { try { return JSON.parse(t.message); } catch (e) { return null; } }
   var timer = 0, dirty = false;
   function push(last) {
@@ -144,21 +154,44 @@
     var c = norm(input); if (!c) return Promise.reject(new Error("Der Code sieht zum Beispiel so aus: KOMET-47"));
     return teams().then(function (l) { var t = l.find(function (x) { return x.teamId === keyOf(c); }), r = t && read(t);
       if (!r) throw new Error("Diesen Code gibt es in deiner Klasse nicht. Schau noch einmal genau hin.");
-      var s = state(), o = Object.assign(blank(), r); if (!Array.isArray(o.by)) o.by = [];
+      var s = state(), o = mig(Object.assign(blank(), r)); if (!Array.isArray(o.by)) o.by = [];
       if (!s.code) { Object.keys(s.e).forEach(function (k) { o.e[k] = VALUES[k.charAt(0)] && VALUES[k.charAt(0)].length > 1 ? (o.e[k] || 0) + s.e[k] : 1; });
-        s.un.forEach(function (x) { if (o.un.indexOf(x) < 0) o.un.push(x); }); o.ch = (o.ch || 0) + (s.ch || 0);
-        s.by.forEach(function (x) { if (o.by.indexOf(x) < 0) o.by.push(x); }); if ((s.ot || 0) > (o.ot || 0)) { o.on = s.on; o.ot = s.ot; } }
+        s.un.forEach(function (x) { if (o.un.indexOf(x) < 0) o.un.push(x); }); o.tc = join(o.tc, s.tc); if (o.pd === s.pd) o.ps = Math.max(o.ps || 0, s.ps || 0); else if ((s.pd || 0) > (o.pd || 0)) { o.pd = s.pd; o.ps = s.ps; }
+        s.by.forEach(function (x) { if (o.by.indexOf(x) < 0) { o.by.push(x); if (s.fr.indexOf(x) >= 0) o.fr.push(x); } }); if ((s.ot || 0) > (o.ot || 0)) { o.on = s.on; o.ot = s.ot; } }
       o.code = c; put(o); return c; });
   }
+
+  /* ---------- Team-Code: Sternenstaub für alle im Escape-Room-Team ----------
+     warp-in.js legt am Ende eines Raums einen Code an (Raum „arcade-team“: r = Escape Room, n = freie Plätze, at = Zeitpunkt). */
+  function redeem(input) {
+    var m = String(input || "").toUpperCase().replace(/[^A-Z0-9]/g, "").match(/^(?:TEAM)?([A-Z0-9]{5})$/), c = m && m[1];
+    if (teacher) return Promise.reject(new Error("Als Lehrkraft sammelst du keinen Sternenstaub."));
+    if (!c) return Promise.reject(new Error("Ein Team-Code sieht zum Beispiel so aus: TEAM-K7M3P"));
+    if (state().tc.indexOf(c) >= 0) return Promise.reject(new Error("Diesen Team-Code hast du schon eingelöst."));
+    return teams("arcade-team").then(function (l) { var id = keyOf("team:" + c), t = l.find(function (x) { return x.teamId === id; }), r = t && read(t), s = state();
+      if (!r || !r.r || Date.now() - r.at > 14 * 864e5) throw new Error("Diesen Team-Code gibt es nicht oder er ist abgelaufen.");
+      if (!(r.n > 0)) throw new Error("Dieser Team-Code wurde schon von allen im Team eingelöst.");
+      if (s.tc.indexOf(c) >= 0) throw new Error("Diesen Team-Code hast du schon eingelöst.");
+      return call(API + "?room=arcade-team", { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify({ action: "save", team: { teamId: id, team: "Team-Code", message: JSON.stringify({ r: r.r, n: r.n - 1, at: r.at }), updatedAt: Date.now() } }) })
+        .then(function (j) { if (!j || !j.ok) throw new Error("Keine Verbindung. Versuch es gleich noch einmal.");
+          var s = state(), before = earned(s), k = "x:" + r.r; s.e[k] = (s.e[k] || 0) + 1; s.tc = s.tc.concat(c).slice(-40); put(s); return earned(s) - before; }); });
+  }
+
+  /* ---------- Spielzeit pro Tag ---------- */
+  function rules(cfg) { var c = ((cfg || jget("aca-cfg", {}) || {})["ar-" + klasse()]); return Array.isArray(c) ? c : []; }
+  function limit() { if (teacher) return 0; var m = rules().map(function (x) { return /^zeit:(\d+)$/.exec(x); }).filter(Boolean)[0]; return m ? +m[1] : PLAY_MIN; }  /* Minuten, 0 = ohne Limit */
+  function playLeft() { var l = limit(); if (!l) return Infinity; var s = state(); return Math.max(0, l * 60 - (s.pd === today() ? s.ps || 0 : 0)); }  /* Sekunden */
+  function addPlay(sec) { if (teacher || !(sec > 0)) return; var s = state(), t = today(); if (s.pd !== t) { s.pd = t; s.ps = 0; } s.ps = Math.round(((s.ps || 0) + sec) * 10) / 10; jset("aca-arc", s); dirty = true; }
 
   /* ---------- Spiele ---------- */
   function game(id) { return GAMES.find(function (g) { return g.id === id; }); }
   function open(id) { return teacher || state().un.indexOf(id) >= 0; }
   function unlock(id) { var g = game(id), s = state(); if (!g || !g.ready || s.un.indexOf(id) >= 0 || dust(s) < g.cost) return false; s.un.push(id); put(s); return true; }
-  /* ---------- Chip-Shop ---------- */
+  /* ---------- Shop ---------- */
   function owns(id) { return teacher || state().by.indexOf(id) >= 0; }
-  /* Was fehlt zum Kauf? "" = kaufbar, "own", "soon", "dust" (goldene Stücke), "chips" */
-  function why(id) { var x = item(id), s = state(); return !x || x.soon ? "soon" : owns(id) ? "own" : x.gold && earned(s) < GOLD_DUST ? "dust" : chips(s) < x.cost ? "chips" : ""; }
+  /* Was fehlt zum Kauf? "" = kaufbar, "own", "soon", "gold" (goldene Stücke), "dust" (zu wenig Sternenstaub) */
+  function why(id) { var x = item(id), s = state(); return !x || x.soon ? "soon" : owns(id) ? "own" : x.gold && earned(s) < GOLD_DUST ? "gold" : dust(s) < x.cost ? "dust" : ""; }
   function buy(id) { if (teacher || locked() || why(id)) return false; var s = state(); s.by.push(id); s.on = Object.assign({}, s.on); s.on[id.charAt(0)] = id.slice(2); s.ot = Date.now(); put(s); return true; }
   /* anziehen; key "" = Original. Lehrkräfte probieren nur in diesem Tab. */
   function wear(kind, key) { if (key && (!owns(kind + "." + key) || (item(kind + "." + key) || { soon: 1 }).soon)) return false;
@@ -166,16 +199,13 @@
     var s = state(); s.on = Object.assign({}, s.on); if (key) s.on[kind] = key; else delete s.on[kind]; s.ot = Date.now(); put(s); return true; }
   function worn() { if (teacher) { try { return JSON.parse(sessionStorage.getItem("arc-try") || "{}") || {}; } catch (e) { return {}; } }
     var s = state(), o = {}; Object.keys(s.on).forEach(function (k) { var id = k + "." + s.on[k], x = item(id); if (x && !x.soon && s.by.indexOf(id) >= 0) o[k] = s.on[k]; }); return o; }
-  function chipsLeft() { var s = state(); return Math.max(0, CHIP_DAY - (s.d === today() ? s.dn : 0)); }
-  /* Runde beendet: Chips gutschreiben und Bestwert merken */
-  function finish(id, score, chips) {
-    if (teacher) return { chips: 0, best: score, record: false, left: CHIP_DAY };
-    var s = state(), t = today(); if (s.d !== t) { s.d = t; s.dn = 0; }
-    var n = Math.max(0, Math.min(chips, CHIP_DAY - s.dn)), rec = score > (s.hs[id] || 0);
-    s.dn += n; s.ch = (s.ch || 0) + n; if (rec) s.hs[id] = score; put(s);
-    return { chips: n, best: s.hs[id] || score, record: rec, left: CHIP_DAY - s.dn };
+  /* Runde beendet: nur der Bestwert zählt */
+  function finish(id, score) {
+    if (teacher) return { best: score, record: false };
+    var s = state(), rec = score > (s.hs[id] || 0); if (rec) s.hs[id] = score; put(s);
+    return { best: s.hs[id] || score, record: rec };
   }
-  function locked(cfg) { var k = klasse(); if (!k || teacher) return false; var c = (cfg || jget("aca-cfg", {}) || {})["ar-" + k]; return Array.isArray(c) && c[0] === "zu"; }
+  function locked(cfg) { return !!klasse() && !teacher && rules(cfg).indexOf("zu") >= 0; }
   function checkLock() { return call(TOOLS, { method: "POST", body: JSON.stringify({ action: "acaCfgGet" }) }).then(function (j) { if (j && j.ok && j.cfg) jset("aca-cfg", j.cfg); return locked(); }).catch(function () { return locked(); }); }
 
   function toast(t) {
@@ -185,10 +215,9 @@
     setTimeout(function () { d.style.transform = "translate(-50%,-80px)"; setTimeout(function () { d.remove(); }, 600); }, 3600);
   }
 
-  window.ARC = { GAMES: GAMES, VALUES: VALUES, CHIP_DAY: CHIP_DAY, BASE: BASE, DEMO: DEMO, teacher: teacher, state: state, dust: dust, collect: collect, open: open, unlock: unlock, finish: finish, chipsLeft: chipsLeft,
+  window.ARC = { GAMES: GAMES, VALUES: VALUES, PLAY_MIN: PLAY_MIN, BASE: BASE, DEMO: DEMO, teacher: teacher, state: state, dust: dust, collect: collect, open: open, unlock: unlock, finish: finish, limit: limit, playLeft: playLeft, addPlay: addPlay, redeem: redeem,
     locked: locked, checkLock: checkLock, newCode: newCode, useCode: useCode, pull: pull, push: push, klasse: klasse, toast: toast, onChange: function (f) { subs.push(f); },
-    SHOP: SHOP, GOLD_DUST: GOLD_DUST, item: item, chips: chips, earned: function () { return earned(state()); }, owns: owns, why: why, buy: buy, wear: wear, worn: worn,
-    demoChips: function (n) { if (!DEMO) return; var s = state(); s.ch = (s.ch || 0) + n; put(s); },
+    SHOP: SHOP, GOLD_DUST: GOLD_DUST, item: item, earned: function () { return earned(state()); }, owns: owns, why: why, buy: buy, wear: wear, worn: worn,
     demoBonus: function (n) { if (!DEMO) return; var s = state(); s.bonus = (s.bonus || 0) + n; put(s); } };
 
   if (!teacher) {

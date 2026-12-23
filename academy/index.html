@@ -99,10 +99,10 @@
 <script src="/academy/missionen.js?v=5"></script>
 <script src="/academy/klassen.js?v=2"></script>
 <script src="/academy/grammatik.js?v=1"></script>
-<script src="/academy/track.js?v=6"></script>
-<script src="/academy/arcade/core.js?v=8"></script>
+<script src="/academy/track.js?v=7"></script>
+<script src="/academy/arcade/core.js?v=9"></script>
 <script src="/academy/arcade/ships.js?v=1"></script>
-<script src="/academy/arcade/shop.js?v=2"></script>
+<script src="/academy/arcade/shop.js?v=3"></script>
 <script>
 {
 /* Inhalt: missionen.js · Klassen-Freigaben: klassen.js */
@@ -116,7 +116,7 @@ const kGet = () => { try { return kStore.getItem("aca-klasse") || ""; } catch (e
 const kSet = (v) => { try { v ? kStore.setItem("aca-klasse", v) : kStore.removeItem("aca-klasse"); } catch (e) {} };
 const hrefKey = (h) => String(h || "").replace(/^https:\/\/jaegers-escaperooms\.netlify\.app(?=\/abitur-lab\/)/, "").replace(/^\/demo(?=\/)/, "").replace(/index\.html$/, "");
 let KCODE = "";
-const arcSection = () => ({ id: "arcade", title: "🕹️ Arcade", intro: "Lernen bringt Sternenstaub. Damit schaltest du Spiele frei.", items: ARC.GAMES.map((g) => ({ arc: g.id, title: g.title, info: g.info, href: "", lv: [], tags: [] })) });
+const arcSection = () => ({ id: "arcade", title: "🕹️ Arcade", intro: "Lernen bringt Sternenstaub. Damit holst du dir Spiele oder Outfits und Welten.", items: ARC.GAMES.map((g) => ({ arc: g.id, title: g.title, info: g.info, href: "", lv: [], tags: [] })) });
 const withArcade = (secs) => secs.filter((s) => s.id !== "arcade").concat(arcSection());
 { let q = ""; try { q = (new URLSearchParams(location.search).get("k") || "").trim().toLowerCase(); } catch (e) {}
   if (q === "alle" && TEACH) kSet("");
@@ -333,16 +333,17 @@ function card(i, artId) {
 const cards = (items, sec) => { const ids = artList(items, sec); return items.map((i, k) => card(i, ids[k])).join(""); };
 /* ---------- Reiter „Arcade“: Spiele mit Sternenstaub freischalten (Regeln, Werte und Code: arcade/core.js) ---------- */
 let arcMsg = "", arcView = "games";
+const arcTime = () => { const l = ARC.playLeft(); return l === Infinity ? "frei" : l <= 0 ? "vorbei" : l < 60 ? "unter 1 Min." : "noch " + Math.ceil(l / 60) + " Min."; };
 function arcadeHtml() {
   if (ARC.locked()) return `<div class="empty"><h3>Die Arcade macht gerade Pause</h3><p>Deine Lehrkraft öffnet sie wieder. Sternenstaub sammelst du trotzdem weiter.</p></div>`;
   const s = ARC.state(), d = ARC.dust(s);
   const bar = ARC.teacher ? `<div class="arcbar"><p class="arct"><b>Lehrkraft-Vorschau:</b> Alle fertigen Spiele sind für dich offen. Punkte werden nicht gezählt.</p></div>`
-    : `<div class="arcbar"><div class="arcn"><b>✨ ${d}</b><span>Sternenstaub</span></div><div class="arcn"><b>🪙 ${ARC.chips(s)}</b><span>Arcade-Chips · heute noch ${ARC.chipsLeft()}</span></div>
-      <div class="arcc">${s.code ? `<span>Dein Code</span><b>${esc(s.code)}</b><small>Aufschreiben! Damit geht es auf jedem Gerät weiter.</small>` : `<span>Auf einem anderen Gerät weiterspielen?</span><button type="button" data-arc="new">Code erstellen</button>`}<button type="button" class="q" data-arc="use">Code eingeben</button></div>
-      ${ARC.DEMO ? `<button type="button" class="q" data-arc="demo">Demo: +50 Sternenstaub</button><button type="button" class="q" data-arc="chips">Demo: +300 Chips</button>` : ""}
+    : `<div class="arcbar"><div class="arcn"><b>✨ ${d}</b><span>Sternenstaub</span></div><div class="arcn"><b>🎮 ${arcTime()}</b><span>Spielzeit heute</span></div>
+      <div class="arcc">${s.code ? `<span>Dein Code</span><b>${esc(s.code)}</b><small>Aufschreiben! Damit geht es auf jedem Gerät weiter.</small>` : `<span>Auf einem anderen Gerät weiterspielen?</span><button type="button" data-arc="new">Code erstellen</button>`}<button type="button" class="q" data-arc="use">Code eingeben</button><button type="button" class="q" data-arc="team">Team-Code einlösen</button></div>
+      ${ARC.DEMO ? `<button type="button" class="q" data-arc="demo">Demo: +50 Sternenstaub</button><button type="button" class="q" data-arc="demo3">Demo: +300 Sternenstaub</button>` : ""}
       <p class="arcm" role="status">${esc(arcMsg)}</p>
-      <details class="arch"><summary>So sammelst du Sternenstaub</summary><p>Escape Room geschafft: <b>100</b> · Text abgegeben: <b>40</b> · Vokabeltest ab 50 %: <b>20</b> · Vokabel-Etappe (12 neue Wörter): <b>10</b> · 10 Grammatiksätze richtig: <b>10</b> · Trainingsseite 5 Minuten genutzt: <b>10</b>. Wiederholungen bringen weniger.</p><p>Arcade-Chips bekommst du beim Spielen. Im Chip-Shop gibt es dafür Outfits, Welten, Raumschiffe und Titel. Ausgegebene Chips sind weg, Gekauftes bleibt.</p></details></div>`;
-  const sw = `<div class="arcsw" role="group" aria-label="Arcade-Bereich"><button type="button" data-view="games" aria-pressed="${arcView === "games"}">🕹️ Spiele</button><button type="button" data-view="shop" aria-pressed="${arcView === "shop"}">🛍️ Chip-Shop</button></div>`;
+      <details class="arch"><summary>So sammelst du Sternenstaub</summary><p>Escape Room geschafft: <b>100</b> · Schreibauftrag abgegeben: <b>60</b> · Trainer, ganzer Text mit Rückmeldung oder Hörverstehen ab 50 %: <b>25</b> · Trainer, einzelne Station, Quiz oder Gürtel: <b>10</b> · Vokabeltest: <b>10</b> ab 50 %, <b>20</b> ab 80 % · 12 gekonnte Wörter: <b>10</b> · 10 Grammatiksätze richtig: <b>10</b>, in jedem Level neu. Wiederholungen bringen oft weniger, eigene Vokabelthemen zählen nicht.</p><p>Im Escape Room erscheint am Ende ein <b>Team-Code</b>. Damit bekommen alle im Team ihren Sternenstaub.</p><p>Du entscheidest: neue Spiele freischalten oder im Shop Outfits, Welten, Raumschiffe und Titel holen. Beim Spielen gibt es keinen Sternenstaub, nur Rekorde.</p></details></div>`;
+  const sw = `<div class="arcsw" role="group" aria-label="Arcade-Bereich"><button type="button" data-view="games" aria-pressed="${arcView === "games"}">🕹️ Spiele</button><button type="button" data-view="shop" aria-pressed="${arcView === "shop"}">🛍️ Shop</button></div>`;
   if (arcView === "shop") return bar + sw + ACA_SHOP.html();
   return bar + sw + ARC.GAMES.map((g) => { const op = g.ready && ARC.open(g.id), can = g.ready && d >= g.cost, best = s.hs[g.id];
     const foot = op ? `<a class="start" href="${ARC.BASE}/academy/arcade/${g.id}/" data-warp-title="${esc(g.title)}" data-warp-ico="${g.icon}" data-warp-img="${ART}arcade-${g.id}.webp">Spielen</a>` : !g.ready ? `<span class="badge closed">Kommt bald</span>`
@@ -355,9 +356,11 @@ $("grid").addEventListener("click", async (e) => {
   const u = e.target.closest("[data-unlock]"), b = e.target.closest("[data-arc]"); if (!u && !b) return; e.stopPropagation();
   if (u) { const g = ARC.GAMES.find((x) => x.id === u.dataset.unlock); if (ARC.unlock(g.id)) { LW.sfx.jingle(); ARC.toast(g.title + " ist freigeschaltet! 🎉"); } return; }
   if (b.dataset.arc === "demo") return ARC.demoBonus(50);
-  if (b.dataset.arc === "chips") return ARC.demoChips(300);
+  if (b.dataset.arc === "demo3") return ARC.demoBonus(300);
   try {
     if (b.dataset.arc === "new") { b.disabled = true; b.textContent = "Moment …"; const c = await ARC.newCode(); arcMsg = "Dein Code ist " + c + ". Schreib ihn dir auf!"; }
+    else if (b.dataset.arc === "team") { const c = prompt("Euer Team-Code aus dem Escape Room (z. B. TEAM-K7M3P):"); if (!c) return;
+      arcMsg = "Einen Moment …"; draw(); const n = await ARC.redeem(c); arcMsg = "Geschafft! +" + n + " Sternenstaub für dich."; LW.sfx.jingle(); }
     else { const c = prompt("Dein Arcade-Code (z. B. KOMET-47):"); if (!c) return;
       if (ARC.state().code && !confirm("Auf diesem Gerät ist schon der Code " + ARC.state().code + " aktiv. Wirklich zum anderen Code wechseln?")) return;
       arcMsg = "Einen Moment …"; draw(); await ARC.useCode(c); arcMsg = "Willkommen zurück! Dein Stand ist da."; LW.sfx.good(); }

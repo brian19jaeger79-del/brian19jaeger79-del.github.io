@@ -770,7 +770,7 @@ function write(el){
   }
   const fb=$("#fbB",el);if(fb)fb.onclick=async()=>{const text=tx.value.trim();if(words(text)<60){$("#wm",el).innerHTML='<p class="err">Write at least 60 words before you ask for feedback.</p>';return;}
     fb.disabled=true;$("#wm",el).innerHTML=`<div class="working"><div class="flame">🔥</div><p><b>The dragon is reading your text …</b><br><span class="mut">about 20–40 seconds</span></p></div>`;
-    try{const H=LW.load("ssl-host",null);if(S0.preview&&!H)throw new Error("Für die Vorschau zuerst in der Lehrkraft-Ansicht eine Klasse starten.");const j=await LW.tools("feedback",S0.preview?{code:H.code,secret:H.secret,text}:{code:S0.code,text},120000);S0.text=text;S0.last=j.feedback;S0.attempts.push({at:Date.now(),words:j.feedback.words});
+    try{const H=LW.load("ssl-host",null);if(S0.preview&&!H)throw new Error("Für die Vorschau zuerst in der Lehrkraft-Ansicht eine Klasse starten.");const j=await LW.tools("feedback",S0.preview?{code:H.code,secret:H.secret,text}:{code:S0.code,text},120000);S0.text=text;S0.last=j.feedback;S0.attempts.push({at:Date.now(),words:j.feedback.words});if(!S0.preview&&window.LWTask)LWTask("a:sl",S0.code);
       if(S0.attempts.length>=tries)S0.final=true;save();sync(true);S.fanfare();write(el);el.scrollIntoView({behavior:"smooth"});}
     catch(e){$("#wm",el).innerHTML='<p class="err">'+esc(e.message)+"</p>";fb.disabled=false;}};
   nextBtn("Bonus station ⭐",S0.attempts.length>0,"Get feedback first");

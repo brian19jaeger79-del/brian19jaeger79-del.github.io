@@ -119,6 +119,7 @@ h3{font:800 15px "Nunito Sans",sans-serif;margin:14px 0 6px;color:var(--bronze3)
 #gd{position:fixed;inset:0;z-index:9998;display:flex;align-items:center;justify-content:center;padding:20px;background:rgba(10,20,40,.45)}
 #gd form{background:#fff;border-radius:24px;padding:24px;max-width:480px;width:100%;max-height:92vh;overflow:auto;box-shadow:0 30px 70px rgba(0,0,0,.3)}
 #gd label,#gd .lb{display:block;font-weight:800;color:var(--navy);margin:14px 0 5px}
+.arcl{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin:14px 0 6px;padding-top:14px;border-top:1px solid var(--line)}.arcl label{font-weight:800}.arcl select{min-height:44px;border:2px solid var(--line);border-radius:12px;background:#fff;color:var(--ink);font:700 16px "Nunito Sans",sans-serif;padding:0 10px}
 #gd select,#gd input[type=date]{width:100%;min-height:44px;border:2px solid var(--line);border-radius:12px;background:#fff;color:var(--ink);font:700 16px "Nunito Sans",sans-serif;padding:0 10px}
 #gd .chip{border:2px solid var(--line);background:#fff;border-radius:99px;min-height:40px;padding:0 16px;font:800 15px "Nunito Sans",sans-serif;color:var(--navy);cursor:pointer}#gd .chip[aria-pressed=true]{background:var(--navy);border-color:var(--navy);color:#fff}
 #dlg{position:fixed;inset:0;z-index:9999;display:flex;align-items:center;justify-content:center;padding:20px;background:rgba(10,20,40,.45)}
@@ -282,15 +283,20 @@ function linkCard(code) {
     <details class="how"><summary>So melden sich Lernende an</summary><p>Beim ersten Öffnen wählen sie <b>eigenes Gerät</b> oder <b>Schul-iPad</b> und geben ihren <b>Vornamen</b> ein. Auf Schul-iPads bleibt nach 20 Minuten Pause nichts gespeichert.</p></details></div>`;
 }
 let MOPEN = true;   /* ausgeklappt; Zuklappen gilt bis zum Neuladen */
-/* Arcade der Klasse sperren/öffnen: Einstellung „ar-<Klasse>“ = ["zu"], leer = offen */
-const arcShut = (code) => (CFG["ar-" + code] || [])[0] === "zu";
-let ARCST = "";
-function arcadeCard(code) { const z = arcShut(code);
-  return `<div class="card full"><div class="head" style="margin:0"><div><h2>🕹️ Arcade der ${esc(KL[code].name)}: ${z ? "gesperrt" : "offen"}</h2><span class="dev">${z ? "Die Klasse kann gerade nicht spielen, sammelt aber weiter Sternenstaub." : "Die Klasse kann freigeschaltete Spiele spielen. Laufende Spiele stoppen nach dem Sperren in höchstens einer Minute."}</span></div><div class="row"><a class="btn" href="${BASE}academy/?k=alle&arctest=1#arcade" target="_blank" rel="noopener" data-f="arcP" title="Alle fertigen Spiele sind für dich offen, auch wenn die Klasse gesperrt ist">🎮 Alle Spiele testen</a><button class="btn${z ? " p" : ""}" id="arcT" data-f="arcT" type="button">${z ? "🔓 Arcade öffnen" : "🔒 Arcade sperren"}</button></div></div><p class="savest bad" role="status" style="margin:0">${esc(ARCST)}</p></div>`; }
-async function arcToggle(code) { const next = arcShut(code) ? [] : ["zu"], b = $("arcT"); b.disabled = true; b.textContent = "⏳ Speichere …"; ARCST = "";
+/* Arcade der Klasse: Einstellung „ar-<Klasse>“ – "zu" = gesperrt, "zeit:30" = Spielzeit pro Tag in Minuten ("zeit:0" = ohne Limit, fehlt = 20) */
+const arcCfg = (code) => CFG["ar-" + code] || [], arcShut = (code) => arcCfg(code).includes("zu");
+const arcMin = (code) => { const m = arcCfg(code).map((x) => /^zeit:(\d+)$/.exec(x)).find(Boolean); return m ? +m[1] : 20; };
+let ARCST = "", ARCOK = "";
+function arcadeCard(code) { const z = arcShut(code), min = arcMin(code), opts = [5, 10, 15, 20, 30, 45, 60, 90]; if (min && !opts.includes(min)) opts.push(min); opts.sort((a, b) => a - b);
+  return `<div class="card full"><div class="head" style="margin:0"><div><h2>🕹️ Arcade der ${esc(KL[code].name)}: ${z ? "gesperrt" : "offen"}</h2><span class="dev">${z ? "Die Klasse kann gerade nicht spielen, sammelt aber weiter Sternenstaub." : "Die Klasse kann freigeschaltete Spiele spielen. Laufende Spiele stoppen nach dem Sperren in höchstens einer Minute."}</span></div><div class="row"><a class="btn" href="${BASE}academy/?k=alle&arctest=1#arcade" target="_blank" rel="noopener" data-f="arcP" title="Alle fertigen Spiele sind für dich offen, auch wenn die Klasse gesperrt ist">🎮 Alle Spiele testen</a><button class="btn${z ? " p" : ""}" id="arcT" data-f="arcT" type="button">${z ? "🔓 Arcade öffnen" : "🔒 Arcade sperren"}</button></div></div>
+    <div class="arcl"><label for="arcL">⏱️ Spielzeit pro Tag und Person</label><select id="arcL" data-f="arcL">${opts.map((n) => `<option value="${n}"${n === min ? " selected" : ""}>${n} Minuten</option>`).join("")}<option value="0"${min ? "" : " selected"}>Ohne Limit</option></select><span class="dev">Gezählt wird nur die Zeit im Spiel. Ist sie um, endet die Runde und es geht am nächsten Tag weiter.</span></div>
+    <p class="savest ${ARCST ? "bad" : "ok"}" role="status" style="margin:0">${esc(ARCST || ARCOK)}</p></div>`; }
+async function arcSave(code, next, ok) { ARCST = ARCOK = "";
   try { let token = ""; try { token = localStorage.getItem("lw-teacher") || ""; } catch (e) {}
-    await LW.toolsRaw("acaCfgSet", { token, k: "ar-" + code, missionen: next }, 30000); CFG["ar-" + code] = next; try { localStorage.setItem("aca-cfg", JSON.stringify(CFG)); } catch (e) {} }
+    await LW.toolsRaw("acaCfgSet", { token, k: "ar-" + code, missionen: next }, 30000); CFG["ar-" + code] = next; ARCOK = ok; try { localStorage.setItem("aca-cfg", JSON.stringify(CFG)); } catch (e) {} }
   catch (e) { ARCST = "⚠️ Nicht gespeichert: " + e.message; } draw(); }
+function arcToggle(code) { const b = $("arcT"), z = arcShut(code), rest = arcCfg(code).filter((x) => x !== "zu"); b.disabled = $("arcL").disabled = true; b.textContent = "⏳ Speichere …"; return arcSave(code, z ? rest : ["zu", ...rest], ""); }
+function arcLimit(code, n) { const s = $("arcL"); s.disabled = $("arcT").disabled = true; return arcSave(code, [...(arcShut(code) ? ["zu"] : []), "zeit:" + n], n ? "✓ Gespeichert: " + n + " Minuten pro Tag." : "✓ Gespeichert: ohne Limit."); }
 function missionsCard(code) {
   const mine = missionsOf(code).map(hrefKey);
   return `<details class="card full fold" id="mis"${MOPEN ? " open" : ""}><summary data-f="mis"><h2>🪐 Missionen der ${esc(KL[code].name)} (${mine.length})</h2><span class="btn sm go"><span class="c">Auswählen ▾</span><span class="o">Zuklappen ▴</span></span></summary>
@@ -406,6 +412,7 @@ const ORDER = []; SECTIONS.forEach((sec) => sec.items.forEach((i) => ORDER.push(
 const sorted = (list) => Array.from(new Set(list)).sort((a, b) => ORDER.indexOf(a) - ORDER.indexOf(b));
 $("view").addEventListener("change", (e) => {
   if (e.target.id === "tsort") { TSORT = e.target.value; try { localStorage.setItem("ak-sort", TSORT); } catch (x) {} draw(); return; }
+  if (e.target.id === "arcL") { arcLimit(CUR, +e.target.value); return; }
   const sel = e.target.closest("select.add"); if (!sel || !sel.value) return;
   saveCfg(CUR, sorted(missionsOf(CUR).map(hrefKey).concat(sel.value))); });
 $("view").addEventListener("click", (e) => {
@@ -428,7 +435,7 @@ $("view").addEventListener("click", (e) => {
   const th = e.target.closest("th[data-s]"); if (th) { const k = th.dataset.s; SORT = SORT.k === k ? { k, dir: -SORT.dir } : { k, dir: k === "name" ? 1 : -1 }; draw(); return; }
   const tr = e.target.closest("tr.p"); if (tr) { OPEN = OPEN === tr.dataset.p ? "" : tr.dataset.p; draw(); }
 });
-$("tabs").onclick = (e) => { const b = e.target.closest(".tab"); if (!b) return; CUR = b.dataset.c; OPEN = OPENV = KIND = ""; SAVE = { st: "", msg: "" }; history.replaceState(null, "", "#" + CUR); draw(); };
+$("tabs").onclick = (e) => { const b = e.target.closest(".tab"); if (!b) return; CUR = b.dataset.c; OPEN = OPENV = KIND = ARCST = ARCOK = ""; SAVE = { st: "", msg: "" }; history.replaceState(null, "", "#" + CUR); draw(); };
 $("bigX").onclick = () => { $("big").hidden = true; };
 $("big").onclick = (e) => { if (e.target.id === "big") $("big").hidden = true; };
 

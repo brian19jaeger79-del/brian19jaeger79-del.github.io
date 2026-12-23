@@ -1,5 +1,5 @@
-/* Lerngalaxie Academy – gemeinsamer Rahmen der Arcade-Spiele: Start, Pause, Ende, Ton, Punkte, Chips, Klassen-Sperre.
-   ArcadeGame({ id, title, how, chips: Punkte pro Chip, reset(), step(dt), draw(ctx,w,h), down(), up(), song: [Töne], tempo })
+/* Lerngalaxie Academy – gemeinsamer Rahmen der Arcade-Spiele: Start, Pause, Ende, Ton, Punkte, Klassen-Sperre, Spielzeit pro Tag.
+   ArcadeGame({ id, title, how, reset(), step(dt), draw(ctx,w,h), down(), up(), song: [Töne], tempo })
    Für die Pixel-Spiele (pixel.js) zusätzlich: FX {name: f(t,tone,noise)}, beat(n,zeit,schritt,tone,noise) statt song,
    after(dt) läuft nach dem Rundenende weiter (Explosionen), endTitle() = eigene Überschrift, endDelay in ms.
    fit: true = Auflösung begrenzen und bei Ruckeln automatisch senken (für gemalte Spiele mit großen Bildern).
@@ -36,17 +36,27 @@ window.ArcadeGame = function (G) {
   function show(h) { $("bx").innerHTML = h; $("ov").hidden = false; var b = $("bx").querySelector(".go"); if (b) b.focus({ preventScroll: true }); }
   var back = '<a class="lnk" href="' + HOME + '" data-warp-title="Arcade" data-warp-ico="🕹️">Zurück zur Arcade</a>';
   function closed() { mode = "closed"; show("<h1>Die Arcade macht Pause</h1><p>Deine Lehrkraft hat sie gerade geschlossen. Dein Stand ist gespeichert.</p><a class=\"go\" href=\"" + HOME + '" data-warp-title="Lerngalaxie Academy">Zur Academy</a>'); }
+  /* Spielzeit pro Tag: zählt nur, während wirklich gespielt wird */
+  var SPENT = "Morgen kannst du weiterspielen. Lernen geht immer, und Sternenstaub sammelst du auch heute noch.", played = 0, warned = false;
+  function keep() { if (played > 0) A.addPlay(played); played = 0; }
+  function minutes() { var l = A.playLeft(); return l === Infinity ? "" : "<p>Spielzeit heute: noch <b>" + (l < 60 ? "unter 1 Minute" : Math.ceil(l / 60) + " Min.") + "</b></p>"; }
+  function spent() { mode = "closed"; show("<h1>⏰ Spielzeit vorbei</h1><p>" + SPENT + '</p><a class="go" href="' + HOME + '" data-warp-title="Arcade">Zur Arcade</a>'); }
+  function clock(dt) { if (mode !== "play") return; played += dt; if (played < 2) return; keep(); var l = A.playLeft();
+    if (l <= 0) return over(); if (l <= 60 && !warned) { warned = true; A.toast("Noch 1 Minute Spielzeit für heute"); } }
+  addEventListener("pagehide", keep);
   function menu() { mode = "menu";
     if (A.locked()) return closed();
     if (!A.open(G.id)) { mode = "closed"; return show("<h1>Noch nicht freigeschaltet</h1><p>Sammle Sternenstaub mit Aufgaben und schalte " + G.title + " in der Arcade frei.</p><a class=\"go\" href=\"" + HOME + '" data-warp-title="Arcade">Zur Arcade</a>'); }
-    var b = A.state().hs[G.id]; show("<h1>" + G.title + "</h1><p>" + G.how + "</p>" + (b ? "<p><b>Dein Rekord: " + b + "</b></p>" : "") + '<button class="go" type="button" id="go">Los geht’s</button>' + back); $("go").onclick = start; }
-  function start() { audio(); score = 0; ni = 0; G.reset(W, H); $("ov").hidden = true; mode = "play"; startedAt = Date.now(); if (D.activeElement) D.activeElement.blur(); }
-  function pause() { if (mode !== "play") return; mode = "pause"; G.up && G.up(); show('<h1>Pause</h1><p>Durchatmen. Es geht genau hier weiter.</p><button class="go" type="button" id="go">Weiter</button>' + back); $("go").onclick = function () { audio(); $("ov").hidden = true; mode = "play"; }; }
+    if (A.playLeft() <= 0) return spent();
+    var b = A.state().hs[G.id]; show("<h1>" + G.title + "</h1><p>" + G.how + "</p>" + (b ? "<p><b>Dein Rekord: " + b + "</b></p>" : "") + minutes() + '<button class="go" type="button" id="go">Los geht’s</button>' + back); $("go").onclick = start; }
+  function start() { if (A.playLeft() <= 0) return spent(); audio(); score = 0; ni = 0; G.reset(W, H); $("ov").hidden = true; mode = "play"; startedAt = Date.now(); if (D.activeElement) D.activeElement.blur(); }
+  function pause() { if (mode !== "play") return; mode = "pause"; keep(); G.up && G.up(); show('<h1>Pause</h1><p>Durchatmen. Es geht genau hier weiter.</p><button class="go" type="button" id="go">Weiter</button>' + back); $("go").onclick = function () { audio(); $("ov").hidden = true; mode = "play"; }; }
   $("ps").onclick = pause;
   function over() { if (mode !== "play") return; mode = "end"; fx("over"); score = Math.floor(score);
-    var r = A.finish(G.id, score, Math.min(12, Math.floor(score / G.chips)));
+    keep();
+    var r = A.finish(G.id, score), out = A.playLeft() <= 0;
     setTimeout(function () { if (mode !== "end") return;
-      show("<p style=\"margin:0;font-weight:700\">" + (r.record && score ? "🏆 Neuer Rekord!" : (G.endTitle && G.endTitle()) || "Runde vorbei") + '</p><div class="big">' + score + '</div><div class="nums"><div><b>+' + r.chips + '</b>Arcade-Chips</div><div><b>' + r.best + '</b>Rekord</div></div>' + (r.left ? "" : "<p>Für heute hast du alle Chips gesammelt. Spielen kannst du trotzdem weiter.</p>") + '<button class="go" type="button" id="go">Noch einmal</button>' + back); $("go").onclick = start; }, G.endDelay || 750); }
+      show("<p style=\"margin:0;font-weight:700\">" + (out ? "⏰ Spielzeit für heute vorbei" : r.record && score ? "🏆 Neuer Rekord!" : (G.endTitle && G.endTitle()) || "Runde vorbei") + '</p><div class="big">' + score + '</div><div class="nums"><div><b>' + r.best + '</b>Rekord</div></div>' + (out ? "<p>" + SPENT + "</p>" : "") + (out ? '<a class="go" href="' + HOME + '" data-warp-title="Arcade">Zur Arcade</a>' : '<button class="go" type="button" id="go">Noch einmal</button>' + back)); if ($("go")) $("go").onclick = start; }, G.endDelay || 750); }
 
   /* ---------- Steuerung: Finger, Maus oder Leertaste ---------- */
   cv.addEventListener("pointerdown", function (e) { e.preventDefault(); if (mode === "play") G.down(); });
@@ -61,7 +71,7 @@ window.ArcadeGame = function (G) {
   function paint() { x.setTransform(k, 0, 0, k, 0, 0); G.draw(x, W, H, mode);
     x.textAlign = "center"; x.font = "700 24px Space,sans-serif"; pops.forEach(function (p) { x.globalAlpha = Math.min(1, p.t * 2); x.fillStyle = p.c || "#b55824"; x.fillText(p.s, p.x, p.y); }); x.globalAlpha = 1;
     var s = Math.floor(score); if (s !== shown) $("sc").textContent = shown = s; }
-  function loop(t) { var dt = Math.min(.05, (t - last) / 1000 || 0); last = t; if (G.fit) { avg += (dt - avg) * .08; watch(dt); if (Math.abs(dt - avg) < .006) dt = avg; } for (var n = Math.ceil(dt / .017) || 1, i = 0; i < n; i++) tick(dt / n); music(); paint(); requestAnimationFrame(loop); }
+  function loop(t) { var dt = Math.min(.05, (t - last) / 1000 || 0); last = t; clock(dt); if (G.fit) { avg += (dt - avg) * .08; watch(dt); if (Math.abs(dt - avg) < .006) dt = avg; } for (var n = Math.ceil(dt / .017) || 1, i = 0; i < n; i++) tick(dt / n); music(); paint(); requestAnimationFrame(loop); }
   G.reset(W, H); menu(); requestAnimationFrame(loop);
   setTimeout(function () { A.pull().catch(function () {}); }, 400);
   var guard = function () { A.checkLock().then(function (z) { if (z && mode !== "closed") closed(); }); }; guard(); setInterval(function () { if (!D.hidden) guard(); }, 45000);

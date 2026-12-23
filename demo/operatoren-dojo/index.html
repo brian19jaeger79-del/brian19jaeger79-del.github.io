@@ -345,7 +345,7 @@ function quiz(belt){
       $("#nx button").onclick=()=>{i++;next();};$("#nx button").focus();
     });
   };
-  const result=()=>{const p=Math.round(right/N*100),pass=p>=80;if(best[belt.id]==null||p>best[belt.id])best[belt.id]=p;LW.save("od-best",best);
+  const result=()=>{const p=Math.round(right/N*100),pass=p>=80;if(best[belt.id]==null||p>best[belt.id])best[belt.id]=p;LW.save("od-best",best);if(pass&&window.LWTask)LWTask("b:od",belt.id);
     const nb=BELTS[BELTS.indexOf(belt)+1];
     app.innerHTML=`<div class="mat result"><div class="ask">${belt.name}</div><div class="big">${p} %</div><p>${right} von ${N} richtig</p>
     ${pass?`<div class="hanko">合格 bestanden</div><p style="margin-top:18px">Stark! ${nb?"Der "+nb.name+" wartet.":"Du bist Operator-Meister. 🥋"}</p>`:`<p>Noch ${Math.ceil(.8*N)-right} richtige Antwort(en) bis zum Gürtel. Nochmal!</p>`}
