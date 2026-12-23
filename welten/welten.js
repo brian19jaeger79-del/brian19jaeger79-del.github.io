@@ -442,7 +442,7 @@ function anwenden(w){
  document.querySelector('meta[name=theme-color]')?.setAttribute('content',WELTEN[w].thema);
  for(const b of wahl.children)b.setAttribute('aria-pressed',String(b.dataset.w===w));
  if(w!=='galaxie'){landschaft(w).then(()=>{masse();zeichne();los()}).catch(()=>{});planet(w).catch(()=>{})}
- dispatchEvent(new Event('lgflach'));dispatchEvent(new Event('resize'));
+ dispatchEvent(new Event('lgflach'));dispatchEvent(new Event('lgwelt'));dispatchEvent(new Event('resize'));
 }
 let auftrag=0;
 async function wechsel(w,knopf){
