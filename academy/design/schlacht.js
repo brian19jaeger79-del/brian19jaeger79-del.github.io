@@ -27,10 +27,12 @@ window.ACA_SCHLACHT = (() => {
       triebwerke: [[.59, .295], [.755, .33], [.74, .455]] },
     'a-wing': { seite: 'rebellen', breite: 76, blick: 146, laser: 'gruen',
       rohre: [[.20, .425], [.71, .67]], triebwerke: [[.65, .27], [.925, .365]] },
+    'y-wing': { seite: 'rebellen', breite: 100, blick: 137, laser: 'blau',
+      rohre: [[.03, .825], [.097, .857], [.265, .56]], triebwerke: [[.465, .27], [.86, .415]] },
     'tie-interceptor': { seite: 'imperial', breite: 86, blick: 165, laser: 'rot',
       rohre: [[.03, .405], [.035, .625], [.68, .55], [.655, .805]], triebwerke: [] },
   };
-  const JAEGER = { rebellen: ['x-wing', 'x-wing', 'a-wing'], imperial: ['tie-interceptor'] };
+  const JAEGER = { rebellen: ['x-wing', 'y-wing', 'a-wing'], imperial: ['tie-interceptor'] };
 
   const SZENEN = {
     himmel: {
