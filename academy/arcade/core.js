@@ -50,13 +50,13 @@
     ["o.ritter", "Ritter", 45], ["o.dino", "Dino", 50], ["o.galaxie", "Galaxie", 50], ["o.gold", "Pures Gold", 150, 1],
     ["w.herbst", "Herbstwelt", 70], ["w.strand", "Strandplanet", 70], ["w.mondnacht", "Mondnacht", 75], ["w.kirsch", "Kirschblüten", 75], ["w.winter", "Winterdorf", 80], ["w.zucker", "Süßigkeitenwelt", 80],
     ["w.eisringe", "Eisringe", 85], ["w.dschungel", "Dschungelplanet", 85], ["w.neonstadt", "Neonstadt", 95], ["w.glut", "Glutwelt", 95], ["w.unterwasser", "Unterwasserwelt", 100], ["w.loch", "Schwarzes Loch", 100 /* , 0, 1 = kommt bald */],
-    ["s.pfeil", "Roter Pfeil", 20], ["s.biene", "Brummer", 25], ["s.ufo", "Untertasse", 30], ["s.hai", "Sternenhai", 30], ["s.rakete", "Retro-Rakete", 35], ["s.pizza", "Pizzablitz", 40], ["s.gold", "Goldener Falke", 150, 1],
+    ["s.pfeil", "Roter Pfeil", 6], ["s.biene", "Brummer", 8], ["s.ufo", "Untertasse", 10], ["s.hai", "Sternenhai", 10], ["s.rakete", "Retro-Rakete", 12], ["s.pizza", "Pizzablitz", 15], ["s.gold", "Goldener Falke", 50, 1],
     /* Modelle für die Spiele: k Kometen, r Rover, m Gleiter, b Avatare, i Imbiss – gezeichnet in modelle.js bzw. kometenritt/art */
-    ["k.rubin", "Rubin", 20], ["k.rosen", "Rosenquarz", 20], ["k.amethyst", "Amethyst", 25], ["k.smaragd", "Smaragd", 25], ["k.nacht", "Nachtkomet", 30], ["k.gold", "Goldstück", 40],
-    ["r.taxi", "Mondtaxi", 20], ["r.kaefer", "Krabbelkäfer", 20], ["r.eis", "Eiswagen", 25], ["r.gurke", "Gurkenmobil", 30], ["r.feuerwehr", "Feuerwehr", 30], ["r.flitzer", "Roter Flitzer", 40],
-    ["m.papier", "Papierflieger", 15], ["m.banane", "Fliegende Banane", 20], ["m.libelle", "Libelle", 25], ["m.wal", "Weltraumwal", 25], ["m.komet", "Feuerkugel", 30], ["m.drache", "Minidrache", 40],
-    ["b.kuerbis", "Kürbiskopf", 20], ["b.pinguin", "Pinguin", 20], ["b.katze", "Bordkatze", 25], ["b.astro", "Astronaut", 25], ["b.ninja", "Ninja", 30], ["b.pirat", "Pirat", 30],
-    ["i.ozean", "Ozeanbude", 15], ["i.minze", "Minzbude", 15], ["i.watte", "Zuckerwatte", 20], ["i.lava", "Lavagrill", 20], ["i.regenbogen", "Regenbogenbude", 30],
+    ["k.rubin", "Rubin", 6], ["k.rosen", "Rosenquarz", 6], ["k.amethyst", "Amethyst", 8], ["k.smaragd", "Smaragd", 8], ["k.nacht", "Nachtkomet", 10], ["k.gold", "Goldstück", 15],
+    ["r.taxi", "Mondtaxi", 6], ["r.kaefer", "Krabbelkäfer", 6], ["r.eis", "Eiswagen", 8], ["r.gurke", "Gurkenmobil", 10], ["r.feuerwehr", "Feuerwehr", 10], ["r.flitzer", "Roter Flitzer", 15],
+    ["m.papier", "Papierflieger", 5], ["m.banane", "Fliegende Banane", 6], ["m.libelle", "Libelle", 8], ["m.wal", "Weltraumwal", 8], ["m.komet", "Feuerkugel", 10], ["m.drache", "Minidrache", 15],
+    ["b.kuerbis", "Kürbiskopf", 6], ["b.pinguin", "Pinguin", 6], ["b.katze", "Bordkatze", 8], ["b.astro", "Astronaut", 8], ["b.ninja", "Ninja", 10], ["b.pirat", "Pirat", 10],
+    ["i.ozean", "Ozeanbude", 5], ["i.minze", "Minzbude", 5], ["i.watte", "Zuckerwatte", 6], ["i.lava", "Lavagrill", 6], ["i.regenbogen", "Regenbogenbude", 10],
     ["t.mond", "Mondsüchtig", 10], ["t.komet", "Komet auf Kurs", 10], ["t.atmo", "Außer Atmosphäre", 10], ["t.schwerelos", "Team Schwerelos", 10], ["t.snack", "Snack-Kommando", 10], ["t.wlan", "Sucht WLAN im All", 10],
     ["t.montag", "Montags im Schwarzen Loch", 10], ["t.vulkan", "Vokabel-Vulkan", 10], ["t.grammatik", "Grammatik-Rakete", 10], ["t.profi", "Past-Perfect-Profi", 10], ["t.turbo", "Turbo mit Schlafmodus", 10], ["t.galaktisch", "Galaktisch gut", 10], ["t.legende", "Legende der Galaxie", 150, 1]
   ].map(function (a) { return { id: a[0], kind: a[0].charAt(0), key: a[0].slice(2), title: a[1], cost: a[2], gold: !!a[3], soon: !!a[4] }; });
