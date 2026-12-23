@@ -19,7 +19,7 @@ window.ACA_SHOP = (function () {
 
   function pic(k, key, title) {
     if (k === "o") return '<span class="sp po"><img src="' + (key ? ART + "o-" + key + "-s.webp" : "/academy/design/art/motion/astronaut.webp") + '" alt="" loading="lazy" decoding="async"' + (key ? "" : ' class="or"') + "></span>";
-    if (k === "w") return '<span class="sp pw"><img src="' + (key ? ART + "w-" + key + "-himmel-s.webp" : "/academy/design/art/sky.webp") + '" alt="" loading="lazy" decoding="async">' + (key === "loch" ? "" : '<img src="' + (key ? ART + "w-" + key + "-land-s.webp" : "/academy/design/art/surface.webp") + '" alt="" loading="lazy" decoding="async">') + "</span>";
+    if (k === "w") return '<span class="sp pw"><img src="' + (key ? ART + "w-" + key + "-himmel-s.webp" : "/academy/design/art/sky.webp") + '" alt="" loading="lazy" decoding="async">' + '<img src="' + (key ? ART + "w-" + key + "-land-s.webp" : "/academy/design/art/surface.webp") + '" alt="" loading="lazy" decoding="async">' + "</span>";
     if (k === "s") return '<span class="sp ps"><img src="' + shipUrl(key) + '" alt=""></span>';
     return '<span class="sp pt"><span><b>' + ACA.esc(name()) + "</b><i>" + (key ? ACA.esc(title) : "&nbsp;") + "</i></span></span>"; }
   function name() { var m = window.ACATrack && ACATrack.me && ACATrack.me(); return m && m.n ? m.n : "Dein Name"; }
