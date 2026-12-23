@@ -92,11 +92,53 @@ whoosh(.95,F+6.7,.08,260,900,-.55,-.45,.45,.25,.9); whoosh(.95,F+7.15,.08,230,80
 # Abflug: jede Figur genau ein Windzug. Danach nur noch Musik, ein weicher Schlussakkord und Ruhe
 whoosh(1.7,F+8.75,.24,250,1900,-.8,-.05,.42); whoosh(1.7,F+8.9,.22,220,1700,.8,.05,.45); boom(F+9.05,.32,80,36,1.6,.08); horn([G3,D4,G4],F+9.0,.9,.30); horn([A3,E4,A4],F+10.25,1.2,.32)
 chor([A3,Cs4,E4,A4],1.3,F+10.4,.42,.9,.4,(.3,.9)); boom(F+12.05,.34,78,38,1.3,.05)
+# ---------- Der magische Stift: Strahlen von F+3.46 bis F+5.55 (Filmbild 83 bis 137) ----------
+# Variante A „Lichtstrom“: singender, glaeserner Luftstrom · Variante B „Sternenstaub“: dichter, feiner Lichtstaub
+import sys
+VAR=(sys.argv[1:] or ['A'])[0]
+du=env(N,[(0,1),(F+3.2,1),(F+3.5,.6),(F+5.2,.6),(F+5.6,1),(L,1)]); dry*=du; wet*=du
+rng=np.random.default_rng(23); vor=dry.copy(),wet.copy()
+def hauch(freqs,at,dur,g,p0,p1,guete=70,a=.12,r=.45):
+    # Rauschen durch sehr schmale Filter: klingt wie gestrichenes Glas im Wind, nicht wie Rauschen
+    n=int((dur+r)*SR); T=np.arange(n)/SR; o=np.zeros((2,n)); x=np.clip(T/dur,0,1)
+    for f in freqs:
+        for k in range(3):
+            c=f*(1+rng.normal(0,.0015)); y=filt(rng.standard_normal(n+SR//2),[c*(1-.5/guete),c*(1+.5/guete)],'band',2)[SR//2:]; y/=np.sqrt((y**2).mean())
+            z=.62+.38*np.sin(2*np.pi*rng.uniform(1.3,3.1)*T+rng.random()*6); o+=pan(y*z,np.clip(p0+(p1-p0)*x+rng.normal(0,.22),-.95,.95))*(700/f)**.55
+    put(o*np.sin(np.clip(env(n,[(0,0),(a,1),(dur,1),(dur+r,0)]),0,1)*np.pi/2)**2/len(freqs)/2,at,g,.65)
+def wumm(f,at,dur,g,p=0.):
+    n=int(dur*SR); T=np.arange(n)/SR; h=f*(.72+.28*np.minimum(1,T/.16)); q=2*np.pi*np.cumsum(h)/SR
+    put(pan((np.sin(q)+.45*np.sin(2*q)+.16*np.sin(3*q))*np.sin(np.pi*np.clip(T/dur,0,1)**.55)**2,p),at,g,.35)
+def staub(at,dur,g,akk,dichte,p0,p1,lo=1700,hi=5600):
+    m=int(dichte*dur)
+    for i in range(m):
+        x=((i+rng.random())/m)**.85; f=rng.choice(akk(x))*2.**rng.integers(1,5)
+        while f>hi: f/=2
+        while f<lo: f*=2
+        d=rng.uniform(.09,.32); n=int(d*SR); T=np.arange(n)/SR; y=np.sin(2*np.pi*f*T+rng.random()*6)*np.minimum(1,T/.014)*np.exp(-T*5/d)*np.minimum(1,(d-T)*80)
+        put(pan(y,np.clip(p0+(p1-p0)*x+rng.normal(0,.3),-.95,.95)),at+x*dur,g*rng.uniform(.35,1)*(2600/f)**.5,.75)
+BB=(Bb3,D4,F4,A4); CC=(C4,E4,G4,D5)
+# Zuenden: der Stift leuchtet auf
+wumm(118,F+3.40,.75,.17,.45); hauch([D4*2,F4*2,A4*2],F+3.38,.30,.20,.6,.5,55,.10,.7)
+if VAR=='A':
+    hauch([Bb3*2,D4*2,F4*2,A4*2,D5*2],F+3.5,.95,.34,.55,.25); hauch([C4*2,E4*2,G4*2,D5*2,E4*4],F+4.4,1.0,.38,.35,.05,70,.25,.35)
+    hauch([Bb3,F4],F+3.5,.95,.12,.45,.2,45); hauch([C4,G4],F+4.4,1.0,.13,.25,0,45,.25,.35)
+    hauch([D4*4,F4*4,A4*4],F+3.5,.95,.42,.6,.2,90); hauch([C4*4,E4*4,G4*4],F+4.4,1.0,.50,.4,0.,90,.25,.35)
+    staub(F+3.55,1.95,.045,lambda x:BB if x<.48 else CC,30,.5,0.)
+else:
+    staub(F+3.46,2.05,.15,lambda x:BB if x<.48 else CC,72,.6,0.); staub(F+3.5,2.0,.15,lambda x:BB if x<.48 else CC,16,.5,0.,850,1900)
+    hauch([Bb3*2,F4*2,D5*2],F+3.5,.95,.15,.5,.25); hauch([C4*2,G4*2,E4*4],F+4.4,1.0,.17,.3,.05,70,.25,.35)
+# Land waechst: weiche, tiefe Wellen im Planeten
+for f,a,g in((Bb2,3.78,.10),(F3,4.28,.10),(C3,4.72,.12),(G3,5.12,.11)): wumm(f,F+a,.78,g,.12)
+PEN=(dry-vor[0],wet-vor[1])
 def hall(sec,k,seed):
     r=np.random.default_rng(seed); n=int(sec*SR); T=np.arange(n)/SR; h=r.standard_normal((2,n))*np.exp(-T*k)*np.minimum(1,T*60); return filt(filt(h,5200,'low'),160,'high')/np.sqrt(n)*2.6
 h=hall(2.8,2.3,3); mix=dry+np.stack([fftconvolve(wet[i],h[i])[:N] for i in(0,1)])
+stift=PEN[0]+np.stack([fftconvolve(PEN[1][i],h[i])[:N] for i in(0,1)])
+for q0,q1 in((80,300),(300,1200),(1200,5000)):
+    j0,j1=int((F+3.6)*SR),int((F+5.4)*SR); u,v=(np.sqrt((filt(y,[q0,q1],'band')[:,j0:j1]**2).mean()) for y in(stift,mix-stift)); print(VAR,q0,q1,'Stift gegen Rest dB',round(20*np.log10(u/v),1))
 mix=filt(mix,24,'high'); mix*=env(N,[(0,1),(F+12.3,1),(F+12.9,.45),(F+13.7,0),(L,0)]); mix/=np.percentile(np.abs(mix),99.9)*1.12; mix=np.tanh(mix*1.05); mix*=.72/np.abs(mix).max()
-wavfile.write('/home/claude/w/klang-szene.wav',SR,(mix.T*32767).astype(np.int16))
+wavfile.write(f'/home/claude/w/klang-szene-{VAR}.wav',SR,(mix.T*32767).astype(np.int16))
 # Weltraum vor dem Klick: ruhige, tiefe Fläche als nahtlose Schleife (24 s)
 S=24; M=S*SR; T=np.arange(M)/SR; o=np.zeros((2,M)); q=lambda f:round(f*S)/S
 for fs,c in(([D2,A2,D3,A3,E4],0),([Bb2/2,F2,Bb2,D3,A3],8),([G2,D3,G3,A3,D4],16)):
