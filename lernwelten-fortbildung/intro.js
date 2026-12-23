@@ -196,36 +196,32 @@ void main(){vec3 a=texture(M,vec2(u.x,u.y*.498+.001)).rgb,b=texture(M,vec2(u.x,u
   }
   function measure(dt) { if (dts.length < 45 && dt > 0) { dts.push(dt); if (dts.length === 45) { if (dts.slice(10).sort(function (a, b) { return a - b; })[20] > .03) { low = true; size(); } loadFilm(); } } }
 
-  var raf = 0, ended = false, last = 0, phase = 0, cue = {}, gaps = [];
+  var raf = 0, ended = false, last = 0, phase = 0, gaps = [];
   function frame(now) {
     raf = requestAnimationFrame(frame); var raw = (now - (last || now)) / 1000, dt = Math.min(.05, raw); last = now;
-    if (phase === 2) {                                   /* der Film läuft: hier nur Klang und Ende */
+    if (phase === 2) {                                   /* der Film läuft: hier nur das Ende */
       var T = video.currentTime, j = T * 24; gaps.push(raw);
-      if (!NEU) {
-      if (j > 4) once("fan", heroFanfare); if (j > 86) once("build", buildSnd); if (j > 134) once("turn", turnWhoosh); if (j > 216) once("warp", warpSnd); }
       if (j > 290 || video.ended) { flash.style.opacity = 1; done(); }
       return;
     }
     if (!clicked) { if (!calm) { turn += dt; wob += dt; measure(raw); } draw(now, 0); drawSats(calm ? 0 : now); return; }
     var since = now - clicked, m = sm(since / 1150); turn = mix(from.t, from.t1, m); wob = mix(from.w, from.w1, m); draw(now, m); if (since < 700) drawSats(now);
     if (phase === 0 && since > 1150 && video.readyState >= 3) {
-      phase = 1; var shown = function () { if (phase !== 1) return; phase = 1.5; if (NEU && szene) { var soll = KF + video.currentTime; if (Math.abs(ac.currentTime - szene.t0 - soll) > .07) szeneAb(soll, true); } root.classList.add("film"); setTimeout(function () { root.classList.add("nurfilm"); phase = 2; last = 0; }, 300); };
+      phase = 1; var shown = function () { if (phase !== 1) return; phase = 1.5; var soll = KF + video.currentTime; if (ac && (!szene || Math.abs(ac.currentTime - szene.t0 - soll) > .07)) szeneAb(soll, true); root.classList.add("film"); setTimeout(function () { root.classList.add("nurfilm"); phase = 2; last = 0; }, 300); };
       if (video.requestVideoFrameCallback) video.requestVideoFrameCallback(shown); else video.addEventListener("timeupdate", shown, { once: true });
       var p = video.play(); if (p && p.catch) p.catch(ohneFilm);
     }
     if (phase < 1.5 && since > 12000) ohneFilm();
   }
   function ohneFilm() { if (ended || phase === 9) return; phase = 9; flash.style.transition = "opacity .5s"; flash.style.opacity = 1; setTimeout(done, 520); }
-  function once(k, f) { if (!cue[k]) { cue[k] = 1; f(); } }
 
-  /* ---------- Sphärenklang & Fanfare (schnelle Hall-Erzeugung ohne Klick-Ruckler) ---------- */
-  var ac = null, master, verb, bus, on = true, timers = [];
+  /* ---------- Klang: zwei fertige Tondateien. klang-weltraum = Schleife vor dem Klick (Sekunde 1 bis 25), klang-szene = Ton ab dem Klick,
+     der Film beginnt darin bei 1,25 s. Gebaut mit neu-material/werkzeuge/klang-szene.py ---------- */
+  var ac = null, master, bus, on = true, playing = false;
   try { on = localStorage.getItem("lwf-sound") !== "0"; } catch (e) {}
-  /* ENTWURF Filmton (?klang=neu): zwei fertige Tondateien statt der erzeugten Töne. klang-weltraum = Schleife vor dem Klick (Sekunde 1 bis 25),
-     klang-szene = Ton ab dem Klick, der Film beginnt darin bei 1,25 s. Gebaut mit neu-material/werkzeuge/klang-szene.py */
-  var NEU = /[?&]klang=neu\b/.test(location.search), KF = 1.25, roh = {}, buf = {}, laut = null, szene = null, szGain = null;
-  if (NEU) ["weltraum", "szene"].forEach(function (n) { roh[n] = fetch(B + "klang-" + n + ".mp3?v=2").then(function (r) { if (!r.ok) throw 0; return r.arrayBuffer(); }).catch(function () { return null; }); });
-  function decode() { Object.keys(roh).forEach(function (n) { var r = roh[n]; delete roh[n]; r.then(function (a) { return a && ac.decodeAudioData(a); }).then(function (b) { buf[n] = b; if (n === "weltraum") { playing = false; wake(); } }).catch(function () {}); }); }
+  var KF = 1.25, roh = {}, buf = {}, laut = null, szene = null, szGain = null;
+  ["weltraum", "szene"].forEach(function (n) { roh[n] = fetch(B + "klang-" + n + ".mp3?v=3").then(function (r) { if (!r.ok) throw 0; return r.arrayBuffer(); }).catch(function () { return null; }); });
+  function decode() { Object.keys(roh).forEach(function (n) { var r = roh[n]; delete roh[n]; r.then(function (a) { return a && ac.decodeAudioData(a); }).then(function (b) { buf[n] = b; if (n === "weltraum") wake(); else if (b && clicked && !szene) szeneAb(phase >= 1.5 ? KF + video.currentTime : (performance.now() - clicked) / 1000, true); }).catch(function () {}); }); }
   function szeneAb(pos, blende) {
     if (!buf.szene || !audio() || ended) return; var t = ac.currentTime, g = ac.createGain(), s = ac.createBufferSource(); s.buffer = buf.szene; s.connect(g).connect(master);
     g.gain.setValueAtTime(blende ? 0 : 1, t); if (blende) g.gain.linearRampToValueAtTime(1, t + .12); if (szGain) { szGain.gain.setValueAtTime(1, t); szGain.gain.linearRampToValueAtTime(0, t + .12); }
@@ -237,61 +233,23 @@ void main(){vec3 a=texture(M,vec2(u.x,u.y*.498+.001)).rgb,b=texture(M,vec2(u.x,u
   function audio() {
     if (!ac) {
       var AC = window.AudioContext || window.webkitAudioContext; if (!AC) return null;
-      ac = new AC(); master = ac.createGain(); master.gain.value = .9; master.connect(ac.destination);
-      verb = ac.createConvolver(); var len = Math.floor(ac.sampleRate * 1.4), ir = ac.createBuffer(2, len, ac.sampleRate);
-      var mul = Math.exp(-4.2 / len);
-      for (var c = 0; c < 2; c++) { var d = ir.getChannelData(c), env = 1; for (var i = 0; i < len; i++) { d[i] = (Math.random() * 2 - 1) * env; env *= mul; } }
-      verb.buffer = ir; var vg = ac.createGain(); vg.gain.value = .52; verb.connect(vg).connect(master);
-      bus = ac.createGain(); bus.gain.value = 0; bus.connect(master); if (!NEU) bus.connect(verb); else { master.gain.value = on ? .9 : 0; decode(); }
+      ac = new AC(); master = ac.createGain(); master.gain.value = on ? .9 : 0; master.connect(ac.destination);
+      bus = ac.createGain(); bus.gain.value = 0; bus.connect(master); decode();
     }
     if (ac.state === "suspended") ac.resume();
     return ac;
   }
-  function tone(f1, f2, t0, dur, type, vol, dest, atk) {
-    var o = ac.createOscillator(), g = ac.createGain(); atk = atk || .008;
-    o.type = type; o.frequency.setValueAtTime(f1, t0); if (f2) o.frequency.exponentialRampToValueAtTime(f2, t0 + dur * .8);
-    g.gain.setValueAtTime(0, t0); g.gain.linearRampToValueAtTime(vol, t0 + atk); g.gain.exponentialRampToValueAtTime(.0001, t0 + dur);
-    o.connect(g); if (dest) g.connect(dest); else { g.connect(master); g.connect(verb); } o.start(t0); o.stop(t0 + dur + .05);
-  }
-  var SW = [[523.25, 659.25, 783.99], [587.33, 739.99, 880], [523.25, 698.46, 880], [493.88, 587.33, 783.99]], SP = [1046.5, 1174.66, 1318.5, 1567.98, 1760, 2093], playing = false;
-  function swellNote(f, t0) { var o = ac.createOscillator(), g = ac.createGain(); o.type = "sine"; o.frequency.value = f;
-    g.gain.setValueAtTime(0, t0); g.gain.linearRampToValueAtTime(.013, t0 + 2.2); g.gain.linearRampToValueAtTime(0, t0 + 6); o.connect(g); g.connect(bus); o.start(t0); o.stop(t0 + 6.1); }
   function startAmb() {
-    if (playing || !on || clicked || !audio() || ac.state !== "running") return; if (NEU && !buf.weltraum) return; playing = true;
+    if (playing || !on || clicked || !audio() || ac.state !== "running") return; if (!buf.weltraum) return; playing = true;
     var t = ac.currentTime; bus.gain.cancelScheduledValues(t); bus.gain.setValueAtTime(bus.gain.value, t); bus.gain.linearRampToValueAtTime(1, t + 1.2);
-    if (NEU) { if (!laut) { laut = ac.createBufferSource(); laut.buffer = buf.weltraum; laut.loop = true; laut.loopStart = 1; laut.loopEnd = 25; laut.connect(bus); laut.start(0, 1); } return; }
-    var si = 0;
-    (function swell() { if (!playing) return; var t = ac.currentTime; SW[si].forEach(function (f, k) { swellNote(f, t + k * .25); }); si = (si + 1) % SW.length; timers.push(setTimeout(swell, 5500 + Math.random() * 2500)); })();
-    (function spark() { if (!playing) return; var t = ac.currentTime, i0 = Math.floor(Math.random() * SP.length), run = Math.random() < .5 ? 3 : 1;
-      for (var k = 0; k < run; k++) tone(SP[Math.min(i0 + k, SP.length - 1)], 0, t + k * .14, 1.6, "sine", .022, bus);
-      timers.push(setTimeout(spark, 1400 + Math.random() * 2600)); })();
+    if (!laut) { laut = ac.createBufferSource(); laut.buffer = buf.weltraum; laut.loop = true; laut.loopStart = 1; laut.loopEnd = 25; laut.connect(bus); laut.start(0, 1); }
   }
-  function stopAmb(sec) { if (!ac || !playing) return; playing = false; timers.forEach(clearTimeout); timers = [];
+  function stopAmb(sec) { if (!ac || !playing) return; playing = false;
     var t = ac.currentTime; bus.gain.cancelScheduledValues(t); bus.gain.setValueAtTime(bus.gain.value, t); bus.gain.linearRampToValueAtTime(0, t + (sec || .6)); }
   function wake() { if (!on) return; var a = audio(); if (!a) return; if (a.state === "running") startAmb(); else a.resume().then(startAmb).catch(function () {}); }
   ["pointerdown", "keydown", "touchstart"].forEach(function (ev) { root.addEventListener(ev, wake, { capture: true, passive: true }); });
   wake();
-  sndBtn.addEventListener("click", function (e) { e.stopPropagation(); on = !on; try { localStorage.setItem("lwf-sound", on ? "1" : "0"); } catch (x) {} label(); if (NEU && on) audio(); if (NEU && ac) master.gain.setTargetAtTime(on ? .9 : 0, ac.currentTime, .08); on ? wake() : stopAmb(.4); });
-  function heroFanfare() { if (!on || !audio()) return; var t = ac.currentTime;
-    [[392, .12, .38, .052], [523.25, .36, .42, .065], [659.25, .62, .44, .065], [783.99, .90, .70, .07], [1046.5, 1.22, 1.3, .06]].forEach(function (n) {
-      tone(n[0], 0, t + n[1], n[2], "triangle", n[3], null, .045);
-      tone(n[0] * .5, 0, t + n[1], n[2], "sine", n[3] * .55, null, .045);
-    });
-  }
-  function turnWhoosh() { if (!on || !audio()) return; var t = ac.currentTime;
-    tone(523.25, 880, t, .48, "triangle", .038, null, .06);
-    tone(783.99, 1174.66, t + .12, .56, "sine", .034, null, .06);
-  }
-  function warpSnd() { if (!on || !audio()) return; var t = ac.currentTime;
-    var len = ac.sampleRate * 2.8, buf = ac.createBuffer(1, len, ac.sampleRate), d = buf.getChannelData(0); for (var i = 0; i < len; i++) d[i] = Math.random() * 2 - 1;
-    var src = ac.createBufferSource(), bp = ac.createBiquadFilter(), g = ac.createGain(); src.buffer = buf; bp.type = "bandpass"; bp.Q.value = 2.4;
-    bp.frequency.setValueAtTime(220, t); bp.frequency.exponentialRampToValueAtTime(4000, t + 2.5); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(.11, t + 1.4); g.gain.linearRampToValueAtTime(0, t + 2.75);
-    src.connect(bp).connect(g); g.connect(master); g.connect(verb); src.start(t);
-    tone(196, 1180, t, 2.3, "sine", .048, null, .55); tone(1318.5, 0, t + 1.2, 1.4, "sine", .06, null, .08); tone(1975.5, 0, t + 1.45, 1.4, "sine", .05, null, .1); tone(2637, 0, t + 1.72, 1.6, "sine", .038, null, .12); }
-
-  function buildSnd() { if (!on || !audio()) return; var t = ac.currentTime;
-    [523.25, 587.33, 659.25, 783.99, 880, 1046.5, 1174.66, 1318.5, 1567.98, 2093].forEach(function (f, k) { tone(f, 0, t + k * .13, 1.1, "sine", .034, null, .02); });
-    tone(1046.5, 0, t + 1.45, 1.8, "triangle", .04, null, .05); tone(1567.98, 0, t + 1.45, 1.8, "sine", .035, null, .05); }
+  sndBtn.addEventListener("click", function (e) { e.stopPropagation(); on = !on; try { localStorage.setItem("lwf-sound", on ? "1" : "0"); } catch (x) {} label(); if (on) audio(); if (ac) master.gain.setTargetAtTime(on ? .9 : 0, ac.currentTime, .08); on ? wake() : stopAmb(.4); });
 
   /* ---------- Start & Ende ---------- */
   function done() {
@@ -299,15 +257,16 @@ void main(){vec3 a=texture(M,vec2(u.x,u.y*.498+.001)).rgb,b=texture(M,vec2(u.x,u
     try { var v = video.getVideoPlaybackQuality(); window.__lwiStat = { bilder: v.totalVideoFrames, ausgelassen: v.droppedVideoFrames, film: src.replace(/.*\//, "") }; } catch (e) {}
     try { history.replaceState(Object.assign({}, history.state || {}, { lwiDone: 1 }), ""); } catch (e) {}
     root.classList.add("gone"); document.documentElement.style.overflow = prevOverflow; window.scrollTo(0, 0); stopAmb(1.2);
-    if (NEU && ac && szGain && !(phase === 2 && video.currentTime > 11.5)) szGain.gain.setTargetAtTime(0, ac.currentTime, .3);   /* übersprungen: Ton ausblenden */ removeEventListener("keydown", esc);
+    if (ac && szGain && !(phase === 2 && video.currentTime > 11.5)) szGain.gain.setTargetAtTime(0, ac.currentTime, .3);   /* übersprungen: Ton ausblenden */
+    removeEventListener("keydown", esc);
     setTimeout(function () { cancelAnimationFrame(raf); video.pause(); video.onerror = null; video.removeAttribute("src"); video.load(); if (blobUrl) URL.revokeObjectURL(blobUrl); removeEventListener("resize", size); if (root.parentNode) root.parentNode.removeChild(root);
       if (gl) { var x = gl.getExtension("WEBGL_lose_context"); if (x) x.loseContext(); } }, 1050);
-    if (ac) setTimeout(function () { try { ac.close(); } catch (e) {} }, NEU ? 7500 : 4500);
+    if (ac) setTimeout(function () { try { ac.close(); } catch (e) {} }, 7500);
     try { dispatchEvent(new Event("lwi-done")); } catch (e) {}
   }
   function launch() {
     if (clicked || ended) return; wake(); if (calm) { done(); return; }
-    loadFilm(); clicked = performance.now(); if (NEU) szeneAb(0); root.classList.add("go"); stopAmb(1.6); setTimeout(function () { if (!ended) root.classList.add("spaet"); }, 5500);
+    loadFilm(); clicked = performance.now(); szeneAb(0); root.classList.add("go"); stopAmb(1.6); setTimeout(function () { if (!ended) root.classList.add("spaet"); }, 5500);
     /* Planet dreht sich schwungvoll genau in die Stellung des ersten Filmbilds */
     var d = ((T0 - turn) % UM + UM) % UM, w = ((T0 - wob) % WM + WM) % WM; if (w > WM / 2) w -= WM; from = { t: turn, t1: turn + d, w: wob, w1: wob + w };
   }

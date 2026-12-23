@@ -23,6 +23,6 @@ Live-Quiz (der Netlify-Server lässt nur Brians Adresse zu).
 ## Seite
 - „Überspringen“ erscheint 5,5 Sekunden nach dem Klick, „Hier geht's los“ 2,5 Sekunden nach dem Film (szenen.js/.css).
 - Startbereich und „Vorab zu Hause“ richten sich nach der Fensterhöhe. Titel oben: dieselben Shader wie im Startbild (szenen.js).
-- ENTWURF neuer Filmton: /lernwelten-fortbildung/?klang=neu (bilder/klang-szene.mp3, klang-weltraum.mp3). Anfang, Planet fertig und Schluss sind von Brian abgenommen (24.12.2026).
-  Offen: Geräusch des magischen Stifts. Zwei Varianten zur Wahl: `python3 werkzeuge/klang-szene.py A` (Lichtstrom) oder `B` (Sternenstaub), Pfade im Skript anpassen.
-  Nach der Wahl als MP3 (128k) nach bilder/klang-szene.mp3, in intro.js `NEU` fest auf true setzen, Versionsnummern (?v=) erhöhen, alte Töne entfernen.
+- Ton (von Brian am 24.12.2026 abgenommen, Stift = Variante B „Sternenstaub“): bilder/klang-weltraum.mp3 (Schleife vor dem Klick) und bilder/klang-szene.mp3 (ab dem Klick).
+  Neu bauen: `python3 werkzeuge/klang-szene.py` (Pfade im Skript anpassen, `A` als Zusatz = andere Stift-Variante), als MP3 mit 128k (Szene) und 80k (Weltraum) nach bilder/,
+  dann in intro.js die Nummer hinter .mp3?v= und in beiden index.html die Nummer hinter intro.js?v= erhöhen.

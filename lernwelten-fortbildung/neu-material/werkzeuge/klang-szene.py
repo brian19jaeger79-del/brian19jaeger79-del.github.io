@@ -95,7 +95,7 @@ chor([A3,Cs4,E4,A4],1.3,F+10.4,.42,.9,.4,(.3,.9)); boom(F+12.05,.34,78,38,1.3,.0
 # ---------- Der magische Stift: Strahlen von F+3.46 bis F+5.55 (Filmbild 83 bis 137) ----------
 # Variante A „Lichtstrom“: singender, glaeserner Luftstrom · Variante B „Sternenstaub“: dichter, feiner Lichtstaub
 import sys
-VAR=(sys.argv[1:] or ['A'])[0]
+VAR=(sys.argv[1:] or ['B'])[0]
 du=env(N,[(0,1),(F+3.2,1),(F+3.5,.6),(F+5.2,.6),(F+5.6,1),(L,1)]); dry*=du; wet*=du
 rng=np.random.default_rng(23); vor=dry.copy(),wet.copy()
 def hauch(freqs,at,dur,g,p0,p1,guete=70,a=.12,r=.45):
