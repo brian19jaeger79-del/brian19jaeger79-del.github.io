@@ -243,11 +243,14 @@ footer{position:relative;margin-top:30px;min-height:250px;height:clamp(290px,25v
 #portal .footrow{bottom:62px}.toast{bottom:64px}
 </style>
 <link rel="stylesheet" href="/blue/blue-hour.css?v=4">
+<link rel="stylesheet" href="/welten/welten.css?v=2">
 <script defer src="/blue/blue-hour.js?v=3"></script>
+<script defer src="/welten/welten.js?v=1"></script>
 </head>
 <body>
 <p id="offline" role="alert" hidden>Der Demo-Modus konnte nicht geladen werden. Bitte lade die Seite erneut.</p>
 <div id="portal" class="blue-hour" hidden>
+<script>/* gewählte Welt sofort setzen */try{const w=localStorage.getItem('lw-welt'),p=document.getElementById('portal');if(w==='natur'||w==='steampunk'){p.dataset.welt=w;p.setAttribute('data-neu','')}}catch(e){}</script>
 <div id="space" aria-hidden="true">
   <canvas id="flat"></canvas><canvas id="world"></canvas>
  
@@ -935,15 +938,16 @@ function sizing(){
 }
 // Kleine Software-Rasterung mit vorberechneten Kugelkoordinaten.
 // Nur die versetzte Textur muss bei der Drehung neu gelesen werden.
-let raster,coords,texels,softTime=-10;
+let raster,coords,texels,texelQuelle,softTime=-10;
 const ball=document.createElement('canvas'),bc=ball.getContext('2d');
 const rimLayer=document.createElement('canvas'),frontLayer=document.createElement('canvas');
 function drawFallback(){
- if(!surface.naturalWidth||!W)return;
+ const e=window.LGWelten?.flach();if(e===false)return;const vorlage=e||surface;
+ if(!vorlage.naturalWidth||!W)return;if(vorlage!==texelQuelle){texels=null;texelQuelle=vorlage}
  flat.width=W;flat.height=H;
  if(!texels){
  const temp=document.createElement('canvas');temp.width=1536;temp.height=337;
- const tc=temp.getContext('2d');tc.drawImage(surface,0,0);texels=tc.getImageData(0,0,1536,337).data;
+ const tc=temp.getContext('2d');tc.drawImage(vorlage,0,0,1536,337);texels=tc.getImageData(0,0,1536,337).data;
  }
  const side=Math.min(560,Math.ceil(R*2.15)),size=Math.ceil(R*4);
  ball.width=ball.height=side;raster=bc.createImageData(side,side);coords=new Float32Array(side*side*6);
@@ -1042,6 +1046,7 @@ function initGL(){
  float sun=smoothstep(.3,.88,p.x)*smoothstep(.0,.8,-p.y);
  gl_FragColor=vec4(mix(vec3(.09,.74,1.),vec3(1.,.52,.19),sun),(.81*exp(-d*72.)+.44*exp(-d*14.))*light);}`}));
  halo.position.z=-2.1;group.add(halo);
+ window.LGPlanet={T,scene,group,camera,renderer,globe,clouds,rings,halo,low};dispatchEvent(new Event('lgplanet'));
  glReady=true;sizing();drawWorld(0);flat.hidden=true;
  world.addEventListener('webglcontextlost',e=>{e.preventDefault();glReady=false;flat.hidden=false;drawFallback()});
  world.addEventListener('webglcontextrestored',()=>{glReady=true;flat.hidden=true;sizing()});
@@ -1058,7 +1063,7 @@ function drawWorld(pan){
  camera.position.x=-px*9;camera.position.y=py*6;
  globe.material.uniforms.phase.value=.17+spin;
  rings.rotation.z=-.39+.02*px+.035*pan;
- clouds.visible=level<2;renderer.render(scene,camera);
+ clouds.visible=level<2;window.LGWelten?.bild(clock,spin,pan,px,py,level);renderer.render(scene,camera);
 }
 // Perspektivische Projektion: z wird beim Scrollen kleiner, die Sterne wandern nach außen.
 // Die Ausblendung nach unten steckt in der Deckkraft der Sterne (statt in einer CSS-Maske, die bei jedem Bild neu gerechnet wird).
@@ -1099,7 +1104,7 @@ function frame(now){
 function changeMotion(){quiet=motion.matches;request()}
 if(motion.addEventListener)motion.addEventListener('change',changeMotion);else motion.addListener(changeMotion);
 addEventListener('pointermove',e=>{if(quiet||e.pointerType!=='mouse')return;mx=e.clientX/innerWidth*2-1;my=e.clientY/innerHeight*2-1},{passive:true});
-addEventListener('resize',sizing);addEventListener('scroll',request,{passive:true});document.addEventListener('visibilitychange',request);
+addEventListener('lgflach',()=>{if(!glReady&&(failed||!window.THREE))drawFallback()});addEventListener('resize',sizing);addEventListener('scroll',request,{passive:true});document.addEventListener('visibilitychange',request);
 addEventListener('pageshow',()=>{if(q.value!==(history.state?.filter||'')){q.value=history.state?.filter||'';render()}request()});
 $('#three').addEventListener('load',initGL);
 function ready(){initGL();if(!glReady)drawFallback();request()}
