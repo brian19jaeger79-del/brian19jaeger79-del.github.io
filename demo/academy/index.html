@@ -6,7 +6,7 @@
 <title>DEMO · Mr. Jaeger's Lerngalaxie Academy · für Lernende</title>
 <meta name="description" content="Escape Rooms, Grammatik-Training, Abi-Training und Listening – zum selbstständigen Üben.">
 <link rel="preload" href="/academy/design/art/sky.webp" as="image">
-<link rel="stylesheet" href="/academy/design/start.css?v=12">
+<link rel="stylesheet" href="/academy/design/start.css?v=13">
 <script src="/academy/design/look.js?v=3"></script>
 <script src="/academy/design/motion.js?v=3" defer></script>
 </head>
@@ -40,6 +40,7 @@
           <p class="pp-sum" id="progSum"></p>
           <div id="progRows"></div>
           <p class="pp-note">Eine Mission gilt als <b>bereist</b>, wenn du mindestens <b>5 Minuten</b> darin unterwegs warst. Jede Mission zählt gleich viel. Gespeichert wird nur auf diesem Gerät.</p>
+          <button class="sb" id="tourBtn" type="button">Rundgang noch einmal ansehen</button>
         </div>
       </div>
     </div>
@@ -100,11 +101,12 @@
 <script src="/demo/academy/missionen.js?v=5"></script>
 <script src="/demo/academy/klassen.js?v=2"></script>
 <script src="/demo/academy/grammatik.js?v=1"></script>
-<script src="/demo/academy/track.js?v=8"></script>
+<script src="/demo/academy/track.js?v=9"></script>
 <script src="/demo/academy/arcade/core.js?v=13"></script>
 <script src="/demo/academy/arcade/ships.js?v=1"></script>
 <script src="/demo/academy/arcade/modelle.js?v=1"></script>
 <script src="/demo/academy/arcade/shop.js?v=5"></script>
+<script src="/demo/academy/tour.js?v=1"></script>
 <script>
 {
 /* Inhalt: missionen.js · Klassen-Freigaben: klassen.js */
@@ -574,6 +576,21 @@ function showQR() { if (KLASSE) $("qrH").textContent = "Lerngalaxie Academy · "
 $("qrClose").onclick = () => { $("qr").hidden = true; history.replaceState(null, "", location.pathname); };
 $("qrCopy").onclick = async () => { try { await navigator.clipboard.writeText(URL0); $("qrCopy").textContent = "Kopiert ✓"; } catch (e) { $("qrCopy").textContent = URL0; } };
 if (location.hash === "#qr") showQR();
+/* ---------- Rundgang (tour.js): beim ersten Besuch und einmalig nach großen Neuerungen, immer erst nach der Anmeldung ---------- */
+{ const known = Object.keys(progData()).length > 0 || ARC.earned() > 0 || !!(window.ACATrack && ACATrack.me());
+  const run = (again) => {
+    if (!$("reg").hidden || !$("qr").hidden || document.querySelector("dialog[open]")) return;
+    const was = { tab: S.tab, picked, cat: ACA_SHOP.cat() };
+    closePops(); if (S.q) { S.q = ""; $("q").value = ""; $("qx").hidden = true; }
+    ACA_TOUR.start({ returning: known && !again, tasks: SECTIONS.some((s) => s.id === "write"),
+      station: (c) => { picked = true; S.tab = "arcade"; ACA_SHOP.show(c); draw(); },
+      end: () => { ACA_SHOP.show(was.cat); picked = was.picked; S.tab = SECTIONS.some((s) => s.id === was.tab) ? was.tab : SECTIONS[0].id; startTab(); draw(); } });
+  };
+  const auto = () => setTimeout(() => { if (!ACA_TOUR.seen()) run(); }, 700);
+  $("tourBtn").onclick = () => run(true);
+  new MutationObserver(() => { if ($("reg").hidden) auto(); }).observe($("reg"), { attributes: true, attributeFilter: ["hidden"] });
+  if (location.hash === "#rundgang") { history.replaceState(null, "", location.pathname + location.search); setTimeout(() => run(true), 700); } else auto();
+}
 }
 </script>
 </body>
