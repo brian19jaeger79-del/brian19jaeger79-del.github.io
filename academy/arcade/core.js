@@ -49,7 +49,7 @@
     ["o.regenbogen", "Regenbogen", 40], ["o.strand", "Strandurlaub", 40], ["o.doener", "Döner-Pause", 40], ["o.weihnachten", "Weihnachten", 40], ["o.gaming", "Gaming", 45], ["o.nacht", "Nachtmission", 45],
     ["o.ritter", "Ritter", 45], ["o.dino", "Dino", 50], ["o.galaxie", "Galaxie", 50], ["o.gold", "Pures Gold", 150, 1],
     ["w.herbst", "Herbstwelt", 70], ["w.strand", "Strandplanet", 70], ["w.mondnacht", "Mondnacht", 75], ["w.kirsch", "Kirschblüten", 75], ["w.winter", "Winterdorf", 80], ["w.zucker", "Süßigkeitenwelt", 80],
-    ["w.eisringe", "Eisringe", 85], ["w.dschungel", "Dschungelplanet", 85], ["w.neonstadt", "Neonstadt", 95], ["w.glut", "Glutwelt", 95], ["w.unterwasser", "Unterwasserwelt", 100], ["w.loch", "Schwarzes Loch", 100 /* , 0, 1 = kommt bald */],
+    ["w.eisringe", "Eisringe", 85], ["w.dschungel", "Dschungelplanet", 85], ["w.neonstadt", "Neonstadt", 95], ["w.glut", "Glutwelt", 95], ["w.unterwasser", "Unterwasserwelt", 100], ["w.loch", "Schwarzes Loch", 100 /* , 0, 1 = kommt bald */], ["w.schlacht", "Sternenschlacht", 150],
     ["s.pfeil", "Roter Pfeil", 6], ["s.biene", "Brummer", 8], ["s.ufo", "Untertasse", 10], ["s.hai", "Sternenhai", 10], ["s.rakete", "Retro-Rakete", 12], ["s.pizza", "Pizzablitz", 15], ["s.gold", "Goldener Falke", 50, 1],
     /* Modelle für die Spiele: k Kometen, r Rover, m Gleiter, b Avatare, i Imbiss – gezeichnet in modelle.js bzw. kometenritt/art */
     ["k.rubin", "Rubin", 6], ["k.rosen", "Rosenquarz", 6], ["k.amethyst", "Amethyst", 8], ["k.smaragd", "Smaragd", 8], ["k.nacht", "Nachtkomet", 10], ["k.gold", "Goldstück", 15],

@@ -2,7 +2,7 @@
    Hier stehen die Farben jeder Welt; bewegt werden sie in worlds.js, eingebunden von motion.js.
    Muss im <head> stehen: So ist die richtige Welt schon beim ersten Bild da.
    NEUE WELT: Bilder w-<kürzel>-himmel.webp und w-<kürzel>-land.webp (3:1) plus kleine Fassungen mit „-s“ nach art/shop legen,
-   unten eintragen und in arcade/core.js (SHOP) mit Preis ergänzen. Ohne Szene in worlds.js bleibt die Welt ein Standbild.
+   unten eintragen und in arcade/core.js (SHOP) mit Preis ergänzen. (Die Welt „schlacht“ hat ihre Szene in schlacht.js.) Ohne Szene in worlds.js bleibt die Welt ein Standbild.
      sky/page/land = Farben: Himmel oben, hinter den Karten, Übergang zur Landschaft · hero/text = Schrift im Himmel / hinter den Karten
      em = Verlauf „Academy“ · veil = ruhige Fläche hinter der Überschrift · cloud = Deckkraft der ziehenden Wolken */
 (function () {
@@ -15,6 +15,7 @@
     glut: { sky: "#3f1822", page: "#8a4537", land: "#774841", hero: "#fff", text: "#fff", em: ["#ffe39a", "#ffb04a", "#ff8a3c"], veil: "58,16,26", cloud: 0 },
     unterwasser: { sky: "#6fc9d7", page: "#5aa4b3", land: "#4eafc1", hero: "#fff", text: "#052a35", em: ["#fff6c9", "#ffe58a", "#ffd9a8"], veil: "8,78,100", cloud: 0 },
     loch: { sky: "#15161f", page: "#2a2c3e", land: "#131725", hero: "#fff", text: "#fff", em: NIGHT, veil: "14,16,28", cloud: 0 },
+    schlacht: { sky: "#0a111b", page: "#1d2940", land: "#0b121d", hero: "#fff", text: "#fff", em: NIGHT, veil: "8,13,22", cloud: 0 },
     kirsch: { sky: "#e3c2d1", page: "#f7d3c6", land: "#dfb6bf", hero: "#3b1c3d", text: "#4a2a45", em: ["#a8315f", "#c9447a", "#93284f"], veil: "255,236,238", cloud: .6 },
     zucker: { sky: "#b1bde5", page: "#e8d1d9", land: "#f7d3db", hero: "#32235c", text: "#43305f", em: ["#a72b78", "#c93f8c", "#7c3aa8"], veil: "255,244,252", cloud: .7 },
     dschungel: { sky: "#355a4a", page: "#c6aa6c", land: "#5e6c51", hero: "#fff", text: "#1f2a16", em: ["#fff2b0", "#ffd970", "#ffe29a"], veil: "22,56,44", cloud: .12 },

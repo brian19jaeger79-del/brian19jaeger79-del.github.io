@@ -103,6 +103,11 @@
     if (!window.WebGL2RenderingContext) { noGL = true; return no("kein WebGL2"); }
     const s = document.createElement("script"); s.src = "/academy/design/worlds.js?v=1"; s.onload = () => ok(window.ACA_WORLDS); s.onerror = () => { wjs = null; no("worlds.js"); }; document.head.appendChild(s); }));
 
+  /* Welten mit eigener Datei (Canvas 2D, brauchen kein WebGL) */
+  const OWN = { schlacht: ["/academy/design/schlacht.js?v=1", "ACA_SCHLACHT"] }, own = {};
+  const engine = (w) => !OWN[w] ? worldsJs() : own[w] || (own[w] = new Promise((ok, no) => {
+    const s = document.createElement("script"); s.src = OWN[w][0]; s.onload = () => ok(window[OWN[w][1]]); s.onerror = () => { own[w] = null; no(OWN[w][0]); }; document.head.appendChild(s); }));
+
   /* ---------- eine bewegte Fläche ---------- */
   function Scene(cv, part, names, draw, prepare) {
     const ctx = cv.getContext("2d");
@@ -111,8 +116,8 @@
     /* bewegte Welt: eigene Zeichenfläche mit denselben Klassen (gleicher Zuschnitt, gleiche Maske) direkt unter dieser */
     function drop() { S.glFor = ""; S.wiped = false; if (S.gl) { S.gl.close(); S.gl = null; cv.classList.remove("over"); } }
     function world() {
-      const w = S.look.w; if (S.glFor === w) return; drop(); if (!w || RM.matches || noGL) return; S.glFor = w;
-      worldsJs().then((A) => S.glFor === w ? A.open(w, part, S.im["w-" + w + "-" + part]) : null).then((g) => {
+      const w = S.look.w; if (S.glFor === w) return; drop(); if (!w || RM.matches || noGL && !OWN[w]) return; S.glFor = w;
+      engine(w).then((A) => S.glFor === w ? A.open(w, part, S.im["w-" + w + "-" + part]) : null).then((g) => {
         if (!g) return; if (S.glFor !== w || S.gl) return g.close();
         S.gl = g; g.canvas.className = cv.className; g.canvas.setAttribute("aria-hidden", "true"); paint(); cv.before(g.canvas); cv.classList.add("over"); S.kick();
       }).catch((e) => { console.warn("Bewegte Welt nicht verfügbar, Standbild bleibt.", e); });
