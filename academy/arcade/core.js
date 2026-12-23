@@ -28,7 +28,7 @@
   var GAMES = [
     { id: "kometenritt", icon: "☄️", title: "Kometenritt", info: "Halte gedrückt und steig auf, lass los und sink. Bring den kleinen Kometen Juno durch die Kristallschlucht.", cost: 20, ready: true },
     { id: "sternenhagel", icon: "🚀", title: "Sternenhagel", info: "Weltraum-Shooter wie am Spielautomaten: Weich dem Kugelhagel aus, sammle Extrawaffen und zerlege die Bosse.", cost: 80, ready: true },
-    { id: "rover-rumpel", icon: "🛻", title: "Rover Rumpel", info: "Gib Gas über die Mondhügel und schieß Asteroiden, Drohnen und das Mutterschiff aus dem Weg. Salto bringt Extrapunkte.", cost: 150, ready: true },
+    { id: "rover-rumpel", icon: "🛻", title: "Rover Rumpel", info: "Spring über Krater und Stacheln, dreh Saltos in der Luft und schieß Asteroiden, Drohnen und das Mutterschiff ab.", cost: 150, ready: true },
     { id: "traktorstrahl", icon: "🧲", title: "Traktorstrahl", info: "Schwing dich am Strahl von Asteroid zu Asteroid. Beim Loslassen feuern deine Raketen auf Minen und Drohnen.", cost: 250, ready: true },
     { id: "station-schabernack", icon: "🛸", title: "Station Schabernack", info: "Zwölf Räume, zwölf Gemeinheiten: Böden verschwinden, Türen laufen weg. Schaffst du es bis zum Bordcomputer?", cost: 400, ready: true },
     { id: "imbiss", icon: "🍜", title: "Imbiss am Ende der Milchstraße", info: "Koche für hungrige Aliens, verteidige das Dach gegen Asteroiden und baue deinen Imbiss aus.", cost: 600, ready: true },

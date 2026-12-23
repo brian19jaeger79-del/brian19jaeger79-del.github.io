@@ -210,7 +210,7 @@
     if (/^\/demo\/academy\/(index\.html)?$/.test(location.pathname)) return; /* die Academy bindet es selbst ein */
     var s = document.createElement("script"); s.src = "/demo/academy/track.js?v=6"; s.defer = true;
     (document.head || document.documentElement).appendChild(s);
-    if (!window.ARC) { var c = document.createElement("script"); c.src = "/demo/academy/arcade/core.js?v=7"; c.defer = true; (document.head || document.documentElement).appendChild(c); }
+    if (!window.ARC) { var c = document.createElement("script"); c.src = "/demo/academy/arcade/core.js?v=8"; c.defer = true; (document.head || document.documentElement).appendChild(c); }
   } catch (e) {}
 })();
 
