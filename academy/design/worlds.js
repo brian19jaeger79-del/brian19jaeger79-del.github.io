@@ -152,8 +152,33 @@ l_dsch:land({sway:2.6,rip:1.1,glint:.6,glow:.75,gs:60,haze:[12,9,.05],extra:'c+=
 l_str:land({sway:4.6,rip:1.7,glint:.7,gc:'1.,1.,1.',haze:[8,4,.02]}),
 l_win:land({sway:1,rip:.6,glint:.3,glow:1.05,gs:6,haze:[11,14,.09],extra:'float r=2.;'+flakes}),
 l_herb:land({sway:2.8,rip:1.2,glint:.7,gc:'1.,.94,.78',haze:[9,9,.05],glow:.12,pre:floats([[623,113,48,64],[530,163,21,27],[744,180,21,29],[1125,152,25,35],[1087,182,12,14]])})});
+// Weltenriss: M.r = Felsen aus dem Bild nehmen (Hintergrund in P), M.g = Licht, M.b = Wolken bzw. Stadtlichter; die Felsen schweben als Figuren
+const sparks=(n,out)=>`for(int i=0;i<${n};i++){float f=float(i),a=h(vec2(f,3.7)),b=h(vec2(f,8.3)),v=fract(t*(.07+.07*a)+b);${out}
+  vec2 z=p-e;float R=1.2+a*1.5;c+=vec3(1.,.74,.34)*(exp(-dot(z,z)/(R*R))+.22*exp(-dot(z,z)/(R*R*12.)))*sin(3.1416*v);}`;
+Object.assign(FS,{
+riss:`void main(){float t=T;vec2 p=uv*S;vec3 m=texture(M,uv).rgb;
+ vec2 d=(vec2(n(p/95.+vec2(t*.10,t*.05)),n(p/95.+vec2(7.,3.)-vec2(t*.07,t*.09)))-.5)*vec2(18.,11.)*m.b*smoothstep(300.,440.,p.y);
+ vec3 c=mix(I3(uv+d/S),texture(P,uv).rgb,m.r);
+ float far=smoothstep(196.,212.,min(length(p-vec2(1091.,289.)),length(p-vec2(1454.,292.))));
+ c+=twinkle(uv)*far*smoothstep(60.,140.,abs(p.x-1267.))*(1.-m.r);
+ float beat=.5+.5*sin(t*1.2),near=exp(-pow((p.x-1267.)/60.,2.));
+ c*=1.+m.g*(near*(.10+.22*beat)+(1.-near)*.30*(n(vec2(p.x/46.+t*.10,p.y/46.-t*.32))-.42));
+ vec2 q=p-vec2(1267.,294.);
+ c+=vec3(1.,.80,.48)*(exp(-abs(q.x)/16.-abs(q.y)/90.)*.34+exp(-length(q)/75.)*.30)*(.25+beat);
+ ${sparks(26,'float an=(b-.5)*1.5+(a>.5?1.5708:-1.5708);vec2 e=vec2(1267.,294.)+vec2(cos(an),sin(an))*(20.+v*(130.+130.*a));')}
+ o=vec4(c,1);}`,
+l_riss:`void main(){float t=T;vec2 p=uv*S;vec3 m=texture(M,uv).rgb;
+ vec3 c=mix(I3(uv),texture(P,uv).rgb,m.r);
+ c+=twinkle(uv)*(1.-smoothstep(120.,165.,p.y))*(1.-m.r);
+ float beat=.5+.5*sin(t*1.2),cy=smoothstep(.08,.22,c.g-c.r);
+ float zap=pow(n(vec2(p.x/75.+3.,t*1.5)),2.)*1.5;
+ c*=1.+m.g*mix(.18*beat+.16*(n(vec2(p.x/22.,p.y/30.+t*.8))-.5),.65*zap-.10,cy);
+ c+=vec3(1.,.72,.34)*(exp(-length((p-vec2(815.,440.))/vec2(1.,.8))/70.)*.26+exp(-length((p-vec2(868.,330.))/vec2(1.,1.3))/60.)*.16)*beat;
+ c*=1.+m.b*.26*(n(vec2(p.x/26.-t*.35,p.y/40.+t*.12))*2.-.95);
+ ${sparks(24,'vec2 e=vec2(mix(800.,905.,b)+sin(t*.7+f)*12.+(a-.5)*150.*v,mix(450.,290.,b)-v*(120.+150.*a));')}
+ o=vec4(c,1);}`});
 // Fliegende und schwimmende Dinge: Lage als Funktion der Zeit
-const ATLAS={"meer":{"ray":[0.0,0.0,0.78125,0.45233,0.51],"f3":[0.0,0.4612,0.33203,0.30599,0.81176],"f1":[0.33984,0.4612,0.33203,0.2306,0.61176],"f0":[0.0,0.77605,0.33203,0.22395,0.59412],"f2":[0.33984,0.77605,0.33203,0.21951,0.58235]},"auto":{"c1":[0.0,0.0,0.54688,0.51887,0.39286],"c0":[0.0,0.53774,0.54688,0.46226,0.35]},"strand":{"boat":[0.0,0.0,0.37109,1.0,1.20526],"gull":[0.37891,0.0,0.50781,0.8559,0.75385]},"dschungel":{"parrot":[0.0,0.0,0.58594,1.0,0.90667],"fly":[0.59375,0.0,0.3125,0.43382,0.7375]},"kranich":{"crane":[0.0,0.0,0.58594,1.0,0.68667]},"herbst":{"ballon":[0.0,0.0,0.44922,0.76316,1.51304],"l0":[0.45703,0.0,0.19531,0.25,1.14],"l4":[0.66016,0.0,0.19531,0.24123,1.1],"l2":[0.0,0.77193,0.19531,0.22807,1.04],"l1":[0.20312,0.77193,0.19531,0.21272,0.97],"l3":[0.40625,0.77193,0.19531,0.19737,0.9]},"schlitten":{"sled":[0.0,0.0,0.82031,1.0,0.39048]},"luft":{"ship":[0.0,0.0,0.78125,1.0,0.68]}};
+const ATLAS={"risshimmel":{"r0":[0.0,0.0,0.13086,1.0,1.13433],"r1":[0.13477,0.0,0.08984,0.68421,1.13043],"r2":[0.22852,0.0,0.10352,0.71053,1.01887],"r3":[0.33594,0.0,0.09375,0.76316,1.20833],"r4":[0.43359,0.0,0.0957,0.75,1.16327],"r5":[0.5332,0.0,0.10742,0.85526,1.18182],"r6":[0.64453,0.0,0.11719,0.82895,1.05],"r7":[0.76562,0.0,0.08789,0.65789,1.11111],"r8":[0.85742,0.0,0.08984,0.69737,1.15217]},"rissland":{"r0":[0.0,0.0,0.12109,0.38947,1.19355],"r1":[0.125,0.0,0.11328,0.31053,1.01724],"r2":[0.24219,0.0,0.14844,0.49474,1.23684],"r3":[0.39453,0.0,0.09766,0.30526,1.16],"r4":[0.49609,0.0,0.10156,0.34737,1.26923],"r5":[0.60156,0.0,0.10938,0.36316,1.23214],"r6":[0.71484,0.0,0.18359,0.63158,1.2766],"r7":[0.0,0.64211,0.11719,0.35789,1.13333],"r8":[0.12109,0.64211,0.11328,0.34737,1.13793],"r9":[0.23828,0.64211,0.10547,0.31579,1.11111],"r10":[0.34766,0.64211,0.10742,0.28421,0.98182],"r11":[0.45898,0.64211,0.09766,0.27368,1.04],"r12":[0.56055,0.64211,0.10547,0.25789,0.90741],"r13":[0.66992,0.64211,0.09375,0.24211,0.95833]},"meer":{"ray":[0.0,0.0,0.78125,0.45233,0.51],"f3":[0.0,0.4612,0.33203,0.30599,0.81176],"f1":[0.33984,0.4612,0.33203,0.2306,0.61176],"f0":[0.0,0.77605,0.33203,0.22395,0.59412],"f2":[0.33984,0.77605,0.33203,0.21951,0.58235]},"auto":{"c1":[0.0,0.0,0.54688,0.51887,0.39286],"c0":[0.0,0.53774,0.54688,0.46226,0.35]},"strand":{"boat":[0.0,0.0,0.37109,1.0,1.20526],"gull":[0.37891,0.0,0.50781,0.8559,0.75385]},"dschungel":{"parrot":[0.0,0.0,0.58594,1.0,0.90667],"fly":[0.59375,0.0,0.3125,0.43382,0.7375]},"kranich":{"crane":[0.0,0.0,0.58594,1.0,0.68667]},"herbst":{"ballon":[0.0,0.0,0.44922,0.76316,1.51304],"l0":[0.45703,0.0,0.19531,0.25,1.14],"l4":[0.66016,0.0,0.19531,0.24123,1.1],"l2":[0.0,0.77193,0.19531,0.22807,1.04],"l1":[0.20312,0.77193,0.19531,0.21272,0.97],"l3":[0.40625,0.77193,0.19531,0.19737,0.9]},"schlitten":{"sled":[0.0,0.0,0.82031,1.0,0.39048]},"luft":{"ship":[0.0,0.0,0.78125,1.0,0.68]}};
 const lap=(t,dur,off=0)=>{const v=t/dur+off;return[v-Math.floor(v),Math.floor(v)]};
 const rnd=(a,b)=>{const v=Math.sin(a*127.1+b*311.7)*43758.5453;return v-Math.floor(v)},mix=(a,b,u)=>a+(b-a)*u,{sin,cos,PI}=Math;
 const cross=(t,o)=>{const[u,i]=lap(t,o.dur,o.off),v=u/(o.busy||1);if(v>1)return null;const w=o.dir<0?1-v:v;
@@ -163,7 +188,11 @@ const leaves=(t,n,big)=>Array.from({length:n},(_,i)=>{const[u,c]=lap(t,17+rnd(i,
 const teal=[.10,.48,.56];
 const fishes=(t,list)=>list.map(([n,w,y,dur,off,dir,f])=>cross(t,{n,w,y,dur,off,dir,vary:36,bob:9,bf:.7,mode:1,fog:[...teal,f]}));
 const flit=(t,x,y,w,i)=>({n:'fly',w,x:x+sin(t*.43+i)*70+sin(t*1.1+i*2)*22,y:y+cos(t*.57+i*3)*34+sin(t*1.9+i)*8,rot:sin(t*.6+i)*.45,sx:.22+.78*Math.abs(cos(t*5+i)),ph:i});
+// Felsen: Mitte x, y und Breite im Bild; jeder schwebt in eigenem Takt um seine gemalte Stelle
+const rocks=(t,list)=>list.map(([x,y,w],i)=>({n:'r'+i,w,x:x+sin(t*.31+i*2.1)*3,y:y+sin(t*(.5+.13*(i%4))+i*1.7)*(4+w*.07),rot:sin(t*(.3+.05*(i%3))+i*2.6)*.13}));
 const SPR={
+riss:['risshimmel',t=>rocks(t,[[1298.3,97.9,44.9],[1240.3,70.4,30.9],[1140.7,72.4,35.6],[1263.1,420.6,32.2],[1246.0,457.2,32.9],[1229.3,480.6,36.9],[1313.4,496.7,40.2],[1230.6,521.2,30.2],[1288.0,464.5,30.9]])],
+l_riss:['rissland',t=>rocks(t,[[723.8,134.8,41.6],[706.4,188.8,38.9],[764.7,199.2,51.0],[798.9,227.4,33.5],[794.2,267.7,34.9],[805.0,351.2,37.6],[1000.2,157.0,63.1],[928.4,237.5,40.2],[910.3,265.0,38.9],[950.5,197.2,36.2],[950.2,254.2,36.9],[976.0,206.6,33.5],[1037.7,186.8,36.2],[665.4,207.3,32.2]])],
 l_neon:['auto',t=>[cross(t,{n:'c0',w:52,y:206,dur:44,off:.5,bob:2,fog:[.72,.55,.75,.42]}),cross(t,{n:'c1',w:78,y:92,dur:33,off:.25,dir:-1,bob:3,fog:[.8,.62,.8,.2]}),cross(t,{n:'c0',w:106,y:158,dur:25,off:.35,bob:4,vary:30})]],
 l_qual:['meer',t=>[cross(t,{n:'ray',w:215,y:140,dur:52,off:.3,bob:14,bf:.4,mode:2,vary:30,fog:[...teal,.34]}),...fishes(t,[['f0',44,205,38,.1,1,.3],['f1',38,250,45,.55,-1,.28],['f3',34,110,50,.8,1,.42],['f2',52,345,31,.4,1,.12],['f1',58,415,36,.75,1,.05],['f0',30,82,57,.35,-1,.5],['f3',56,300,41,.05,-1,.14]])]],
 qual:['meer',t=>fishes(t,[['f0',46,250,55,.12,1,.36],['f1',36,330,62,.45,-1,.4],['f3',40,160,70,.75,1,.45],['f2',52,430,48,.3,1,.3]])],
@@ -193,7 +222,7 @@ in vec2 a;out vec2 uv;void main(){uv=vec2(a.x*.5+.5,.5-a.y*.5);gl_Position=vec4(
 const GLOW={mond:[.72,.86,1,.55],neon:[1,.62,.72,.66],eis:[.62,.93,1,.5],glut:[1,.36,.16,.5],kir:[1,.95,.9,.86],lolli:[1,.82,.88,1],dsch:[.55,.92,.78,.45],str:[.5,.85,1,.5],win:[1,.86,.52,.74],herb:[1,.68,.46,.55]};
 
 /* Kürzel der Welten: look.js -> Szenen */
-const KEY={mondnacht:'mond',neonstadt:'neon',eisringe:'eis',glut:'glut',unterwasser:'qual',loch:'bh',kirsch:'kir',zucker:'lolli',dschungel:'dsch',strand:'str',winter:'win',herbst:'herb'};
+const KEY={mondnacht:'mond',neonstadt:'neon',eisringe:'eis',glut:'glut',unterwasser:'qual',loch:'bh',riss:'riss',kirsch:'kir',zucker:'lolli',dschungel:'dsch',strand:'str',winter:'win',herbst:'herb'};
 const LAND={bh:'bl',mond:'mondl'},SIZE={bl:[2576,859]},NOMASK=['bh','qual'];
 const DIR='/academy/design/art/shop/bewegt/';
 const load=n=>new Promise((r,j)=>{const i=new Image();i.decoding='async';i.onload=()=>r(i);i.onerror=()=>j(Error('Bild fehlt: '+n));i.src=DIR+n.replace(/_/g,'-')+'.webp'});

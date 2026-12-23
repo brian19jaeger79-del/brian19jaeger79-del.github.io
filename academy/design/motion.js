@@ -101,7 +101,7 @@
   let wjs = null, noGL = false;
   const worldsJs = () => wjs || (wjs = new Promise((ok, no) => {
     if (!window.WebGL2RenderingContext) { noGL = true; return no("kein WebGL2"); }
-    const s = document.createElement("script"); s.src = "/academy/design/worlds.js?v=1"; s.onload = () => ok(window.ACA_WORLDS); s.onerror = () => { wjs = null; no("worlds.js"); }; document.head.appendChild(s); }));
+    const s = document.createElement("script"); s.src = "/academy/design/worlds.js?v=2"; s.onload = () => ok(window.ACA_WORLDS); s.onerror = () => { wjs = null; no("worlds.js"); }; document.head.appendChild(s); }));
 
   /* Welten mit eigener Datei (Canvas 2D, brauchen kein WebGL) */
   const OWN = { schlacht: ["/academy/design/schlacht.js?v=2", "ACA_SCHLACHT"] }, own = {};

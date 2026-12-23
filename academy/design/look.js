@@ -16,6 +16,7 @@
     unterwasser: { sky: "#6fc9d7", page: "#5aa4b3", land: "#4eafc1", hero: "#fff", text: "#052a35", em: ["#fff6c9", "#ffe58a", "#ffd9a8"], veil: "8,78,100", cloud: 0 },
     loch: { sky: "#15161f", page: "#2a2c3e", land: "#131725", hero: "#fff", text: "#fff", em: NIGHT, veil: "14,16,28", cloud: 0 },
     schlacht: { sky: "#0a111b", page: "#1d2940", land: "#0b121d", hero: "#fff", text: "#fff", em: NIGHT, veil: "8,13,22", cloud: 0 },
+    riss: { sky: "#191c3c", page: "#2c3260", land: "#21284a", hero: "#fff", text: "#fff", em: NIGHT, veil: "16,20,52", cloud: .1 },
     kirsch: { sky: "#e3c2d1", page: "#f7d3c6", land: "#dfb6bf", hero: "#3b1c3d", text: "#4a2a45", em: ["#a8315f", "#c9447a", "#93284f"], veil: "255,236,238", cloud: .6 },
     zucker: { sky: "#b1bde5", page: "#e8d1d9", land: "#f7d3db", hero: "#32235c", text: "#43305f", em: ["#a72b78", "#c93f8c", "#7c3aa8"], veil: "255,244,252", cloud: .7 },
     dschungel: { sky: "#355a4a", page: "#c6aa6c", land: "#5e6c51", hero: "#fff", text: "#1f2a16", em: ["#fff2b0", "#ffd970", "#ffe29a"], veil: "22,56,44", cloud: .12 },
