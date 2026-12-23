@@ -1,0 +1,429 @@
+<!DOCTYPE html>
+<html lang="de">
+<head><script src="/warp-in.js?v=6"></script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Comment Trainer · Lerngalaxie Academy</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght,SOFT@9..144,600;9..144,700,100&family=Nunito+Sans:opsz,wght@6..12,400;6..12,700;6..12,800;6..12,900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/academy/academy.css?v=1">
+<style>
+.paper{background:#fffdf8;border:1px solid var(--line);border-radius:18px;padding:20px 22px;font:17px/1.75 Georgia,"Times New Roman",serif;color:#1e2533;max-height:540px;overflow:auto}
+.paper .hd b{display:block;font:700 23px/1.25 var(--serif);color:var(--navy)}
+.paper .hd span{font:14px var(--f);color:var(--mut)}
+.paper p{margin:.8em 0 0}
+.brief{margin:14px 0 0;padding:14px 16px;border-radius:16px;background:#16284a;color:#fff}
+.brief b{color:#f2c58a}
+.brief dl{display:grid;grid-template-columns:auto 1fr;gap:4px 14px;margin:10px 0 0;font-size:15.5px}
+.brief dt{color:#f2c58a;font-weight:900}.brief dd{margin:0}
+.tcards{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:12px;margin-top:8px}
+.tcard{text-align:left;border:2px solid var(--line);border-radius:18px;background:#fff;padding:14px 16px;font:inherit;color:inherit;cursor:pointer}
+.tcard:hover{border-color:var(--bronze2)}
+.tcard b{display:block;color:var(--navy);font-weight:900;line-height:1.3}
+.tcard span{display:block;font-size:14.5px;color:var(--mut);margin-top:4px}
+.sent{cursor:pointer;border-radius:5px;padding:2px 1px;box-decoration-break:clone;-webkit-box-decoration-break:clone}
+.sent:hover{background:#fff3e0}
+.sent:focus-visible{outline:3px solid var(--bronze2);outline-offset:1px}
+.sent[aria-pressed=true]{background:#ffe19a}
+.checked .sent{cursor:help}
+.checked .hit{background:#bfe9d0}.checked .miss{background:#fff;box-shadow:inset 0 -3px 0 #2fa56c}.checked .wrong{background:#ffd3cd}
+.legend{display:flex;gap:8px 18px;flex-wrap:wrap;font-size:14.5px;font-weight:700;margin:10px 0}
+.legend i{display:inline-block;width:18px;height:14px;border-radius:4px;margin-right:6px;vertical-align:-2px}
+.why{min-height:3.2em}
+.qz .word{font:700 26px/1.3 var(--serif);color:var(--navy);background:#fffdf8;border:1px solid var(--line);border-radius:16px;padding:16px 18px;margin:10px 0}
+.qz .word small{display:block;font:16px/1.5 var(--f);color:var(--mut);margin-top:4px}
+.qz .ans{display:grid;gap:8px}
+.qz .ans button{border:2px solid var(--line);background:#fff;border-radius:14px;padding:12px 14px;font:700 16px/1.4 var(--f);cursor:pointer;color:var(--navy);text-align:left}
+.qz .ans button:hover:enabled{border-color:var(--bronze2)}
+.qz .ans button:disabled{cursor:default;opacity:1}
+.qz .ans button.r{border-color:#2fa56c;background:#e7f6ee}.qz .ans button.w{border-color:#e07a6d;background:#ffeceb}
+.qz .stat{display:flex;gap:14px;flex-wrap:wrap;font-weight:900;color:var(--navy)}
+.gl{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:10px}
+.gl div{background:#fff;border:1px solid var(--line);border-radius:14px;padding:10px 14px}
+.gl b{color:var(--navy)}.gl em{color:#5a6a85}
+.layout{white-space:pre-line;background:#fffdf8;border:1px solid var(--line);border-radius:14px;padding:12px 16px;font-size:16px}
+.claim{margin:16px 0 0!important;padding:12px 16px;border-left:5px solid var(--bronze2);background:#fff5e4;border-radius:0 14px 14px 0;font-weight:700}
+.arg{background:#fff;border:2px solid var(--line);border-radius:16px;padding:12px 14px;margin:10px 0}
+.arg p{margin:0 0 8px}
+.arg .chips{margin:0}
+.arg .y{margin:8px 0 0;font-size:15.5px;color:#3a4863}
+.arg.r{border-color:#2fa56c;background:#f1faf5}.arg.w{border-color:#e07a6d;background:#fff5f4}
+.arg .chip:disabled{opacity:.75;cursor:default}
+.peel{display:grid;gap:10px;margin:12px 0}
+.peel label,.plan label{display:block;font-weight:900;color:var(--navy);font-size:15.5px}
+.peel label i,.plan label i{font-style:normal;font-weight:600;color:var(--mut)}
+.peel textarea{min-height:74px;margin-top:4px}
+.P{border-left:6px solid #2f6fdb!important}.V{border-left:6px solid #d98b0b!important}.X{border-left:6px solid #21915b!important}.L{border-left:6px solid #8a5bd1!important}
+.model span{display:block;background:#fff;border:1px solid var(--line);border-radius:12px;padding:9px 13px;margin:7px 0}
+.model b{color:var(--navy)}
+.plan{display:grid;gap:12px;margin-top:12px}
+.plan input{margin-top:4px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.write{display:grid;grid-template-columns:minmax(0,290px) minmax(0,1fr);gap:18px;align-items:start}
+.side{position:sticky;top:12px;background:#fffdf8;border:1px solid var(--line);border-radius:18px;padding:14px 16px;font-size:15.5px;line-height:1.45;max-height:calc(100vh - 24px);overflow:auto}
+.side h3{margin:0 0 6px}.side ul{margin:4px 0 10px;padding-left:18px}.side b{color:var(--navy)}
+.note{font-size:15px;margin:8px 0 0;min-height:1.5em}
+@media(max-width:900px){.write{grid-template-columns:minmax(0,220px) minmax(0,1fr);gap:14px}}
+@media(max-width:700px){.write,.two{grid-template-columns:1fr}.side{position:static;max-height:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top"><a class="back" href="/academy/#abi" id="backLink">← Lerngalaxie Academy</a><span class="pill" id="left"></span></div>
+  <h1>💬 Comment <em>Trainer</em></h1>
+  <p class="lede">Eine Aussage, deine Meinung, fünf gute Argumente. Hier übst du Schritt für Schritt, wie du im Abi einen überzeugenden Kommentar schreibst.</p>
+
+  <section class="box" id="srcBox">
+    <h2>1 · Choose your statement</h2>
+    <div class="chips" id="srcTabs">
+      <button class="chip" type="button" data-m="set" aria-pressed="true">📰 Fertige Übungen</button>
+      <button class="chip" type="button" data-m="gen" aria-pressed="false">✨ Neuen Text erstellen</button>
+      <button class="chip" type="button" data-m="own" aria-pressed="false">📋 Text aus dem Unterricht</button>
+    </div>
+    <div id="mSet"><label class="lab">Schwerpunkt</label><div class="chips" id="prof"></div><div class="tcards" id="setList" style="margin-top:14px"></div></div>
+    <div id="mGen" hidden>
+      <label class="lab">Schwerpunkt</label><div class="chips" id="prof2"></div>
+      <label class="lab" for="topic">Thema</label>
+      <input type="text" id="topic" maxlength="140" placeholder="z. B. Self-driving cars">
+      <div class="chips" id="ideas" style="margin-top:8px"></div>
+      <label class="lab">Kurs</label><div class="chips" id="course"></div>
+      <div class="row" style="margin-top:16px"><button class="btn gold" id="gen" type="button">✨ Text erstellen</button><span class="muted small">kostet 1 Rückmeldung · ca. 30 Sekunden</span></div>
+    </div>
+    <div id="mOwn" hidden>
+      <label class="lab" for="ownClaim">Aussage, die du kommentieren sollst</label>
+      <textarea id="ownClaim" style="min-height:80px" placeholder="z. B. “Social media does more harm than good.”"></textarea>
+      <label class="lab" for="ownTitle">Titel und Quelle (optional)</label>
+      <input type="text" id="ownTitle" maxlength="200">
+      <label class="lab" for="ownText">Text (optional)</label>
+      <textarea id="ownText" style="min-height:180px" placeholder="Text hier einfügen (Absätze mit Leerzeile trennen)"></textarea>
+      <label class="lab">Kurs</label><div class="chips" id="course2"></div>
+      <div class="row" style="margin-top:14px"><button class="btn" id="useOwn" type="button">Übernehmen</button></div>
+    </div>
+    <div id="srcMsg" role="status"></div>
+  </section>
+
+  <section id="main" hidden>
+    <div class="box">
+      <div class="row" style="justify-content:space-between"><h2 style="margin:0">📄 Your task</h2><div class="row"><button class="btn ghost" id="toggleText" type="button" style="padding:8px 14px">Text ein-/ausklappen</button><button class="btn ghost" id="changeText" type="button" style="padding:8px 14px">Andere Aussage</button></div></div>
+      <div class="brief" id="brief" lang="en"></div>
+      <div id="paperWrap" style="margin-top:12px"><div class="paper" id="paper" lang="en"></div></div>
+    </div>
+    <div class="box"><h2>2 · Training stations</h2>
+      <p class="muted" style="margin-top:0">Am besten der Reihe nach. Du kannst aber auch direkt springen.</p>
+      <div class="grid2" id="stations"></div></div>
+    <section class="box" id="stage" hidden></section>
+  </section>
+</div>
+
+<script src="/lib/tools-config.js"></script>
+<script src="/lib/lw-kit.js"></script>
+<script src="/academy/academy.js?v=2"></script>
+<script src="/academy/vocab-help.js?v=2"></script>
+<script src="/academy/comment/sets.js?v=1"></script>
+<script>
+{
+const $ = (id) => document.getElementById(id), esc = ACA.esc, SETS = window.CM_SETS;
+const paintLeft = () => { $("left").textContent = "🤖 Heute noch " + ACA.left("feedback") + " Rückmeldungen"; };
+paintLeft(); setInterval(paintLeft, 4000);
+if (/[?&]lg\b/.test(location.search)) { $("backLink").href = "/#englisch"; $("backLink").textContent = "← Mr. Jaeger's Lerngalaxie"; }
+
+/* ---------- Auswahl ----------
+   Schwerpunkt: GI-Klassen sehen zuerst Technik-Themen, GG-Klassen Gestaltungs-Themen (aus dem Klassen-Link) */
+const klasse = (() => { try { return localStorage.getItem("aca-klasse") || ""; } catch (e) { return ""; } })();
+const G = Object.assign({ prof: /^gi/i.test(klasse) ? "GI" : /^gg/i.test(klasse) ? "GG" : "all", course: "GK" }, LW.load("aca-cm-form", {}));
+const PROF = [["all", "Alle"], ["GI", "⚙️ Ingenieurwissenschaften"], ["GG", "🎨 Gestaltungstechnik"]];
+const IDEAS = { GI: ["Self-driving cars", "Nuclear energy", "Wind turbines", "AI at school", "Robots in care homes", "Planned obsolescence", "Geoengineering", "Electric cars"],
+  GG: ["Graffiti in the city", "Street art", "Fast fashion", "Art lessons at school", "Colour and advertising", "Museums and entrance fees", "Green buildings", "Logos and brands"] };
+const COURSE = [["GK", "Grundkurs"], ["LK", "Leistungskurs"]];
+function chips(ids, opts, k, after) {
+  const draw = () => ids.forEach((id) => { $(id).innerHTML = opts.map(([v, t]) => `<button class="chip" type="button" data-v="${v}" aria-pressed="${G[k] === v}">${t}</button>`).join(""); });
+  ids.forEach((id) => { $(id).onclick = (e) => { const b = e.target.closest(".chip"); if (!b) return; G[k] = b.dataset.v; LW.save("aca-cm-form", G); LW.sfx.tap(); draw(); if (after) after(); }; });
+  draw(); if (after) after();
+}
+const ideas = () => G.prof === "all" ? IDEAS.GI.slice(0, 4).concat(IDEAS.GG.slice(0, 4)) : IDEAS[G.prof];
+chips(["prof", "prof2"], PROF, "prof", () => {
+  $("setList").innerHTML = SETS.filter((x) => G.prof === "all" || x.p === G.prof).map((x) => `<button class="tcard" type="button" data-id="${x.id}"><b>${x.icon} ${esc(x.topic)}</b><span lang="en">“${esc(x.claim)}”</span><span>${x.lv === "LK" ? "Leistungskurs" : "Grundkurs"} · ${x.p === "GI" ? "Ingenieurwissenschaften" : "Gestaltungstechnik"}</span></button>`).join("");
+  $("ideas").innerHTML = ideas().map((t) => `<button class="chip" type="button" lang="en">${t}</button>`).join("");
+});
+chips(["course", "course2"], COURSE, "course");
+$("ideas").onclick = (e) => { const b = e.target.closest(".chip"); if (b) { $("topic").value = b.textContent; LW.sfx.tap(); } };
+$("srcTabs").onclick = (e) => { const b = e.target.closest(".chip"); if (!b) return; $("srcTabs").querySelectorAll(".chip").forEach((c) => c.setAttribute("aria-pressed", c === b)); [["mSet", "set"], ["mGen", "gen"], ["mOwn", "own"]].forEach(([i, k]) => { $(i).hidden = b.dataset.m !== k; }); };
+$("setList").onclick = (e) => { const b = e.target.closest(".tcard"); if (!b) return; LW.sfx.jingle(); setText(SETS.find((y) => y.id === b.dataset.id)); };
+
+const loader = (t) => `<div class="loader"><div class="orb"></div><div><b>${t}</b><br><span class="muted small">ca. 20–40 Sekunden</span></div></div>`;
+const ARGS_RULE = 'Give exactly 8 arguments, one clear English sentence each (B2): 3 that support the statement (k="p"), 3 that contradict it (k="c") and 2 that are no useful arguments (k="w": off-topic detail, pure taste or sweeping generalisation). "y" = short reason in German (max 15 words). Never invent statistics or studies.';
+const ARGS_JSON = '"args":[{"t":"argument","k":"p|c|w","y":"Begründung"}]';
+const readArgs = (j) => { const a = (Array.isArray(j.args) ? j.args : []).filter((x) => x && x.t && /^[pcw]$/.test(x.k)).map((x) => [String(x.t), x.k, String(x.y || "")]);
+  if (a.filter((x) => x[1] === "p").length < 2 || a.filter((x) => x[1] === "c").length < 2) throw new Error("Die Argumente sind unvollständig zurückgekommen. Bitte versuch es noch einmal."); return a; };
+$("gen").onclick = async () => {
+  const topic = $("topic").value.trim() || LW.pick(ideas()), lk = G.course === "LK";
+  $("srcMsg").innerHTML = loader("Dein Übungstext wird geschrieben …"); $("gen").disabled = true;
+  try {
+    const j = await ACA.ai("COMMENT_GEN You are an experienced materials writer for English at a German Berufskolleg / gymnasiale Oberstufe (" + (lk ? "Leistungskurs, C1" : "Grundkurs, B2") + "). " +
+      (G.prof === "GI" ? "The students specialise in engineering. " : G.prof === "GG" ? "The students specialise in art, design and marketing. " : "") +
+      "Write ONE ORIGINAL opinion piece in English (" + (lk ? "about 230" : "about 170") + " words, 3 paragraphs, never copy existing articles) about the topic. The author is fictional and has a clear, debatable opinion that reasonable people can agree or disagree with. No insults, no real persons, no invented statistics or studies. " +
+      "The last paragraph contains the central statement word for word. Students will comment on this statement. " + ARGS_RULE +
+      ' Answer ONLY with JSON: {"title":"headline","by":"fictional author","text":["paragraph 1","paragraph 2","paragraph 3"],"claim":"the statement, one sentence",' + ARGS_JSON + "}", "Topic: " + topic, 3500);
+    if (!j.claim || !Array.isArray(j.text) || !j.text.length) throw new Error("Der Text ist unvollständig zurückgekommen. Bitte versuch es noch einmal.");
+    setText({ id: "gen", icon: "✨", lv: G.course, p: G.prof, topic, title: j.title || topic, by: j.by || "", text: j.text.map(String), claim: String(j.claim).replace(/^[“"]|[”"]$/g, ""), args: readArgs(j) });
+    $("srcMsg").innerHTML = ""; LW.sfx.jingle();
+  } catch (e) { $("srcMsg").innerHTML = '<div class="err">⚠️ ' + esc(e.message) + "</div>"; LW.sfx.bad(); }
+  finally { $("gen").disabled = false; paintLeft(); }
+};
+$("useOwn").onclick = () => {
+  const claim = $("ownClaim").value.replace(/\s+/g, " ").trim().replace(/^[“"„]|[”"“]$/g, "");
+  if (ACA.words(claim) < 4) { $("srcMsg").innerHTML = '<div class="warn">Trag bitte die Aussage ein, zu der du einen Kommentar schreiben sollst.</div>'; return; }
+  setText({ id: "own", icon: "📋", lv: G.course, p: G.prof, topic: "", title: $("ownTitle").value.trim(), by: "", text: $("ownText").value.replace(/\r/g, "").split(/\n\s*\n/).map((x) => x.trim()).filter(Boolean), claim, args: null });
+  $("srcMsg").innerHTML = "";
+};
+
+let T = LW.load("aca-cm-text", null), DONE = LW.load("aca-cm-done", {});
+const PLAN0 = { st: "", hook: "", f: ["", "", ""], a: ["", ""], end: "" };
+let PL = Object.assign({}, PLAN0, LW.load("aca-cm-plan", {}));
+const savePlan = () => LW.save("aca-cm-plan", PL);
+const task = () => `Comment on the following statement: <b>“${esc(T.claim)}”</b>`;
+const taskPlain = () => "Comment on the following statement: “" + T.claim + "”";
+const material = () => "STATEMENT: " + T.claim + (T.text.length ? "\n\nTEXT the statement comes from: " + T.title + "\n" + T.text.join("\n\n").slice(0, 7000) : "");
+function setText(t) { T = t; LW.save("aca-cm-text", t); $("stage").hidden = true; show(); scrollTo({ top: 0, behavior: "smooth" }); }
+function show() {
+  $("srcBox").hidden = !!T; $("main").hidden = !T; if (!T) return;
+  $("paperWrap").hidden = $("toggleText").hidden = !T.text.length;
+  $("paper").innerHTML = (T.title ? `<div class="hd"><b>${esc(T.title)}</b><span>${T.by ? "by " + esc(T.by) + " · " : ""}${T.id === "own" ? "" : T.id === "gen" ? "von der KI geschriebener Übungstext" : "Übungstext der Academy"}</span></div>` : "") + T.text.map((p) => `<p>${esc(p)}</p>`).join("");
+  $("brief").innerHTML = "<b>Task:</b> Comment on the following statement:<br><span style='font:700 21px/1.4 var(--serif)'>“" + esc(T.claim) + "”</span>";
+  drawStations();
+}
+const DRAFTS = ["intro", "peel", "counter", "end", "full"];
+$("changeText").onclick = () => { if (!confirm("Eine andere Aussage wählen? Dein Bauplan und deine Entwürfe zu dieser Aussage werden gelöscht.")) return;
+  try { DRAFTS.forEach((k) => localStorage.removeItem("aca-draft-cm-" + k)); localStorage.removeItem("aca-cm-peel"); } catch (e) {}
+  PL = JSON.parse(JSON.stringify(PLAN0)); savePlan(); T = null; LW.save("aca-cm-text", null); $("stage").innerHTML = ""; show(); scrollTo({ top: 0, behavior: "smooth" }); };
+$("toggleText").onclick = () => { $("paperWrap").hidden = !$("paperWrap").hidden; };
+
+/* ---------- Stationen ---------- */
+const ST = [
+  { id: "tools", icon: "🧰", t: "Toolbox", s: "Aufbau, Regeln, PEEL und Formulierungen", tint: "#e6efff" },
+  { id: "sort", icon: "⚖️", t: "For or Against?", s: "Argumente zuordnen und schwache erkennen", tint: "#fff2c9" },
+  { id: "puzzle", icon: "🧩", t: "PEEL Puzzle", s: "Absätze in die richtige Reihenfolge bringen", tint: "#ffe3e0" },
+  { id: "intro", icon: "🚪", t: "Introduction", s: "Zum Thema hinführen und Meinung nennen", tint: "#dff5e8" },
+  { id: "peel", icon: "🧱", t: "Argument Builder", s: "Ein Argument als PEEL-Absatz ausbauen", tint: "#ece4ff" },
+  { id: "counter", icon: "🛡️", t: "Counter & Refute", s: "Ein Gegenargument nennen und entkräften", tint: "#ffe9d6" },
+  { id: "end", icon: "🏁", t: "Conclusion", s: "Ein Fazit ohne neue Argumente", tint: "#e0f4f7" },
+  { id: "full", icon: "📝", t: "Full Comment", s: "Bauplan und ganzer Kommentar mit Notenpunkte-Einschätzung", tint: "#ffeec2" },
+];
+function drawStations() { $("stations").innerHTML = ST.map((s) => `<button class="station" type="button" data-id="${s.id}" style="--t:${s.tint}">${DONE[s.id] ? '<span class="done">✔ geschafft</span>' : ""}<big>${s.icon}</big><b>${s.t}</b><span>${s.s}</span></button>`).join(""); }
+$("stations").onclick = (e) => { const b = e.target.closest(".station"); if (!b) return; LW.sfx.pop(); openStation(b.dataset.id); };
+const done = (id) => { DONE[id] = 1; LW.save("aca-cm-done", DONE); drawStations(); };
+
+const PHR = {
+  intro: ["Nowadays, … is a topic that is widely discussed.", "The question whether … has become more and more important.", "The author claims that …", "The statement suggests that …"],
+  opinion: ["In my opinion, …", "I am convinced that …", "I strongly agree with this statement because …", "I only partly agree with this view.", "I do not share this opinion."],
+  add: ["Firstly, …", "Another important argument is that …", "In addition, …", "What is even more important is that …", "The most convincing argument is that …"],
+  evid: ["For example, …", "For instance, …", "A good example of this is …", "As the author points out, …", "This can be seen in …"],
+  expl: ["This shows that …", "This means that …", "As a result, …", "The reason for this is that …"],
+  link: ["Therefore, …", "For this reason, …", "Consequently, …", "This clearly supports the view that …"],
+  counter: ["Admittedly, …", "Critics may argue that …", "It is often claimed that …", "On the one hand, …"],
+  refute: ["However, …", "Nevertheless, …", "This argument ignores the fact that …", "On the other hand, …", "Although this may be true in some cases, …"],
+  end: ["To sum up, …", "All in all, …", "Having considered both sides, I still believe that …", "In conclusion, it can be said that …"],
+};
+const PEEL = [["P", "Point", "Dein Argument in einem Satz"], ["E", "Evidence", "Beleg: Beispiel, Tatsache oder Stelle aus dem Text"], ["E", "Explanation", "Erklären, warum der Beleg dein Argument stützt"], ["L", "Link", "Zurück zur Aussage und zu deiner Meinung"]];
+const CLS = ["P", "V", "X", "L"];
+const model = (p) => `<div class="model" lang="en">${p.map((t, i) => `<span class="${CLS[i]}"><b>${PEEL[i][1]}:</b> ${esc(t)}</span>`).join("")}</div>`;
+
+/* Regeln für die KI: Kommentar statt Analyse */
+const NOANALYSIS = "IMPORTANT: This is a COMMENT (argumentative writing), NOT a text analysis. Ignore the house rules about analyses (thesis on the author's intention, line references, no first person). For comments this teacher wants: " +
+  "a short introduction that leads to the topic, takes up the statement and gives the student's own opinion; then arguments, usually three for the student's opinion and two against it; then a conclusion. " +
+  "Every argument is one PEEL paragraph (Point – Evidence – Explanation – Link). In a comment, Evidence means a concrete example, a fact, general knowledge or a point from the text; do NOT demand statistics, and point out figures or studies that look invented. " +
+  "The order is flexible, but the last arguments before the conclusion must support the student's own opinion. Counter-arguments are presented fairly and then refuted or put into perspective. " +
+  "First person is allowed (In my opinion, I am convinced that). The student should avoid addressing the reader with 'you' and should avoid contractions (don't, it's): mention this kindly if it happens, it is a minor point. " +
+  "Never judge WHICH opinion the student has, only how well it is argued. ";
+const STANCE = [["agree", "👍 I agree"], ["partly", "🤝 I partly agree"], ["disagree", "👎 I disagree"]];
+const stanceText = () => ({ agree: "The student AGREES with the statement.", partly: "The student PARTLY agrees with the statement.", disagree: "The student DISAGREES with the statement." }[PL.st] || "");
+function stance(el, cb) {
+  const draw = () => { el.innerHTML = `<label class="lab" style="margin-top:0">Deine Meinung zur Aussage</label><div class="chips">${STANCE.map(([v, t]) => `<button class="chip" type="button" data-v="${v}" aria-pressed="${PL.st === v}">${t}</button>`).join("")}</div>`; };
+  el.onclick = (e) => { const b = e.target.closest(".chip"); if (!b) return; PL.st = b.dataset.v; savePlan(); LW.sfx.tap(); draw(); if (cb) cb(); }; draw();
+}
+/* Hinweis unter dem Textfeld: „you“ und Kurzformen (Zitate zählen nicht) */
+function styleNote(host) {
+  const ta = host.querySelector(".w-txt"), n = document.createElement("div"); n.className = "note"; n.setAttribute("role", "status"); host.querySelector(".counter").after(n);
+  const paint = () => { const t = ta.value.replace(/[“"„][^”"“]*[”"“]/g, " ");
+    const you = t.match(/\b(you|your|yours|yourself)\b/gi) || [], sh = t.match(/\b[a-z]+n['’]t\b|\b(?:I|you|he|she|it|we|they|that|there|what|who|let)['’](?:s|re|ve|ll|d|m)\b/gi) || [], u = (a) => esc([...new Set(a.map((x) => x.toLowerCase()))].join(", ")), o = [];
+    if (you.length) o.push(`<b>${u(you)}</b>: Sprich die Leserschaft lieber nicht direkt an. Besser: <i>people, everyone, one</i>.`);
+    if (sh.length) o.push(`<b>${u(sh)}</b>: Schreib Kurzformen aus, zum Beispiel <i>do not, it is</i>.`);
+    n.innerHTML = o.length ? "✏️ " + o.join("<br>✏️ ") : ""; };
+  const base = ta.oninput; ta.oninput = () => { base(); paint(); }; paint(); /* auch bei Einfügen per Knopf */
+}
+const write = (el, c) => { const w = ACA.writer(el, Object.assign({ pronounCheck: false, task: task(), taskPlain: taskPlain() }, c, { role: NOANALYSIS + c.role })); styleNote(el); return w; };
+const side = (k) => T.args ? T.args.filter((x) => x[1] === k) : [];
+
+function openStation(id) {
+  const st = $("stage"); st.hidden = false; const s = ST.find((x) => x.id === id);
+  st.innerHTML = `<div class="row" style="justify-content:space-between"><h2 style="margin:0">${s.icon} ${s.t}</h2><button class="btn ghost" id="closeSt" type="button" style="padding:8px 14px">✕ schließen</button></div><div id="stBody" style="margin-top:10px"></div>`;
+  $("closeSt").onclick = () => { st.hidden = true; $("stations").scrollIntoView({ behavior: "smooth" }); };
+  ({ tools, sort, puzzle, intro, peel, counter, end, full })[id]($("stBody"));
+  st.scrollIntoView({ behavior: "smooth", block: "start" });
+}
+
+function tools(body) {
+  const ph = (t, l) => `<p class="small muted" style="margin:12px 0 0">${t}</p><div class="phrases" lang="en">${l.map((p) => `<button type="button">${esc(p)}</button>`).join("")}</div>`;
+  const m = T.peel ? T : SETS.find((x) => x.p === T.p) || SETS[0];
+  body.innerHTML = `<h3>🏗️ Aufbau</h3><div class="gl">
+<div><b>1. Introduction</b><br>Zum Thema hinführen, die Aussage aufgreifen und die eigene Meinung klar nennen.</div>
+<div><b>2. Zwei Gegenargumente</b><br>Fair nennen und dann entkräften: <i>Admittedly … However …</i></div>
+<div><b>3. Drei Argumente für deine Meinung</b><br>Jedes in einem eigenen PEEL-Absatz, das stärkste am Schluss.</div>
+<div><b>4. Conclusion</b><br>Das Wichtigste zusammenfassen und die Meinung bekräftigen. Keine neuen Argumente.</div></div>
+<p class="muted small">Die Reihenfolge ist nicht streng festgelegt. Wichtig ist: Direkt vor dem Fazit stehen Argumente, die für deine Meinung sprechen.</p>
+<h3>🧱 So sieht ein PEEL-Absatz aus</h3><p class="small muted" style="margin:0">Zur Aussage: <span lang="en">“${esc(m.claim)}”</span></p>${model(m.peel)}
+<h3>📏 Regeln</h3><ul><li><b>Jedes Argument belegen:</b> mit einem Beispiel, einer Tatsache oder einer Stelle aus dem Text. Erfinde keine Zahlen oder Studien.</li>
+<li><b>„I“ ist erlaubt:</b> Anders als in der Analyse geht es hier um deine Meinung. <i>In my opinion</i> und <i>I am convinced that</i> passen gut. Beginne aber nicht jeden Satz so.</li>
+<li><b>Kein „you“ und keine Kurzformen:</b> <i>people should not</i> statt <i>you shouldn’t</i>.</li>
+<li><b>Die Aussage genau lesen:</b> Wörter wie <i>never, only, every, nothing but</i> sind oft der beste Ansatzpunkt für Kritik.</li></ul>
+<h3>💬 Formulierungen (antippen = kopieren)</h3>` + ph("Einleitung", PHR.intro) + ph("Eigene Meinung", PHR.opinion) + ph("Point: Argumente einleiten", PHR.add) + ph("Evidence: belegen", PHR.evid) + ph("Explanation: erklären", PHR.expl) + ph("Link: zurück zur Aussage", PHR.link) + ph("Gegenargument nennen", PHR.counter) + ph("Gegenargument entkräften", PHR.refute) + ph("Fazit", PHR.end);
+  body.querySelectorAll(".phrases button").forEach((b) => b.onclick = async () => { const t = b.textContent; try { await navigator.clipboard.writeText(t); b.textContent = "✅ kopiert"; setTimeout(() => { b.textContent = t; }, 1200); } catch (e) {} });
+  done("tools");
+}
+
+/* ---------- For or Against? (ohne KI; Auflösung erst am Ende) ---------- */
+function sort(body) {
+  if (!T.args) {
+    body.innerHTML = '<p>Zu deiner eigenen Aussage stellt die KI erst passende Argumente zusammen.</p><div class="row"><button class="btn gold" id="mk" type="button">🤖 Argumente vorbereiten</button><span class="muted small">kostet 1 Rückmeldung</span></div><div id="mkMsg" role="status"></div>';
+    $("mk").onclick = async () => { const own = T; $("mk").disabled = true; $("mkMsg").innerHTML = loader("Die Argumente werden gesammelt …");
+      try { const j = await ACA.ai("COMMENT_ARGS You prepare an exercise on argumentative writing for upper-secondary students in Germany. Present both sides fairly. " + ARGS_RULE + " Answer ONLY with JSON: {" + ARGS_JSON + "}", material(), 2000);
+        own.args = readArgs(j); if (T === own) { LW.save("aca-cm-text", T); if ($("mk")) sort(body); }
+      } catch (e) { if ($("mk")) { $("mkMsg").innerHTML = '<div class="err">⚠️ ' + esc(e.message) + "</div>"; $("mk").disabled = false; } } finally { paintLeft(); } };
+    return;
+  }
+  const L = LW.shuffle(T.args), pick = L.map(() => ""), K = [["p", "👍 supports it"], ["c", "👎 contradicts it"], ["w", "🚫 weak argument"]];
+  body.innerHTML = `<p style="margin-top:0">Was macht der Satz mit der Aussage: Stützt er sie, widerspricht er ihr, oder ist er gar kein brauchbares Argument?</p><p class="claim" lang="en">“${esc(T.claim)}”</p>` +
+    L.map((x, i) => `<div class="arg" data-i="${i}"><p lang="en">${esc(x[0])}</p><div class="chips" role="group" aria-label="Zuordnung">${K.map(([v, t]) => `<button class="chip" type="button" data-v="${v}" aria-pressed="false">${t}</button>`).join("")}</div></div>`).join("") +
+    '<div class="row" style="margin-top:12px"><button class="btn gold" id="soGo" type="button">Zuordnung prüfen</button></div><div id="soOut" role="status"></div>';
+  let checked = false;
+  body.onclick = (e) => { const b = e.target.closest(".arg .chip"); if (!b || checked) return; const c = b.closest(".arg"); pick[+c.dataset.i] = b.dataset.v; c.querySelectorAll(".chip").forEach((x) => x.setAttribute("aria-pressed", x === b)); LW.sfx.tap(); };
+  $("soGo").onclick = () => {
+    if (checked) return sort(body);
+    const open = pick.filter((x) => !x).length; if (open) { $("soOut").innerHTML = `<div class="warn">${open === 1 ? "Ein Satz ist" : open + " Sätze sind"} noch nicht zugeordnet.</div>`; return; }
+    checked = true; let ok = 0;
+    body.querySelectorAll(".arg").forEach((c, i) => { const r = pick[i] === L[i][1]; if (r) ok++; c.classList.add(r ? "r" : "w"); c.querySelectorAll(".chip").forEach((b) => { b.disabled = true; });
+      c.insertAdjacentHTML("beforeend", `<p class="y"><b>${r ? "✔ Richtig." : "Richtig wäre: " + K.find((k) => k[0] === L[i][1])[1].replace(/^\S+ /, "") + "."}</b> ${esc(L[i][2])}</p>`); });
+    const good = ok / L.length >= .7; $("soOut").innerHTML = `<div class="${good ? "ok" : "tip"}"><b>${ok} von ${L.length} richtig.</b> ${good ? "Die Argumente kannst du später für deinen Bauplan nutzen." : "Lies dir die Begründungen durch und probiere es noch einmal."}</div>`;
+    $("soGo").textContent = "Noch einmal"; good ? LW.sfx.fanfare() : LW.sfx.good(); if (good) done("sort");
+  };
+}
+
+/* ---------- PEEL Puzzle (ohne KI, unbegrenzt) ---------- */
+function puzzle(body) {
+  const rest = LW.shuffle(SETS.filter((x) => x.id !== T.id)), same = (x) => (T.p === "GI" || T.p === "GG") && x.p === T.p;
+  const Q = (T.peel ? [T] : []).concat(rest.filter(same), rest.filter((x) => !same(x))); let n = 0, right = 0;
+  const next = () => {
+    const x = Q[n % Q.length], L = LW.shuffle([0, 1, 2, 3]); n++;
+    body.innerHTML = `<p style="margin-top:0">Ein Absatz, vier Sätze, alles durcheinander. Welcher Satz ist Point, Evidence, Explanation und Link?</p><p class="claim" lang="en">“${esc(x.claim)}”</p>` +
+      L.map((k) => `<div class="arg" data-k="${k}"><p lang="en">${esc(x.peel[k])}</p><div class="chips">${PEEL.map((p, i) => `<button class="chip" type="button" data-v="${i}" aria-pressed="false">${p[1]}</button>`).join("")}</div></div>`).join("") +
+      `<div class="row" style="margin-top:12px"><button class="btn gold" id="puGo" type="button">Prüfen</button><span class="muted small">✅ ${right} ${right === 1 ? "Absatz" : "Absätze"} richtig</span></div><div id="puOut" role="status"></div>`;
+    const cards = [...body.querySelectorAll(".arg")]; let over = false;
+    body.onclick = (e) => { const b = e.target.closest(".arg .chip"); if (!b || over) return; const c = b.closest(".arg");
+      cards.forEach((o) => { if (o !== c && o.dataset.p === b.dataset.v) { delete o.dataset.p; o.querySelectorAll(".chip").forEach((z) => z.setAttribute("aria-pressed", "false")); } }); /* jede Rolle nur einmal */
+      c.dataset.p = b.dataset.v; c.querySelectorAll(".chip").forEach((z) => z.setAttribute("aria-pressed", z === b)); LW.sfx.tap(); };
+    $("puGo").onclick = () => {
+      if (over) return next();
+      if (cards.some((c) => c.dataset.p == null)) { $("puOut").innerHTML = '<div class="warn">Gib zuerst jedem Satz eine Rolle.</div>'; return; }
+      over = true; let ok = 0; cards.forEach((c) => { const r = c.dataset.p === c.dataset.k; if (r) ok++; c.classList.add(r ? "r" : "w"); c.querySelectorAll(".chip").forEach((b) => { b.disabled = true; }); });
+      if (ok === 4) { right++; LW.sfx.fanfare(); } else LW.sfx.bad(); if (right >= 3) done("puzzle");
+      $("puOut").innerHTML = `<div class="${ok === 4 ? "ok" : "tip"}"><b>${ok === 4 ? "Genau so!" : ok + " von 4 richtig."}</b> So liest sich der Absatz in der richtigen Reihenfolge:</div>${model(x.peel)}`; $("puGo").textContent = "Nächster Absatz";
+    };
+  };
+  next();
+}
+
+/* ---------- Schreibstationen ---------- */
+function intro(body) {
+  body.innerHTML = '<div id="stn"></div><div id="w" style="margin-top:12px"></div>'; stance($("stn"));
+  write($("w"), { key: "cm-intro", minWords: 45, hint: "<ol><li>Führe mit ein oder zwei Sätzen zum Thema hin: Warum wird gerade darüber gesprochen?</li><li>Greif die Aussage mit eigenen Worten auf.</li><li>Sag klar, was du davon hältst.</li><li>Argumente kommen erst im Hauptteil.</li></ol>",
+    phrases: PHR.intro.concat(PHR.opinion), placeholder: "Nowadays, …", role: "The student writes ONLY the introduction of the comment (about 3–5 sentences).",
+    criteria: ["Lead-in: leads to the topic in an interesting and relevant way", "Statement: takes up the statement in own words", "Opinion: own opinion is clear", "Focus: short, no full arguments yet", "Language accuracy and style"],
+    model: "a natural model introduction of 3 sentences with the same opinion as the student", context: () => material() + "\n\n" + stanceText(), onDone: () => done("intro") });
+}
+function argPick(el, list, cb) {
+  if (!list.length) { el.innerHTML = T.args ? "" : '<p class="muted small">Tipp: In der Station „For or Against?“ kannst du dir Argumente zu deiner Aussage sammeln lassen.</p>'; return; }
+  el.innerHTML = `<label class="lab">Argument wählen oder ein eigenes nehmen</label><div class="tcards">${list.map((x, i) => `<button class="tcard" type="button" data-i="${i}" lang="en" style="padding:10px 14px">${esc(x[0])}</button>`).join("")}</div>`;
+  el.onclick = (e) => { const b = e.target.closest(".tcard"); if (!b) return; el.querySelectorAll(".tcard").forEach((x) => { x.style.borderColor = x === b ? "var(--bronze)" : ""; }); LW.sfx.tap(); cb(list[+b.dataset.i][0]); };
+}
+const forMe = () => PL.st === "agree" ? side("p") : PL.st === "disagree" ? side("c") : PL.st ? side("p").concat(side("c")) : [];
+const againstMe = () => PL.st === "agree" ? side("c") : PL.st === "disagree" ? side("p") : PL.st ? side("c").concat(side("p")) : [];
+function peel(body) {
+  const D = Object.assign({ v: ["", "", "", ""] }, LW.load("aca-cm-peel", {}));
+  const PH = ["Firstly, …", "For example, …", "This shows that …", "Therefore, …"];
+  body.innerHTML = `<div id="stn"></div><div id="ap"></div><div class="peel">${PEEL.map((p, i) => `<div><label for="pe${i}">${p[0]} · ${p[1]} <i>${p[2]}</i></label><textarea id="pe${i}" class="${CLS[i]}" lang="en" placeholder="${PH[i]}">${esc(D.v[i])}</textarea></div>`).join("")}</div>
+<div class="row"><button class="btn" id="peGo" type="button">⬇️ Zu einem Absatz zusammenfügen</button><span class="small" id="peMsg" role="status"></span></div><div id="w" style="margin-top:16px"></div>`;
+  const pickd = () => argPick($("ap"), forMe(), (t) => { const f = $("pe0"); if (f.value.trim() && f.value.trim() !== D.auto && !confirm("Deinen Point durch dieses Argument ersetzen?")) return; f.value = D.auto = t; save(); f.focus({ preventScroll: true }); });
+  const save = () => { D.v = [0, 1, 2, 3].map((i) => $("pe" + i).value); LW.save("aca-cm-peel", D); };
+  [0, 1, 2, 3].forEach((i) => { $("pe" + i).oninput = save; });
+  stance($("stn"), pickd); pickd();
+  const w = write($("w"), { key: "cm-peel", minWords: 60, phrases: PHR.add.concat(PHR.evid, PHR.expl, PHR.link), checklist: ["Point: ein klares Argument, nicht mehrere", "Evidence: ein konkretes Beispiel oder eine Tatsache", "Explanation: sagt, warum das Beispiel das Argument stützt", "Link: führt zurück zur Aussage oder zu deiner Meinung"],
+    role: "The student writes ONE argument that supports the student's own opinion, as ONE PEEL paragraph. Check each of the four PEEL parts separately and say clearly which part is missing or weak.",
+    criteria: ["Point: one clear argument that supports the student's opinion", "Evidence: concrete and suitable example or fact", "Explanation: explains why the evidence supports the point", "Link: leads back to the statement or the student's opinion", "Language: accuracy, linking words, formal style"],
+    model: "an improved version of ONE weak PEEL part only", context: () => material() + "\n\n" + stanceText(), onDone: () => done("peel") });
+  $("peGo").onclick = () => { const v = D.v.map((x) => x.trim()), miss = v.map((x, i) => x ? "" : PEEL[i][1]).filter(Boolean);
+    if (miss.length) { $("peMsg").textContent = "Es fehlt noch: " + miss.join(", "); return; }
+    if (w.value.trim() && !confirm("Den Text im unteren Feld durch deinen neuen Absatz ersetzen?")) return;
+    w.value = v.map((x) => /[.!?…”"]$/.test(x) ? x : x + ".").join(" "); $("peMsg").textContent = "✅ Unten eingefügt. Lies noch einmal drüber und hol dir dann eine Rückmeldung."; LW.sfx.good(); };
+}
+function counter(body) {
+  body.innerHTML = '<div id="stn"></div><div id="ap"></div><div id="w" style="margin-top:14px"></div>'; let chosen = "";
+  const pickd = () => { chosen = ""; argPick($("ap"), againstMe(), (t) => { chosen = t; }); }; stance($("stn"), pickd); pickd();
+  write($("w"), { key: "cm-counter", minWords: 60, hint: "<ol><li><b>Point:</b> Nenne ein Argument der Gegenseite, und zwar fair: <i>Critics may argue that …</i></li><li><b>Evidence:</b> Gib ein Beispiel, damit klar wird, was gemeint ist.</li><li><b>Explanation:</b> Entkräfte es: <i>However, this ignores the fact that …</i></li><li><b>Link:</b> Zeig, warum deine Meinung trotzdem richtig bleibt.</li></ol>",
+    phrases: PHR.counter.concat(PHR.evid, PHR.refute, PHR.link), placeholder: "Admittedly, …", role: "The student presents ONE counter-argument (an argument AGAINST the student's own opinion) and then refutes it or puts it into perspective, in ONE PEEL paragraph: Point = counter-argument, Evidence = example, Explanation = refutation, Link = back to the student's own opinion.",
+    criteria: ["Counter-argument: really contradicts the student's opinion and is presented fairly", "Evidence: illustrated with an example", "Refutation: convincing answer, not just a claim that it is wrong", "Link: the student's own opinion is clear at the end", "Language: contrast words, accuracy, formal style"],
+    model: "one natural model sentence that refutes this counter-argument", context: () => material() + "\n\n" + stanceText() + (chosen ? "\nCHOSEN COUNTER-ARGUMENT: " + chosen : ""), onDone: () => done("counter") });
+}
+function end(body) {
+  body.innerHTML = '<div id="stn"></div><div id="pv"></div><div id="w" style="margin-top:12px"></div>'; stance($("stn"));
+  const a = PL.f.concat(PL.a).filter(Boolean); if (a.length) $("pv").innerHTML = `<div class="tip"><b>Deine Argumente aus dem Bauplan:</b><ul lang="en" style="margin:6px 0 0">${a.map((x) => "<li>" + esc(x) + "</li>").join("")}</ul></div>`;
+  write($("w"), { key: "cm-end", minWords: 40, hint: "<ol><li>Fass deine wichtigsten Argumente in ein oder zwei Sätzen zusammen, mit anderen Worten als vorher.</li><li>Bekräftige deine Meinung.</li><li>Schließ mit einem Ausblick oder einem Appell, wenn es passt.</li><li>Neue Argumente gehören nicht ins Fazit.</li></ol>",
+    phrases: PHR.end, placeholder: "All in all, …", role: "The student writes ONLY the conclusion of the comment (about 3–4 sentences).",
+    criteria: ["Summary: main arguments summed up briefly", "Opinion: own opinion confirmed clearly", "No new arguments", "Final sentence: rounds off the comment", "Language accuracy and style"],
+    model: "a natural model conclusion of 2–3 sentences with the same opinion as the student", context: () => material() + "\n\n" + stanceText() + (a.length ? "\nARGUMENTS FROM THE STUDENT'S PLAN:\n- " + a.join("\n- ") : ""), onDone: () => done("end") });
+}
+
+/* ---------- Full Comment: erst Bauplan, dann schreiben ---------- */
+function full(body) { let t = ""; try { t = localStorage.getItem("aca-draft-cm-full") || ""; } catch (e) {} t.trim() ? fullWrite(body) : fullPlan(body); }
+function fullPlan(body) {
+  const inp = (id, l, h, v) => `<div><label for="${id}">${l} <i>${h}</i></label><input type="text" id="${id}" maxlength="220" lang="en" value="${esc(v)}"></div>`;
+  body.innerHTML = `<h3 style="margin-top:0">Schritt 1: Dein Bauplan</h3><p class="muted" style="margin-top:0">Stichworte auf Englisch reichen. Beim Schreiben bleibt der Bauplan sichtbar.</p><div id="stn"></div>
+<div class="plan">${inp("pHook", "🚪 Introduction", "Wie führst du zum Thema hin?", PL.hook)}
+<div class="two">${inp("pA0", "🛡️ Gegenargument 1", "", PL.a[0])}${inp("pA1", "🛡️ Gegenargument 2", "", PL.a[1])}</div>
+${inp("pF0", "🧱 Argument 1 für deine Meinung", "", PL.f[0])}${inp("pF1", "🧱 Argument 2 für deine Meinung", "", PL.f[1])}${inp("pF2", "🧱 Argument 3 für deine Meinung", "am besten dein stärkstes", PL.f[2])}
+${inp("pEnd", "🏁 Conclusion", "Womit schließt du ab?", PL.end)}</div>
+<div id="idea"></div><div class="row" style="margin-top:14px"><button class="btn gold" id="plGo" type="button">✍️ Weiter zum Schreiben</button></div><div id="plOut" role="status"></div>`;
+  const idea = () => { $("idea").innerHTML = T.args && DONE.sort && PL.st ? `<details class="help"><summary>💡 Argumente aus „For or Against?“ ansehen</summary><p style="margin:8px 0 2px"><b>${PL.st === "partly" ? "Beide Seiten" : "Für deine Meinung"}</b></p><ul lang="en" style="margin:0">${forMe().map((x) => "<li>" + esc(x[0]) + "</li>").join("")}</ul>${PL.st === "partly" ? "" : `<p style="margin:8px 0 2px"><b>Dagegen</b></p><ul lang="en" style="margin:0">${againstMe().map((x) => "<li>" + esc(x[0]) + "</li>").join("")}</ul>`}</details>` : ""; };
+  stance($("stn"), idea); idea(); let warned = false;
+  body.querySelector(".plan").oninput = () => { PL.hook = $("pHook").value; PL.a = [$("pA0").value, $("pA1").value]; PL.f = [0, 1, 2].map((i) => $("pF" + i).value); PL.end = $("pEnd").value; savePlan(); };
+  $("plGo").onclick = () => {
+    if (!PL.st) { $("plOut").innerHTML = '<div class="warn">Entscheide dich zuerst: Stimmst du der Aussage zu?</div>'; return; }
+    const f = PL.f.filter((x) => x.trim()).length, a = PL.a.filter((x) => x.trim()).length;
+    if ((f < 3 || a < 2) && !warned) { warned = true; $("plOut").innerHTML = `<div class="tip">Dein Plan hat bisher <b>${f} ${f === 1 ? "Argument" : "Argumente"} für deine Meinung</b> und <b>${a} dagegen</b>. Empfohlen sind 3 und 2. Du kannst noch ergänzen oder trotzdem losschreiben.</div>`; $("plGo").textContent = "Trotzdem losschreiben"; return; }
+    LW.sfx.jingle(); fullWrite(body); $("stage").scrollIntoView({ behavior: "smooth", block: "start" });
+  };
+}
+function fullWrite(body) {
+  const li = (l) => { const x = l.filter((t) => t.trim()); return x.length ? "<ul lang='en'>" + x.map((t) => "<li>" + esc(t) + "</li>").join("") + "</ul>" : "<p class='muted' style='margin:0 0 8px'>noch leer</p>"; };
+  const lk = T.lv === "LK";
+  body.innerHTML = `<h3 style="margin-top:0">Schritt 2: Dein Kommentar</h3><div class="write"><aside class="side" aria-label="Dein Bauplan"><h3>🏗️ Bauplan</h3><p style="margin:0 0 8px" lang="en"><b>${(STANCE.find((x) => x[0] === PL.st) || ["", "Meinung noch offen"])[1]}</b></p><b>🚪 Introduction</b>${li([PL.hook])}<b>🛡️ Gegenargumente</b>${li(PL.a)}<b>🧱 Für deine Meinung</b>${li(PL.f)}<b>🏁 Conclusion</b>${li([PL.end])}<button class="btn ghost" id="plEdit" type="button" style="padding:7px 13px;font-size:15px">✏️ Bauplan ändern</button></aside><div id="w"></div></div>`;
+  $("plEdit").onclick = () => fullPlan(body);
+  write($("w"), { key: "cm-full", minWords: lk ? 400 : 300, grade: true,
+    checklist: ["Einleitung mit Hinführung, Aussage und klarer Meinung", "möglichst 3 Argumente für deine Meinung und 2 dagegen", "jedes Argument in einem eigenen PEEL-Absatz", "Gegenargumente fair genannt und entkräftet", "direkt vor dem Fazit stehen Argumente für deine Meinung", "Fazit ohne neue Argumente", "kein „you“, keine Kurzformen"],
+    phrases: PHR.intro.slice(0, 2).concat(PHR.opinion.slice(0, 3), PHR.counter, PHR.refute, PHR.add, PHR.evid, PHR.expl, PHR.link, PHR.end), placeholder: "Introduction, arguments, conclusion … (new paragraph for every argument)",
+    role: "You assess a COMPLETE comment (" + (lk ? "Leistungskurs" : "Grundkurs") + "). Recommended are three arguments for the student's opinion and two against it. If there are fewer (for example two and two), recommend adding more, but do not automatically lower the mark if the arguments are well developed. Say which paragraphs lack a PEEL part, and check that arguments supporting the student's opinion come directly before the conclusion.",
+    criteria: ["Introduction: leads to the topic, takes up the statement, clear opinion", "Arguments: relevant, convincing and sufficient in number", "PEEL: every argument has point, evidence, explanation and link", "Counter-arguments: presented fairly and refuted", "Structure: paragraphs, linking words, supporting arguments before the conclusion", "Conclusion: sums up, confirms the opinion, no new arguments", "Language: accuracy, range, formal style"],
+    context: () => material() + "\n\n" + stanceText() + "\nSTUDENT'S PLAN: for = " + PL.f.filter(Boolean).join(" | ") + "; against = " + PL.a.filter(Boolean).join(" | "), onDone: () => done("full") });
+}
+
+show();
+ACA_VOCAB("comment");
+LW.help("Comment Trainer – so geht’s", "In Schritten zum überzeugenden Kommentar", LW.steps([
+  ["Aussage wählen", "Nimm eine fertige Übung, lass dir einen Text schreiben oder füge eine Aussage aus dem Unterricht ein."],
+  ["Argumente üben", "Ordne Argumente zu und löse das PEEL Puzzle (ohne Limit)."],
+  ["Bausteine schreiben", "Übe Einleitung, PEEL-Absatz, Gegenargument und Fazit einzeln."],
+  ["Kommentar schreiben", "Mach dir einen Bauplan, schreib den ganzen Kommentar und hol dir eine Rückmeldung mit Notenpunkte-Einschätzung."],
+]) + "<p class='small'>Pro Gerät gibt es täglich " + ACA.LIMITS.feedback + " KI-Rückmeldungen (für alle Trainer zusammen). Deine Entwürfe werden auf diesem Gerät gespeichert.</p>", true);
+}
+</script>
+</body>
+</html>

@@ -52,7 +52,7 @@
   /* ---------- Was wurde auf diesem Gerät gelernt? → Anzahl pro Schlüssel ---------- */
   var GRAM = { "tense-quest": "jaegerTenseQuest.v1", "engineering-lab": "jaegerEngineeringLab.v2", "abitur-lab": "jaegerAbiturLab", "simple-past-quest": "jaegerPastQuest.v2" };
   var ROOMS = /^\/(grand-theft-|christmas-carol|slay-the-dragon|circle-protocol|doom-loop|whats-yours-is-mine|lab-lockdown|romeo-and-juliet)/;
-  var MIS = /^\/(academy\/(textanalyse|cartoon|mediation|listening)|operatoren-dojo|vokabel-duell|short-story-lab)\/$/;
+  var MIS = /^\/(academy\/(textanalyse|cartoon|mediation|comment|listening)|operatoren-dojo|vokabel-duell|short-story-lab)\/$/;
   function counts() {
     var c = {}, add = function (k, n) { if (n > 0) c[k] = n; };
     var R = jget("aca-rooms", {}); Object.keys(R).forEach(function (r) { add("x:" + r, R[r]); });

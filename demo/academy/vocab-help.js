@@ -1,5 +1,5 @@
 /* Lerngalaxie Academy – Vokabelhilfe (Word Bank) für Text Analysis & Cartoon Analysis Trainer
-   Einbinden: <script src="/academy/vocab-help.js"></script> und dann ACA_VOCAB("text") bzw. ACA_VOCAB("cartoon").
+   Einbinden: <script src="/academy/vocab-help.js"></script> und dann ACA_VOCAB("text") bzw. ACA_VOCAB("cartoon") oder ACA_VOCAB("comment").
    Schwebender Button unten links → Seitenleiste mit Suche, Themen, Aussprache und „Einfügen“ ins zuletzt benutzte Textfeld. */
 (function () {
   const SETS = {
@@ -149,6 +149,63 @@
         ["On the one hand, … On the other hand, …", "Einerseits … andererseits …"],
       ]},
     ],
+    comment: [
+      { id: "op", icon: "💭", name: "Meinung äußern", items: [
+        ["in my opinion / in my view", "meiner Meinung nach"], ["to be convinced that …", "überzeugt sein, dass …", "I am convinced that robots can help."],
+        ["to agree with sb", "jdm. zustimmen"], ["to disagree with sth", "etw. ablehnen, nicht zustimmen"],
+        ["to share an opinion", "eine Meinung teilen"], ["to a certain extent", "bis zu einem gewissen Grad"],
+        ["from my point of view", "aus meiner Sicht"], ["to be in favour of sth", "für etw. sein"],
+      ]},
+      { id: "arg", icon: "🧱", name: "Argumentieren", items: [
+        ["a convincing argument", "ein überzeugendes Argument"], ["a decisive advantage", "ein entscheidender Vorteil"],
+        ["a major disadvantage", "ein großer Nachteil"], ["to benefit from sth", "von etw. profitieren"],
+        ["to lead to sth", "zu etw. führen"], ["to have an impact on sth", "sich auf etw. auswirken", "Technology has an impact on our lives."],
+        ["to take responsibility for sth", "Verantwortung für etw. übernehmen"], ["to solve a problem", "ein Problem lösen"],
+        ["it is essential that …", "es ist unerlässlich, dass …"],
+      ]},
+      { id: "counter", icon: "🛡️", name: "Gegenargumente & Entkräften", items: [
+        ["admittedly", "zugegeben"], ["critics argue that …", "kritische Stimmen argumentieren, dass …"],
+        ["to refute an argument", "ein Argument widerlegen"], ["to neglect / to ignore the fact that …", "die Tatsache außer Acht lassen, dass …"],
+        ["nevertheless", "trotzdem, dennoch"], ["an exaggeration", "eine Übertreibung"],
+        ["one-sided", "einseitig"], ["to outweigh sth", "etw. überwiegen", "The advantages outweigh the disadvantages."],
+      ]},
+      { id: "link", icon: "🔗", name: "Verknüpfungswörter", items: [
+        ["furthermore / moreover", "außerdem, darüber hinaus"], ["in addition", "zusätzlich"],
+        ["however", "jedoch"], ["on the one hand … on the other hand", "einerseits … andererseits"],
+        ["whereas", "während, wohingegen"], ["although", "obwohl"],
+        ["therefore / consequently", "deshalb, folglich"], ["as a result", "infolgedessen"],
+        ["for instance", "zum Beispiel"], ["to sum up", "zusammenfassend"],
+        ["all in all", "alles in allem"],
+      ]},
+      { id: "climate", icon: "🌍", name: "Klima & Nachhaltigkeit", items: [
+        ["global warming", "Erderwärmung"], ["greenhouse gas emissions", "Treibhausgasemissionen"],
+        ["renewable energy", "erneuerbare Energie"], ["carbon footprint", "CO₂-Fußabdruck"],
+        ["sustainable / sustainability", "nachhaltig / Nachhaltigkeit"], ["raw materials", "Rohstoffe"],
+        ["electronic waste", "Elektroschrott"], ["to recycle", "wiederverwerten"],
+        ["spare part", "Ersatzteil"], ["throwaway society", "Wegwerfgesellschaft"],
+      ]},
+      { id: "tech", icon: "🤖", name: "KI & Robotik", items: [
+        ["artificial intelligence (AI)", "künstliche Intelligenz (KI)"], ["to replace sb/sth", "jdn./etw. ersetzen"],
+        ["to program a machine", "eine Maschine programmieren"], ["automation", "Automatisierung"],
+        ["prejudice", "Vorurteil"], ["data protection", "Datenschutz"],
+        ["skilled worker", "Fachkraft"], ["workplace safety", "Arbeitssicherheit"],
+        ["reliable", "zuverlässig"], ["to monitor sb/sth", "jdn./etw. überwachen"],
+      ]},
+      { id: "art", icon: "🎨", name: "Kunst & Architektur", items: [
+        ["work of art", "Kunstwerk"], ["masterpiece", "Meisterwerk"],
+        ["auction", "Versteigerung"], ["to express emotions", "Gefühle ausdrücken"],
+        ["creativity / originality", "Kreativität / Originalität"], ["exhibition", "Ausstellung"],
+        ["in the eye of the beholder", "im Auge des Betrachters"], ["affordable housing", "bezahlbarer Wohnraum"],
+        ["landmark", "Wahrzeichen"], ["urban planning", "Stadtplanung"],
+      ]},
+      { id: "ads", icon: "📣", name: "Marketing & Design", items: [
+        ["advertising / advert", "Werbung / Anzeige"], ["target group", "Zielgruppe"],
+        ["brand", "Marke"], ["consumer", "Verbraucherin, Verbraucher"],
+        ["to manipulate sb", "jdn. manipulieren"], ["to persuade sb to do sth", "jdn. überreden, etw. zu tun"],
+        ["packaging", "Verpackung"], ["to create needs", "Bedürfnisse wecken"],
+        ["misleading", "irreführend"], ["eye-catching", "auffällig, ins Auge springend"],
+      ]},
+    ],
   };
 
   const CSS = `
@@ -193,7 +250,7 @@
     const shade = document.createElement("div"); shade.className = "vh-shade";
     const pan = document.createElement("aside"); pan.className = "vh"; pan.setAttribute("aria-label", "Vokabelhilfe"); pan.setAttribute("aria-hidden", "true");
     pan.innerHTML = `<div class="vh-hd"><div class="r"><h2>📖 Word Bank</h2><button class="vh-x" type="button" aria-label="Schließen">✕</button></div>
-      <p>${setId === "text" ? "Wichtige Wörter für die Textanalyse" : "Wichtige Wörter für die Cartoon-Analyse"} · ➕ fügt das Wort in dein Textfeld ein, 🔊 spricht es vor.</p>
+      <p>${{ text: "Wichtige Wörter für die Textanalyse", cartoon: "Wichtige Wörter für die Cartoon-Analyse", comment: "Wichtige Wörter für deinen Kommentar" }[setId]} · ➕ fügt das Wort in dein Textfeld ein, 🔊 spricht es vor.</p>
       <input class="vh-q" type="search" placeholder="Suchen (Englisch oder Deutsch) …" autocomplete="off">
       <div class="vh-cats"></div></div><div class="vh-list"></div>`;
     document.body.append(btn, shade, pan);

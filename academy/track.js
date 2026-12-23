@@ -25,6 +25,7 @@
   /* Diese Speicherstände gehören einer Person */
   var OWN = ["aca-progress", "aca-voc", "aca-voc-own", "aca-track", "aca-voc-tour", "aca-voc-fliptip", "aca-arc", "aca-arc-seen", "aca-rooms", "sw-done", "sw-draft", "aca-seen",
     "aca-md-text", "aca-md-done", "aca-md-quiz", "aca-draft-md-full", "aca-draft-md-culture", "pw-name",
+    "aca-cm-text", "aca-cm-done", "aca-cm-plan", "aca-cm-peel", "aca-draft-cm-intro", "aca-draft-cm-peel", "aca-draft-cm-counter", "aca-draft-cm-end", "aca-draft-cm-full",
     "jaegerTenseQuest.v1", "jaegerEngineeringLab.v2", "jaegerAbiturLab", "jaegerPastQuest.v2"];
   /* Speicherstände der Grammatikseiten (wie in grammatik.js) */
   var GRAM = { "tense-quest": "jaegerTenseQuest.v1", "engineering-lab": "jaegerEngineeringLab.v2", "abitur-lab": "jaegerAbiturLab", "simple-past-quest": "jaegerPastQuest.v2" };
