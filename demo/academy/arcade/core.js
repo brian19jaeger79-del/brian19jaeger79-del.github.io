@@ -8,7 +8,10 @@
      t:<vokabelthema>  Vokabeltest mit mindestens 50 %
      w:<code>          Schreibauftrag abgegeben
      m:<seite>         andere Trainingsseite 5 Minuten genutzt
-   ARCADE-CHIPS (fürs Spielen) – Tageslimit CHIP_DAY; später für Hintergründe.
+   ARCADE-CHIPS (fürs Spielen) – Tageslimit CHIP_DAY; ausgegeben werden sie im Chip-Shop (Liste SHOP, Oberfläche: shop.js).
+     Gespeichert: ch = insgesamt verdiente Chips, by = Gekauftes, on = was gerade angezogen ist, ot = wann zuletzt gewechselt.
+     Kontostand = verdient minus Preise des Gekauften (so bleibt das Zusammenführen zweier Geräte einfach). Preise deshalb nur mit Bedacht ändern.
+     Alles im Shop ist nur Optik. gold: 1 = braucht zusätzlich GOLD_DUST insgesamt verdienten Sternenstaub.
 
    SPEICHER: „aca-arc“ = Stand der Person, „aca-arc-seen“ = was auf diesem Gerät schon gezählt wurde.
    Mit dem persönlichen Code (z. B. KOMET-47) liegt der Stand zusätzlich im Escape-Room-Script, Raum „arcade-<Klasse>“,
@@ -30,6 +33,18 @@
     { id: "station-schabernack", icon: "🛸", title: "Station Schabernack", info: "Zwölf Räume, zwölf Gemeinheiten: Böden verschwinden, Türen laufen weg. Schaffst du es bis zum Bordcomputer?", cost: 400, ready: true },
     { id: "imbiss", icon: "🍜", title: "Imbiss am Ende der Milchstraße", info: "Koche für hungrige Aliens, verteidige das Dach gegen Asteroiden und baue deinen Imbiss aus.", cost: 600, ready: true },
   ];
+  /* Chip-Shop: Kürzel vor dem Punkt = Art (o Outfit, w Welt, s Raumschiff, t Titel). Kürzel nie ändern, sie stehen in den Spielständen. */
+  var GOLD_DUST = 300;
+  var SHOP = [
+    ["o.streifen", "Hotdog-Matrose", 100], ["o.tarn", "Expedition", 100], ["o.silber", "Silber", 100], ["o.hase", "Hase", 110], ["o.leopard", "Leopard", 110], ["o.fussball", "Anpfiff", 110],
+    ["o.regenbogen", "Regenbogen", 120], ["o.strand", "Strandurlaub", 120], ["o.doener", "Döner-Pause", 120], ["o.weihnachten", "Weihnachten", 120], ["o.gaming", "Gaming", 130], ["o.nacht", "Nachtmission", 140],
+    ["o.ritter", "Ritter", 140], ["o.dino", "Dino", 150], ["o.galaxie", "Galaxie", 150], ["o.gold", "Pures Gold", 500, 1],
+    ["w.herbst", "Herbstwelt", 200], ["w.strand", "Strandplanet", 200], ["w.mondnacht", "Mondnacht", 220], ["w.kirsch", "Kirschblüten", 220], ["w.winter", "Winterdorf", 240], ["w.zucker", "Süßigkeitenwelt", 240],
+    ["w.eisringe", "Eisringe", 260], ["w.dschungel", "Dschungelplanet", 260], ["w.neonstadt", "Neonstadt", 280], ["w.glut", "Glutwelt", 280], ["w.unterwasser", "Unterwasserwelt", 300], ["w.loch", "Schwarzes Loch", 300, 0, 1 /* 1 = kommt bald (Landschaft fehlt noch) */],
+    ["s.pfeil", "Roter Pfeil", 60], ["s.biene", "Brummer", 70], ["s.ufo", "Untertasse", 80], ["s.hai", "Sternenhai", 90], ["s.rakete", "Retro-Rakete", 100], ["s.pizza", "Pizzablitz", 120], ["s.gold", "Goldener Falke", 500, 1],
+    ["t.mond", "Mondsüchtig", 30], ["t.komet", "Komet auf Kurs", 30], ["t.atmo", "Außer Atmosphäre", 30], ["t.schwerelos", "Team Schwerelos", 30], ["t.snack", "Snack-Kommando", 30], ["t.wlan", "Sucht WLAN im All", 30],
+    ["t.montag", "Montags im Schwarzen Loch", 30], ["t.vulkan", "Vokabel-Vulkan", 30], ["t.grammatik", "Grammatik-Rakete", 30], ["t.profi", "Past-Perfect-Profi", 30], ["t.turbo", "Turbo mit Schlafmodus", 30], ["t.galaktisch", "Galaktisch gut", 30], ["t.legende", "Legende der Galaxie", 500, 1]
+  ].map(function (a) { return { id: a[0], kind: a[0].charAt(0), key: a[0].slice(2), title: a[1], cost: a[2], gold: !!a[3], soon: !!a[4] }; });
   var WORDS = ["KOMET", "MOND", "MARS", "VENUS", "SATURN", "ORBIT", "NOVA", "STERN", "ROVER", "RAKETE", "NEBEL", "KRATER", "SONNE", "PLUTO", "TITAN", "ATLAS", "LUNA", "ASTRO", "GALAXIE", "METEOR", "PULSAR", "QUASAR", "APOLLO", "POLAR", "ZENIT", "KOSMOS", "SONDE", "MODUL", "FUNKE", "AURORA"];
 
   function raw(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
@@ -40,14 +55,17 @@
   if (DEMO) try { if (/[?&]arctest=1/.test(location.search)) sessionStorage.setItem("arc-test", "1"); teacher = sessionStorage.getItem("arc-test") === "1"; } catch (e) {}
   function klasse() { try { return (teacher ? sessionStorage : localStorage).getItem("aca-klasse") || ""; } catch (e) { return ""; } }
   function today() { var d = new Date(); return Math.floor((d.getTime() - d.getTimezoneOffset() * 6e4) / 864e5); }
-  function blank() { return { e: {}, un: [], ch: 0, d: 0, dn: 0, hs: {}, code: "" }; }
-  function state() { var s = Object.assign(blank(), jget("aca-arc", {})); if (!Array.isArray(s.un)) s.un = [];
+  function blank() { return { e: {}, un: [], ch: 0, d: 0, dn: 0, hs: {}, code: "", by: [], on: {}, ot: 0 }; }
+  function state() { var s = Object.assign(blank(), jget("aca-arc", {})); if (!Array.isArray(s.un)) s.un = []; if (!Array.isArray(s.by)) s.by = []; if (!s.on || typeof s.on !== "object") s.on = {};
     if (s.un.indexOf("ringdrift") >= 0) s.un = s.un.filter(function (x) { return x !== "ringdrift" && x !== "sternenhagel"; }).concat("sternenhagel"); /* Ringdrift wurde am 22.12.2026 durch Sternenhagel ersetzt */
     return s; }
   function worth(k, n) { var v = VALUES[k.charAt(0)]; return !v || n < 1 ? 0 : v[0] + (n - 1) * (v[1] || 0); }
   function earned(s) { return Object.keys(s.e).reduce(function (a, k) { return a + worth(k, s.e[k]); }, 0) + (s.bonus || 0); }
   function cost(s) { return GAMES.reduce(function (a, g) { return a + (s.un.indexOf(g.id) >= 0 ? g.cost : 0); }, 0); }
   function dust(s) { s = s || state(); return Math.max(0, earned(s) - cost(s)); }
+
+  function item(id) { return SHOP.find(function (x) { return x.id === id; }); }
+  function chips(s) { s = s || state(); return Math.max(0, (s.ch || 0) - SHOP.reduce(function (a, x) { return a + (s.by.indexOf(x.id) >= 0 ? x.cost : 0); }, 0)); }
 
   /* ---------- Was wurde auf diesem Gerät gelernt? → Anzahl pro Schlüssel ---------- */
   var GRAM = { "tense-quest": "jaegerTenseQuest.v1", "engineering-lab": "jaegerEngineeringLab.v2", "abitur-lab": "jaegerAbiturLab", "simple-past-quest": "jaegerPastQuest.v2" };
@@ -86,6 +104,8 @@
     for (k in b.e || {}) o.e[k] = Math.max(o.e[k] || 0, +b.e[k] || 0);
     for (k in b.hs || {}) o.hs[k] = Math.max(o.hs[k] || 0, +b.hs[k] || 0);
     o.un = a.un.concat((b.un || []).filter(function (x) { return a.un.indexOf(x) < 0; }));
+    var bb = Array.isArray(b.by) ? b.by : []; o.by = (a.by || []).concat(bb.filter(function (x) { return (a.by || []).indexOf(x) < 0; }));
+    if ((+b.ot || 0) > (a.ot || 0)) { o.on = b.on || {}; o.ot = +b.ot; }
     o.ch = Math.max(a.ch || 0, +b.ch || 0); o.bonus = Math.max(a.bonus || 0, +b.bonus || 0) || undefined;
     if ((b.d || 0) > (a.d || 0)) { o.d = b.d; o.dn = b.dn; } else if (b.d === a.d) o.dn = Math.max(a.dn || 0, b.dn || 0);
     return o; }
@@ -124,9 +144,10 @@
     var c = norm(input); if (!c) return Promise.reject(new Error("Der Code sieht zum Beispiel so aus: KOMET-47"));
     return teams().then(function (l) { var t = l.find(function (x) { return x.teamId === keyOf(c); }), r = t && read(t);
       if (!r) throw new Error("Diesen Code gibt es in deiner Klasse nicht. Schau noch einmal genau hin.");
-      var s = state(), o = Object.assign(blank(), r);
+      var s = state(), o = Object.assign(blank(), r); if (!Array.isArray(o.by)) o.by = [];
       if (!s.code) { Object.keys(s.e).forEach(function (k) { o.e[k] = VALUES[k.charAt(0)] && VALUES[k.charAt(0)].length > 1 ? (o.e[k] || 0) + s.e[k] : 1; });
-        s.un.forEach(function (x) { if (o.un.indexOf(x) < 0) o.un.push(x); }); o.ch = (o.ch || 0) + (s.ch || 0); }
+        s.un.forEach(function (x) { if (o.un.indexOf(x) < 0) o.un.push(x); }); o.ch = (o.ch || 0) + (s.ch || 0);
+        s.by.forEach(function (x) { if (o.by.indexOf(x) < 0) o.by.push(x); }); if ((s.ot || 0) > (o.ot || 0)) { o.on = s.on; o.ot = s.ot; } }
       o.code = c; put(o); return c; });
   }
 
@@ -134,6 +155,17 @@
   function game(id) { return GAMES.find(function (g) { return g.id === id; }); }
   function open(id) { return teacher || state().un.indexOf(id) >= 0; }
   function unlock(id) { var g = game(id), s = state(); if (!g || !g.ready || s.un.indexOf(id) >= 0 || dust(s) < g.cost) return false; s.un.push(id); put(s); return true; }
+  /* ---------- Chip-Shop ---------- */
+  function owns(id) { return teacher || state().by.indexOf(id) >= 0; }
+  /* Was fehlt zum Kauf? "" = kaufbar, "own", "soon", "dust" (goldene Stücke), "chips" */
+  function why(id) { var x = item(id), s = state(); return !x || x.soon ? "soon" : owns(id) ? "own" : x.gold && earned(s) < GOLD_DUST ? "dust" : chips(s) < x.cost ? "chips" : ""; }
+  function buy(id) { if (teacher || locked() || why(id)) return false; var s = state(); s.by.push(id); s.on = Object.assign({}, s.on); s.on[id.charAt(0)] = id.slice(2); s.ot = Date.now(); put(s); return true; }
+  /* anziehen; key "" = Original. Lehrkräfte probieren nur in diesem Tab. */
+  function wear(kind, key) { if (key && (!owns(kind + "." + key) || (item(kind + "." + key) || { soon: 1 }).soon)) return false;
+    if (teacher) { var w = worn(); w[kind] = key; try { sessionStorage.setItem("arc-try", JSON.stringify(w)); } catch (e) {} subs.forEach(function (f) { try { f(state()); } catch (e) {} }); return true; }
+    var s = state(); s.on = Object.assign({}, s.on); if (key) s.on[kind] = key; else delete s.on[kind]; s.ot = Date.now(); put(s); return true; }
+  function worn() { if (teacher) { try { return JSON.parse(sessionStorage.getItem("arc-try") || "{}") || {}; } catch (e) { return {}; } }
+    var s = state(), o = {}; Object.keys(s.on).forEach(function (k) { var id = k + "." + s.on[k], x = item(id); if (x && !x.soon && s.by.indexOf(id) >= 0) o[k] = s.on[k]; }); return o; }
   function chipsLeft() { var s = state(); return Math.max(0, CHIP_DAY - (s.d === today() ? s.dn : 0)); }
   /* Runde beendet: Chips gutschreiben und Bestwert merken */
   function finish(id, score, chips) {
@@ -155,6 +187,8 @@
 
   window.ARC = { GAMES: GAMES, VALUES: VALUES, CHIP_DAY: CHIP_DAY, BASE: BASE, DEMO: DEMO, teacher: teacher, state: state, dust: dust, collect: collect, open: open, unlock: unlock, finish: finish, chipsLeft: chipsLeft,
     locked: locked, checkLock: checkLock, newCode: newCode, useCode: useCode, pull: pull, push: push, klasse: klasse, toast: toast, onChange: function (f) { subs.push(f); },
+    SHOP: SHOP, GOLD_DUST: GOLD_DUST, item: item, chips: chips, earned: function () { return earned(state()); }, owns: owns, why: why, buy: buy, wear: wear, worn: worn,
+    demoChips: function (n) { if (!DEMO) return; var s = state(); s.ch = (s.ch || 0) + n; put(s); },
     demoBonus: function (n) { if (!DEMO) return; var s = state(); s.bonus = (s.bonus || 0) + n; put(s); } };
 
   if (!teacher) {

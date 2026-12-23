@@ -6,7 +6,7 @@
 (function () {
   "use strict";
   var V = PX.V, rnd = PX.rnd, S = PX.spr, on = PX.on, F = 260, H = 240, ox = 0, side = 0;
-  var SHIP = S(`
+  var SHIP = S((window.ACA_SHIPS || {})[window.ARC && ARC.worn().s || ""] || `
 .......7
 ......77
 ......7c

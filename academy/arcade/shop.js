@@ -1,0 +1,91 @@
+/* Lerngalaxie Academy – Chip-Shop im Reiter „Arcade“: ansehen, anprobieren, kaufen, wechseln. Alles nur Optik.
+   Artikel, Preise und Regeln: core.js (SHOP) · Welten: /academy/design/look.js · Raumschiffe: ships.js */
+window.ACA_SHOP = (function () {
+  "use strict";
+  var D = document, ART = "/academy/design/art/shop/", cat = "o", trying = null, back = 0, raf = 0;
+  var $ = function (i) { return D.getElementById(i); }, sfx = function (n) { try { LW.sfx[n](); } catch (e) {} };
+  var CATS = [["o", "Outfits", "Neue Kleidung für den Astronauten oben im Himmel."], ["w", "Welten", "Tauscht den Himmel oben und die Landschaft unten auf der Seite aus."], ["s", "Raumschiffe", "Dein Schiff im Spiel Sternenhagel. Es fliegt genauso schnell wie das Original."], ["t", "Titel", "Steht oben auf der Seite unter deinem Namen."]];
+  var ORIG = { o: "Original-Anzug", w: "Original-Welt", s: "Original-Schiff", t: "Ohne Titel" };
+  var PAL = { 0: "#0b0b1e", 1: "#1d2b53", 3: "#008751", 4: "#ab5236", 6: "#c2c3c7", 7: "#fff1e8", 8: "#ff004d", 9: "#ffa300", a: "#ffec27", c: "#29adff", h: "#12c2b0", i: "#065ab5", j: "#99003a", l: "#7dffb0", m: "#742f29", p: "#8fd4ff", q: "#454b63", r: "#8a90ab" };
+  var COIN = '<i class="coin" aria-hidden="true">🪙</i>';
+
+  /* ---------- Raumschiff zeichnen (wie PX.spr) ---------- */
+  function ship(key) {
+    var L = (ACA_SHIPS[key] || ACA_SHIPS[""]).trim().split("\n").map(function (l) { l = l.trim(); return l + l.split("").reverse().join("").slice(1); });
+    var c = D.createElement("canvas"); c.width = L[0].length + 2; c.height = L.length + 2; var x = c.getContext("2d");
+    [1, 0].forEach(function (o) { L.forEach(function (l, y) { for (var i = 0; i < l.length; i++) { var q = PAL[l[i]]; if (!q || l[i] === ".") continue; x.fillStyle = o ? PAL[0] : q; if (o) { x.fillRect(i, y + 1, 3, 1); x.fillRect(i + 1, y, 1, 3); } else x.fillRect(i + 1, y + 1, 1, 1); } }); });
+    return c; }
+  var urls = {}; function shipUrl(k) { return urls[k] || (urls[k] = ship(k).toDataURL()); }
+
+  function pic(k, key, title) {
+    if (k === "o") return '<span class="sp po"><img src="' + (key ? ART + "o-" + key + "-s.webp" : "/academy/design/art/motion/astronaut.webp") + '" alt="" loading="lazy" decoding="async"' + (key ? "" : ' class="or"') + "></span>";
+    if (k === "w") return '<span class="sp pw"><img src="' + (key ? ART + "w-" + key + "-himmel-s.webp" : "/academy/design/art/sky.webp") + '" alt="" loading="lazy" decoding="async">' + (key === "loch" ? "" : '<img src="' + (key ? ART + "w-" + key + "-land-s.webp" : "/academy/design/art/surface.webp") + '" alt="" loading="lazy" decoding="async">') + "</span>";
+    if (k === "s") return '<span class="sp ps"><img src="' + shipUrl(key) + '" alt=""></span>';
+    return '<span class="sp pt"><span><b>' + ACA.esc(name()) + "</b><i>" + (key ? ACA.esc(title) : "&nbsp;") + "</i></span></span>"; }
+  function name() { var m = window.ACATrack && ACATrack.me && ACATrack.me(); return m && m.n ? m.n : "Dein Name"; }
+
+  /* Was steht auf dem Kaufknopf bzw. was fehlt noch? */
+  function lack(x) { var w = ARC.why(x.id); return w === "dust" ? "Erst " + ARC.GOLD_DUST + " Sternenstaub verdienen (" + ARC.earned() + "/" + ARC.GOLD_DUST + ")" : w === "chips" ? "Noch " + (x.cost - ARC.chips()) + " Chips" : ""; }
+  function buttons(x, inBar) {
+    if (x.soon) return '<span class="badge closed">Kommt bald</span>';
+    if (ARC.owns(x.id)) return ARC.worn()[x.kind] === x.key ? '<span class="badge">Ausgewählt</span>' : '<button type="button" class="sb pri" data-wear="' + x.id + '">Auswählen</button>';
+    var l = lack(x); return l ? '<span class="miss">' + l + "</span>" : '<button type="button" class="sb pri" data-buy="' + x.id + '">Kaufen' + (inBar ? " · " + x.cost + " " + COIN : "") + "</button>"; }
+  function tile(x) { var on = ARC.worn()[x.kind] === x.key, own = ARC.owns(x.id);
+    return '<article class="sitem' + (x.gold ? " gold" : "") + (on ? " on" : "") + (x.soon ? " soon" : "") + '" data-id="' + x.id + '">' + pic(x.kind, x.key, x.title) + "<h3>" + ACA.esc(x.title) + '</h3><p class="pr">' + (own && !ARC.teacher ? "Gehört dir" : x.cost + " " + COIN + (x.gold ? " · nur mit " + ARC.GOLD_DUST + " verdientem Sternenstaub" : "")) + '</p><div class="sf">' + (x.soon || on ? "" : '<button type="button" class="sb" data-try="' + x.id + '">' + (x.kind === "s" ? "Ansehen" : "Anprobieren") + "</button>") + buttons(x) + "</div></article>"; }
+  function html() {
+    var c = CATS.find(function (q) { return q[0] === cat; }), w = ARC.worn(), s = ARC.state();
+    var tabs = CATS.map(function (q) { var all = ARC.SHOP.filter(function (x) { return x.kind === q[0]; }); return '<button type="button" class="sc" data-cat="' + q[0] + '" aria-pressed="' + (q[0] === cat) + '">' + q[1] + (ARC.teacher ? "" : " <small>" + all.filter(function (x) { return ARC.owns(x.id); }).length + "/" + all.length + "</small>") + "</button>"; }).join("");
+    var o0 = !w[cat], orig = '<article class="sitem' + (o0 ? " on" : "") + '" data-id="' + cat + '.">' + pic(cat, "", "") + "<h3>" + ORIG[cat] + '</h3><p class="pr">Immer kostenlos</p><div class="sf">' + (o0 ? '<span class="badge">Ausgewählt</span>' : '<button type="button" class="sb pri" data-wear="' + cat + '.">Auswählen</button>') + "</div></article>";
+    return '<section class="shop" aria-label="Chip-Shop"><div class="shead"><div class="scs" role="group" aria-label="Abteilung">' + tabs + "</div><p>" + c[2] + (ARC.teacher ? " Du kannst alles kostenlos ausprobieren. Es gilt nur in diesem Tab." : "") + "</p>" +
+      (!ARC.teacher && !s.code && s.by.length ? '<p class="sn">Tipp: Erstelle oben einen Code. Damit hast du deine Einkäufe auch auf anderen Geräten.</p>' : "") + '</div><div class="sgrid' + (cat === "w" ? " wide" : "") + '">' + orig + ARC.SHOP.filter(function (x) { return x.kind === cat; }).map(tile).join("") + "</div></section>"; }
+
+  /* ---------- Titel unter dem Namen ---------- */
+  function title() { var k = trying && trying.kind === "t" ? trying.key : ARC.worn().t, x = k && ARC.item("t." + k); return x ? x : null; }
+  function paint() {
+    var x = title(), chip = $("mechip"), nm = chip && !chip.hidden && chip.querySelector(".nm");
+    [$("helloTxt"), nm].forEach(function (el) { if (!el) return; var t = el.querySelector(".ttl"); if (!x) { if (t) t.remove(); return; } if (!t) { t = D.createElement("i"); t.className = "ttl"; el.appendChild(t); } if (t.textContent !== x.title) t.textContent = x.title; t.classList.toggle("gold", x.gold); });
+    var h = $("hello"); if (h) h.classList.toggle("hasme", !!nm); }
+
+  /* ---------- Anprobe auf der echten Seite ---------- */
+  function calm() { return matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth"; }
+  function bar() {
+    var b = $("trybar"); if (!trying) { if (b) b.remove(); return; }
+    if (!b) { b = D.createElement("div"); b.id = "trybar"; b.setAttribute("role", "region"); b.setAttribute("aria-label", "Anprobe"); D.body.appendChild(b); b.addEventListener("click", click); }
+    b.className = (ARC.DEMO ? "demo" : "") + (scrollY < 200 ? "" : " up"); b.innerHTML = "<span>Anprobe: <b>" + ACA.esc(trying.title) + "</b></span>" + (trying.kind === "w" ? '<button type="button" class="sb" data-look="1">' + (scrollY < 200 ? "Landschaft zeigen" : "Himmel zeigen") + "</button>" : "") + buttons(trying, true) + '<button type="button" class="sb" data-stop="1">Zurück zum Shop</button>'; }
+  function start(x) { if (x.kind === "s") return hangar(x); if (!trying) back = scrollY; trying = x; ACA_LOOK.preview(x.kind, x.key); paint(); bar(); scrollTo({ top: 0, behavior: calm() }); setTimeout(function () { var f = D.querySelector("#trybar button"); if (f) f.focus({ preventScroll: true }); }, 60); }
+  function stop(stay) { if (!trying) return; var id = trying.id; trying = null; ACA_LOOK.preview(null); paint(); bar(); if (!stay) { scrollTo({ top: back, behavior: calm() }); focus(id); } }
+  addEventListener("scroll", function () { var l = trying && D.querySelector("#trybar [data-look]"); if (l) { var t = scrollY < 200 ? "Landschaft zeigen" : "Himmel zeigen"; if (l.textContent !== t) l.textContent = t; $("trybar").classList.toggle("up", scrollY >= 200); } }, { passive: true });
+  addEventListener("keydown", function (e) { if (e.key === "Escape" && trying && !D.querySelector("dialog[open]")) stop(); });
+  function focus(id) { var b = D.querySelector('.sitem[data-id="' + id + '"] button'); if (b) b.focus({ preventScroll: true }); }
+
+  /* ---------- Fenster: Kauf bestätigen, Raumschiff ansehen ---------- */
+  function dlg(h) { var d = $("shopdlg"); if (!d) { d = D.createElement("dialog"); d.id = "shopdlg"; D.body.appendChild(d); d.addEventListener("click", function (e) { if (e.target === d || e.target.closest("[data-x]")) return d.close(); click(e); }); d.addEventListener("close", function () { cancelAnimationFrame(raf); }); }
+    d.innerHTML = h; if (!d.open) d.showModal(); return d; }
+  function ask(x) { cancelAnimationFrame(raf); sfx("pop");
+    dlg('<div class="' + (x.gold ? "gold" : "") + '">' + pic(x.kind, x.key, x.title) + "<h2>„" + ACA.esc(x.title) + "“ kaufen?</h2><p>Das kostet <b>" + x.cost + " Chips</b>. Danach hast du noch " + (ARC.chips() - x.cost) + '. Gekauftes gehört dir für immer.</p><div class="sf"><button type="button" class="sb" data-x="1">Abbrechen</button><button type="button" class="sb pri" data-yes="' + x.id + '">Ja, kaufen</button></div></div>'); }
+  function hangar(x) {
+    var d = dlg('<canvas class="hangar" width="160" height="110" aria-label="' + ACA.esc(x.title) + ' im Flug"></canvas><h2>' + ACA.esc(x.title) + '</h2><p>So fliegt es im Spiel Sternenhagel.</p><div class="sf"><button type="button" class="sb" data-x="1">Schließen</button>' + buttons(x, true) + "</div>"), c = d.querySelector("canvas").getContext("2d"), im = ship(x.key), t0 = performance.now(), still = calm() === "auto";
+    cancelAnimationFrame(raf);
+    (function loop(n) { var t = still ? 1 : (n - t0) / 1000; c.fillStyle = "#0b0b1e"; c.fillRect(0, 0, 160, 110);
+      for (var i = 0; i < 46; i++) { var v = 14 + i % 3 * 22; c.fillStyle = ["#4b4f8f", "#8f98d8", "#fff"][i % 3]; var h = Math.sin(i * 12.9898) * 43758.5453, g = Math.sin(i * 78.233) * 24634.6345; c.fillRect(Math.floor((h - Math.floor(h)) * 160), Math.floor(((g - Math.floor(g)) * 114 + t * v) % 114) - 2, 1, 1 + i % 3); }
+      var X = Math.round(80 + Math.sin(t * 1.1) * 38), Y = Math.round(78 + Math.sin(t * 1.7) * 5);
+      for (i = 0; i < 5; i++) { var y = Y - 12 - (t * 130 + i * 22) % 110; c.fillStyle = "#ffa300"; c.fillRect(X - 1, Math.round(y), 3, 6); c.fillStyle = "#fff1e8"; c.fillRect(X, Math.round(y) - 1, 1, 5); }
+      c.fillStyle = Math.floor(t * 24) % 2 ? "#ffec27" : "#ffa300"; c.fillRect(X - 1, Y + 8, 3, 3 + Math.floor(t * 18) % 3); c.drawImage(im, X - 8, Y - 9);
+      if (!still && d.open) raf = requestAnimationFrame(loop); })(t0); }
+
+  function click(e) {
+    var b = e.target.closest("button"); if (!b) return false; var q = b.dataset, x = ARC.item(q.try || q.buy || q.wear || q.yes || "");
+    if (q.cat) { cat = q.cat; sfx("tap"); redraw(); var n = D.querySelector('.sc[data-cat="' + cat + '"]'); if (n) n.focus({ preventScroll: true }); }
+    else if (q.try) { sfx("pop"); start(x); }
+    else if (q.buy) ask(x);
+    else if (q.yes) { var dl = $("shopdlg"); dl.close(); if (!ARC.buy(q.yes)) { ARC.toast("Das hat nicht geklappt. Schau auf deinen Chip-Stand."); return true; } sfx("jingle"); ARC.toast("„" + x.title + "“ gehört jetzt dir! 🎉"); done(x.id); }
+    else if (q.wear) { if ($("shopdlg") && $("shopdlg").open) $("shopdlg").close(); ARC.wear(q.wear.charAt(0), q.wear.slice(2)); sfx("good"); done(q.wear); }
+    else if (q.look) scrollTo({ top: scrollY < 200 ? D.documentElement.scrollHeight : 0, behavior: calm() });
+    else if (q.stop) stop();
+    else return false;
+    return true; }
+  function done(id) { if (trying) stop(true); sync(); focus(id); }
+  function sync() { ACA_LOOK.sync(); paint(); if (trying) bar(); }
+  var redraw = function () {};
+  return { html: html, click: click, sync: sync, paint: paint, stop: stop, onDraw: function (f) { redraw = f; } };
+})();

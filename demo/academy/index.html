@@ -6,8 +6,9 @@
 <title>DEMO · Mr. Jaeger's Lerngalaxie Academy · für Lernende</title>
 <meta name="description" content="Escape Rooms, Grammatik-Training, Abi-Training und Listening – zum selbstständigen Üben.">
 <link rel="preload" href="/academy/design/art/sky.webp" as="image">
-<link rel="stylesheet" href="/academy/design/start.css?v=6">
-<script src="/academy/design/motion.js?v=1" defer></script>
+<link rel="stylesheet" href="/academy/design/start.css?v=7">
+<script src="/academy/design/look.js?v=1"></script>
+<script src="/academy/design/motion.js?v=2" defer></script>
 </head>
 <body>
 <div class="landscape">
@@ -99,7 +100,9 @@
 <script src="/demo/academy/klassen.js?v=2"></script>
 <script src="/demo/academy/grammatik.js?v=1"></script>
 <script src="/demo/academy/track.js?v=6"></script>
-<script src="/demo/academy/arcade/core.js?v=5"></script>
+<script src="/demo/academy/arcade/core.js?v=6"></script>
+<script src="/demo/academy/arcade/ships.js?v=1"></script>
+<script src="/demo/academy/arcade/shop.js?v=1"></script>
 <script>
 {
 /* Inhalt: missionen.js · Klassen-Freigaben: klassen.js */
@@ -319,25 +322,30 @@ function card(i, artId) {
 }
 const cards = (items, sec) => { const ids = artList(items, sec); return items.map((i, k) => card(i, ids[k])).join(""); };
 /* ---------- Reiter „Arcade“: Spiele mit Sternenstaub freischalten (Regeln, Werte und Code: arcade/core.js) ---------- */
-let arcMsg = "";
+let arcMsg = "", arcView = "games";
 function arcadeHtml() {
   if (ARC.locked()) return `<div class="empty"><h3>Die Arcade macht gerade Pause</h3><p>Deine Lehrkraft öffnet sie wieder. Sternenstaub sammelst du trotzdem weiter.</p></div>`;
   const s = ARC.state(), d = ARC.dust(s);
   const bar = ARC.teacher ? `<div class="arcbar"><p class="arct"><b>Lehrkraft-Vorschau:</b> Alle fertigen Spiele sind für dich offen. Punkte werden nicht gezählt.</p></div>`
-    : `<div class="arcbar"><div class="arcn"><b>✨ ${d}</b><span>Sternenstaub</span></div><div class="arcn"><b>🪙 ${s.ch || 0}</b><span>Arcade-Chips · heute noch ${ARC.chipsLeft()}</span></div>
+    : `<div class="arcbar"><div class="arcn"><b>✨ ${d}</b><span>Sternenstaub</span></div><div class="arcn"><b>🪙 ${ARC.chips(s)}</b><span>Arcade-Chips · heute noch ${ARC.chipsLeft()}</span></div>
       <div class="arcc">${s.code ? `<span>Dein Code</span><b>${esc(s.code)}</b><small>Aufschreiben! Damit geht es auf jedem Gerät weiter.</small>` : `<span>Auf einem anderen Gerät weiterspielen?</span><button type="button" data-arc="new">Code erstellen</button>`}<button type="button" class="q" data-arc="use">Code eingeben</button></div>
-      ${ARC.DEMO ? `<button type="button" class="q" data-arc="demo">Demo: +50 Sternenstaub</button>` : ""}
+      ${ARC.DEMO ? `<button type="button" class="q" data-arc="demo">Demo: +50 Sternenstaub</button><button type="button" class="q" data-arc="chips">Demo: +300 Chips</button>` : ""}
       <p class="arcm" role="status">${esc(arcMsg)}</p>
-      <details class="arch"><summary>So sammelst du Sternenstaub</summary><p>Escape Room geschafft: <b>100</b> · Text abgegeben: <b>40</b> · Vokabeltest ab 50 %: <b>20</b> · Vokabel-Etappe (12 neue Wörter): <b>10</b> · 10 Grammatiksätze richtig: <b>10</b> · Trainingsseite 5 Minuten genutzt: <b>10</b>. Wiederholungen bringen weniger.</p><p>Arcade-Chips bekommst du beim Spielen. Damit gibt es bald neue Hintergründe.</p></details></div>`;
-  return bar + ARC.GAMES.map((g) => { const op = g.ready && ARC.open(g.id), can = g.ready && d >= g.cost, best = s.hs[g.id];
+      <details class="arch"><summary>So sammelst du Sternenstaub</summary><p>Escape Room geschafft: <b>100</b> · Text abgegeben: <b>40</b> · Vokabeltest ab 50 %: <b>20</b> · Vokabel-Etappe (12 neue Wörter): <b>10</b> · 10 Grammatiksätze richtig: <b>10</b> · Trainingsseite 5 Minuten genutzt: <b>10</b>. Wiederholungen bringen weniger.</p><p>Arcade-Chips bekommst du beim Spielen. Im Chip-Shop gibt es dafür Outfits, Welten, Raumschiffe und Titel. Ausgegebene Chips sind weg, Gekauftes bleibt.</p></details></div>`;
+  const sw = `<div class="arcsw" role="group" aria-label="Arcade-Bereich"><button type="button" data-view="games" aria-pressed="${arcView === "games"}">🕹️ Spiele</button><button type="button" data-view="shop" aria-pressed="${arcView === "shop"}">🛍️ Chip-Shop</button></div>`;
+  if (arcView === "shop") return bar + sw + ACA_SHOP.html();
+  return bar + sw + ARC.GAMES.map((g) => { const op = g.ready && ARC.open(g.id), can = g.ready && d >= g.cost, best = s.hs[g.id];
     const foot = op ? `<a class="start" href="${ARC.BASE}/academy/arcade/${g.id}/" data-warp-title="${esc(g.title)}" data-warp-ico="${g.icon}">Spielen</a>` : !g.ready ? `<span class="badge closed">Kommt bald</span>`
       : can ? `<button class="start" type="button" data-unlock="${g.id}">Freischalten</button>` : `<span class="badge closed"><i class="ic">${svg("lock")}</i>Noch ${g.cost - d} ✨</span>`;
     return `<article class="card arcg${op ? "" : " shut"}" data-area="arcade"><div class="head"><span class="arci" data-g="${g.id}" aria-hidden="true">${g.icon}</span><h3>${op ? "" : `<span>${g.cost} Sternenstaub</span>`}${esc(g.title)}</h3></div><p>${esc(g.info)}</p><div class="cardfoot"><div class="chips">${best ? `<span class="badge done">Rekord: ${best}</span>` : ""}</div>${foot}</div></article>`; }).join("");
 }
 $("grid").addEventListener("click", async (e) => {
+  const v = e.target.closest("[data-view]"); if (v) { arcView = v.dataset.view; LW.sfx.tap(); draw(); const n = document.querySelector(`[data-view="${arcView}"]`); if (n) n.focus({ preventScroll: true }); return; }
+  if (e.target.closest(".shop") && ACA_SHOP.click(e)) return;
   const u = e.target.closest("[data-unlock]"), b = e.target.closest("[data-arc]"); if (!u && !b) return; e.stopPropagation();
   if (u) { const g = ARC.GAMES.find((x) => x.id === u.dataset.unlock); if (ARC.unlock(g.id)) { LW.sfx.jingle(); ARC.toast(g.title + " ist freigeschaltet! 🎉"); } return; }
   if (b.dataset.arc === "demo") return ARC.demoBonus(50);
+  if (b.dataset.arc === "chips") return ARC.demoChips(300);
   try {
     if (b.dataset.arc === "new") { b.disabled = true; b.textContent = "Moment …"; const c = await ARC.newCode(); arcMsg = "Dein Code ist " + c + ". Schreib ihn dir auf!"; }
     else { const c = prompt("Dein Arcade-Code (z. B. KOMET-47):"); if (!c) return;
@@ -346,10 +354,11 @@ $("grid").addEventListener("click", async (e) => {
   } catch (x) { arcMsg = "⚠️ " + (x.name === "AbortError" || x instanceof TypeError ? "Keine Verbindung. Versuch es gleich noch einmal." : x.message); }
   draw();
 });
-ARC.onChange(() => { if (S.tab === "arcade") draw(); });
+ARC.onChange(() => { ACA_SHOP.sync(); if (S.tab === "arcade") draw(); });
+ACA_SHOP.onDraw(() => draw());
 
 function draw() {
-  drawTabs();
+  drawTabs(); ACA_SHOP.sync();
   let html = "", n = 0;
   const q = S.q.trim(), g = $("grid");
   if (q) {
@@ -422,7 +431,7 @@ if (KLASSE && !TEACH && window.ACATrack) {
   let dev = ACATrack.device();
   const paintDev = () => $("regDev").querySelectorAll("[data-dev]").forEach((b) => b.setAttribute("aria-checked", b.dataset.dev === dev));
   $("regDev").onclick = (e) => { const b = e.target.closest("[data-dev]"); if (!b) return; dev = b.dataset.dev; paintDev(); err.hidden = true; LW.sfx.tap(); inp.focus(); };
-  const paintMe = () => { const m = ACATrack.me(); chip.hidden = !(m && m.k === KCODE); if (m) { chip.innerHTML = `<i class="ic">${svg(m.s ? "school" : "user")}</i><span class="nm">${esc(m.n)}</span><span><small>· Name wechseln</small></span>`; chip.setAttribute("aria-label", m.n + " – Name wechseln"); } };
+  const paintMe = () => { const m = ACATrack.me(); chip.hidden = !(m && m.k === KCODE); if (m) { chip.innerHTML = `<i class="ic">${svg(m.s ? "school" : "user")}</i><span class="nm">${esc(m.n)}</span><span><small>· Name wechseln</small></span>`; chip.setAttribute("aria-label", m.n + " – Name wechseln"); } ACA_SHOP.paint(); };
   /* mode: "new" erste Anmeldung · "change" Name wechseln · "stay" Schul-iPad nach Pause: „Bist du noch …?“ */
   const open = (mode) => {
     const m = ACATrack.me();
