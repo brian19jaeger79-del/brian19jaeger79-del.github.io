@@ -4,11 +4,12 @@ Ziel: /lernwelten-fortbildung/ (Startbild intro.js, Unterseite index.html, vorbe
 Erst als Testversion bauen, online stellen nur nach Brians Okay. Termin und Sperre (18.01.2027) sind schon umgestellt.
 
 ## Fertig in diesem Ordner
-- frau-/mann-1-ankommen, 2-umdrehen, 3-losfliegen (.mp4): 8 s, 24 fps, 1280x1472. Obere Hälfte (736 px) = Farbe, untere Hälfte = Alpha-Maske.
-  Im Browser per WebGL zusammensetzen (läuft auch in Firefox). Reihenfolge 1 > 2 > 3, Bild auf Bild passend.
-- planet-karte.webp + planet-vorschau.html: drehbarer WebGL-Planet mit Bauplan-Hälfte; Regler B 0..1 baut ihn fertig.
-- vorschau-szene.mp4: so soll der Ablauf aussehen. szene-choreografie.py: Zeiten, Größen, Flugbahnen daraus
-  (Clips ca. 1,9-fach schnell; mann-2 nur bis Bild 88, dann weich ueberblenden in mann-3 HORIZONTAL GESPIEGELT ab Bild 6, damit er nach links zum Planeten fliegt; Hocke Bild 20-41 dreifach schnell; frau-3 beim Abflug um 34 Grad im Uhrzeigersinn drehen; Größe frau .40/.48, mann .40/.42).
+- **frau-komplett.mp4 und mann-komplett.mp4 (diese verwenden!)**: ganze Bewegung am Stück, 292 Bilder, 24 fps, in Echtzeit (1x) und synchron abspielen.
+  1280x1472: obere Hälfte (736 px) = Farbe, untere Hälfte = Alpha-Maske; per WebGL zusammensetzen (läuft auch in Firefox).
+  Clipwechsel sind schon weich eingerechnet, KEIN Schulterblick beim Mann (Brian fand ihn störend). Nur Position, Größe, Drehung steuert die Seite.
+- szene-choreografie.py: Hauptschleife = Flugbahnen, Größen, Kamerazoom, Blitz (Zahlen 1:1 übernehmen). Planet baut sich in Bild 88-144.
+- vorschau-szene.mp4: so soll es aussehen. planet-karte.webp + planet-vorschau.html: drehbarer WebGL-Planet, Regler B 0..1 baut ihn fertig.
+- frau-/mann-1/2/3-*.mp4: nur Rohclips als Reserve.
 
 ## Fehlt noch (Nano Banana)
 Weltraum-Hintergrund, sieben Symbole, vier Kartenbilder.
