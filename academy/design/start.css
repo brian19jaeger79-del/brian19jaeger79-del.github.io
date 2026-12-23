@@ -262,14 +262,19 @@ canvas.skyart.over,.landart canvas.over{background:none}
 .landart canvas+canvas{position:absolute;inset:0}
 /* ---------- Gekaufte Welt: Farben aus look.js ---------- */
 html.look,html.look body{background:var(--l-land)}
-.look .landscape{background:linear-gradient(180deg,var(--l-page) 0%,var(--l-page) 42%,var(--l-land) 100%)}
-.look .sky:after{background:linear-gradient(var(--l-sky) 0%,var(--l-page) 88%)}
+/* unter dem Himmel erst in dessen Farbe weiter, dann lang und weich zur Seitenfarbe und zur Landschaft */
+.look .landscape{--skyh:clamp(413px,34.8vw,597px);background:linear-gradient(180deg,var(--l-glow) 0,var(--l-glow) var(--skyh),var(--l-page) calc(var(--skyh) + 620px),var(--l-page) max(calc(var(--skyh) + 620px),calc(100% - var(--surf)*2.6)),var(--l-land) max(calc(var(--skyh) + 700px),calc(100% - var(--surf)*1.4)))}
+.look .sky:after{background:linear-gradient(var(--l-sky) 0%,var(--l-glow) 88%)}
 .look h1,.look .hero .sub{color:var(--l-hero)}
 .look h1 em{background-image:var(--l-em)}
 .look .intro,.look .sec-title,.look .level,.look .level .ic{color:var(--l-text)}.look .level option{color:#172e50}.look .intro:before,.look .intro b{color:inherit}.look .level select:hover{background:#fff3}
-@media(max-width:640px){.look .sky:after{background:linear-gradient(var(--l-sky) 0%,var(--l-sky) 38%,var(--l-page) 84%)}}
+@media(max-width:640px){.look .sky:after{background:linear-gradient(var(--l-sky) 0%,var(--l-sky) 38%,var(--l-glow) 84%)}}
 /* früher deckend, damit Schlitten, Luftschiff und Kraniche oben in der Landschaft zu sehen sind */
 .look .landart{-webkit-mask-image:linear-gradient(transparent 0%,rgba(0,0,0,.7) 11%,#000 25%);mask-image:linear-gradient(transparent 0%,rgba(0,0,0,.7) 11%,#000 25%)}
+/* Fortsetzung nach oben: überlappt die obersten 12 % der Landschaft und löst sich weit oben im Dunst auf */
+.lookup .landscape:before{content:'';position:absolute;left:0;right:0;bottom:calc(var(--surf)*.88);height:calc(var(--surf)*.87);z-index:-1;pointer-events:none;background:var(--upimg) center bottom/cover no-repeat;
+  -webkit-mask-image:linear-gradient(transparent 0%,rgba(0,0,0,.1) 14%,rgba(0,0,0,.42) 34%,rgba(0,0,0,.82) 56%,#000 72%);mask-image:linear-gradient(transparent 0%,rgba(0,0,0,.1) 14%,rgba(0,0,0,.42) 34%,rgba(0,0,0,.82) 56%,#000 72%)}
+.lookup .landart{-webkit-mask-image:linear-gradient(transparent 0%,#000 11%);mask-image:linear-gradient(transparent 0%,#000 11%)}
 .look .clouds,.look .mist{opacity:var(--l-cloud)}.look .bank{opacity:calc(var(--l-cloud)*.8);background:none}
 @media(hover:hover) and (prefers-reduced-motion:no-preference){
  .card:hover{transform:translateY(-3px) scale(1.035);z-index:2;box-shadow:0 14px 30px #19345620}
@@ -338,3 +343,12 @@ html.look,html.look body{background:var(--l-land)}
 #tour .tx{position:absolute;right:10px;top:10px;width:44px;height:44px;border-radius:50%;color:var(--muted);font-size:1.05rem}#tour .tx:hover{background:#eef1f7}#tour button:focus-visible{outline:3px solid #ffb663;outline-offset:2px}#tourBtn{margin-top:14px;width:100%}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}.clouds div:first-child{left:28%}.clouds div:nth-child(2){left:4%}.clouds div:nth-child(3){left:72%}}
 @media(forced-colors:active){h1 em{-webkit-text-fill-color:currentColor}}
+/* ---------- Gekaufte Welt: der Himmel läuft unten hinter Reitern und Karten weiter (w-<welt>-unten.webp) ---------- */
+@media(min-width:1191px){
+ .look .sky:before{content:'';position:absolute;left:0;right:0;top:84%;height:66%;z-index:-1;pointer-events:none;background:var(--downimg) center top/100% 100% no-repeat;
+  --m:linear-gradient(transparent 0%,#000 14%,#000 30%,rgba(0,0,0,.8) 44%,rgba(0,0,0,.42) 64%,rgba(0,0,0,.12) 84%,transparent);-webkit-mask-image:var(--m);mask-image:var(--m)}
+ .look .skyart{-webkit-mask-image:linear-gradient(transparent,black 10%,black 90%,transparent);mask-image:linear-gradient(transparent,black 10%,black 90%,transparent)}
+}
+@media(min-width:1800px) and (max-width:2300px){.look .skyart{width:100%}}
+@media(min-width:2301px){.look .sky:before{display:none}.look .skyart{-webkit-mask-image:linear-gradient(90deg,transparent,black 13%,black 87%,transparent),linear-gradient(transparent,black 12%,black 80%,transparent);mask-image:linear-gradient(90deg,transparent,black 13%,black 87%,transparent),linear-gradient(transparent,black 12%,black 80%,transparent)}}
+@media(max-width:640px){.lookup .landscape:before{background-position:24% bottom}}
