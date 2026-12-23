@@ -1,5 +1,19 @@
 /* Bewegte Bilder: schaltet Animationen nur ein, solange sie sichtbar sind, und dreht den Planeten der Demo-Karte als Kugel.
    bilder/planet-ebenen.webp: oben die abgewickelte Oberfläche, unten links die Beleuchtung, unten rechts die Maske (Ring liegt davor). */
+/* „Hier geht's los“: sanft hinunterfahren statt springen */
+(function () {
+  "use strict";
+  document.querySelectorAll('a[href^="#"]').forEach(function (a) {
+    a.addEventListener("click", function (e) {
+      var z = document.getElementById(a.getAttribute("href").slice(1)); if (!z || e.ctrlKey || e.metaKey || e.shiftKey) return; e.preventDefault();
+      var y0 = scrollY, y1 = Math.max(0, Math.min(y0 + z.getBoundingClientRect().top - 12, document.documentElement.scrollHeight - innerHeight)), t0 = 0, stop = false;
+      if (window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches) { scrollTo(0, y1); return; }
+      var halt = function () { stop = true; }; ["wheel", "touchstart", "keydown"].forEach(function (n) { addEventListener(n, halt, { once: true, passive: true }); });
+      requestAnimationFrame(function lauf(now) { t0 = t0 || now; if (stop) return; var k = Math.min(1, (now - t0) / 1150), s = k < .5 ? 4 * k * k * k : 1 - Math.pow(2 - 2 * k, 3) / 2;
+        scrollTo(0, y0 + (y1 - y0) * s); if (k < 1) requestAnimationFrame(lauf); });
+    });
+  });
+})();
 (function () {
   "use strict";
   var calm = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches, seen = new Set(), planets = [];
@@ -8,7 +22,7 @@
   function intro() { return document.getElementById("lwi"); }
   function sync() { var on = !intro(); seen.forEach(function (e) { e.classList.toggle("lauf", on); }); planets.forEach(function (p) { p.run(on && seen.has(p.box)); }); }
   var io = new IntersectionObserver(function (l) { l.forEach(function (x) { if (x.isIntersecting) seen.add(x.target); else { seen.delete(x.target); x.target.classList.remove("lauf"); } }); sync(); }, { rootMargin: "40px" });
-  document.querySelectorAll(".sz,.wackel").forEach(function (e) { io.observe(e); });
+  document.querySelectorAll(".sz,.wackel,.titel3d").forEach(function (e) { io.observe(e); });
   addEventListener("lwi-done", function () { setTimeout(sync, 1100); });
 
   var VS = "attribute vec2 p;varying vec2 v;void main(){v=p;gl_Position=vec4(p,0.,1.);}";
@@ -37,4 +51,50 @@
     planets.push({ box: cv.closest(".sz"), run: function (x) { on = x; if (x) start(); }, zeit: function (x) { t = x; } });
   }
   document.querySelectorAll(".pl2 canvas").forEach(planet);
+
+  /* ---------- Titel oben auf der Seite: plastisch wie auf dem Startbild (dieselben Shader wie in intro.js) ----------
+     Schwebt, neigt sich langsam hin und her und folgt leicht der Maus. Ohne WebGL2 bleibt das normale Titelbild stehen. */
+  var VST = `#version 300 es
+uniform vec2 R,K;uniform vec4 P;uniform float Z;out vec2 u;
+void main(){vec2 c=vec2(gl_VertexID&1,gl_VertexID>>1);u=c;vec2 p=(c-.5)*P.zw*Z;float z=p.x*sin(K.x)+p.y*sin(K.y),w=1.+z/(P.z*1.1);
+ vec2 s=(P.xy+vec2(p.x*cos(K.x),p.y*cos(K.y))/w)/R*2.-1.;gl_Position=vec4(s.x*w,-s.y*w,0.,w);}`;
+  var FST = `#version 300 es
+precision highp float;uniform sampler2D M;uniform vec2 L2;uniform float T,A;in vec2 u;out vec4 o;
+void main(){vec3 a=texture(M,vec2(u.x,u.y*.498+.001)).rgb,b=texture(M,vec2(u.x,u.y*.498+.501)).rgb;
+ vec2 n=a.rg*2.-1.;n*=step(.02,a.b);float nz=sqrt(max(.02,1.-min(dot(n,n),.98)));vec3 N=normalize(vec3(n,nz));
+ float g=step(.56,u.y),y=g>.5?(u.y*480.-312.)/58.:(u.y*480.-95.)/121.;y=clamp(y,0.,1.);
+ vec3 L=normalize(vec3(L2.x,.55+L2.y,.8));float d=max(dot(N,L),0.),s=pow(max(dot(reflect(-L,N),vec3(0,0,1)),0.),26.);
+ vec3 f=2.*N.z*N-vec3(0,0,1);vec3 e=mix(vec3(.10,.11,.42),vec3(.62,.90,1.),smoothstep(-.7,.8,f.y))+vec3(.95,.38,.80)*smoothstep(.15,.95,-f.x)*.55+vec3(.25,.55,1.)*smoothstep(.15,.95,f.x)*.5;
+ vec3 c1=mix(mix(vec3(1.),vec3(.66,.83,1.),smoothstep(.15,.95,y)),mix(vec3(1.,.95,.80),vec3(1.,.67,.34),y),g);
+ float x=u.x+u.y*.22-(fract(T*.12)*2.6-.7);float w=exp(-x*x*210.);
+ vec3 face=c1*(.50+.58*d)+e*(1.-N.z)*.95+vec3(1.,.97,.9)*(s*.75*(1.-smoothstep(.985,1.,N.z)*.75)+w*.42);
+ vec3 side=mix(mix(vec3(.24,.50,1.),vec3(.05,.07,.36),b.g),mix(vec3(.95,.46,.15),vec3(.30,.07,.16),b.g),g)*(.42+.95*d)+e*.10+w*.12;
+ vec3 c=mix(side,face,smoothstep(.35,.65,b.r));float h=b.b*(1.-a.b);
+ o=vec4(min(c,1.)*a.b+vec3(.20,.45,1.)*h*(.55+.12*sin(T*1.3)),a.b+h*.38)*A;}`;
+  function titel(box) {
+    var cv = box.querySelector("canvas"), gl = cv && cv.getContext("webgl2", { alpha: true, premultipliedAlpha: true, antialias: true, depth: false }); if (!gl) return;
+    var im = new Image(), u = {}, ok = false, on = false, raf = 0, mx = 0, my = 0, ax = 0, ay = 0;
+    addEventListener("pointermove", function (e) { if (e.pointerType === "mouse") { mx = e.clientX / innerWidth - .5; my = e.clientY / innerHeight - .5; } }, { passive: true });
+    im.onload = function () {
+      var p = gl.createProgram(); [[gl.VERTEX_SHADER, VST], [gl.FRAGMENT_SHADER, FST]].forEach(function (a) { var s = gl.createShader(a[0]); gl.shaderSource(s, a[1]); gl.compileShader(s); gl.attachShader(p, s); });
+      gl.linkProgram(p); if (!gl.getProgramParameter(p, gl.LINK_STATUS)) return; gl.useProgram(p); "R K P Z L2 T A".split(" ").forEach(function (n) { u[n] = gl.getUniformLocation(p, n); });
+      gl.bindTexture(gl.TEXTURE_2D, gl.createTexture()); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, im); gl.generateMipmap(gl.TEXTURE_2D);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+      var x = gl.getExtension("EXT_texture_filter_anisotropic"); if (x) gl.texParameterf(gl.TEXTURE_2D, x.TEXTURE_MAX_ANISOTROPY_EXT, 8);
+      ok = true; if (on) start();
+    };
+    im.src = BASE + "bilder/titel-relief.webp";
+    function draw(now) {
+      raf = on ? requestAnimationFrame(draw) : 0; var t = now / 1000 % 6000, w = cv.clientWidth || box.clientWidth * 1.2, h = cv.clientHeight || box.clientHeight * 1.4, d = Math.min(2, devicePixelRatio || 1), W = Math.round(w * d), H = Math.round(h * d);
+      if (cv.width !== W || cv.height !== H) { cv.width = W; cv.height = H; }
+      ax += (mx - ax) * .05; ay += (my - ay) * .05; gl.viewport(0, 0, W, H); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT);
+      gl.uniform2f(u.R, w, h); gl.uniform4f(u.P, w / 2, h / 2 + Math.sin(t * .9) * 3, w / 1.2, h / 1.4); gl.uniform1f(u.Z, 1);
+      gl.uniform2f(u.K, Math.sin(t * .55) * .16 + ax * .42, Math.sin(t * .43 + 1) * .10 - ay * .34); gl.uniform2f(u.L2, Math.sin(t * .8) * .95 + ax * 1.6, .15 - ay * .9);
+      gl.uniform1f(u.T, t); gl.uniform1f(u.A, 1); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); box.classList.add("an");
+    }
+    function start() { if (ok && !raf) raf = requestAnimationFrame(draw); }
+    cv.addEventListener("webglcontextlost", function () { ok = on = false; cancelAnimationFrame(raf); raf = 0; box.classList.remove("an"); });
+    planets.push({ box: box, run: function (x) { on = x; if (x) start(); } });
+  }
+  document.querySelectorAll(".titel3d").forEach(titel);
 })();

@@ -16,4 +16,7 @@ a:focus-visible,button:focus-visible,input:focus-visible{outline:3px solid var(-
 .btn:hover,.btn:focus-visible{transform:none;filter:brightness(1.1);box-shadow:none}.btn:active{transform:translateY(1px)}
 .btn:focus-visible{outline-offset:-5px;outline-color:#2b1a3f}
 .btn.ghost{clip-path:none;border-radius:10px;border:1px solid #8cc9ee80;background:#0b2350;color:var(--txt)}.btn.ghost:hover{border-color:var(--gold);color:var(--gold);box-shadow:none}
-.btn.main::after{display:block;animation-duration:5.5s}
+/* Schimmer: nur auf den gefüllten Hauptknöpfen */
+.btn:not(.ghost):not(.word)::after{display:block;width:34%;background:linear-gradient(100deg,transparent,#fffaf0e6,transparent);animation-duration:4.2s}
+.btn:not(.ghost):not(.word):hover,.btn:not(.ghost):not(.word):focus-visible{transform:scale(1.04);filter:brightness(1.12)}
+@media (prefers-reduced-motion:reduce){.btn::after{animation:none!important}}
