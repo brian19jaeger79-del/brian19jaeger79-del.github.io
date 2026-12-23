@@ -55,9 +55,9 @@ function stoss(ctx,puffer,ziel,t,art,f,q,vol,an,ab,fEnde){
 /* ---------- Natur: Bach, Wind, Vögel, vereinzelt ein warmer Holzton ---------- */
 function natur(ctx,b,t0){
  const rosa=rauschen(ctx,7,true);
- dauerton(ctx,bach(ctx),b.input,[['highpass',420,.4],['lowpass',3800,.3]],.108);
- const w=dauerton(ctx,rosa,b.input,[['bandpass',1150,.45]],.017);schwanken(ctx,w.g.gain,7.3,.004);
- const wind=dauerton(ctx,rosa,b.input,[['highpass',220,.5],['bandpass',420,.7]],.024);schwanken(ctx,wind.g.gain,17,.013);schwanken(ctx,wind.g.gain,11.3,.006);schwanken(ctx,wind.filter.frequency,23,130);
+ const wasser=dauerton(ctx,bach(ctx),b.input,[['highpass',420,.4],['lowpass',3000,.3]],.026);schwanken(ctx,wasser.g.gain,29,.008); // nur noch ein ferner Bach
+ const w=dauerton(ctx,rosa,b.input,[['bandpass',1150,.45]],.003);schwanken(ctx,w.g.gain,7.3,.001);
+ const wind=dauerton(ctx,rosa,b.input,[['highpass',220,.5],['bandpass',420,.7]],.013);schwanken(ctx,wind.g.gain,17,.007);schwanken(ctx,wind.g.gain,11.3,.004);schwanken(ctx,wind.filter.frequency,23,130);
  const amsel=platz(ctx,b,-.55,1.05,.8),meise=platz(ctx,b,.6,.85,.7),spatz=platz(ctx,b,.2,.8,.9),amsel2=platz(ctx,b,.8,.36,1.2),kuckuck=platz(ctx,b,-.8,.24,1.2),specht=platz(ctx,b,.45,.18,1.1),holz=platz(ctx,b,-.1,.9,1.1);
  function flöte(z,t,v,lage){let k=t;const n=4+Math.floor(Math.random()*4);
   for(let i=0;i<n;i++){const f=lage*[1,1.125,1.26,1.335,1.5,1.68][Math.floor(Math.random()*6)],d=zz(.09,.24);pfiff(ctx,z,k,[[0,f*zz(.93,1.03)],[d*.4,f*zz(1,1.09)],[d,f*zz(.88,1.02)]],v*zz(.7,1),.05,Math.random()<.25?70:0);k+=d+zz(.025,.11)}
@@ -75,35 +75,39 @@ function natur(ctx,b,t0){
  return bis=>{for(const s of stimmen)while(s[0]<bis){s[2](s[0]);s[0]+=s[1]()}};
 }
 
-/* ---------- Steampunk: Spieluhr-Walzer, Harmonium, Uhrwerk, ferne Eisenbahn ---------- */
+/* ---------- Steampunk: vor allem Uhrwerk und Stadt; Harmonium nur als Hauch, die Spieluhr nur kurz alle gut zwei Minuten ---------- */
 const TAKTE=[[55,59,62,67],[52,55,59,64],[57,60,64,69],[50,54,60,66],[55,59,62,67],[47,54,59,62],[48,55,60,64],[50,54,57,60],[52,55,59,64],[47,54,59,62],[48,55,60,64],[55,59,62,67],[57,60,64,69],[50,54,60,66],[55,59,62,67],[55,59,62,67]];
 const WEISE=[[[74,0],[79,2]],[[83,0],[79,2]],[[84,0],[83,1.5],[81,2]],[[78,0],[81,2]],[[83,0],[86,2]],[[86,0],[83,1],[78,2]],[[88,0],[86,1.5],[84,2]],[[81,0]],[[79,0],[83,1],[88,2]],[[86,0],[83,2]],[[84,0],[88,1],[91,2]],[[86,0],[83,2]],[[84,0],[83,1.5],[81,2]],[[78,0],[81,1],[84,2]],[[79,0]],[[79,0],[83,1],[86,2]]];
 function dampf(ctx,b,t0){
  const S=.74,rosa=rauschen(ctx,6,true),hell=rauschen(ctx,3,false);
- const stadt=dauerton(ctx,rosa,b.input,[['highpass',90,.5],['lowpass',320,.4]],.007);schwanken(ctx,stadt.g.gain,19,.003);
- const dose=platz(ctx,b,.18,.85,.95),harm=platz(ctx,b,-.2,1.25,.7),bass=platz(ctx,b,-.1,1,.3),werk=platz(ctx,b,-.38,.65,.3),fern=platz(ctx,b,.72,.05,.34),ventil=platz(ctx,b,-.75,.28,.5),turm=platz(ctx,b,-.6,.14,1);
+ const stadt=dauerton(ctx,rosa,b.input,[['highpass',90,.5],['lowpass',320,.4]],.006);schwanken(ctx,stadt.g.gain,19,.0025);
+ const dose=platz(ctx,b,.18,.85,.95),harm=platz(ctx,b,-.2,1.25,.7),bass=platz(ctx,b,-.1,1,.3),werk=platz(ctx,b,-.38,.65,.3),fern=platz(ctx,b,.72,.05,.34),schmied=platz(ctx,b,.5,.1,.55),gasse=platz(ctx,b,0,.3,.6),ventil=platz(ctx,b,-.75,.28,.5),turm=platz(ctx,b,-.6,.14,1);
  const luft=ctx.createBiquadFilter(),balg=ctx.createGain();luft.type='lowpass';luft.frequency.value=820;luft.Q.value=.5;balg.gain.value=1;schwanken(ctx,balg.gain,.21,.09);luft.connect(balg).connect(harm);
  const DOSE=[[1,1,1],[2.01,.16,.55],[3.03,.1,.3],[6.3,.07,.07]];
  let schlag=0;
  function takt(t){
-  const z=schlag%3,n=Math.floor(schlag/3),i=n%16,teil=Math.floor(n/16)%3,akk=TAKTE[i];
+  // 64 Takte je Runde: Takt 4–11 kurze Melodie, sonst nur Uhrwerk mit wenigen langen Akkorden und Einzeltönen
+  const z=schlag%3,n=Math.floor(schlag/3)%64,lied=n>=4&&n<12,i=lied?n+4:[0,8,10,12][(n>>3)%4],akk=TAKTE[i];
   // Uhrwerk: tick, tack, tack
   stoss(ctx,hell,werk,t,'bandpass',z?1750:2350,6,.075,.0008,.022);zupf(ctx,werk,t,z?270:330,.006,.06,[[1,1,1]]);
   stoss(ctx,hell,werk,t+S/2,'bandpass',3300,7,.016,.0008,.013);
-  if(z===0){
-   if(i%16!==15||teil!==2)akk.slice(1).forEach((m,k)=>{for(const d of [-5,5]){const o=ctx.createOscillator(),g=ctx.createGain();o.type='sawtooth';o.frequency.value=hz(m);o.detune.value=d;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.0052-k*.0008,t+.55);g.gain.setValueAtTime(.0052-k*.0008,t+S*2.5);g.gain.linearRampToValueAtTime(0,t+S*3.6);o.connect(g).connect(luft);o.start(t);o.stop(t+S*3.7)}});
-   zupf(ctx,bass,t,hz(akk[0]-12),.034,1.3,[[1,1,1],[2,.35,.6],[3,.1,.3]]);
-  }else akk.slice(1,3).forEach(m=>zupf(ctx,bass,t+zz(0,.012),hz(m),.007,.5,[[1,1,1],[2,.2,.5]]));
-  // Teil 0: Melodie, Teil 1: nur einzelne Akkordtöne, Teil 2: Melodie leiser, ausgedünnt
-  if(teil!==1){for(const [m,p] of WEISE[i])if(Math.floor(p)===z&&!(teil===2&&p%1))zupf(ctx,dose,t+(p%1)*S+zz(0,.014),hz(m),(teil?.017:.023)*zz(.82,1),2.3,DOSE)}
-  else if((n%2===0&&z===0)||(n%4===3&&z===1))zupf(ctx,dose,t+zz(0,.015),hz(akk[1+(n>>1)%3]+24),.013,2.6,DOSE);
-  if(z===0&&n%48===16)for(const k of [0,1])zupf(ctx,turm,t+k*S*3,196,.06,5.5,[[.5,.45,1],[1,.8,.8],[1.19,.3,.6],[1.5,.24,.5],[2,.5,.55],[2.74,.14,.3],[4.1,.06,.15]]);
+  if(z===0&&(lied||n%8===0)){
+   const lang=lied?S*3.4:S*9,v=lied?.0021:.0024;
+   akk.slice(1).forEach((m,k)=>{for(const d of [-5,5]){const o=ctx.createOscillator(),g=ctx.createGain(),h=v-k*.0004;o.type='sawtooth';o.frequency.value=hz(m);o.detune.value=d;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(h,t+lang*.28);g.gain.setValueAtTime(h,t+lang*.55);g.gain.linearRampToValueAtTime(0,t+lang);o.connect(g).connect(luft);o.start(t);o.stop(t+lang+.05)}});
+  }
+  if(lied){for(const [m,p] of WEISE[i])if(p===z)zupf(ctx,dose,t+zz(0,.014),hz(m),.0125*zz(.82,1),2.3,DOSE)}
+  else if(n>14&&n%8===5&&z===0)zupf(ctx,dose,t+zz(0,.015),hz(akk[1+(n>>3)%3]+24),.008,2.6,DOSE);
+  if(z===0&&n===32)for(const k of [0,1])zupf(ctx,turm,t+k*S*3,196,.05,5.5,[[.5,.45,1],[1,.8,.8],[1.19,.3,.6],[1.5,.24,.5],[2,.5,.55],[2.74,.14,.3],[4.1,.06,.15]]);
   schlag++;
  }
  let zeit=t0+.6;
  const extras=[
   [t0+11,()=>zz(17,31),t=>stoss(ctx,hell,ventil,t,'bandpass',4600,.6,.045,.22,1.7,2300)],
-  [t0+26,()=>zz(52,78),t=>{let k=t,p=.46;for(let i=0;i<20;i++){const v=Math.sin(Math.PI*(i+1)/21);stoss(ctx,rosa,fern,k,'bandpass',i%4?620:480,.9,(i%4?.42:.6)*v,.02,.17);k+=p;p=Math.max(.25,p*.955)}}],
+  // ferne Schmiede: zwei bis vier Schläge
+  [t0+19,()=>zz(24,46),t=>{for(let i=0,k=t,n=2+Math.floor(Math.random()*3);i<n;i++){stoss(ctx,hell,schmied,k,'bandpass',2900,4,.05,.0008,.03);zupf(ctx,schmied,k,1480,.016*zz(.7,1),.8,[[1,1,1],[1.51,.5,.6],[2.37,.35,.4]]);k+=zz(.62,.7)}}],
+  // Pferdekutsche auf Pflaster: kommt näher und verschwindet wieder
+  [t0+38,()=>zz(55,95),t=>{for(let i=0;i<26;i++){const v=Math.sin(Math.PI*(i+1)/27)**2,k=t+Math.floor(i/2)*.56+(i%2)*.21+zz(-.012,.012);stoss(ctx,rosa,gasse,k,'bandpass',i%2?760:940,4.5,.34*v*zz(.8,1),.001,.05)}}],
+  [t0+26,()=>zz(52,78),t=>{let k=t,p=.46;for(let i=0;i<20;i++){const v=Math.sin(Math.PI*(i+1)/21);stoss(ctx,rosa,fern,k,'bandpass',i%4?620:480,.9,(i%4?.33:.48)*v,.02,.17);k+=p;p=Math.max(.25,p*.955)}}],
   [t0+58,()=>zz(80,120),t=>{for(const [a,d] of [[0,.5],[.72,1.25]])for(const f of [392,493.9,587.3])pfiff(ctx,fern,t+a,[[0,f*.94],[.12,f],[d*.8,f],[d,f*.95]],.03,.18)}]
  ];
  return bis=>{while(zeit<bis){takt(zeit);zeit+=S}for(const s of extras)while(s[0]<bis){s[2](s[0]);s[0]+=s[1]()}};
@@ -138,6 +142,6 @@ function hover(ctx,an){
  if(w==='natur')kurz(ctx,780,1180,.05,.016);else knacks(ctx,ctx.destination,3000,8,.07,.018);
  return true;
 }
-window.LGKlang={bus,start,stop,klick,hover,name:()=>({natur:'Naturklänge',steampunk:'Spieluhr und Uhrwerk'})[welt()]||null,
+window.LGKlang={bus,start,stop,klick,hover,name:()=>({natur:'Naturklänge',steampunk:'Klang der Dampfstadt'})[welt()]||null,
  _probe:(ctx,sek)=>{const b=bus(ctx,ctx.destination);b.bus.gain.value=.9;bauen(ctx,b,0)(sek)}};
 })();
