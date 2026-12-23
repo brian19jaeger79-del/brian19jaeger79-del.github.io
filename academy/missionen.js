@@ -37,7 +37,7 @@ window.ACA_SECTIONS = [
     { icon: "🖼️", title: "Painting Analysis Trainer", info: "Gemälde beschreiben, analysieren und kommentieren – mit acht bekannten Werken von van Gogh bis Cassatt oder einem eigenen Bild.", href: "/academy/gemaelde/", lv: ["11", "13"], tags: ["Painting", "mit KI-Feedback"], isNew: true },
     { icon: "📊", title: "Chart & Graph Trainer", info: "Diagramme lesen und auf Englisch auswerten: Fakten prüfen, Trendwörter, Beschreibung und Erklärung.", href: "/academy/charts/", lv: ["11", "13"], tags: ["Charts", "mit KI-Feedback"], isNew: true },
     { icon: "✂️", title: "Summary Trainer", info: "Texte zusammenfassen: Hauptaussagen finden, mit TATT beginnen, in eigenen Worten kürzen.", href: "/academy/summary/", lv: ["11", "13"], tags: ["Summary", "mit KI-Feedback"], isNew: true },
-    { icon: "🎓", title: "Abi Simulator", info: "Probeprüfung mit Uhr: Mediation und Schreiben, danach eine Gesamteinschätzung. Je zwei Prüfungen für Technik und Gestaltung.", href: "/academy/abi-simulator/", lv: ["13"], tags: ["Probeprüfung", "mit KI-Feedback"], isNew: true },
+    { icon: "🎓", title: "Abi Simulator", info: "Probeprüfung mit Uhr: Mediation, Schreiben und teilweise Hörverstehen, danach eine Gesamteinschätzung. Je zwei Prüfungen für Technik und Gestaltung.", href: "/academy/abi-simulator/", lv: ["13"], tags: ["Probeprüfung", "mit KI-Feedback"], isNew: true },
     { icon: "🥋", title: "Operator Dojo", info: "Abi-Operatoren trainieren: Lernkarten, Anforderungsbereiche, Fehler finden.", href: "/operatoren-dojo/", lv: ["11", "13"], tags: ["Gürtel-System"] },
   ]},
   { id: "skills", title: "🎧 Wortschatz", intro: "Hörverstehen trainieren, Vokabeln allein üben und im Duell festigen.", items: [

@@ -1,9 +1,9 @@
 /* Abi-Simulator – vier Übungsprüfungen, je zwei für Technik und Gestaltung (alle Texte, Personen und Quellen erfunden).
-   Ohne Hörverstehen (seit 23.12.2026): In der echten Prüfung zählen Hören 20 %, Mediation 25 %, Schreiben 55 % (NRW, Berufliches Gymnasium, Technik GK 2028, Gestaltung LK 2027).
-   Hier werden Mediation und Schreiben im selben Verhältnis auf 100 % umgerechnet (31 : 69), siehe sim.js.
+   listen = id aus listen.js (nur echte Aufnahmen, keine Computerstimme). In der echten Prüfung zählen Hören 20 %, Mediation 25 %, Schreiben 55 % (NRW, Berufliches Gymnasium, Technik GK 2028, Gestaltung LK 2027).
+   Prüfungen ohne listen: Mediation und Schreiben werden im selben Verhältnis auf 100 % umgerechnet (31 : 69), siehe sim.js.
    visual: chart (charts/daten.js) oder ad (werbung/anzeigen.js) */
 window.ABI_SETS = [
-  { id: "gi", p: "GI", icon: "⚙️", title: "Energy for Tomorrow", name: "Ingenieurwissenschaften", timeB: 195,
+  { id: "gi", p: "GI", icon: "⚙️", title: "Energy for Tomorrow", name: "Ingenieurwissenschaften", timeB: 195, listen: "solar",
     situation: "You are taking part in the international youth conference “Energy for Tomorrow” in the English town of Harrowdale. The participants present projects from their home towns and publish texts on the conference website.",
     med: { title: "Wenn das Abwasser die Turnhalle heizt", src: "Aus: Münsterländer Technikblatt, 11. Februar 2026 (erfunden)", format: "article",
       text: ["Dass in der Kanalisation von Lindhövel Geld liegt, hat Jule Brinkmann nicht geglaubt. „Ich dachte, unser Lehrer will uns auf den Arm nehmen“, sagt die 18-Jährige und lacht. Inzwischen weiß sie es besser. Gemeinsam mit elf anderen Schülerinnen und Schülern des Berufskollegs hat sie nachgewiesen, dass sich mit dem Abwasser der Stadt die Dreifachturnhalle heizen lässt.",
