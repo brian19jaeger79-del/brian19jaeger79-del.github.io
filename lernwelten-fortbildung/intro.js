@@ -224,7 +224,7 @@ void main(){vec3 a=texture(M,vec2(u.x,u.y*.498+.001)).rgb,b=texture(M,vec2(u.x,u
   /* ENTWURF Filmton (?klang=neu): zwei fertige Tondateien statt der erzeugten Töne. klang-weltraum = Schleife vor dem Klick (Sekunde 1 bis 25),
      klang-szene = Ton ab dem Klick, der Film beginnt darin bei 1,25 s. Gebaut mit neu-material/werkzeuge/klang-szene.py */
   var NEU = /[?&]klang=neu\b/.test(location.search), KF = 1.25, roh = {}, buf = {}, laut = null, szene = null, szGain = null;
-  if (NEU) ["weltraum", "szene"].forEach(function (n) { roh[n] = fetch(B + "klang-" + n + ".mp3?v=1").then(function (r) { if (!r.ok) throw 0; return r.arrayBuffer(); }).catch(function () { return null; }); });
+  if (NEU) ["weltraum", "szene"].forEach(function (n) { roh[n] = fetch(B + "klang-" + n + ".mp3?v=2").then(function (r) { if (!r.ok) throw 0; return r.arrayBuffer(); }).catch(function () { return null; }); });
   function decode() { Object.keys(roh).forEach(function (n) { var r = roh[n]; delete roh[n]; r.then(function (a) { return a && ac.decodeAudioData(a); }).then(function (b) { buf[n] = b; if (n === "weltraum") { playing = false; wake(); } }).catch(function () {}); }); }
   function szeneAb(pos, blende) {
     if (!buf.szene || !audio() || ended) return; var t = ac.currentTime, g = ac.createGain(), s = ac.createBufferSource(); s.buffer = buf.szene; s.connect(g).connect(master);
