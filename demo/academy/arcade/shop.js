@@ -1,10 +1,11 @@
-/* Lerngalaxie Academy – Shop im Reiter „Arcade“: ansehen, anprobieren, kaufen, wechseln. Alles nur Optik.
+/* Lerngalaxie Academy – Reiter „Stardust Station“ (intern „arcade“): Outfits, Welten, Raumschiffe, Titel und Spiele gegen Sternenstaub.
+   Die Spielkarten kommen aus academy/index.html (gamesHtml), alles andere von hier und ist nur Optik.
    Artikel, Preise und Regeln: core.js (SHOP) · Welten: /academy/design/look.js · Raumschiffe: ships.js */
 window.ACA_SHOP = (function () {
   "use strict";
   var D = document, ART = "/academy/design/art/shop/", cat = "o", trying = null, back = 0, raf = 0;
   var $ = function (i) { return D.getElementById(i); }, sfx = function (n) { try { LW.sfx[n](); } catch (e) {} };
-  var CATS = [["o", "Outfits", "Neue Kleidung für den Astronauten oben im Himmel."], ["w", "Welten", "Tauscht den Himmel oben und die Landschaft unten auf der Seite aus."], ["s", "Raumschiffe", "Dein Schiff im Spiel Sternenhagel. Es fliegt genauso schnell wie das Original."], ["t", "Titel", "Steht oben auf der Seite unter deinem Namen."]];
+  var CATS = [["o", "Outfits", "Neue Kleidung für den Astronauten oben im Himmel."], ["w", "Welten", "Tauscht den Himmel oben und die Landschaft unten auf der Seite aus."], ["s", "Raumschiffe", "Dein Schiff im Spiel Sternenhagel. Es fliegt genauso schnell wie das Original."], ["t", "Titel", "Steht oben auf der Seite unter deinem Namen."], ["g", "🕹️ Spiele", "Einmal freischalten, dann jederzeit spielen und Rekorde jagen."]];
   var ORIG = { o: "Original-Anzug", w: "Original-Welt", s: "Original-Schiff", t: "Ohne Titel" };
   var PAL = { 0: "#0b0b1e", 1: "#1d2b53", 3: "#008751", 4: "#ab5236", 6: "#c2c3c7", 7: "#fff1e8", 8: "#ff004d", 9: "#ffa300", a: "#ffec27", c: "#29adff", h: "#12c2b0", i: "#065ab5", j: "#99003a", l: "#7dffb0", m: "#742f29", p: "#8fd4ff", q: "#454b63", r: "#8a90ab" };
   var COIN = '<i class="coin" role="img" aria-label="Sternenstaub">✨</i>';
@@ -29,15 +30,17 @@ window.ACA_SHOP = (function () {
   function buttons(x, inBar) {
     if (x.soon) return '<span class="badge closed">Kommt bald</span>';
     if (ARC.owns(x.id)) return ARC.worn()[x.kind] === x.key ? '<span class="badge">Ausgewählt</span>' : '<button type="button" class="sb pri" data-wear="' + x.id + '">Auswählen</button>';
-    var l = lack(x); return l ? '<span class="miss">' + l + "</span>" : '<button type="button" class="sb pri" data-buy="' + x.id + '">Kaufen' + (inBar ? " · " + x.cost + " " + COIN : "") + "</button>"; }
+    var l = lack(x); return l ? '<span class="miss">' + l + "</span>" : '<button type="button" class="sb pri" data-buy="' + x.id + '">Holen' + (inBar ? " · " + x.cost + " " + COIN : "") + "</button>"; }
   function tile(x) { var on = ARC.worn()[x.kind] === x.key, own = ARC.owns(x.id);
     return '<article class="sitem' + (x.gold ? " gold" : "") + (on ? " on" : "") + (x.soon ? " soon" : "") + '" data-id="' + x.id + '">' + pic(x.kind, x.key, x.title) + "<h3>" + ACA.esc(x.title) + '</h3><p class="pr">' + (own && !ARC.teacher ? "Gehört dir" : x.cost + " " + COIN + (x.gold ? " · nur mit " + ARC.GOLD_DUST + " verdientem Sternenstaub" : "")) + '</p><div class="sf">' + (x.soon || on ? "" : '<button type="button" class="sb" data-try="' + x.id + '">' + (x.kind === "s" ? "Ansehen" : "Anprobieren") + "</button>") + buttons(x) + "</div></article>"; }
-  function html() {
+  function count(q) { if (q === "g") return ARC.GAMES.filter(function (g) { return ARC.open(g.id); }).length + "/" + ARC.GAMES.length; var all = ARC.SHOP.filter(function (x) { return x.kind === q; }); return all.filter(function (x) { return ARC.owns(x.id); }).length + "/" + all.length; }
+  function html(games) {
     var c = CATS.find(function (q) { return q[0] === cat; }), w = ARC.worn(), s = ARC.state();
-    var tabs = CATS.map(function (q) { var all = ARC.SHOP.filter(function (x) { return x.kind === q[0]; }); return '<button type="button" class="sc" data-cat="' + q[0] + '" aria-pressed="' + (q[0] === cat) + '">' + q[1] + (ARC.teacher ? "" : " <small>" + all.filter(function (x) { return ARC.owns(x.id); }).length + "/" + all.length + "</small>") + "</button>"; }).join("");
+    var tabs = CATS.map(function (q) { return '<button type="button" class="sc" data-cat="' + q[0] + '" aria-pressed="' + (q[0] === cat) + '">' + q[1] + (ARC.teacher ? "" : " <small>" + count(q[0]) + "</small>") + "</button>"; }).join("");
+    if (cat === "g") return '<section class="shop" aria-label="Stardust Station"><div class="shead"><div class="scs" role="group" aria-label="Abteilung">' + tabs + '</div><p style="margin-bottom:0">' + c[2] + "</p></div></section>" + games();
     var o0 = !w[cat], orig = '<article class="sitem' + (o0 ? " on" : "") + '" data-id="' + cat + '.">' + pic(cat, "", "") + "<h3>" + ORIG[cat] + '</h3><p class="pr">Immer kostenlos</p><div class="sf">' + (o0 ? '<span class="badge">Ausgewählt</span>' : '<button type="button" class="sb pri" data-wear="' + cat + '.">Auswählen</button>') + "</div></article>";
-    return '<section class="shop" aria-label="Shop"><div class="shead"><div class="scs" role="group" aria-label="Abteilung">' + tabs + "</div><p>" + c[2] + (ARC.teacher ? " Du kannst alles kostenlos ausprobieren. Es gilt nur in diesem Tab." : "") + "</p>" +
-      (!ARC.teacher && !s.code && s.by.length ? '<p class="sn">Tipp: Erstelle oben einen Code. Damit hast du deine Einkäufe auch auf anderen Geräten.</p>' : "") + '</div><div class="sgrid' + (cat === "w" ? " wide" : "") + '">' + orig + ARC.SHOP.filter(function (x) { return x.kind === cat; }).map(tile).join("") + "</div></section>"; }
+    return '<section class="shop" aria-label="Stardust Station"><div class="shead"><div class="scs" role="group" aria-label="Abteilung">' + tabs + "</div><p>" + c[2] + (ARC.teacher ? " Du kannst alles kostenlos ausprobieren. Es gilt nur in diesem Tab." : "") + "</p>" +
+      (!ARC.teacher && !s.code && s.by.length ? '<p class="sn">Tipp: Erstelle oben einen Code. Damit hast du deine Sachen auch auf anderen Geräten.</p>' : "") + '</div><div class="sgrid' + (cat === "w" ? " wide" : "") + '">' + orig + ARC.SHOP.filter(function (x) { return x.kind === cat; }).map(tile).join("") + "</div></section>"; }
 
   /* ---------- Titel unter dem Namen ---------- */
   function title() { var k = trying && trying.kind === "t" ? trying.key : ARC.worn().t, x = k && ARC.item("t." + k); return x ? x : null; }
@@ -51,18 +54,18 @@ window.ACA_SHOP = (function () {
   function bar() {
     var b = $("trybar"); if (!trying) { if (b) b.remove(); return; }
     if (!b) { b = D.createElement("div"); b.id = "trybar"; b.setAttribute("role", "region"); b.setAttribute("aria-label", "Anprobe"); D.body.appendChild(b); b.addEventListener("click", click); }
-    b.className = (ARC.DEMO ? "demo" : "") + (scrollY < 200 ? "" : " up"); b.innerHTML = "<span>Anprobe: <b>" + ACA.esc(trying.title) + "</b></span>" + (trying.kind === "w" ? '<button type="button" class="sb" data-look="1">' + (scrollY < 200 ? "Landschaft zeigen" : "Himmel zeigen") + "</button>" : "") + buttons(trying, true) + '<button type="button" class="sb" data-stop="1">Zurück zum Shop</button>'; }
+    b.className = (ARC.DEMO ? "demo" : "") + (scrollY < 200 ? "" : " up"); b.innerHTML = "<span>Anprobe: <b>" + ACA.esc(trying.title) + "</b></span>" + (trying.kind === "w" ? '<button type="button" class="sb" data-look="1">' + (scrollY < 200 ? "Landschaft zeigen" : "Himmel zeigen") + "</button>" : "") + buttons(trying, true) + '<button type="button" class="sb" data-stop="1">Zurück zur Station</button>'; }
   function start(x) { if (x.kind === "s") return hangar(x); if (!trying) back = scrollY; trying = x; ACA_LOOK.preview(x.kind, x.key); paint(); bar(); scrollTo({ top: 0, behavior: calm() }); setTimeout(function () { var f = D.querySelector("#trybar button"); if (f) f.focus({ preventScroll: true }); }, 60); }
   function stop(stay) { if (!trying) return; var id = trying.id; trying = null; ACA_LOOK.preview(null); paint(); bar(); if (!stay) { scrollTo({ top: back, behavior: calm() }); focus(id); } }
   addEventListener("scroll", function () { var l = trying && D.querySelector("#trybar [data-look]"); if (l) { var t = scrollY < 200 ? "Landschaft zeigen" : "Himmel zeigen"; if (l.textContent !== t) l.textContent = t; $("trybar").classList.toggle("up", scrollY >= 200); } }, { passive: true });
   addEventListener("keydown", function (e) { if (e.key === "Escape" && trying && !D.querySelector("dialog[open]")) stop(); });
   function focus(id) { var b = D.querySelector('.sitem[data-id="' + id + '"] button'); if (b) b.focus({ preventScroll: true }); }
 
-  /* ---------- Fenster: Kauf bestätigen, Raumschiff ansehen ---------- */
+  /* ---------- Fenster: Eintauschen bestätigen, Raumschiff ansehen ---------- */
   function dlg(h) { var d = $("shopdlg"); if (!d) { d = D.createElement("dialog"); d.id = "shopdlg"; D.body.appendChild(d); d.addEventListener("click", function (e) { if (e.target === d || e.target.closest("[data-x]")) return d.close(); click(e); }); d.addEventListener("close", function () { cancelAnimationFrame(raf); }); }
     d.innerHTML = h; if (!d.open) d.showModal(); return d; }
   function ask(x) { cancelAnimationFrame(raf); sfx("pop");
-    dlg('<div class="' + (x.gold ? "gold" : "") + '">' + pic(x.kind, x.key, x.title) + "<h2>„" + ACA.esc(x.title) + "“ kaufen?</h2><p>Das kostet <b>" + x.cost + " Sternenstaub</b>. Danach hast du noch " + (ARC.dust() - x.cost) + '. Gekauftes gehört dir für immer.</p><div class="sf"><button type="button" class="sb" data-x="1">Abbrechen</button><button type="button" class="sb pri" data-yes="' + x.id + '">Ja, kaufen</button></div></div>'); }
+    dlg('<div class="' + (x.gold ? "gold" : "") + '">' + pic(x.kind, x.key, x.title) + "<h2>„" + ACA.esc(x.title) + "“ holen?</h2><p>Das kostet <b>" + x.cost + " Sternenstaub</b>. Danach hast du noch " + (ARC.dust() - x.cost) + '. „' + ACA.esc(x.title) + '“ gehört dir dann für immer.</p><div class="sf"><button type="button" class="sb" data-x="1">Abbrechen</button><button type="button" class="sb pri" data-yes="' + x.id + '">Ja, holen</button></div></div>'); }
   function hangar(x) {
     var d = dlg('<canvas class="hangar" width="160" height="110" aria-label="' + ACA.esc(x.title) + ' im Flug"></canvas><h2>' + ACA.esc(x.title) + '</h2><p>So fliegt es im Spiel Sternenhagel.</p><div class="sf"><button type="button" class="sb" data-x="1">Schließen</button>' + buttons(x, true) + "</div>"), c = d.querySelector("canvas").getContext("2d"), im = ship(x.key), t0 = performance.now(), still = calm() === "auto";
     cancelAnimationFrame(raf);
@@ -87,5 +90,5 @@ window.ACA_SHOP = (function () {
   function done(id) { if (trying) stop(true); sync(); focus(id); }
   function sync() { ACA_LOOK.sync(); paint(); if (trying) bar(); }
   var redraw = function () {};
-  return { html: html, click: click, sync: sync, paint: paint, stop: stop, onDraw: function (f) { redraw = f; } };
+  return { html: html, cat: function () { return cat; }, show: function (c) { cat = c; }, click: click, sync: sync, paint: paint, stop: stop, onDraw: function (f) { redraw = f; } };
 })();

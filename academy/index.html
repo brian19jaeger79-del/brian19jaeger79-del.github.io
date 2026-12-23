@@ -6,7 +6,7 @@
 <title>Mr. Jaeger's Lerngalaxie Academy · für Lernende</title>
 <meta name="description" content="Escape Rooms, Grammatik-Training, Abi-Training und Listening – zum selbstständigen Üben.">
 <link rel="preload" href="/academy/design/art/sky.webp" as="image">
-<link rel="stylesheet" href="/academy/design/start.css?v=8">
+<link rel="stylesheet" href="/academy/design/start.css?v=9">
 <script src="/academy/design/look.js?v=2"></script>
 <script src="/academy/design/motion.js?v=2" defer></script>
 </head>
@@ -21,6 +21,7 @@
     <p class="hello" id="hello"><svg width="32" height="32" viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><circle cx="20" cy="20" r="12" fill="#ffb663"/><path d="M8.5 20C-10 38 14 29 24 24S48 6 30 12"/><path d="M32 1v8m-4-4h8" stroke-linecap="round"/></svg><span id="helloTxt">Welcome aboard, cadet!</span></p>
     <div class="tools">
       <button class="pill" id="mechip" type="button" hidden></button>
+      <button class="pill" id="dustBtn" type="button" title="Dein Sternenstaub: hier geht es zur Stardust Station"><i aria-hidden="true">✨</i><strong id="dustN">0</strong><span>Stardust</span></button>
       <div class="pop-wrap" id="sndwrap">
         <button class="pill" id="snd" type="button" aria-expanded="false" aria-controls="sndPanel" title="Sphärenklang und Effekte"><i class="ic" id="sndIco" data-icon="sound"></i><span>Ton</span></button>
         <div class="pop" id="sndPanel" hidden>
@@ -100,9 +101,9 @@
 <script src="/academy/klassen.js?v=2"></script>
 <script src="/academy/grammatik.js?v=1"></script>
 <script src="/academy/track.js?v=8"></script>
-<script src="/academy/arcade/core.js?v=10"></script>
+<script src="/academy/arcade/core.js?v=11"></script>
 <script src="/academy/arcade/ships.js?v=1"></script>
-<script src="/academy/arcade/shop.js?v=3"></script>
+<script src="/academy/arcade/shop.js?v=4"></script>
 <script>
 {
 /* Inhalt: missionen.js · Klassen-Freigaben: klassen.js */
@@ -116,7 +117,7 @@ const kGet = () => { try { return kStore.getItem("aca-klasse") || ""; } catch (e
 const kSet = (v) => { try { v ? kStore.setItem("aca-klasse", v) : kStore.removeItem("aca-klasse"); } catch (e) {} };
 const hrefKey = (h) => String(h || "").replace(/^https:\/\/jaegers-escaperooms\.netlify\.app(?=\/abitur-lab\/)/, "").replace(/^\/demo(?=\/)/, "").replace(/index\.html$/, "");
 let KCODE = "";
-const arcSection = () => ({ id: "arcade", title: "🕹️ Arcade", intro: "Lernen bringt Sternenstaub. Damit holst du dir Spiele oder Outfits und Welten.", items: ARC.GAMES.map((g) => ({ arc: g.id, title: g.title, info: g.info, href: "", lv: [], tags: [] })) });
+const arcSection = () => ({ id: "arcade", title: "✨ Stardust Station", intro: "Lernen bringt Sternenstaub. Hier tauschst du ihn ein: gegen Outfits, Welten, Raumschiffe, Titel und Spiele.", items: ARC.GAMES.map((g) => ({ arc: g.id, title: g.title, info: g.info, href: "", lv: [], tags: [] })) });
 const withArcade = (secs) => secs.filter((s) => s.id !== "arcade").concat(arcSection());
 { let q = ""; try { q = (new URLSearchParams(location.search).get("k") || "").trim().toLowerCase(); } catch (e) {}
   if (q === "alle" && TEACH) kSet("");
@@ -177,7 +178,11 @@ const LVNAME = { "10": "Klasse 9/10", "11": "Klasse 11", "13": "Klasse 12/13", a
 const $ = (id) => document.getElementById(id), esc = ACA.esc;
 const S = { tab: SECTIONS[0].id, lv: "", q: "" };
 try { const s = JSON.parse(localStorage.getItem("aca-view") || "{}"); if (s.lv != null) S.lv = s.lv; if (s.tab) S.tab = s.tab; } catch (e) {}
-const h = location.hash.slice(1); let picked = false; if (SECTIONS.some((s) => s.id === h)) { S.tab = h; picked = true; }
+const h = location.hash.slice(1); let picked = false;
+/* #spiele (Rückweg aus einem Spiel) = Stardust Station mit offener Abteilung „Spiele“ */
+const spiele = () => { if (location.hash !== "#spiele") return false; ACA_SHOP.show("g"); history.replaceState(null, "", "#arcade"); return true; };
+if (spiele()) { S.tab = "arcade"; picked = true; }
+if (SECTIONS.some((s) => s.id === h)) { S.tab = h; picked = true; }
 if (KLASSE) S.lv = "";
 const save = () => { try { localStorage.setItem("aca-view", JSON.stringify({ tab: S.tab, lv: S.lv })); } catch (e) {} };
 const fits = (i) => !S.lv || i.lv.includes(S.lv) || i.lv.includes("all") && S.lv === "all";
@@ -219,7 +224,7 @@ addEventListener("storage", (e) => { if (e.key === "aca-progress" || e.key === "
 
 /* ---------- Symbole (Linien-Icons) ---------- */
 const ICON = {
-  arcade: '<rect x="2" y="7" width="20" height="12" rx="6"/><path d="M7 11v4m-2-2h4M15.5 14.5h.01M18 11.5h.01"/>',
+  arcade: '<path d="M10 3q0 9 8 10-8 1-8 9-1-8-8-9 7-1 8-10ZM19 2v6m-3-3h6"/>',
   write: '<path d="m14 5 5 5M4 20l5-1 12-12a2 2 0 0 0 0-3l-1-1a2 2 0 0 0-3 0L5 15zM13 21h8"/>',
   boards: '<path d="M9 18h6m-5 3h4M12 3a6.5 6.5 0 0 0-4 11.6c.7.6 1 1.4 1 2.4h6c0-1 .3-1.8 1-2.4A6.5 6.5 0 0 0 12 3z"/>',
   stars: '<path d="M10 3q0 9 8 10-8 1-8 9-1-8-8-9 7-1 8-10ZM19 2v6m-3-3h6"/>',
@@ -301,7 +306,7 @@ const secOf = (i) => (SECTIONS.find((s) => s.items.includes(i)) || {}).id || "";
 const isKiFb = (t) => /KI-Feedback/i.test(t);
 /* Zahl am Reiter: rot = noch zu tun bzw. neu, sonst Anzahl der Einträge */
 function tabCount(s) {
-  if (s.id === "arcade") return ARC.locked() ? "" : `<b>${ARC.GAMES.filter((g) => g.ready && ARC.open(g.id)).length}/${ARC.GAMES.length}</b>`;
+  if (s.id === "arcade") return "";
   const it = s.items.filter(fits), n = s.id === "write" || s.id === "boards" ? it.filter(isTodo).length : 0;
   return n ? `<b class="todo" title="${n} ${s.id === "write" ? "noch offen" : "neu"}">${n}<span class="vh"> ${s.id === "write" ? "noch offen" : "neu"}</span></b>` : `<b>${it.length}</b>`;
 }
@@ -331,27 +336,26 @@ function card(i, artId) {
     <div class="cardfoot"><div class="chips">${chips.join("")}</div><a class="start" href="${esc(i.href)}" data-warp-title="${esc(i.title)}" data-warp-ico="${esc(i.icon || "🚀")}" data-warp-img="${ART + artId}.webp" aria-label="${esc(label)}">${W ? "Öffnen" : "Starten"}</a></div></article>`;
 }
 const cards = (items, sec) => { const ids = artList(items, sec); return items.map((i, k) => card(i, ids[k])).join(""); };
-/* ---------- Reiter „Arcade“: Spiele mit Sternenstaub freischalten (Regeln, Werte und Code: arcade/core.js) ---------- */
-let arcMsg = "", arcView = "games";
+/* ---------- Reiter „Stardust Station“ (id arcade): Sternenstaub eintauschen (Regeln, Werte und Code: arcade/core.js, Abteilungen: arcade/shop.js) ---------- */
+let arcMsg = "";
 const arcTime = () => { const l = ARC.playLeft(); return l === Infinity ? "frei" : l <= 0 ? "vorbei" : l < 60 ? "unter 1 Min." : "noch " + Math.ceil(l / 60) + " Min."; };
 function arcadeHtml() {
-  if (ARC.locked()) return `<div class="empty"><h3>Die Arcade macht gerade Pause</h3><p>Deine Lehrkraft öffnet sie wieder. Sternenstaub sammelst du trotzdem weiter.</p></div>`;
   const s = ARC.state(), d = ARC.dust(s);
   const bar = ARC.teacher ? `<div class="arcbar"><p class="arct"><b>Lehrkraft-Vorschau:</b> Alle fertigen Spiele sind für dich offen. Punkte werden nicht gezählt.</p></div>`
-    : `<div class="arcbar"><div class="arcn"><b>✨ ${d}</b><span>Sternenstaub</span></div><div class="arcn"><b>🎮 ${arcTime()}</b><span>Spielzeit heute</span></div>
+    : `<div class="arcbar"><div class="arcn"><b>✨ ${d}</b><span>Sternenstaub</span></div>${ACA_SHOP.cat() === "g" && !ARC.locked() ? `<div class="arcn"><b>🎮 ${arcTime()}</b><span>Spielzeit heute</span></div>` : ""}
       <div class="arcc">${s.code ? `<span>Dein Code</span><b>${esc(s.code)}</b><small>Aufschreiben! Damit geht es auf jedem Gerät weiter.</small>` : `<span>Auf einem anderen Gerät weiterspielen?</span><button type="button" data-arc="new">Code erstellen</button>`}<button type="button" class="q" data-arc="use">Code eingeben</button><button type="button" class="q" data-arc="team">Team-Code einlösen</button></div>
       ${ARC.DEMO ? `<button type="button" class="q" data-arc="demo">Demo: +50 Sternenstaub</button><button type="button" class="q" data-arc="demo3">Demo: +300 Sternenstaub</button>` : ""}
       <p class="arcm" role="status">${esc(arcMsg)}</p>
-      <details class="arch"><summary>So sammelst du Sternenstaub</summary><p>Escape Room geschafft: <b>100</b> · Schreibauftrag abgegeben: <b>60</b> · Trainer, ganzer Text mit Rückmeldung oder Hörverstehen ab 50 %: <b>25</b> · Trainer, einzelne Station, Quiz oder Gürtel: <b>10</b> · Vokabeltest: <b>10</b> ab 50 %, <b>20</b> ab 80 % · 12 gekonnte Wörter: <b>10</b> · Tagesziel im Vocab Voyager: <b>5</b> · 10 Grammatiksätze richtig: <b>5</b> (leicht), <b>8</b> (mittel) oder <b>10</b> (schwer). Wiederholungen bringen oft weniger, eigene Vokabelthemen zählen nicht.</p><p>Kleine Übungen (Grammatik, Vokabeln, Quiz, Stationen) bringen zusammen höchstens <b>${ARC.SMALL_DAY}</b> am Tag. Was du darüber hinaus schaffst, zählt am nächsten Tag.</p><p>Im Escape Room erscheint am Ende ein <b>Team-Code</b>. Damit bekommen alle im Team ihren Sternenstaub.</p><p>Du entscheidest: neue Spiele freischalten oder im Shop Outfits, Welten, Raumschiffe und Titel holen. Beim Spielen gibt es keinen Sternenstaub, nur Rekorde.</p></details></div>`;
-  const sw = `<div class="arcsw" role="group" aria-label="Arcade-Bereich"><button type="button" data-view="games" aria-pressed="${arcView === "games"}">🕹️ Spiele</button><button type="button" data-view="shop" aria-pressed="${arcView === "shop"}">🛍️ Shop</button></div>`;
-  if (arcView === "shop") return bar + sw + ACA_SHOP.html();
-  return bar + sw + ARC.GAMES.map((g) => { const op = g.ready && ARC.open(g.id), can = g.ready && d >= g.cost, best = s.hs[g.id];
+      <details class="arch"><summary>So sammelst du Sternenstaub</summary><p>Escape Room geschafft: <b>100</b> · Schreibauftrag abgegeben: <b>60</b> · Trainer, ganzer Text mit Rückmeldung oder Hörverstehen ab 50 %: <b>25</b> · Trainer, einzelne Station, Quiz oder Gürtel: <b>10</b> · Vokabeltest: <b>10</b> ab 50 %, <b>20</b> ab 80 % · 12 gekonnte Wörter: <b>10</b> · Tagesziel im Vocab Voyager: <b>5</b> · 10 Grammatiksätze richtig: <b>5</b> (leicht), <b>8</b> (mittel) oder <b>10</b> (schwer). Wiederholungen bringen oft weniger, eigene Vokabelthemen zählen nicht.</p><p>Kleine Übungen (Grammatik, Vokabeln, Quiz, Stationen) bringen zusammen höchstens <b>${ARC.SMALL_DAY}</b> am Tag. Was du darüber hinaus schaffst, zählt am nächsten Tag.</p><p>Im Escape Room erscheint am Ende ein <b>Team-Code</b>. Damit bekommen alle im Team ihren Sternenstaub.</p><p>Du entscheidest: Outfits, Welten, Raumschiffe und Titel holen oder neue Spiele freischalten. Beim Spielen gibt es keinen Sternenstaub, nur Rekorde.</p></details></div>`;
+  return bar + ACA_SHOP.html(() => ARC.locked() ? `<div class="empty"><h3>Die Spiele machen gerade Pause</h3><p>Deine Lehrkraft öffnet sie wieder. Outfits, Welten und Titel kannst du trotzdem holen.</p></div>` : gamesHtml(s, d));
+}
+function gamesHtml(s, d) {
+  return ARC.GAMES.map((g) => { const op = g.ready && ARC.open(g.id), can = g.ready && d >= g.cost, best = s.hs[g.id];
     const foot = op ? `<a class="start" href="${ARC.BASE}/academy/arcade/${g.id}/" data-warp-title="${esc(g.title)}" data-warp-ico="${g.icon}" data-warp-img="${ART}arcade-${g.id}.webp">Spielen</a>` : !g.ready ? `<span class="badge closed">Kommt bald</span>`
       : can ? `<button class="start" type="button" data-unlock="${g.id}">Freischalten</button>` : `<span class="badge closed"><i class="ic">${svg("lock")}</i>Noch ${g.cost - d} ✨</span>`;
     return `<article class="card arcg${op ? "" : " shut"}" data-area="arcade"><div class="head"><img class="arci" src="${ART}arcade-${g.id}.webp" alt="" width="92" height="92" loading="lazy" decoding="async"><h3>${op ? "" : `<span>${g.cost} Sternenstaub</span>`}${esc(g.title)}</h3></div><p>${esc(g.info)}</p><div class="cardfoot"><div class="chips">${best ? `<span class="badge done">Rekord: ${best}</span>` : ""}</div>${foot}</div></article>`; }).join("");
 }
 $("grid").addEventListener("click", async (e) => {
-  const v = e.target.closest("[data-view]"); if (v) { arcView = v.dataset.view; LW.sfx.tap(); draw(); const n = document.querySelector(`[data-view="${arcView}"]`); if (n) n.focus({ preventScroll: true }); return; }
   if (e.target.closest(".shop") && ACA_SHOP.click(e)) return;
   const u = e.target.closest("[data-unlock]"), b = e.target.closest("[data-arc]"); if (!u && !b) return; e.stopPropagation();
   if (u) { const g = ARC.GAMES.find((x) => x.id === u.dataset.unlock); if (ARC.unlock(g.id)) { LW.sfx.jingle(); ARC.toast(g.title + " ist freigeschaltet! 🎉"); } return; }
@@ -361,17 +365,20 @@ $("grid").addEventListener("click", async (e) => {
     if (b.dataset.arc === "new") { b.disabled = true; b.textContent = "Moment …"; const c = await ARC.newCode(); arcMsg = "Dein Code ist " + c + ". Schreib ihn dir auf!"; }
     else if (b.dataset.arc === "team") { const c = prompt("Euer Team-Code aus dem Escape Room (z. B. TEAM-K7M3P):"); if (!c) return;
       arcMsg = "Einen Moment …"; draw(); const n = await ARC.redeem(c); arcMsg = "Geschafft! +" + n + " Sternenstaub für dich."; LW.sfx.jingle(); }
-    else { const c = prompt("Dein Arcade-Code (z. B. KOMET-47):"); if (!c) return;
+    else { const c = prompt("Dein persönlicher Code (z. B. KOMET-47):"); if (!c) return;
       if (ARC.state().code && !confirm("Auf diesem Gerät ist schon der Code " + ARC.state().code + " aktiv. Wirklich zum anderen Code wechseln?")) return;
       arcMsg = "Einen Moment …"; draw(); await ARC.useCode(c); arcMsg = "Willkommen zurück! Dein Stand ist da."; LW.sfx.good(); }
   } catch (x) { arcMsg = "⚠️ " + (x.name === "AbortError" || x instanceof TypeError ? "Keine Verbindung. Versuch es gleich noch einmal." : x.message); }
   draw();
 });
-ARC.onChange(() => { ACA_SHOP.sync(); if (S.tab === "arcade") draw(); });
+/* Knopf oben rechts: Kontostand, führt in die Stardust Station */
+const paintDust = () => { $("dustN").hidden = ARC.teacher; const n = ARC.dust(); $("dustN").textContent = n; $("dustBtn").setAttribute("aria-label", ARC.teacher ? "Stardust Station öffnen" : n + " Sternenstaub – Stardust Station öffnen"); };
+$("dustBtn").onclick = () => { ACA_SHOP.stop(true); if (ACA_SHOP.cat() === "g") ACA_SHOP.show("o"); selectTab("arcade"); };
+ARC.onChange(() => { paintDust(); ACA_SHOP.sync(); if (S.tab === "arcade") draw(); });
 ACA_SHOP.onDraw(() => draw());
 
 function draw() {
-  drawTabs(); ACA_SHOP.sync();
+  drawTabs(); paintDust(); ACA_SHOP.sync(); $("filters").hidden = S.tab === "arcade" && !S.q.trim();
   let html = "", n = 0;
   const q = S.q.trim(), g = $("grid");
   if (q) {
@@ -405,7 +412,7 @@ $("tabs").onkeydown = (e) => {
   const next = { ArrowLeft: (k + ids.length - 1) % ids.length, ArrowRight: (k + 1) % ids.length, Home: 0, End: ids.length - 1 }[e.key];
   if (next === undefined) return; e.preventDefault(); selectTab(ids[next], true);
 };
-addEventListener("hashchange", () => { const hh = location.hash.slice(1); if (hh !== S.tab && SECTIONS.some((s) => s.id === hh)) { picked = true; S.tab = hh; S.q = ""; $("q").value = ""; $("qx").hidden = true; draw(); } });
+addEventListener("hashchange", () => { if (spiele()) { S.tab = ""; } const hh = location.hash.slice(1); if (hh !== S.tab && SECTIONS.some((s) => s.id === hh)) { picked = true; S.tab = hh; S.q = ""; $("q").value = ""; $("qx").hidden = true; draw(); } });
 $("q").oninput = () => { S.q = $("q").value; $("qx").hidden = !S.q; draw(); };
 $("qx").onclick = () => { $("q").value = ""; S.q = ""; $("qx").hidden = true; draw(); $("q").focus(); };
 /* Enter in der Suche: Tastatur schließen und sanft zu den Ergebnissen gleiten */

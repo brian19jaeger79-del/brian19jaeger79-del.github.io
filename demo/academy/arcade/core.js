@@ -23,7 +23,7 @@
    SPEICHER: „aca-arc“ = Stand der Person, „aca-arc-seen“ = was auf diesem Gerät schon gezählt wurde.
    Mit dem persönlichen Code (z. B. KOMET-47) liegt der Stand zusätzlich im Escape-Room-Script, Raum „arcade-<Klasse>“,
    ohne Namen. Stände werden zusammengeführt (immer der höhere Wert), es geht also nichts verloren.
-   KLASSE: Academy-Einstellung „ar-<Klasse>“ (in „Meine Academies“): "zu" = gesperrt, "zeit:30" = Spielzeit pro Tag in Minuten, "zeit:0" = ohne Limit. */
+   KLASSE: Academy-Einstellung „ar-<Klasse>“ (in „Meine Academies“): "zu" = Spiele gesperrt (Outfits usw. gehen weiter), "zeit:30" = Spielzeit pro Tag in Minuten, "zeit:0" = ohne Limit. */
 (function () {
   "use strict";
   if (window.ARC) return;
@@ -216,7 +216,7 @@
   function owns(id) { return teacher || state().by.indexOf(id) >= 0; }
   /* Was fehlt zum Kauf? "" = kaufbar, "own", "soon", "gold" (goldene Stücke), "dust" (zu wenig Sternenstaub) */
   function why(id) { var x = item(id), s = state(); return !x || x.soon ? "soon" : owns(id) ? "own" : x.gold && earned(s) < GOLD_DUST ? "gold" : dust(s) < x.cost ? "dust" : ""; }
-  function buy(id) { if (teacher || locked() || why(id)) return false; var s = state(); s.by.push(id); s.on = Object.assign({}, s.on); s.on[id.charAt(0)] = id.slice(2); s.ot = Date.now(); put(s); return true; }
+  function buy(id) { if (teacher || why(id)) return false; var s = state(); s.by.push(id); s.on = Object.assign({}, s.on); s.on[id.charAt(0)] = id.slice(2); s.ot = Date.now(); put(s); return true; }
   /* anziehen; key "" = Original. Lehrkräfte probieren nur in diesem Tab. */
   function wear(kind, key) { if (key && (!owns(kind + "." + key) || (item(kind + "." + key) || { soon: 1 }).soon)) return false;
     if (teacher) { var w = worn(); w[kind] = key; try { sessionStorage.setItem("arc-try", JSON.stringify(w)); } catch (e) {} subs.forEach(function (f) { try { f(state()); } catch (e) {} }); return true; }

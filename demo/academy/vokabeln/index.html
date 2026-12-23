@@ -442,7 +442,7 @@
 <script src="/demo/lib/tools-config.js"></script>
 <script src="/demo/lib/lw-kit.js"></script>
 <script src="/demo/academy/academy.js"></script>
-<script src="/demo/academy/arcade/core.js?v=10"></script>
+<script src="/demo/academy/arcade/core.js?v=11"></script>
 <script src="/demo/academy/klassen.js?v=2"></script>
 <script src="/demo/lib/lw-verbund.js?v=1"></script>
 <script src="/demo/academy/vokabeln/packs.js?v=20261218"></script>
@@ -1406,7 +1406,7 @@ function totalDlg() {
   const D = dustNow(), tot = D.sum, ri = rankOf(tot), r = RANKS[ri], nx = RANKS[ri + 1], t = today();
   const wk = Object.keys(ST.xp).filter((k) => +k > t - 7).reduce((a, k) => a + (+ST.xp[k] || 0), 0);
   dlg(`<h2>✨ Dein Sternenstaub</h2>
-    <div class="rk-big"><span class="ri">${r[1]}</span><b>${fmt(D.n)} ✨</b><small>${window.ARC && ARC.teacher ? "Vorschau für Lehrkräfte: nur diese Seite" : "zum Ausgeben in der Arcade"}</small><br><small>Rang: ${esc(r[2])} · insgesamt verdient: ${fmt(tot)}</small></div>
+    <div class="rk-big"><span class="ri">${r[1]}</span><b>${fmt(D.n)} ✨</b><small>${window.ARC && ARC.teacher ? "Vorschau für Lehrkräfte: nur diese Seite" : `zum Eintauschen in der <a href="${ARC.BASE}/academy/#arcade">Stardust Station</a>`}</small><br><small>Rang: ${esc(r[2])} · insgesamt verdient: ${fmt(tot)}</small></div>
     ${nx ? `<div class="rk-bar"><i style="width:${Math.min(100, 100 * (tot - r[0]) / (nx[0] - r[0]))}%"></i></div><p class="muted small" style="margin:0;text-align:center">noch <b>${fmt(nx[0] - tot)}</b> bis ${nx[1]} ${esc(nx[2])}</p>` : `<p class="muted small" style="margin:0;text-align:center">Höchster Rang erreicht – legendär! 🌟</p>`}
     <div class="rk-kpis"><span>⭐ heute ${fmt(ST.xp[t] || 0)} richtig</span><span>📅 letzte 7 Tage ${fmt(wk)} richtig</span></div>
     <p class="muted small" style="margin:8px 0 0"><b>So sammelst du hier:</b> 12 gekonnte Wörter +10, danach +5 je Thema · Vokabeltest +10 ab 50 %, +20 ab 80 % · Tagesziel +5. Alle kleinen Übungen zusammen bringen höchstens ${window.ARC ? ARC.SMALL_DAY : 60} am Tag, der Rest zählt morgen. Eigene Themen zählen nicht.</p>
@@ -1460,7 +1460,7 @@ function tour() {
   const steps = [
     { t: "👋 Willkommen an Bord!", p: "Hier trainierst du deine englischen Vokabeln – in kurzen Lektionen, mit schlauer Wiederholung und einem Vokabeltest am Ende. Ich zeige dir kurz, was es hier alles gibt." },
     { el: () => $("stXp"), t: "⭐ Dein Tagesziel", p: "Hier oben setzt du dir jeden Tag ein Ziel. <b>Tippe jetzt auf ⭐ und such dir ein Tagesziel aus</b> – danach geht’s weiter.", goal: true },
-    { el: () => $("stTot"), t: "✨ Dein Sternenstaub", p: "Für gekonnte Wörter, Vokabeltests und dein Tagesziel bekommst du Sternenstaub. Den gibst du in der Academy unter „Arcade“ aus. Je mehr du insgesamt verdienst, desto höher dein Rang – vom Space Cadet bis zur Galaxy Legend." },
+    { el: () => $("stTot"), t: "✨ Dein Sternenstaub", p: "Für gekonnte Wörter, Vokabeltests und dein Tagesziel bekommst du Sternenstaub. Den gibst du in der „Stardust Station“ der Academy aus. Je mehr du insgesamt verdienst, desto höher dein Rang – vom Space Cadet bis zur Galaxy Legend." },
     { el: () => $("favTile"), t: "🔖 Meine Merkliste", p: "Wörter, die noch nicht sitzen, kannst du dir merken. Sie landen in deiner Merkliste – dort kannst du sie jederzeit gezielt üben." },
     { el: () => boxOf("packList"), t: "🌌 Themen", p: "Hier suchst du dir ein Thema aus. Der Balken zeigt dir, wie weit du schon bist." },
     { el: () => $("lsGo") && $("lsGo").closest(".box"), t: "🎧 Hör-Training", p: "Extra-Training für die Ohren: Du hörst ein englisches Wort und wählst aus, welches es war. Am besten mit Kopfhörern." },
