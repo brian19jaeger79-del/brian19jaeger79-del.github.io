@@ -142,8 +142,8 @@ h2 small.opt{font:800 12px "Nunito Sans";letter-spacing:.15em;text-transform:upp
     </article>
   </div>
 
-  <h2>🎓 In der Fortbildung: die Unterlagen <span class="soon" data-soon>(wird am 15.12. freigeschaltet)</span></h2>
-  <div class="soonbox" data-soon><div class="bow">🔒</div><div><h3>Noch etwas Geduld …</h3><p>Präsentation, Handout und Vorlagen-Paket gibt's ab dem <b>15. Dezember</b> – dann gehen wir das in der Fortbildung gemeinsam durch. Bis dahin reicht die Einrichtung oben. 🙂</p></div></div>
+  <h2>🎓 In der Fortbildung: die Unterlagen <span class="soon" data-soon>(wird am 18.01. freigeschaltet)</span></h2>
+  <div class="soonbox" data-soon><div class="bow">🔒</div><div><h3>Noch etwas Geduld …</h3><p>Präsentation, Handout und Vorlagen-Paket gibt's ab dem <b>18. Januar</b> – dann gehen wir das in der Fortbildung gemeinsam durch. Bis dahin reicht die Einrichtung oben. 🙂</p></div></div>
   <div data-later hidden>
   <p class="lede">Alles, was ihr in der Fortbildung braucht – zum Ansehen und Herunterladen.</p>
   <div class="files stack">
@@ -173,8 +173,8 @@ h2 small.opt{font:800 12px "Nunito Sans";letter-spacing:.15em;text-transform:upp
   </div>
   </div>
 
-  <h2 id="bonus">🎁 B4: Eure eigene Lerngalaxie <span class="soon" data-soon>(wird am 15.12. freigeschaltet)</span></h2>
-  <div class="soonbox" data-soon><div class="bow">🎁</div><div><h3>Noch eingepackt …</h3><p>Das Geschenk gibt's in der Fortbildung – ab dem <b>15. Dezember</b> könnt ihr es hier mit dem Codewort auspacken.</p></div></div>
+  <h2 id="bonus">🎁 B4: Eure eigene Lerngalaxie <span class="soon" data-soon>(wird am 18.01. freigeschaltet)</span></h2>
+  <div class="soonbox" data-soon><div class="bow">🎁</div><div><h3>Noch eingepackt …</h3><p>Das Geschenk gibt's in der Fortbildung – ab dem <b>18. Januar</b> könnt ihr es hier mit dem Codewort auspacken.</p></div></div>
   <div class="giftbox" id="gift" data-later hidden>
     <div class="locked">
       <div class="bow">🎁</div>
@@ -207,12 +207,12 @@ h2 small.opt{font:800 12px "Nunito Sans";letter-spacing:.15em;text-transform:upp
 </div>
 <script>
 (function(){
-  /* Unterlagen & Geschenk erst ab 15.12. sichtbar (Vorschau für Brian: ?vorschau) */
-  var UNLOCK=new Date("2026-12-15T00:00:00+01:00"),pv=false;
+  /* Unterlagen & Geschenk erst ab 18.01.2027 sichtbar (Vorschau für Brian: ?vorschau) */
+  var UNLOCK=new Date("2027-01-18T00:00:00+01:00"),pv=false;
   try{if(/[?&]vorschau=aus\b/.test(location.search))localStorage.removeItem("lw-fb-vorschau");else if(/[?&]vorschau\b/.test(location.search))localStorage.setItem("lw-fb-vorschau","1");pv=localStorage.getItem("lw-fb-vorschau")==="1";}catch(e){}
   if(Date.now()>=UNLOCK||pv){document.querySelectorAll("[data-soon]").forEach(function(x){x.remove();});document.querySelectorAll("[data-later]").forEach(function(x){x.hidden=false;});}
-  /* Geschenk: öffnet mit dem Codewort aus der Fortbildung – nach dem 2. Termin automatisch */
-  var CODES=["GALAXIS","GALAXIE"],OPEN_AFTER=new Date("2026-12-18T16:00:00+01:00"),g=document.getElementById("gift");
+  /* Geschenk: öffnet mit dem Codewort aus der Fortbildung – nach dem Termin automatisch */
+  var CODES=["GALAXIS","GALAXIE"],OPEN_AFTER=new Date("2027-01-18T16:00:00+01:00"),g=document.getElementById("gift");
   var key="lw-fortbildung-geschenk";
   function open(anim){g.querySelector(".locked").hidden=true;var o=g.querySelector(".open");o.hidden=false;if(anim){g.classList.add("pop");confetti();}}
   try{if(localStorage.getItem(key)==="1"||Date.now()>OPEN_AFTER)open(false);}catch(e){if(Date.now()>OPEN_AFTER)open(false);}
