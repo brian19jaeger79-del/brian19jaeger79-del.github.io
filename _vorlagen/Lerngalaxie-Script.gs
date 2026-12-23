@@ -1,7 +1,8 @@
 /**
  * MEINE LERNGALAXIE – EIN Google-Script für alles
  * (Escape Rooms mit Ranking & Lehrkraft-Ansicht, Exit Ticket, Peer-Feedback, Schreibwerkstatt, Word Fighters,
- *  Short Story Lab, Listening Studio, Ideen-Board)
+ *  Short Story Lab, Listening Studio, Ideen-Board, Klassen-Academies mit Fortschritt)
+ * Stand: 24. Dezember 2026 (Version 4)
  *
  * EINRICHTUNG (einmalig, ca. 10 Minuten):
  * 1. script.google.com → „Neues Projekt“ → diesen ganzen Code einfügen (alles ersetzen) → speichern (💾).
@@ -69,7 +70,12 @@ function toolsPost_(e) {
     if (a === "tts") return out_(tts_(b));
     if (a === "listenupload") return out_(listenUpload_(b));
     if (a === "ai") return out_(aiRelay_(b));
-    if (a === "ping") return out_({ ok: true, ai: true, v: 3 });
+    if (a === "acaSave") return out_(acaSave_(b));
+    if (a === "acaList") return out_(acaList_(b));
+    if (a === "acaDel") return out_(acaDel_(b));
+    if (a === "acaCfgGet") return out_(acaCfgGet_());
+    if (a === "acaCfgSet") return out_(acaCfgSet_(b));
+    if (a === "ping") return out_({ ok: true, ai: true, v: 4, aca: true });
     return out_({ ok: false, error: "unknown action" });
   } catch (err) {
     return out_({ ok: false, error: String(err && err.message || err) });
@@ -692,6 +698,105 @@ function tts_(b) {
     bytes = bytes.concat(Utilities.base64Decode(j.audioContent));
   }
   return { ok: true, mp3: Utilities.base64Encode(bytes) };
+}
+
+/* ---------------- Lerngalaxie Academy: Klassen-Fortschritt ----------------
+   Lernende melden sich in ihrer Klassen-Academy nur mit dem Vornamen an. Pro Gerät + Person gibt es eine Zeile
+   im Tabellenblatt „academy“ (Klasse, ID, Name, Daten, Zeit), die bei jeder Meldung überschrieben wird.
+   Lesen, Löschen und Einstellen darf nur ein Lehrkraft-Gerät: Es schickt seinen Freischalt-Schlüssel aus /lib/lw-gate.js mit,
+   das Script prüft ihn gegen die Prüfsumme CHECK auf DEINER Webseite. Passwort ändern → funktioniert automatisch weiter.
+   Deine Webseite merkt sich das Script beim ersten Zugriff eines entsperrten Lehrkraft-Geräts (Script-Eigenschaft LW_SITE).
+   Danach gilt nur noch diese eine. Adresse gewechselt? Script-Eigenschaft LW_SITE löschen. */
+var ACA_MAX_ROWS = 6000;
+function acaSheet_() {
+  var ss = book_(), s = ss.getSheetByName("academy");
+  if (!s) { s = ss.insertSheet("academy"); s.appendRow(["klasse", "id", "name", "data", "time"]); }
+  return s;
+}
+function acaKey_(k) { k = clean_(k, 40).toLowerCase(); return /^[a-z0-9][a-z0-9-]{1,39}$/.test(k) ? k : ""; }
+function acaSave_(b) {
+  var k = acaKey_(b.k), id = clean_(b.id, 60), name = clean_(b.name, 40).replace(/\s+/g, " ").trim();
+  if (!k || !id || !name) return { ok: false, error: "Angaben fehlen" };
+  var data = JSON.stringify(b.data || {});
+  if (data.length > 30000) return { ok: false, error: "Zu viele Daten" };
+  var lock = LockService.getScriptLock(); lock.waitLock(20000);
+  try {
+    var s = acaSheet_(), v = s.getDataRange().getValues();
+    for (var i = 1; i < v.length; i++) if (String(v[i][0]) === k && String(v[i][1]) === id) {
+      s.getRange(i + 1, 3, 1, 3).setValues([[name, data, new Date()]]); return { ok: true };
+    }
+    if (v.length > ACA_MAX_ROWS) return { ok: false, error: "Speicher voll" };
+    s.appendRow([k, id, name, data, new Date()]);
+    return { ok: true };
+  } finally { lock.releaseLock(); }
+}
+function acaHex_(bytes) { return bytes.map(function (x) { var h = ((x + 256) % 256).toString(16); return h.length < 2 ? "0" + h : h; }).join(""); }
+/* Prüfsumme von der eigenen Webseite lesen (30 Minuten gemerkt; frisch = neu holen, z. B. nach einer Passwort-Änderung) */
+function acaCheck_(site, fresh) {
+  var cache = CacheService.getScriptCache(), key = "lw_gate_" + site.replace(/[^a-z0-9]/gi, "_"), hit = fresh ? null : cache.get(key);
+  if (hit) return hit;
+  var t = UrlFetchApp.fetch(site + "/lib/lw-gate.js?t=" + Date.now(), { muteHttpExceptions: true }).getContentText();
+  var m = String(t).match(/var CHECK = "([0-9a-f]{64})"/);
+  if (!m) return "";
+  cache.put(key, m[1], 1800);
+  return m[1];
+}
+function acaTeacher_(tok, site) {
+  tok = String(tok || "");
+  if (!/^[0-9a-f]{64}$/.test(tok)) return false;
+  var mine = acaHex_(Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, "lw-gate-check:" + tok, Utilities.Charset.UTF_8));
+  var props = PropertiesService.getScriptProperties(), fix = props.getProperty("LW_GATE_CHECK");
+  if (fix) return mine === String(fix).trim();
+  var known = String(props.getProperty("LW_SITE") || "").trim().toLowerCase().replace(/\/+$/, ""), s = known;
+  if (!s) { s = String(site || "").toLowerCase(); if (!/^https:\/\/[a-z0-9-]+\.github\.io$/.test(s)) return false; }
+  var ok = acaCheck_(s, false) === mine;
+  if (!ok) {   /* Passwort gerade geändert? Höchstens einmal pro Minute frisch nachsehen */
+    var cache = CacheService.getScriptCache();
+    if (cache.get("lw_gate_miss")) return false;
+    cache.put("lw_gate_miss", "1", 60);
+    ok = acaCheck_(s, true) === mine;
+  }
+  if (ok && !known) props.setProperty("LW_SITE", s);
+  return ok;
+}
+function acaList_(b) {
+  if (!acaTeacher_(b.token, b.site)) return { ok: false, error: "Kein Zugriff (Gerät als Lehrkraft entsperren)" };
+  var only = b.k ? acaKey_(b.k) : "", v = acaSheet_().getDataRange().getValues(), list = [];
+  for (var i = 1; i < v.length; i++) {
+    if (only && String(v[i][0]) !== only) continue;
+    var d = {}; try { d = JSON.parse(v[i][3] || "{}"); } catch (e) {}
+    list.push({ k: String(v[i][0]), id: String(v[i][1]), name: String(v[i][2]), data: d, time: new Date(v[i][4]).getTime() });
+  }
+  return { ok: true, entries: list };
+}
+function acaDel_(b) {
+  if (!acaTeacher_(b.token, b.site)) return { ok: false, error: "Kein Zugriff" };
+  var k = acaKey_(b.k), ids = {}; (b.ids || []).forEach(function (x) { ids[String(x)] = 1; });
+  if (!k) return { ok: false, error: "Klasse fehlt" };
+  var lock = LockService.getScriptLock(); lock.waitLock(20000);
+  try {
+    var s = acaSheet_(), v = s.getDataRange().getValues(), n = 0;
+    for (var i = v.length - 1; i >= 1; i--) if (String(v[i][0]) === k && (b.all || ids[String(v[i][1])])) { s.deleteRow(i + 1); n++; }
+    return { ok: true, deleted: n };
+  } finally { lock.releaseLock(); }
+}
+/* Einstellungen pro Klasse (Missionen, Aufgaben, Spielzeit) und geänderte Kacheln der Startseite: Script-Eigenschaften ACA_CFG_<schlüssel>.
+   Ohne Eintrag gilt die Liste aus /academy/klassen.js. Lesen darf jeder (die Academy braucht es), ändern nur Lehrkräfte. */
+function acaCfgGet_() {
+  var cache = CacheService.getScriptCache(), hit = cache.get("aca_cfg");
+  if (hit) return { ok: true, cfg: JSON.parse(hit) };
+  var all = PropertiesService.getScriptProperties().getProperties(), cfg = {};
+  Object.keys(all).forEach(function (k) { if (k.indexOf("ACA_CFG_") === 0) { try { cfg[k.slice(8)] = JSON.parse(all[k]); } catch (e) {} } });
+  try { cache.put("aca_cfg", JSON.stringify(cfg), 300); } catch (e) {}
+  return { ok: true, cfg: cfg };
+}
+function acaCfgSet_(b) {
+  if (!acaTeacher_(b.token, b.site)) return { ok: false, error: "Kein Zugriff (Gerät als Lehrkraft entsperren)" };
+  var k = acaKey_(b.k); if (!k) return { ok: false, error: "Klasse fehlt" };
+  var list = (b.missionen || []).map(function (h) { return clean_(h, 200); }).filter(function (h) { return !!h; }).slice(0, 80);
+  PropertiesService.getScriptProperties().setProperty("ACA_CFG_" + k, JSON.stringify(list));
+  CacheService.getScriptCache().remove("aca_cfg");
+  return { ok: true };
 }
 
 /* =========================================================================================

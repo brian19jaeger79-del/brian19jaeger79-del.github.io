@@ -3,7 +3,7 @@
    Nach dem Klick: Planet fährt in Position, dann übernimmt nahtlos der fertig gerechnete Film
    bilder/szene-q.mp4 (Querformat 2112x1008, 60 B/s) bzw. szene-h.mp4 (Hochformat 900x1800). Den Film spielt der Browser
    wie jedes normale Video ab, deshalb ruckelt nichts. Zeitachse: j = Bild bei 24 B/s, 0..292.
-   Überspringen: Knopf, Taste Esc, Link mit #start oder ?direkt. */
+   Überspringen: Knopf (erscheint 5,5 Sekunden nach dem Klick), Taste Esc, Link mit #start oder ?direkt. */
 (function () {
   "use strict";
   var skip = /[?&]direkt\b/.test(location.search) || location.hash.length > 1;
@@ -43,6 +43,8 @@
     "#lwi .ctl{position:absolute;right:clamp(12px,1.6vw,24px);bottom:clamp(14px,3.4vh,34px);z-index:40;display:flex;gap:8px}" +
     "#lwi .ctl button{min-height:44px;padding:0 15px;font:600 15px Inter,system-ui,sans-serif;color:#edfbff;background:#071a30cc;border:1px solid #8cc9ee66;border-radius:12px;cursor:pointer}" +
     "#lwi .ctl button:hover{border-color:#ffba72;color:#ffd9ab}#lwi .ctl button:focus-visible{outline:3px solid #ffba72;outline-offset:2px}" +
+    /* Überspringen gibt es erst, wenn der Film eine Weile läuft, damit niemand aus Versehen draufklickt */
+    "#lwi .ctl .skip{opacity:0;visibility:hidden;transform:translateY(8px);transition:opacity .8s ease,transform .8s ease,visibility 0s .8s,border-color .2s,color .2s}#lwi.spaet .ctl .skip{opacity:1;visibility:visible;transform:none;transition-delay:0s}" +
     "#lwi .flash{position:absolute;inset:0;z-index:35;background:#d6eeff;opacity:0;pointer-events:none}" +
     "#lwi.go .top{opacity:0;transform:translateY(-26px)}#lwi.go .hint{opacity:0}#lwi.go .hint button,#lwi.go .pl,#lwi.go .sat{pointer-events:none}#lwi.go .ring,#lwi.go .sat{opacity:0!important}" +
     "@media (max-width:760px),(max-aspect-ratio:82/100){#lwi .hint{bottom:78px}#lwi .ctl{left:0;right:0;bottom:18px;justify-content:center}#lwi .sat span{font-size:13px}#lwi h1{width:101vw;margin:-2.5vw 0 -3vw -16.5px}#lwi .date b{font-size:14px}}" +
@@ -292,7 +294,7 @@ void main(){vec3 a=texture(M,vec2(u.x,u.y*.498+.001)).rgb,b=texture(M,vec2(u.x,u
   }
   function launch() {
     if (clicked || ended) return; wake(); if (calm) { done(); return; }
-    loadFilm(); clicked = performance.now(); root.classList.add("go"); stopAmb(1.6);
+    loadFilm(); clicked = performance.now(); root.classList.add("go"); stopAmb(1.6); setTimeout(function () { if (!ended) root.classList.add("spaet"); }, 5500);
     /* Planet dreht sich schwungvoll genau in die Stellung des ersten Filmbilds */
     var d = ((T0 - turn) % UM + UM) % UM, w = ((T0 - wob) % WM + WM) % WM; if (w > WM / 2) w -= WM; from = { t: turn, t1: turn + d, w: wob, w1: wob + w };
   }

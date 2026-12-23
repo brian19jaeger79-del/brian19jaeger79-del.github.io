@@ -13,5 +13,13 @@ Von Brian am 23.12.2026 freigegeben. Seite: /lernwelten-fortbildung/, Demo-Fassu
 ## Film neu rechnen
 werkzeuge/1 bis 3 der Reihe nach (Pfade /tmp/w anpassen; braucht das Weltraumbild und frau-/mann-komplett.mp4). frau-/mann-komplett.mp4 sind die von Brian abgenommenen Bewegungen, ohne Schulterblick beim Mann.
 
-## Noch offen
-Lerngalaxie-Vorlage.zip auf neuen Stand bringen (noch vom 14.12.2026).
+## Lerngalaxie-Vorlage.zip neu bauen
+`python3 _vorlagen/lerngalaxie-vorlage/bauen.py` nimmt den aktuellen Stand der Lerngalaxie, ersetzt Namen, Passwörter und Script-Adressen, prüft auf private Reste und
+schreibt das ZIP (unter 30 MB halten). Texte der Vorlage (LIES-MICH, ANLEITUNG, Beispielklassen) liegen im selben Ordner. Das Google-Script `_vorlagen/Lerngalaxie-Script.gs`
+kommt dabei auch ins Vorlagen-Paket.zip. Bonus-PDF: `bonus-handout.html` ändern, dann `handout.py`.
+Nicht enthalten: Döner 1/2, TSST Lockdown, Romeo and Juliet (eigene Google-Scripts), Glühwein, Chroniken, Welt „Sternenschlacht“ (Star-Wars-Schiffe),
+Live-Quiz (der Netlify-Server lässt nur Brians Adresse zu).
+
+## Seite
+- „Überspringen“ erscheint 5,5 Sekunden nach dem Klick, „Hier geht's los“ 2,5 Sekunden nach dem Film (szenen.js/.css).
+- Startbereich und „Vorab zu Hause“ richten sich nach der Fensterhöhe. Titel oben: dieselben Shader wie im Startbild (szenen.js).

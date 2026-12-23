@@ -1,5 +1,11 @@
 /* Bewegte Bilder: schaltet Animationen nur ein, solange sie sichtbar sind, und dreht den Planeten der Demo-Karte als Kugel.
    bilder/planet-ebenen.webp: oben die abgewickelte Oberfläche, unten links die Beleuchtung, unten rechts die Maske (Ring liegt davor). */
+/* Kommt die Seite nach dem Film, erscheint „Hier geht's los“ erst nach 2,5 Sekunden: zoomt sanft aus der Tiefe heran (Aussehen in szenen.css) */
+(function () {
+  "use strict";
+  var los = document.querySelector(".los"); if (!los || !document.getElementById("lwi")) return;
+  los.classList.add("warte"); addEventListener("lwi-done", function () { setTimeout(function () { los.classList.remove("warte"); los.classList.add("da"); }, 2500); }, { once: true });
+})();
 /* „Hier geht's los“: sanft hinunterfahren statt springen */
 (function () {
   "use strict";
