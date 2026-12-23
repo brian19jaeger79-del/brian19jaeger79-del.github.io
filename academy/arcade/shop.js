@@ -105,7 +105,7 @@ window.ACA_SHOP = (function () {
       row("chest", "Escape Room schaffen", "Ab 15 Minuten Spielzeit. Noch einmal gespielt: " + V.x[1] + " ✨", V.x[0]) +
       row("typewriter", "Schreibauftrag abgeben", "Einmal pro Auftrag", V.w[0]) +
       row("analysis", "Ganzen Text im Trainer schreiben", "Mit Rückmeldung, zum Beispiel im Text Analysis Trainer oder im Mediation Trainer", V.a[0]) +
-      row("listening", "Hörverstehen im Listening Studio", "Ab 50 % richtig", V.a[0]) +
+      row("listening", "Hörverstehen lösen", "Im Listening Studio oder in der Listening Exam, ab 50 % richtig", V.a[0]) +
       "</ul><h3>Kleine Übungen</h3><ul>" +
       row("voyager", "Vokabeltest machen", "Ab 50 % richtig: " + V.t[0] + " ✨, ab 80 %: " + (V.t[0] + V.t[1]) + " ✨", V.t[0] + "–" + (V.t[0] + V.t[1])) +
       row("summary", "12 Wörter richtig können", "Im Vocab Voyager. Beim selben Thema danach je " + V.v[1] + " ✨", V.v[0]) +

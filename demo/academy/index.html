@@ -6,7 +6,7 @@
 <title>DEMO · Mr. Jaeger's Lerngalaxie Academy · für Lernende</title>
 <meta name="description" content="Escape Rooms, Grammatik-Training, Abi-Training und Listening – zum selbstständigen Üben.">
 <link rel="preload" href="/academy/design/art/sky.webp" as="image">
-<link rel="stylesheet" href="/academy/design/start.css?v=14">
+<link rel="stylesheet" href="/academy/design/start.css?v=15">
 <script src="/academy/design/look.js?v=5"></script>
 <script src="/academy/design/motion.js?v=6" defer></script>
 </head>
@@ -98,14 +98,14 @@
 <script src="/demo/lib/qr.js"></script>
 <script src="/demo/lib/lw-kit.js"></script>
 <script src="/demo/academy/academy.js"></script>
-<script src="/demo/academy/missionen.js?v=5"></script>
-<script src="/demo/academy/klassen.js?v=2"></script>
+<script src="/demo/academy/missionen.js?v=6"></script>
+<script src="/demo/academy/klassen.js?v=3"></script>
 <script src="/demo/academy/grammatik.js?v=1"></script>
-<script src="/demo/academy/track.js?v=9"></script>
+<script src="/demo/academy/track.js?v=10"></script>
 <script src="/demo/academy/arcade/core.js?v=16"></script>
 <script src="/demo/academy/arcade/ships.js?v=1"></script>
 <script src="/demo/academy/arcade/modelle.js?v=1"></script>
-<script src="/demo/academy/arcade/shop.js?v=6"></script>
+<script src="/demo/academy/arcade/shop.js?v=7"></script>
 <script src="/demo/academy/tour.js?v=1"></script>
 <script>
 {
@@ -131,7 +131,7 @@ const KLASSE = KCODE ? KL[KCODE] : null;
 /* Missionen der Klasse: in „Meine Academies“ geänderte Liste (vom Apps Script, hier zwischengespeichert) – sonst klassen.js */
 const ALL_SECTIONS = SECTIONS;
 const cfgAll = () => { try { return JSON.parse(localStorage.getItem("aca-cfg") || "{}") || {}; } catch (e) { return {}; } };
-const missionsOf = (code) => { const c = cfgAll()[code]; return Array.isArray(c) ? c : (KL[code].missionen || []); };
+const missionsOf = (code) => { const c = cfgAll()[code]; return ACA_MISSIONEN(code, c); };
 function sectionsFor(code) {
   const keep = new Set(missionsOf(code).map(hrefKey));
   const out = ALL_SECTIONS.map((s) => Object.assign({}, s, { items: s.items.filter((i) => keep.has(hrefKey(i.href))) })).filter((s) => s.items.length);
@@ -235,6 +235,7 @@ const ICON = {
   escape: '<rect x="4" y="10" width="16" height="12" rx="3"/><path d="M7 10V7a5 5 0 0 1 10 0M12 15v2"/>',
   grammatik: '<path d="M12 6Q7 3 2 5v15q5-2 10 1 5-3 10-1V5q-5-2-10 1v15"/>',
   abi: '<path d="m2 9 10-5 10 5-10 5zM6 11v6q6 5 12 0v-6m4-2v7"/>',
+  fach: '<path d="M14.5 6.5a4 4 0 0 0-5 5L3 18l3 3 6.500-6.500a4 4 0 0 0 5-5l-2.800 2.800-2.500-.5-.5-2.500z"/>',
   skills: '<path d="M3 16v-4a9 9 0 0 1 18 0v4"/><rect x="3" y="13" width="5" height="8" rx="2"/><rect x="16" y="13" width="5" height="8" rx="2"/>',
   search: '<circle cx="10.5" cy="10.5" r="7.5"/><path d="m16 16 5 5"/>',
   user: '<circle cx="12" cy="8" r="4"/><path d="M5 21a7 7 0 0 1 14 0"/>',
@@ -269,7 +270,7 @@ const ART_BY_HREF = {
   "/simple-past-quest/": "football", "/tense-quest/": "tense", "/engineering-lab/": "gears",
   "/abitur-lab/": "grammar",
   "/academy/textanalyse/": "analysis", "/academy/cartoon/": "cartoon", "/academy/mediation/": "bridge", "/academy/comment/": "scales", "/operatoren-dojo/": "dojo",
-  "/academy/listening/": "listening", "/academy/vokabeln/": "voyager", "/vokabel-duell/": "fighters",
+  "/academy/listening/": "listening", "/academy/werbung/": "social", "/academy/gemaelde/": "museum", "/academy/charts/": "chart", "/academy/summary/": "summary", "/academy/hoerpruefung/": "microphone", "/academy/abi-simulator/": "trophy", "/academy/technik/": "gears", "/academy/artdesign/": "masks", "/academy/vokabeln/": "voyager", "/vokabel-duell/": "fighters",
 };
 /* Reihenfolge zählt: Summary und Brief zuerst, dann das Thema, zuletzt der allgemeine Aufgabentyp */
 const ART_WORDS = [
@@ -288,7 +289,7 @@ const ART_WORDS = [
   [/museum|kunst|bildanalyse|painting|picture/, "museum"], [/analysis|analyse/, "analysis"],
 ];
 const ART_POOL = { escape: ["chest", "undercover", "masks", "museum", "stardust", "film"], grammatik: ["grammar", "tense", "summary"],
-  abi: ["analysis", "scales", "dojo", "trophy"], skills: ["listening", "voyager", "fighters", "microphone"], write: ["analysis", "summary", "typewriter", "letter"], boards: ["museum", "cartoon", "world", "summary"] };
+  abi: ["analysis", "scales", "dojo", "trophy"], fach: ["gears", "masks"], skills: ["listening", "voyager", "fighters", "microphone"], write: ["analysis", "summary", "typewriter", "letter"], boards: ["museum", "cartoon", "world", "summary"] };
 const hash = (t) => { let x = 7; for (const ch of String(t)) x = (x * 31 + ch.codePointAt(0)) >>> 0; return x; };
 function artOf(i, sec) {
   const pool = ART_POOL[sec] || ART_IDS;

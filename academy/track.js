@@ -43,7 +43,10 @@
   function klasse() { return raw("aca-klasse") || ""; }
   function me() { var m = jget("aca-me", null); return m && m.id && m.n ? m : null; }
   function cleanName(s) { return String(s || "").replace(/\s+/g, " ").replace(/[<>"]/g, "").trim().slice(0, 24); }
-  function wipeOwn() { OWN.forEach(function (k) { put(k, null); }); }
+  /* dazu alles aus den Trainern: Stände „aca-tr-…“ und Entwürfe „aca-draft-…“ (auch künftige Seiten) */
+  function keys(pre) { var a = [], i, k; try { for (i = 0; i < localStorage.length; i++) { k = localStorage.key(i); if (k && k.indexOf(pre) === 0) a.push(k); } } catch (e) {} return a; }
+  function ownKeys() { return OWN.concat(keys("aca-tr-"), keys("aca-draft-")).filter(function (k, i, a) { return a.indexOf(k) === i; }); }
+  function wipeOwn() { ownKeys().forEach(function (k) { put(k, null); }); }
 
   /* Schul-iPad: nach langer Pause alles Persönliche löschen (gibt true zurück, wenn gelöscht wurde) */
   function expire() {
@@ -58,8 +61,8 @@
 
   /* ---------- Anmelden / Name wechseln ----------
      school = true: Schul-iPad (nur diese Sitzung) · false: eigenes Gerät (bleibt gespeichert) */
-  function stash(id) { OWN.forEach(function (k) { put("aca-p:" + id + ":" + k, raw(k)); }); }
-  function restore(id) { OWN.forEach(function (k) { put(k, raw("aca-p:" + id + ":" + k)); }); }
+  function stash(id) { var p = "aca-p:" + id + ":"; keys(p).forEach(function (k) { put(k, null); }); ownKeys().forEach(function (k) { put(p + k, raw(k)); }); }
+  function restore(id) { var p = "aca-p:" + id + ":"; wipeOwn(); keys(p).forEach(function (k) { put(k.slice(p.length), raw(k)); }); }
   function register(name, k, school) {
     name = cleanName(name); k = k || klasse();
     if (name.length < 2 || !k) return null;

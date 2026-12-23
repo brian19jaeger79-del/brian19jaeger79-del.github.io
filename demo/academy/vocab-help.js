@@ -240,7 +240,7 @@
 @media print{.vh-btn,.vh,.vh-shade{display:none!important}}`;
 
   window.ACA_VOCAB = function (setId) {
-    const cats = SETS[setId]; if (!cats || document.querySelector(".vh")) return;
+    const cats = SETS[setId] || (setId === "own" ? window.ACA_WORDS : null); if (!cats || document.querySelector(".vh")) return;
     const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
     const st = document.createElement("style"); st.textContent = CSS; document.head.appendChild(st);
     let lastField = null, cat = "all";
@@ -250,7 +250,7 @@
     const shade = document.createElement("div"); shade.className = "vh-shade";
     const pan = document.createElement("aside"); pan.className = "vh"; pan.setAttribute("aria-label", "Vokabelhilfe"); pan.setAttribute("aria-hidden", "true");
     pan.innerHTML = `<div class="vh-hd"><div class="r"><h2>📖 Word Bank</h2><button class="vh-x" type="button" aria-label="Schließen">✕</button></div>
-      <p>${{ text: "Wichtige Wörter für die Textanalyse", cartoon: "Wichtige Wörter für die Cartoon-Analyse", comment: "Wichtige Wörter für deinen Kommentar" }[setId]} · ➕ fügt das Wort in dein Textfeld ein, 🔊 spricht es vor.</p>
+      <p>${{ text: "Wichtige Wörter für die Textanalyse", cartoon: "Wichtige Wörter für die Cartoon-Analyse", comment: "Wichtige Wörter für deinen Kommentar" }[setId] || "Wichtige Wörter für dieses Training"} · ➕ fügt das Wort in dein Textfeld ein, 🔊 spricht es vor.</p>
       <input class="vh-q" type="search" placeholder="Suchen (Englisch oder Deutsch) …" autocomplete="off">
       <div class="vh-cats"></div></div><div class="vh-list"></div>`;
     document.body.append(btn, shade, pan);

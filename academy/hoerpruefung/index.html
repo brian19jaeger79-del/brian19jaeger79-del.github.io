@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="de">
+<head><script src="/warp-in.js?v=6"></script>
+<title>Listening Exam · Lerngalaxie Academy</title>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght,SOFT@9..144,600;9..144,700,100&family=Nunito+Sans:opsz,wght@6..12,400;6..12,700;6..12,800;6..12,900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/academy/academy.css?v=1">
+<link rel="stylesheet" href="/academy/trainer/trainer.css?v=1">
+</head>
+<body>
+<div class="wrap">
+  <div class="top"><div class="topl"><button class="back" id="backPick" type="button" hidden>← Andere Hörprüfung</button><a class="back" id="backAca" href="/academy/#abi">← Lerngalaxie Academy</a></div><span class="pill" id="left"></span></div>
+  <h1>🎧 Listening <em>Exam</em></h1>
+  <p class="lede">Hörverstehen wie im Abi: 30 Minuten Zeit, ein Hörtext von etwa fünf Minuten, höchstens zweimal hören, 20 Punkte. Zum freien Üben nimm das Listening Studio.</p>
+  <section id="pick">
+    <div class="box"><h2>1 · Choose a test</h2><div class="picks" id="sets"></div>
+      <label class="lab">Zeit</label><div class="chips" id="time"><button class="chip" type="button" data-t="1" aria-pressed="true">⏱ 30 Minuten wie in der Prüfung</button><button class="chip" type="button" data-t="0" aria-pressed="false">Ohne Zeitlimit</button></div></div>
+    <div class="box"><h2>✨ Neue Hörprüfung zu deinem Thema</h2><label class="lab" for="topic">Thema (gern auf Englisch)</label><input type="text" id="topic" maxlength="160" placeholder="z. B. a museum without walls">
+      <div class="chips" id="ideas" style="margin-top:8px" lang="en"></div><label class="lab">Niveau</label><div class="chips" id="lvl"><button class="chip" type="button" data-l="B2" aria-pressed="true">Grundkurs (B2)</button><button class="chip" type="button" data-l="C1" aria-pressed="false">Leistungskurs (C1)</button></div>
+      <div class="row" style="margin-top:16px"><button class="btn gold" id="gen" type="button">✨ Hörprüfung erstellen</button><span class="muted small" id="genInfo"></span></div><div id="genMsg" role="status"></div></div>
+  </section>
+  <section id="work" hidden><div class="tbar"><b lang="en" id="tt"></b><span class="clk" id="clk"></span></div><div id="ex"></div><div class="row" id="more" hidden><button class="btn ghost" id="again" type="button">Noch einmal versuchen</button></div></section>
+</div>
+<script src="/lib/tools-config.js"></script>
+<script src="/lib/lw-kit.js"></script>
+<script src="/academy/academy.js?v=2"></script>
+<script src="/academy/hoerpruefung/hoeren.js?v=1"></script>
+<script src="/academy/hoerpruefung/sets.js?v=1"></script>
+<script>
+{
+const $ = (id) => document.getElementById(id), esc = ACA.esc, B = window.__DEMO_MODE__ ? "/demo" : "";
+const lg = /[?&]lg\b/.test(location.search), back = lg ? "Mr. Jaeger's Lerngalaxie" : "Lerngalaxie Academy"; if (lg) { $("backAca").href = B + "/#englisch"; $("backAca").textContent = "← " + back; }
+const kl = (() => { try { return localStorage.getItem("aca-klasse") || ""; } catch (e) { return ""; } })(), P = /^gg/i.test(kl) ? "GG" : "GI", S = HP_SETS.slice().sort((a, b) => (b.p === P) - (a.p === P));
+$("sets").innerHTML = S.map((s) => `<button class="pick t" type="button" data-id="${s.id}"><b lang="en">${s.icon} ${esc(s.title)}</b><span class="s">${esc(s.sub)}</span></button>`).join("");
+const IDEAS = P === "GG" ? ["a young fashion designer", "street art in a small town", "a museum for forgotten things", "how film posters are made"] : ["a student team builds a solar car", "robots on a farm", "a house from a 3D printer", "working as a diver on wind farms"];
+$("ideas").innerHTML = IDEAS.map((t) => `<button class="chip" type="button">${t}</button>`).join("");
+$("ideas").onclick = (e) => { const b = e.target.closest("button"); if (b) { $("topic").value = b.textContent; LW.sfx.tap(); } };
+let T = 1, L = "B2", C = null, H = null, halt = null;
+const one = (id, k, f) => { $(id).onclick = (e) => { const b = e.target.closest("button"); if (!b) return; $(id).querySelectorAll("button").forEach((x) => x.setAttribute("aria-pressed", x === b)); f(b.dataset[k]); LW.sfx.tap(); }; };
+one("time", "t", (v) => { T = +v; }); one("lvl", "l", (v) => { L = v; });
+const left = () => { const n = ACA.left("listen"); $("left").textContent = "🎫 Heute noch " + n + (n === 1 ? " neuer Hörtext" : " neue Hörtexte"); $("gen").disabled = n <= 0; $("genInfo").textContent = n > 0 ? "Dauert etwa eine Minute." : "Morgen kannst du wieder neue erstellen."; }; left();
+$("sets").onclick = (e) => { const b = e.target.closest(".pick"); if (b) { LW.sfx.pop(); open(S.find((x) => x.id === b.dataset.id)); } };
+function open(s) { C = s; if (halt) halt(); $("pick").hidden = true; $("work").hidden = false; $("more").hidden = true; $("backPick").hidden = false; $("tt").textContent = s.title;
+  H = HOER.mount($("ex"), s, { onEnd: (a, m) => { if (halt) halt(); halt = null; $("clk").textContent = "Abgegeben"; $("more").hidden = false; if (a / m >= .5 && window.LWTask) LWTask("a:hp", LWTask.id(s.title + s.script.length)); } });
+  if (T) halt = HOER.clock($("clk"), Date.now() + 30 * 60000, () => H.submit(true)); else $("clk").textContent = "Ohne Zeitlimit"; scrollTo({ top: 0 }); }
+const leave = () => { if (H && !H.ended && !confirm("Hörprüfung abbrechen? Deine Antworten gehen verloren.")) return; HOER.stop(); if (halt) halt(); halt = H = null; $("ex").innerHTML = ""; $("work").hidden = true; $("pick").hidden = false; $("backPick").hidden = true; scrollTo({ top: 0 }); };
+$("backPick").onclick = leave; $("again").onclick = () => open(C);
+$("gen").onclick = async () => { const topic = $("topic").value.trim() || LW.pick(IDEAS); $("gen").disabled = true;
+  $("genMsg").innerHTML = '<div class="loader"><div class="orb"></div><div><b>Deine Hörprüfung entsteht …</b><br><span class="muted small" id="step">Schritt 1 von 2: Hörtext schreiben</span></div></div>';
+  try { ACA.take("listen"); let s; const au = "German students in upper secondary education (Berufliches Gymnasium, " + (L === "C1" ? "Leistungskurs" : "Grundkurs") + ") preparing for the Abitur listening test";
+    try { s = (await LW.tools("listenscript", { topic, level: L, minutes: 4.5, speakers: 2, accent: "gb", audience: au }, 170000)).set; if (!s || !s.script || !s.script.length) throw new Error("Der Hörtext ist leer zurückgekommen. Bitte versuch es noch einmal."); } catch (e) { ACA.give("listen"); throw e; }
+    $("step").textContent = "Schritt 2 von 2: Aufgaben schreiben";
+    const t = await LW.tools("listentasks", { title: s.title, transcript: s.script.map((x) => x.speaker + ": " + x.text).join("\n"), level: L, total: 20, types: ["mc", "gap", "tfng", "short"], audience: au }, 180000);
+    if (!t.tasks || !t.tasks.length) throw new Error("Die Aufgaben sind leer zurückgekommen. Bitte versuch es noch einmal."); $("genMsg").innerHTML = ""; LW.sfx.jingle(); open(Object.assign(s, { accent: "gb", tasks: t.tasks })); }
+  catch (e) { $("genMsg").innerHTML = '<div class="err">⚠️ ' + esc(e.message || e) + "</div>"; LW.sfx.bad(); } finally { left(); } };
+LW.help("Listening Exam – so geht’s", "Hörverstehen wie in der Prüfung", LW.steps([["Test wählen", "Vier fertige Tests oder ein neuer zu deinem Thema."], ["Aufgaben lesen", "Erst lesen, dann abspielen. Zweimal hören ist erlaubt."], ["Abgeben", "Nach spätestens 30 Minuten wird ausgewertet."], ["Nachhören", "Im Transkript jede Zeile noch einmal anhören."]]), true);
+}
+</script>
+</body>
+</html>

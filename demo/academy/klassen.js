@@ -20,3 +20,13 @@ window.ACA_KLASSEN = {
     ],
   },
 };
+
+/* Neue Missionen vom 23.12.2026: Bis eine Klasse in „Meine Academies“ das nächste Mal gespeichert wird, kommen sie automatisch zu ihrer Liste dazu
+   (GG-Klassen: Werbung und Gemälde statt Cartoons). Beim Speichern merkt sich die Liste das Kennzeichen ACA_NEU, danach gilt genau, was dort steht. */
+window.ACA_NEU = "n:2026-12-23";
+window.ACA_MISSIONEN = function (code, list) {
+  var K = window.ACA_KLASSEN[code] || {}, own = Array.isArray(list), l = (own ? list : K.missionen || []).slice();
+  if (l.indexOf(window.ACA_NEU) >= 0) return l.filter(function (h) { return h !== window.ACA_NEU; });
+  /* Demo: alle neuen Seiten für beide Beispielklassen */
+  ["summary", "hoerpruefung", "werbung", "gemaelde", "artdesign", "charts", "technik"].concat(/13/.test(K.stufe) ? ["abi-simulator"] : []).forEach(function (n) { var h = "/academy/" + n + "/"; if (l.indexOf(h) < 0) l.push(h); });
+  return l; };

@@ -174,8 +174,8 @@ h3{font:800 15px "Nunito Sans",sans-serif;margin:14px 0 6px;color:var(--bronze3)
 <script src="/lib/tools-config.js"></script>
 <script src="/lib/qr.js"></script>
 <script src="/lib/lw-kit.js?v=20261209"></script>
-<script src="/academy/missionen.js?v=5"></script>
-<script src="/academy/klassen.js?v=2"></script>
+<script src="/academy/missionen.js?v=6"></script>
+<script src="/academy/klassen.js?v=3"></script>
 <script src="/academy/grammatik.js?v=1"></script>
 <script src="/lib/lw-verbund.js?v=1"></script>
 <script src="/academy/vokabeln/packs.js"></script>
@@ -201,7 +201,7 @@ const HASH = decodeURIComponent(location.hash.slice(1)).split(":");
 let CUR = KL[HASH[0]] ? HASH[0] : CODES[0] || "";
 /* Missionen pro Klasse: geänderte Listen kommen vom Apps Script (acaCfgGet), sonst klassen.js */
 let CFG = (() => { try { return JSON.parse(localStorage.getItem("aca-cfg") || "{}") || {}; } catch (e) { return {}; } })();
-const missionsOf = (code) => Array.isArray(CFG[code]) ? CFG[code] : (KL[code].missionen || []);
+const missionsOf = (code) => ACA_MISSIONEN(code, CFG[code]);
 let SAVE = { st: "", msg: "" };
 let DATA = null, ERR = "", LOADING = false, OPEN = "", SORT = { k: "last", dir: -1 }, LOADED_AT = 0;
 
@@ -211,6 +211,7 @@ async function loadCfg() {
   catch (e) { if (/unknown action/i.test(e.message)) { SAVE = { st: "bad", msg: "⚠️ Ändern geht erst, wenn das Apps Script aktualisiert ist." }; draw(); } }
 }
 async function saveCfg(code, list) {
+  list = list.filter((h) => h !== ACA_NEU).concat(ACA_NEU); /* siehe klassen.js */
   const prev = CFG[code]; CFG[code] = list; SAVE = { st: "", msg: "⏳ Speichere …" }; draw();
   try { let token = ""; try { token = localStorage.getItem("lw-teacher") || ""; } catch (e) {}
     await LW.toolsRaw("acaCfgSet", { token, k: code, missionen: list }, 30000);
