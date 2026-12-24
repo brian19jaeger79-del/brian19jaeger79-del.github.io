@@ -6,7 +6,7 @@
 <title>Mr. Jaeger's Lerngalaxie Academy · für Lernende</title>
 <meta name="description" content="Escape Rooms, Grammatik-Training, Abi-Training und Wortschatz – zum selbstständigen Üben.">
 <link rel="preload" href="/academy/design/art/sky.webp" as="image">
-<link rel="stylesheet" href="/academy/design/start.css?v=17">
+<link rel="stylesheet" href="/academy/design/start.css?v=18">
 <script src="/academy/design/look.js?v=6"></script>
 <script src="/academy/design/motion.js?v=6" defer></script>
 </head>
@@ -103,10 +103,11 @@
 <script src="/academy/arbeitsblaetter.js?v=2"></script>
 <script src="/academy/grammatik.js?v=1"></script>
 <script src="/academy/track.js?v=11"></script>
-<script src="/academy/arcade/core.js?v=21"></script>
+<script src="/academy/arcade/core.js?v=22"></script>
 <script src="/academy/arcade/ships.js?v=1"></script>
 <script src="/academy/arcade/modelle.js?v=3"></script>
-<script src="/academy/arcade/shop.js?v=10"></script>
+<script src="/academy/arcade/bestenliste.js?v=1"></script>
+<script src="/academy/arcade/shop.js?v=11"></script>
 <script src="/academy/tour.js?v=2"></script>
 <script>
 {
@@ -187,7 +188,8 @@ const S = { tab: (SECTIONS.find((s) => s.id !== "files") || SECTIONS[0]).id, lv:
 try { const s = JSON.parse(localStorage.getItem("aca-view") || "{}"); if (s.lv != null) S.lv = s.lv; if (s.tab) S.tab = s.tab; } catch (e) {}
 const h = location.hash.slice(1); let picked = false;
 /* #spiele (Rückweg aus einem Spiel) = Lumina Station mit offener Abteilung „Spiele“ */
-const spiele = () => { if (location.hash !== "#spiele") return false; ACA_SHOP.show("g"); history.replaceState(null, "", "#arcade"); return true; };
+/* #bestenliste = Abteilung „Bestenliste“ */
+const spiele = () => { const z = { "#spiele": "g", "#bestenliste": "h" }[location.hash]; if (!z) return false; ACA_SHOP.show(z); history.replaceState(null, "", "#arcade"); return true; };
 if (spiele()) { S.tab = "arcade"; picked = true; }
 if (SECTIONS.some((s) => s.id === h)) { S.tab = h; picked = true; }
 if (KLASSE) S.lv = "";

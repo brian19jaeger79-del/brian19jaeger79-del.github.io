@@ -5,7 +5,7 @@ window.ACA_SHOP = (function () {
   "use strict";
   var D = document, ART = "/academy/design/art/shop/", cat = "o", trying = null, back = 0, raf = 0;
   var $ = function (i) { return D.getElementById(i); }, sfx = function (n) { try { LW.sfx[n](); } catch (e) {} };
-  var CATS = [["o", "Outfits", "Neue Kleidung für den Astronauten oben im Himmel."], ["w", "Welten", "Tauscht den Himmel oben und die Landschaft unten auf der Seite aus."], ["t", "Titel", "Steht oben auf der Seite unter deinem Namen."], ["g", "Spiele", "Der erste Tag mit jedem Spiel ist gratis. Danach leihst du es dir für ein paar ✨ einen ganzen Tag lang."]];
+  var CATS = [["o", "Outfits", "Neue Kleidung für den Astronauten oben im Himmel."], ["w", "Welten", "Tauscht den Himmel oben und die Landschaft unten auf der Seite aus."], ["t", "Titel", "Steht oben auf der Seite unter deinem Namen."], ["g", "Spiele", "Der erste Tag mit jedem Spiel ist gratis. Danach leihst du es dir für ein paar ✨ einen ganzen Tag lang."], ["h", "Bestenliste", "Wer hat die meisten Punkte in den Spielen der Lumina Station?"]];
   /* Modelle je Spiel: Art → Spiel, Name der Abteilung */
   var MOD = { k: ["kometenritt", "Kometen"], s: ["sternenhagel", "Raumschiffe"], r: ["rover-rumpel", "Fahrzeuge"], m: ["traktorstrahl", "Gleiter"], b: ["station-schabernack", "Avatare"], i: ["imbiss", "Buden"], l: ["paper-garden", "Lichtspuren"], c: ["neon-drift", "Autos"] };
   var ORIG = { o: "Original-Anzug", w: "Original-Welt", s: "Original-Schiff", t: "Ohne Titel", k: "Juno", r: "Original-Rover", m: "Magnetta", b: "Putzroboter", i: "Original-Bude", l: "Goldlicht", c: "Neonblitz" };
@@ -52,8 +52,10 @@ window.ACA_SHOP = (function () {
   function count(q) { var all = ARC.SHOP.filter(function (x) { return x.kind === q; }); return all.filter(function (x) { return ARC.owns(x.id); }).length + "/" + all.length; }
   function html(games) {
     var mo = MOD[cat], main = mo ? "g" : cat, c = CATS.find(function (q) { return q[0] === main; }), w = ARC.worn(), s = ARC.state();
-    var tabs = CATS.map(function (q) { return '<button type="button" class="sc' + (q[0] === "g" ? " play" : "") + '" data-cat="' + q[0] + '" aria-pressed="' + (q[0] === main) + '">' + (q[0] === "g" ? '<img src="/academy/design/art/arcade-joystick.webp" alt="" width="34" height="34">' : "") + q[1] + (ARC.teacher || q[0] === "g" ? "" : " <small>" + count(q[0]) + "</small>") + "</button>"; }).join("");
+    if (cat === "h" && !ARC.hsOn()) { cat = main = "g"; c = CATS[3]; mo = null; }
+    var tabs = CATS.filter(function (q) { return q[0] !== "h" || ARC.hsOn(); }).map(function (q) { return '<button type="button" class="sc' + (q[0] === "g" ? " play" : q[0] === "h" ? " best" : "") + '" data-cat="' + q[0] + '" aria-pressed="' + (q[0] === main) + '">' + (q[0] === "g" ? '<img src="/academy/design/art/arcade-joystick.webp" alt="" width="34" height="34">' : q[0] === "h" ? '<span aria-hidden="true">🏆</span> ' : "") + q[1] + (ARC.teacher || q[0] === "g" || q[0] === "h" ? "" : " <small>" + count(q[0]) + "</small>") + "</button>"; }).join("");
     if (cat === "g") return '<section class="shop" aria-label="Lumina Station"><div class="shead"><div class="scs" role="group" aria-label="Abteilung">' + tabs + '</div><p style="margin-bottom:0">' + c[2] + "</p></div></section>" + games();
+    if (cat === "h") return '<section class="shop" aria-label="Lumina Station"><div class="shead"><div class="scs" role="group" aria-label="Abteilung">' + tabs + "</div><p>" + c[2] + "</p></div>" + ACA_HS.html() + "</section>";
     var o0 = !w[cat], orig = '<article class="sitem' + (o0 ? " on" : "") + '" data-id="' + cat + '.">' + pic(cat, "", "") + "<h3>" + ORIG[cat] + '</h3><p class="pr">Immer kostenlos</p><div class="sf">' + (o0 ? '<span class="badge">Ausgewählt</span>' : '<button type="button" class="sb pri" data-wear="' + cat + '.">Auswählen</button>') + "</div></article>";
     return '<section class="shop" aria-label="Lumina Station"><div class="shead"><div class="scs" role="group" aria-label="Abteilung">' + tabs + "</div>" + (mo ? '<div class="mhead"><button type="button" class="sb" data-cat="g">← Alle Spiele</button><h2>' + mo[1] + " für " + ACA.esc(ARC.game(mo[0]).title) + "</h2></div>" : "") + "<p>" + (mo ? "Nur fürs Auge: Alle Modelle spielen sich genau gleich." : c[2]) + (ARC.teacher ? " Du kannst alles kostenlos ausprobieren. Es gilt nur in diesem Tab." : "") + "</p>" +
       (!ARC.teacher && !s.code && s.by.length ? '<p class="sn">Tipp: Erstelle oben einen Code. Damit hast du deine Sachen auch auf anderen Geräten.</p>' : "") + '</div><div class="sgrid' + (cat === "w" ? " wide" : "") + '">' + orig + ARC.SHOP.filter(function (x) { return x.kind === cat; }).map(tile).join("") + "</div></section>"; }
@@ -118,11 +120,13 @@ window.ACA_SHOP = (function () {
       "<h3>Gut zu wissen</h3><p><b>Team-Code:</b> Am Ende eines Escape Rooms erscheint ein Code. Löst ihn hier in der Station ein, dann bekommen alle im Team ihre Lumina.</p>" +
       "<p><b>Ausgeben:</b> Outfits, Welten, Titel und Spielfiguren gehören dir für immer. Ein Spiel leihst du für " + lo + " bis " + hi + " ✨ einen Tag lang, der erste Tag ist gratis.</p>" +
       "<p><b>Keine Lumina</b> gibt es fürs Spielen in der Station und für eigene Vokabelthemen.</p>" +
+      (ARC.hsOn() ? "<p><b>Bestenliste:</b> Wenn du mitmachst, stehen deine Rekorde aus den Spielen in der Bestenliste. Du kannst jederzeit wieder aussteigen.</p>" : "") +
       '<div class="sf"><button type="button" class="sb pri" data-x="1">Alles klar</button></div></div>');
     d.scrollTop = 0; d.setAttribute("aria-label", "Lumina erklärt"); d.querySelector("h2").focus({ preventScroll: true });
   }
 
   function click(e) {
+    if (ACA_HS.click(e)) return true;
     var b = e.target.closest("button"); if (!b) return false; var q = b.dataset, x = ARC.item(q.try || q.buy || q.wear || q.yes || "");
     if (q.cat) { cat = q.cat; sfx("tap"); redraw(); var n = D.querySelector('.sc[data-cat="' + cat + '"]'); if (n) n.focus({ preventScroll: true }); }
     else if (q.try) { sfx("pop"); start(x); }
@@ -136,5 +140,5 @@ window.ACA_SHOP = (function () {
   function done(id) { if (trying) stop(true); sync(); focus(id); }
   function sync() { ACA_LOOK.sync(); paint(); if (trying) bar(); }
   var redraw = function () {};
-  return { html: html, cat: function () { return cat; }, show: function (c) { cat = c; }, playing: function () { return cat === "g" || !!MOD[cat]; }, modelBtn: modelBtn, explain: explain, click: click, sync: sync, paint: paint, stop: stop, onDraw: function (f) { redraw = f; } };
+  return { html: html, cat: function () { return cat; }, show: function (c) { cat = c; }, playing: function () { return cat === "g" || !!MOD[cat]; }, modelBtn: modelBtn, explain: explain, click: click, sync: sync, paint: paint, stop: stop, onDraw: function (f) { redraw = f; ACA_HS.onDraw(function () { if (cat === "h") f(); }); } };
 })();

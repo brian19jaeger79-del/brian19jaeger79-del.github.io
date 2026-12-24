@@ -25,6 +25,7 @@
    ohne Namen. Stände werden zusammengeführt (immer der höhere Wert), es geht also nichts verloren.
    KLASSE: Academy-Einstellung „ar-<Klasse>“ (in „Meine Academies“): "zu" = Spiele gesperrt (Outfits usw. gehen weiter), "zeit:30" = Spielzeit pro Tag in Minuten, "zeit:0" = ohne Limit,
    "uhr:480-885" = das Limit gilt nur von 8:00 bis 14:45 Uhr (Minuten seit Mitternacht; fehlt = PLAY_WIN), "uhr:0-1440" = den ganzen Tag. Außerhalb ist die Spielzeit frei und wird nicht gezählt.
+   "best:0" = keine Bestenliste für diese Klasse (fehlt = an).
    Das Limit gilt nur an Schultagen: Wochenenden, Feiertage und Ferien in NRW sind immer frei (schoolDay, FERIEN). */
 (function () {
   "use strict";
@@ -76,7 +77,7 @@
   if (DEMO) try { if (/[?&]arctest=1/.test(location.search)) sessionStorage.setItem("arc-test", "1"); teacher = sessionStorage.getItem("arc-test") === "1"; } catch (e) {}
   function klasse() { try { return (teacher ? sessionStorage : localStorage).getItem("aca-klasse") || ""; } catch (e) { return ""; } }
   function today() { var d = new Date(); return Math.floor((d.getTime() - d.getTimezoneOffset() * 6e4) / 864e5); }
-  function blank() { return { e: {}, un: [], tr: {}, rt: {}, rl: {}, hs: {}, code: "", by: [], fr: [], tc: [], pd: 0, ps: 0, sd: 0, sn: 0, on: {}, ot: 0 }; }
+  function blank() { return { e: {}, un: [], tr: {}, rt: {}, rl: {}, hs: {}, code: "", by: [], fr: [], tc: [], pd: 0, ps: 0, sd: 0, sn: 0, on: {}, ot: 0, hp: 0 }; }
   /* Stände aus der Zeit mit Arcade-Chips (vor dem 23.12.2026): Gekauftes bleibt kostenlos erhalten, bestandene Tests zählen voll */
   function mig(s) {
     if (!(s.v >= 2)) { s.v = 2; s.fr = (Array.isArray(s.by) ? s.by : []).slice(); s.e = Object.assign({}, s.e);
@@ -153,6 +154,7 @@
     var bb = Array.isArray(b.by) ? b.by : []; o.by = (a.by || []).concat(bb.filter(function (x) { return (a.by || []).indexOf(x) < 0; }));
     var bf = b.fr || []; o.fr = o.by.filter(function (x) { return (a.fr || []).indexOf(x) >= 0 || bf.indexOf(x) >= 0; }); o.tc = join(a.tc, b.tc);
     if ((+b.ot || 0) > (a.ot || 0)) { o.on = b.on || {}; o.ot = +b.ot; }
+    o.hp = a.hp || +b.hp || 0;
     o.bonus = Math.max(a.bonus || 0, +b.bonus || 0) || undefined;
     if ((b.pd || 0) > (a.pd || 0)) { o.pd = b.pd; o.ps = b.ps; } else if (b.pd === a.pd) o.ps = Math.max(a.ps || 0, b.ps || 0);
     if ((b.sd || 0) > (a.sd || 0)) { o.sd = b.sd; o.sn = b.sn; } else if (b.sd === a.sd) o.sn = Math.max(a.sn || 0, b.sn || 0);
@@ -170,7 +172,7 @@
   var timer = 0, dirty = false;
   function push(last) {
     clearTimeout(timer); var s = state(); if (teacher || !s.code) return Promise.resolve();
-    var o = Object.assign({}, s); delete o.code; var msg = JSON.stringify(o); if (msg.length > 8900) { delete o.hs; msg = JSON.stringify(o); }
+    var o = Object.assign({}, s); delete o.code; delete o.hq; var msg = JSON.stringify(o); if (msg.length > 8900) { delete o.hs; msg = JSON.stringify(o); }
     dirty = false;
     return call(API + "?room=" + room(), { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, keepalive: !!last && !DEMO,
       body: JSON.stringify({ action: "save", team: { teamId: keyOf(s.code), team: "Arcade", message: msg, points: earned(s), updatedAt: Date.now() } }) })
@@ -198,6 +200,7 @@
         Object.keys(s.tr).forEach(function (x) { o.tr[x] = o.tr[x] ? Math.min(o.tr[x], s.tr[x]) : s.tr[x]; }); Object.keys(s.rt).forEach(function (x) { o.rt[x] = Math.max(o.rt[x] || 0, s.rt[x]); }); Object.keys(s.rl).forEach(function (x) { o.rl[x] = (o.rl[x] || 0) + s.rl[x]; }); o.tc = join(o.tc, s.tc); if (o.pd === s.pd) o.ps = Math.max(o.ps || 0, s.ps || 0); else if ((s.pd || 0) > (o.pd || 0)) { o.pd = s.pd; o.ps = s.ps; }
         if (o.sd === s.sd) o.sn = Math.min(SMALL_DAY, (o.sn || 0) + (s.sn || 0)); else if ((s.sd || 0) > (o.sd || 0)) { o.sd = s.sd; o.sn = s.sn; }
         s.by.forEach(function (x) { if (o.by.indexOf(x) < 0) { o.by.push(x); if (s.fr.indexOf(x) >= 0) o.fr.push(x); } }); if ((s.ot || 0) > (o.ot || 0)) { o.on = s.on; o.ot = s.ot; } }
+      o.hp = s.hp || o.hp || 0; if (s.hq) o.hq = s.hq;
       o.code = c; put(o); return c; });
   }
 
@@ -261,6 +264,22 @@
     var s = state(), rec = score > (s.hs[id] || 0); if (rec) s.hs[id] = score; put(s);
     return { best: s.hs[id] || score, record: rec };
   }
+  /* ---------- Bestenliste (Anzeige: bestenliste.js, Script-Aktionen hsSave/hsTop/hsOut) ----------
+     hp im Stand: 0 = noch nicht gefragt, 1 = macht mit, -1 = nein. hq = noch nicht gesendete Punkte (keine Verbindung). Lehrkraft-Geräte senden nie etwas. */
+  function hsMe() { var m = jget("aca-me", null); return !teacher && m && m.id && m.n ? m : null; }
+  function hsOn() { return !!klasse() && rules().indexOf("best:0") < 0; }
+  function hsCall(a, o) { var m = hsMe() || {}; return call(TOOLS, { method: "POST", keepalive: a === "hsSave" && !DEMO, body: JSON.stringify(Object.assign({ action: a, k: klasse(), id: m.id, name: m.n }, o)) }).then(function (j) { if (!j || !j.ok) throw new Error((j && j.error) || "Keine Verbindung"); return j; }); }
+  function hsFlush(a) { var q = Object.assign({}, state().hq);
+    return hsCall("hsSave", { g: q, a: a }).then(function (j) { var s = state(), n = Object.assign({}, s.hq); Object.keys(q).forEach(function (k) { if (n[k] === q[k]) delete n[k]; }); if (Object.keys(n).length) s.hq = n; else delete s.hq; jset("aca-arc", s); return j; }); }
+  function hsTop() { return !teacher && state().hp === 1 && hsMe() && Object.keys(state().hq || {}).length ? hsFlush() : hsCall("hsTop"); }
+  function hsQueue(id, n) { var s = state(); s.hq = Object.assign({}, s.hq); s.hq[id] = Math.max(s.hq[id] || 0, n); jset("aca-arc", s); }
+  /* Runde melden. Ergebnis: null (macht nicht mit) oder { k: Platz in der Klasse, a: Platz in allen Klassen } für diese Woche */
+  function hsRank(j, id) { var f = function (l) { return ((l || {})[id] || {}).me || null; }; return j.off ? null : { k: f(j.kw), a: f(j.aw) }; }
+  function hsSend(id, n) { if (!hsOn() || !hsMe() || state().hp !== 1 || !(n > 0)) return Promise.resolve(null); hsQueue(id, n); return hsFlush().then(function (j) { return hsRank(j, id); }); }
+  /* mitmachen: bisherige Rekorde zählen für die ewige Liste, die gerade gespielte Runde (id, n) auch für diese Woche */
+  function hsJoin(id, n) { if (!hsMe()) return Promise.reject(new Error("Nicht angemeldet")); if (id && n > 0) hsQueue(id, n); return hsFlush(state().hs).then(function (j) { var s = state(); s.hp = 1; put(s, true); pushSoon(); return id ? hsRank(j, id) : j; }); }
+  function hsNo() { var s = state(); s.hp = -1; put(s); }
+  function hsOut() { return hsCall("hsOut").then(function () { var s = state(); s.hp = -1; delete s.hq; put(s); }); }
   function locked(cfg) { return !!klasse() && !teacher && rules(cfg).indexOf("zu") >= 0; }
   function checkLock() { return call(TOOLS, { method: "POST", body: JSON.stringify({ action: "acaCfgGet" }) }).then(function (j) { if (j && j.ok && j.cfg) jset("aca-cfg", j.cfg); return locked(); }).catch(function () { return locked(); }); }
 
@@ -271,7 +290,7 @@
     setTimeout(function () { d.style.transform = "translate(-50%,-80px)"; setTimeout(function () { d.remove(); }, 600); }, 3600);
   }
 
-  window.ARC = { GAMES: GAMES, VALUES: VALUES, LEVELS: LEVELS, PLAY_MIN: PLAY_MIN, freeAt: freeAt, schoolDay: schoolDay, SMALL_DAY: SMALL_DAY, here: here, smallLeft: smallLeft, gramLine: gramLine, BASE: BASE, DEMO: DEMO, teacher: teacher, state: state, dust: dust, collect: collect, game: game, access: access, begin: begin, rent: rent, finish: finish, limit: limit, playLeft: playLeft, addPlay: addPlay, redeem: redeem,
+  window.ARC = { GAMES: GAMES, VALUES: VALUES, LEVELS: LEVELS, PLAY_MIN: PLAY_MIN, freeAt: freeAt, schoolDay: schoolDay, SMALL_DAY: SMALL_DAY, here: here, smallLeft: smallLeft, gramLine: gramLine, BASE: BASE, DEMO: DEMO, teacher: teacher, state: state, dust: dust, collect: collect, game: game, access: access, begin: begin, rent: rent, finish: finish, hsOn: hsOn, hsTop: hsTop, hsSend: hsSend, hsJoin: hsJoin, hsNo: hsNo, hsOut: hsOut, hsName: function () { var m = hsMe(); return m ? m.n : ""; }, hsAsk: function () { return hsOn() && !!hsMe() && !state().hp; }, limit: limit, playLeft: playLeft, addPlay: addPlay, redeem: redeem,
     locked: locked, checkLock: checkLock, newCode: newCode, useCode: useCode, pull: pull, push: push, klasse: klasse, toast: toast, onChange: function (f) { subs.push(f); },
     SHOP: SHOP, GOLD_DUST: GOLD_DUST, item: item, earned: function () { return earned(state()); }, owns: owns, why: why, buy: buy, wear: wear, worn: worn,
     demoBonus: function (n) { if (!DEMO) return; var s = state(); s.bonus = (s.bonus || 0) + n; put(s); } };

@@ -63,6 +63,11 @@ function doPost(e) {
     if (a === "acaCfgGet") return out_(acaCfgGet_());
     if (a === "acaCfgSet") return out_(acaCfgSet_(b));
     if (/^ws[A-Z]/.test(a || "")) return out_(wsRun_(a, b));
+    if (a === "hsSave") return out_(hsSave_(b));
+    if (a === "hsTop") return out_(hsTop_(b));
+    if (a === "hsOut") return out_(hsOut_(b));
+    if (a === "hsAll") return out_(hsAll_(b));
+    if (a === "hsDel") return out_(hsDel_(b));
     if (a === "ping") return out_({ ok: true, ai: true, v: 4, aca: true });
     return out_({ ok: false, error: "unknown action" });
   } catch (err) {
@@ -387,6 +392,93 @@ function acaCfgSet_(b) {
   PropertiesService.getScriptProperties().setProperty("ACA_CFG_" + k, JSON.stringify(list));
   CacheService.getScriptCache().remove("aca_cfg");
   return { ok: true };
+}
+/* ---------- Bestenliste der Lumina Station (seit 24.12.2026) ----------
+   Tabellenblatt „bestenliste“, eine Zeile pro Klasse + Vorname. data = { a: {spiel: Rekord}, w: Woche, s: {spiel: Rekord dieser Woche}, i: [Geräte-Kennungen] }.
+   Mitmachen ist freiwillig (die Academy fragt vorher). Ausgeliefert werden nur die besten 10 und der eigene Platz.
+   Aus für eine Klasse: Einstellung „ar-<Klasse>“ enthält "best:0". Dann wird nichts gespeichert und die Klasse erscheint auch nicht bei „Alle Klassen“.
+   Aktionen: hsSave, hsTop, hsOut (Lernende) · hsAll, hsDel (nur Lehrkraft-Geräte). */
+var HS_TOP = 10, HS_MAX_ROWS = 2000, HS_CAP = 5000000;
+var HS_CAPS = { "kometenritt": 100000, "station-schabernack": 50000, "traktorstrahl": 500000, "imbiss": 500000, "paper-garden": 1000000, "rover-rumpel": 1000000 };  /* höher geht im Spiel nicht: wird abgewiesen */
+function hsSheet_() { var ss = book_(), s = ss.getSheetByName("bestenliste"); if (!s) { s = ss.insertSheet("bestenliste"); s.appendRow(["klasse", "person", "name", "data", "time"]); hsDemo_(s); } return s; }
+/* NUR DEMO: erfundene Beispiel-Einträge */
+function hsDemo_(s) {
+  var G = { "kometenritt": 620, "paper-garden": 2900, "sternenhagel": 9800, "rover-rumpel": 4100, "traktorstrahl": 1700, "station-schabernack": 1450, "imbiss": 1150, "neon-drift": 6400 }, wk = hsWeek_();
+  [["11a-demo", "Mila"], ["11a-demo", "Jonas"], ["11a-demo", "Emre"], ["11a-demo", "Sophie"], ["11a-demo", "Ben"], ["11a-demo", "Lina"], ["13b-demo", "Noah"], ["13b-demo", "Clara"], ["13b-demo", "Yusuf"], ["13b-demo", "Paula"], ["13b-demo", "Finn"], ["13b-demo", "Hanna"], ["13b-demo", "Luis"]].forEach(function (x, i) {
+    var a = {}, w = {}; Object.keys(G).forEach(function (g, j) { var q = (i * 7 + j * 5) % 13; if (q > 10) return; a[g] = Math.round(G[g] * (.35 + q * .085)); if ((i + j) % 3) w[g] = Math.round(a[g] * (.7 + (i * j % 4) * .1)); });
+    s.appendRow([x[0], hsNorm_(x[1]), x[1], JSON.stringify({ a: a, w: wk, s: w, i: ["demo"] }), new Date()]); });
+}
+function hsWeek_() { var d = new Date(); return Math.floor((Math.floor((d.getTime() - d.getTimezoneOffset() * 60000) / 86400000) + 3) / 7); }  /* wechselt montags */
+function hsNorm_(n) { n = clean_(n, 40).toLowerCase().trim(); return n.normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]/g, "") || n; }
+function hsOff_(k) { var c = acaCfgGet_().cfg["ar-" + k]; return Array.isArray(c) && c.indexOf("best:0") >= 0; }
+function hsScores_(g) {
+  var o = {}; Object.keys(g || {}).slice(0, 40).forEach(function (id) { var n = Math.floor(Number(g[id]));
+    if (/^[a-z0-9-]{2,40}$/.test(id) && n > 0 && n <= (HS_CAPS[id] || HS_CAP)) o[id] = n; });
+  return o;
+}
+function hsRows_() {
+  var v = hsSheet_().getDataRange().getValues(), out = [];
+  for (var i = 1; i < v.length; i++) { var d = {}; try { d = JSON.parse(v[i][3] || "{}"); } catch (e) {}
+    out.push({ row: i + 1, k: String(v[i][0]), p: String(v[i][1]), n: String(v[i][2]), d: d, t: new Date(v[i][4]).getTime() }); }
+  return out;
+}
+/* g = Punkte dieser Runde, a = frühere Rekorde beim ersten Mitmachen (zählen nur für „ewig“) */
+function hsSave_(b) {
+  var k = acaKey_(b.k), name = clean_(b.name, 24).replace(/[<>"]/g, "").replace(/\s+/g, " ").trim(), p = hsNorm_(name), id = clean_(b.id, 60);
+  if (!k || !p || !id) return { ok: false, error: "Angaben fehlen" };
+  if (hsOff_(k)) return { ok: true, off: true };
+  var g = hsScores_(b.g), a = hsScores_(b.a), wk = hsWeek_(), lock = LockService.getScriptLock(); lock.waitLock(20000);
+  try {
+    var R = hsRows_(), r = R.filter(function (x) { return x.k === k && x.p === p; })[0], d = r ? r.d : {};
+    if (!r && R.length >= HS_MAX_ROWS) return { ok: false, error: "Speicher voll" };
+    d.a = d.a || {}; if (d.w !== wk || !d.s) { d.w = wk; d.s = {}; }
+    Object.keys(a).forEach(function (x) { d.a[x] = Math.max(d.a[x] || 0, a[x]); });
+    Object.keys(g).forEach(function (x) { d.a[x] = Math.max(d.a[x] || 0, g[x]); d.s[x] = Math.max(d.s[x] || 0, g[x]); });
+    d.i = (d.i || []).filter(function (x) { return x !== id; }).concat(id).slice(-12);
+    var s = hsSheet_(), val = [k, p, name, JSON.stringify(d), new Date()];
+    if (r) s.getRange(r.row, 1, 1, 5).setValues([val]); else s.appendRow(val);
+  } finally { lock.releaseLock(); }
+  return hsTop_(b);
+}
+function hsTop_(b) {
+  var k = acaKey_(b.k), p = hsNorm_(b.name), wk = hsWeek_(), off = {}, R = hsRows_().filter(function (r) { if (off[r.k] === undefined) off[r.k] = hsOff_(r.k); return !off[r.k]; });
+  if (!k || hsOff_(k)) return { ok: true, off: true };
+  var make = function (rows, week) {
+    var by = {}, out = {};
+    rows.forEach(function (r) { var s = (week ? (r.d.w === wk ? r.d.s : null) : r.d.a) || {}; Object.keys(s).forEach(function (g) { (by[g] = by[g] || []).push({ n: r.n, k: r.k.replace(/-[a-z0-9]+$/, ""), s: s[g], me: p && r.k === k && r.p === p ? 1 : undefined }); }); });
+    Object.keys(by).forEach(function (g) {
+      var l = by[g].sort(function (x, y) { return y.s - x.s; }), last = null, me = null;
+      l.forEach(function (x, i) { x.r = last && last.s === x.s ? last.r : i + 1; last = x; if (x.me) me = { r: x.r, s: x.s }; });
+      out[g] = { top: l.slice(0, HS_TOP), n: l.length, me: me };
+    });
+    return out;
+  };
+  var mine = R.filter(function (r) { return r.k === k; });
+  return { ok: true, kw: make(mine, true), ke: make(mine, false), aw: make(R, true), ae: make(R, false), joined: mine.some(function (r) { return p && r.p === p; }) };
+}
+/* nicht mehr mitmachen: löscht nur die eigene Zeile (Geräte-Kennung muss passen) */
+function hsOut_(b) {
+  var k = acaKey_(b.k), p = hsNorm_(b.name), id = clean_(b.id, 60), lock = LockService.getScriptLock(); lock.waitLock(20000);
+  try { var r = hsRows_().filter(function (x) { return x.k === k && x.p === p && (x.d.i || []).indexOf(id) >= 0; })[0]; if (r) hsSheet_().deleteRow(r.row); return { ok: true, deleted: r ? 1 : 0 }; }
+  finally { lock.releaseLock(); }
+}
+function hsAll_(b) {
+  if (!acaTeacher_(b.token, b.site)) return { ok: false, error: "Kein Zugriff (Gerät als Lehrkraft entsperren)" };
+  var wk = hsWeek_();
+  return { ok: true, entries: hsRows_().map(function (r) { return { k: r.k, p: r.p, n: r.n, a: r.d.a || {}, s: r.d.w === wk ? r.d.s || {} : {}, t: r.t }; }) };
+}
+/* p = Person, g = nur dieses Spiel (fehlt = alle Rekorde der Person), all = ganze Klasse */
+function hsDel_(b) {
+  if (!acaTeacher_(b.token, b.site)) return { ok: false, error: "Kein Zugriff" };
+  var k = acaKey_(b.k), n = 0; if (!k || (!b.p && !b.all)) return { ok: false, error: "Angaben fehlen" };
+  var lock = LockService.getScriptLock(); lock.waitLock(20000);
+  try {
+    var s = hsSheet_(), R = hsRows_().filter(function (r) { return r.k === k && (b.all || r.p === String(b.p)); }).reverse();
+    R.forEach(function (r) { n++;
+      if (b.g && !b.all) { delete (r.d.a || {})[b.g]; delete (r.d.s || {})[b.g]; if (Object.keys(r.d.a || {}).length) { s.getRange(r.row, 4).setValue(JSON.stringify(r.d)); return; } }
+      s.deleteRow(r.row); });
+    return { ok: true, deleted: n };
+  } finally { lock.releaseLock(); }
 }
 
 /* ---------------- Arbeitsblätter der Klassen-Academies (Google Drive) ----------------

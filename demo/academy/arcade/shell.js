@@ -58,9 +58,17 @@ window.ArcadeGame = function (G) {
   $("ps").onclick = pause;
   function over() { if (mode !== "play") return; mode = "end"; fx("over"); score = Math.floor(score);
     keep();
-    var r = A.finish(G.id, score), out = A.playLeft() <= 0;
+    var r = A.finish(G.id, score), out = A.playLeft() <= 0, pts = score, sent = A.hsSend(G.id, pts); sent.catch(function () {});
     setTimeout(function () { if (mode !== "end") return;
-      show("<p style=\"margin:0;font-weight:700\">" + (out ? "⏰ Spielzeit vorbei" : r.record && score ? "🏆 Neuer Rekord!" : (G.endTitle && G.endTitle()) || "Runde vorbei") + '</p><div class="big">' + score + '</div><div class="nums"><div><b>' + r.best + '</b>Rekord</div></div>' + (G.endInfo ? G.endInfo() : "") + (out ? "<p>" + rest() + "</p>" : "") + (out ? '<a class="go" href="' + HOME + '" data-warp-title="Lumina Station">Zu den Spielen</a>' : '<button class="go" type="button" id="go">Noch einmal</button>' + back)); if ($("go")) $("go").onclick = start; }, G.endDelay || 750); }
+      show("<p style=\"margin:0;font-weight:700\">" + (out ? "⏰ Spielzeit vorbei" : r.record && score ? "🏆 Neuer Rekord!" : (G.endTitle && G.endTitle()) || "Runde vorbei") + '</p><div class="big">' + score + '</div><div class="nums"><div><b>' + r.best + '</b>Rekord</div></div>' + (G.endInfo ? G.endInfo() : "") + (out ? "<p>" + rest() + "</p>" : "") + (out ? '<a class="go" href="' + HOME + '" data-warp-title="Lumina Station">Zu den Spielen</a>' : '<button class="go" type="button" id="go">Noch einmal</button>' + back)); if ($("go")) $("go").onclick = start; board(pts, sent); }, G.endDelay || 750); }
+  /* Bestenliste: eigener Platz oder (einmal) die Frage, ob man mitmachen möchte */
+  function place(el, p) { p.then(function (r) { if (!r || !r.k) { el.remove(); return; } el.innerHTML = "🏆 Diese Woche: <b>Platz " + r.k.r + "</b> in deiner Klasse" + (r.a ? ", <b>Platz " + r.a.r + "</b> in allen Klassen" : "") + '<br><a href="' + A.BASE + '/academy/#bestenliste" data-warp-title="Bestenliste" data-warp-ico="🏆">Zur Bestenliste</a>'; }).catch(function () { el.textContent = "Keine Verbindung zur Bestenliste. Deine Punkte werden später nachgetragen."; }); }
+  function board(n, sent) {
+    if (!A.hsOn() || !(n > 0)) return; var ask = A.hsAsk(); if (!ask && A.state().hp !== 1) return;
+    var el = D.createElement("div"); el.className = "hsr"; el.setAttribute("role", "status"); $("bx").querySelector(".nums").insertAdjacentElement("afterend", el);
+    if (!ask) { el.textContent = "Dein Platz in der Bestenliste …"; return place(el, sent); }
+    el.innerHTML = "<b>Möchtest du in die Bestenliste?</b><br>Dann sehen alle Klassen deinen Vornamen, deine Klasse und deine Rekorde.<div><button type=\"button\" class=\"y\">Ja, mitmachen</button><button type=\"button\">Nein, danke</button></div>";
+    var b = el.querySelectorAll("button"); b[0].onclick = function () { el.textContent = "Einen Moment …"; place(el, A.hsJoin(G.id, n)); }; b[1].onclick = function () { A.hsNo(); el.textContent = "Alles klar. In der Lumina Station kannst du jederzeit noch einsteigen."; }; }
 
   /* ---------- Steuerung: Finger, Maus oder Leertaste ---------- */
   cv.addEventListener("pointerdown", function (e) { e.preventDefault(); if (mode === "play") G.down(); });

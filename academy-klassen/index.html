@@ -119,7 +119,7 @@ h3{font:800 15px "Nunito Sans",sans-serif;margin:14px 0 6px;color:var(--bronze3)
 #gd{position:fixed;inset:0;z-index:9998;display:flex;align-items:center;justify-content:center;padding:20px;background:rgba(10,20,40,.45)}
 #gd form{background:#fff;border-radius:24px;padding:24px;max-width:480px;width:100%;max-height:92vh;overflow:auto;box-shadow:0 30px 70px rgba(0,0,0,.3)}
 #gd label,#gd .lb{display:block;font-weight:800;color:var(--navy);margin:14px 0 5px}
-.arcl{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin:14px 0 6px;padding-top:14px;border-top:1px solid var(--line)}.arcl label{font-weight:800}.arcw{margin-top:0;padding-top:6px;border-top:0}.arcl select,.arcl input{min-height:44px;border:2px solid var(--line);border-radius:12px;background:#fff;color:var(--ink);font:700 16px "Nunito Sans",sans-serif;padding:0 10px}
+.arcl{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin:14px 0 6px;padding-top:14px;border-top:1px solid var(--line)}.arcl label{font-weight:800}.hsc{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}.arcw{margin-top:0;padding-top:6px;border-top:0}.arcl select,.arcl input{min-height:44px;border:2px solid var(--line);border-radius:12px;background:#fff;color:var(--ink);font:700 16px "Nunito Sans",sans-serif;padding:0 10px}
 #gd select,#gd input[type=date]{width:100%;min-height:44px;border:2px solid var(--line);border-radius:12px;background:#fff;color:var(--ink);font:700 16px "Nunito Sans",sans-serif;padding:0 10px}
 #gd .chip{border:2px solid var(--line);background:#fff;border-radius:99px;min-height:40px;padding:0 16px;font:800 15px "Nunito Sans",sans-serif;color:var(--navy);cursor:pointer}#gd .chip[aria-pressed=true]{background:var(--navy);border-color:var(--navy);color:#fff}
 #dlg{position:fixed;inset:0;z-index:9999;display:flex;align-items:center;justify-content:center;padding:20px;background:rgba(10,20,40,.45)}
@@ -242,6 +242,7 @@ async function load() {
     let token = ""; try { token = localStorage.getItem("lw-teacher") || ""; } catch (e) {}
     const j = await LW.toolsRaw("acaList", { token }, 30000);
     DATA = j.entries || []; LOADED_AT = Date.now();
+    try { HSD = (await LW.toolsRaw("hsAll", { token }, 30000)).entries || []; HSERR = ""; } catch (e) { HSERR = e.message; }
   } catch (e) {
     ERR = /unknown action/i.test(e.message) ? "update" : e.message;
   } finally { LOADING = false; draw(); }
@@ -305,10 +306,23 @@ const arcMin = (code) => { const m = arcCfg(code).map((x) => /^zeit:(\d+)$/.exec
 const arcWin = (code) => { const m = arcCfg(code).map((x) => /^uhr:(\d+)-(\d+)$/.exec(x)).find(Boolean); return m ? [+m[1], +m[2]] : [480, 885]; };
 const hhmm = (n) => String(Math.floor(n / 60)).padStart(2, "0") + ":" + String(n % 60).padStart(2, "0"), mins = (t) => { const m = /^(\d\d):(\d\d)/.exec(t || ""); return m ? +m[1] * 60 + +m[2] : null; };
 let ARCST = "", ARCOK = "";
+/* Bestenliste der Lumina Station: "best:0" in „ar-<Klasse>“ = aus. Einträge kommen vom Apps Script (hsAll, hsDel) */
+let HSD = null, HSERR = "", HSOPEN = false;
+const hsAn = (code) => !arcCfg(code).includes("best:0"), hsSpiel = (id) => id.split("-").map((x) => x.charAt(0).toUpperCase() + x.slice(1)).join(" ");
+function hsBox(code) { const an = hsAn(code), list = (HSD || []).filter((e) => e.k === code).sort((a, b) => a.n.localeCompare(b.n, "de"));
+  return `<div class="arcl"><b>🏆 Bestenliste: ${an ? "an" : "aus"}</b><button class="btn sm" type="button" data-hs="an" data-f="hsAn">${an ? "Ausschalten" : "Einschalten"}</button><span class="dev">${an ? "Freiwillig: Wer mitmacht, steht mit Vornamen in der Liste der Klasse und mit Vornamen und Klasse in der Liste aller Klassen." : "Die Klasse sieht keine Bestenliste und erscheint auch nicht bei „Alle Klassen“. Die Rekorde bleiben gespeichert."}</span></div>
+    <details class="how hsd"${HSOPEN ? " open" : ""}><summary data-f="hsd">Einträge der ${esc(KL[code].name)} (${HSD ? list.length : "…"})</summary>${HSERR ? `<p class="savest bad">⚠️ ${esc(HSERR)}</p>` : ""}${list.length ? list.map((e) => `<div class="task"><div><b>${esc(e.n)}</b><br><span class="hsc">${Object.entries(e.a).sort((a, b) => a[0].localeCompare(b[0])).map(([g, n]) => `<button class="btn sm" type="button" data-hs="g" data-p="${esc(e.p)}" data-n="${esc(e.n)}" data-g="${esc(g)}" title="Diesen Rekord löschen">${esc(hsSpiel(g))}: ${fmt(n)} ✕</button>`).join("")}</span></div><button class="btn sm del" type="button" data-hs="p" data-p="${esc(e.p)}" data-n="${esc(e.n)}">Eintrag löschen</button></div>`).join("") + `<button class="btn sm del" type="button" data-hs="all" style="margin-top:10px">🗑️ Bestenliste der Klasse leeren</button>` : '<p class="dev">Noch macht niemand aus dieser Klasse mit.</p>'}</details>`; }
+async function hsDel(o) { try { let token = ""; try { token = localStorage.getItem("lw-teacher") || ""; } catch (e) {} await LW.toolsRaw("hsDel", Object.assign({ token, k: CUR }, o), 30000); HSD = (await LW.toolsRaw("hsAll", { token }, 30000)).entries || []; HSERR = ""; } catch (e) { HSERR = "Löschen hat nicht geklappt: " + e.message; } draw(); }
+function hsClick(b) { const code = CUR, d = b.dataset, K = KL[code].name;
+  if (d.hs === "an") { const an = hsAn(code), rest = arcCfg(code).filter((x) => x !== "best:0"); arcOff(); b.disabled = true; b.textContent = "⏳ Speichere …"; arcSave(code, an ? [...rest, "best:0"] : rest, an ? "✓ Gespeichert: Bestenliste ist aus." : "✓ Gespeichert: Bestenliste ist an."); }
+  else if (d.hs === "g") ask("Rekord löschen?", `Der Rekord von „${d.n}“ in ${hsSpiel(d.g)} verschwindet aus der Bestenliste (diese Woche und ewig).`, () => hsDel({ p: d.p, g: d.g }));
+  else if (d.hs === "p") ask("Eintrag löschen?", `„${d.n}“ verschwindet mit allen Rekorden aus der Bestenliste. Bei der nächsten Runde erscheint der Name wieder, solange die Person mitmacht.`, () => hsDel({ p: d.p }));
+  else ask("Bestenliste leeren?", `Alle Einträge der ${K} in der Bestenliste werden endgültig gelöscht. Das lässt sich nicht rückgängig machen.`, () => hsDel({ all: true }), "Leeren"); }
 function arcadeCard(code) { const z = arcShut(code), min = arcMin(code), opts = [5, 10, 15, 20, 30, 45, 60, 90]; if (min && !opts.includes(min)) opts.push(min); opts.sort((a, b) => a - b); const w = arcWin(code), all = w[1] >= 1440, off = min ? "" : " disabled";
   return `<div class="card full"><div class="head" style="margin:0"><div><h2>🕹️ Spiele der ${esc(KL[code].name)}: ${z ? "gesperrt" : "offen"}</h2><span class="dev">${z ? "Die Klasse kann gerade nicht spielen, sammelt aber weiter Lumina und kann sie für Outfits, Welten und Titel nutzen." : "Die Klasse kann spielen: jedes Spiel am ersten Tag gratis, danach für ein paar ✨ pro Tag. Laufende Spiele stoppen nach dem Sperren in höchstens einer Minute."}</span></div><div class="row"><a class="btn" href="${BASE}academy/?k=alle&arctest=1#arcade" target="_blank" rel="noopener" data-f="arcP" title="Alle fertigen Spiele sind für dich offen, auch wenn die Klasse gesperrt ist">🎮 Alle Spiele testen</a><button class="btn${z ? " p" : ""}" id="arcT" data-f="arcT" type="button">${z ? "🔓 Spiele öffnen" : "🔒 Spiele sperren"}</button></div></div>
     <div class="arcl"><label for="arcL">⏱️ Spielzeit pro Tag und Person</label><select id="arcL" data-f="arcL">${opts.map((n) => `<option value="${n}"${n === min ? " selected" : ""}>${n} Minuten</option>`).join("")}<option value="0"${min ? "" : " selected"}>Ohne Limit</option></select><span class="dev">Gezählt wird nur die Zeit im Spiel. Ist sie um, endet die Runde.</span></div>
     <div class="arcl arcw"><label for="arcG">🕒 An Schultagen gilt das Limit</label><select id="arcG" data-f="arcG"${off}><option value="uhr"${all ? "" : " selected"}>nur zu bestimmten Uhrzeiten</option><option value="tag"${all ? " selected" : ""}>den ganzen Tag</option></select>${all ? "" : `<label for="arcV">von</label><input type="time" id="arcV" data-f="arcV" value="${hhmm(w[0])}"${off}><label for="arcB">bis</label><input type="time" id="arcB" data-f="arcB" value="${hhmm(w[1])}"${off}>`}<span class="dev">${!min ? "Gerade gibt es kein Limit, die Klasse kann jederzeit frei spielen." : (all ? "Ist die Zeit um, geht es am nächsten Tag weiter." : `Vor ${hhmm(w[0])} Uhr und ab ${hhmm(w[1])} Uhr spielt die Klasse ohne Limit.`) + " Wochenenden, Feiertage und Ferien in NRW sind immer frei."}</span></div>
+    ${hsBox(code)}
     <p class="savest ${ARCST ? "bad" : "ok"}" role="status" style="margin:0">${esc(ARCST || ARCOK)}</p></div>`; }
 async function arcSave(code, next, ok) { ARCST = ARCOK = "";
   try { let token = ""; try { token = localStorage.getItem("lw-teacher") || ""; } catch (e) {}
@@ -422,6 +436,7 @@ function draw() {
   document.querySelectorAll("[data-scroll]").forEach((x) => { x.scrollTop = pos[x.dataset.scroll] || 0; });
   if (f) { const el = document.querySelector(`[data-f="${CSS.escape(f)}"]`); if (el) el.focus({ preventScroll: true }); }
   const go = $("gone"); if (go) go.ontoggle = () => { GOPEN = go.open; };
+  const hd = document.querySelector(".hsd"); if (hd) hd.ontoggle = () => { HSOPEN = hd.open; };
   $("mis").ontoggle = () => { MOPEN = $("mis").open; };
   const url = linkOf(CUR);
   $("showQr").onclick = $("smallQr").onclick = () => { $("bigH").textContent = "🚀 Lerngalaxie Academy · " + KL[CUR].name; $("bigCode").innerHTML = LW.qr(url); $("bigUrl").textContent = url.replace(/^https?:\/\//, ""); $("big").hidden = false; };
@@ -443,6 +458,7 @@ $("view").addEventListener("click", (e) => {
   const rm = e.target.closest("[data-rm]"); if (rm) { saveCfg(CUR, missionsOf(CUR).map(hrefKey).filter((h) => h !== rm.dataset.rm)); return; }
   const kd = e.target.closest("[data-kind]"); if (kd) { KIND = kd.dataset.kind; draw(); return; }
   if (e.target.closest("#arcT")) { arcToggle(CUR); return; }
+  const hb = e.target.closest("[data-hs]"); if (hb) { hsClick(hb); return; }
   if (e.target.closest("#grNew")) { openGram(); return; }
   const vo = e.target.closest("[data-vo]"); if (vo) { OPENV = OPENV === vo.dataset.vo ? "" : vo.dataset.vo; draw(); return; }
   const un = e.target.closest("[data-un]");
