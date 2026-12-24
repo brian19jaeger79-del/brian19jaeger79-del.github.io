@@ -26,9 +26,17 @@ window.ACA_KLASSEN = {
 window.ACA_NEU = "n:2026-12-23";
 /* Seit 23.12.2026 nicht mehr in der Academy: Listening Studio, Listening Exam, Tech Explainer, Art & Design Topics (deren Texte stecken jetzt im Comment und Mediation Trainer). Auch aus schon gespeicherten Klassenlisten herausnehmen. */
 var ACA_WEG = /\/academy\/(listening|hoerpruefung|technik|artdesign)\//;
+/* Zusatz-Missionen für einzelne Klassen (Reihe zum Arts and Crafts Movement, 24.12.2026): kommen auch zu schon gespeicherten Listen dazu,
+   bis die Klasse in „Meine Academies“ das nächste Mal gespeichert wird. Danach gilt genau, was dort steht (Kennzeichen ACA_PLUS_ID in der Liste). */
+window.ACA_PLUS_ID = "p:2026-12-24";
+window.ACA_PLUS = { "13b-demo": ["/the-vanishing-pattern/", "/academy/mediation/", "/academy/comment/", "/academy/gemaelde/", "/academy/factcheck/"] };
 window.ACA_MISSIONEN = function (code, list) {
+  var has = Array.isArray(list) && list.indexOf(ACA_PLUS_ID) >= 0, l = acaGrund((list || null) && list.filter(function (h) { return h !== ACA_PLUS_ID; }), code);
+  if (!has) (ACA_PLUS[code] || []).forEach(function (h) { if (l.indexOf(h) < 0) l.push(h); });
+  return l; };
+function acaGrund(list, code) {
   var K = window.ACA_KLASSEN[code] || {}, own = Array.isArray(list), l = (own ? list : K.missionen || []).filter(function (h) { return !ACA_WEG.test(h); });
   if (l.indexOf(window.ACA_NEU) >= 0) return l.filter(function (h) { return h !== window.ACA_NEU; });
   /* Demo: alle neuen Seiten für beide Beispielklassen */
   ["summary", "werbung", "gemaelde", "charts"].concat(/13/.test(K.stufe) ? ["abi-simulator"] : []).forEach(function (n) { var h = "/academy/" + n + "/"; if (l.indexOf(h) < 0) l.push(h); });
-  return l; };
+  return l; }

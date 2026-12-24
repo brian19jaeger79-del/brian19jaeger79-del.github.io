@@ -185,13 +185,13 @@ h3{font:800 15px "Nunito Sans",sans-serif;margin:14px 0 6px;color:var(--bronze3)
 <script src="/demo/lib/tools-config.js"></script>
 <script src="/demo/lib/qr.js"></script>
 <script src="/demo/lib/lw-kit.js?v=20261209"></script>
-<script src="/demo/academy/missionen.js?v=11"></script>
-<script src="/demo/academy/klassen.js?v=7"></script>
+<script src="/demo/academy/missionen.js?v=12"></script>
+<script src="/demo/academy/klassen.js?v=8"></script>
 <script src="/demo/academy/arbeitsblaetter.js?v=2"></script>
 <script src="/demo/academy-klassen/arbeitsblaetter.js?v=2"></script>
 <script src="/demo/academy/grammatik.js?v=2"></script>
 <script src="/demo/lib/lw-verbund.js?v=1"></script>
-<script src="/demo/academy/vokabeln/packs.js?v=20261224"></script>
+<script src="/demo/academy/vokabeln/packs.js?v=20261225"></script>
 <script>
 {
 const $ = (id) => document.getElementById(id), esc = LW.esc;
@@ -224,7 +224,7 @@ async function loadCfg() {
   catch (e) { if (/unknown action/i.test(e.message)) { SAVE = { st: "bad", msg: "⚠️ Ändern geht erst, wenn das Apps Script aktualisiert ist." }; draw(); } }
 }
 async function saveCfg(code, list) {
-  list = list.filter((h) => h !== ACA_NEU).concat(ACA_NEU); /* siehe klassen.js */
+  list = list.filter((h) => h !== ACA_NEU && h !== ACA_PLUS_ID).concat(ACA_NEU, ACA_PLUS_ID); /* siehe klassen.js */
   const prev = CFG[code]; CFG[code] = list; SAVE = { st: "", msg: "⏳ Speichere …" }; draw();
   try { let token = ""; try { token = localStorage.getItem("lw-teacher") || ""; } catch (e) {}
     await LW.toolsRaw("acaCfgSet", { token, k: code, missionen: list }, 30000);

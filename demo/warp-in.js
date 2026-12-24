@@ -395,7 +395,7 @@ window.LWTask.id = function (t) { var h = 5381; t = String(t || ""); for (var i 
    Für die anderen im Team erscheint ein Team-Code (Einlösen in der Academy, Reiter „Lumina Station“; Gegenstück: redeem in arcade/core.js). */
 (function () {
   try {
-    var m = location.pathname.match(/^\/(?:demo\/)?(grand-theft-[a-z0-9-]+|christmas-carol|slay-the-dragon|circle-protocol|doom-loop|whats-yours-is-mine|lab-lockdown|romeo-and-juliet)\//);
+    var m = location.pathname.match(/^\/(?:demo\/)?(grand-theft-[a-z0-9-]+|christmas-carol|slay-the-dragon|circle-protocol|doom-loop|whats-yours-is-mine|the-vanishing-pattern|lab-lockdown|romeo-and-juliet)\//);
     if (!m || !window.fetch || localStorage.getItem("lw-teacher")) return;
     var F = window.fetch;
     /* freie Plätze: Zahl der Teammitglieder (falls eingetragen, sonst 4), minus die Person, die hier angemeldet ist */
