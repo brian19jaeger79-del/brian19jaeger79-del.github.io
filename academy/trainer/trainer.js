@@ -63,7 +63,7 @@ window.TRAINER = function (cfg) {
     st.innerHTML = `<div class="row" style="justify-content:space-between"><h2 style="margin:0">${s.icon} ${s.t}</h2><button class="btn ghost" id="closeSt" type="button" style="padding:8px 14px">✕ schließen</button></div><div id="stBody" style="margin-top:10px"></div>`;
     $("closeSt").onclick = () => { st.hidden = true; $("stations").scrollIntoView({ behavior: "smooth" }); };
     if (s.kind === "tools") tools($("stBody"), s); else if (s.kind === "write") write($("stBody"), s);
-    else EX[s.kind]($("stBody"), { intro: val(s.intro), items: val(s.items), keys: val(s.keys), im: s.kind === "hot" ? val(s.im) : "", bank: val(s.bank), want: s.want, again: () => open(s),
+    else EX[s.kind]($("stBody"), { intro: val(s.intro), items: val(s.items), keys: val(s.keys), im: s.kind === "hot" ? val(s.im) : "", bank: val(s.bank), want: s.want, legend: s.legend, again: () => open(s),
       end: (ok, n) => { ACA.weak = ok / n < .7; if (!ACA.weak) done(s); ACA.weak = false; } });
     st.scrollIntoView({ behavior: "smooth", block: "start" }); }
   function tools(body, s) { const P = val(s.phrases) || {};
@@ -140,7 +140,7 @@ window.EX = (function () {
     const tog = (x) => { if (end) return; const i = +x.dataset.k; if (sel.has(i)) sel.delete(i); else { if (sel.size >= n) { warn(b, `Du hast schon ${n} Sätze markiert. Tippe einen davon noch einmal an, um ihn abzuwählen.`); return; } sel.add(i); } b.querySelector(".res").innerHTML = ""; x.setAttribute("aria-pressed", sel.has(i)); LW.sfx.tap(); cnt(); };
     b.addEventListener("click", (e) => { const x = e.target.closest(".sent"); if (x) tog(x); }); b.addEventListener("keydown", (e) => { const x = e.target.closest(".sent"); if (x && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); tog(x); } });
     b.querySelector(".go").onclick = () => { if (sel.size < n) return warn(b, `Es fehlen noch ${n - sel.size}.`); end = true; let ok = 0; b.querySelectorAll(".sent").forEach((x, i) => { const s = sel.has(i), w = F[i][1]; x.setAttribute("aria-pressed", "false"); if (s && w) { ok++; x.classList.add("hit"); } else if (s) x.classList.add("wrong"); else if (w) x.classList.add("miss"); });
-      finish(b, o, ok, n); b.querySelector(".res").insertAdjacentHTML("beforeend", '<div class="legend"><span><i style="background:#bfe9d0"></i>richtig</span><span><i style="background:#ffd3cd"></i>Detail oder Beispiel</span><span><i style="box-shadow:inset 0 -3px 0 #2fa56c"></i>übersehen</span></div>' + (F.some((x) => x[2]) ? "<ul>" + F.filter((x, i) => x[2] && (sel.has(i) !== !!x[1])).map((x) => `<li><i lang="en">${esc(x[0])}</i><br>${esc(x[2])}</li>`).join("") + "</ul>" : "")); }; };
+      finish(b, o, ok, n); b.querySelector(".res").insertAdjacentHTML("beforeend", '<div class="legend"><span><i style="background:#bfe9d0"></i>richtig</span><span><i style="background:#ffd3cd"></i>' + esc(o.legend || "Detail oder Beispiel") + '</span><span><i style="box-shadow:inset 0 -3px 0 #2fa56c"></i>übersehen</span></div>' + (F.some((x) => x[2]) ? "<ul>" + F.filter((x, i) => x[2] && (sel.has(i) !== !!x[1])).map((x) => `<li><i lang="en">${esc(x[0])}</i><br>${esc(x[2])}</li>`).join("") + "</ul>" : "")); }; };
   /* Kurze Antworten eintippen. items: [Auftrag, [richtige Lösungen], Hinweis?] */
   const nrm = (s) => String(s).toLowerCase().replace(/[’‘]/g, "'").replace(/[.,!?;:"“”]/g, " ").replace(/\s+/g, " ").trim();
   E.short = (body, o) => { const b = body.appendChild(document.createElement("div"));

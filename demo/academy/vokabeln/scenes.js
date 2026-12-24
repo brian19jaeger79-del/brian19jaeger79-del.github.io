@@ -10,7 +10,7 @@
   const MAP = {
     travel: "palm",
     tech: "rocket", eng: "rocket", ai: "rocket",
-    art: "paint", design: "paint", prince: "paint",
+    art: "paint", design: "paint", prince: "paint", crafts: "paint",
     basic: "tree", everyday: "tree", phrasal: "tree", irr: "tree",
     feel: "flower", env: "flower", doom: "flower",
     abi: "lighthouse", analysis: "lighthouse", toolkit: "lighthouse", false: "lighthouse",
