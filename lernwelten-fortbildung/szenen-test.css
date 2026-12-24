@@ -31,7 +31,7 @@
 @keyframes wackel{0%,58%,100%{transform:rotate(0)}63%{transform:rotate(-9deg)}68%{transform:rotate(8deg)}73%{transform:rotate(-7deg)}78%{transform:rotate(5deg)}83%{transform:rotate(-3deg)}88%{transform:rotate(1.5deg)}}
 /* „Hier geht's los“ kommt nach dem Film aus der Tiefe heran, begleitet von einem Lichtschein und einer Welle */
 .los{position:relative}.los.warte{visibility:hidden}
-.los.da .btn{animation:heran 1.5s cubic-bezier(.16,.9,.24,1) both}
+.los.da .btn{animation:heran 1.5s cubic-bezier(.16,.9,.24,1) backwards}   /* nicht „both“: sonst hält die Animation den Knopf fest und er reagiert nicht auf die Maus */
 .los.da::before,.los.da::after{content:"";position:absolute;left:50%;top:50%;width:min(560px,96%);height:150px;margin:-75px 0 0 calc(min(560px,96%)/-2);border-radius:50%;pointer-events:none;z-index:-1}
 .los.da::before{background:radial-gradient(closest-side,#ffd9abcc,#ffba7255 45%,transparent);opacity:0;animation:schein 3.2s ease-out .25s}
 .los.da::after{border:2px solid #9fe9ff;opacity:0;animation:welle 1.6s ease-out .75s}
@@ -50,3 +50,6 @@
 /* Handy: Titel nicht über „FORTBILDUNG“, Zeichenfläche macht die Seite nicht breiter */
 .wrap{overflow-x:clip}
 @media (max-width:700px){.banner .titel3d{margin:-2px auto -4px}}
+/* Karten: Textfeld liegt ein Stück über dem Bild, sonst blitzt beim Kippen der helle Kartenrahmen als Trennlinie durch */
+.file>.thumb{margin-bottom:-3px}.file>.fb{position:relative;z-index:1}
+@media (min-width:701px){.files.stack .file>.thumb{margin:0 -3px 0 0}}
