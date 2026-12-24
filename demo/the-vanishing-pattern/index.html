@@ -971,7 +971,7 @@ input.input,textarea.input,.input{background:#fffefa!important;color:#24392d!imp
 .ch{font-size:15.5px!important}.def{font-size:16px!important}.opt span{font-size:16px}.answer{border-color:#cdbf95!important}.rrow,.rlabel{font-size:15.5px!important}
 @media (max-width:900px){button.sec{width:auto!important}.rail{justify-content:flex-start}.rail .sec.bonus{display:flex}}
 .drwh{padding-left:132px!important}@media (max-width:560px){.drwh{padding-left:14px!important;padding-top:56px!important}}
-button.thole{background:transparent;padding:0;cursor:pointer;appearance:none}.tbubble{background:#fffdf7!important;box-shadow:0 18px 50px #0005!important}.tbubble b,.tbubble span{color:#24392d}.tbubble .eyebrow{color:#8c5210}
+button.thole{pointer-events:auto;border:0;background:transparent;padding:0;cursor:pointer;appearance:none}.tbubble{background:#fffdf7!important;box-shadow:0 18px 50px #0005!important}.tbubble b,.tbubble span{color:#24392d}.tbubble .eyebrow{color:#8c5210}
 .vport{width:min(210px,40vw);margin:0 auto}.vport .avatar,.vport .avatar svg{width:100%!important;height:auto!important}
 
 </style>
@@ -4571,7 +4571,7 @@ function runTour(i){$$(".tourlayer").forEach(x=>x.remove());
   document.body.appendChild(L);
   const place=()=>{const r=btn.getBoundingClientRect(),h=$(".thole",L),bb=$(".tbubble",L);h.style.cssText="left:"+(r.left-6)+"px;top:"+(r.top-6)+"px;width:"+(r.width+12)+"px;height:"+(r.height+12)+"px";
     const w=Math.min(320,window.innerWidth-24);bb.style.width=w+"px";bb.style.top=(r.bottom+18)+"px";bb.style.left=Math.max(12,Math.min(window.innerWidth-w-12,r.left+r.width/2-w/2))+"px";$(".tarrow",L).style.left=Math.max(14,Math.min(w-30,r.left+r.width/2-parseFloat(bb.style.left)-8))+"px";};
-  place();window.addEventListener("resize",place);
+  place();window.addEventListener("resize",place);$(".thole",L).focus({preventScroll:true});
   L.addEventListener("click",e=>{const r=btn.getBoundingClientRect();if(e.target.closest(".thole")||e.clientX>=r.left-6&&e.clientX<=r.right+6&&e.clientY>=r.top-6&&e.clientY<=r.bottom+6){window.removeEventListener("resize",place);L.remove();TOUR={step:i};btn.click();}else{const bb=$(".tbubble",L);bb.classList.remove("nudge");void bb.offsetWidth;bb.classList.add("nudge");Sfx.tick&&Sfx.tick();}});
   Sfx.open&&Sfx.open();}
 function downloadToolkit(){const A=C.article,T=C.toolbox,txt=S&&S.texts&&S.texts.analysis;
