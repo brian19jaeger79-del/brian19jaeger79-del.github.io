@@ -251,6 +251,24 @@
 .surelist{max-height:52vh;overflow:auto;padding-right:4px}
 .surelist .gtitle{margin-top:14px;font-size:13px}
 .surelist [hidden]{display:none!important}
+/* ===== Suche: Themen und Wörter ===== */
+.vsearch{position:relative;margin:14px 0 2px}
+.vsearch input{width:100%;font-size:18px!important;padding:13px 50px 13px 48px!important;border-radius:18px!important;margin:0!important;-webkit-appearance:none;appearance:none}
+.vsearch input::-webkit-search-cancel-button{display:none}
+.vsearch .lup{position:absolute;left:17px;top:50%;transform:translateY(-50%);font-size:19px;pointer-events:none}
+.vsearch button{position:absolute;right:9px;top:50%;transform:translateY(-50%);width:34px;height:34px;border-radius:50%;border:0;background:#eee5d6;color:var(--navy);font:900 15px var(--f);cursor:pointer}
+.vsearch button[hidden]{display:none}
+.vhit{background:#fff;border-radius:20px;padding:14px 16px;margin:10px 0;box-shadow:0 6px 20px rgba(22,40,74,.07)}
+.vhit .vh{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.vhit .vh b{font:900 17px/1.25 var(--f);color:var(--navy)}
+.vhit .vh .btn{margin-left:auto}
+.vrow{display:flex;gap:4px 12px;align-items:center;flex-wrap:wrap;border-top:1px solid #f1e9da;padding:9px 0 0;margin-top:9px}
+.vrow .en{font-weight:900;color:var(--navy)}
+.vrow .de{color:var(--mut)}
+.vrow .act{margin-left:auto;display:flex;gap:8px;align-items:center}
+.vrow .etl{font-size:13.5px;font-weight:800;color:var(--mut);white-space:nowrap}
+.vsearch mark,.vhit mark{background:#ffe7b8;color:inherit;border-radius:4px;padding:0 1px}
+@media(max-width:600px){.vhit .vh .btn{margin-left:0;width:100%}}
 /* Weiterüben + Merkliste nebeneinander */
 .toprow{display:grid;grid-template-columns:minmax(0,1fr) 190px;gap:12px;margin:16px 0;align-items:stretch}
 .toprow .cont{margin:0}
@@ -393,6 +411,8 @@
     <div class="box">
       <h2>🌌 Themen</h2>
       <p class="muted small" style="margin:0">Der Balken zeigt deinen Lernfortschritt – jede richtig geübte Runde zählt.</p>
+      <div class="vsearch" role="search"><span class="lup" aria-hidden="true">🔍</span><input type="search" class="ans" id="vq" placeholder="Thema oder Wort suchen …" aria-label="Thema oder Wort suchen" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search" maxlength="60"><button type="button" id="vqX" aria-label="Suche löschen" hidden>✕</button></div>
+      <div id="vHits" aria-live="polite" hidden></div>
       <div id="packList"></div>
     </div>
 
@@ -623,6 +643,8 @@ const say = (t, slow) => { if (!canSpeak()) { toast("Dein Gerät kann leider nic
     speechSynthesis.speak(u); } catch (e) {} };
 
 /* ---------- Startseite ---------- */
+const packCard = (id, i) => { const p = pack(id); const b = ST.best[id], m = String(p.label).match(/^(\S+)\s+(.*)$/), c = COLORS[(i || 0) % COLORS.length], sn = seenN(id, p.w);
+    return `<button class="pk" type="button" data-pk="${id}" style="--pc:${c};--pbg:${c}22">${b != null ? `<span class="best">🏅 ${b} %</span>` : ""}<span class="pe">${esc(m ? m[1] : "📘")}</span><b>${esc(m ? m[2] : p.label)}</b><small>${p.w.length} Wörter${sn ? ` · <span class="seen">${sn} gelernt</span>` : ""} · ${pct(id, p.w)} %</small><div class="pbar"><i style="width:${Math.max(pct(id, p.w), sn ? 3 : 0)}%"></i></div></button>`; };
 function home() {
   show("vHome"); stats();
   const d = dueList();
@@ -634,13 +656,12 @@ function home() {
   const fn = favItems().length;
   $("contBox").innerHTML = `<div class="toprow">${h}<button class="favtile" type="button" id="favTile"><span class="fi">🔖</span><b>Meine Merkliste</b><small>${fn ? fn + (fn === 1 ? " Wort" : " Wörter") : "noch leer"}</small></button></div>`;
   $("favTile").onclick = () => { S.tap(); favDlg(); };
-  const card = (id, i) => { const p = pack(id); const b = ST.best[id], m = String(p.label).match(/^(\S+)\s+(.*)$/), c = COLORS[(i || 0) % COLORS.length], sn = seenN(id, p.w);
-    return `<button class="pk" type="button" data-pk="${id}" style="--pc:${c};--pbg:${c}22">${b != null ? `<span class="best">🏅 ${b} %</span>` : ""}<span class="pe">${esc(m ? m[1] : "📘")}</span><b>${esc(m ? m[2] : p.label)}</b><small>${p.w.length} Wörter${sn ? ` · <span class="seen">${sn} gelernt</span>` : ""} · ${pct(id, p.w)} %</small><div class="pbar"><i style="width:${Math.max(pct(id, p.w), sn ? 3 : 0)}%"></i></div></button>`; };
   const used = new Set(VOC_GROUPS.flatMap((g) => g[1]));
   const extra = Object.keys(VOC_PACKS).filter((k) => !used.has(k));
-  $("packList").innerHTML = VOC_GROUPS.map(([t, ks], i) => `<p class="gtitle">${esc(t)}</p><div class="packs">${ks.filter((k) => VOC_PACKS[k]).concat(i === 0 ? extra : []).map((k, j) => card(k, i * 3 + j)).join("")}</div>`).join("");
+  $("packList").innerHTML = VOC_GROUPS.map(([t, ks], i) => `<p class="gtitle">${esc(t)}</p><div class="packs">${ks.filter((k) => VOC_PACKS[k]).concat(i === 0 ? extra : []).map((k, j) => packCard(k, i * 3 + j)).join("")}</div>`).join("");
   listenSel();
-  $("ownList").innerHTML = OWN.length ? OWN.map((o, j) => card(o.id, j + 2)).join("") : '<p class="muted" style="grid-column:1/-1;margin:0">Noch keine eigenen Themen. Leg oben los!</p>';
+  $("ownList").innerHTML = OWN.length ? OWN.map((o, j) => packCard(o.id, j + 2)).join("") : '<p class="muted" style="grid-column:1/-1;margin:0">Noch keine eigenen Themen. Leg oben los!</p>';
+  search();
 }
 document.addEventListener("click", (e) => {
   const p = e.target.closest("[data-pk]"); if (p) { S.tap(); openPack(p.dataset.pk); return; }
@@ -670,6 +691,91 @@ function listenSel() {
 }
 $("lsGo").onclick = () => startListen($("lsPack").value);
 function show(v) { ["vHome", "vPack"].forEach((x) => ($(x).hidden = x !== v)); scrollTo(0, 0); }
+
+/* ---------- Suche: Themen (Name + Stichwörter) und Wörter (zeigt, in welchem Thema sie vorkommen) ----------
+   Neues Wortpaket? Hier passende Stichwörter ergänzen – ohne Eintrag wird es über seinen Namen gefunden. */
+const TAGS = {
+  dystopia: "Utopie Dystopie Überwachung Überwachungsstaat Diktatur Zukunft Gesellschaft surveillance future society",
+  ai: "KI künstliche Intelligenz Roboter Robotik Zukunft Computer artificial intelligence robots",
+  art: "Kunst Malerei Gemälde Museum Künstler painting",
+  env: "Umwelt Umweltschutz Nachhaltigkeit Klima Klimawandel Natur Energie climate change nature",
+  basic: "Alltag Grundwortschatz Grundlagen Basis Anfänger Familie Schule Essen",
+  everyday: "Alltag Alltagsenglisch Umgangssprache",
+  tech: "Technik Beruf Werkstatt Werkzeug Kfz Auto Handwerk Holz workshop tools",
+  jobs: "Beruf Arbeit Bewerbung Lebenslauf Ausbildung CV application work",
+  interview: "Vorstellungsgespräch Bewerbungsgespräch Bewerbung Redewendungen job interview",
+  eng: "Ingenieurwissenschaften Ingenieur Technik Maschinenbau Maschine Elektrotechnik machine",
+  design: "Gestaltung Gestaltungstechnik Medien Grafik Werbung Fotografie advertising media",
+  abi: "Abitur Oberstufe Prüfung Klausur",
+  false: "falsche Freunde Verwechslung Fehler",
+  irr: "unregelmäßige Verben Verbformen Grammatik simple past participle",
+  travel: "Reisen Reise Urlaub Ferien Flughafen Hotel airport",
+  feel: "Charakter Gefühle Eigenschaften Charakterisierung Personen beschreiben emotions characterisation",
+  dragon: "Drache Kurzgeschichte Cynthia Forder",
+  ride: "Kurzgeschichte Auto Oldtimer",
+  ssinfo: "Kurzgeschichte Merkmale Infotext",
+  doom: "Klima Klimawandel Sachtext Fatalismus climate",
+  prince: "Kunst Instagram Selfies Fotografie Sachtext art",
+  crafts: "Kunsthandwerk William Morris Gestaltung Tapeten design",
+  romeo: "Shakespeare Romeo und Julia Drama Film Liebe Juliet",
+  analysis: "Textanalyse Stilmittel Sachtext Analyse text analysis",
+  toolkit: "Textanalyse Analyse Formulierungen Satzanfänge Werkzeugkasten text analysis",
+  graphs: "Diagramme Diagramm Statistik Grafiken Schaubild Kurven charts",
+  phrasal: "Verben mit Präposition Phrasal Verb Grammatik"
+};
+const sNorm = (s) => String(s).toLowerCase().replace(/ä/g, "ae").replace(/ö/g, "oe").replace(/ü/g, "ue").replace(/ß/g, "ss").normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]+/g, " ").trim();
+/* 4 = genau, 3 = so beginnt der Eintrag, 2 = ein Wort darin beginnt so, 1 = mittendrin (erst ab 4 Buchstaben), 0 = nein */
+const sBare = (t) => t.replace(/^(to|a|an|the|der|die|das|ein|eine|einen|sich)( |$)/, "");
+const sScore = (text, q) => { const t = sNorm(text), b = sBare(t);
+  return !t ? 0 : t === q || b === q ? 4 : t.startsWith(q) || b.startsWith(q) ? 3 : (" " + t).includes(" " + q) ? 2 : q.length >= 4 && t.includes(q) ? 1 : 0; };
+const sWord = (w, q) => Math.max(sScore(w[0], q), sScore(w[1], q), ...String(w[1]).split(/\s*[\/,;]\s*/).map((x) => sScore(x, q)), ...String(w[0]).split(/\s*[\/,;]\s*/).map((x) => sScore(x, q)));
+/* Treffer im Originaltext hervorheben (nur, wenn er dort buchstäblich steht) */
+const sMark = (t, raw) => { const i = raw ? String(t).toLowerCase().indexOf(raw.toLowerCase()) : -1; return i < 0 ? esc(t) : esc(t.slice(0, i)) + "<mark>" + esc(t.slice(i, i + raw.length)) + "</mark>" + esc(t.slice(i + raw.length)); };
+function sFindWords(q) {
+  return allPackIds().map((id) => { const p = pack(id);
+    const hits = p.w.map((w, n) => ({ w, n, s: sWord(w, q) })).filter((x) => x.s).sort((a, b) => b.s - a.s || a.n - b.n);
+    return hits.length ? { id, p, hits, s: hits[0].s } : null; }).filter(Boolean).sort((a, b) => b.s - a.s);
+}
+/* nichts gefunden → ähnlich geschriebene Wörter vorschlagen */
+function sSuggest(q) {
+  if (q.length < 4) return [];
+  const out = new Map(), max = q.length >= 7 ? 2 : 1;
+  allPackIds().forEach((id) => pack(id).w.forEach((w) => [0, 1].forEach((k) => String(w[k]).split(/\s*[\/,;]\s*/).forEach((t) => {
+    const b = bare(t), d = b ? lev(b, q) : 9; if (d <= max && (!out.has(b) || out.get(b).d > d)) out.set(b, { t: t.trim(), d }); }))));
+  return [...out.values()].sort((a, b) => a.d - b.d).slice(0, 4).map((x) => x.t);
+}
+const sOpen = new Set();
+function search() {
+  const raw = $("vq").value.trim(), q = sBare(sNorm(raw)), on = q.length >= 2, H = $("vHits");
+  $("vqX").hidden = !$("vq").value; H.hidden = !on; $("packList").hidden = on; if (!on) { H.innerHTML = ""; return; }
+  const themes = allPackIds().map((id) => { const l = pack(id).label; return { id, s: Math.max(sScore(l, q) * 2, ...(TAGS[id] || "").split(" ").map((t) => sScore(t, q)), sScore(TAGS[id] || "", q)) }; })
+    .filter((x) => x.s >= 2).sort((a, b) => b.s - a.s);
+  const words = sFindWords(q);
+  let h = "";
+  if (themes.length) h += `<p class="gtitle">Passende Themen</p><div class="packs">${themes.map((x, i) => packCard(x.id, i)).join("")}</div>`;
+  if (words.length) {
+    h += `<p class="gtitle">${raw.length > 24 ? "Das Wort" : "„" + esc(raw) + "“"} kommt vor in …</p>` + words.map((g) => {
+      const V = visN(g.id), U = units(g.p), all = sOpen.has(g.id), list = all ? g.hits : g.hits.slice(0, 3), more = g.hits.length - list.length;
+      return `<div class="vhit"><div class="vh"><b>${esc(g.p.label)}</b><button class="btn" type="button" data-pk="${esc(g.id)}">Thema üben →</button></div>${list.map((x) => {
+        const u = U.findIndex((a) => a.includes(x.w));
+        return `<div class="vrow"><span class="en" lang="en">${sMark(x.w[0], raw)}</span><span class="de">${sMark(x.w[1], raw)}</span><span class="act">${u < V ? `<button class="btn ghost sm" type="button" data-et="${u}" data-etpk="${esc(g.id)}">Etappe ${u + 1}</button>` : `<span class="etl" title="Diese Etappe schaltest du beim Üben frei">🔒 Etappe ${u + 1}</span>`}${favBtn(g.id, x.w, true)}</span></div>`; }).join("")}${more ? `<div class="vrow"><button class="btn ghost sm" type="button" data-more="${esc(g.id)}">+ ${more} weitere${more === 1 ? "r" : ""} Treffer</button></div>` : ""}</div>`; }).join("")
+      + '<p class="muted small" style="margin:10px 0 0">Tipp: Mit 🔖 kommt ein Wort auf deine Merkliste – dort kannst du es sofort gezielt üben, auch wenn seine Etappe noch 🔒 ist.</p>';
+  }
+  if (!h) { const s = sSuggest(q);
+    h = `<div class="vhit"><b>Zu „${esc(raw)}“ gibt es noch kein Thema und kein Wort.</b>${s.length ? `<p class="muted small" style="margin:8px 0 0">Meintest du …?</p><div class="chips" style="margin-top:6px">${s.map((t) => `<button class="chip" type="button" data-sug="${esc(t)}">${esc(t)}</button>`).join("")}</div>` : ""}<div class="row" style="margin-top:12px"><button class="btn ghost" type="button" data-mk="1">🤖 KI-Liste zu diesem Thema erstellen</button></div></div>`; }
+  H.innerHTML = h;
+}
+let sTimer = 0;
+$("vq").oninput = () => { clearTimeout(sTimer); sOpen.clear(); sTimer = setTimeout(search, 120); };
+$("vq").onkeydown = (e) => { if (e.key === "Escape") { e.preventDefault(); $("vq").value = ""; search(); } else if (e.key === "Enter") { clearTimeout(sTimer); search(); $("vq").blur(); } };
+$("vqX").onclick = () => { S.tap(); $("vq").value = ""; search(); $("vq").focus(); };
+$("vHits").onclick = (e) => {
+  const t = (s) => e.target.closest(s); let b;
+  if ((b = t("[data-et]"))) { S.tap(); openPack(b.dataset.etpk); unitDlg(+b.dataset.et); }
+  else if ((b = t("[data-more]"))) { S.tap(); sOpen.add(b.dataset.more); search(); }
+  else if ((b = t("[data-sug]"))) { S.tap(); $("vq").value = b.dataset.sug; search(); }
+  else if (t("[data-mk]")) { S.tap(); const v = $("vq").value.trim(); $("newAi").click(); if ($("aiT")) $("aiT").value = v; }
+};
 
 /* ---------- Thema mit Route ---------- */
 let PK = null, PKCUR = 0, PKFRESH = false;
@@ -1462,7 +1568,7 @@ function tour() {
     { el: () => $("stXp"), t: "⭐ Dein Tagesziel", p: "Hier oben setzt du dir jeden Tag ein Ziel. <b>Tippe jetzt auf ⭐ und such dir ein Tagesziel aus</b> – danach geht’s weiter.", goal: true },
     { el: () => $("stTot"), t: "✨ Deine Lumina", p: "Für gekonnte Wörter, Vokabeltests und dein Tagesziel bekommst du Lumina. Die gibst du in der „Lumina Station“ der Academy aus. Je mehr du insgesamt verdienst, desto höher dein Rang – vom Space Cadet bis zur Galaxy Legend." },
     { el: () => $("favTile"), t: "🔖 Meine Merkliste", p: "Wörter, die noch nicht sitzen, kannst du dir merken. Sie landen in deiner Merkliste – dort kannst du sie jederzeit gezielt üben." },
-    { el: () => boxOf("packList"), t: "🌌 Themen", p: "Hier suchst du dir ein Thema aus. Der Balken zeigt dir, wie weit du schon bist." },
+    { el: () => boxOf("packList"), t: "🌌 Themen", p: "Hier suchst du dir ein Thema aus. Über das Suchfeld 🔍 findest du Themen – oder du gibst ein Wort ein und siehst, in welchem Thema es vorkommt. Der Balken zeigt dir, wie weit du schon bist." },
     { el: () => $("lsGo") && $("lsGo").closest(".box"), t: "🎧 Hör-Training", p: "Extra-Training für die Ohren: Du hörst ein englisches Wort und wählst aus, welches es war. Am besten mit Kopfhörern." },
     { el: () => boxOf("ownList"), t: "✍️ Meine Themen", p: "Hier baust du dir eigene Vokabellisten: Wörter selbst eintippen – oder sogar einen Text hochladen, aus dem automatisch neue Vokabelkarten entstehen." },
     { t: "🚀 Jetzt geht’s los!", p: "Das war’s schon. Such dir oben ein Thema aus und starte deine erste Lektion. Viel Spaß!", last: true }
