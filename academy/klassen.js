@@ -13,6 +13,7 @@
 window.ACA_KLASSEN = {
   "gg26-285e": {
     name: "GG26", stufe: "Klasse 11 · Gestaltungstechnik",
+    arbeitsblaetter: true,   /* Reiter „Arbeitsblätter“ (Test seit 24.12.2026, siehe arbeitsblaetter.js) */
     missionen: [
       "/christmas-carol/", "/slay-the-dragon/", "/short-story-lab/", "/circle-protocol/",
       "/abitur-lab/",

@@ -140,6 +140,17 @@ h3{font:800 15px "Nunito Sans",sans-serif;margin:14px 0 6px;color:var(--bronze3)
 .tlist{max-height:400px;overflow:auto;padding-right:6px}
 .task:last-child{border-bottom:0}
 .task>div:first-child{flex:1 1 260px}
+/* Arbeitsblätter (arbeitsblaetter.js) */
+.abn{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;margin:2px 0 10px}.abn button{min-height:36px;border:0;border-radius:99px;background:#f4efe6;color:var(--bronze3);font:800 14.5px "Nunito Sans",sans-serif;padding:0 14px;cursor:pointer}.abn button:hover{background:#ecdfc9}.abn b{color:var(--navy);font-size:17px}
+.abz{display:flex;flex-direction:column;align-items:center;gap:4px;text-align:center;border:2px dashed var(--bronze2);border-radius:18px;background:#fffaf2;padding:16px}.abz>b{color:var(--navy);font-size:17px}.abz .row{margin-top:8px}.abz.over{background:#fff0d6;border-color:var(--bronze)}
+.abh{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}.btn:has(.abh:focus-visible){outline:3px solid #ffc93c;outline-offset:3px}
+.abl{list-style:none;margin:8px 0 0;padding:0}.abr{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:10px 0;border-bottom:1px dashed #efe6d6}.abr:last-child{border-bottom:0}
+.abi{flex:none;display:grid;place-items:center;width:58px;height:36px;border-radius:9px;background:var(--c);color:#fff;font:800 12.5px "Nunito Sans",sans-serif}.abf{flex:none;width:58px}
+.abt{flex:1 1 240px}.abt>b,.abo{display:block;overflow-wrap:anywhere;font:800 16px/1.3 "Nunito Sans",sans-serif;color:var(--navy)}.abo{border:0;background:none;padding:0;text-align:left;cursor:pointer;text-decoration:underline;text-decoration-color:var(--bronze2);text-underline-offset:3px}
+#abDlg{position:fixed;inset:0;z-index:9998;display:flex;align-items:center;justify-content:center;padding:20px;background:rgba(10,20,40,.45)}
+#abDlg form{background:#fff;border-radius:24px;padding:24px;max-width:480px;width:100%;max-height:92vh;overflow:auto;box-shadow:0 30px 70px rgba(0,0,0,.3)}
+#abDlg label,#abDlg .lb{display:block;font-weight:800;color:var(--navy);margin:14px 0 5px}#abDlg input,#abDlg select{width:100%;min-height:44px;border:2px solid var(--line);border-radius:12px;background:#fff;color:var(--ink);font:700 16px "Nunito Sans",sans-serif;padding:0 10px}#abDlg input[type=date]{margin-top:8px}
+#abDlg .chip{border:2px solid var(--line);background:#fff;border-radius:99px;min-height:40px;padding:0 16px;font:800 15px "Nunito Sans",sans-serif;color:var(--navy);cursor:pointer}#abDlg .chip[aria-pressed=true]{background:var(--navy);border-color:var(--navy);color:#fff}
 /* Missionen: aufklappbar */
 .fold>summary{display:flex;align-items:center;gap:12px;cursor:pointer;list-style:none}
 .fold>summary::-webkit-details-marker{display:none}
@@ -175,7 +186,9 @@ h3{font:800 15px "Nunito Sans",sans-serif;margin:14px 0 6px;color:var(--bronze3)
 <script src="/lib/qr.js"></script>
 <script src="/lib/lw-kit.js?v=20261209"></script>
 <script src="/academy/missionen.js?v=9"></script>
-<script src="/academy/klassen.js?v=5"></script>
+<script src="/academy/klassen.js?v=6"></script>
+<script src="/academy/arbeitsblaetter.js?v=1"></script>
+<script src="/academy-klassen/arbeitsblaetter.js?v=1"></script>
 <script src="/academy/grammatik.js?v=1"></script>
 <script src="/lib/lw-verbund.js?v=1"></script>
 <script src="/academy/vokabeln/packs.js"></script>
@@ -398,7 +411,7 @@ function draw() {
   document.querySelectorAll("[data-scroll]").forEach((x) => { pos[x.dataset.scroll] = x.scrollTop; });
   drawTabs();
   if (!CUR) { $("view").innerHTML = '<p class="empty">Noch keine Klassen-Academy angelegt. Sag Claude: „Leg eine Academy für die Klasse … an.“</p>'; return; }
-  $("view").innerHTML = `<div class="grid">${tasksCard(CUR)}${arcadeCard(CUR)}${linkCard(CUR)}${studentsCard(CUR)}${missionsCard(CUR)}</div>`;
+  $("view").innerHTML = `<div class="grid">${tasksCard(CUR)}${BLAETTER.card(CUR)}${arcadeCard(CUR)}${linkCard(CUR)}${studentsCard(CUR)}${missionsCard(CUR)}</div>`;
   document.querySelectorAll("[data-scroll]").forEach((x) => { x.scrollTop = pos[x.dataset.scroll] || 0; });
   if (f) { const el = document.querySelector(`[data-f="${CSS.escape(f)}"]`); if (el) el.focus({ preventScroll: true }); }
   const go = $("gone"); if (go) go.ontoggle = () => { GOPEN = go.open; };
@@ -466,19 +479,20 @@ $("gd").querySelector("form").onsubmit = async (e) => { e.preventDefault();
 };
 
 /* Löschen immer mit Rückfrage */
-let onYes = null;
-function ask(h, p, fn, yes) { $("dlgYes").textContent = yes || "Löschen"; $("dlgH").textContent = h; $("dlgP").textContent = p; onYes = fn; $("dlg").hidden = false; $("dlgNo").focus(); }
-$("dlgNo").onclick = () => { $("dlg").hidden = true; onYes = null; };
-$("dlgYes").onclick = () => { $("dlg").hidden = true; const f = onYes; onYes = null; if (f) f(); };
+let onYes = null, onNo = null;
+function ask(h, p, fn, yes, no) { onNo = no || null; $("dlgYes").textContent = yes || "Löschen"; $("dlgH").textContent = h; $("dlgP").textContent = p; onYes = fn; $("dlg").hidden = false; $("dlgNo").focus(); }
+$("dlgNo").onclick = () => { $("dlg").hidden = true; const f = onNo; onYes = onNo = null; if (f) f(); };
+$("dlgYes").onclick = () => { $("dlg").hidden = true; const f = onYes; onYes = onNo = null; if (f) f(); };
 async function del(o) {
   try { let token = ""; try { token = localStorage.getItem("lw-teacher") || ""; } catch (e) {}
     await LW.toolsRaw("acaDel", Object.assign({ token, k: CUR }, o), 30000); OPEN = ""; await load();
   } catch (e) { alert("Löschen hat nicht geklappt: " + e.message); }
 }
 
+const BLAETTER = ACA_AB_LEHRKRAFT({ klassen: KL, aktuell: () => CUR, draw, ask });
 draw(); load(); loadCfg();
 if (HASH[1] === "qr" && CUR) setTimeout(() => $("showQr").click(), 50);
-setInterval(() => { if (!document.hidden && $("dlg").hidden && $("gd").hidden) load(); }, 60000);
+setInterval(() => { if (!document.hidden && $("dlg").hidden && $("gd").hidden && !BLAETTER.busy()) load(); }, 60000);
 }
 </script>
 </body>
