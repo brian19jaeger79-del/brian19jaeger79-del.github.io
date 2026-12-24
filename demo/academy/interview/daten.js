@@ -99,8 +99,9 @@ EX.talk = (body, o) => {
       +S.prep ? prep(+S.prep * 60) : run(); };
   }
   let notes = "";
+  const mine = () => { const L = LW.load("aca-tr-ji-saetze", []); return L.length ? `<details class="help" open><summary>Deine Sätze aus der Toolbox</summary><ul lang="en" style="margin:8px 0 0">${L.map((x) => "<li>" + esc(x) + "</li>").join("")}</ul></details>` : ""; };
   function prep(sec) { const t0 = Date.now();
-    b.innerHTML = `<div class="tk"><div class="who"><span>Vorbereitung</span><span class="clk">${mmss(sec)}</span></div><div class="bar"><i></i></div></div><label class="lab" for="tkN">Deine Stichworte (keine ganzen Sätze)</label><textarea id="tkN" lang="en" placeholder="who I am – what I can do – why this company – why me"></textarea><div class="row" style="margin-top:12px"><button class="btn gold" type="button" id="tkR">Ich bin bereit</button></div>`;
+    b.innerHTML = `<div class="tk"><div class="who"><span>Vorbereitung</span><span class="clk">${mmss(sec)}</span></div><div class="bar"><i></i></div></div><label class="lab" for="tkN">Deine Stichworte (keine ganzen Sätze)</label><textarea id="tkN" lang="en" placeholder="who I am – what I can do – why this company – why me"></textarea>${mine()}<div class="row" style="margin-top:12px"><button class="btn gold" type="button" id="tkR">Ich bin bereit</button></div>`;
     const go = () => { notes = b.querySelector("#tkN").value.trim(); run(); };
     every(() => { const s = (Date.now() - t0) / 1000; b.querySelector(".clk").textContent = mmss(Math.max(0, sec - s)); b.querySelector(".bar i").style.width = Math.min(100, s / sec * 100) + "%"; if (s >= sec) { LW.sfx.bell(); go(); } });
     b.querySelector("#tkR").onclick = go; }
@@ -114,7 +115,7 @@ EX.talk = (body, o) => {
       b.innerHTML = `<div class="tk"><div class="who"><span>🧑‍💼 ${esc(firm)} · ${n + 1} / ${Q.length}</span><span class="row">${stream ? '<span class="rec">Aufnahme</span>' : ""}<span class="clk">0:00</span></span></div>
         ${pair ? '<p style="margin:12px 0 -4px;opacity:.85">Lies die Frage vor. Die andere Person sieht den Bildschirm nicht.</p>' : ""}<p class="q" lang="en">${esc(q)}</p><div class="bar"><i></i></div><p class="small" style="margin:6px 0 0;opacity:.85">Ziel: etwa ${sec === 30 ? "30 Sekunden" : sec / 60 + (sec === 60 ? " Minute" : " Minuten")}</p>
         ${pair ? `<p class="small" style="margin:10px 0 0">Rückfrage, wenn die Antwort zu kurz ist: <b lang="en">${esc(LW.pick(FOLLOW))}</b></p><div class="obs">${["Frage beantwortet", "Beispiel genannt", "Blickkontakt"].map((x, i) => `<button class="chip" type="button" data-o="${i}" aria-pressed="false">${x}</button>`).join("")}</div>` : '<div class="tip2" hidden></div>'}
-        <div class="row" style="margin-top:16px"><button class="btn gold" type="button" id="tkN2">${n + 1 < Q.length ? "Nächste Frage" : "Gespräch beenden"}</button>${pair ? "" : '<button class="btn ghost" type="button" id="tkT">💡 Tipp</button>'}<button class="btn ghost" type="button" id="tkS">Überspringen</button></div></div>${notes ? `<details class="help"><summary>Deine Stichworte</summary><p style="white-space:pre-line" lang="en">${esc(notes)}</p></details>` : ""}`;
+        <div class="row" style="margin-top:16px"><button class="btn gold" type="button" id="tkN2">${n + 1 < Q.length ? "Nächste Frage" : "Gespräch beenden"}</button>${pair ? "" : '<button class="btn ghost" type="button" id="tkT">💡 Tipp</button>'}<button class="btn ghost" type="button" id="tkS">Überspringen</button></div></div>${notes ? `<details class="help"><summary>Deine Stichworte</summary><p style="white-space:pre-line" lang="en">${esc(notes)}</p></details>` : ""}${pair ? "" : mine()}`;
       if (stream) try { mr = new MediaRecorder(stream); mr.ondataavailable = (e) => { if (e.data.size) parts.push(e.data); }; mr.start(); } catch (e) { mr = null; }
       every(() => { a.s = (Date.now() - t0) / 1000; b.querySelector(".clk").textContent = mmss(a.s); b.querySelector(".bar i").style.width = Math.min(100, a.s / sec * 100) + "%"; });
       const leave = async (skip) => { clearInterval(tick); a.s = (Date.now() - t0) / 1000; a.skip = skip || a.s < 10; a.kurz = !skip && a.s < 10;
@@ -162,13 +163,14 @@ const RULE = "This is NOT a text analysis. Ignore the house rules about analyses
 const own = (m) => m.own, adTxt = (m) => `JOB ADVERTISEMENT: ${m.title} at ${m.firm}, ${m.place}\nAbout us: ${m.about}\nTasks: ${m.tasks.join("; ")}\nWe are looking for: ${m.want.join("; ")}\nWe offer: ${m.offer}`;
 const li = (a) => "<ul>" + a.map((x) => "<li>" + esc(x) + "</li>").join("") + "</ul>";
 TRAINER({ key: "ji", icon: "🤝", name: "Job Interview", em: "Trainer", section: "abi", lede: "Such dir eine Stelle aus und bereite dich auf das Gespräch vor: Anzeige verstehen, sich vorstellen, Fragen spontan beantworten. Zum Schluss diskutiert ihr zu zweit.",
+  pick: "Tippe die Sätze an, die du benutzen möchtest. Im Interview simulator siehst du sie dann wieder.",
   pickTitle: "Choose a job", other: "Andere Stelle", items: J, cats: [{ id: "design", icon: "🎨", name: "Gestaltung" }, { id: "tech", icon: "⚙️", name: "Technik" }, { id: "any", icon: "🌍", name: "Für alle" }],
   catFor: (k) => /^gg/i.test(k) ? "design" : /^gi/i.test(k) ? "tech" : "",
   own: { head: "Eigene Stellenanzeige einfügen", text: true, name: "Your job" },
   frame: (m) => `<div class="paper" lang="en"><div class="adhead"><div><h3>${esc(m.title)}</h3><span class="co">${esc(m.firm)} · ${esc(m.place)}</span></div></div><p>${esc(m.about)}</p><div class="ad2"><div><b>Your tasks</b>${li(m.tasks)}</div><div><b>What we are looking for</b>${li(m.want)}</div></div><p><b>We offer</b> ${esc(m.offer)}.</p></div><div class="cap">Firma und Stelle sind erfunden.</div>`,
   context: adTxt,
   stations: [
-    { id: "tools", own: true, icon: "🧰", t: "Toolbox", s: "Ablauf, STAR und Formulierungen", tint: "#e6efff", kind: "tools", html: TOOL, phrases: PH },
+    { id: "tools", own: true, icon: "🧰", t: "Toolbox", s: "Ablauf, STAR und Sätze fürs Gespräch", tint: "#e6efff", kind: "tools", html: TOOL, phrases: PH },
     { id: "crack", icon: "🔍", t: "Crack the ad", s: "Welches Beispiel belegt welche Anforderung?", tint: "#fff2c9", kind: "match", intro: "Die Firma sucht jemanden mit diesen Eigenschaften. Welcher Satz beweist welche Eigenschaft?", items: (m) => m.match },
     { id: "skip", own: true, icon: "🚦", t: "Say it or skip it?", s: "Gute und riskante Antworten erkennen", tint: "#ffe3e0", kind: "sort", intro: "Würdest du das im Gespräch sagen?", keys: [["s", "👍 say it"], ["w", "🚫 skip it"]], items: [
       ["My greatest strength is reliability. In two years of my weekend job, I have never been late.", "s", "Stärke plus Beleg."], ["I'm a perfectionist. That's my only weakness.", "w", "Klingt auswendig gelernt und weicht der Frage aus."], ["I used to be nervous when I had to speak in public, so I joined the drama club.", "s", "Echte Schwäche, und du tust etwas dagegen."], ["Honestly, I just need the money.", "w", "Vielleicht ehrlich, sagt der Firma aber nichts über dich."],

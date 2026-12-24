@@ -66,7 +66,12 @@ window.TRAINER = function (cfg) {
     else EX[s.kind]($("stBody"), { intro: val(s.intro), items: val(s.items), keys: val(s.keys), im: s.kind === "hot" ? val(s.im) : "", bank: val(s.bank), want: s.want, legend: s.legend, again: () => open(s),
       end: (ok, n) => { ACA.weak = ok / n < .7; if (!ACA.weak) done(s); ACA.weak = false; } });
     st.scrollIntoView({ behavior: "smooth", block: "start" }); }
+  /* cfg.pick: Sätze merken statt kopieren (mündliche Trainer). Gemerkt unter „aca-tr-<key>-saetze“ */
   function tools(body, s) { const P = val(s.phrases) || {};
+    if (cfg.pick) { const key = sess + "-saetze", sel = new Set(LW.load(key, []));
+      body.innerHTML = val(s.html) + "<h3 style='margin-top:18px'>💬 Sätze für dein Gespräch</h3><p class='small muted' style='margin:0'>" + cfg.pick + "</p>" + Object.keys(P).map((k) => `<p class="small muted" style="margin:12px 0 0">${esc(k)}</p><div class="phrases" lang="en" data-pick>${P[k].map((p) => `<button type="button" aria-pressed="${sel.has(p)}">${esc(p)}</button>`).join("")}</div>`).join("");
+      body.querySelectorAll(".phrases button").forEach((b) => b.onclick = () => { const t = b.textContent, on = !sel.has(t); on ? sel.add(t) : sel.delete(t); b.setAttribute("aria-pressed", on); LW.save(key, [...sel]); LW.sfx.tap(); });
+      return done(s); }
     body.innerHTML = val(s.html) + (Object.keys(P).length ? "<h3 style='margin-top:18px'>💬 Formulierungen (antippen = kopieren)</h3>" : "") + Object.keys(P).map((k) => `<p class="small muted" style="margin:12px 0 0">${esc(k)}</p><div class="phrases" lang="en">${P[k].map((p) => `<button type="button">${esc(p)}</button>`).join("")}</div>`).join("");
     body.querySelectorAll(".phrases button").forEach((b) => b.onclick = async () => { const t = b.textContent; try { await navigator.clipboard.writeText(t); b.textContent = "✅ kopiert"; setTimeout(() => { b.textContent = t; }, 1200); } catch (e) {} }); done(s); }
   function write(body, s) { const w = val(s.w);

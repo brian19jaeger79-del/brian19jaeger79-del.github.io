@@ -68,6 +68,7 @@ button.back{font:inherit;font-weight:900;cursor:pointer;background:var(--navy);c
 <script src="/demo/lib/tools-config.js"></script>
 <script src="/demo/lib/lw-kit.js"></script>
 <script src="/demo/academy/academy.js?v=2"></script>
+<script src="/demo/academy/weiter.js?v=1"></script>
 <script src="/demo/academy/vocab-help.js?v=2"></script>
 <script src="/demo/academy/cartoon/cartoons.js?v=2"></script>
 <script>
@@ -164,7 +165,7 @@ function openStation(id) {
   if (id === "tools") {
     body.innerHTML = "<h3>🪜 Die drei Schritte</h3>" + STEPS + "<h3>🎨 Techniken von Cartoonists</h3><div class='gl'>" + TECH.map((t) => `<div><b>${t[0]}</b> – ${t[1]}<br><span class="muted small">→ ${t[2]}</span></div>`).join("") + "</div>" +
       ["describe", "analyse", "evaluate"].map((k) => `<h3 style="margin-top:14px">🧰 ${k[0].toUpperCase() + k.slice(1)}</h3><div class="phrases">${PHR[k].map((p) => `<button>${esc(p)}</button>`).join("")}</div>`).join("");
-    body.querySelectorAll(".phrases button").forEach((b) => b.onclick = async () => { try { await navigator.clipboard.writeText(b.textContent); b.textContent = "✅ kopiert"; } catch (e) {} });
+    body.querySelectorAll(".phrases button").forEach((b) => b.onclick = async () => { const t = b.textContent; try { await navigator.clipboard.writeText(t); b.textContent = "✅ kopiert"; setTimeout(() => { b.textContent = t; }, 1200); } catch (e) {} });
     done("tools");
   }
   if (id === "spot") {

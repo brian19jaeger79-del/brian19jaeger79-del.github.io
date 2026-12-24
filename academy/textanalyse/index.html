@@ -89,6 +89,7 @@
 <script src="/lib/tools-config.js"></script>
 <script src="/lib/lw-kit.js"></script>
 <script src="/academy/academy.js?v=2"></script>
+<script src="/academy/weiter.js?v=1"></script>
 <script src="/academy/vocab-help.js?v=2"></script>
 <script>
 {
@@ -204,7 +205,7 @@ function openStation(id) {
       "<h3 style='margin-top:16px'>🧰 Formulierungen</h3><p class='small muted'>Einleitung / These</p><div class='phrases'>" + PHR.thesis.map((p) => `<button>${esc(p)}</button>`).join("") + "</div>" +
       "<p class='small muted'>Hauptteil</p><div class='phrases'>" + PHR.body.map((p) => `<button>${esc(p)}</button>`).join("") + "</div>" +
       "<p class='small muted'>Schluss</p><div class='phrases'>" + PHR.conclusion.map((p) => `<button>${esc(p)}</button>`).join("") + "</div>";
-    body.querySelectorAll(".phrases button").forEach((b) => b.onclick = async () => { try { await navigator.clipboard.writeText(b.textContent); b.textContent = "✅ kopiert"; } catch (e) {} });
+    body.querySelectorAll(".phrases button").forEach((b) => b.onclick = async () => { const t = b.textContent; try { await navigator.clipboard.writeText(t); b.textContent = "✅ kopiert"; setTimeout(() => { b.textContent = t; }, 1200); } catch (e) {} });
     done("tools");
   }
   if (id === "detective") quiz(body);
