@@ -8,7 +8,7 @@ window.ACA_SHOP = (function () {
   var CATS = [["o", "Outfits", "Neue Kleidung für den Astronauten oben im Himmel."], ["w", "Welten", "Tauscht den Himmel oben und die Landschaft unten auf der Seite aus."], ["t", "Titel", "Steht oben auf der Seite unter deinem Namen."], ["g", "Spiele", "Der erste Tag mit jedem Spiel ist gratis. Danach leihst du es dir für ein paar ✨ einen ganzen Tag lang."], ["h", "Bestenliste", "Wer hat die meisten Punkte in den Spielen der Lumina Station?"]];
   /* Modelle je Spiel: Art → Spiel, Name der Abteilung */
   var MOD = { k: ["kometenritt", "Kometen"], s: ["sternenhagel", "Raumschiffe"], r: ["rover-rumpel", "Fahrzeuge"], m: ["traktorstrahl", "Gleiter"], b: ["station-schabernack", "Avatare"], i: ["imbiss", "Buden"], l: ["paper-garden", "Lichtspuren"], c: ["neon-drift", "Autos"] };
-  var ORIG = { o: "Original-Anzug", w: "Original-Welt", s: "Original-Schiff", t: "Ohne Titel", k: "Juno", r: "Original-Rover", m: "Magnetta", b: "Putzroboter", i: "Original-Bude", l: "Goldlicht", c: "Neonblitz" };
+  var ORIG = { o: "Original-Anzug", w: "Original-Welt", s: "Original-Schiff", t: "Ohne Titel", k: "Juno", r: "Original-Rover", m: "Magnetta", b: "Putzroboter", i: "Original-Bude", l: "Goldlicht", c: "Roter Blitz" };
   var PAL = { 0: "#0b0b1e", 1: "#1d2b53", 2: "#7e2553", 5: "#5f574f", b: "#00e436", d: "#83769c", e: "#ff77a8", f: "#ffccaa", g: "#2b2a6b", k: "#3d3f6e", n: "#c56cf0", o: "#6a2fb5", 3: "#008751", 4: "#ab5236", 6: "#c2c3c7", 7: "#fff1e8", 8: "#ff004d", 9: "#ffa300", a: "#ffec27", c: "#29adff", h: "#12c2b0", i: "#065ab5", j: "#99003a", l: "#7dffb0", m: "#742f29", p: "#8fd4ff", q: "#454b63", r: "#8a90ab" };
   var KA = "/academy/arcade/kometenritt/art/";
   var COIN = '<i class="coin" role="img" aria-label="Lumina">✨</i>';
@@ -22,7 +22,7 @@ window.ACA_SHOP = (function () {
   function rows(t) { return t.trim().split("\n").map(function (l) { return l.trim(); }); }
   /* Modell eines Spiels als kleines Pixelbild */
   function model(k, key) {
-    if (k === "s") return ship(key); if (k === "c") return ACA_MODELS.car(ACA_MODELS.c[key] || ACA_MODELS.c[""], -1); var m = ACA_MODELS[k][key] || ACA_MODELS[k][""];
+    if (k === "s") return ship(key); var m = ACA_MODELS[k][key] || ACA_MODELS[k][""];
     if (k === "b") { var b = ACA_MODELS.bot(m, 0); return px(rows(b.txt), b.pal); }
     if (k === "m") return px(rows(m.txt), m.pal);
     var c = D.createElement("canvas"), x = c.getContext("2d"), i;
@@ -30,13 +30,14 @@ window.ACA_SHOP = (function () {
     c.width = 42; c.height = 30; x.fillStyle = PAL[0]; x.fillRect(0, 0, 42, 30); x.fillStyle = "#3b1d4f"; x.fillRect(1, 5, 40, 14); x.fillStyle = "#ffb36b"; x.fillRect(7, 14, 4, 4); x.fillRect(19, 13, 4, 5); x.fillRect(31, 14, 4, 4);
     for (i = 0; i < 40; i++) { var q = m.m[Math.floor(i / 5) % m.m.length]; x.fillStyle = q[0]; x.fillRect(i + 1, 1, 1, 7 + (i % 5 > 0 && i % 5 < 4 ? 1 : 0)); x.fillStyle = q[1]; x.fillRect(i + 1, 7, 1, 1 + (i % 5 > 0 && i % 5 < 4 ? 1 : 0)); x.fillStyle = m.t[Math.floor(i / 4) % 2]; x.fillRect(i + 1, 20, 1, 4); x.fillStyle = m.t[1 - Math.floor(i / 4) % 2]; x.fillRect(i + 1, 24, 1, 4); }
     x.fillStyle = "#8a90ab"; x.fillRect(1, 18, 40, 2); x.fillStyle = m.k; x.fillRect(1, 28, 40, 1); return c; }
-  var urls = {}; function modelImg(k, key) { var n = k + "." + key, u = urls[n]; if (!u) { var c = model(k, key); u = urls[n] = [c.toDataURL(), c.width]; } return '<img src="' + u[0] + '" alt="" style="width:' + u[1] * (k === "i" ? 3.5 : k === "c" ? 2.6 : k === "b" ? 7 : 5.5) + 'px">'; }
+  var urls = {}; function modelImg(k, key) { var n = k + "." + key, u = urls[n]; if (!u) { var c = model(k, key); u = urls[n] = [c.toDataURL(), c.width]; } return '<img src="' + u[0] + '" alt="" style="width:' + u[1] * (k === "i" ? 3.5 : k === "b" ? 7 : 5.5) + 'px">'; }
 
   function pic(k, key, title) {
     if (k === "o") return '<span class="sp po"><img src="' + (key ? ART + "o-" + key + "-s.webp" : "/academy/design/art/motion/astronaut.webp") + '" alt="" loading="lazy" decoding="async"' + (key ? "" : ' class="or"') + "></span>";
     if (k === "w") return '<span class="sp pw"><img src="' + (key ? ART + "w-" + key + "-himmel-s.webp" : "/academy/design/art/sky.webp") + '" alt="" loading="lazy" decoding="async">' + '<img src="' + (key ? ART + "w-" + key + "-land-s.webp" : "/academy/design/art/surface.webp") + '" alt="" loading="lazy" decoding="async">' + "</span>";
     if (k === "k") return '<span class="sp pk"><img src="' + KA + "schweif" + (/^(rosen|amethyst|smaragd|nacht)$/.test(key) ? "-" + key : "") + '.webp" alt="" loading="lazy"><img src="' + KA + "juno" + (key ? "-" + key : "") + '.webp" alt="" loading="lazy"></span>';
     if (k === "l") { var q = ACA_MODELS.l[key] || ACA_MODELS.l[""], S = function (r, f) { return '<path d="M14 88 Q80 ' + (58 - r) + ' 186 22 Q92 ' + (70 + r) + ' 14 88Z" fill="' + f + '"/>'; }; return '<span class="sp pw pl" style="position:relative"><img src="/academy/arcade/paper-garden/art/quer.webp" alt="" loading="lazy" style="width:100%;height:100%;object-fit:cover"><svg viewBox="0 0 200 110" aria-hidden="true" style="position:absolute;inset:0;width:100%;height:100%">' + S(9, q[2]) + S(3, q[1]) + S(-3, q[0]) + "</svg></span>"; }
+    if (k === "c") return '<span class="sp pc" style="background:linear-gradient(#a9cdec,#e6f0f8 52%,#7c8798 53%,#59627a)"><img src="/academy/arcade/neon-drift/autos/' + (key || "original") + '.webp" alt="" loading="lazy" style="width:100%;height:100%;object-fit:contain"></span>';
     if (MOD[k]) return '<span class="sp ps">' + modelImg(k, key) + "</span>";
     return '<span class="sp pt"><span><b>' + ACA.esc(name()) + "</b><i>" + (key ? ACA.esc(title) : "&nbsp;") + "</i></span></span>"; }
   function name() { var m = window.ACATrack && ACATrack.me && ACATrack.me(); return m && m.n ? m.n : "Dein Name"; }

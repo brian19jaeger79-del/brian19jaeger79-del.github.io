@@ -20,6 +20,9 @@
      Gespeichert: by = Gekauftes, fr = davon noch mit den früheren Arcade-Chips bezahlt (kostet keinen Staub), on = angezogen, ot = wann zuletzt gewechselt.
      Kontostand = verdient minus Preise. Preise deshalb nur mit Bedacht ändern.
 
+   STERNENHOF: Der Bauernhof hat einen eigenen, dauerhaften Stand („aca-hof“, bei Lehrkräften „aca-hof-lk“) mit eigenen Münzen, die nichts mit Lumina zu tun haben.
+     Mit Code liegt er als eigene Zeile keyOf("hof:" + Code) im selben Raum; bei zwei Ständen gewinnt der mit mehr Hofpunkten (x), bei Gleichstand der neuere (at).
+
    SPEICHER: „aca-arc“ = Stand der Person, „aca-arc-seen“ = was auf diesem Gerät schon gezählt wurde.
    Mit dem persönlichen Code (z. B. KOMET-47) liegt der Stand zusätzlich im Escape-Room-Script, Raum „arcade-<Klasse>“,
    ohne Namen. Stände werden zusammengeführt (immer der höhere Wert), es geht also nichts verloren.
@@ -45,7 +48,8 @@
     { id: "traktorstrahl", icon: "🧲", title: "Traktorstrahl", info: "Schwing dich am Strahl von Asteroid zu Asteroid. Beim Loslassen feuern deine Raketen auf Minen und Drohnen.", rent: 6, ready: true },
     { id: "station-schabernack", icon: "🛸", title: "Station Schabernack", info: "Zwölf Räume, zwölf Gemeinheiten: Böden verschwinden, Türen laufen weg. Schaffst du es bis zum Bordcomputer?", rent: 8, ready: true },
     { id: "imbiss", icon: "🍜", title: "Imbiss am Ende der Milchstraße", info: "Koche für hungrige Aliens, verteidige das Dach gegen Asteroiden und baue deinen Imbiss aus.", rent: 10, ready: true },
-    { id: "neon-drift", icon: "🏎️", title: "Neon Drift", info: "Rennen im Stil der 80er: Überhol den Verkehr, drifte durch die Kurven und zünde den Turbo. Fünf Strecken von der Küste bis ins Weltall.", rent: 8, ready: true },
+    { id: "neon-drift", icon: "🏎️", title: "Neon Drift", info: "3D-Rennen im Geist der 90er: Drifte durch die Kurven, zünde den Turbo und überhol sieben Gegner. Fünf Strecken von der Küste bis ins Weltall.", rent: 8, ready: true },
+    { id: "sternenhof", icon: "🐄", title: "Sternenhof", info: "Dein eigener Bauernhof auf einem kleinen Planeten: säen, ernten, Weltraumtiere füttern und den Hof ausbauen. Er bleibt gespeichert und wächst auch weiter, wenn du nicht da bist.", rent: 5, ready: true, nohs: true },
   ];
   /* Shop: Kürzel vor dem Punkt = Art (o Outfit, w Welt, s Raumschiff, t Titel). Kürzel nie ändern, sie stehen in den Spielständen. */
   var GOLD_DUST = 300;
@@ -56,7 +60,7 @@
     ["w.herbst", "Herbstwelt", 70], ["w.strand", "Strandplanet", 70], ["w.mondnacht", "Mondnacht", 75], ["w.kirsch", "Kirschblüten", 75], ["w.winter", "Winterdorf", 80], ["w.zucker", "Süßigkeitenwelt", 80],
     ["w.eisringe", "Eisringe", 85], ["w.dschungel", "Dschungelplanet", 85], ["w.neonstadt", "Neonstadt", 95], ["w.glut", "Glutwelt", 95], ["w.unterwasser", "Unterwasserwelt", 100], ["w.riss", "Weltenriss", 100], ["w.loch", "Schwarzes Loch", 100 /* , 0, 1 = kommt bald */], ["w.schlacht", "Sternenschlacht", 150],
     ["s.pfeil", "Roter Pfeil", 6], ["s.biene", "Brummer", 8], ["s.ufo", "Untertasse", 10], ["s.hai", "Sternenhai", 10], ["s.rakete", "Retro-Rakete", 12], ["s.pizza", "Pizzablitz", 15], ["s.gold", "Goldener Falke", 50, 1],
-    /* Modelle für die Spiele: k Kometen, r Rover, m Gleiter, b Avatare, i Imbiss, l Lichtspuren (Paper Garden), c Autos (Neon Drift) – gezeichnet in modelle.js bzw. kometenritt/art */
+    /* Modelle für die Spiele: k Kometen, r Rover, m Gleiter, b Avatare, i Imbiss, l Lichtspuren (Paper Garden), c Autos (Neon Drift, neon-drift/autos.js) – gezeichnet in modelle.js bzw. kometenritt/art */
     ["k.rubin", "Rubin", 6], ["k.rosen", "Rosenquarz", 6], ["k.amethyst", "Amethyst", 8], ["k.smaragd", "Smaragd", 8], ["k.nacht", "Nachtkomet", 10], ["k.gold", "Goldstück", 15],
     ["r.taxi", "Mondtaxi", 6], ["r.kaefer", "Krabbelkäfer", 6], ["r.eis", "Eiswagen", 8], ["r.gurke", "Gurkenmobil", 10], ["r.feuerwehr", "Feuerwehr", 10], ["r.flitzer", "Roter Flitzer", 15],
     ["m.papier", "Papierflieger", 5], ["m.banane", "Fliegende Banane", 6], ["m.libelle", "Libelle", 8], ["m.wal", "Weltraumwal", 8], ["m.komet", "Feuerkugel", 10], ["m.drache", "Minidrache", 15],
@@ -181,14 +185,25 @@
   function pushSoon() { dirty = true; clearTimeout(timer); timer = setTimeout(push, 2500); }
   /* Stand vom Script holen (z. B. auf dem Handy weitergespielt) */
   function pull() { var s0 = state(); if (teacher || !s0.code) return Promise.resolve();
-    return teams().then(function (l) { var t = l.find(function (x) { return x.teamId === keyOf(s0.code); }), r = t && read(t), s = state(); if (r && s.code === s0.code) put(merge(s, r), true); }); }
+    return teams().then(function (l) { var t = l.find(function (x) { return x.teamId === keyOf(s0.code); }), r = t && read(t), s = state(); if (r && s.code === s0.code) put(merge(s, r), true); if (s.code === s0.code) takeHof(l, s.code); }); }
+  /* ---------- Sternenhof: eigener Spielstand ---------- */
+  var HOF = teacher ? "aca-hof-lk" : "aca-hof", hofOk = false, hofDirty = false, hofAt = 0, hofSubs = [];
+  function hof() { var h = jget(HOF, null); return h && h.v ? h : null; }
+  function hofBetter(a, b) { if (!a || !b || !b.v) return a || (b && b.v ? b : null); return (b.x || 0) !== (a.x || 0) ? ((b.x || 0) > (a.x || 0) ? b : a) : (b.at || 0) > (a.at || 0) ? b : a; }
+  function saveHof(h) { h.at = Date.now(); jset(HOF, h); hofDirty = true; }
+  /* Stand aus dem Script übernehmen, wenn er weiter ist; own = der Hof auf diesem Gerät gehört zu einem anderen Code und zählt nicht */
+  function takeHof(l, code, own) { var t = l.find(function (x) { return x.teamId === keyOf("hof:" + code); }), r = t && read(t), h = own ? null : hof(), b = hofBetter(h, r); hofOk = true;
+    if (b !== h) { if (b) jset(HOF, b); hofSubs.forEach(function (f) { try { f(b); } catch (e) {} }); } else if (own) { try { localStorage.removeItem(HOF); } catch (e) {} } hofDirty = !!b && b === h && !(r && r.at === h.at); }
+  function pushHof(last) { var s = state(), h = hof(); if (teacher || !s.code || !h || !hofDirty) return Promise.resolve(); if (!hofOk) { hofAt = Date.now(); return last ? Promise.resolve() : pull().catch(function () {}); }
+    hofDirty = false; hofAt = Date.now(); return call(API + "?room=" + room(), { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, keepalive: !!last && !DEMO, body: JSON.stringify({ action: "save", team: { teamId: keyOf("hof:" + s.code), team: "Sternenhof", message: JSON.stringify(h), updatedAt: Date.now() } }) })
+      .then(function (j) { if (!j || !j.ok) hofDirty = true; }).catch(function () { hofDirty = true; }); }
   /* neuer Code: freies Wort + Zahl suchen und sofort sichern */
   function newCode() {
     if (state().code) return Promise.resolve(state().code);
     return teams().then(function (l) { var used = {}, c, i = 0; l.forEach(function (x) { used[x.teamId] = 1; });
       do { c = WORDS[Math.floor(Math.random() * WORDS.length)] + "-" + (10 + Math.floor(Math.random() * 90)); } while (used[keyOf(c)] && ++i < 400);
       var s = state(); if (s.code) return s.code; s.code = c; put(s, true);
-      return push().then(function () { if (dirty) { var z = state(); z.code = ""; put(z, true); throw new Error("Keine Verbindung"); } return c; }); });
+      return push().then(function () { if (dirty) { var z = state(); z.code = ""; put(z, true); throw new Error("Keine Verbindung"); } hofOk = true; hofDirty = !!hof(); pushHof(); return c; }); });
   }
   /* vorhandenen Code eingeben: gespeicherten Stand laden; ohne eigenen Code hier Gesammeltes kommt dazu */
   function useCode(input) {
@@ -200,7 +215,7 @@
         Object.keys(s.tr).forEach(function (x) { o.tr[x] = o.tr[x] ? Math.min(o.tr[x], s.tr[x]) : s.tr[x]; }); Object.keys(s.rt).forEach(function (x) { o.rt[x] = Math.max(o.rt[x] || 0, s.rt[x]); }); Object.keys(s.rl).forEach(function (x) { o.rl[x] = (o.rl[x] || 0) + s.rl[x]; }); o.tc = join(o.tc, s.tc); if (o.pd === s.pd) o.ps = Math.max(o.ps || 0, s.ps || 0); else if ((s.pd || 0) > (o.pd || 0)) { o.pd = s.pd; o.ps = s.ps; }
         if (o.sd === s.sd) o.sn = Math.min(SMALL_DAY, (o.sn || 0) + (s.sn || 0)); else if ((s.sd || 0) > (o.sd || 0)) { o.sd = s.sd; o.sn = s.sn; }
         s.by.forEach(function (x) { if (o.by.indexOf(x) < 0) { o.by.push(x); if (s.fr.indexOf(x) >= 0) o.fr.push(x); } }); if ((s.ot || 0) > (o.ot || 0)) { o.on = s.on; o.ot = s.ot; } }
-      o.hp = s.hp || o.hp || 0; if (s.hq) o.hq = s.hq;
+      takeHof(l, c, !!s.code && s.code !== c); o.hp = s.hp || o.hp || 0; if (s.hq) o.hq = s.hq;
       o.code = c; put(o); return c; });
   }
 
@@ -265,7 +280,7 @@
     return { best: s.hs[id] || score, record: rec };
   }
   /* ---------- Bestenliste (Anzeige: bestenliste.js, Script-Aktionen hsSave/hsTop/hsOut) ----------
-     hp im Stand: 0 = noch nicht gefragt, 1 = macht mit, -1 = nein. hq = noch nicht gesendete Punkte (keine Verbindung). Lehrkraft-Geräte senden nie etwas. */
+     hp im Stand: 0 = noch nicht gefragt, 1 = macht mit, -1 = nein. hq = noch nicht gesendete Punkte (keine Verbindung). Spiele mit nohs (Sternenhof) stehen nicht in der Liste. Lehrkraft-Geräte senden nie etwas. */
   function hsMe() { var m = jget("aca-me", null); return !teacher && m && m.id && m.n ? m : null; }
   function hsOn() { return !!klasse() && rules().indexOf("best:0") < 0; }
   function hsCall(a, o) { var m = hsMe() || {}; return call(TOOLS, { method: "POST", keepalive: a === "hsSave" && !DEMO, body: JSON.stringify(Object.assign({ action: a, k: klasse(), id: m.id, name: m.n }, o)) }).then(function (j) { if (!j || !j.ok) throw new Error((j && j.error) || "Keine Verbindung"); return j; }); }
@@ -275,9 +290,10 @@
   function hsQueue(id, n) { var s = state(); s.hq = Object.assign({}, s.hq); s.hq[id] = Math.max(s.hq[id] || 0, n); jset("aca-arc", s); }
   /* Runde melden. Ergebnis: null (macht nicht mit) oder { k: Platz in der Klasse, a: Platz in allen Klassen } für diese Woche */
   function hsRank(j, id) { var f = function (l) { return ((l || {})[id] || {}).me || null; }; return j.off ? null : { k: f(j.kw), a: f(j.aw) }; }
-  function hsSend(id, n) { if (!hsOn() || !hsMe() || state().hp !== 1 || !(n > 0)) return Promise.resolve(null); hsQueue(id, n); return hsFlush().then(function (j) { return hsRank(j, id); }); }
+  function hsSend(id, n) { if (!hsOn() || !hsMe() || state().hp !== 1 || !(n > 0) || (game(id) || {}).nohs) return Promise.resolve(null); hsQueue(id, n); return hsFlush().then(function (j) { return hsRank(j, id); }); }
   /* mitmachen: bisherige Rekorde zählen für die ewige Liste, die gerade gespielte Runde (id, n) auch für diese Woche */
-  function hsJoin(id, n) { if (!hsMe()) return Promise.reject(new Error("Nicht angemeldet")); if (id && n > 0) hsQueue(id, n); return hsFlush(state().hs).then(function (j) { var s = state(); s.hp = 1; put(s, true); pushSoon(); return id ? hsRank(j, id) : j; }); }
+  function hsOld() { var h = Object.assign({}, state().hs); GAMES.forEach(function (g) { if (g.nohs) delete h[g.id]; }); return h; }
+  function hsJoin(id, n) { if (!hsMe()) return Promise.reject(new Error("Nicht angemeldet")); if (id && n > 0) hsQueue(id, n); return hsFlush(hsOld()).then(function (j) { var s = state(); s.hp = 1; put(s, true); pushSoon(); return id ? hsRank(j, id) : j; }); }
   function hsNo() { var s = state(); s.hp = -1; put(s); }
   function hsOut() { return hsCall("hsOut").then(function () { var s = state(); s.hp = -1; delete s.hq; put(s); }); }
   function locked(cfg) { return !!klasse() && !teacher && rules(cfg).indexOf("zu") >= 0; }
@@ -291,13 +307,13 @@
   }
 
   window.ARC = { GAMES: GAMES, VALUES: VALUES, LEVELS: LEVELS, PLAY_MIN: PLAY_MIN, freeAt: freeAt, schoolDay: schoolDay, SMALL_DAY: SMALL_DAY, here: here, smallLeft: smallLeft, gramLine: gramLine, BASE: BASE, DEMO: DEMO, teacher: teacher, state: state, dust: dust, collect: collect, game: game, access: access, begin: begin, rent: rent, finish: finish, hsOn: hsOn, hsTop: hsTop, hsSend: hsSend, hsJoin: hsJoin, hsNo: hsNo, hsOut: hsOut, hsName: function () { var m = hsMe(); return m ? m.n : ""; }, hsAsk: function () { return hsOn() && !!hsMe() && !state().hp; }, limit: limit, playLeft: playLeft, addPlay: addPlay, redeem: redeem,
-    locked: locked, checkLock: checkLock, newCode: newCode, useCode: useCode, pull: pull, push: push, klasse: klasse, toast: toast, onChange: function (f) { subs.push(f); },
-    SHOP: SHOP, GOLD_DUST: GOLD_DUST, item: item, earned: function () { return earned(state()); }, owns: owns, why: why, buy: buy, wear: wear, worn: worn,
+    locked: locked, checkLock: checkLock, newCode: newCode, useCode: useCode, pull: pull, push: function (last) { pushHof(last); return push(last); }, klasse: klasse, toast: toast, onChange: function (f) { subs.push(f); },
+    SHOP: SHOP, GOLD_DUST: GOLD_DUST, item: item, earned: function () { return earned(state()); }, hof: hof, saveHof: saveHof, onHof: function (f) { hofSubs.push(f); }, owns: owns, why: why, buy: buy, wear: wear, worn: worn,
     demoBonus: function (n) { if (!DEMO) return; var s = state(); s.bonus = (s.bonus || 0) + n; put(s); } };
 
   if (!teacher) {
-    setTimeout(collect, 1500); setInterval(function () { if (!document.hidden) collect(); if (dirty && state().code && !document.hidden) push(); }, 15000);
-    addEventListener("pagehide", function () { collect(); if (dirty) push(true); });
-    document.addEventListener("visibilitychange", function () { if (document.hidden) { collect(); if (dirty) push(true); } });
+    setTimeout(collect, 1500); setInterval(function () { if (!document.hidden) collect(); if (dirty && state().code && !document.hidden) push(); if (hofDirty && !document.hidden && Date.now() - hofAt > 60000) pushHof(); }, 15000);
+    addEventListener("pagehide", function () { collect(); if (dirty) push(true); pushHof(true); });
+    document.addEventListener("visibilitychange", function () { if (document.hidden) { collect(); if (dirty) push(true); pushHof(true); } });
   }
 })();

@@ -4,7 +4,7 @@
    m Traktorstrahl: Gleiter von der Seite, vorne ist rechts, rund 17 × 11
    b Station Schabernack: Kopf und Körper, 9 × 9, Blick nach rechts, darunter die Beine (9 Hüfte, q Beine, r Füße)
    i Imbiss: Farben der Markise [Streifen: oben, Schatten], der Theke [hell, dunkel] und der Kante
-   c Neon Drift: Autos von hinten: c = Farben [Lack, hell, dunkel], sh = Bauform (keil, kugel, bus, gelaende, schwebe, laster), dazu Extras; gezeichnet von ACA_MODELS.car
+   c Neon Drift: 3D-Autos, siehe neon-drift/autos.js; Vorschaubilder neon-drift/autos/<key>.webp („original“ = ohne Kürzel)
    Kometen (k) sind gemalte Bilder: kometenritt/art/juno-<key>.webp und schweif-<key>.webp (rubin und gold nutzen den normalen Schweif). */
 window.ACA_MODELS = {
   /* l Paper Garden: Farben der Lichtspur [innen, Mitte, Rand] */
@@ -297,45 +297,3 @@ q5566655q
 `;
 ACA_MODELS.bot = function (m, legs) { var L = { 9: "X", q: "Y", r: "Z" }; legs = legs || ".999999..\n.qq..qq..\n.rr..rr..\n";
   return { txt: "\n" + m.txt.trim() + "\n" + legs.replace(/[9qr]/g, function (c) { return L[c]; }), pal: Object.assign({}, m.pal, { X: m.legs[9], Y: m.legs.q, Z: m.legs.r }) }; };
-
-/* ---------- Neon Drift ---------- */
-ACA_MODELS.c = {
-  "": { c: ["#ff2fa0", "#ff9ad0", "#a01468"], sh: "keil", wing: "#12e0e0", strip: "#12e0e0" },
-  sonne: { c: ["#ffc21a", "#fff0a0", "#c27a00"], sh: "keil", wing: "#1d1b38", strip: "#1d1b38" },
-  kugel: { c: ["#7ddcc0", "#d8fff0", "#3a9a86"], sh: "kugel", strip: "#fff1e8" },
-  bus: { c: ["#ff8a3d", "#ffd0a0", "#b8501c"], sh: "bus", top: "#fff1e8", board: 1 },
-  wueste: { c: ["#c9a26a", "#f0d8a8", "#86643a"], sh: "gelaende", lamps: 1 },
-  nacht: { c: ["#2b2a4b", "#6a68a8", "#14132a"], sh: "keil", wing: "#7dffb0", strip: "#7dffb0" },
-  blaulicht: { c: ["#fff1e8", "#ffffff", "#b8bccc"], sh: "keil", strip: "#065ab5", blue: 1 },
-  schwebe: { c: ["#8fd4ff", "#ffffff", "#3a78c0"], sh: "schwebe", wing: "#c56cf0", strip: "#c56cf0" }
-};
-/* Auto von hinten, 80 x 62, steht auf Zeile 58. turn -3 … 3 = Nase nach links … rechts (3 = Drift) */
-ACA_MODELS.car = function (m, turn) {
-  var W = 80, H = 62, c = document.createElement("canvas"), x, d = Math.round((turn || 0) * 5), B = 58, X = 40, C = m.c, sh = m.sh; c.width = W; c.height = H; x = c.getContext("2d");
-  function r(col, a, b, w, h) { x.fillStyle = col; x.fillRect(Math.round(a), Math.round(b), Math.round(w), Math.round(h)); }
-  function trap(col, cx, y0, y1, h0, h1) { for (var y = y0; y < y1; y++) { var q = Math.round(h0 + (h1 - h0) * (y - y0) / Math.max(1, y1 - y0 - 1)); r(col, Math.round(cx) - q, y, q * 2, 1); } }
-  var hw = sh === "kugel" ? 18 : sh === "bus" || sh === "laster" ? 21 : sh === "gelaende" ? 21 : 24, top = { keil: 24, kugel: 26, bus: 28, gelaende: 25, schwebe: 23, laster: 20 }[sh], roof = { keil: 39, kugel: 40, bus: 46, gelaende: 40, schwebe: 38, laster: 52 }[sh], hov = sh === "schwebe" ? 5 : 0, tw = sh === "bus" ? 19 : sh === "laster" ? 22 : sh === "gelaende" ? 16 : sh === "kugel" ? 11 : 12, n = Math.abs(d), s = d < 0 ? -1 : 1, i;
-  /* Räder vorn (nur beim Einlenken zu sehen), hinten */
-  if (!hov) { r("#14132a", X - hw - 1, B - 13, 9, 13); r("#14132a", X + hw - 8, B - 13, 9, 13); r("#454b63", X - hw + 1, B - 8, 2, 4); r("#454b63", X + hw - 3, B - 8, 2, 4); }
-  else { r("#29adff", X - hw + 4, B - 4, 12, 2); r("#29adff", X + hw - 16, B - 4, 12, 2); r("#fff", X - hw + 7, B - 4, 6, 1); r("#fff", X + hw - 13, B - 4, 6, 1); }
-  /* Seite */
-  for (i = n; i > 0; i--) { r(i > n - 2 ? C[0] : C[2], X - hw + s * i, B - top - (i >> 2) + 1 - hov, hw * 2, top - 5); trap(i === Math.round(n * .6) || i === n ? C[2] : "#1d2b53", X + s * i * .7, B - roof - hov, B - top + 1, tw, Math.min(hw - 3, tw + 7)); }
-  if (n && !hov) { i = X + s * (hw + n * .62) - 3; if (n < 9) i = X + s * (hw + 3) - 3; r("#0b0b1e", i - 1, B - 15 - (n >> 3), 8, 14); r("#14132a", i, B - 13 - (n >> 3), 6, 12); r("#8a90ab", i + 2, B - 9 - (n >> 3), 2, 4); }
-  /* Kabine */
-  trap(m.top || C[0], X, B - roof - hov, B - top + 1 - hov, tw, sh === "bus" || sh === "laster" ? hw : Math.min(hw - 2, tw + 8)); r(m.top ? "#ffffff" : C[1], X - tw, B - roof - hov, tw * 2, 1);
-  if (sh !== "laster") { trap("#16224a", X, B - roof + 3 - hov, B - top - 1 - hov, tw - 2, Math.min(hw - 5, tw + 4)); trap("#3d6ab0", X - 2, B - roof + 3 - hov, B - roof + 6 - hov, tw - 6, tw - 5); r("#8fd4ff", X - tw + 4, B - roof + 4 - hov, 5, 1); }
-  /* Heck */
-  r(C[0], X - hw, B - top - hov, hw * 2, top - 4); r(C[1], X - hw + 1, B - top - hov, hw * 2 - 2, 2); r(C[2], X - hw, B - 10 - hov, hw * 2, 5); if (sh === "kugel") { r(C[0], X - hw - 2, B - top + 6, hw * 2 + 4, 10); r(C[2], X - hw - 2, B - 10, hw * 2 + 4, 2); }
-  if (sh === "laster") { r(C[0], X - hw, B - roof, hw * 2, roof - 10); r(C[1], X - hw, B - roof, hw * 2, 2); r(C[2], X - 1, B - roof + 3, 1, roof - 16); r(C[2], X - hw + 3, B - roof + 4, 1, roof - 18); r(C[2], X + hw - 4, B - roof + 4, 1, roof - 18); r("#c2c3c7", X - 4, B - 26, 2, 6); r("#c2c3c7", X + 2, B - 26, 2, 6); if (m.strip) r(m.strip, X - hw, B - roof + 9, hw * 2, 6); }
-  else if (m.strip) r(m.strip, X - hw, B - top + 3 - hov, hw * 2, 1);
-  var ly = B - top + (sh === "laster" ? 6 : 5) - hov; if (sh === "laster") ly = B - 16;
-  if (sh === "keil" || sh === "schwebe") { r("#1a1030", X - hw + 2, ly, hw * 2 - 4, 6); r("#ff004d", X - hw + 3, ly + 1, hw - 9, 4); r("#ff004d", X + 6, ly + 1, hw - 9, 4); r("#ff9ab0", X - hw + 4, ly + 2, hw - 12, 1); r("#ff9ab0", X + 7, ly + 2, hw - 12, 1); }
-  else { r("#ff004d", X - hw + 2, ly, 6, 6); r("#ff004d", X + hw - 8, ly, 6, 6); r("#ffb0b8", X - hw + 3, ly + 1, 3, 2); r("#ffb0b8", X + hw - 7, ly + 1, 3, 2); }
-  r("#fff1e8", X - 5, B - 13 - hov, 10, 4); r("#5f574f", X - 3, B - 11 - hov, 6, 1); r("#2b2a4b", X - hw + 1, B - 7 - hov, hw * 2 - 2, 3); if (!hov) { r("#8a90ab", X - 14, B - 5, 4, 2); r("#8a90ab", X + 10, B - 5, 4, 2); }
-  if (m.wing) { r(C[2], X - 16, B - top - 3 - hov, 3, 4); r(C[2], X + 13, B - top - 3 - hov, 3, 4); r(m.wing, X - hw - 1, B - top - 5 - hov, hw * 2 + 2, 3); r("#ffffff", X - hw, B - top - 5 - hov, hw * 2, 1); }
-  if (m.blue) { r("#29adff", X - 9, B - roof - 4, 8, 4); r("#ff004d", X + 1, B - roof - 4, 8, 4); r("#d8f0ff", X - 8, B - roof - 4, 3, 1); r("#ffd0d8", X + 2, B - roof - 4, 3, 1); }
-  if (m.lamps) { for (i = -2; i < 3; i++) if (i) r("#ffec27", X + i * 6 - 2, B - roof - 4, 4, 3); r("#454b63", X - 14, B - roof - 1, 28, 1); r("#14132a", X - 5, B - top + 1, 11, 9); r("#5f574f", X - 2, B - top + 4, 5, 3); }
-  if (m.board) { r("#7dffb0", X - 14, B - roof - 4, 28, 3); r("#fff1e8", X - 14, B - roof - 3, 28, 1); r("#5f574f", X - 9, B - roof - 1, 2, 1); r("#5f574f", X + 7, B - roof - 1, 2, 1); }
-  /* dunkle Kontur */
-  var o = document.createElement("canvas"); o.width = W; o.height = H; var y = o.getContext("2d"); [[-1, 0], [1, 0], [0, -1], [0, 1]].forEach(function (e) { y.drawImage(c, e[0], e[1]); }); y.globalCompositeOperation = "source-in"; y.fillStyle = "#0b0b1e"; y.fillRect(0, 0, W, H); y.globalCompositeOperation = "source-over"; y.drawImage(c, 0, 0); return o;
-};

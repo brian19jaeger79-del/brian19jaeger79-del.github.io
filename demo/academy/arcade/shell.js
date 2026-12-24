@@ -2,7 +2,7 @@
    ArcadeGame({ id, title, how, reset(), step(dt), draw(ctx,w,h), down(), up(), song: [Töne], tempo })
    Für die Pixel-Spiele (pixel.js) zusätzlich: FX {name: f(t,tone,noise)}, beat(n,zeit,schritt,tone,noise) statt song,
    after(dt) läuft nach dem Rundenende weiter (Explosionen), endTitle() = eigene Überschrift, endDelay in ms,
-   endInfo() = zusätzlicher HTML-Text im Fenster am Rundenende.
+   recName = Wort statt „Dein Rekord“ im Startfenster, endInfo() = zusätzlicher HTML-Text im Fenster am Rundenende.
    fit: true = Auflösung begrenzen und bei Ruckeln automatisch senken (für gemalte Spiele mit großen Bildern).
    Rückgabe: { over(), pop(t), fx(name), get playing } – Zeichenfläche ist immer 600 Einheiten hoch (hochkant: 600 breit). */
 window.ArcadeGame = function (G) {
@@ -52,7 +52,7 @@ window.ArcadeGame = function (G) {
     var ac = A.access(G.id), rt = A.game(G.id).rent, du = A.dust();
     if (ac === "rent") { show("<h1>" + G.title + "</h1><p>Deinen Gratis-Tag hattest du schon. Für <b>" + rt + " Lumina</b> leihst du dir das Spiel für den ganzen heutigen Tag.</p><p>Du hast gerade <b>" + du + " ✨</b></p>" + (du >= rt ? '<button class="go" type="button" id="go">Für heute leihen · ' + rt + " ✨</button>" : "<p><b>Dir fehlen noch " + (rt - du) + " ✨.</b> Eine kleine Übung reicht dafür meistens schon.</p><a class=\"go\" href=\"" + A.BASE + '/academy/#grammatik" data-warp-title="Lerngalaxie Academy">Zu den Übungen</a>') + back);
       if ($("go")) $("go").onclick = function () { if (A.rent(G.id)) start(); else menu(); }; return; }
-    var b = A.state().hs[G.id]; show("<h1>" + G.title + "</h1><p>" + G.how + "</p>" + (b ? "<p><b>Dein Rekord: " + b + "</b></p>" : "") + (ac === "test" ? "<p>🎁 <b>Heute gratis zum Testen.</b> Ab morgen kostet ein Spieltag " + rt + " ✨.</p>" : "") + minutes() + '<button class="go" type="button" id="go">Los geht’s</button>' + back); $("go").onclick = start; }
+    var b = A.state().hs[G.id]; show("<h1>" + G.title + "</h1><p>" + G.how + "</p>" + (b ? "<p><b>" + (G.recName || "Dein Rekord") + ": " + b + "</b></p>" : "") + (ac === "test" ? "<p>🎁 <b>Heute gratis zum Testen.</b> Ab morgen kostet ein Spieltag " + rt + " ✨.</p>" : "") + minutes() + '<button class="go" type="button" id="go">Los geht’s</button>' + back); $("go").onclick = start; }
   function start() { if (A.playLeft() <= 0) return spent(); if (!A.begin(G.id)) return menu(); audio(); score = 0; ni = 0; G.reset(W, H); $("ov").hidden = true; mode = "play"; startedAt = Date.now(); if (D.activeElement) D.activeElement.blur(); }
   function pause() { if (mode !== "play") return; mode = "pause"; keep(); G.up && G.up(); show('<h1>Pause</h1><p>Durchatmen. Es geht genau hier weiter.</p><button class="go" type="button" id="go">Weiter</button>' + back); $("go").onclick = function () { audio(); $("ov").hidden = true; mode = "play"; }; }
   $("ps").onclick = pause;
@@ -64,7 +64,7 @@ window.ArcadeGame = function (G) {
   /* Bestenliste: eigener Platz oder (einmal) die Frage, ob man mitmachen möchte */
   function place(el, p) { p.then(function (r) { if (!r || !r.k) { el.remove(); return; } el.innerHTML = "🏆 Diese Woche: <b>Platz " + r.k.r + "</b> in deiner Klasse" + (r.a ? ", <b>Platz " + r.a.r + "</b> in allen Klassen" : "") + '<br><a href="' + A.BASE + '/academy/#bestenliste" data-warp-title="Bestenliste" data-warp-ico="🏆">Zur Bestenliste</a>'; }).catch(function () { el.textContent = "Keine Verbindung zur Bestenliste. Deine Punkte werden später nachgetragen."; }); }
   function board(n, sent) {
-    if (!A.hsOn() || !(n > 0)) return; var ask = A.hsAsk(); if (!ask && A.state().hp !== 1) return;
+    if (!A.hsOn() || !(n > 0) || A.game(G.id).nohs) return; var ask = A.hsAsk(); if (!ask && A.state().hp !== 1) return;
     var el = D.createElement("div"); el.className = "hsr"; el.setAttribute("role", "status"); $("bx").querySelector(".nums").insertAdjacentElement("afterend", el);
     if (!ask) { el.textContent = "Dein Platz in der Bestenliste …"; return place(el, sent); }
     el.innerHTML = "<b>Möchtest du in die Bestenliste?</b><br>Dann sehen alle Klassen deinen Vornamen, deine Klasse und deine Rekorde.<div><button type=\"button\" class=\"y\">Ja, mitmachen</button><button type=\"button\">Nein, danke</button></div>";

@@ -15,7 +15,7 @@ window.ACA_HS = (function () {
   function row(x) { return '<li class="' + (x.me ? "me" : "") + (x.r < 4 ? " r" + x.r : "") + '"><b class="hr">' + (x.r < 4 ? '<span aria-hidden="true">' + ["🥇", "🥈", "🥉"][x.r - 1] + '</span><span class="vh">' + x.r + ".</span>" : x.r + ".") + '</b><span class="hn">' + esc(x.n) + (x.me ? " <small>(du)</small>" : "") + "</span>" + (scope === "a" && x.k ? '<span class="hk">' + esc(klasse(x.k)) + "</span>" : "") + '<b class="hp">' + num(x.s) + "</b></li>"; }
   function html() {
     load();
-    var L = list(), G = ARC.GAMES, hp = ARC.state().hp;
+    var L = list(), G = ARC.GAMES.filter(function (x) { return !x.nohs; }), hp = ARC.state().hp;
     if (!game && data) { var best = G.slice().sort(function (a, b) { return ((L[b.id] || {}).n || 0) - ((L[a.id] || {}).n || 0); })[0]; game = best.id; }
     var g = ARC.game(game) || G[0], q = L[g.id], own = q && q.me && !q.top.some(function (x) { return x.me; }) ? q.me : null, name = ARC.hsName();
     var join = ARC.teacher ? "" : hp === 1 ? '<div class="hjoin on"><span>Du machst mit als <b>' + esc(name) + '</b>.</span><button type="button" class="sb" data-hs="out">Nicht mehr mitmachen</button></div>'
