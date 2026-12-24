@@ -11,13 +11,14 @@
   function mark() { try { localStorage.setItem("aca-tour", VERSION); } catch (e) {} }
   function pics(list, cls) { return '<div class="tp ' + (cls || "") + '" aria-hidden="true">' + list.map(function (s) { return '<img src="' + ART + s + '.webp" alt="">'; }).join("") + "</div>"; }
 
-  /* o: returning (kennt die Academy schon), klasse, tasks (Reiter „Aufgaben“ da), station(cat) = Lumina Station zeigen, end() = Seite wie vorher */
+  /* o: returning (kennt die Academy schon), klasse, tasks (Reiter „Aufgaben“ da), files (Reiter „Arbeitsblätter“ da), station(cat) = Lumina Station zeigen, end() = Seite wie vorher */
   function steps(o) {
     var r = ARC.GAMES.map(function (g) { return g.rent; }), lo = Math.min.apply(0, r), hi = Math.max.apply(0, r), d = ARC.teacher ? 0 : ARC.dust(), lim = ARC.playLeft() !== Infinity;
     return [
       { h: o.returning ? "Hier hat sich einiges getan!" : "Willkommen in der Academy!", img: pics(["motion/astronaut"], "hero"),
         t: o.returning ? "Seit deinem letzten Besuch ist viel Neues dazugekommen. Sollen wir es dir kurz zeigen? Es dauert nur eine Minute." : "Sollen wir dir kurz zeigen, was du hier alles machen kannst? Es dauert nur eine Minute.", first: 1 },
       { at: "#tabs", h: "Deine Missionen", t: (o.tasks ? "Unter <b>Aufgaben</b> steht, was deine Lehrkraft euch aufgegeben hat. Die Zahl zeigt, wie viel noch offen ist. In den anderen Reitern" : "In diesen Reitern") + " findest du alles zum Üben. Tipp auf einen Reiter und such dir eine Mission aus." },
+      o.files && { at: "#tab-files", h: "Deine Arbeitsblätter", t: "Hier findest du alle <b>Arbeitsblätter</b>, die deine Lehrkraft für euch hochlädt, sortiert in Ordnern. Was früher bei <b>Microsoft Teams</b> lag, kommt jetzt hierher. Öffne einen Ordner und tipp auf „Herunterladen“. Was frisch dazugekommen ist, erkennst du an „Neu“." },
       { at: "#dustBtn", h: "Neu: Lumina ✨", t: "Fürs Lernen bekommst du <b>Lumina</b>. Hier oben siehst du, wie viele du hast." + (d > 0 ? " Du hast schon <b>" + d + "</b> gesammelt!" : ""),
         x: '<ul class="tl"><li><span>Escape Room geschafft</span><b>100 ✨</b></li><li><span>Schreibauftrag abgegeben</span><b>60 ✨</b></li><li><span>Vokabeltest bestanden</span><b>10–20 ✨</b></li><li><span>10 Grammatiksätze richtig</span><b>5–10 ✨</b></li></ul>' },
       { go: "o", at: ".scs", h: "Die Lumina Station", img: pics(["shop/o-gaming-s", "shop/o-doener-s", "shop/o-dino-s", "shop/o-ritter-s"]), t: "Hier tauschst du deine Lumina ein: <b>Outfits</b> für den Astronauten, neue <b>Welten</b> für den Hintergrund und <b>Titel</b> für deinen Namen. Du kannst alles vorher anprobieren. Was du holst, gehört dir für immer." },
@@ -31,7 +32,7 @@
 
   function start(o) {
     if (dlg) return;
-    var list = steps(o).filter(function (s) { return !s.go && !s.at || s.at !== ".arcc" || !ARC.teacher; }), i = 0, raf = 0, last = "";
+    var list = steps(o).filter(Boolean).filter(function (s) { return !s.go && !s.at || s.at !== ".arcc" || !ARC.teacher; }), i = 0, raf = 0, last = "";
     var sfx = function (n) { try { LW.sfx[n](); } catch (e) {} };
     dlg = D.createElement("dialog"); dlg.id = "tour"; dlg.setAttribute("aria-labelledby", "tourH");
     dlg.innerHTML = '<div class="spot"></div><div class="tc"><div class="tb" aria-live="polite"></div><div class="tf"></div></div>'; D.body.appendChild(dlg);

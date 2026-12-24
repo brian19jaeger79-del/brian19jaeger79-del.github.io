@@ -106,7 +106,7 @@
 <script src="/demo/academy/arcade/ships.js?v=1"></script>
 <script src="/demo/academy/arcade/modelle.js?v=1"></script>
 <script src="/demo/academy/arcade/shop.js?v=8"></script>
-<script src="/demo/academy/tour.js?v=1"></script>
+<script src="/demo/academy/tour.js?v=2"></script>
 <script>
 {
 /* Inhalt: missionen.js · Klassen-Freigaben: klassen.js */
@@ -584,7 +584,7 @@ if (location.hash === "#qr") showQR();
     if (!$("reg").hidden || !$("qr").hidden || document.querySelector("dialog[open]")) return;
     const was = { tab: S.tab, picked, cat: ACA_SHOP.cat() };
     closePops(); if (S.q) { S.q = ""; $("q").value = ""; $("qx").hidden = true; }
-    ACA_TOUR.start({ returning: known && !again, tasks: SECTIONS.some((s) => s.id === "write"),
+    ACA_TOUR.start({ returning: known && !again, tasks: SECTIONS.some((s) => s.id === "write"), files: SECTIONS.some((s) => s.id === "files"),
       station: (c) => { picked = true; S.tab = "arcade"; ACA_SHOP.show(c); draw(); },
       end: () => { ACA_SHOP.show(was.cat); picked = was.picked; S.tab = SECTIONS.some((s) => s.id === was.tab) ? was.tab : SECTIONS[0].id; startTab(); draw(); } });
   };
