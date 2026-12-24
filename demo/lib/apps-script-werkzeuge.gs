@@ -28,6 +28,7 @@
 
 var MODEL = "claude-sonnet-5-5";       // gutes Feedback + gute Handschrift-Erkennung
 var MAX_IMAGES = 4;
+var MAX_IMAGE_CHARS = 7000000;         // pro Bild, entspricht ca. 5 MB
 var KEEP_DAYS = 120;                   // ältere Sitzungen werden automatisch gelöscht
 
 function doGet() { return out_({ ok: true, service: "lernwelt-werkzeuge" }); }
@@ -294,6 +295,7 @@ function tidy_() {
 
 /* ---------------- Claude ---------------- */
 function claude_(system, content, maxTokens, tools) {
+  aiBudget_();   // jede KI-Anfrage zählt fürs Tageslimit (Kostenbremse)
   var key = PropertiesService.getScriptProperties().getProperty("ANTHROPIC_API_KEY");
   if (!key) throw new Error("ANTHROPIC_API_KEY fehlt in den Script-Eigenschaften");
   var body = { model: MODEL, max_tokens: maxTokens || 3000, system: system, messages: [{ role: "user", content: content }] };
@@ -414,7 +416,6 @@ function aiRelay_(b) {
   var tools = b.web ? [{ type: "web_search_20250305", name: "web_search", max_uses: Math.max(1, Math.min(6, Number(b.web) || 4)) }] : null;
   if (qSess) taken = quotaTake_(qSess, String(ctx.quota || ctx.prompt || (ctx.check ? "check" : "ai")).slice(0, 40));
   try {
-    aiBudget_();
     if (b.json) return { ok: true, json: jsonAI_(system, blocks, max, tools) };
     return { ok: true, text: claude_(system, blocks, max, tools) };
   } catch (err) { quotaGive_(taken); throw err; }
@@ -422,6 +423,7 @@ function aiRelay_(b) {
 
 function images_(list) {
   return (list || []).slice(0, MAX_IMAGES).map(function (d) {
+    if (String(d).length > MAX_IMAGE_CHARS) throw new Error("Ein Bild ist zu groß (max. ca. 5 MB).");
     var m = String(d).match(/^data:(image\/[a-z]+);base64,(.+)$/);
     if (!m) throw new Error("Bildformat nicht erkannt");
     return { type: "image", source: { type: "base64", media_type: m[1], data: m[2] } };
@@ -630,7 +632,7 @@ function listenExam_(b) {
     '{"type":"gap","heading":"Fill in the missing words.","instruction":"Use the exact words or figures from the recording","points":2,"text":"... ___ ... ___ ...","answers":["...","..."],"key":"...; ...","tp":"..."},' +
     '{"type":"notes","heading":"Complete the notes.","instruction":"...","points":3,"rows":[{"label":"...","answer":"..."}],"key":"...","tp":"..."}],' +
     '"marking":"...","total":' + total + "}";
-  var j = jsonAI_(sys, [{ type: "text", text: "TITLE / TOPIC: " + String(b.title || "") + "\nTRANSCRIPT:\n" + text }], 7000);
+  var j = jsonAI_(sys, [{ type: "text", text: "TITLE / TOPIC: " + String(b.title || "").slice(0, 300) + "\nTRANSCRIPT:\n" + text }], 7000);
   var items = (j.items || []).slice(0, 20), sum = 0;
   items.forEach(function (it) { it.points = Math.max(0, Math.round(Number(it.points) || 0)); sum += it.points; });
   return { ok: true, exam: true, title: j.title || "", before: j.before || "", items: items, marking: j.marking || "", total: sum || total };
@@ -654,7 +656,7 @@ function listenTasks_(b) {
     '{"q":"...","options":["...","...","..."],"answer":0}]},{"type":"tf|tfng","items":[{"s":"statement","answer":"T|F|NG","why":"short evidence"}]},' +
     '{"type":"gap","items":[{"text":"... ___ ...","answer":"..."}]},{"type":"match","items":[{"left":"...","right":"..."}]},' +
     '{"type":"short","items":[{"q":"...","answer":"...","points":1}]},{"type":"notes","items":[{"label":"...","answer":"..."}]}],"post":"...","total":' + total + "}";
-  var j = jsonAI_(sys, [{ type: "text", text: "TITLE: " + String(b.title || "") + "\nTRANSCRIPT:\n" + text }], 5000);
+  var j = jsonAI_(sys, [{ type: "text", text: "TITLE: " + String(b.title || "").slice(0, 300) + "\nTRANSCRIPT:\n" + text }], 5000);
   return { ok: true, pre: j.pre || "", vocab: j.vocab || [], tasks: j.tasks || [], post: j.post || "", total: total };
 }
 function audioFind_(b) {
@@ -670,12 +672,25 @@ function audioFind_(b) {
   var j = json_(txt);
   return { ok: true, results: (j.results || []).slice(0, 8) };
 }
+/* Tageslimit für MP3-Dateien: Script-Eigenschaft TTS_DAILY_LIMIT (Standard 60 pro Tag) */
+function ttsBudget_() {
+  var props = PropertiesService.getScriptProperties(), limit = Number(props.getProperty("TTS_DAILY_LIMIT")) || 60;
+  var day = Utilities.formatDate(new Date(), "Europe/Berlin", "yyyyMMdd"), key = "TTS_COUNT_" + day;
+  var lock = LockService.getScriptLock(); lock.waitLock(10000);
+  try {
+    var n = Number(props.getProperty(key)) || 0;
+    if (n >= limit) throw new Error("Tageslimit für MP3-Dateien erreicht (" + limit + "). Morgen geht es weiter.");
+    props.setProperty(key, String(n + 1));
+    if (n === 0) props.getKeys().forEach(function (k) { if (/^TTS_COUNT_/.test(k) && k !== key) props.deleteProperty(k); });
+  } finally { lock.releaseLock(); }
+}
 function tts_(b) {
   var key = PropertiesService.getScriptProperties().getProperty("GOOGLE_TTS_KEY");
   if (!key) return { ok: false, error: "notts" };
   var script = (b.script || []).slice(0, 80), voices = b.voices || {}, rate = Math.max(0.6, Math.min(1.3, Number(b.rate) || 1));
   var chars = script.reduce(function (n, t) { return n + String(t.text || "").length; }, 0);
   if (chars > 15000) return { ok: false, error: "Der Hörtext ist zu lang für eine MP3 (max. ca. 15 000 Zeichen)." };
+  ttsBudget_();   // eigenes Tageslimit für MP3-Dateien (Kostenbremse)
   var esc = function (t) { return String(t).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;"); };
   var reqs = script.map(function (t) {
     var v = String(voices[t.speaker] || "en-GB-Neural2-A"), lang = v.slice(0, 5);

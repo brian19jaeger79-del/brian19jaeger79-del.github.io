@@ -48,6 +48,22 @@
   function ownKeys() { return OWN.concat(keys("aca-tr-"), keys("aca-draft-")).filter(function (k, i, a) { return a.indexOf(k) === i; }); }
   function wipeOwn() { ownKeys().forEach(function (k) { put(k, null); }); }
 
+  /* Schul-iPad, neue Anmeldung: auch Namen aus anderen Werkzeugen und alte Escape-Room-Spielstände (mit Teamnamen) entfernen.
+     Bewusst nur hier und nicht in expire(): Ein laufendes Spiel (Start vor weniger als 3 Stunden, nicht beendet) bleibt nach einer Pause erhalten. */
+  var ROOMS = ["doenerHeist.v1", "doenerHeist2.v1", "doenerHeist3.v1", "doenerHeist4.v1", "doenerHeist5.v1", "doenerHeist6.v1", "slayDragon.v1", "xmasCarol.v1",
+    "circleProtocol.v1", "doomLoop.v1", "labLockdown.v1", "wyim.v1", "verona-escape-v3"];
+  function wipeTraces() {
+    var now = Date.now();
+    ROOMS.forEach(function (k) {
+      var s = jget(k, null); if (!s) return;
+      var start = +s.startedAt || 0, end = +s.finishedAt || 0;
+      if (end ? now - end > 30 * 60000 : now - start > 3 * 3600000) put(k, null);
+    });
+    put("ssl-name", null); put("ssl-last", null); /* Short Story Lab: Name und Code; die Arbeit selbst kommt mit Code + Name zurück */
+    var v = jget("vd-st", null); if (v && (v.n1 || v.n2)) { v.n1 = ""; v.n2 = ""; jset("vd-st", v); } /* Word Fighters: nur die Namen */
+    if (!jget("vd-tour-join2", null)) put("vd-tour-names", null); /* laufendes Turnier nicht stören */
+  }
+
   /* Schul-iPad: nach langer Pause alles Persönliche löschen (gibt true zurück, wenn gelöscht wurde) */
   function expire() {
     var m = me(); if (!m || !m.s) return false;
@@ -71,7 +87,7 @@
     if (old) { if (window.ARC) { ARC.collect(); ARC.push(true); } send(); if (old.s) wipeOwn(); else stash(old.id); }
     if (school) {
       /* Schul-iPad: immer frisch starten, keine Spuren der vorherigen Person */
-      wipeOwn(); m = { id: "s-" + uuid(), n: name, k: k, s: 1, a: Date.now() };
+      wipeOwn(); wipeTraces(); m = { id: "s-" + uuid(), n: name, k: k, s: 1, a: Date.now() };
     } else {
       var people = jget("aca-people", {}), known = people[k + "|" + norm(name)];
       m = { id: known || uuid(), n: name, k: k };
