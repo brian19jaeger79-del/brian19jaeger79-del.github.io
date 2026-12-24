@@ -1,7 +1,8 @@
 /* Lerngalaxie Academy – Pixel-Technik der Arcade-Spiele (80er/90er-Look), sitzt auf shell.js.
    PX.game({ id, title, how, chips, tempo, tune, min:[b,h], buttons:[…], reset(), step(dt), draw(c,w,h,mode), tap(x,y), key(name) })
    Gezeichnet wird auf eine kleine Leinwand (kurze Seite rund 240 Pixel), die ganzzahlig vergrößert wird.
-   step läuft immer mit 1/120 s. PX.on.<taste> = gedrückt (left, right, up, fire – Tastatur und Touch-Tasten gleich). */
+   step läuft immer mit 1/120 s. PX.on.<taste> = gedrückt (left, right, up, fire – Tastatur und Touch-Tasten gleich).
+   Optional je Spiel: keys {Tastencode: name}, icons {name: Pixelbild} und fx {name: f(t,tone,noise)} ergänzen die eingebauten. */
 window.PX = (function () {
   "use strict";
   var P = {}, V = P.V = { w: 400, h: 240, s: 4, r: 1, top: 16 }, D = document, T = 0;
@@ -101,18 +102,18 @@ window.PX = (function () {
     cv.addEventListener("pointerdown", function (e) { if (e.pointerType !== "mouse" && !touch) { touch = true; layout(); } if (inst.mode !== "play") return; var p = hold(e, true); if (p) { if (G.tapKey) { ptr[e.pointerId] = G.tapKey; press(G.tapKey); } if (G.tap) G.tap(p[0], p[1], e.pointerId, e.pointerType, e.button); } });
     addEventListener("pointermove", function (e) { if (e.pointerId in ptr && !G.tapKey) hold(e, false); if (G.hover) { var p = where(e); G.hover(p[0], p[1], e.pointerId, e.pointerType); } });
     ["pointerup", "pointercancel"].forEach(function (n) { addEventListener(n, function (e) { var w = ptr[e.pointerId]; delete ptr[e.pointerId]; if (w && !Object.keys(ptr).some(function (k) { return ptr[k] === w; })) { on[w] = false; if (G.keyUp && inst.mode === "play") G.keyUp(w); } }); });
-    addEventListener("keydown", function (e) { var k = KEYS[e.code]; if (inst.mode !== "play") return; if (k) { e.preventDefault(); if (!e.repeat) press(G.allKeys || k); } else if (G.char && !e.repeat) G.char(e.key); });
-    addEventListener("keyup", function (e) { var k = KEYS[e.code]; if (k) { k = G.allKeys || k; on[k] = false; if (G.keyUp && inst.mode === "play") G.keyUp(k); } });
+    addEventListener("keydown", function (e) { var k = (G.keys || KEYS)[e.code] || KEYS[e.code]; if (inst.mode !== "play") return; if (k) { e.preventDefault(); if (!e.repeat) press(G.allKeys || k); } else if (G.char && !e.repeat) G.char(e.key); });
+    addEventListener("keyup", function (e) { var k = (G.keys || KEYS)[e.code] || KEYS[e.code]; if (k) { k = G.allKeys || k; on[k] = false; if (G.keyUp && inst.mode === "play") G.keyUp(k); } });
     addEventListener("blur", drop);
   }
   function drop() { Object.keys(on).forEach(function (k) { on[k] = false; }); ptr = {}; }
 
   /* ---------- Spiel starten ---------- */
-  P.game = function (cfg) { G = cfg; var buf = mk(8, 8), b = buf.getContext("2d"), acc = 0, key = "", min = cfg.min || [220, 220], css = D.createElement("div"); css.className = "crt"; D.body.appendChild(css);
+  P.game = function (cfg) { G = cfg; Object.keys(cfg.icons || {}).forEach(function (n) { ICON[n] = P.spr(cfg.icons[n]); }); var buf = mk(8, 8), b = buf.getContext("2d"), acc = 0, key = "", min = cfg.min || [220, 220], css = D.createElement("div"); css.className = "crt"; D.body.appendChild(css);
     function fit(x) { var w = x.canvas.width, h = x.canvas.height, k = w + "x" + h + touch; if (k === key) return; key = k; V.r = w / innerWidth; V.s = Math.max(1, Math.floor(Math.min(w / min[0], h / min[1]))); V.w = Math.ceil(w / V.s); V.h = Math.ceil(h / V.s); V.top = Math.ceil(66 * V.r / V.s); buf.width = V.w; buf.height = V.h; b.imageSmoothingEnabled = false; css.style.setProperty("--px", V.s / V.r + "px"); layout(); if (cfg.size) cfg.size(V.w, V.h); }
     function run(dt, f) { T += dt; if (freeze > 0) { freeze -= dt; return; } acc += dt; while (acc >= 1 / 120) { acc -= 1 / 120; if (f) f(1 / 120); parts(1 / 120); } }
     var pre = D.createElement("canvas"); pre.width = innerWidth * Math.min(2, devicePixelRatio || 1); pre.height = innerHeight * Math.min(2, devicePixelRatio || 1); fit({ canvas: pre });
-    inst = window.ArcadeGame({ id: cfg.id, title: cfg.title, how: cfg.how, chips: cfg.chips, tempo: cfg.tempo, FX: FX, beat: beat(cfg.tune), endDelay: cfg.endDelay || 1300, endTitle: cfg.endTitle,
+    inst = window.ArcadeGame({ id: cfg.id, title: cfg.title, how: cfg.how, chips: cfg.chips, tempo: cfg.tempo, FX: Object.assign({}, FX, cfg.fx), beat: beat(cfg.tune), endDelay: cfg.endDelay || 1300, endTitle: cfg.endTitle,
       reset: function () { P.clear(); drop(); acc = 0; cfg.reset(); }, step: function (dt) { run(dt, function (h) { if (!inst || inst.mode === "play") cfg.step(h); }); }, after: function (dt) { run(dt, cfg.after); }, down: function () {}, up: function () {},
       draw: function (x, w, h, mode) { fit(x); if (mode !== "play") drop0(mode); b.setTransform(1, 0, 0, 1, 0, 0); b.globalAlpha = 1; cfg.draw(b, V.w, V.h, mode); if (mode === "play") btns(b);
         var sx = shake > .3 ? Math.round((Math.random() - .5) * shake * 1.6) : 0, sy = shake > .3 ? Math.round((Math.random() - .5) * shake * 1.6) : 0; x.setTransform(1, 0, 0, 1, 0, 0); x.imageSmoothingEnabled = false; if (sx || sy) x.drawImage(buf, 0, 0, V.w * V.s, V.h * V.s); x.drawImage(buf, sx * V.s, sy * V.s, V.w * V.s, V.h * V.s); } });

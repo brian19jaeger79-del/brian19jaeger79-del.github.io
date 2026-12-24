@@ -44,6 +44,7 @@
     { id: "traktorstrahl", icon: "🧲", title: "Traktorstrahl", info: "Schwing dich am Strahl von Asteroid zu Asteroid. Beim Loslassen feuern deine Raketen auf Minen und Drohnen.", rent: 6, ready: true },
     { id: "station-schabernack", icon: "🛸", title: "Station Schabernack", info: "Zwölf Räume, zwölf Gemeinheiten: Böden verschwinden, Türen laufen weg. Schaffst du es bis zum Bordcomputer?", rent: 8, ready: true },
     { id: "imbiss", icon: "🍜", title: "Imbiss am Ende der Milchstraße", info: "Koche für hungrige Aliens, verteidige das Dach gegen Asteroiden und baue deinen Imbiss aus.", rent: 10, ready: true },
+    { id: "neon-drift", icon: "🏎️", title: "Neon Drift", info: "Rennen im Stil der 80er: Überhol den Verkehr, drifte durch die Kurven und zünde den Turbo. Fünf Strecken von der Küste bis ins Weltall.", rent: 8, ready: true },
   ];
   /* Shop: Kürzel vor dem Punkt = Art (o Outfit, w Welt, s Raumschiff, t Titel). Kürzel nie ändern, sie stehen in den Spielständen. */
   var GOLD_DUST = 300;
@@ -54,13 +55,14 @@
     ["w.herbst", "Herbstwelt", 70], ["w.strand", "Strandplanet", 70], ["w.mondnacht", "Mondnacht", 75], ["w.kirsch", "Kirschblüten", 75], ["w.winter", "Winterdorf", 80], ["w.zucker", "Süßigkeitenwelt", 80],
     ["w.eisringe", "Eisringe", 85], ["w.dschungel", "Dschungelplanet", 85], ["w.neonstadt", "Neonstadt", 95], ["w.glut", "Glutwelt", 95], ["w.unterwasser", "Unterwasserwelt", 100], ["w.riss", "Weltenriss", 100], ["w.loch", "Schwarzes Loch", 100 /* , 0, 1 = kommt bald */], ["w.schlacht", "Sternenschlacht", 150],
     ["s.pfeil", "Roter Pfeil", 6], ["s.biene", "Brummer", 8], ["s.ufo", "Untertasse", 10], ["s.hai", "Sternenhai", 10], ["s.rakete", "Retro-Rakete", 12], ["s.pizza", "Pizzablitz", 15], ["s.gold", "Goldener Falke", 50, 1],
-    /* Modelle für die Spiele: k Kometen, r Rover, m Gleiter, b Avatare, i Imbiss, l Lichtspuren (Paper Garden) – gezeichnet in modelle.js bzw. kometenritt/art */
+    /* Modelle für die Spiele: k Kometen, r Rover, m Gleiter, b Avatare, i Imbiss, l Lichtspuren (Paper Garden), c Autos (Neon Drift) – gezeichnet in modelle.js bzw. kometenritt/art */
     ["k.rubin", "Rubin", 6], ["k.rosen", "Rosenquarz", 6], ["k.amethyst", "Amethyst", 8], ["k.smaragd", "Smaragd", 8], ["k.nacht", "Nachtkomet", 10], ["k.gold", "Goldstück", 15],
     ["r.taxi", "Mondtaxi", 6], ["r.kaefer", "Krabbelkäfer", 6], ["r.eis", "Eiswagen", 8], ["r.gurke", "Gurkenmobil", 10], ["r.feuerwehr", "Feuerwehr", 10], ["r.flitzer", "Roter Flitzer", 15],
     ["m.papier", "Papierflieger", 5], ["m.banane", "Fliegende Banane", 6], ["m.libelle", "Libelle", 8], ["m.wal", "Weltraumwal", 8], ["m.komet", "Feuerkugel", 10], ["m.drache", "Minidrache", 15],
     ["b.kuerbis", "Kürbiskopf", 6], ["b.pinguin", "Pinguin", 6], ["b.katze", "Bordkatze", 8], ["b.astro", "Astronaut", 8], ["b.ninja", "Ninja", 10], ["b.pirat", "Pirat", 10],
     ["i.ozean", "Ozeanbude", 5], ["i.minze", "Minzbude", 5], ["i.watte", "Zuckerwatte", 6], ["i.lava", "Lavagrill", 6], ["i.regenbogen", "Regenbogenbude", 10],
     ["l.rosen", "Rosenlicht", 5], ["l.mond", "Mondlicht", 5], ["l.farn", "Waldlicht", 6], ["l.glut", "Abendglut", 8], ["l.nacht", "Sternennacht", 10],
+    ["c.sonne", "Sonnenkeil", 6], ["c.kugel", "Knutschkugel", 6], ["c.bus", "Strandbus", 8], ["c.wueste", "Wüstenfuchs", 8], ["c.nacht", "Nachtfalke", 10], ["c.blaulicht", "Blaulicht", 10], ["c.schwebe", "Schwebeflitzer", 15],
     ["t.mond", "Mondsüchtig", 10], ["t.komet", "Komet auf Kurs", 10], ["t.atmo", "Außer Atmosphäre", 10], ["t.schwerelos", "Team Schwerelos", 10], ["t.snack", "Snack-Kommando", 10], ["t.wlan", "Sucht WLAN im All", 10],
     ["t.montag", "Montags im Schwarzen Loch", 10], ["t.vulkan", "Vokabel-Vulkan", 10], ["t.grammatik", "Grammatik-Rakete", 10], ["t.profi", "Past-Perfect-Profi", 10], ["t.turbo", "Turbo mit Schlafmodus", 10], ["t.galaktisch", "Galaktisch gut", 10], ["t.legende", "Legende der Galaxie", 150, 1]
   ].map(function (a) { return { id: a[0], kind: a[0].charAt(0), key: a[0].slice(2), title: a[1], cost: a[2], gold: !!a[3], soon: !!a[4] }; });
