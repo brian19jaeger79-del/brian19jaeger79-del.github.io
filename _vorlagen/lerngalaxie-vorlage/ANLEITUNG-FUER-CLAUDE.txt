@@ -115,6 +115,8 @@ Die Startseite (`/`) ist die volle Lehrkraft-Ansicht (Werkzeuge, Ideen-Board, Sc
 - Lehrkraft-Schutz: `lib/lw-gate.js` als ERSTES Script im `<head>` – `data-mode="all"` (ganze Seite nur Lehrkräfte, z. B. Startseite,
   Werkzeuge), `hash` (nur `#lehrer…` geschützt), `nocode` (Ideen-Board). Neue Lehrkraft-Werkzeuge bekommen `data-mode="all"`.
   Start-Passwort `lehrer`.
+- Auge zum Anzeigen der Eingabe: Jede Seite mit einem Passwortfeld bindet `<script src="/lib/pw-auge.js?v=1" defer></script>` ein
+  (`lw-gate.js` lädt es selbst).
 - **Passwort ändern oder vergessen** („Setz mein Lerngalaxie-Passwort neu“): Die Lehrkraft nennt dir im Chat das neue Passwort
   (das ist ihr eigenes Claude-Konto – das ist in Ordnung). Berechne
   `TOKEN = sha256hex("lw-gate:" + PASSWORT)` und `CHECK = sha256hex("lw-gate-check:" + TOKEN)` (z. B. mit Python), trage CHECK in
