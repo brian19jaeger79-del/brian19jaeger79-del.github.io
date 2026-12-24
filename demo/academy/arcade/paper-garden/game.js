@@ -26,8 +26,9 @@
   /* ---------- Runden ---------- */
   function reset(w, h) { W = w; H = h; objs = []; halves = []; bits = []; pops = []; trails = {}; lives = 5; chain = 0; round = 0; wind = 0; windTo = 0; windT = 4; grown = 0; flies = []; lastX = W / 2; learn = []; bag = {}; thornT = 9; shakeT = 0; hitN = 0; plant(); next(); }
   function next() { round++; task = TASKS[(round - 1) % TASKS.length]; queue = 8 + Math.min(7, round); intro = 3.4; wait = .2; clean = true; }
-  function lvl() { return Math.min(1, (round - 1) / 13); }
-  function flight() { return 5.6 - 2.1 * lvl(); }
+  /* Schwierigkeit: 0 in Runde 1, steigt je Runde gleichmäßig bis 1.2 in Runde 14. flight = Sekunden, die ein Wort in der Luft ist; Abstand der Wörter: wait in spawn() */
+  function lvl() { return Math.min(1.2, (round - 1) / 13 * 1.2); }
+  function flight() { return 5.2 - 1.95 * lvl(); }
   function plant() { garden = []; var n = clamp(Math.round(W / 42), 16, 30), i, s = 7; function r() { s = (s * 16807) % 2147483647; return s / 2147483647; }
     for (i = 0; i < n; i++) { var back = i % 3 === 0; garden.push({ x: ((i + .5 + (r() - .5) * .7) / n) * W, y: H - (back ? rowY() * .62 : rowY() * .2 * r()) + 6, h: (back ? 92 : 128) + r() * 46, im: "p" + Math.floor(r() * 8), g: 0, to: 0, o: r() * 6, f: r() < .5 }); }
     var ord = garden.slice().sort(function () { return r() - .5; }); ord.forEach(function (p, j) { p.n = j; }); garden.sort(function (a, b) { return a.y - b.y; }); }
@@ -47,7 +48,7 @@
     o.im = c; return o; }
   /* Start unten, Bogen nach oben, wieder hinunter */
   function launch(o, T) { var m = Math.min(W / 2, o.w / 2 + 4), x, i = 0, top = H * rnd(.3, .46), y0 = H + 90, h = y0 - top; do { x = rnd(m, W - m); } while (Math.abs(x - lastX) < Math.min(230, W * .32) && ++i < 20); lastX = x; o.m = m; o.x = x; o.y = y0; o.g = 8 * h / (T * T); o.vy = -4 * h / T; o.vx = clamp((W / 2 - x) * .05, -16, 16) + rnd(-10, 10); o.a = 0; o.o = rnd(0, 6); o.t = 0; objs.push(o); return o; }
-  function spawn() { queue--; launch(make(word()), flight() * (task.split ? 1 : .94)); wait = (task.split ? 2.5 : 1.9) - (task.split ? 1.15 : .95) * lvl(); if (round > 6 && Math.random() < .22) wait = .35; }
+  function spawn() { queue--; launch(make(word()), flight() * (task.split ? 1 : .94)); wait = (task.split ? 2.3 : 1.75) - (task.split ? 1.1 : .88) * lvl(); if (round > 6 && Math.random() < .22) wait = .35; }
   function thorn() { launch({ thorn: 1, im: null, v: "v" + Math.floor(Math.random() * 3), w: 130, h: 130, s: rnd(-1, 1) }, flight() * .92); }
 
   /* ---------- Ablauf ---------- */
