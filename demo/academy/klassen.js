@@ -6,7 +6,7 @@ window.ACA_KLASSEN = {
     name: "11a", stufe: "Beispiel · Klasse 11",
     missionen: [
       "/christmas-carol/", "/slay-the-dragon/", "/short-story-lab/", "/circle-protocol/",
-      "/abitur-lab/",
+      "/engineering-lab/",
       "/academy/textanalyse/", "/academy/cartoon/", "/operatoren-dojo/",
       "/academy/vokabeln/", "/vokabel-duell/",
     ],

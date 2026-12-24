@@ -247,6 +247,7 @@ footer{position:relative;margin-top:30px;min-height:250px;height:clamp(290px,25v
 <script defer src="/blue/blue-hour.js?v=3"></script>
 <script defer src="/welten/klang.js?v=2"></script>
 <script defer src="/welten/welten.js?v=2"></script>
+<script defer src="/demo/rundgang.js?v=1"></script>
 </head>
 <body>
 <p id="offline" role="alert" hidden>Der Demo-Modus konnte nicht geladen werden. Bitte lade die Seite erneut.</p>
@@ -283,7 +284,7 @@ footer{position:relative;margin-top:30px;min-height:250px;height:clamp(290px,25v
 </header>
 <main class="wrap">
 <nav aria-label="Bereiche"><div class="rail"><div id="tabs"></div></div></nav>
-<aside id="demoNote" aria-label="Hinweise zur Demo"><p><b>🧪 Demo zum Ausprobieren.</b> Klickt euch durch alle Räume. Teams, Punkte und geänderte Kacheln bleiben nur in eurem Browser, nichts landet bei echten Klassen. KI-Rückmeldungen sind Beispielantworten.</p><p class="keys"><span>Passwort für Lehrkräfte: <code>demo</code></span><span>Code zum Überspringen: <code>DEMO</code></span></p><details><summary>Tipp: Ranking live testen</summary>Öffnet die Ansicht für Lernende und die für Lehrkräfte im selben Browser in zwei Tabs. Dann seht ihr eure Testteams live im Ranking.</details></aside>
+<aside id="demoNote" aria-label="Hinweise zur Demo"><p><b>🧪 Demo zum Ausprobieren.</b> Klickt euch durch alle Räume. Teams, Punkte und geänderte Kacheln bleiben nur in eurem Browser, nichts landet bei echten Klassen. KI-Rückmeldungen sind Beispielantworten.</p><p class="keys"><span>Passwort für Lehrkräfte: <code>demo</code></span><span>Code zum Überspringen: <code>DEMO</code></span></p><button type="button" id="rundgangBtn">Rundgang starten</button><details><summary>Tipp: Ranking live testen</summary>Öffnet die Ansicht für Lernende und die für Lehrkräfte im selben Browser in zwei Tabs. Dann seht ihr eure Testteams live im Ranking.</details></aside>
 <section id="nfd" aria-labelledby="nfdH" hidden><div class="nfd-h"><h2 id="nfdH">Neu für dich</h2><span id="nfdSt" role="status"></span><button type="button" id="nfdAll" class="arr-btn" hidden>Alles gesehen</button><button type="button" id="nfdRe" class="arr-btn" aria-label="Jetzt nach Neuem schauen" title="Jetzt nachschauen">↻</button></div><div id="nfdL"></div></section>
 <div id="arrange" class="arrange"><button type="button" id="arrangeBtn" class="arr-btn">⇅ Reihenfolge ändern</button><span id="arrangeHelp" class="arr-help" hidden>Mit ◀ ▶ auf den Kacheln verschieben</span><button type="button" id="arrangeAlpha" class="arr-btn" hidden>Alphabetisch sortieren</button><button type="button" id="arrangeDone" class="arr-btn arr-done" hidden>Fertig</button></div>
 <dialog id="editor" aria-labelledby="edTitle"><form class="ed" onsubmit="return false">
@@ -304,7 +305,7 @@ footer{position:relative;margin-top:30px;min-height:250px;height:clamp(290px,25v
 <footer><div class="footrow"><span id="date"></span><button id="up">Zurück nach oben</button></div></footer>
 <canvas id="warp" hidden aria-hidden="true"></canvas>
 </div>
-<script src="/demo/academy/klassen.js?v=5"></script>
+<script src="/demo/academy/klassen.js?v=6"></script>
 <script src="/demo/lib/tools-config.js"></script>
 <script src="/demo/lib/lw-verbund.js?v=1"></script>
 <script>
@@ -357,7 +358,6 @@ const SECTIONS = [
     { icon: "🥙", title: "Grand Theft Döner 6: Smooth Operators", info: "Adjektive & Adverbien · Klasse 10 · 45 Minuten", href: "/demo/grand-theft-doener-6/" },
   ]},
   { id: "grammatik", title: "📚 Grammatikübungen", intro: "Übungsseiten zum selbstständigen Lernen und für Live-Quizze in der Klasse.", items: [
-    { icon: "📚", title: "Abitur Grammar Lab", info: "Grammatik-Übungen, Spickzettel & Live-Quiz · Oberstufe", href: "/abitur-lab/" },
     { icon: "⚙️", title: "Engineering Grammar Lab", info: "Alle Zeiten & Strukturen mit Technik-Themen · Spickzettel & Live-Quiz · Englisch GK Klasse 13 · Berufskolleg", href: "/demo/engineering-lab/" },
     { icon: "⏳", title: "Tense Trainer", info: "Zeitformen Klasse 5–10 · einzeln, im Vergleich und gemischt · Spickzettel & Live-Quiz · früher Tense Quest", href: "/demo/tense-quest/" },
     { icon: "⚽", title: "Simple Past Quest", info: "Simple Past: regelmäßig, unregelmäßig, Verneinung & Fragen · Spickzettel & Live-Quiz · Klasse 9/10", href: "/demo/simple-past-quest/" },
@@ -403,7 +403,6 @@ const portraits = {
   "/demo/tense-quest/": ["Übt die englischen Zeitformen der Klassen 5–10: einzeln, im Vergleich und gemischt.", "Zeitformen|Klasse 5–10", "tense-quest"],
   "/demo/simple-past-quest/": ["Übt das Simple Past: regelmäßige und unregelmäßige Verben, Verneinung und Fragen.", "Simple Past|Klasse 9–10", "simple-past-quest"],
   "/demo/engineering-lab/": ["Übt die Grammatik fürs Abitur mit Beispielsätzen aus der Technik.", "Abitur|GK 13 Technik", "engineering-lab"],
-  "/abitur-lab/": ["Übt die wichtigsten Grammatikthemen fürs Abitur, mit Spickzettel und Live-Quiz.", "Abitur|Oberstufe", "abitur-lab"],
   "/demo/vokabel-duell/": ["Fordere einen Gegner zum Vokabel-Duell auf einem gemeinsamen Gerät heraus.", "Vokabeln|Duell", "vokabel-duell"],
   "/demo/academy/vokabeln/?lg": ["Wiederhole englische Vokabeln mit eigenen Listen oder fertigen Lektionen.", "Vokabeln|Einzeltraining", "academy-vokabeln"],
   "/demo/academy/mediation/?lg": ["Übe Sprachmittlung: Wichtiges auswählen, umschreiben und passend für die Leserin oder den Leser schreiben.", "Mediation|Oberstufe", "academy-mediation"],

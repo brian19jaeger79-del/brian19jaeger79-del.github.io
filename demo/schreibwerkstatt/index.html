@@ -236,7 +236,7 @@ button.lights{border:0;background:none;padding:2px;cursor:pointer;border-radius:
 <script src="/demo/lib/tools-config.js"></script>
 <script src="/demo/lib/qr.js"></script>
 <script src="/demo/lib/lw-kit.js?v=20261210"></script>
-<script src="/demo/academy/klassen.js?v=5"></script>
+<script src="/demo/academy/klassen.js?v=6"></script>
 <script>
 /* Notenvorschlag: immer Notenpunkte + Note (1–6 mit +/-), egal in welcher Form die KI ihn liefert */
 function gradeNP(g){if(!g)return null;const v=String(g.value??"").trim();
@@ -848,7 +848,7 @@ const GRAM=[
   ["Simple Present (he/she/it + s)",/agreement|third person|3rd person|3\. person|he\/she\/it|simple present|present simple|kongruenz/i,"present","present",""],
   ["Present Progressive",/progressive|continuous|verlaufsform/i,"vspresent","present",""],
   ["Tenses",/tense|zeitform|\bzeit(en)?\b/i,"mixed","mixed",""]];
-const GRAM_PAGES=[["/demo/tense-quest/","Tense Trainer",2],["/demo/engineering-lab/","Engineering Grammar Lab",3],["/demo/simple-past-quest/","Simple Past Quest",4],["/abitur-lab/","Abitur Grammar Lab",3]];
+const GRAM_PAGES=[["/demo/tense-quest/","Tense Trainer",2],["/demo/engineering-lab/","Engineering Grammar Lab",3],["/demo/simple-past-quest/","Simple Past Quest",4]];
 function gramTips(errors){
   const n=new Map();(errors||[]).forEach(e=>{const g=GRAM.find(x=>x[1].test(String(e.rule||"")));if(g)n.set(g,(n.get(g)||0)+1);});
   let ok=null;try{const k=ACA_STUDENT&&localStorage.getItem("aca-klasse"),K=k&&(window.ACA_KLASSEN||{})[k];if(K){const c=(JSON.parse(localStorage.getItem("aca-cfg")||"{}")||{})[k];ok=(Array.isArray(c)?c:K.missionen||[]).map(h=>String(h).replace(/^https:\/\/jaegers-escaperooms\.netlify\.app(?=\/abitur-lab\/)/,"").replace(/^\/demo(?=\/)/,""));}}catch(e){}
