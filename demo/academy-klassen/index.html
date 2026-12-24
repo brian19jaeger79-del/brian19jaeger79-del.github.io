@@ -119,7 +119,7 @@ h3{font:800 15px "Nunito Sans",sans-serif;margin:14px 0 6px;color:var(--bronze3)
 #gd{position:fixed;inset:0;z-index:9998;display:flex;align-items:center;justify-content:center;padding:20px;background:rgba(10,20,40,.45)}
 #gd form{background:#fff;border-radius:24px;padding:24px;max-width:480px;width:100%;max-height:92vh;overflow:auto;box-shadow:0 30px 70px rgba(0,0,0,.3)}
 #gd label,#gd .lb{display:block;font-weight:800;color:var(--navy);margin:14px 0 5px}
-.arcl{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin:14px 0 6px;padding-top:14px;border-top:1px solid var(--line)}.arcl label{font-weight:800}.arcl select{min-height:44px;border:2px solid var(--line);border-radius:12px;background:#fff;color:var(--ink);font:700 16px "Nunito Sans",sans-serif;padding:0 10px}
+.arcl{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin:14px 0 6px;padding-top:14px;border-top:1px solid var(--line)}.arcl label{font-weight:800}.arcw{margin-top:0;padding-top:6px;border-top:0}.arcl select,.arcl input{min-height:44px;border:2px solid var(--line);border-radius:12px;background:#fff;color:var(--ink);font:700 16px "Nunito Sans",sans-serif;padding:0 10px}
 #gd select,#gd input[type=date]{width:100%;min-height:44px;border:2px solid var(--line);border-radius:12px;background:#fff;color:var(--ink);font:700 16px "Nunito Sans",sans-serif;padding:0 10px}
 #gd .chip{border:2px solid var(--line);background:#fff;border-radius:99px;min-height:40px;padding:0 16px;font:800 15px "Nunito Sans",sans-serif;color:var(--navy);cursor:pointer}#gd .chip[aria-pressed=true]{background:var(--navy);border-color:var(--navy);color:#fff}
 #dlg{position:fixed;inset:0;z-index:9999;display:flex;align-items:center;justify-content:center;padding:20px;background:rgba(10,20,40,.45)}
@@ -299,20 +299,27 @@ function linkCard(code) {
     <details class="how"><summary>So melden sich Lernende an</summary><p>Beim ersten Öffnen wählen sie <b>eigenes Gerät</b> oder <b>Schul-iPad</b> und geben ihren <b>Vornamen</b> ein. Auf Schul-iPads bleibt nach 20 Minuten Pause nichts gespeichert.</p></details></div>`;
 }
 let MOPEN = true;   /* ausgeklappt; Zuklappen gilt bis zum Neuladen */
-/* Arcade der Klasse: Einstellung „ar-<Klasse>“ – "zu" = gesperrt, "zeit:30" = Spielzeit pro Tag in Minuten ("zeit:0" = ohne Limit, fehlt = 20) */
+/* Arcade der Klasse: Einstellung „ar-<Klasse>“ – "zu" = gesperrt, "zeit:30" = Spielzeit pro Tag in Minuten ("zeit:0" = ohne Limit, fehlt = 20), "uhr:480-885" = Limit gilt nur von 8:00 bis 14:45 Uhr (fehlt = genau das), "uhr:0-1440" = den ganzen Tag */
 const arcCfg = (code) => CFG["ar-" + code] || [], arcShut = (code) => arcCfg(code).includes("zu");
 const arcMin = (code) => { const m = arcCfg(code).map((x) => /^zeit:(\d+)$/.exec(x)).find(Boolean); return m ? +m[1] : 20; };
+const arcWin = (code) => { const m = arcCfg(code).map((x) => /^uhr:(\d+)-(\d+)$/.exec(x)).find(Boolean); return m ? [+m[1], +m[2]] : [480, 885]; };
+const hhmm = (n) => String(Math.floor(n / 60)).padStart(2, "0") + ":" + String(n % 60).padStart(2, "0"), mins = (t) => { const m = /^(\d\d):(\d\d)/.exec(t || ""); return m ? +m[1] * 60 + +m[2] : null; };
 let ARCST = "", ARCOK = "";
-function arcadeCard(code) { const z = arcShut(code), min = arcMin(code), opts = [5, 10, 15, 20, 30, 45, 60, 90]; if (min && !opts.includes(min)) opts.push(min); opts.sort((a, b) => a - b);
+function arcadeCard(code) { const z = arcShut(code), min = arcMin(code), opts = [5, 10, 15, 20, 30, 45, 60, 90]; if (min && !opts.includes(min)) opts.push(min); opts.sort((a, b) => a - b); const w = arcWin(code), all = w[1] >= 1440, off = min ? "" : " disabled";
   return `<div class="card full"><div class="head" style="margin:0"><div><h2>🕹️ Spiele der ${esc(KL[code].name)}: ${z ? "gesperrt" : "offen"}</h2><span class="dev">${z ? "Die Klasse kann gerade nicht spielen, sammelt aber weiter Lumina und kann sie für Outfits, Welten und Titel nutzen." : "Die Klasse kann spielen: jedes Spiel am ersten Tag gratis, danach für ein paar ✨ pro Tag. Laufende Spiele stoppen nach dem Sperren in höchstens einer Minute."}</span></div><div class="row"><a class="btn" href="${BASE}academy/?k=alle&arctest=1#arcade" target="_blank" rel="noopener" data-f="arcP" title="Alle fertigen Spiele sind für dich offen, auch wenn die Klasse gesperrt ist">🎮 Alle Spiele testen</a><button class="btn${z ? " p" : ""}" id="arcT" data-f="arcT" type="button">${z ? "🔓 Spiele öffnen" : "🔒 Spiele sperren"}</button></div></div>
-    <div class="arcl"><label for="arcL">⏱️ Spielzeit pro Tag und Person</label><select id="arcL" data-f="arcL">${opts.map((n) => `<option value="${n}"${n === min ? " selected" : ""}>${n} Minuten</option>`).join("")}<option value="0"${min ? "" : " selected"}>Ohne Limit</option></select><span class="dev">Gezählt wird nur die Zeit im Spiel. Ist sie um, endet die Runde und es geht am nächsten Tag weiter.</span></div>
+    <div class="arcl"><label for="arcL">⏱️ Spielzeit pro Tag und Person</label><select id="arcL" data-f="arcL">${opts.map((n) => `<option value="${n}"${n === min ? " selected" : ""}>${n} Minuten</option>`).join("")}<option value="0"${min ? "" : " selected"}>Ohne Limit</option></select><span class="dev">Gezählt wird nur die Zeit im Spiel. Ist sie um, endet die Runde.</span></div>
+    <div class="arcl arcw"><label for="arcG">🕒 Das Limit gilt</label><select id="arcG" data-f="arcG"${off}><option value="uhr"${all ? "" : " selected"}>nur zu bestimmten Uhrzeiten</option><option value="tag"${all ? " selected" : ""}>den ganzen Tag</option></select>${all ? "" : `<label for="arcV">von</label><input type="time" id="arcV" data-f="arcV" value="${hhmm(w[0])}"${off}><label for="arcB">bis</label><input type="time" id="arcB" data-f="arcB" value="${hhmm(w[1])}"${off}>`}<span class="dev">${!min ? "Gerade gibt es kein Limit, die Klasse kann jederzeit frei spielen." : all ? "Ist die Zeit um, geht es am nächsten Tag weiter." : `Vor ${hhmm(w[0])} Uhr und ab ${hhmm(w[1])} Uhr spielt die Klasse ohne Limit.`}</span></div>
     <p class="savest ${ARCST ? "bad" : "ok"}" role="status" style="margin:0">${esc(ARCST || ARCOK)}</p></div>`; }
 async function arcSave(code, next, ok) { ARCST = ARCOK = "";
   try { let token = ""; try { token = localStorage.getItem("lw-teacher") || ""; } catch (e) {}
     await LW.toolsRaw("acaCfgSet", { token, k: "ar-" + code, missionen: next }, 30000); CFG["ar-" + code] = next; ARCOK = ok; try { localStorage.setItem("aca-cfg", JSON.stringify(CFG)); } catch (e) {} }
   catch (e) { ARCST = "⚠️ Nicht gespeichert: " + e.message; } draw(); }
-function arcToggle(code) { const b = $("arcT"), z = arcShut(code), rest = arcCfg(code).filter((x) => x !== "zu"); b.disabled = $("arcL").disabled = true; b.textContent = "⏳ Speichere …"; return arcSave(code, z ? rest : ["zu", ...rest], ""); }
-function arcLimit(code, n) { const s = $("arcL"); s.disabled = $("arcT").disabled = true; return arcSave(code, [...(arcShut(code) ? ["zu"] : []), "zeit:" + n], n ? "✓ Gespeichert: " + n + " Minuten pro Tag." : "✓ Gespeichert: ohne Limit."); }
+function arcToggle(code) { const b = $("arcT"), z = arcShut(code), rest = arcCfg(code).filter((x) => x !== "zu"); b.disabled = true; arcOff(); b.textContent = "⏳ Speichere …"; return arcSave(code, z ? rest : ["zu", ...rest], ""); }
+function arcOff() { document.querySelectorAll("#arcT,.arcl select,.arcl input").forEach((x) => { x.disabled = true; }); }
+function arcHours(code) { const day = $("arcG").value === "tag", a = $("arcV"), z = $("arcB"); let v = 480, b = 885;
+  if (day) { v = 0; b = 1440; } else if (a && z) { v = mins(a.value); b = mins(z.value); if (v == null || b == null) return; if (v >= b) { ARCOK = ""; ARCST = "⚠️ Nicht gespeichert: „bis“ muss später sein als „von“."; draw(); return; } }
+  arcOff(); return arcSave(code, [...arcCfg(code).filter((x) => !/^uhr:/.test(x)), "uhr:" + v + "-" + b], day ? "✓ Gespeichert: Das Limit gilt den ganzen Tag." : "✓ Gespeichert: Das Limit gilt von " + hhmm(v) + " bis " + hhmm(b) + " Uhr."); }
+function arcLimit(code, n) { arcOff(); return arcSave(code, [...arcCfg(code).filter((x) => !/^zeit:/.test(x)), "zeit:" + n], n ? "✓ Gespeichert: " + n + " Minuten pro Tag." : "✓ Gespeichert: ohne Limit."); }
 function missionsCard(code) {
   const mine = missionsOf(code).map(hrefKey);
   return `<details class="card full fold" id="mis"${MOPEN ? " open" : ""}><summary data-f="mis"><h2>🪐 Missionen der ${esc(KL[code].name)} (${mine.length})</h2><span class="btn sm go"><span class="c">Auswählen ▾</span><span class="o">Zuklappen ▴</span></span></summary>
@@ -429,6 +436,7 @@ const sorted = (list) => Array.from(new Set(list)).sort((a, b) => ORDER.indexOf(
 $("view").addEventListener("change", (e) => {
   if (e.target.id === "tsort") { TSORT = e.target.value; try { localStorage.setItem("ak-sort", TSORT); } catch (x) {} draw(); return; }
   if (e.target.id === "arcL") { arcLimit(CUR, +e.target.value); return; }
+  if (/^arc[GVB]$/.test(e.target.id)) { if (e.target.id === "arcG") arcHours(CUR); else { const k = CUR; clearTimeout(arcHours.t); arcHours.t = setTimeout(() => { if (CUR === k) arcHours(k); }, 1200); } return; }
   const sel = e.target.closest("select.add"); if (!sel || !sel.value) return;
   saveCfg(CUR, sorted(missionsOf(CUR).map(hrefKey).concat(sel.value))); });
 $("view").addEventListener("click", (e) => {

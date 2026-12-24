@@ -23,7 +23,8 @@
    SPEICHER: „aca-arc“ = Stand der Person, „aca-arc-seen“ = was auf diesem Gerät schon gezählt wurde.
    Mit dem persönlichen Code (z. B. KOMET-47) liegt der Stand zusätzlich im Escape-Room-Script, Raum „arcade-<Klasse>“,
    ohne Namen. Stände werden zusammengeführt (immer der höhere Wert), es geht also nichts verloren.
-   KLASSE: Academy-Einstellung „ar-<Klasse>“ (in „Meine Academies“): "zu" = Spiele gesperrt (Outfits usw. gehen weiter), "zeit:30" = Spielzeit pro Tag in Minuten, "zeit:0" = ohne Limit. */
+   KLASSE: Academy-Einstellung „ar-<Klasse>“ (in „Meine Academies“): "zu" = Spiele gesperrt (Outfits usw. gehen weiter), "zeit:30" = Spielzeit pro Tag in Minuten, "zeit:0" = ohne Limit,
+   "uhr:480-885" = das Limit gilt nur von 8:00 bis 14:45 Uhr (Minuten seit Mitternacht; fehlt = PLAY_WIN), "uhr:0-1440" = den ganzen Tag. Außerhalb ist die Spielzeit frei und wird nicht gezählt. */
 (function () {
   "use strict";
   if (window.ARC) return;
@@ -33,7 +34,7 @@
   var VALUES = { x: [100, 25], g: [10, 5], v: [10, 5], t: [10, 10], w: [60], a: [25, 25], b: [10, 10], d: [5, 5], m: [10] };  /* erstes Mal, danach (fehlt = nur einmal) */
   var LEVELS = [[5, 3], [8, 4], [10, 5]];  /* Grammatik: leicht, mittel, schwer */
   var SMALL = /^[gvtbd]:/, SMALL_DAY = 60;
-  var PLAY_MIN = 20;
+  var PLAY_MIN = 20, PLAY_WIN = [480, 885];
   var GAMES = [
     { id: "kometenritt", icon: "☄️", title: "Kometenritt", info: "Halte gedrückt und steig auf, lass los und sink. Bring den kleinen Kometen Juno durch die Kristallschlucht.", rent: 5, ready: true },
     { id: "sternenhagel", icon: "🚀", title: "Sternenhagel", info: "Weltraum-Shooter wie am Spielautomaten: Weich dem Kugelhagel aus, sammle Extrawaffen und zerlege die Bosse.", rent: 8, ready: true },
@@ -215,8 +216,12 @@
   /* ---------- Spielzeit pro Tag ---------- */
   function rules(cfg) { var c = ((cfg || jget("aca-cfg", {}) || {})["ar-" + klasse()]); return Array.isArray(c) ? c : []; }
   function limit() { if (teacher) return 0; var m = rules().map(function (x) { return /^zeit:(\d+)$/.exec(x); }).filter(Boolean)[0]; return m ? +m[1] : PLAY_MIN; }  /* Minuten, 0 = ohne Limit */
-  function playLeft() { var l = limit(); if (!l) return Infinity; var s = state(); return Math.max(0, l * 60 - (s.pd === today() ? s.ps || 0 : 0)); }  /* Sekunden */
-  function addPlay(sec) { if (teacher || !(sec > 0)) return; var s = state(), t = today(); if (s.pd !== t) { s.pd = t; s.ps = 0; } s.ps = Math.round(((s.ps || 0) + sec) * 10) / 10; jset("aca-arc", s); dirty = true; }
+  function playWin() { var m = rules().map(function (x) { return /^uhr:(\d+)-(\d+)$/.exec(x); }).filter(Boolean)[0]; return m ? [+m[1], +m[2]] : PLAY_WIN; }
+  function inWin() { var d = new Date(), n = d.getHours() * 60 + d.getMinutes(), w = playWin(); return n >= w[0] && n < w[1]; }
+  /* Uhrzeit, ab der heute ohne Limit gespielt werden kann, z. B. "14:45" ("" = gilt bis Mitternacht oder gerade kein Limit) */
+  function freeAt() { var w = playWin(); return !limit() || !inWin() || w[1] >= 1440 ? "" : Math.floor(w[1] / 60) + ":" + ("0" + w[1] % 60).slice(-2); }
+  function playLeft() { var l = limit(); if (!l || !inWin()) return Infinity; var s = state(); return Math.max(0, l * 60 - (s.pd === today() ? s.ps || 0 : 0)); }  /* Sekunden */
+  function addPlay(sec) { if (teacher || !(sec > 0) || !inWin()) return; var s = state(), t = today(); if (s.pd !== t) { s.pd = t; s.ps = 0; } s.ps = Math.round(((s.ps || 0) + sec) * 10) / 10; jset("aca-arc", s); dirty = true; }
 
   /* ---------- Spiele ---------- */
   function game(id) { return GAMES.find(function (g) { return g.id === id; }); }
@@ -252,7 +257,7 @@
     setTimeout(function () { d.style.transform = "translate(-50%,-80px)"; setTimeout(function () { d.remove(); }, 600); }, 3600);
   }
 
-  window.ARC = { GAMES: GAMES, VALUES: VALUES, LEVELS: LEVELS, PLAY_MIN: PLAY_MIN, SMALL_DAY: SMALL_DAY, here: here, smallLeft: smallLeft, gramLine: gramLine, BASE: BASE, DEMO: DEMO, teacher: teacher, state: state, dust: dust, collect: collect, game: game, access: access, begin: begin, rent: rent, finish: finish, limit: limit, playLeft: playLeft, addPlay: addPlay, redeem: redeem,
+  window.ARC = { GAMES: GAMES, VALUES: VALUES, LEVELS: LEVELS, PLAY_MIN: PLAY_MIN, freeAt: freeAt, SMALL_DAY: SMALL_DAY, here: here, smallLeft: smallLeft, gramLine: gramLine, BASE: BASE, DEMO: DEMO, teacher: teacher, state: state, dust: dust, collect: collect, game: game, access: access, begin: begin, rent: rent, finish: finish, limit: limit, playLeft: playLeft, addPlay: addPlay, redeem: redeem,
     locked: locked, checkLock: checkLock, newCode: newCode, useCode: useCode, pull: pull, push: push, klasse: klasse, toast: toast, onChange: function (f) { subs.push(f); },
     SHOP: SHOP, GOLD_DUST: GOLD_DUST, item: item, earned: function () { return earned(state()); }, owns: owns, why: why, buy: buy, wear: wear, worn: worn,
     demoBonus: function (n) { if (!DEMO) return; var s = state(); s.bonus = (s.bonus || 0) + n; put(s); } };

@@ -103,7 +103,7 @@
 <script src="/demo/academy/arbeitsblaetter.js?v=2"></script>
 <script src="/demo/academy/grammatik.js?v=2"></script>
 <script src="/demo/academy/track.js?v=11"></script>
-<script src="/demo/academy/arcade/core.js?v=17"></script>
+<script src="/demo/academy/arcade/core.js?v=18"></script>
 <script src="/demo/academy/arcade/ships.js?v=1"></script>
 <script src="/demo/academy/arcade/modelle.js?v=1"></script>
 <script src="/demo/academy/arcade/shop.js?v=8"></script>
@@ -352,7 +352,7 @@ const lxBtn = `<button type="button" class="lxb" data-arc="info" aria-haspopup="
 function arcadeHtml() {
   const s = ARC.state(), d = ARC.dust(s);
   const bar = ARC.teacher ? `<div class="arcbar"><p class="arct"><b>Lehrkraft-Vorschau:</b> Alle fertigen Spiele sind für dich offen. Punkte werden nicht gezählt.</p>${lxBtn}</div>`
-    : `<div class="arcbar"><div class="arcn"><b>✨ ${d}</b><span>Lumina</span></div>${lxBtn}${ACA_SHOP.playing() && !ARC.locked() ? `<div class="arcn"><b>🎮 ${arcTime()}</b><span>Spielzeit heute</span></div>` : ""}
+    : `<div class="arcbar"><div class="arcn"><b>✨ ${d}</b><span>Lumina</span></div>${lxBtn}${ACA_SHOP.playing() && !ARC.locked() ? `<div class="arcn"><b>🎮 ${arcTime()}</b><span>Spielzeit ${ARC.freeAt() ? "bis " + ARC.freeAt() + " Uhr" : "heute"}</span></div>` : ""}
       <div class="arcc">${s.code ? `<span>Dein Code</span><b>${esc(s.code)}</b><small>Aufschreiben! Damit geht es auf jedem Gerät weiter.</small>` : `<span>Auf einem anderen Gerät weiterspielen?</span><button type="button" data-arc="new">Code erstellen</button>`}<button type="button" class="q" data-arc="use">Code eingeben</button><button type="button" class="q" data-arc="team">Team-Code einlösen</button></div>
       ${ARC.DEMO ? `<button type="button" class="q" data-arc="demo">Demo: +50 Lumina</button><button type="button" class="q" data-arc="demo3">Demo: +300 Lumina</button>` : ""}
       <p class="arcm" role="status">${esc(arcMsg)}</p></div>`;
