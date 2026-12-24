@@ -1,7 +1,8 @@
 /* Lerngalaxie Academy – gemeinsamer Rahmen der Arcade-Spiele: Start, Pause, Ende, Ton, Punkte, Klassen-Sperre, Spielzeit pro Tag.
    ArcadeGame({ id, title, how, reset(), step(dt), draw(ctx,w,h), down(), up(), song: [Töne], tempo })
    Für die Pixel-Spiele (pixel.js) zusätzlich: FX {name: f(t,tone,noise)}, beat(n,zeit,schritt,tone,noise) statt song,
-   after(dt) läuft nach dem Rundenende weiter (Explosionen), endTitle() = eigene Überschrift, endDelay in ms.
+   after(dt) läuft nach dem Rundenende weiter (Explosionen), endTitle() = eigene Überschrift, endDelay in ms,
+   endInfo() = zusätzlicher HTML-Text im Fenster am Rundenende.
    fit: true = Auflösung begrenzen und bei Ruckeln automatisch senken (für gemalte Spiele mit großen Bildern).
    Rückgabe: { over(), pop(t), fx(name), get playing } – Zeichenfläche ist immer 600 Einheiten hoch (hochkant: 600 breit). */
 window.ArcadeGame = function (G) {
@@ -59,7 +60,7 @@ window.ArcadeGame = function (G) {
     keep();
     var r = A.finish(G.id, score), out = A.playLeft() <= 0;
     setTimeout(function () { if (mode !== "end") return;
-      show("<p style=\"margin:0;font-weight:700\">" + (out ? "⏰ Spielzeit vorbei" : r.record && score ? "🏆 Neuer Rekord!" : (G.endTitle && G.endTitle()) || "Runde vorbei") + '</p><div class="big">' + score + '</div><div class="nums"><div><b>' + r.best + '</b>Rekord</div></div>' + (out ? "<p>" + rest() + "</p>" : "") + (out ? '<a class="go" href="' + HOME + '" data-warp-title="Lumina Station">Zu den Spielen</a>' : '<button class="go" type="button" id="go">Noch einmal</button>' + back)); if ($("go")) $("go").onclick = start; }, G.endDelay || 750); }
+      show("<p style=\"margin:0;font-weight:700\">" + (out ? "⏰ Spielzeit vorbei" : r.record && score ? "🏆 Neuer Rekord!" : (G.endTitle && G.endTitle()) || "Runde vorbei") + '</p><div class="big">' + score + '</div><div class="nums"><div><b>' + r.best + '</b>Rekord</div></div>' + (G.endInfo ? G.endInfo() : "") + (out ? "<p>" + rest() + "</p>" : "") + (out ? '<a class="go" href="' + HOME + '" data-warp-title="Lumina Station">Zu den Spielen</a>' : '<button class="go" type="button" id="go">Noch einmal</button>' + back)); if ($("go")) $("go").onclick = start; }, G.endDelay || 750); }
 
   /* ---------- Steuerung: Finger, Maus oder Leertaste ---------- */
   cv.addEventListener("pointerdown", function (e) { e.preventDefault(); if (mode === "play") G.down(); });

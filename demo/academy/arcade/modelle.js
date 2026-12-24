@@ -6,6 +6,8 @@
    i Imbiss: Farben der Markise [Streifen: oben, Schatten], der Theke [hell, dunkel] und der Kante
    Kometen (k) sind gemalte Bilder: kometenritt/art/juno-<key>.webp und schweif-<key>.webp (rubin und gold nutzen den normalen Schweif). */
 window.ACA_MODELS = {
+  /* l Paper Garden: Farben der Lichtspur [innen, Mitte, Rand] */
+  l: { "": ["#fffbe6", "#ffd56b", "#e79a2c"], rosen: ["#fff4f7", "#f7a8c0", "#d4607f"], mond: ["#ffffff", "#bcd6f7", "#6f93cf"], farn: ["#f8ffe9", "#a9d69a", "#4f8f5f"], glut: ["#fff3da", "#ff9f6b", "#d64f45"], nacht: ["#fdf3ff", "#b79af0", "#5b49b0"] },
   r: {
     "": { txt: `
 ......ppppp.........

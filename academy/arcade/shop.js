@@ -7,8 +7,8 @@ window.ACA_SHOP = (function () {
   var $ = function (i) { return D.getElementById(i); }, sfx = function (n) { try { LW.sfx[n](); } catch (e) {} };
   var CATS = [["o", "Outfits", "Neue Kleidung für den Astronauten oben im Himmel."], ["w", "Welten", "Tauscht den Himmel oben und die Landschaft unten auf der Seite aus."], ["t", "Titel", "Steht oben auf der Seite unter deinem Namen."], ["g", "Spiele", "Der erste Tag mit jedem Spiel ist gratis. Danach leihst du es dir für ein paar ✨ einen ganzen Tag lang."]];
   /* Modelle je Spiel: Art → Spiel, Name der Abteilung */
-  var MOD = { k: ["kometenritt", "Kometen"], s: ["sternenhagel", "Raumschiffe"], r: ["rover-rumpel", "Fahrzeuge"], m: ["traktorstrahl", "Gleiter"], b: ["station-schabernack", "Avatare"], i: ["imbiss", "Buden"] };
-  var ORIG = { o: "Original-Anzug", w: "Original-Welt", s: "Original-Schiff", t: "Ohne Titel", k: "Juno", r: "Original-Rover", m: "Magnetta", b: "Putzroboter", i: "Original-Bude" };
+  var MOD = { k: ["kometenritt", "Kometen"], s: ["sternenhagel", "Raumschiffe"], r: ["rover-rumpel", "Fahrzeuge"], m: ["traktorstrahl", "Gleiter"], b: ["station-schabernack", "Avatare"], i: ["imbiss", "Buden"], l: ["paper-garden", "Lichtspuren"] };
+  var ORIG = { o: "Original-Anzug", w: "Original-Welt", s: "Original-Schiff", t: "Ohne Titel", k: "Juno", r: "Original-Rover", m: "Magnetta", b: "Putzroboter", i: "Original-Bude", l: "Goldlicht" };
   var PAL = { 0: "#0b0b1e", 1: "#1d2b53", 2: "#7e2553", 5: "#5f574f", b: "#00e436", d: "#83769c", e: "#ff77a8", f: "#ffccaa", g: "#2b2a6b", k: "#3d3f6e", n: "#c56cf0", o: "#6a2fb5", 3: "#008751", 4: "#ab5236", 6: "#c2c3c7", 7: "#fff1e8", 8: "#ff004d", 9: "#ffa300", a: "#ffec27", c: "#29adff", h: "#12c2b0", i: "#065ab5", j: "#99003a", l: "#7dffb0", m: "#742f29", p: "#8fd4ff", q: "#454b63", r: "#8a90ab" };
   var KA = "/academy/arcade/kometenritt/art/";
   var COIN = '<i class="coin" role="img" aria-label="Lumina">✨</i>';
@@ -36,6 +36,7 @@ window.ACA_SHOP = (function () {
     if (k === "o") return '<span class="sp po"><img src="' + (key ? ART + "o-" + key + "-s.webp" : "/academy/design/art/motion/astronaut.webp") + '" alt="" loading="lazy" decoding="async"' + (key ? "" : ' class="or"') + "></span>";
     if (k === "w") return '<span class="sp pw"><img src="' + (key ? ART + "w-" + key + "-himmel-s.webp" : "/academy/design/art/sky.webp") + '" alt="" loading="lazy" decoding="async">' + '<img src="' + (key ? ART + "w-" + key + "-land-s.webp" : "/academy/design/art/surface.webp") + '" alt="" loading="lazy" decoding="async">' + "</span>";
     if (k === "k") return '<span class="sp pk"><img src="' + KA + "schweif" + (/^(rosen|amethyst|smaragd|nacht)$/.test(key) ? "-" + key : "") + '.webp" alt="" loading="lazy"><img src="' + KA + "juno" + (key ? "-" + key : "") + '.webp" alt="" loading="lazy"></span>';
+    if (k === "l") { var q = ACA_MODELS.l[key] || ACA_MODELS.l[""], S = function (r, f) { return '<path d="M14 88 Q80 ' + (58 - r) + ' 186 22 Q92 ' + (70 + r) + ' 14 88Z" fill="' + f + '"/>'; }; return '<span class="sp pw pl" style="position:relative"><img src="/academy/arcade/paper-garden/art/quer.webp" alt="" loading="lazy" style="width:100%;height:100%;object-fit:cover"><svg viewBox="0 0 200 110" aria-hidden="true" style="position:absolute;inset:0;width:100%;height:100%">' + S(9, q[2]) + S(3, q[1]) + S(-3, q[0]) + "</svg></span>"; }
     if (MOD[k]) return '<span class="sp ps">' + modelImg(k, key) + "</span>";
     return '<span class="sp pt"><span><b>' + ACA.esc(name()) + "</b><i>" + (key ? ACA.esc(title) : "&nbsp;") + "</i></span></span>"; }
   function name() { var m = window.ACATrack && ACATrack.me && ACATrack.me(); return m && m.n ? m.n : "Dein Name"; }
