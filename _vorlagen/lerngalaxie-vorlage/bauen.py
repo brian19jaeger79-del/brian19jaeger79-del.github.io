@@ -169,6 +169,7 @@ def zugaenge(t):
     """Escape Rooms: Start-Passwort lehrer, Lehrercode SKIP"""
     for n, w in (("TEACHER_PIN", "lehrer"), ("DEFAULT_PW", "lehrer"), ("SKIP_CODE", "SKIP"), ("DEFAULT_SKIP", "SKIP")):
         t = re.sub(r'\b(const |,)' + n + r'="[^"]*"', lambda m: m[1] + n + f'="{w}"', t)
+    t = re.sub(r'\b(START_HASH|DEFAULT_PUB)="[0-9a-f]+"', r'\1=""', t)   # Prüfsummen des echten Passworts bleiben draußen
     return t
 def ton(q, z, *wie): subprocess.run(["ffmpeg", "-y", "-v", "error", "-i", q, "-map_metadata", "-1", *wie, z], check=True)
 def bild(q, z, f):

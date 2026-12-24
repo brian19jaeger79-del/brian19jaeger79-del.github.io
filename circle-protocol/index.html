@@ -3737,13 +3737,13 @@ const MAIN=C.rooms, ALL=C.rooms.concat(C.bonus), NMAIN=MAIN.length,ALLFRAGS=[].c
 let TEACHER_PIN=(()=>{try{return sessionStorage.getItem("erTK:"+location.pathname)||"";}catch(e){return "";}})(); /* Schlüssel der angemeldeten Lehrkraft – nur in diesem Tab */
 const setTK=h=>{TEACHER_PIN=h;try{sessionStorage.setItem("erTK:"+location.pathname,h);}catch(e){}};
 const erKey=()=>TEACHER_PIN; /* das Google-Script prüft den Schlüssel der angemeldeten Lehrkraft */
-const DEFAULT_PW="shodan",DEFAULT_TNAME="Herrn Jaegers Kontrollraum";
+const DEFAULT_PW="",DEFAULT_PUB="9a260702be990176",DEFAULT_TNAME="Herrn Jaegers Kontrollraum";
 function pwHash(pw){const str="lablockdown|"+String(pw||"").trim().toLowerCase();let h1=0xdeadbeef^7,h2=0x41c6ce57^7;for(let i=0;i<str.length;i++){const ch=str.charCodeAt(i);h1=Math.imul(h1^ch,2654435761);h2=Math.imul(h2^ch,1597334677);}
   h1=Math.imul(h1^(h1>>>16),2246822507)^Math.imul(h2^(h2>>>13),3266489909);h2=Math.imul(h2^(h2>>>16),2246822507)^Math.imul(h1^(h1>>>13),3266489909);return (h2>>>0).toString(16).padStart(8,"0")+(h1>>>0).toString(16).padStart(8,"0");}
 const pubH=h=>pwHash("pub|"+h); /* öffentliche Prüfsumme – daraus lässt sich der Schlüssel nicht zurückrechnen */
 const pwOk=h=>TS.pwHash===pubH(h)||(!window.__erV2&&TS.pwHash===h);
 const TS_KEY="circleProtocol.settings2";
-let TS=(()=>{try{const o=JSON.parse(localStorage.getItem(TS_KEY)||"null");if(o&&o.pwHash)return o;}catch(e){}return{name:DEFAULT_TNAME,pwHash:pubH(pwHash(DEFAULT_PW)),src:"default"};})();
+let TS=(()=>{try{const o=JSON.parse(localStorage.getItem(TS_KEY)||"null");if(o&&o.pwHash)return o;}catch(e){}return{name:DEFAULT_TNAME,pwHash:DEFAULT_PW?pubH(pwHash(DEFAULT_PW)):DEFAULT_PUB,src:"default"};})();
 const DEFAULT_SKIP="1701";
 const skEnc=t=>{try{return btoa([...String(t)].map((c,i)=>String.fromCharCode(c.charCodeAt(0)^"ATLAS-7".charCodeAt(i%7))).join(""));}catch(e){return "";}};
 const skDec=t=>{try{return [...atob(t||"")].map((c,i)=>String.fromCharCode(c.charCodeAt(0)^"ATLAS-7".charCodeAt(i%7))).join("");}catch(e){return "";}};
@@ -5057,7 +5057,7 @@ function showTeacher(){
   app().innerHTML='<section class="teacher '+(tBig?"big":"")+'"><div class="room-head"><div><p class="eyebrow">The Circle Protocol · Lehrkraft-Ansicht</p><h2 id="tName">'+esc(TS.name)+'</h2></div><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn ghost small" id="codeBtn">🔑 Teacher Code</button><button class="btn ghost small" id="bigBtn">'+(tBig?"Normale Größe":"Beamer-Modus")+'</button>'+(tTab==="rank"&&Sync.mode!=="local"?'<button class="btn small pzall" id="pzAllTop">❚❚ Alle pausieren</button>':"")+''+(S&&S.test?'<button class="btn violet small" id="leave">Zurück zum Test</button><button class="btn ghost small" id="testBtn">Neuen Test starten</button>':'<button class="btn violet small" id="testBtn">Testmodus starten</button><button class="btn ghost small" id="leave">Zur Startseite</button>')+'</div></div>'+
   '<div class="syncpill '+modeTxt[0]+'">'+esc(modeTxt[1])+'</div>'+
   qrPanel()+'<div class="tabs ttabs" role="tablist">'+[["rank","Live-Ranking"],["rooms","Räume"],["sol","Lösungen"],["gl","Wortschatz"],["setup","Einstellungen"]].map(t=>'<button class="tab" role="tab" data-tab="'+t[0]+'" aria-selected="'+(tTab===t[0])+'"><span class="ti">'+({rank:"◉",rooms:"▦",sol:"✓",gl:"Aa",setup:"⚙"}[t[0]])+"</span>"+t[1]+"</button>").join("")+'</div><div id="tbody"></div></section>';
-  if(tTab!=="rank"&&tTab!=="msgs"&&tTab!=="txt")/* nie dort, wo der Beamer läuft */pwHinweis($("#tbody"),async()=>{if(Sync.mode==="local")return false;const r=await Sync.getSettings();if(!r)return false;const h=pwHash(DEFAULT_PW);return !!r.none||r.pwHash===pubH(h)||r.pwHash===h;},tTab==="setup"?null:()=>{tTab="setup";showTeacher();});
+  if(tTab!=="rank"&&tTab!=="msgs"&&tTab!=="txt")/* nie dort, wo der Beamer läuft */pwHinweis($("#tbody"),async()=>{if(!DEFAULT_PW||Sync.mode==="local")return false;const r=await Sync.getSettings();if(!r)return false;const h=pwHash(DEFAULT_PW);return !!r.none||r.pwHash===pubH(h)||r.pwHash===h;},tTab==="setup"?null:()=>{tTab="setup";showTeacher();});
   $$("[data-tab]").forEach(b=>b.onclick=()=>{tTab=b.dataset.tab;Sfx.tick();showTeacher();});
   wireQr();
   $("#codeBtn").onclick=showSkipCode;$("#bigBtn").onclick=()=>{tBig=!tBig;try{if(tBig&&document.documentElement.requestFullscreen)document.documentElement.requestFullscreen().catch(()=>{});else if(!tBig&&document.fullscreenElement)document.exitFullscreen();}catch(e){}showTeacher();};

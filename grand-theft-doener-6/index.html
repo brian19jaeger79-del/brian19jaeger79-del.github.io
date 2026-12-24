@@ -2692,7 +2692,7 @@ Object.assign(A,{scene,hero,jail,trophy});
 function unpack(p){const b=atob(p),k="DONER-72",u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i)^k.charCodeAt(i%k.length);return JSON.parse(new TextDecoder().decode(u));}
 const C=unpack(window.__PACK__);
 const MAIN=C.rooms, ALL=C.rooms.concat(C.bonus), NMAIN=MAIN.length, NFRAG=MAIN.filter(r=>r.fragment).length;
-const TEACHER_PIN="doener";      // teacher view + reset (same as in Code.gs)
+const TEACHER_PIN=""; const START_HASH="25525bbb5291d38e634ddcff1ad2ad28402b17b031073f25208234cf447bd602"; /* Lehrkraft-Passwort nur als Prüfsumme */
 const SKIP_CODE="KEBAB";         // teacher code: skip a room (letter yes, points no)
 const PTS={room:100,bonus:150,hint:[10,25],wrong:5};
 const LOCK_SEC=5;   // seconds the machine is jammed after a wrong answer
@@ -2888,7 +2888,7 @@ const saveCfg=()=>{try{localStorage.setItem("dh6Cfg",JSON.stringify(CFG));}catch
 const teacherTitle=()=>CFG.title||DEFAULT_TITLE;
 function pinNorm(v){return String(v||"").trim().toLowerCase().replace(/ö/g,"oe").replace(/ä/g,"ae").replace(/ü/g,"ue").replace(/ß/g,"ss");}
 async function pinHash(v){const t="gtd:"+pinNorm(v);try{const b=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(t));return Array.from(new Uint8Array(b)).map(x=>x.toString(16).padStart(2,"0")).join("");}catch(e){return "plain:"+pinNorm(v);}}
-async function pinOk(v){const h=await pinHash(v);if(CFG.pinHash)return h===CFG.pinHash;return pinNorm(v)===TEACHER_PIN;}
+async function pinOk(v){const h=await pinHash(v);if(CFG.pinHash)return h===CFG.pinHash;return TEACHER_PIN?pinNorm(v)===TEACHER_PIN:h===START_HASH;}
 async function loadCfg(){if(Sync.mode!=="api")return false;try{const r=await fetch(Sync.url("action=config"),{cache:"no-store"});const j=await r.json();if(j&&j.ok&&j.pinHash){CFG.title=j.title||"";CFG.pinHash=j.pinHash;if(j.skipHash){if(CFG.skipHash!==j.skipHash)delete CFG.skip;CFG.skipHash=j.skipHash;}CFG.server=true;saveCfg();return true;}}catch(e){}return false;}
 // teacher code (skip a room): start value SKIP_CODE, can be changed in the teacher view
 const skipNorm=v=>pinNorm(v).toUpperCase();
@@ -4483,6 +4483,8 @@ function wireGlossary(){
 
 /* ================= TEACHER ================= */
 let tAuth=(()=>{try{return sessionStorage.getItem("dhT")==="1"||localStorage.getItem("dhT")==="1";}catch(e){return false;}})(),tTab="rank",tBig=false,lastTeams=null,demo=false;
+/* Gemerkte Anmeldung verfällt, sobald sich das Passwort geändert hat */
+setTimeout(async()=>{try{if(!tAuth||Sync.mode!=="api"||!(await loadCfg())||(await pinHash(tPin))===CFG.pinHash)return;tAuth=false;tPin="";["dhT","dhP"].forEach(k=>{sessionStorage.removeItem(k);localStorage.removeItem(k);});if(location.hash==="#lehrer")showTeacher();}catch(e){}},400);
 let lastRank={},rankChange={},qrHidden=false,lastPaused=[];
 try{qrHidden=localStorage.getItem("dhQrHide")==="1";}catch(e){}
 const studentUrl=()=>location.origin+location.pathname;
@@ -4506,7 +4508,7 @@ function showTeacher(){
   (S&&S.test?'<button class="btn time small" id="leave">Zurück zum Test</button><button class="btn ghost small" id="testBtn">Neuen Test starten</button>':'<button class="btn time small" id="testBtn">🧪 Testmodus starten</button><button class="btn ghost small" id="leave">Zur Startseite</button>')+'<button class="btn small" id="asStudent">🎮 Wie die Lernenden spielen</button><button class="btn ghost small" id="codeBtn">🔑 Teacher-Code</button><button class="btn ghost small" id="lockT">🔒 Sperren</button></div></div>'+
   '<div class="syncpill '+(live?"live":"off")+'">'+(live?"● Live-Sync aktiv: Google-Tabelle (über config.js). Alle Geräte der Lernenden erscheinen hier, Aktualisierung alle 5 Sekunden.":"○ Kein Live-Sync: Die Seite ist lokal geöffnet. Bitte den Netlify-Link benutzen. Mit „Demo-Daten“ kannst du das Ranking trotzdem ansehen.")+'</div>'+
   '<div class="tabs" role="tablist">'+[["rank","Live-Ranking"],["play","Räume spielen"],["msgs","Polizeiberichte"],["sol","Lösungen & Codes"],["gl","Verbliste"],["setup","⚙ Einstellungen"]].map(t=>'<button class="tab" role="tab" data-tab="'+t[0]+'" aria-selected="'+(tTab===t[0])+'">'+t[1]+"</button>").join("")+'</div><div id="tbody"></div></section>';
-  if(tTab!=="rank"&&tTab!=="msgs"&&tTab!=="txt")/* nie dort, wo der Beamer läuft */pwHinweis($("#tbody"),async()=>{if(Sync.mode!=="api")return false;await loadCfg();return !!CFG.pinHash&&CFG.pinHash===await pinHash(TEACHER_PIN);},tTab==="setup"?null:()=>{tTab="setup";showTeacher();});
+  if(tTab!=="rank"&&tTab!=="msgs"&&tTab!=="txt")/* nie dort, wo der Beamer läuft */pwHinweis($("#tbody"),async()=>{if(Sync.mode!=="api")return false;await loadCfg();return !!TEACHER_PIN&&!!CFG.pinHash&&CFG.pinHash===await pinHash(TEACHER_PIN);},tTab==="setup"?null:()=>{tTab="setup";showTeacher();});
   $$("[data-tab]").forEach(b=>b.onclick=()=>{tTab=b.dataset.tab;showTeacher();});
   $("#bigBtn").onclick=()=>{tBig=!tBig;try{if(tBig&&document.documentElement.requestFullscreen)document.documentElement.requestFullscreen().catch(()=>{});else if(!tBig&&document.fullscreenElement)document.exitFullscreen();}catch(e){}showTeacher();};
   $("#asStudent").onclick=()=>{Sync.unsubscribe();if(S&&S.test){S=null;lsSet(null);}history.replaceState(null,"",location.pathname+location.search);
@@ -4592,7 +4594,7 @@ async function runDiag(){
   draw();
 }
 function solutionsHtml(){
-  return '<div class="card" style="padding:16px 20px;margin-bottom:12px"><p class="eyebrow">Codes & Punkte</p><ul style="margin:8px 0 0;padding-left:20px"><li>Lehrkraft-Passwort: änderst du unter „⚙ Einstellungen“ (Startpasswort: <b>'+TEACHER_PIN+'</b>)</li><li>Raum überspringen: Teacher-Code <b class="skipShow">'+esc(CFG.skip||SKIP_CODE)+'</b> (anzeigen/ändern: oben „🔑 Teacher-Code“) – unter „Teacher only“ in jeder Aufgabe. Das Team bekommt den Codebuchstaben, aber 0 Punkte für den Raum.</li>'+
+  return '<div class="card" style="padding:16px 20px;margin-bottom:12px"><p class="eyebrow">Codes & Punkte</p><ul style="margin:8px 0 0;padding-left:20px"><li>Lehrkraft-Passwort: änderst du unter „⚙ Einstellungen“'+(TEACHER_PIN?' (Startpasswort: <b>'+TEACHER_PIN+'</b>)':'')+'</li><li>Raum überspringen: Teacher-Code <b class="skipShow">'+esc(CFG.skip||SKIP_CODE)+'</b> (anzeigen/ändern: oben „🔑 Teacher-Code“) – unter „Teacher only“ in jeder Aufgabe. Das Team bekommt den Codebuchstaben, aber 0 Punkte für den Raum.</li>'+
   '<li>Punkte: Raum +'+PTS.room+' · Bonusraum +'+PTS.bonus+' · Tipp 1 −'+PTS.hint[0]+' · Tipp 2 −'+PTS.hint[1]+' · Fehler −'+PTS.wrong+' (5 s Sperre) · Zeitbonus +'+TIME_BONUS+' pro Restminute, wenn das Team in '+GAME_MIN+' Minuten fertig ist.</li><li>Codewort aus den 8 Buchstaben: <b>'+C.finalWord+'</b></li><li>Raum direkt testen: „🧪 Testmodus starten“, dann oben in der gelben Leiste springen.</li><li>Pausieren (z. B. Weiterspielen am nächsten Tag): im Live-Ranking ⏸ bei einem Team oder „⏸ Alle pausieren“ – die Spielzeit steht still, bis du ▶ drückst. Ohne Google-Tabelle: im Raum unter „Teacher only“ den Teacher-Code eingeben → „⏸ Pause game“. Weiterspielen geht nur auf demselben Gerät im selben Browser.</li></ul></div>'+
   '<div class="sol">'+ALL.map(r=>'<details><summary>'+r.icon+" "+esc(r.code)+" · "+esc(r.title)+" – "+esc(r.topic)+(r.fragment?" · Buchstabe "+esc(r.fragment):"")+'</summary><div class="in">'+r.stages.map((s,i)=>"<div><h5>"+(r.stages.length>1?"Teil "+(i+1)+" · ":"")+esc(s.title)+"</h5>"+solOf(s)+(s.hints?'<p class="muted">Tipps: '+s.hints.map((h,k)=>(k+1)+") "+esc(h.replace(/\*\*/g,""))).join(" · ")+"</p>":"")+"</div>").join("")+"</div></details>").join("")+"</div>";
 }
@@ -4677,7 +4679,7 @@ function settingsHtml(){const live=Sync.mode==="api";
   '<div class="field"><label for="sNew2">Neues Passwort wiederholen</label><input class="input" id="sNew2" type="password" autocomplete="new-password"></div>'+
   '<div class="field"><label for="sCur">Aktuelles Passwort (zur Bestätigung)</label><input class="input" id="sCur" type="password" autocomplete="current-password"></div></div>'+
   '<div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap"><button class="btn" id="sSave">Speichern</button><span class="feedback" id="sFb" role="status"></span></div>'+
-  '<p class="dnd-help">Groß-/Kleinschreibung ist beim Passwort egal, ä/ö/ü werden wie ae/oe/ue behandelt. Passwort vergessen? In der Google-Tabelle unter Erweiterungen → Apps Script → Projekteinstellungen → Skripteigenschaften die Eigenschaft „pin“ löschen – dann gilt wieder das Startpasswort „'+TEACHER_PIN+'“.</p></div>'+
+  '<p class="dnd-help">Groß-/Kleinschreibung ist beim Passwort egal, ä/ö/ü werden wie ae/oe/ue behandelt. Passwort vergessen? Frag Claude.</p></div>'+
   '<h2 style="margin:22px 0 4px;font-size:28px">Einrichtung · Google-Tabelle & Netlify</h2>';}
 function wireSettings(){
   $("#sSave").onclick=async()=>{const fb=$("#sFb");fb.className="feedback";const title=$("#sTitle").value.trim(),nw=$("#sNew").value,nw2=$("#sNew2").value,cur=$("#sCur").value;

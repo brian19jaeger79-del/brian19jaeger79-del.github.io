@@ -586,7 +586,7 @@ return {scene,filmBg,face,actor,lightsSvg,worldMap,PINS,CH};
 const MAIN=C.rooms, ALL=C.rooms.concat(C.bonus), NMAIN=MAIN.length, ROOMKEY="christmas-carol";
 const PTS={room:100,bonus:150,hint:[10,25],wrong:5};
 const LOCK_SEC=3, GAME_MIN=60, TIME_BONUS=5, KEY="xmasCarol.v1";
-const TEACHER_PIN="lehrer", SKIP_CODE="SKIP";
+const TEACHER_PIN="", START_HASH="25525bbb5291d38e634ddcff1ad2ad28402b17b031073f25208234cf447bd602", SKIP_CODE="SKIP";
 /* Natural voices (ElevenLabs): put the MP3 files into /christmas-carol/voice/ and list their names here. Without a file, the device voice reads the text. */
 const VOICE_FILES=new Set([]);
 const FILM_AFTER={0:"s1",1:"s2",2:"present",3:"s3",4:"s4",5:"s5",6:"future",7:"s6"};   // after room index → film
@@ -721,7 +721,7 @@ const saveCfg=()=>{try{localStorage.setItem("xmasCfg",JSON.stringify(CFG));}catc
 const teacherTitle=()=>CFG.title||DEFAULT_TITLE;
 function pinNorm(v){return String(v||"").trim().toLowerCase().replace(/ö/g,"oe").replace(/ä/g,"ae").replace(/ü/g,"ue").replace(/ß/g,"ss");}
 async function pinHash(v){const t="gtd:"+pinNorm(v);try{const b=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(t));return Array.from(new Uint8Array(b)).map(x=>x.toString(16).padStart(2,"0")).join("");}catch(e){return "plain:"+pinNorm(v);}}
-async function pinOk(v){const h=await pinHash(v);if(CFG.pinHash)return h===CFG.pinHash;return pinNorm(v)===TEACHER_PIN;}
+async function pinOk(v){const h=await pinHash(v);if(CFG.pinHash)return h===CFG.pinHash;return TEACHER_PIN?pinNorm(v)===TEACHER_PIN:h===START_HASH;}
 async function loadCfg(){if(Sync.mode!=="api")return false;try{const r=await fetch(Sync.url("action=config"),{cache:"no-store"});const j=await r.json();if(j&&j.ok&&j.pinHash){CFG.title=j.title||"";CFG.pinHash=j.pinHash;if(j.skipHash){if(CFG.skipHash!==j.skipHash)delete CFG.skip;CFG.skipHash=j.skipHash;}saveCfg();return true;}}catch(e){}return false;}
 async function skipOk(v){const n=pinNorm(v);if(!n)return false;await loadCfg();if(CFG.skipHash)return (await pinHash("skip:"+n))===CFG.skipHash;return n===pinNorm(CFG.skip||SKIP_CODE);}
 async function curSkip(){if(Sync.mode==="api"){try{const r=await fetch(Sync.url("action=skip&pin="+encodeURIComponent(curPin())),{cache:"no-store"});const j=await r.json();if(j&&j.ok&&j.skip){CFG.skip=j.skip;saveCfg();return j.skip;}}catch(e){}return CFG.skip||(CFG.skipHash?null:SKIP_CODE);}return CFG.skip||SKIP_CODE;}
@@ -1354,6 +1354,8 @@ function showFinish(){if(!S.finishedAt&&S.done.includes("9"))finishGame();Music.
 
 /* ================= TEACHER VIEW (German) ================= */
 let tAuth=(()=>{try{return sessionStorage.getItem("xmasT")==="1"||localStorage.getItem("xmasT")==="1";}catch(e){return false;}})(),tTab="rank",tBig=false,lastTeams=null,demo=false,lastPaused=[],syncErr="",lastOk=0;
+/* Gemerkte Anmeldung verfällt, sobald sich das Passwort geändert hat */
+setTimeout(async()=>{try{if(!tAuth||Sync.mode!=="api"||!(await loadCfg())||(await pinHash(tPin))===CFG.pinHash)return;tAuth=false;tPin="";["xmasT","xmasP"].forEach(k=>{sessionStorage.removeItem(k);localStorage.removeItem(k);});if(location.hash==="#lehrer")showTeacher();}catch(e){}},400);
 let qrHidden=(()=>{try{return localStorage.getItem("xmasQrHide")==="1";}catch(e){return false;}})();
 const studentUrl=()=>location.origin+location.pathname;
 function qrSvg(link,size){try{const qr=new window.RoomQRCode(-1,1);qr.addData(link);qr.make();const n=qr.getModuleCount(),s=n+4;let p="";for(let y=0;y<n;y++)for(let x=0;x<n;x++)if(qr.isDark(y,x))p+="M"+(x+2)+","+(y+2)+"h1v1h-1z";
@@ -1377,7 +1379,7 @@ function showTeacher(){
    '<span class="syncpill '+(live?"live":"off")+'">'+(live?"● Live-Ranking aktiv (Google-Script). Alle Geräte der Lernenden erscheinen hier, Aktualisierung alle 5 Sekunden.":"○ Kein Live-Ranking: Seite lokal geöffnet. Mit „Demo-Daten“ lässt sich das Ranking trotzdem ansehen.")+'</span></div><div class="spacer"></div>'+
    '<div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn ghost small" id="bigBtn">'+(tBig?"Normale Größe":"⛶ Beamer-Modus")+'</button><button class="btn gold small" id="testBtn">🧪 Testmodus</button><button class="btn ghost small" id="asStudent">🎮 Wie die Lernenden spielen</button><button class="btn ghost small" id="codeBtn">🔑 Lehrercode</button><button class="btn ghost small" id="lockT">🔒 Sperren</button></div></div>'+
    '<div class="tabs" role="tablist">'+[["rank","🏆 Live-Ranking"],["play","🎮 Räume & Filme"],["sol","✅ Lösungen"],["voc","📖 Vokabelliste"],["setup","⚙ Einstellungen"]].map(t=>'<button class="tab" role="tab" data-tab="'+t[0]+'" aria-selected="'+(tTab===t[0])+'">'+t[1]+'</button>').join("")+'</div><div id="tbody"></div></section>';
-  if(tTab!=="rank"&&tTab!=="msgs"&&tTab!=="txt")/* nie dort, wo der Beamer läuft */pwHinweis($("#tbody"),async()=>{if(Sync.mode!=="api")return false;await loadCfg();return !!CFG.pinHash&&CFG.pinHash===await pinHash(TEACHER_PIN);},tTab==="setup"?null:()=>{tTab="setup";showTeacher();});
+  if(tTab!=="rank"&&tTab!=="msgs"&&tTab!=="txt")/* nie dort, wo der Beamer läuft */pwHinweis($("#tbody"),async()=>{if(Sync.mode!=="api")return false;await loadCfg();return !!TEACHER_PIN&&!!CFG.pinHash&&CFG.pinHash===await pinHash(TEACHER_PIN);},tTab==="setup"?null:()=>{tTab="setup";showTeacher();});
   $$("[data-tab]").forEach(b=>b.onclick=()=>{tTab=b.dataset.tab;showTeacher();});
   $("#bigBtn").onclick=()=>{tBig=!tBig;try{if(tBig&&document.documentElement.requestFullscreen)document.documentElement.requestFullscreen().catch(()=>{});else if(!tBig&&document.fullscreenElement)document.exitFullscreen();}catch(e){}showTeacher();};
   $("#asStudent").onclick=()=>{Sync.unsubscribe();if(S&&S.test){S=null;lsSet(null);}history.replaceState(null,"",location.pathname+location.search);route();};

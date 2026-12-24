@@ -4011,13 +4011,13 @@ function fragPerm(){const R=rng(String(S&&S.teamId||"doom"));let p;for(let k=0;k
 let TEACHER_PIN=(()=>{try{return sessionStorage.getItem("erTK:"+location.pathname)||"";}catch(e){return "";}})(); /* Schlüssel der angemeldeten Lehrkraft – nur in diesem Tab */
 const setTK=h=>{TEACHER_PIN=h;try{sessionStorage.setItem("erTK:"+location.pathname,h);}catch(e){}};
 const erKey=()=>TEACHER_PIN; /* das Google-Script prüft den Schlüssel der angemeldeten Lehrkraft */
-const DEFAULT_PW="shodan",DEFAULT_TNAME="Herrn Jaegers Kontrollraum";
+const DEFAULT_PW="",DEFAULT_PUB="9a260702be990176",DEFAULT_TNAME="Herrn Jaegers Kontrollraum";
 function pwHash(pw){const str="lablockdown|"+String(pw||"").trim().toLowerCase();let h1=0xdeadbeef^7,h2=0x41c6ce57^7;for(let i=0;i<str.length;i++){const ch=str.charCodeAt(i);h1=Math.imul(h1^ch,2654435761);h2=Math.imul(h2^ch,1597334677);}
   h1=Math.imul(h1^(h1>>>16),2246822507)^Math.imul(h2^(h2>>>13),3266489909);h2=Math.imul(h2^(h2>>>16),2246822507)^Math.imul(h1^(h1>>>13),3266489909);return (h2>>>0).toString(16).padStart(8,"0")+(h1>>>0).toString(16).padStart(8,"0");}
 const pubH=h=>pwHash("pub|"+h); /* öffentliche Prüfsumme – daraus lässt sich der Schlüssel nicht zurückrechnen */
 const pwOk=h=>TS.pwHash===pubH(h)||(!window.__erV2&&TS.pwHash===h);
 const TS_KEY="wyim.settings2";
-let TS=(()=>{try{const o=JSON.parse(localStorage.getItem(TS_KEY)||"null");if(o&&o.pwHash)return o;}catch(e){}return{name:DEFAULT_TNAME,pwHash:pubH(pwHash(DEFAULT_PW)),src:"default"};})();
+let TS=(()=>{try{const o=JSON.parse(localStorage.getItem(TS_KEY)||"null");if(o&&o.pwHash)return o;}catch(e){}return{name:DEFAULT_TNAME,pwHash:DEFAULT_PW?pubH(pwHash(DEFAULT_PW)):DEFAULT_PUB,src:"default"};})();
 const DEFAULT_SKIP="1701";
 const skEnc=t=>{try{return btoa([...String(t)].map((c,i)=>String.fromCharCode(c.charCodeAt(0)^"ATLAS-7".charCodeAt(i%7))).join(""));}catch(e){return "";}};
 const skDec=t=>{try{return [...atob(t||"")].map((c,i)=>String.fromCharCode(c.charCodeAt(0)^"ATLAS-7".charCodeAt(i%7))).join("");}catch(e){return "";}};
@@ -5836,7 +5836,7 @@ function showTeacher(){
   app().innerHTML='<section class="teacher '+(tBig?"big":"")+'"><div class="room-head"><div><p class="eyebrow">What’s Yours Is Mine · Lehrkraft-Ansicht</p><h2 id="tName">'+esc(TS.name)+'</h2></div><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn small" id="fullRun">▶ Wie die Lernenden von vorne starten</button><button class="btn ghost small" id="codeBtn">🔑 Teacher Code</button><button class="btn ghost small" id="bigBtn">'+(tBig?"Normale Größe":"Beamer-Modus")+'</button>'+(S&&S.test?'<button class="btn violet small" id="leave">Zurück zum Test</button><button class="btn ghost small" id="testBtn">Neuen Test starten</button>':'<button class="btn violet small" id="testBtn">Testmodus starten</button><button class="btn ghost small" id="leave">Zur Startseite</button>')+'</div></div>'+
   '<div class="syncpill '+modeTxt[0]+'">'+esc(modeTxt[1])+'</div>'+
   qrPanel()+'<div class="tabs ttabs" role="tablist">'+[["rank","Live-Ranking"],["rooms","Räume"],["sol","Lösungen"],["txt","Analysen"],["gl","Wortschatz"],["setup","Einstellungen"]].map(t=>'<button class="tab" role="tab" data-tab="'+t[0]+'" aria-selected="'+(tTab===t[0])+'"><span class="ti">'+({rank:"◉",rooms:"▦",sol:"✓",txt:"✎",gl:"Aa",setup:"⚙"}[t[0]])+"</span>"+t[1]+"</button>").join("")+'</div><div id="tbody"></div></section>';
-  if(tTab!=="rank"&&tTab!=="msgs"&&tTab!=="txt")/* nie dort, wo der Beamer läuft */pwHinweis($("#tbody"),async()=>{if(Sync.mode==="local")return false;const r=await Sync.getSettings();if(!r)return false;const h=pwHash(DEFAULT_PW);return !!r.none||r.pwHash===pubH(h)||r.pwHash===h;},tTab==="setup"?null:()=>{tTab="setup";showTeacher();});
+  if(tTab!=="rank"&&tTab!=="msgs"&&tTab!=="txt")/* nie dort, wo der Beamer läuft */pwHinweis($("#tbody"),async()=>{if(!DEFAULT_PW||Sync.mode==="local")return false;const r=await Sync.getSettings();if(!r)return false;const h=pwHash(DEFAULT_PW);return !!r.none||r.pwHash===pubH(h)||r.pwHash===h;},tTab==="setup"?null:()=>{tTab="setup";showTeacher();});
   $$("[data-tab]").forEach(b=>b.onclick=()=>{tTab=b.dataset.tab;Sfx.tick();showTeacher();});
   wireQr();
   $("#fullRun").onclick=()=>{Sync.unsubscribe();try{Voice.stop();}catch(e){}S=null;myRank.rank=0;myRank.total=0;reviewRoom=null;lsSet(null);titleDone=false;try{sessionStorage.removeItem("wyim.title");}catch(e){}window.__ghost=true;history.replaceState(null,"",location.pathname+location.search);route();window.scrollTo(0,0);};
@@ -6061,7 +6061,7 @@ function wireCtrl(){
 function setupHtml(){
   return '<div class="setup"><h3>So läuft What’s Yours Is Mine</h3><p>Die Seite liegt auf Netlify im Projekt <b>jaegers-escaperooms</b> (Adresse: <code>/whats-yours-is-mine/</code>). Das Live-Ranking und die Texte der Lernenden speichert eine Netlify-Funktion – <b>keine Google-Tabelle, kein Apps Script</b>. Das KI-Feedback im Schreibraum läuft über das Netlify AI Gateway (ca. 0,2 Credits pro Abgabe).</p>'+
   '<h3>Vor der Stunde</h3><ol><li>Kontrollraum öffnen: Oben muss grün „Live-Sync aktiv“ stehen.</li><li>Alte Teams entfernen: <b>Ranking zurücksetzen</b>.</li><li>QR-Code groß anzeigen und die Klasse scannen lassen.</li><li>Die Analysen der Teams mit KI-Bewertung findest du im Tab <b>„Analysen“</b>.</li></ol>'+
-  '<h3>Startwerte</h3><ul><li>Passwort Kontrollraum: <b>shodan</b> (unten änderbar)</li><li>Teacher Code zum Überspringen: siehe Button „Teacher Code“</li></ul></div>';
+  '<h3>Startwerte</h3><ul><li>Passwort Kontrollraum: <b>'+(DEFAULT_PW||"dein Lerngalaxie-Passwort")+'</b> (unten änderbar)</li><li>Teacher Code zum Überspringen: siehe Button „Teacher Code“</li></ul></div>';
 }
 
 /* boot */
