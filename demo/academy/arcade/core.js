@@ -24,7 +24,8 @@
    Mit dem persönlichen Code (z. B. KOMET-47) liegt der Stand zusätzlich im Escape-Room-Script, Raum „arcade-<Klasse>“,
    ohne Namen. Stände werden zusammengeführt (immer der höhere Wert), es geht also nichts verloren.
    KLASSE: Academy-Einstellung „ar-<Klasse>“ (in „Meine Academies“): "zu" = Spiele gesperrt (Outfits usw. gehen weiter), "zeit:30" = Spielzeit pro Tag in Minuten, "zeit:0" = ohne Limit,
-   "uhr:480-885" = das Limit gilt nur von 8:00 bis 14:45 Uhr (Minuten seit Mitternacht; fehlt = PLAY_WIN), "uhr:0-1440" = den ganzen Tag. Außerhalb ist die Spielzeit frei und wird nicht gezählt. */
+   "uhr:480-885" = das Limit gilt nur von 8:00 bis 14:45 Uhr (Minuten seit Mitternacht; fehlt = PLAY_WIN), "uhr:0-1440" = den ganzen Tag. Außerhalb ist die Spielzeit frei und wird nicht gezählt.
+   Das Limit gilt nur an Schultagen: Wochenenden, Feiertage und Ferien in NRW sind immer frei (schoolDay, FERIEN). */
 (function () {
   "use strict";
   if (window.ARC) return;
@@ -217,7 +218,16 @@
   function rules(cfg) { var c = ((cfg || jget("aca-cfg", {}) || {})["ar-" + klasse()]); return Array.isArray(c) ? c : []; }
   function limit() { if (teacher) return 0; var m = rules().map(function (x) { return /^zeit:(\d+)$/.exec(x); }).filter(Boolean)[0]; return m ? +m[1] : PLAY_MIN; }  /* Minuten, 0 = ohne Limit */
   function playWin() { var m = rules().map(function (x) { return /^uhr:(\d+)-(\d+)$/.exec(x); }).filter(Boolean)[0]; return m ? [+m[1], +m[2]] : PLAY_WIN; }
-  function inWin() { var d = new Date(), n = d.getHours() * 60 + d.getMinutes(), w = playWin(); return n >= w[0] && n < w[1]; }
+  /* Ferien in NRW, erster und letzter Tag (Quelle: Ferienordnung, BASS 14-12 / bass.schule.nrw/191.htm, Stand 24.12.2026). Ab August 2030 ergänzen. */
+  var FERIEN = ["2026-12-23/2027-01-06", "2027-03-22/2027-04-03", "2027-05-18/2027-05-18", "2027-07-19/2027-08-31", "2027-10-23/2027-11-06", "2027-12-24/2028-01-08", "2028-04-10/2028-04-22", "2028-07-10/2028-08-22", "2028-10-23/2028-11-04", "2028-12-21/2029-01-05",
+    "2029-03-26/2029-04-07", "2029-05-22/2029-05-22", "2029-07-02/2029-08-14", "2029-10-15/2029-10-27", "2029-12-20/2030-01-04", "2030-04-15/2030-04-27", "2030-06-24/2030-08-06"];
+  var SCHULFREI = [];  /* bewegliche Ferientage der Schule, z. B. "2027-02-08" */
+  function easter(y) { var a = y % 19, b = Math.floor(y / 100), c = y % 100, h = (19 * a + b - Math.floor(b / 4) - Math.floor((b - Math.floor((b + 8) / 25) + 1) / 3) + 15) % 30, l = (32 + 2 * (b % 4) + 2 * Math.floor(c / 4) - h - c % 4) % 7, m = Math.floor((a + 11 * h + 22 * l) / 451), n = h + l - 7 * m + 114; return new Date(y, Math.floor(n / 31) - 1, n % 31 + 1); }
+  function schoolDay(d) { if (d.getDay() % 6 === 0) return false; var two = function (n) { return ("0" + n).slice(-2); }, md = two(d.getMonth() + 1) + "-" + two(d.getDate()), iso = d.getFullYear() + "-" + md, e = easter(d.getFullYear());
+    if (["01-01", "05-01", "10-03", "11-01", "12-25", "12-26"].indexOf(md) >= 0 || SCHULFREI.indexOf(iso) >= 0) return false;
+    if ([-2, 1, 39, 50, 60].some(function (n) { return new Date(e.getFullYear(), e.getMonth(), e.getDate() + n).toDateString() === d.toDateString(); })) return false; /* Karfreitag, Ostermontag, Himmelfahrt, Pfingstmontag, Fronleichnam */
+    return !FERIEN.some(function (f) { return iso >= f.slice(0, 10) && iso <= f.slice(11); }); }
+  function inWin() { var d = new Date(); if (!schoolDay(d)) return false; var n = d.getHours() * 60 + d.getMinutes(), w = playWin(); return n >= w[0] && n < w[1]; }
   /* Uhrzeit, ab der heute ohne Limit gespielt werden kann, z. B. "14:45" ("" = gilt bis Mitternacht oder gerade kein Limit) */
   function freeAt() { var w = playWin(); return !limit() || !inWin() || w[1] >= 1440 ? "" : Math.floor(w[1] / 60) + ":" + ("0" + w[1] % 60).slice(-2); }
   function playLeft() { var l = limit(); if (!l || !inWin()) return Infinity; var s = state(); return Math.max(0, l * 60 - (s.pd === today() ? s.ps || 0 : 0)); }  /* Sekunden */
@@ -257,7 +267,7 @@
     setTimeout(function () { d.style.transform = "translate(-50%,-80px)"; setTimeout(function () { d.remove(); }, 600); }, 3600);
   }
 
-  window.ARC = { GAMES: GAMES, VALUES: VALUES, LEVELS: LEVELS, PLAY_MIN: PLAY_MIN, freeAt: freeAt, SMALL_DAY: SMALL_DAY, here: here, smallLeft: smallLeft, gramLine: gramLine, BASE: BASE, DEMO: DEMO, teacher: teacher, state: state, dust: dust, collect: collect, game: game, access: access, begin: begin, rent: rent, finish: finish, limit: limit, playLeft: playLeft, addPlay: addPlay, redeem: redeem,
+  window.ARC = { GAMES: GAMES, VALUES: VALUES, LEVELS: LEVELS, PLAY_MIN: PLAY_MIN, freeAt: freeAt, schoolDay: schoolDay, SMALL_DAY: SMALL_DAY, here: here, smallLeft: smallLeft, gramLine: gramLine, BASE: BASE, DEMO: DEMO, teacher: teacher, state: state, dust: dust, collect: collect, game: game, access: access, begin: begin, rent: rent, finish: finish, limit: limit, playLeft: playLeft, addPlay: addPlay, redeem: redeem,
     locked: locked, checkLock: checkLock, newCode: newCode, useCode: useCode, pull: pull, push: push, klasse: klasse, toast: toast, onChange: function (f) { subs.push(f); },
     SHOP: SHOP, GOLD_DUST: GOLD_DUST, item: item, earned: function () { return earned(state()); }, owns: owns, why: why, buy: buy, wear: wear, worn: worn,
     demoBonus: function (n) { if (!DEMO) return; var s = state(); s.bonus = (s.bonus || 0) + n; put(s); } };
