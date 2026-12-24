@@ -6,27 +6,34 @@
 <title>DEMO · Neon Drift · Arcade · Lerngalaxie Academy</title>
 <link rel="stylesheet" href="/demo/academy/arcade/arcade.css?v=2">
 <style>
-html,body{background:#0a0c18}
-#gl{position:fixed;inset:0;width:100%;height:100%}
-.hud>*{background:#0c1024cc;color:#fff;border-radius:10px;transform:skewX(-8deg);box-shadow:none;border:1px solid #ffffff30}
-.hud .sc{font-style:italic;color:#ffc83c}
-.over{background:#080a1866}
-.box{background:linear-gradient(160deg,#1a2040f2,#0c1022f5);color:#fff;border-radius:18px;border:1px solid #ffffff2e;border-top:4px solid #e8203c}
-.box h1{font-style:italic;font-size:40px;text-transform:uppercase;color:#fff;letter-spacing:-.02em}
-.box p{color:#cfd8ec}.box p b{color:#fff}
-.big{font-style:italic;color:#ffc83c}
-.nums div{background:#ffffff14;color:#cfd8ec;border-radius:10px}.nums b{color:#fff}
-.go{background:linear-gradient(#ff3a52,#c8142c);border-radius:10px;font-style:italic;font-size:20px}.go:hover{background:linear-gradient(#ff5a6e,#dc2038)}
-.lnk{color:#8fd4ff}:focus-visible{outline-color:#ffc83c}
-@media(max-height:460px){.over{padding:58px 12px 12px}.box{padding:14px 20px;width:min(620px,100%)}.box h1{font-size:26px;margin-bottom:4px}.box p{margin-bottom:8px;font-size:14px}.big{font-size:34px}.go{min-height:44px;line-height:44px}.lnk{margin-top:8px}.nums{margin-bottom:8px}}
+@font-face{font-family:Hud;src:url(/academy/arcade/neon-drift/hud.woff2?v=1) format("woff2");font-weight:700;font-display:swap}
+html,body{background:#06080c}
+#gl{position:fixed;left:0;top:0}
+.hud{padding-left:calc(14px + env(safe-area-inset-left,0px));padding-right:calc(14px + env(safe-area-inset-right,0px))}
+.hud>*{background:#0a0e14d0;color:#e6eef6;border-radius:4px;box-shadow:none;border:1px solid #ffffff2a;font-family:Hud,sans-serif}
+.lnk{color:#8ac8ff}
+.hud .sc{font-family:Hud,sans-serif;color:#ffb030}
+.over{background:#04060a80}
+.box{background:#0c1118f2;color:#e6eef6;border-radius:6px;border:1px solid #ffffff24;border-bottom:4px solid #e85a10;width:min(520px,100%)}
+.box h1{font:700 46px/1 Hud,sans-serif;color:#fff;letter-spacing:0}
+.box p{color:#b8c6d4}.box p b{color:#fff}
+.big{font-family:Hud,sans-serif;color:#ffb030;letter-spacing:0}
+.nums div{background:#ffffff12;color:#b8c6d4;border-radius:4px}.nums b{color:#fff;font-family:Hud,sans-serif}
+.go{background:#e85a10;border-radius:4px;font:700 22px/54px Hud,sans-serif}.go:hover{background:#ff7428}
+:focus-visible{outline-color:#58bcff}
+@media(max-height:460px){.over{padding:58px 12px 12px}.box{padding:14px 20px;width:min(640px,100%)}.box h1{font-size:28px;margin-bottom:4px}.box p{margin-bottom:8px;font-size:14px}.big{font-size:34px}.go{min-height:44px;line-height:44px}.nums{margin-bottom:8px}}
 </style>
 </head>
 <body>
-<script src="/demo/academy/arcade/core.js?v=24"></script>
-<script src="/demo/academy/arcade/shell.js?v=10"></script>
-<script src="/academy/arcade/neon-drift/three.js?v=1"></script>
-<script src="/demo/academy/arcade/neon-drift/autos.js?v=1"></script>
-<script src="/demo/academy/arcade/neon-drift/strecken.js?v=1"></script>
-<script src="/demo/academy/arcade/neon-drift/game.js?v=2"></script>
+<script src="/demo/academy/arcade/core.js?v=25"></script>
+<script src="/demo/academy/arcade/shell.js?v=11"></script>
+<script src="/academy/arcade/neon-drift/three.js?v=2"></script>
+<script src="/demo/academy/arcade/neon-drift/nacht.js?v=1"></script>
+<script src="/demo/academy/arcade/neon-drift/autos.js?v=2"></script>
+<script src="/demo/academy/arcade/neon-drift/strecken.js?v=2"></script>
+<script>
+/* erst die Schrift laden, weil sie auch auf Schilder und Anzeigen gemalt wird */
+document.fonts.load("700 20px Hud").catch(function(){}).then(function(){var s=document.createElement("script");s.src="/demo/academy/arcade/neon-drift/game.js?v=3";document.body.appendChild(s)});
+</script>
 </body>
 </html>

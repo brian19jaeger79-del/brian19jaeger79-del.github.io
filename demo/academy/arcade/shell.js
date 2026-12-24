@@ -4,6 +4,7 @@
    after(dt) läuft nach dem Rundenende weiter (Explosionen), endTitle() = eigene Überschrift, endDelay in ms,
    recName = Wort statt „Dein Rekord“ im Startfenster, endInfo() = zusätzlicher HTML-Text im Fenster am Rundenende.
    fit: true = Auflösung begrenzen und bei Ruckeln automatisch senken (für gemalte Spiele mit großen Bildern).
+   smooth: true = kleine Schwankungen zwischen den Bildern ausgleichen, ohne die Auflösung zu ändern.
    Rückgabe: { over(), pop(t), fx(name), get playing } – Zeichenfläche ist immer 600 Einheiten hoch (hochkant: 600 breit). */
 window.ArcadeGame = function (G) {
   "use strict";
@@ -83,7 +84,7 @@ window.ArcadeGame = function (G) {
   function paint() { x.setTransform(k, 0, 0, k, 0, 0); G.draw(x, W, H, mode);
     x.textAlign = "center"; x.font = "700 24px Space,sans-serif"; pops.forEach(function (p) { x.globalAlpha = Math.min(1, p.t * 2); x.fillStyle = p.c || "#b55824"; x.fillText(p.s, p.x, p.y); }); x.globalAlpha = 1;
     var s = Math.floor(score); if (s !== shown) $("sc").textContent = shown = s; }
-  function loop(t) { var dt = Math.min(.05, (t - last) / 1000 || 0); last = t; clock(dt); if (G.fit) { avg += (dt - avg) * .08; watch(dt); if (Math.abs(dt - avg) < .006) dt = avg; } for (var n = Math.ceil(dt / .017) || 1, i = 0; i < n; i++) tick(dt / n); music(); paint(); requestAnimationFrame(loop); }
+  function loop(t) { var dt = Math.min(.05, (t - last) / 1000 || 0); last = t; clock(dt); if (G.fit) { avg += (dt - avg) * .08; watch(dt); if (Math.abs(dt - avg) < .006) dt = avg; } if (G.smooth) { avg += (dt - avg) * .08; if (Math.abs(dt - avg) < .006) dt = avg; } for (var n = Math.ceil(dt / .017) || 1, i = 0; i < n; i++) tick(dt / n); music(); paint(); requestAnimationFrame(loop); }
   G.reset(W, H); menu(); requestAnimationFrame(loop);
   setTimeout(function () { A.pull().catch(function () {}); }, 400);
   var guard = function () { A.checkLock().then(function (z) { if (z && mode !== "closed") closed(); }); }; guard(); setInterval(function () { if (!D.hidden) guard(); }, 45000);

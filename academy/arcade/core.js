@@ -48,7 +48,7 @@
     { id: "traktorstrahl", icon: "🧲", title: "Traktorstrahl", info: "Schwing dich am Strahl von Asteroid zu Asteroid. Beim Loslassen feuern deine Raketen auf Minen und Drohnen.", rent: 6, ready: true },
     { id: "station-schabernack", icon: "🛸", title: "Station Schabernack", info: "Zwölf Räume, zwölf Gemeinheiten: Böden verschwinden, Türen laufen weg. Schaffst du es bis zum Bordcomputer?", rent: 8, ready: true },
     { id: "imbiss", icon: "🍜", title: "Imbiss am Ende der Milchstraße", info: "Koche für hungrige Aliens, verteidige das Dach gegen Asteroiden und baue deinen Imbiss aus.", rent: 10, ready: true },
-    { id: "neon-drift", icon: "🏎️", title: "Neon Drift", info: "3D-Rennen im Geist der 90er: Drifte durch die Kurven, zünde den Turbo und überhol sieben Gegner. Fünf Strecken von der Küste bis ins Weltall.", rent: 8, ready: true },
+    { id: "neon-drift", icon: "🏎️", title: "Neon Drift", info: "Straßenrennen bei Nacht: Drifte durch nasse Kurven, zünde den Boost und überhol sieben Gegner. Fünf Strecken von der Nachtstadt bis zur Bergstraße.", rent: 8, ready: true },
     { id: "sternenhof", icon: "🐄", title: "Sternenhof", info: "Dein eigener Bauernhof auf einem kleinen Planeten: säen, ernten, Weltraumtiere füttern und den Hof ausbauen. Er bleibt gespeichert und wächst auch weiter, wenn du nicht da bist.", rent: 5, ready: true, nohs: true },
   ];
   /* Shop: Kürzel vor dem Punkt = Art (o Outfit, w Welt, s Raumschiff, t Titel). Kürzel nie ändern, sie stehen in den Spielständen. */
