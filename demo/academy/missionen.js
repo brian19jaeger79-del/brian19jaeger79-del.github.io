@@ -37,6 +37,7 @@ window.ACA_SECTIONS = [
     { icon: "📊", title: "Chart & Graph Trainer", info: "Diagramme lesen und auf Englisch auswerten: Fakten prüfen, Trendwörter, Beschreibung und Erklärung.", href: "/demo/academy/charts/", lv: ["11", "13"], tags: ["Charts", "mit KI-Feedback"], isNew: true },
     { icon: "✂️", title: "Summary Trainer", info: "Texte zusammenfassen: Hauptaussagen finden, mit TATT beginnen, in eigenen Worten kürzen.", href: "/demo/academy/summary/", lv: ["11", "13"], tags: ["Summary", "mit KI-Feedback"], isNew: true },
     { icon: "🎓", title: "Abi Simulator", info: "Probeprüfung mit Uhr: Mediation, Schreiben und teilweise Hörverstehen, danach eine Gesamteinschätzung. Mit Prüfungen passend zu deinem Bildungsgang.", href: "/demo/academy/abi-simulator/", lv: ["13"], tags: ["Probeprüfung", "mit KI-Feedback"], isNew: true },
+    { icon: "🤝", title: "Job Interview Trainer", info: "Bewerbungsgespräch üben: Anzeige verstehen, sich vorstellen, Fragen spontan beantworten und zu zweit diskutieren – mit Uhr und Aufnahme.", href: "/demo/academy/interview/", lv: ["11", "13"], tags: ["Speaking", "allein oder zu zweit"], isNew: true },
     { icon: "🥋", title: "Operator Dojo", info: "Abi-Operatoren trainieren: Lernkarten, Anforderungsbereiche, Fehler finden.", href: "/demo/operatoren-dojo/", lv: ["11", "13"], tags: ["Gürtel-System"] },
   ]},
   { id: "skills", title: "🔤 Wortschatz", intro: "Vokabeln allein üben und im Duell festigen.", items: [
