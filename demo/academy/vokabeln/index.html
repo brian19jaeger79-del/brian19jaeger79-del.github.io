@@ -1317,7 +1317,7 @@ $("newTxt").onclick = () => {
   };
   /* Word / PDF: Text herauslesen und ins Textfeld setzen; eingescannte PDFs werden als Bilder (max. 4 Seiten) mitgeschickt */
   const loadLib = (src, test) => test() ? Promise.resolve() : new Promise((ok, no) => { const sc = document.createElement("script"); sc.src = src; sc.onload = () => test() ? ok() : no(new Error("lib")); sc.onerror = () => no(new Error("lib")); document.head.append(sc); });
-  const PDFJS = "https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/";
+  const PDFJS = "/lib/extern/pdf-3.11.174.";
   $("txD").onchange = async (e) => {
     const f = e.target.files[0]; e.target.value = ""; if (!f) return;
     const n = (f.name || "").toLowerCase(), info = $("txDi");
@@ -1325,11 +1325,11 @@ $("newTxt").onclick = () => {
     try {
       let txt = "";
       if (/\.docx$/.test(n)) {
-        await loadLib("https://cdn.jsdelivr.net/npm/mammoth@1.8.0/mammoth.browser.min.js", () => !!window.mammoth);
+        await loadLib("/lib/extern/mammoth-1.8.0.min.js", () => !!window.mammoth);
         txt = (await mammoth.extractRawText({ arrayBuffer: await f.arrayBuffer() })).value;
       } else if (/\.pdf$/.test(n) || f.type === "application/pdf") {
-        await loadLib(PDFJS + "pdf.min.js", () => !!window.pdfjsLib);
-        pdfjsLib.GlobalWorkerOptions.workerSrc = PDFJS + "pdf.worker.min.js";
+        await loadLib(PDFJS + "min.js", () => !!window.pdfjsLib);
+        pdfjsLib.GlobalWorkerOptions.workerSrc = PDFJS + "worker.min.js";
         const pdf = await pdfjsLib.getDocument({ data: new Uint8Array(await f.arrayBuffer()) }).promise, pages = [];
         for (let k = 1; k <= pdf.numPages; k++) { const tc = await (await pdf.getPage(k)).getTextContent(); let t = "";
           tc.items.forEach((it) => { t += it.str; if (it.hasEOL) t += "\n"; else if (it.str && !/\s$/.test(it.str)) t += " "; });

@@ -238,6 +238,7 @@
   function patchPw(src){if(src.indexOf('internal reset key')<0)src=src.replace(/(TEACHER_PIN\s*=\s*)(['"])[^'"]*\2/,'$1"demo"');src=src.replace(/(SKIP_CODE\s*=\s*)(['"])[^'"]*\2/,'$1"DEMO"');src=src.replace(/(STANDARD_LEHRERPASSWORT\s*=\s*)(['"])[^'"]*\2/,'$1"demo"');src=src.replace(/(Hash_?\()(['"])shodan\2\)/g,'$1"demo")');src=src.split("JSON.stringify({ name: '', pwHash: '' })").join("JSON.stringify({ name: '', pwHash: pwHash_('demo') })");return src;}
   var SRC_CACHE = {};
   function loadSrc(file) {
+    if (file !== "werkzeuge.gs" && file !== "main.gs") return "";   /* nur die beiden Demo-Dateien */
     if (SRC_CACHE[file] != null) return SRC_CACHE[file];
     var x = new XMLHttpRequest(); x.open("GET", BASE + "/demo-gs/" + file, false); x.send();
     return (SRC_CACHE[file] = x.status === 200 ? x.responseText : "");
@@ -257,6 +258,8 @@
   function runGs(be, method, url, bodyText) {
     var E = makeEnv(be.name), src = be.src();
     if (!src) throw new Error("Demo: Script-Quelltext fehlt");
+    /* Warum new Function? Die Demo hat keinen Server: Sie führt den eigenen Script-Quelltext im Browser aus, mit nachgebauten Google-Diensten.
+       Der Quelltext kommt nur aus /demo/demo-gs/ (feste Dateinamen in backendFor) oder aus der Seite selbst – nie aus Adresse, Eingaben oder fremden Quellen. */
     var fn = new Function(GS_NAMES.join(","), src + "\n;return {doGet: typeof doGet==='function'?doGet:null, doPost: typeof doPost==='function'?doPost:null};");
     var api = fn.apply(null, GS_NAMES.map(function (n) { return E.env[n]; }));
     var q = {}, qs = String(url).split("?")[1] || "";

@@ -99,6 +99,18 @@ def startseite(t):
 def gate(t):
     w = "lw-gate"; chk = hashlib.sha256(("lw-gate-check:" + hashlib.sha256(b"lw-gate:lehrer").hexdigest()).encode()).hexdigest()
     t = rers(t, r'var CHECK = "[0-9a-f]{64}";', f'var CHECK = "{chk}"; /* Start-Passwort: lehrer */', 1, w)
+    # Hinweis nur für die Lehrkraft (Startseite, entsperrt), solange noch das Start-Passwort gilt
+    t = ers(t, '  addEventListener("hashchange", check);\n', """  addEventListener("hashchange", check);
+  /* Erinnerung auf der Startseite, solange noch das öffentlich bekannte Start-Passwort gilt (verschwindet mit dem neuen CHECK) */
+  function startPw() {
+    if (!ok || CHECK !== "%s" || !/^\\/(index\\.html)?$/.test(location.pathname) || !D.body) return;
+    var n = D.createElement("div"); n.setAttribute("role", "status");
+    n.style.cssText = "position:fixed;left:14px;bottom:14px;z-index:2147480000;max-width:min(360px,calc(100vw - 28px));box-sizing:border-box;background:#fff6d6;color:#3b2c00;border:2px solid #e0a100;border-radius:16px;padding:14px 46px 14px 16px;font:15px/1.45 system-ui,sans-serif";
+    n.innerHTML = '<b>⚠️ Hier gilt noch das Start-Passwort.</b> Jede Person kann es nachlesen. Sag Claude: „Ändere das Passwort meiner Lerngalaxie.“<button type="button" aria-label="Schließen" style="position:absolute;right:6px;top:6px;width:36px;height:36px;border:0;border-radius:50%%;background:#0000;color:inherit;font-size:17px;cursor:pointer">✕</button>';
+    n.querySelector("button").onclick = function () { n.remove(); }; D.body.appendChild(n);
+  }
+  setTimeout(startPw, 1500);
+""" % chk, 1, w)
     # Passwort zuerst, der Weg für Lernende nur klein darunter
     t = rers(t, r"<h2>Bereich für Lehrkräfte</h2>' \+\n.*?Einmal pro Gerät entsperren</div>' \+\n",
       "<h2>Eure Lerngalaxie</h2>' +\n      \"<p><b>Lehrkraft?</b> Passwort eingeben – dann öffnet sich eure Lerngalaxie mit allen Werkzeugen. Nur einmal pro Gerät nötig.</p>\" +\n", 1, w)
@@ -166,7 +178,7 @@ def bild(q, z, f):
     if getattr(im, "is_animated", False): return
     im = im.convert("RGBA" if "A" in im.getbands() else "RGB")
     if "/rahmen/" in f: im = im.resize((1600, 1600), Image.LANCZOS)
-    o = io.BytesIO(); im.save(o, "WEBP", quality=76, alpha_quality=88, method=5)
+    o = io.BytesIO(); im.save(o, "WEBP", quality=72, alpha_quality=86, method=5)
     if o.tell() < n * .92: open(z, "wb").write(o.getvalue())
 
 def main():
@@ -180,7 +192,7 @@ def main():
         if f == "lib/tools-config.js": schreib(z, lies(HIER + "/tools-config.js")); continue
         if f.startswith("academy/abi-simulator/audio/"): ton(q, z, "-ac", "1", "-ar", "24000", "-b:a", "40k"); continue   # Sprache
         if f.endswith(".webp"): bild(q, z, f); continue
-        if not f.endswith(TEXT) or f == "lib/jspdf.umd.min.js": shutil.copyfile(q, z); continue
+        if not f.endswith(TEXT) or f == "lib/jspdf.umd.min.js" or f.startswith("lib/extern/"): shutil.copyfile(q, z); continue
         M = karte(f.split("/")[0]); fertig = lambda t: lehrkraft(namen(t, M))
         t = fertig(besonders(f, lies(q)))
         if f.endswith("index.html"): t = zugaenge(t)
@@ -194,10 +206,12 @@ def main():
             for n in sorted(x): p = f"{r}/{n}"; z.write(p, os.path.relpath(p, ZIEL))
     paket = R + "/lernwelten-fortbildung/Vorlagen-Paket.zip"; alt = zipfile.ZipFile(paket); teile = [(i, alt.read(i)) for i in alt.infolist()]; alt.close()
     neu = open(R + "/_vorlagen/Lerngalaxie-Script.gs", "rb").read()
-    if dict((i.filename, d) for i, d in teile)["Lerngalaxie-Script.gs"] != neu:
+    raum = open(R + "/_vorlagen/escape-room/index.html", "rb").read(); inhalt = dict((i.filename, d) for i, d in teile)
+    tausch = {"Lerngalaxie-Script.gs": neu, "escape-room-vorlage/index.html": raum}
+    if any(inhalt[n] != d for n, d in tausch.items()):
         with zipfile.ZipFile(paket, "w", zipfile.ZIP_DEFLATED, compresslevel=9) as z:
-            for i, d in teile: z.writestr(i.filename if i.filename.endswith("Script.gs") else i, neu if i.filename == "Lerngalaxie-Script.gs" else d, zipfile.ZIP_DEFLATED)
-        print("Script im Vorlagen-Paket ausgetauscht")
+            for i, d in teile: z.writestr(i.filename if i.filename in tausch else i, tausch.get(i.filename, d), zipfile.ZIP_DEFLATED)
+        print("Script und Raum im Vorlagen-Paket ausgetauscht")
     print("fertig:", ZIP, round(os.path.getsize(ZIP) / 1e6, 1), "MB")
 
 def pruefen():
@@ -206,7 +220,7 @@ def pruefen():
     for r, _, x in os.walk(OUT):
         for n in x:
             p = f"{r}/{n}"; f = os.path.relpath(p, OUT)
-            if not f.endswith(TEXT) or f == "lib/jspdf.umd.min.js": continue
+            if not f.endswith(TEXT) or f == "lib/jspdf.umd.min.js" or f.startswith("lib/extern/"): continue
             t = lies(p); m = PACK.search(t)
             if m:
                 inhalt = []; pack(t, lambda s: (inhalt.append(s), s)[1]); t = PACK.sub("", t) + inhalt[0]

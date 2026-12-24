@@ -1057,10 +1057,10 @@ function doWord(v) {
 let docxLoad = null;
 const loadDocx = () => docxLoad || (docxLoad = (async () => {
   const add = src => new Promise((res, rej) => { const sc = document.createElement("script"); sc.src = src; sc.onload = res; sc.onerror = () => rej(new Error("Word-Baustein konnte nicht geladen werden")); document.head.append(sc); });
-  const B = "https://cdn.jsdelivr.net/npm/docx@9.16.2/dist/";
-  if (!window.docx) await add(B + "index.iife.js");
-  if (!window.docxMath) await add(B + "math.iife.js");
-  if (!window.docxHtml) await add(B + "html.iife.js");
+  const B = "/lib/extern/docx-9.16.2-";
+  if (!window.docx) await add(B + "index.js");
+  if (!window.docxMath) await add(B + "math.js");
+  if (!window.docxHtml) await add(B + "html.js");
 })().catch(e => { docxLoad = null; throw e; }));
 const WORD_CSS = `body{font-family:Arial;font-size:11pt;color:#111}
 h1{font-family:Georgia;font-size:20pt;font-weight:bold;margin:4pt 0 4pt;color:#111}
@@ -1166,7 +1166,7 @@ async function doDocx(v) {
 }
 const fileBase = () => (CUR.title || "Hoerverstehen").replace(/[^\wäöüÄÖÜß -]+/g, "").trim().replace(/\s+/g, "_");
 let h2pLoad = null;
-const loadH2P = () => h2pLoad || (h2pLoad = new Promise((res, rej) => { const sc = document.createElement("script"); sc.src = "https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.2/html2pdf.bundle.min.js"; sc.onload = res; sc.onerror = () => { h2pLoad = null; rej(new Error("PDF-Baustein konnte nicht geladen werden")); }; document.head.append(sc); }));
+const loadH2P = () => h2pLoad || (h2pLoad = new Promise((res, rej) => { const sc = document.createElement("script"); sc.src = "/lib/extern/html2pdf-0.10.2.min.js"; sc.onload = res; sc.onerror = () => { h2pLoad = null; rej(new Error("PDF-Baustein konnte nicht geladen werden")); }; document.head.append(sc); }));
 async function doPdf(v) {
   busy("PDF wird erstellt …", "einen Moment");
   try {

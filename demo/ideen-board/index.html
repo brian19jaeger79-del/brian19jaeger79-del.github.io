@@ -1349,7 +1349,21 @@ function filePreview(id){const e=B.es.find(x=>x.id===id);if(!e||!e.data.file)ret
    <div class="btns"><a class="btn ghost" style="text-decoration:none" href="https://drive.google.com/file/d/${encodeURIComponent(f.id)}/view" target="_blank" rel="noopener">↗ In Google Drive öffnen</a><a class="btn" style="text-decoration:none" href="https://drive.google.com/uc?export=download&id=${encodeURIComponent(f.id)}" target="_blank" rel="noopener">⬇ Herunterladen</a><button class="btn ghost" id="cx">Schließen</button></div>`,"wide");$("#cx").onclick=m.close;}
 const ytId=u=>{const m=String(u||"").match(/(?:youtu\.be\/|youtube\.com\/(?:watch\?v=|shorts\/|embed\/|live\/))([\w-]{11})/);return m?m[1]:null;};
 const host=u=>{try{return new URL(u).hostname.replace(/^www\./,"");}catch(e){return u;}};
-const linkify=t=>esc(t).replace(/(https?:\/\/[^\s<]+)/g,'<a href="$1" target="_blank" rel="noopener">$1</a>');
+const linkify=t=>esc(t).replace(/(https?:\/\/[^\s<]+)/g,'<a href="$1" data-ext target="_blank" rel="noopener">$1</a>');
+/* Nur echte Webadressen verlinken; vor fremden Seiten kurz zeigen, wohin es wirklich geht (Schutz vor Phishing-Links auf Karten) */
+const okL=u=>/^https?:\/\//i.test(String(u||""))?String(u):"";
+const EXTOK=new Set();
+function extClick(ev){
+  if(ev.type==="auxclick"&&ev.button!==1)return;
+  const a=ev.target.closest&&ev.target.closest("a[data-ext]");if(!a)return;
+  let u;try{u=new URL(a.getAttribute("href"));}catch(e){ev.preventDefault();return;}
+  if(u.origin===location.origin||EXTOK.has(u.hostname))return;
+  ev.preventDefault();ev.stopPropagation();
+  const full=u.href.length>160?u.href.slice(0,160)+"…":u.href;
+  const m=modal(`<h2>🔗 Du verlässt die Lerngalaxie</h2><p>Dieser Link führt zu einer fremden Website:</p><p style="font-size:22px;font-weight:800;overflow-wrap:anywhere;margin:6px 0">${esc(u.hostname)}</p><p style="font-size:14px;color:var(--mut);overflow-wrap:anywhere">${esc(full)}</p><p>Gib dort keine Passwörter oder Bankdaten ein, wenn du die Seite nicht kennst.</p><div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:14px"><a class="btn" id="exGo" style="text-decoration:none" target="_blank" rel="noopener noreferrer">Weiter zur Website ↗</a><button class="btn ghost" id="exNo">Hier bleiben</button></div>`);
+  const g=$("#exGo",m.d);g.href=u.href;g.onclick=()=>{EXTOK.add(u.hostname);setTimeout(m.close,0);};$("#exNo",m.d).onclick=m.close;$("#exNo",m.d).focus();
+}
+document.addEventListener("click",extClick,true);document.addEventListener("auxclick",extClick,true);
 function modal(html,cls){const o=document.createElement("div");o.className="ov";o.innerHTML=`<div class="dlg ${cls||""}">${html}</div>`;document.body.append(o);
   const close=()=>{o.remove();};o.addEventListener("pointerdown",e=>{o._down=(e.target===o);});o.addEventListener("click",e=>{if(e.target===o&&o._down)close();o._down=false;});return{o,d:$(".dlg",o),close};}
 function shrink(file){return new Promise((res,rej)=>{const fr=new FileReader();fr.onload=()=>{const im=new Image();im.onload=()=>{
@@ -2082,7 +2096,7 @@ function cardHtml(e,extra,sty){
    ${d.title?`<h3>${esc(d.title)}</h3>`:""}${d.text?`<div class="tx">${linkify(d.text)}</div>`:""}
    ${d.img?`<div class="im" data-img="${e.id}">${B.imgs[e.id]?`<img src="${B.imgs[e.id]}" alt="">`:""}</div>`:""}
    ${d.file?(()=>{const [ic,kind]=FT(d.file.name,d.file.mime);if(kind==="Audio")return `<div class="au"><span class="mic">🎤</span><audio controls preload="none" src="https://drive.google.com/uc?export=download&id=${encodeURIComponent(d.file.id)}"></audio><button class="aux" data-file="${e.id}" title="In Google Drive öffnen">↗</button></div>`;return `<div class="fp" data-file="${e.id}"><div class="fpi">${ic}</div>${/Audio|Archiv|Text|Datei/.test(kind)?"":`<img src="https://drive.google.com/thumbnail?id=${encodeURIComponent(d.file.id)}&sz=w600" alt="" loading="lazy" onerror="this.remove()">`}${kind==="Video"?'<span class="play">▶</span>':""}</div><div class="fchip" data-file="${e.id}"><span>${ic}</span><b>${esc(d.file.name)}</b><small>${kind}${d.file.size?" · "+fsize(d.file.size):""}</small></div>`;})():""}
-   ${yt?`<span class="yt" data-yt="${yt}"><img src="https://img.youtube.com/vi/${yt}/hqdefault.jpg" alt="YouTube" loading="lazy"></span>`:d.link?(d.lp&&(d.lp.t||d.lp.img)?`<a class="lp" href="${esc(d.link)}" target="_blank" rel="noopener">${d.lp.img?`<img src="${esc(d.lp.img)}" alt="" loading="lazy" onerror="this.remove()">`:""}<div><b>${esc(d.lp.t||host(d.link))}</b>${d.lp.d?`<small>${esc(d.lp.d)}</small>`:""}<span>🔗 ${esc(d.lp.site||host(d.link))}</span></div></a>`:`<a class="lk" href="${esc(d.link)}" target="_blank" rel="noopener">🔗 ${esc(host(d.link))}</a>`):""}
+   ${yt?`<span class="yt" data-yt="${yt}"><img src="https://img.youtube.com/vi/${yt}/hqdefault.jpg" alt="YouTube" loading="lazy"></span>`:okL(d.link)?(d.lp&&(d.lp.t||d.lp.img)?`<a class="lp" data-ext href="${esc(okL(d.link))}" target="_blank" rel="noopener">${okL(d.lp.img)?`<img src="${esc(okL(d.lp.img))}" alt="" loading="lazy" onerror="this.remove()">`:""}<div><b>${esc(d.lp.t||host(d.link))}</b>${d.lp.d?`<small>${esc(d.lp.d)}</small>`:""}<span>🔗 ${esc(host(d.link))}</span></div></a>`:`<a class="lk" data-ext href="${esc(okL(d.link))}" target="_blank" rel="noopener">🔗 ${esc(host(d.link))}</a>`):""}
    ${c.comments&&!B.nocm&&!cov?(()=>{const vis=B.nolk&&!B.teacher?cm.filter(x=>B.own.has(x.id)):cm;if(!vis.length)return "";const last=vis.slice(-2);
      return `<div class="cmprev" data-cm="${e.id}" title="Alle Kommentare ansehen">${vis.length>2?`<small>+ ${vis.length-2} weitere${vis.length-2>1?"":"r"} Kommentar${vis.length-2>1?"e":""}</small>`:""}${last.map(x=>`<p><b>${cmName(x)}</b> ${esc(String(x.data.text||"").slice(0,140))}${String(x.data.text||"").length>140?" …":""}</p>`).join("")}</div>`;})():""}
    <div class="ft"><span class="who">${showAuthorNames()&&d.name?"✍️ "+esc(d.name):""}</span>
@@ -2736,7 +2750,7 @@ async function exportBoard(kind){const c=B.cfg;toast("⏳ Export wird vorbereite
   if(kind==="print")for(const x of all)if(x.data.img&&!B.imgs[x.id]){try{const j=await LW.tools("get",{code:B.code,id:x.id});if(j.data&&j.data.img)B.imgs[x.id]=j.data.img;}catch(e){}}
   const card=x=>{const d=x.data,r=c.rate?rateOf(x.id):null,lk=likesOf(x.id).length,cm=cmsOf(x.id);
     return `<div class="c" style="border-left:6px solid ${d.color&&d.color!=="#ffffff"?d.color:"#d8d2ee"}">${d.title?`<h3>${esc(d.title)}</h3>`:""}${d.text?`<p>${esc(d.text).replace(/\n/g,"<br>")}</p>`:""}
-     ${d.img?(kind==="print"&&B.imgs[x.id]?`<img src="${B.imgs[x.id]}">`:"<p><i>[Bild]</i></p>"):""}${d.link?`<p>🔗 <a href="${esc(d.link)}">${esc(d.link)}</a></p>`:""}${d.file?`<p>📎 ${esc(d.file.name)}</p>`:""}
+     ${d.img?(kind==="print"&&B.imgs[x.id]?`<img src="${B.imgs[x.id]}">`:"<p><i>[Bild]</i></p>"):""}${okL(d.link)?`<p>🔗 <a href="${esc(okL(d.link))}">${esc(d.link)}</a></p>`:""}${d.file?`<p>📎 ${esc(d.file.name)}</p>`:""}
      <p class="m">${d.name?"✍️ "+esc(d.name):""}${c.likes&&lk?" · ❤️ "+lk:""}${r&&r.n?" · ⭐ "+r.avg.toFixed(1).replace(".",",")+" ("+r.n+")":""}</p>
      ${cm.length?`<div class="cm">${cm.map(k=>`<p>💬 <b>${esc(k.data.name||"")}</b>: ${esc(k.data.text)}</p>`).join("")}</div>`:""}</div>`;};
   const body=`<h1>${esc(c.title)}</h1>${c.desc?`<p class="d">${esc(c.desc)}</p>`:""}<p class="m">Ideen-Board · Code ${B.code} · ${new Date().toLocaleDateString("de-DE")} · ${all.length} Karten</p>

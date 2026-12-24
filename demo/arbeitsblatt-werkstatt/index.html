@@ -231,7 +231,7 @@ details.prompt textarea{min-height:240px;font:13px/1.45 ui-monospace,Consolas,mo
     </div>
     <div class="out">
       <h3>✨ Euer Auftrag für Claude</h3>
-      <p>Ein Klick – euer Auftrag wird kopiert und Claude öffnet sich (die App, falls installiert, sonst die Website).</p>
+      <p>Ein Klick – euer Auftrag wird kopiert. Danach öffnet ihr Claude im Browser oder in der App.</p>
       <div class="miss hide" id="miss"></div>
       <div class="btns">
         <button class="btn main" id="go">📋 Kopieren &amp; Claude öffnen</button>
@@ -389,18 +389,13 @@ $("#prompt").addEventListener("input",function(){$("#prompt").dataset.edited="1"
 function toast(t){var d=document.createElement("div");d.className="toast";d.textContent=t;document.body.appendChild(d);setTimeout(function(){d.remove()},2600);}
 function copy(t,cb){var ok=function(){cb&&cb()};if(navigator.clipboard&&window.isSecureContext)navigator.clipboard.writeText(t).then(ok,function(){fallback()});else fallback();
   function fallback(){var ta=document.createElement("textarea");ta.value=t;document.body.appendChild(ta);ta.select();try{document.execCommand("copy");ok();}catch(e){prompt("Bitte kopieren:",t)}ta.remove();}}
-/* Kopieren, dann Claude-App versuchen; wenn sie sich nicht meldet, die Website öffnen */
-function showHint(){var ov=document.createElement("div");ov.className="ov";
-  ov.innerHTML='<div><h4>✅ Auftrag kopiert!</h4><p>Claude öffnet sich gerade. Dann in Claude:</p><div class="keys"><span>ins Eingabefeld klicken</span><i>→</i><kbd>Strg</kbd><em>+</em><kbd>V</kbd><i>→</i><kbd>Enter ↵</kbd></div><p style="font-size:14px">Mac: ⌘ + V · Steht der Auftrag schon im Feld, nur noch Enter.</p><button class="btn sec" type="button">Alles klar 👍</button></div>';
-  ov.addEventListener("click",function(e){if(e.target===ov||e.target.closest("button"))ov.remove();});document.body.appendChild(ov);}
-function openClaude(text){
-  var left=false,mark=function(){left=true;};
-  window.addEventListener("blur",mark,{once:true});document.addEventListener("visibilitychange",function v(){if(document.hidden){left=true;document.removeEventListener("visibilitychange",v);}});
-  try{var f=document.createElement("iframe");f.style.display="none";f.src="claude://claude.ai/new?q="+encodeURIComponent(text.slice(0,13000));document.body.appendChild(f);setTimeout(function(){f.remove()},3000);}catch(e){}
-  setTimeout(function(){window.removeEventListener("blur",mark);if(!left)window.open("https://claude.ai/new","_blank","noopener");},1600);
-}
+/* Auftrag kopieren und zwei sichtbare Links zu Claude zeigen – geöffnet wird erst durch den Klick, nichts läuft versteckt */
+function showHint(text){var ov=document.createElement("div");ov.className="ov";
+  ov.innerHTML='<div><h4>✅ Auftrag kopiert!</h4><p>Jetzt Claude öffnen:</p><div style="display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin:0 0 16px"><a class="btn main" id="clWeb" style="text-decoration:none" href="https://claude.ai/new" target="_blank" rel="noopener">🌐 Claude im Browser</a><a class="btn sec" id="clApp" style="text-decoration:none" target="_blank" rel="noopener">🖥 Claude-App</a></div><p>Dann in Claude:</p><div class="keys"><span>ins Eingabefeld klicken</span><i>→</i><kbd>Strg</kbd><em>+</em><kbd>V</kbd><i>→</i><kbd>Enter ↵</kbd></div><p style="font-size:14px">Mac: ⌘ + V · Steht der Auftrag schon im Feld, nur noch Enter.</p><button class="btn sec" type="button">Schließen</button></div>';
+  ov.querySelector("#clApp").href="claude://claude.ai/new?q="+encodeURIComponent(text.slice(0,13000));
+  ov.addEventListener("click",function(e){if(e.target===ov||e.target.closest("button"))ov.remove();});document.body.appendChild(ov);ov.querySelector("#clWeb").focus();}
 $("#go").addEventListener("click",function(){var o=collect();if(!o.thema){toast("✋ Bitte zuerst ein Thema eintragen");$("#thema").focus();return;}
-  var t=$("#prompt").value;copy(t,function(){showHint();openClaude(t);});});
+  var t=$("#prompt").value;copy(t,function(){showHint(t);});});
 /* ---------- Vorlagen ---------- */
 function renderFavs(){var d=store(),f=d.favs||[];$("#favs").innerHTML=f.length?'<span style="font-size:13px;color:var(--mut)">Meine Vorlagen:</span>'+f.map(function(v,i){return'<span class="fav"><span data-i="'+i+'">⭐ '+esc(v.name)+'</span><button data-del="'+i+'" title="Löschen">×</button></span>'}).join(""):"";}
 $("#favs").addEventListener("click",function(e){var d=store();d.favs=d.favs||[];var a=e.target.closest("[data-i]"),b=e.target.closest("[data-del]");

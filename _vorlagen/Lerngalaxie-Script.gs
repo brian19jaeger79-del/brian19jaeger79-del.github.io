@@ -128,12 +128,21 @@ function session_(b) {
 }
 function publicConfig_(c) { var o = {}; for (var k in c) if (k !== "teacherNotes" && k !== "ek" && k !== "aiSys") o[k] = c[k]; return o; }
 
+/* Karten-Links: nur echte Webadressen speichern (kein javascript: o. Ä.) – gilt auch, wenn jemand die Seite umgeht */
+function safeLinks_(d) {
+  if (!d || typeof d !== "object" || Array.isArray(d)) return {};
+  var web = function (u) { return typeof u === "string" && /^https?:\/\/\S/i.test(u); };
+  if (d.link && !web(d.link)) { delete d.link; delete d.lp; }
+  if (d.lp && typeof d.lp === "object" && d.lp.img && !web(d.lp.img)) delete d.lp.img;
+  return d;
+}
 function submit_(b) {
   var code = clean_(b.code, 10).toUpperCase(), s = findSession_(code);
   if (!s) return { ok: false, error: "Code nicht gefunden" };
   if (s.config.closed) return { ok: false, error: "Diese Sitzung ist beendet." };
   var teacher = b.secret && b.secret === s.secret, board = s.kind === "board";
   if (board && !teacher && s.config.locked) return { ok: false, error: "Die Pinnwand ist gerade gesperrt." };
+  if (board) b.data = safeLinks_(b.data);
   var lock = LockService.getScriptLock(); lock.waitLock(20000);
   try {
     var r = rows_("entries"), id = clean_(b.id, 60) || Utilities.getUuid(), data = JSON.stringify(b.data || {});
@@ -564,7 +573,7 @@ function langcheck_(b) {
 function bulk_(b) {
   boardTeacher_(b);
   var code = clean_(b.code, 10).toUpperCase(), list = (b.entries || []).slice(0, 80), rows = [], now = new Date();
-  list.forEach(function (e) { var d = JSON.stringify(e.data || {}); if (d.length <= 49000) rows.push([code, clean_(e.id, 60) || Utilities.getUuid(), clean_(e.name, 80), d, now]); });
+  list.forEach(function (e) { var d = JSON.stringify(safeLinks_(e.data || {})); if (d.length <= 49000) rows.push([code, clean_(e.id, 60) || Utilities.getUuid(), clean_(e.name, 80), d, now]); });
   if (!rows.length) return { ok: true, n: 0 };
   var lock = LockService.getScriptLock(); lock.waitLock(20000);
   try { var sh = sh_("entries"); sh.getRange(sh.getLastRow() + 1, 1, rows.length, 5).setValues(rows); } finally { lock.releaseLock(); }
@@ -782,6 +791,8 @@ function acaDel_(b) {
 }
 /* Einstellungen pro Klasse (Missionen, Aufgaben, Spielzeit) und geänderte Kacheln der Startseite: Script-Eigenschaften ACA_CFG_<schlüssel>.
    Ohne Eintrag gilt die Liste aus /academy/klassen.js. Lesen darf jeder (die Academy braucht es), ändern nur Lehrkräfte. */
+/* ACA_CFG_* ist absichtlich OHNE Passwort lesbar (die Academy der Lernenden braucht es).
+   Hier dürfen deshalb nie Namen, Passwörter oder andere vertrauliche Angaben stehen. Ausgeliefert werden nur Schlüssel mit ACA_CFG_ am Anfang. */
 function acaCfgGet_() {
   var cache = CacheService.getScriptCache(), hit = cache.get("aca_cfg");
   if (hit) return { ok: true, cfg: JSON.parse(hit) };
