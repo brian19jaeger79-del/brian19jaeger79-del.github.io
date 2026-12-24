@@ -8,12 +8,12 @@
    - Wer einmal über den Klassen-Link kam, landet auf diesem Gerät immer wieder in seiner Klassen-Academy
      (auch über die Zurück-Knöpfe der Escape Rooms).
    - Missionen werden über ihre Adresse (href aus missionen.js) freigegeben.
+   - Reiter „Arbeitsblätter“ (arbeitsblaetter.js) hat jede Klasse von selbst, auch jede neue. Abschalten nur mit  arbeitsblaetter: false
    - Neue Klasse: einfach einen weiteren Eintrag anlegen. Code nachträglich ändern = alter Link geht nicht mehr.
    ====================================================================== */
 window.ACA_KLASSEN = {
   "gg26-285e": {
     name: "GG26", stufe: "Klasse 11 · Gestaltungstechnik",
-    arbeitsblaetter: true,   /* Reiter „Arbeitsblätter“ (Test seit 24.12.2026, siehe arbeitsblaetter.js) */
     missionen: [
       "/christmas-carol/", "/slay-the-dragon/", "/short-story-lab/", "/circle-protocol/",
       "/abitur-lab/",

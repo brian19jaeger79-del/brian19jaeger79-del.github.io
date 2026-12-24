@@ -3,7 +3,7 @@
 window.ACA_AB_LEHRKRAFT = function (o) {
   "use strict";
   const A = window.ACA_AB, KL = o.klassen, esc = LW.esc, $ = (id) => document.getElementById(id), B = {};   /* B[klasse] = {items, url, dir, err, busy} */
-  const token = () => { try { return localStorage.getItem("lw-teacher") || ""; } catch (e) { return ""; } };
+  const token = () => { try { return localStorage.getItem("lw-teacher") || (window.__DEMO_MODE__ ? "demo" : ""); } catch (e) { return ""; } };
   const box = (k) => B[k] || (B[k] = { items: null, url: "", dir: "", err: "", msg: "", up: "" });
   const api = (a, k, p, ms) => A.api(a, Object.assign({ token: token(), k, name0: KL[k].name }, p), ms || 60000);
   const today = () => { const d = new Date(); return new Date(d - d.getTimezoneOffset() * 6e4).toISOString().slice(0, 10); };
@@ -97,7 +97,7 @@ window.ACA_AB_LEHRKRAFT = function (o) {
       if (full !== x.n) ch.name = full; if ($("abP").value !== x.p) ch.to = $("abP").value; if (v !== (x.v || "")) ch.v = v;
       close(); if (!Object.keys(ch).length && !to.length) return;
       run(k, async () => { if (Object.keys(ch).length) await api("wsSet", k, Object.assign({ id: x.id, d: x.d }, ch)); to.forEach((t) => { if (B[t.k]) B[t.k].items = null; }); return to.length ? api("wsCopy", k, { id: x.id, to }, 90000) : null; },
-        (r) => "✅ Gespeichert." + (r ? ` An ${r.done} ${r.done === 1 ? "Klasse" : "Klassen"} weitergegeben.` + (r.had ? ` ${r.had}-mal gab es dort schon eine Datei mit diesem Namen.` : "") : "")); };
+        (r) => "✅ Gespeichert." + (r && r.done ? ` An ${r.done} ${r.done === 1 ? "Klasse" : "Klassen"} weitergegeben.` : "") + (r && r.had ? ` ${r.had === 1 ? "Eine Klasse hat" : r.had + " Klassen haben"} in diesem Ordner schon eine Datei mit diesem Namen, dort blieb alles, wie es war.` : "")); };
   }
 
   /* ---------- Bedienung (Karte wird oft neu gezeichnet, darum alles über den Rahmen) ---------- */

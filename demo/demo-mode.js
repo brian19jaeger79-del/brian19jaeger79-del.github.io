@@ -138,14 +138,52 @@
       HtmlService: { createHtmlOutputFromFile: function () { throw new Error("no html in demo"); }, createHtmlOutput: function (s) { return new TextOut(s); }, XFrameOptionsMode: { ALLOWALL: 1, DEFAULT: 0 } },
       Utilities: { computeDigest: function (alg, s) { return sha256Bytes(String(s)); }, DigestAlgorithm: { SHA_256: "SHA_256" }, Charset: { UTF_8: "UTF_8" },
         getUuid: function () { return (crypto.randomUUID ? crypto.randomUUID() : String(Date.now()) + Math.random().toString(16).slice(2)); },
-        sleep: function () {}, base64Encode: function (s) { return btoa(unescape(encodeURIComponent(String(s)))); }, base64Decode: function (s) { return Array.from(atob(s)).map(function (c) { return c.charCodeAt(0); }); },
+        sleep: function () {}, newBlob: function (bytes, mime, name) { return { bytes: bytes, mime: mime, name: name }; },
+        base64Encode: function (s) { if (Array.isArray(s)) { var o = ""; for (var i = 0; i < s.length; i++) o += String.fromCharCode(s[i] & 255); return btoa(o); } return btoa(unescape(encodeURIComponent(String(s)))); }, base64Decode: function (s) { return Array.from(atob(s)).map(function (c) { return c.charCodeAt(0); }); },
         formatDate: function (d) { return new Date(d).toISOString(); } },
       UrlFetchApp: { fetch: function (url, opt) { return fakeAI(url, opt); } },
       CacheService: (function () { var c = {}; var api = { get: function (k) { return c[k] == null ? null : c[k]; }, put: function (k, v) { c[k] = String(v); }, remove: function (k) { delete c[k]; }, getAll: function (ks) { var o = {}; ks.forEach(function (k) { if (c[k] != null) o[k] = c[k]; }); return o; }, putAll: function (o) { Object.assign(c, o); }, removeAll: function (ks) { ks.forEach(function (k) { delete c[k]; }); } }; return { getScriptCache: function () { return api; }, getUserCache: function () { return api; } }; })(),
       Logger: { log: function () {} }, Session: { getScriptTimeZone: function () { return "Europe/Berlin"; }, getActiveUser: function () { return { getEmail: function () { return "demo@example.org"; } }; } },
-      MailApp: { sendEmail: function () {} }, DriveApp: { getRootFolder: function () { return {}; } }
+      MailApp: { sendEmail: function () {} }, DriveApp: demoDrive(name, st)
     };
     return { env: env, save: save };
+  }
+
+  /* ---------- 5b. Nachgebautes Google Drive, nur für die Arbeitsblätter der Klassen-Academies ----------
+     Kleine Dateien liegen im Browser (localStorage), die Beispiele unter /demo/demo-gs/blaetter/. Alle anderen Drive-Wünsche werden wie bisher abgelehnt. */
+  function demoDrive(name, st) {
+    var api = { getRootFolder: function () { return {}; } }; if (name !== "werkzeuge") return api;
+    var MAX = 2000000, D = st.drive, put = function (o) { var id = "demo-datei-" + (++st.n); D[id] = o; return id; };
+    if (!D) {
+      D = st.drive = {}; var top = put({ n: "Lerngalaxie – Arbeitsblätter", p: "" }), t = Date.now() - 864e5; st.props.WS_ROOT = top;
+      var DOCX = "application/vnd.openxmlformats-officedocument.wordprocessingml.document", ex = function (n, p, src, m, s, desc) { put({ n: n, p: p, f: 1, src: src, m: m, s: s, t: t, desc: desc || "" }); };
+      [["11a-demo", "11a"], ["13b-demo", "13b"]].forEach(function (k) {
+        var c = put({ n: k[1], p: top }), a = put({ n: "Text Analysis", p: c }), v = put({ n: "Vocabulary", p: c }); st.props["WS_DIR_" + k[0]] = c;
+        ex("PEEL Checklist.pdf", a, "peel-checklist.pdf", "application/pdf", 2659); ex("Useful Phrases.docx", a, "useful-phrases.docx", DOCX, 36908);
+        ex("PEEL Solutions.pdf", a, "peel-solutions.pdf", "application/pdf", 2156, "Lerngalaxie: versteckt"); ex("Climate and Environment.docx", v, "climate-vocabulary.docx", DOCX, 36876);
+      });
+    }
+    var it = function (a) { var i = 0; return { hasNext: function () { return i < a.length; }, next: function () { return a[i++]; } }; };
+    var gone = function (id) { for (var i = 0; id && i < 20; i++) { if (!D[id] || D[id].tr) return true; id = D[id].p; } return false; };
+    function Item(id) { this.id = id; this.o = D[id]; }
+    Item.prototype = {
+      getId: function () { return this.id; }, getName: function () { return this.o.n; }, setName: function (n) { this.o.n = n; return this; }, getDescription: function () { return this.o.desc || ""; }, setDescription: function (x) { this.o.desc = x; return this; },
+      isTrashed: function () { return gone(this.id); }, setTrashed: function () { this.o.tr = 1; delete this.o.data; return this; }, getParents: function () { return it(this.o.p ? [new Item(this.o.p)] : []); }, getUrl: function () { return ""; },
+      kids: function (f, n) { var me = this.id; return it(Object.keys(D).filter(function (i) { var o = D[i]; return o.p === me && !o.tr && !!o.f === f && (n == null || o.n === n); }).map(function (i) { return new Item(i); })); },
+      getFolders: function () { return this.kids(false); }, getFiles: function () { return this.kids(true); }, getFoldersByName: function (n) { return this.kids(false, n); }, getFilesByName: function (n) { return this.kids(true, n); },
+      createFolder: function (n) { return new Item(put({ n: n, p: this.id })); },
+      createFile: function (b) { var bin = "", used = 0; for (var i = 0; i < b.bytes.length; i++) bin += String.fromCharCode(b.bytes[i] & 255); bin = btoa(bin); Object.keys(D).forEach(function (k) { used += (D[k].data || "").length; });
+        if (used + bin.length > MAX) throw new Error("In der Demo ist nur Platz für kleine Dateien (zusammen etwa 1,5 MB). In der echten Lerngalaxie sind es 20 MB pro Datei.");
+        return new Item(put({ n: b.name, p: this.id, f: 1, m: b.mime, s: b.bytes.length, t: Date.now(), data: bin })); },
+      getMimeType: function () { return this.o.m; }, getSize: function () { return this.o.s; }, getDateCreated: function () { return new Date(this.o.t); },
+      getBlob: function () { var o = this.o, s = ""; if (o.src) { var x = new XMLHttpRequest(); x.open("GET", BASE + "/demo-gs/blaetter/" + o.src, false); x.overrideMimeType("text/plain; charset=x-user-defined"); x.send(); if (x.status !== 200) throw new Error("Beispieldatei fehlt"); s = x.responseText; } else s = atob(o.data || "");
+        return { getBytes: function () { var a = new Array(s.length); for (var i = 0; i < s.length; i++) a[i] = s.charCodeAt(i) & 255; return a; } }; },
+      moveTo: function (f) { this.o.p = f.id; return this; }, makeCopy: function (n, f) { return new Item(put(Object.assign({}, this.o, { n: n, p: f.id, t: Date.now(), desc: "" }))); }
+    };
+    var get = function (id, f) { if (!D[id] || !!D[id].f !== f) throw new Error("not found"); return new Item(id); };
+    api.getFolderById = function (id) { return get(id, false); }; api.getFileById = function (id) { return get(id, true); };
+    api.createFolder = function (n) { if (!/Arbeitsblätter/.test(n)) throw new Error("DriveApp.createFolder is not a function"); return new Item(put({ n: n, p: "" })); };
+    return api;
   }
 
   /* ---------- 6. KI-Beispielantworten (statt echter Anthropic-Anfrage) ---------- */

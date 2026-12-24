@@ -99,8 +99,8 @@
 <script src="/lib/lw-kit.js"></script>
 <script src="/academy/academy.js"></script>
 <script src="/academy/missionen.js?v=9"></script>
-<script src="/academy/klassen.js?v=6"></script>
-<script src="/academy/arbeitsblaetter.js?v=1"></script>
+<script src="/academy/klassen.js?v=7"></script>
+<script src="/academy/arbeitsblaetter.js?v=2"></script>
 <script src="/academy/grammatik.js?v=1"></script>
 <script src="/academy/track.js?v=11"></script>
 <script src="/academy/arcade/core.js?v=16"></script>
@@ -174,7 +174,7 @@ function withWriting(code, secs) {
   return (tasks.length ? [{ id: "write", title: "📋 Aufgaben", intro: "Alles, was deine Lehrkraft euch gerade aufgegeben hat: Texte schreiben, Vokabeln lernen und Grammatik üben.", items: tasks }] : [])
     .concat(secs.filter((s) => s.items.length), bItems.length ? [{ id: "boards", title: "💡 Ideen-Boards", intro: "Die gemeinsamen Pinnwände deiner Klasse: Ideen sammeln, Karten anlegen, nachlesen.", items: bItems }] : []);
 }
-/* Reiter „Arbeitsblätter“ (arbeitsblaetter.js): direkt nach „Aufgaben“, nur für freigeschaltete Klassen */
+/* Reiter „Arbeitsblätter“ (arbeitsblaetter.js): direkt nach „Aufgaben“, für alle Klassen */
 const withFiles = (code, secs) => { if (!ACA_AB.on(code)) return secs; const at = secs.findIndex((s) => s.id === "write") + 1;
   return secs.slice(0, at).concat({ id: "files", title: "📄 Arbeitsblätter", intro: "Alle Arbeitsblätter deiner Klasse zum Herunterladen, nach Ordnern sortiert.", items: ACA_AB.items(code) }, secs.slice(at)); };
 const sectionsKlasse = (code) => withArcade(withFiles(code, withWriting(code, sectionsFor(code))));

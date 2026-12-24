@@ -62,6 +62,7 @@ function doPost(e) {
     if (a === "acaDel") return out_(acaDel_(b));
     if (a === "acaCfgGet") return out_(acaCfgGet_());
     if (a === "acaCfgSet") return out_(acaCfgSet_(b));
+    if (/^ws[A-Z]/.test(a || "")) return out_(wsRun_(a, b));
     if (a === "ping") return out_({ ok: true, ai: true, v: 4, aca: true });
     return out_({ ok: false, error: "unknown action" });
   } catch (err) {
@@ -386,6 +387,137 @@ function acaCfgSet_(b) {
   PropertiesService.getScriptProperties().setProperty("ACA_CFG_" + k, JSON.stringify(list));
   CacheService.getScriptCache().remove("aca_cfg");
   return { ok: true };
+}
+
+/* ---------------- Arbeitsblätter der Klassen-Academies (Google Drive) ----------------
+   Ordner in Drive: „Lerngalaxie – Arbeitsblätter“ → ein Ordner pro Klasse → beliebige Unterordner (bis 5 Ebenen).
+   Dateien dürfen auch direkt in Drive abgelegt werden. Sie werden NICHT per Link freigegeben: Lernende bekommen sie nur über
+   dieses Script und nur, wenn sie sichtbar sind. Die Sichtbarkeit steht in der Drive-Beschreibung der Datei bzw. des Ordners:
+   „Lerngalaxie: versteckt“ oder „Lerngalaxie: ab 2026-12-31“ (leer = sichtbar).
+   Aktionen: wsList, wsGet (Lernende: nur Sichtbares) · wsUp, wsDir, wsSet, wsDel, wsCopy (nur Lehrkraft-Geräte). */
+var WS_MAX_MB = 20, WS_MAX_ITEMS = 600, WS_DEPTH = 5;
+function wsFolderBy_(prop) {
+  var id = PropertiesService.getScriptProperties().getProperty(prop); if (!id) return null;
+  try { var f = DriveApp.getFolderById(id); return f.isTrashed() ? null : f; } catch (e) { if (/ermission|Berechtigung|authoriz/i.test(String(e))) throw e; return null; }
+}
+function wsRoot_(k, name) {   /* name angegeben = Ordner bei Bedarf anlegen (nur nach Lehrkraft-Prüfung aufrufen) */
+  var f = wsFolderBy_("WS_DIR_" + k); if (f || !name) return f;
+  var lock = LockService.getScriptLock(); lock.waitLock(20000);
+  try {
+    f = wsFolderBy_("WS_DIR_" + k); if (f) return f;
+    var p = PropertiesService.getScriptProperties(), top = wsFolderBy_("WS_ROOT");
+    if (!top) { top = DriveApp.createFolder("Lerngalaxie – Arbeitsblätter"); p.setProperty("WS_ROOT", top.getId()); }
+    f = top.createFolder(wsName_(name) || k); p.setProperty("WS_DIR_" + k, f.getId());
+    return f;
+  } finally { lock.releaseLock(); }
+}
+function wsName_(s) { return clean_(s, 120).replace(/[\\\/:*?"<>|\u0000-\u001f]+/g, " ").replace(/\s+/g, " ").trim(); }
+function wsVis_(desc) { var m = String(desc || "").match(/Lerngalaxie: (versteckt|ab (\d{4}-\d\d-\d\d))/); return m ? m[2] || "x" : ""; }
+function wsDesc_(v) { return v === "x" ? "Lerngalaxie: versteckt" : /^\d{4}-\d\d-\d\d$/.test(v || "") ? "Lerngalaxie: ab " + v : ""; }
+function wsScan_(root) {
+  var out = [], walk = function (dir, pid, depth) {
+    var it = dir.getFolders(), subs = [];
+    while (it.hasNext() && out.length < WS_MAX_ITEMS) { var d = it.next(), o = { id: d.getId(), p: pid, n: d.getName(), d: 1 }, v = wsVis_(d.getDescription()); if (v) o.v = v; out.push(o); subs.push(d); }
+    var fi = dir.getFiles();
+    while (fi.hasNext() && out.length < WS_MAX_ITEMS) {
+      var f = fi.next(), n = f.getName(), m = f.getMimeType();
+      if (/^(~\$|\.|desktop\.ini$)/i.test(n) || (/^application\/vnd\.google-apps\./.test(m) && !/\.(document|spreadsheet|presentation|drawing)$/.test(m))) continue;
+      var q = { id: f.getId(), p: pid, n: n, m: m, s: f.getSize(), t: f.getDateCreated().getTime() }, w = wsVis_(f.getDescription()); if (w) q.v = w; out.push(q);
+    }
+    if (depth < WS_DEPTH) subs.forEach(function (s) { walk(s, s.getId(), depth + 1); });
+  };
+  walk(root, "", 1);
+  return out;
+}
+function wsBust_(k) { try { CacheService.getScriptCache().remove("ws_" + k); } catch (e) {} }
+function wsAll_(k, fresh) {
+  var cache = CacheService.getScriptCache(), hit = fresh ? null : cache.get("ws_" + k); if (hit) return JSON.parse(hit);
+  var root = wsRoot_(k), list = root ? wsScan_(root) : [];
+  try { cache.put("ws_" + k, JSON.stringify(list), 90); } catch (e) {}
+  return list;
+}
+/* nur Sichtbares; ein versteckter Ordner versteckt alles darin */
+function wsOpen_(list) {
+  var today = Utilities.formatDate(new Date(), "Europe/Berlin", "yyyy-MM-dd"), by = {}; list.forEach(function (x) { by[x.id] = x; });
+  var ok = function (x) { for (var i = 0; x && i < 10; i++) { if (x.v === "x" || (x.v && x.v > today)) return false; if (!x.p) return true; x = by[x.p]; } return false; };
+  return list.filter(ok).map(function (x) { var o = {}; for (var a in x) if (a !== "v") o[a] = x[a]; if (x.v && !x.d) o.t = Math.max(o.t || 0, new Date(x.v + "T00:00:00+01:00").getTime()); return o; });
+}
+function wsErr_(e) { return /ermission|Berechtigung|authoriz/i.test(String(e)) ? { ok: false, error: "Google Drive ist noch nicht freigegeben (im Apps Script einmal „driveEinrichten“ ausführen und „Zulassen“ klicken)." } : { ok: false, error: String(e && e.message || e) }; }
+/* Ordner oder Datei – aber nur, wenn sie wirklich im Ordner dieser Klasse liegt */
+function wsItem_(root, id, isDir) {
+  if (!/^[\w-]{10,100}$/.test(String(id || ""))) return null;
+  var x; try { x = isDir ? DriveApp.getFolderById(id) : DriveApp.getFileById(id); } catch (e) { return null; }
+  var cur = x, rid = root.getId();
+  for (var i = 0; i < 10; i++) { var ps = cur.getParents(); if (!ps.hasNext()) return null; cur = ps.next(); if (cur.getId() === rid) return x; }
+  return null;
+}
+function wsDirOf_(root, id) { return id ? wsItem_(root, id, true) : root; }
+function wsHas_(it) { return it.hasNext() ? it.next() : null; }
+
+function wsRun_(a, b) {
+  try {
+    var k = acaKey_(b.k); if (!k) return { ok: false, error: "Klasse fehlt" };
+    if (a === "wsGet") return wsGet_(k, b);
+    if (a === "wsList" && !b.token) return { ok: true, items: wsOpen_(wsAll_(k)) };
+    if (!acaTeacher_(b.token, b.site)) return { ok: false, error: "Kein Zugriff (Gerät als Lehrkraft entsperren)" };
+    var root = wsRoot_(k, b.name0 || k);
+    if (a === "wsList") return { ok: true, items: wsAll_(k, true), url: root.getUrl(), max: WS_MAX_MB, full: WS_MAX_ITEMS };
+    var r = a === "wsUp" ? wsUp_(root, b) : a === "wsDir" ? wsDir_(root, b) : a === "wsSet" ? wsSet_(root, b) : a === "wsDel" ? wsDel_(root, b) : a === "wsCopy" ? wsCopy_(root, k, b) : { ok: false, error: "unknown action" };
+    wsBust_(k); return r;
+  } catch (e) { return wsErr_(e); }
+}
+function wsGet_(k, b) {
+  var id = String(b.id || ""), find = function (l) { return l.filter(function (x) { return x.id === id && !x.d; })[0]; };
+  var teacher = b.token && acaTeacher_(b.token, b.site), x = teacher ? find(wsAll_(k)) || find(wsAll_(k, true)) : find(wsOpen_(wsAll_(k)));
+  if (!x) return { ok: false, error: "Diese Datei gibt es hier nicht mehr." };
+  if (x.s > WS_MAX_MB * 1048576) return { ok: false, error: "Die Datei ist zu groß (max. " + WS_MAX_MB + " MB)." };
+  var f = DriveApp.getFileById(id); if (f.isTrashed()) { wsBust_(k); return { ok: false, error: "Diese Datei gibt es hier nicht mehr." }; }
+  var g = /^application\/vnd\.google-apps\./.test(x.m), blob = g ? f.getAs("application/pdf") : f.getBlob();
+  return { ok: true, name: g ? x.n + ".pdf" : x.n, mime: g ? "application/pdf" : x.m, data: Utilities.base64Encode(blob.getBytes()) };
+}
+function wsUp_(root, b) {
+  var dir = wsDirOf_(root, b.dir); if (!dir) return { ok: false, error: "Der Ordner wurde nicht gefunden." };
+  var bytes = Utilities.base64Decode(String(b.data || "")), name = wsName_(b.name) || "Datei";
+  if (!bytes.length) return { ok: false, error: "Leere Datei" };
+  if (bytes.length > WS_MAX_MB * 1048576) return { ok: false, error: "Datei zu groß (max. " + WS_MAX_MB + " MB)." };
+  var old = b.replace ? wsItem_(root, b.replace, false) : null;
+  var f = dir.createFile(Utilities.newBlob(bytes, clean_(b.mime, 120) || "application/octet-stream", name)), d = old ? old.getDescription() : wsDesc_(b.v);
+  if (d) f.setDescription(d);
+  if (old) old.setTrashed(true);
+  return { ok: true, id: f.getId() };
+}
+function wsDir_(root, b) {
+  var dir = wsDirOf_(root, b.dir), name = wsName_(b.name); if (!dir) return { ok: false, error: "Der Ordner wurde nicht gefunden." };
+  if (!name) return { ok: false, error: "Bitte einen Namen eingeben." };
+  if (wsHas_(dir.getFoldersByName(name))) return { ok: false, error: "Diesen Ordner gibt es hier schon." };
+  for (var n = 1, c = dir; c.getId() !== root.getId(); n++) c = c.getParents().next();
+  if (n >= WS_DEPTH) return { ok: false, error: "Tiefer geht es nicht: höchstens " + (WS_DEPTH - 1) + " Ordner ineinander." };
+  return { ok: true, id: dir.createFolder(name).getId() };
+}
+/* Umbenennen, Verschieben, Sichtbarkeit */
+function wsSet_(root, b) {
+  var x = wsItem_(root, b.id, !!b.d); if (!x) return { ok: false, error: "Nicht gefunden." };
+  if (b.to !== undefined) { var t = wsDirOf_(root, b.to); if (!t) return { ok: false, error: "Der Zielordner wurde nicht gefunden." };
+    if (b.d) for (var c = t; c.getId() !== root.getId(); c = c.getParents().next()) if (c.getId() === x.getId()) return { ok: false, error: "Ein Ordner kann nicht in sich selbst liegen." };
+    if (x.getParents().next().getId() !== t.getId()) x.moveTo(t); }
+  var name = b.name !== undefined ? wsName_(b.name) : ""; if (name && name !== x.getName()) x.setName(name);
+  if (b.v !== undefined) x.setDescription(wsDesc_(b.v));
+  return { ok: true };
+}
+function wsDel_(root, b) { var x = wsItem_(root, b.id, !!b.d); if (x) x.setTrashed(true); return { ok: true }; }
+/* Datei als eigene Kopie an andere Klassen geben – gleicher Unterordner, wird dort bei Bedarf angelegt */
+function wsCopy_(root, k, b) {
+  var x = wsItem_(root, b.id, false); if (!x) return { ok: false, error: "Nicht gefunden." };
+  var path = []; for (var c = x.getParents().next(); c.getId() !== root.getId(); c = c.getParents().next()) path.unshift(c.getName());
+  var done = 0, had = 0;
+  (b.to || []).slice(0, 20).forEach(function (t) {
+    var tk = acaKey_(t.k); if (!tk || tk === k) return;
+    var dir = wsRoot_(tk, t.n || tk);
+    path.forEach(function (n) { dir = wsHas_(dir.getFoldersByName(n)) || dir.createFolder(n); });
+    if (wsHas_(dir.getFilesByName(x.getName()))) { had++; return; }
+    x.makeCopy(x.getName(), dir).setDescription(x.getDescription() || ""); wsBust_(tk); done++;
+  });
+  return { ok: true, done: done, had: had };
 }
 
 /* ---------------- Claude ---------------- */

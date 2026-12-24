@@ -1,12 +1,13 @@
 /* Arbeitsblätter der Klassen-Academies – gemeinsamer Teil + Ansicht der Lernenden (Reiter „Arbeitsblätter“ in /academy/)
-   Freigeschaltet pro Klasse mit  arbeitsblaetter: true  in klassen.js. Die Dateien liegen in Google Drive (Ordner „Lerngalaxie – Arbeitsblätter“),
+   Jede Klasse aus klassen.js hat den Reiter von selbst, auch neue (abschalten:  arbeitsblaetter: false). Der Drive-Ordner entsteht beim ersten Öffnen in „Meine Academies“.
+   Die Dateien liegen in Google Drive (Ordner „Lerngalaxie – Arbeitsblätter“),
    das Lerngalaxie-Apps-Script liefert Liste und Dateien aus (Aktionen ws…, siehe /lib/apps-script-werkzeuge.gs).
    Lernende bekommen nur, was sichtbar ist. Die Lehrkraft-Ansicht steht in /academy-klassen/arbeitsblaetter.js.
    Eintrag: {id, p: Ordner-ID ("" = ganz oben), n: Name, d: 1 = Ordner, m: Dateityp, s: Größe, t: eingestellt am, v: "x" versteckt / Datum} */
 (function () {
   "use strict";
   var AB = (window.ACA_AB = {}), esc = function (s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); };
-  AB.on = function (code) { var k = (window.ACA_KLASSEN || {})[code]; return !!(k && k.arbeitsblaetter); };
+  AB.on = function (code) { var k = (window.ACA_KLASSEN || {})[code]; return !!k && k.arbeitsblaetter !== false; };
   AB.MAX = 20 * 1048576;
 
   var TYPES = [[/\.pdf$/i, "PDF", "#c0392b"], [/\.(docx?|odt|rtf|dotx?)$/i, "Word", "#2b579a"], [/\.(pptx?|ppsx|odp)$/i, "Folien", "#b7472a"], [/\.(xlsx?|ods|csv)$/i, "Tabelle", "#1d6f42"],
