@@ -93,9 +93,9 @@ void main(){vec3 a=texture(M,vec2(u.x,u.y*.498+.001)).rgb,b=texture(M,vec2(u.x,u
     function draw(now) {
       raf = on ? requestAnimationFrame(draw) : 0; var t = now / 1000 % 6000, w = cv.clientWidth || box.clientWidth * 1.2, h = cv.clientHeight || box.clientHeight * 1.4, d = Math.min(2, devicePixelRatio || 1), W = Math.round(w * d), H = Math.round(h * d);
       if (cv.width !== W || cv.height !== H) { cv.width = W; cv.height = H; }
-      ax += (mx - ax) * .05; ay += (my - ay) * .05; gl.viewport(0, 0, W, H); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT);
+      var N = window.LWNeig || {}, kipp = !!N.an, f = kipp ? .16 : .05; ax += ((kipp ? N.x : mx) - ax) * f; ay += ((kipp ? N.y : my) - ay) * f; var nx = kipp ? -ax : ax; gl.viewport(0, 0, W, H); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT);
       gl.uniform2f(u.R, w, h); gl.uniform4f(u.P, w / 2, h / 2 + Math.sin(t * .9) * 3, w / 1.2, h / 1.4); gl.uniform1f(u.Z, 1);
-      gl.uniform2f(u.K, Math.sin(t * .55) * .16 + ax * .42, Math.sin(t * .43 + 1) * .10 - ay * .34); gl.uniform2f(u.L2, Math.sin(t * .8) * .95 + ax * 1.6, .15 - ay * .9);
+      gl.uniform2f(u.K, Math.sin(t * .55) * (kipp ? .05 : .16) + nx * (kipp ? .62 : .42), Math.sin(t * .43 + 1) * (kipp ? .03 : .10) - ay * (kipp ? .55 : .34)); gl.uniform2f(u.L2, Math.sin(t * .8) * (kipp ? .35 : .95) + nx * (kipp ? 3 : 1.6), .15 - ay * .9 * (kipp ? -1.4 : 1));
       gl.uniform1f(u.T, t); gl.uniform1f(u.A, 1); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); box.classList.add("an");
     }
     function start() { if (ok && !raf) raf = requestAnimationFrame(draw); }
@@ -103,4 +103,48 @@ void main(){vec3 a=texture(M,vec2(u.x,u.y*.498+.001)).rgb,b=texture(M,vec2(u.x,u
     planets.push({ box: box, run: function (x) { on = x; if (x) start(); } });
   }
   document.querySelectorAll(".titel3d").forEach(titel);
+})();
+
+/* ---------- Tiefe: Karten kippen, ihre Bilder und der Weltraum verschieben sich – per Neigung (iPad/Handy) oder Maus (Computer) ----------
+   Rechnet nur, solange sich etwas ändert, und nur an Karten, die gerade zu sehen sind. */
+(function () {
+  "use strict";
+  if (window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches || !("IntersectionObserver" in window)) return;
+  var N = window.LWNeig || {}, fenster = document.createElement("div"), raum = document.createElement("i"); fenster.className = "weltraum"; fenster.setAttribute("aria-hidden", "true"); fenster.appendChild(raum); document.body.appendChild(fenster); document.body.classList.add("tief");
+  var mx = 0, my = 0, bx = 0, by = 0, raf = 0, maus = null, px = 0, py = 0, KIPP = 7;
+  var teile = [].map.call(document.querySelectorAll(".file,.soonbox,.giftbox,.worlds li"), function (e) {
+    var klein = e.tagName === "LI", t = { e: e, klein: klein, da: false, x: 0, y: 0, ebenen: [] };
+    function lege(wahl, tiefe) { e.querySelectorAll(wahl).forEach(function (b) { t.ebenen.push({ b: b, t: tiefe }); }); }
+    if (klein) lege("img", -9);                                          /* minus = schwebt vor der Karte, plus = liegt dahinter */
+    else { lege(".sz>.b,.thumb.bild>img", 15); lege(".pl2 .schwebe", -24); lege(".gx .scheibe,.gx .kern", -9); lege(".pic.sym img", -14); }
+    return t;
+  });
+  var io = new IntersectionObserver(function (l) { l.forEach(function (x) { teile.forEach(function (t) { if (t.e === x.target) t.da = x.isIntersecting; }); }); los(); }, { rootMargin: "60px" });
+  teile.forEach(function (t) { io.observe(t.e); });
+
+  function setze(t) {
+    var weg = Math.abs(t.x) < .002 && Math.abs(t.y) < .002, k = (N.an ? -1 : 1) * KIPP * (t.klein ? 2.2 : 1);   /* Maus: zur Maus hin; Neigen: Karte bleibt im Raum stehen */
+    t.e.style.transform = weg ? "" : "perspective(" + (t.klein ? 500 : 1100) + "px) rotateX(" + (-t.y * KIPP * (N.an ? -1 : 1) * (t.klein ? 2.2 : 1)).toFixed(2) + "deg) rotateY(" + (t.x * k).toFixed(2) + "deg)";
+    t.ebenen.forEach(function (o) { o.b.style.translate = weg ? "" : (-t.x * o.t).toFixed(1) + "px " + (-t.y * o.t).toFixed(1) + "px"; });
+  }
+  function bild() {
+    raf = 0; if (document.getElementById("lwi") && !document.querySelector("#lwi.gone")) { raf = 0; return; }
+    var kipp = !!N.an, f = kipp ? .16 : .1, unruhe = 0, zx = kipp ? N.x : mx, zy = kipp ? N.y : my;
+    bx += (zx - bx) * f; by += (zy - by) * f; unruhe = Math.max(Math.abs(zx - bx), Math.abs(zy - by));
+    if (scrollY < 1000) raum.style.transform = "translate3d(" + (-bx * (kipp ? 60 : 26)).toFixed(1) + "px," + (-by * (kipp ? 44 : 18)).toFixed(1) + "px,0)";
+    teile.forEach(function (t) {
+      if (!t.da) return; var tx = 0, ty = 0;
+      if (kipp) { tx = N.x; ty = N.y; }
+      else if (maus && t.e.contains(maus)) { var r = t.r || (t.r = t.e.getBoundingClientRect()); tx = Math.max(-.5, Math.min(.5, (px - r.left) / r.width - .5)); ty = Math.max(-.5, Math.min(.5, (py - r.top) / r.height - .5)); } else t.r = null;
+      if (tx === 0 && ty === 0 && t.x === 0 && t.y === 0) return;
+      t.x += (tx - t.x) * f; t.y += (ty - t.y) * f; var d = Math.max(Math.abs(tx - t.x), Math.abs(ty - t.y)); unruhe = Math.max(unruhe, d);
+      if (tx === 0 && ty === 0 && d < .002) t.x = t.y = 0; setze(t);
+    });
+    if (kipp || unruhe > .001) los();
+  }
+  function los() { if (!raf && !document.hidden) raf = requestAnimationFrame(bild); }
+  addEventListener("pointermove", function (e) { if (e.pointerType !== "mouse") return; maus = e.target; px = e.clientX; py = e.clientY; mx = px / innerWidth - .5; my = py / innerHeight - .5; los(); }, { passive: true });
+  document.documentElement.addEventListener("pointerleave", function () { maus = null; mx = my = 0; los(); });
+  addEventListener("scroll", function () { teile.forEach(function (t) { t.r = null; }); }, { passive: true });
+  addEventListener("deviceorientation", los); addEventListener("lwi-done", los); document.addEventListener("visibilitychange", los);
 })();

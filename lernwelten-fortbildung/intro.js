@@ -45,9 +45,13 @@
     "#lwi .ctl button:hover{border-color:#ffba72;color:#ffd9ab}#lwi .ctl button:focus-visible{outline:3px solid #ffba72;outline-offset:2px}" +
     /* Überspringen gibt es erst, wenn der Film eine Weile läuft, damit niemand aus Versehen draufklickt */
     "#lwi .ctl .skip{opacity:0;visibility:hidden;transform:translateY(8px);transition:opacity .8s ease,transform .8s ease,visibility 0s .8s,border-color .2s,color .2s}#lwi.spaet .ctl .skip{opacity:1;visibility:visible;transform:none;transition-delay:0s}" +
+    "#lwi .ctl .lwn[hidden]{display:none}#lwi.go .ctl .lwn{display:none}" +
+    /* Ersatzplanet und flacher Titel für Geräte ohne WebGL2 */
+    "#lwi.flach .pl{background:url(" + B + "planet-karte.webp) 0 50%/auto 128% repeat-x;box-shadow:0 0 34px #4fb4ff99,inset -26px -22px 60px #030a26e0,inset 10px 10px 34px #bfeaff66;animation:lwierde 70s linear infinite}@keyframes lwierde{to{background-position:256% 50%}}#lwi.flach.go .pl{opacity:0;transition:opacity 1s .8s}" +
+    "#lwi.flach h1 img{transform:scale(.875)}" +
     "#lwi .flash{position:absolute;inset:0;z-index:35;background:#d6eeff;opacity:0;pointer-events:none}" +
     "#lwi.go .top{opacity:0;transform:translateY(-26px)}#lwi.go .hint{opacity:0}#lwi.go .hint button,#lwi.go .pl,#lwi.go .sat{pointer-events:none}#lwi.go .ring,#lwi.go .sat{opacity:0!important}" +
-    "@media (max-width:760px),(max-aspect-ratio:82/100){#lwi .hint{bottom:78px}#lwi .ctl{left:0;right:0;bottom:18px;justify-content:center}#lwi .sat span{font-size:13px}#lwi h1{width:101vw;margin:-2.5vw 0 -3vw -16.5px}#lwi .date b{font-size:14px}}" +
+    "@media (max-width:760px),(max-aspect-ratio:82/100){#lwi .hint{bottom:78px}#lwi .ctl{left:0;right:0;bottom:18px;justify-content:center;flex-wrap:wrap}#lwi .ctl button{padding:0 12px;font-size:14px}#lwi:not(.go) .ctl .skip{display:none}#lwi .sat span{font-size:13px}#lwi h1{width:101vw;margin:-2.5vw 0 -3vw -16.5px}#lwi .date b{font-size:14px}}" +
     "@media (prefers-reduced-motion:reduce){#lwi *{transition:none!important}}";
   var st = document.createElement("style"); st.textContent = css; document.head.appendChild(st);
 
@@ -62,7 +66,7 @@
     '<video muted playsinline preload="auto" tabindex="-1" aria-hidden="true"></video>' +
     '<div class="top"><div class="kick">FORTBILDUNG</div><h1>Lernwelten selbst gestalten<img src="' + B + 'titel.webp" alt=""></h1><div class="date"><b>Montag, 18. Januar 2027 · 7./8. Stunde</b></div></div>' +
     '<div class="hint"><button type="button">Planet anklicken – los geht\'s!</button></div>' +
-    '<div class="flash"></div><div class="ctl"><button type="button" class="snd" aria-pressed="true"></button><button type="button" class="skip">Überspringen</button></div>';
+    '<div class="flash"></div><div class="ctl"><button type="button" class="lwn" aria-pressed="false" hidden></button><button type="button" class="snd" aria-pressed="true"></button><button type="button" class="skip">Überspringen</button></div>';
   document.body.appendChild(root);
   var prevOverflow = document.documentElement.style.overflow; document.documentElement.style.overflow = "hidden";
   var q = function (s) { return root.querySelector(s); };
@@ -146,7 +150,7 @@ void main(){vec3 a=texture(M,vec2(u.x,u.y*.498+.001)).rgb,b=texture(M,vec2(u.x,u
   }
   var map = new Image(), rel = new Image(); map.onload = rel.onload = maps; map.src = B + "planet-karte.webp"; rel.src = B + "titel-relief.webp";
   try { setupGL(); } catch (e) { gl = null; }
-  if (!gl) { planet.style.background = "radial-gradient(circle at 32% 28%,#a5e6ff,#2f86d8 40%,#0c2b66 85%)"; root.classList.add("flach"); }
+  if (!gl) { root.classList.add("flach"); }
   cGl.addEventListener("webglcontextlost", function (e) { e.preventDefault(); mapReady = titReady = false; });
   cGl.addEventListener("webglcontextrestored", function () { try { setupGL(); } catch (e) { gl = null; } });
 
@@ -155,33 +159,37 @@ void main(){vec3 a=texture(M,vec2(u.x,u.y*.498+.001)).rgb,b=texture(M,vec2(u.x,u
   function mix(a, b, t) { return a + (b - a) * t; }
 
   var turn = 2, wob = 2, T0 = 2, UM = 2 * Math.PI / .075, WM = 20 * Math.PI, from = null, born = performance.now();
-  var mx = 0, my = 0, ax = 0, ay = 0; if (!calm) addEventListener("pointermove", function (e) { if (e.pointerType === "mouse") { mx = e.clientX / vw - .5; my = e.clientY / vh - .5; } });
+  var tief = .035, mx = 0, my = 0, ax = 0, ay = 0; if (!calm) addEventListener("pointermove", function (e) { if (e.pointerType === "mouse") { mx = e.clientX / vw - .5; my = e.clientY / vh - .5; } });
+  var N = window.LWNeig || {}, kipp = false; if (N.knopf) N.knopf(root.querySelector(".lwn"));
+  function blick() { kipp = !!N.an; var f = kipp ? .16 : .05; ax += ((kipp ? N.x : mx) - ax) * f; ay += ((kipp ? N.y : my) - ay) * f; }
   function draw(now, m) {
     var x = mix(home.x, scene.x, m), y = mix(home.y, scene.y, m), r = mix(home.r, scene.r, m), ruhe = 1 - m, t = now / 1000 % 6000;
-    ax += (mx - ax) * .05; ay += (my - ay) * .05;
-    bg.style.transform = "translate3d(" + (-ax * 16 * ruhe).toFixed(2) + "px," + (-ay * 11 * ruhe).toFixed(2) + "px,0) scale(" + (1 + .035 * ruhe).toFixed(4) + ")";
+    blick(); var nx = kipp ? -ax : ax;                /* Neigen: der Titel bleibt im Raum stehen, statt der Maus zu folgen */
+    bg.style.transform = "translate3d(" + (-ax * (kipp ? 44 : 16) * ruhe).toFixed(2) + "px," + (-ay * (kipp ? 32 : 11) * ruhe).toFixed(2) + "px,0) scale(" + (1 + (tief = Math.max(tief, kipp ? .09 : .035)) * ruhe).toFixed(4) + ")";
     if (!gl) return;
     gl.viewport(0, 0, cGl.width, cGl.height); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT);
-    if (ruhe > .01) { gl.useProgram(PS); gl.enableVertexAttribArray(aS); gl.uniform3f(uS.V, vw, vh, dpr); gl.uniform2f(uS.D, ax * 46, ay * 30); gl.uniform1f(uS.T, t); gl.uniform1f(uS.X, 1); gl.uniform1f(uS.A, ruhe); gl.drawArrays(gl.POINTS, 0, 90); gl.disableVertexAttribArray(aS); }
+    if (ruhe > .01) { gl.useProgram(PS); gl.enableVertexAttribArray(aS); gl.uniform3f(uS.V, vw, vh, dpr); gl.uniform2f(uS.D, ax * (kipp ? 110 : 46), ay * (kipp ? 80 : 30)); gl.uniform1f(uS.T, t); gl.uniform1f(uS.X, 1); gl.uniform1f(uS.A, ruhe); gl.drawArrays(gl.POINTS, 0, 90); gl.disableVertexAttribArray(aS); }
     if (mapReady) {
-      var S = r * dpr, X = x * dpr, Y = cGl.height - y * dpr, w = S * 1.95;
+      var S = r * dpr, X = (x - ax * r * .16 * ruhe) * dpr, Y = cGl.height - (y - ay * r * .12 * ruhe) * dpr, w = S * 1.95;
       gl.useProgram(PP); gl.bindTexture(gl.TEXTURE_2D, tMap); gl.enable(gl.SCISSOR_TEST); gl.scissor(Math.max(0, X - w | 0), Math.max(0, Y - w | 0), Math.ceil(2 * w), Math.ceil(2 * w));
-      gl.uniform2f(uP.C, X, Y); gl.uniform1f(uP.T, turn); gl.uniform1f(uP.Q, wob); gl.uniform1f(uP.B, 0); gl.uniform1f(uP.S, S); gl.drawArrays(gl.TRIANGLES, 0, 3); gl.disable(gl.SCISSOR_TEST);
+      gl.uniform2f(uP.C, X, Y); gl.uniform1f(uP.T, turn + ax * 5 * ruhe); gl.uniform1f(uP.Q, wob); gl.uniform1f(uP.B, 0); gl.uniform1f(uP.S, S); gl.drawArrays(gl.TRIANGLES, 0, 3); gl.disable(gl.SCISSOR_TEST);
     }
     if (titReady && !root.classList.contains("flach")) {      /* Titel: fliegt herein, schwebt, beim Klick auf uns zu */
       var e = calm ? 1 : 1 - Math.pow(1 - cl((now - born) / 1500), 3), out = clicked ? cl((now - clicked) / 620) : 0, a = cl((now - born) / 500) * (1 - out);
       if (a > 0) {
         var sw = calm ? 0 : 1; gl.useProgram(PT); gl.bindTexture(gl.TEXTURE_2D, tTit); gl.uniform2f(uT.R, vw, vh);
         gl.uniform4f(uT.P, tit.x, tit.y + Math.sin(t * .9) * 3 * sw, tit.w, tit.h); gl.uniform1f(uT.Z, mix(1.55, 1, e) + out * out * .7);
-        gl.uniform2f(uT.K, (Math.sin(t * .55) * .10 + ax * .42) * sw, (Math.sin(t * .43 + 1) * .07 - ay * .34) * sw + (1 - e) * .9);
-        gl.uniform2f(uT.L2, sw * (Math.sin(t * .8) * .95 + ax * 1.6) + (calm ? -.4 : 0), .15 - ay * .9); gl.uniform1f(uT.T, calm ? .2 : t); gl.uniform1f(uT.A, a); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+        gl.uniform2f(uT.K, (Math.sin(t * .55) * (kipp ? .04 : .10) + nx * (kipp ? .62 : .42)) * sw, (Math.sin(t * .43 + 1) * (kipp ? .03 : .07) - ay * (kipp ? .55 : .34)) * sw + (1 - e) * .9);
+        gl.uniform2f(uT.L2, sw * (Math.sin(t * .8) * (kipp ? .35 : .95) + nx * (kipp ? 3 : 1.6)) + (calm ? -.4 : 0), .15 - ay * .9 * (kipp ? -1.4 : 1)); gl.uniform1f(uT.T, calm ? .2 : t); gl.uniform1f(uT.A, a); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
       }
     }
   }
   function drawSats(t) {
     var n = sats.length, c = Math.cos(orbit.tilt), d = Math.sin(orbit.tilt);
+    var sx = ax * orbit.rx * .34, sy = 1 + Math.max(-.45, -ay * .8);      /* von der Seite: vorn und hinten verschieben sich gegeneinander; von oben: die Bahn öffnet sich */
+    for (var j = 0; j < 2; j++) rings[j].style.transform = "translate(" + (home.x - orbit.rx).toFixed(1) + "px," + (home.y - orbit.ry).toFixed(1) + "px) rotate(" + orbit.tilt + "rad) matrix(1,0," + (sx / orbit.ry).toFixed(4) + "," + sy.toFixed(4) + ",0,0)";
     for (var i = 0; i < n; i++) {
-      var a = 1.1 + i / n * 6.2832 + t * 6.2832 / 64000, X = Math.cos(a) * orbit.rx, Y = Math.sin(a) * orbit.ry, x = X * c - Y * d, y = X * d + Y * c, near = (Math.sin(a) + 1) / 2, k = mix(.7, 1.04, near), e = sats[i];
+      var a = 1.1 + i / n * 6.2832 + t * 6.2832 / 64000, X = Math.cos(a) * orbit.rx + Math.sin(a) * sx, Y = Math.sin(a) * orbit.ry * sy, x = X * c - Y * d, y = X * d + Y * c, near = (Math.sin(a) + 1) / 2, k = mix(.7, 1.04, near), e = sats[i];
       e.style.transform = "translate3d(" + (home.x + x - orbit.s / 2).toFixed(1) + "px," + (home.y + y - orbit.s / 2).toFixed(1) + "px,0) scale(" + k.toFixed(3) + ")";
       e.style.zIndex = near > .5 ? 22 : 3; if (!clicked) e.style.opacity = mix(.72, 1, near).toFixed(2);
     }
