@@ -3,6 +3,7 @@
    Gezeichnet wird auf eine kleine Leinwand (kurze Seite rund 240 Pixel), die ganzzahlig vergrößert wird.
    step läuft immer mit 1/120 s. PX.on.<taste> = gedrückt (left, right, up, fire – Tastatur und Touch-Tasten gleich).
    Optional je Spiel: glow: true = weiche Lichtebene über den Pixeln (P.light = Zeichenfläche dafür, dazu überstrahlen helle Pixel),
+   gpu: Objekt mit open/show/hide/ok (siehe sternenhagel/boden.js) setzt das Bild auf der Grafikkarte zusammen, Lichtflecke kommen dann als Liste in P.glows,
    keys {Tastencode: name}, icons {name: Pixelbild} und fx {name: f(t,tone,noise)} ergänzen die eingebauten. */
 window.PX = (function () {
   "use strict";
@@ -12,7 +13,7 @@ window.PX = (function () {
   P.rnd = function (a, b) { return a + Math.random() * (b - a); };
   P.pick = function (a) { return a[Math.floor(Math.random() * a.length)]; };
   P.clamp = function (v, a, b) { return v < a ? a : v > b ? b : v; };
-  function mk(w, h) { var c = D.createElement("canvas"); c.width = Math.max(1, Math.ceil(w)); c.height = Math.max(1, Math.ceil(h)); return c; } P.mk = mk;
+  function mk(w, h) { var c = D.createElement("canvas"); c.width = Math.max(1, Math.ceil(w)); c.height = Math.max(1, Math.ceil(h)); if (P.soft) c.getContext("2d", { willReadFrequently: true }); /* Bilder im Hauptspeicher halten, wenn gpu das Endbild macht */ return c; } P.mk = mk;
   var BAY = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5];
   function bay(x, y) { return (BAY[(y & 3) * 4 + (x & 3)] + .5) / 16; }
   function rgb(h) { return [parseInt(h.slice(1, 3), 16), parseInt(h.slice(3, 5), 16), parseInt(h.slice(5, 7), 16)]; }
@@ -55,7 +56,12 @@ window.PX = (function () {
   P.tile = function (c, im, cam, y) { var x = -(((cam % im.width) + im.width) % im.width); for (x = Math.floor(x); x < V.w; x += im.width) c.drawImage(im, x, Math.round(y)); };
 
   /* Schrift */
-  P.text = function (c, s, x, y, o) { o = o || {}; c.font = (o.size || 8) + "px PS2P,monospace"; c.textAlign = "left"; c.textBaseline = "top"; s = String(s); var w = c.measureText(s).width; x = Math.round(o.al === "l" ? x : o.al === "r" ? x - w : x - w / 2); y = Math.round(y); if (o.ol !== null) { c.fillStyle = o.ol || "#0b0b1e"; [[-1, 0], [1, 0], [0, -1], [0, 1], [1, 1]].forEach(function (d) { c.fillText(s, x + d[0], y + d[1]); }); } c.fillStyle = o.c || "#fff1e8"; c.fillText(s, x, y); return w; };
+  /* fertige Texte werden gemerkt: ein Bild statt sechsmal Schrift je Durchgang */
+  var TXT = {}, txn = 0, fontOk = false;
+  P.text = function (c, s, x, y, o) { o = o || {}; if (!fontOk) { try { fontOk = D.fonts.check("8px PS2P"); } catch (e) {} if (!fontOk) return write(c, s, x, y, o); }
+    var z = o.size || 8, k = s + "|" + z + (o.c || "") + "|" + o.ol, e = TXT[k]; if (!e) { if (txn++ > 300) { TXT = {}; txn = 1; } c.font = z + "px PS2P,monospace"; var w = c.measureText(String(s)).width; e = TXT[k] = mk(w + 3, z + 5); e.w = w; write(e.getContext("2d"), s, 1, 1, { al: "l", size: z, c: o.c, ol: o.ol }); }
+    c.drawImage(e, Math.round(o.al === "l" ? x : o.al === "r" ? x - e.w : x - e.w / 2) - 1, Math.round(y) - 1); return e.w; };
+  function write(c, s, x, y, o) { c.font = (o.size || 8) + "px PS2P,monospace"; c.textAlign = "left"; c.textBaseline = "top"; s = String(s); var w = c.measureText(s).width; x = Math.round(o.al === "l" ? x : o.al === "r" ? x - w : x - w / 2); y = Math.round(y); if (o.ol !== null) { c.fillStyle = o.ol || "#0b0b1e"; [[-1, 0], [1, 0], [0, -1], [0, 1], [1, 1]].forEach(function (d) { c.fillText(s, x + d[0], y + d[1]); }); } c.fillStyle = o.c || "#fff1e8"; c.fillText(s, x, y); return w; }
 
   /* Funken, Explosionen, Einblendtexte (Weltkoordinaten) */
   var bits, booms, pops, shake, freeze; P.clear = function () { bits = []; booms = []; pops = []; shake = 0; freeze = 0; }; P.clear();
@@ -110,17 +116,19 @@ window.PX = (function () {
   function drop() { Object.keys(on).forEach(function (k) { on[k] = false; }); ptr = {}; }
 
   /* ---------- Spiel starten ---------- */
-  P.game = function (cfg) { G = cfg; Object.keys(cfg.icons || {}).forEach(function (n) { ICON[n] = P.spr(cfg.icons[n]); }); var li = mk(8, 8), bl = mk(8, 8), lx = P.light = cfg.glow ? li.getContext("2d") : null, bx = bl.getContext("2d"), buf = mk(8, 8), b = buf.getContext("2d"), acc = 0, key = "", min = cfg.min || [220, 220], css = D.createElement("div"); css.className = "crt"; D.body.appendChild(css);
+  P.game = function (cfg) { G = cfg; Object.keys(cfg.icons || {}).forEach(function (n) { ICON[n] = P.spr(cfg.icons[n]); }); var li = mk(8, 8), bl = mk(8, 8), lx = P.light = cfg.glow ? li.getContext("2d") : null, bx = bl.getContext("2d"), buf = mk(8, 8), b = buf.getContext("2d"), acc = 0, gpu = null, key = "", min = cfg.min || [220, 220], css = D.createElement("div"); css.className = "crt"; D.body.appendChild(css);
     function fit(x) { var w = x.canvas.width, h = x.canvas.height, k = w + "x" + h + touch; if (k === key) return; key = k; V.r = w / innerWidth; V.s = Math.max(1, Math.floor(Math.min(w / min[0], h / min[1]))); V.w = Math.ceil(w / V.s); V.h = Math.ceil(h / V.s); V.top = Math.ceil(66 * V.r / V.s); buf.width = V.w; buf.height = V.h; if (cfg.glow) { li.width = V.w; li.height = V.h; bl.width = Math.ceil(V.w / 3); bl.height = Math.ceil(V.h / 3); } b.imageSmoothingEnabled = false; css.style.setProperty("--px", V.s / V.r + "px"); layout(); if (cfg.size) cfg.size(V.w, V.h); }
-    function run(dt, f) { T += dt; if (freeze > 0) { freeze -= dt; return; } acc += dt; while (acc >= 1 / 120) { acc -= 1 / 120; if (f) f(1 / 120); parts(1 / 120); } }
+    function run(dt, f) { /* 60- und 120-Hertz-Bildschirme: glatte Schrittzahl je Bild, sonst zittert die Bewegung */ var st = Math.round(dt * 120); if (st && Math.abs(dt - st / 120) < .0013) dt = st / 120; T += dt; if (freeze > 0) { freeze -= dt; return; } acc += dt; while (acc >= .00833) { acc -= 1 / 120; if (f) f(1 / 120); parts(1 / 120); } }
     var pre = D.createElement("canvas"); pre.width = innerWidth * Math.min(2, devicePixelRatio || 1); pre.height = innerHeight * Math.min(2, devicePixelRatio || 1); fit({ canvas: pre });
-    inst = window.ArcadeGame({ id: cfg.id, title: cfg.title, how: cfg.how, chips: cfg.chips, tempo: cfg.tempo, FX: Object.assign({}, FX, cfg.fx), beat: beat(cfg.tune), endDelay: cfg.endDelay || 1300, endTitle: cfg.endTitle, endInfo: cfg.endInfo, recName: cfg.recName,
+    inst = window.ArcadeGame({ id: cfg.id, title: cfg.title, how: cfg.how, chips: cfg.chips, tempo: cfg.tempo, FX: Object.assign({}, FX, cfg.fx), beat: beat(cfg.tune), endDelay: cfg.endDelay || 1300, endTitle: cfg.endTitle, endInfo: cfg.endInfo, recName: cfg.recName, smooth: cfg.smooth,
       reset: function () { P.clear(); drop(); acc = 0; cfg.reset(); }, step: function (dt) { run(dt, function (h) { if (!inst || inst.mode === "play") cfg.step(h); }); }, after: function (dt) { run(dt, cfg.after); }, down: function () {}, up: function () {},
-      draw: function (x, w, h, mode) { fit(x); if (mode !== "play") drop0(mode); b.setTransform(1, 0, 0, 1, 0, 0); b.globalAlpha = 1; if (lx) { lx.setTransform(1, 0, 0, 1, 0, 0); lx.globalCompositeOperation = "source-over"; lx.clearRect(0, 0, V.w, V.h); lx.globalCompositeOperation = "lighter"; } cfg.draw(b, V.w, V.h, mode); if (mode === "play") btns(b);
-        var sx = shake > .3 ? Math.round((Math.random() - .5) * shake * 1.6) : 0, sy = shake > .3 ? Math.round((Math.random() - .5) * shake * 1.6) : 0; x.setTransform(1, 0, 0, 1, 0, 0); x.imageSmoothingEnabled = false; if (sx || sy) x.drawImage(buf, 0, 0, V.w * V.s, V.h * V.s); x.drawImage(buf, sx * V.s, sy * V.s, V.w * V.s, V.h * V.s);
+      draw: function (x, w, h, mode) { fit(x); if (mode !== "play") drop0(mode); b.setTransform(1, 0, 0, 1, 0, 0); b.globalAlpha = 1; if (gpu && !gpu.ok) { gpu.hide(); gpu = P.glows = null; } if (gpu) { b.clearRect(0, 0, V.w, V.h); P.glows.n = 0; } else if (lx) { lx.setTransform(1, 0, 0, 1, 0, 0); lx.globalCompositeOperation = "source-over"; lx.clearRect(0, 0, V.w, V.h); lx.globalCompositeOperation = "lighter"; } cfg.draw(b, V.w, V.h, mode); if (mode === "play") btns(b);
+        var sx = shake > .3 ? Math.round((Math.random() - .5) * shake * 1.6) : 0, sy = shake > .3 ? Math.round((Math.random() - .5) * shake * 1.6) : 0; if (gpu) { gpu.show(buf, V, sx, sy, P.glows, P.glows.edge); return; }
+        x.setTransform(1, 0, 0, 1, 0, 0); x.imageSmoothingEnabled = false; if (sx || sy) x.drawImage(buf, 0, 0, V.w * V.s, V.h * V.s); x.drawImage(buf, sx * V.s, sy * V.s, V.w * V.s, V.h * V.s);
         if (lx) { /* helle Stellen herauslösen (mit sich selbst malnehmen), weich vergrößern und aufaddieren */ bx.globalCompositeOperation = "copy"; bx.globalAlpha = 1; bx.imageSmoothingEnabled = true; bx.drawImage(buf, 0, 0, bl.width, bl.height); bx.globalCompositeOperation = "multiply"; bx.drawImage(bl, 0, 0); bx.drawImage(bl, 0, 0); x.globalCompositeOperation = "lighter"; x.imageSmoothingEnabled = true; x.globalAlpha = .5; x.drawImage(bl, 0, 0, V.w * V.s, V.h * V.s); x.globalAlpha = 1; x.drawImage(li, sx * V.s, sy * V.s, V.w * V.s, V.h * V.s); x.globalCompositeOperation = "source-over"; } } });
     function drop0(m) { if (Object.keys(ptr).length || Object.keys(on).some(function (k) { return on[k]; })) drop(); }
     function btns(c) { btn.forEach(function (q) { var d = on[q.n]; c.globalAlpha = d ? .85 : .5; P.disc(c, q.x, q.y + 1, q.r, "#0b0b1e"); P.disc(c, q.x, q.y + (d ? 1 : 0), q.r - 1, q.c); P.disc(c, q.x, q.y + (d ? 1 : 0), q.r - 3, d ? q.c : "#1d2b53"); c.globalAlpha = 1; P.put(c, q.ic, q.x, q.y + (d ? 1 : 0), { z: q.r > 15 ? 2 : 1 }); }); }
+    if (cfg.gpu && cfg.gpu.open(D.getElementById("cv"))) { gpu = cfg.gpu; P.glows = { n: 0, d: new Float32Array(600 * 7), edge: 0 }; }
     bind(D.getElementById("cv")); P.inst = inst; if (D.fonts) D.fonts.load("8px PS2P"); return inst; };
   P.add = function (n) { inst.add(n); }; P.over = function () { inst.over(); }; P.time = function () { return T; };
   return P;

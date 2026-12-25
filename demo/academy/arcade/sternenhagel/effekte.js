@@ -16,7 +16,7 @@ window.EF = (function () {
   E.shadow = function (c, s, x, y, a, al) { var q = s._sh || (s._sh = tint(s, "#05040f")); c.globalAlpha = al; PX.put(c, q, x, y, a ? { a: a } : 0); c.globalAlpha = 1; };
 
   /* Leuchtfleck auf der Lichtebene */
-  var GL = {}; E.glow = function (c, x, y, r, col, a) { var L = PX.light; if (!L || a <= 0) return; var g = GL[col]; if (!g) { g = GL[col] = mk(64, 64); var q = g.getContext("2d"), k = rgb(col).join(), d = q.createRadialGradient(32, 32, 0, 32, 32, 32); d.addColorStop(0, "rgba(" + k + ",1)"); d.addColorStop(.25, "rgba(" + k + ",.5)"); d.addColorStop(.6, "rgba(" + k + ",.12)"); d.addColorStop(1, "rgba(" + k + ",0)"); q.fillStyle = d; q.fillRect(0, 0, 64, 64); } L.globalAlpha = Math.min(1, a); L.imageSmoothingEnabled = true; L.drawImage(g, x + E.off - r, y - r, r * 2, r * 2); L.globalAlpha = 1; };
+  var GL = {}, RG = {}; E.glow = function (c, x, y, r, col, a) { if (a <= 0) return; var Q = PX.glows; if (Q) { if (Q.n > 598) return; var k = RG[col] || (RG[col] = rgb(col).map(function (v) { return v / 255; })), i = Q.n++ * 7, d = Q.d; d[i] = x + E.off; d[i + 1] = y; d[i + 2] = r; d[i + 3] = k[0]; d[i + 4] = k[1]; d[i + 5] = k[2]; d[i + 6] = Math.min(1, a); return; } var L = PX.light; if (!L) return; var g = GL[col]; if (!g) { g = GL[col] = mk(64, 64); var q = g.getContext("2d"), k = rgb(col).join(), d = q.createRadialGradient(32, 32, 0, 32, 32, 32); d.addColorStop(0, "rgba(" + k + ",1)"); d.addColorStop(.25, "rgba(" + k + ",.5)"); d.addColorStop(.6, "rgba(" + k + ",.12)"); d.addColorStop(1, "rgba(" + k + ",0)"); q.fillStyle = d; q.fillRect(0, 0, 64, 64); } L.globalAlpha = Math.min(1, a); L.imageSmoothingEnabled = true; L.drawImage(g, x + E.off - r, y - r, r * 2, r * 2); L.globalAlpha = 1; };
 
   /* ---------- Explosionen ---------- */
   var FR = 14, DIA = [9, 13, 19, 27, 39, 55, 77], FB = [], fire = [], bits = [], lights = E.lights = [], COL = ["#ffffff", "#fff3a0", "#ffcf2a", "#ff8c12", "#e8400e", "#a01c24", "#56203c"].map(rgb), SMO = ["#77708c", "#565072", "#3b365a"].map(rgb), BAY = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5];
@@ -52,23 +52,63 @@ window.EF = (function () {
     if (o.echo) { var c = 0, E1 = Math.floor(.083 * RATE), E2 = Math.floor(.149 * RATE), E3 = Math.floor(.257 * RATE), src = d.slice(); for (i = E1; i < n; i++) { var v = src[i - E1] * .5 + (i >= E2 ? src[i - E2] * .36 : 0) + (i >= E3 ? src[i - E3] * .3 : 0); c += (v - c) * .13; d[i] += c * o.echo; } }
     for (i = 0; i < n; i++) { d[i] = Math.tanh(d[i] * 1.5); t = i / n; d[i] *= Math.min(1, i / 40) * (t > .7 ? Math.pow((1 - t) / .3, 1.5) : 1); if (Math.abs(d[i]) > mx) mx = Math.abs(d[i]); } for (i = 0; i < n; i++) d[i] *= .9 / mx; return d; }
   function build() { var i; KIT.s = []; KIT.m = []; KIT.l = []; for (i = 0; i < 4; i++) KIT.s.push(synth({ len: .62, cut: 3400 + i * 500, fall: 21, dec: 8.5, tail: .16, sub: 150 + i * 12, sd: 15, sv: .7, crack: .5, deb: 26, s: i })); for (i = 0; i < 3; i++) KIT.m.push(synth({ len: 1.15, cut: 4200 + i * 500, fall: 13, dec: 5, tail: .3, sub: 112 + i * 9, sd: 8, sv: .9, crack: .7, deb: 34, echo: .5, s: i })); for (i = 0; i < 2; i++) KIT.l.push(synth({ len: 2.7, cut: 5200, fall: 8, dec: 2.7, tail: .5, sub: 88 + i * 8, sd: 3.6, sv: 1.05, crack: .8, deb: 46, echo: .9, s: i }));
-    KIT.d = [synth({ len: 2.4, cut: 1500, fall: 5, dec: 2.2, tail: .8, sub: 74, sd: 4, sv: .5, crack: .9, deb: 60, echo: 1.2, s: 2 })]; KIT.k = [0, 1, 2].map(function (j) { return synth({ len: .09, cut: 5200 + j * 900, fall: 60, dec: 60, tail: 0, sub: 420 + j * 60, sd: 70, sv: .5, crack: .8, deb: 0, s: j }); }); KIT.g = [0, 1, 2].map(function (j) { return synth({ len: .13, cut: 3000 + j * 300, fall: 38, dec: 34, tail: 0, sub: 300 + j * 25, sd: 42, sv: .8, crack: .35, deb: 0, s: j }); }); }
-  if (window.requestIdleCallback) requestIdleCallback(function () { if (!KIT.s) build(); }, { timeout: 900 }); else setTimeout(function () { if (!KIT.s) build(); }, 300);
-  function play(ac, bus, kind, vol, pan, rate, dull) { if (!KIT.s) build(); if (!buf) { buf = {}; Object.keys(KIT).forEach(function (k) { buf[k] = KIT[k].map(function (d) { var b = ac.createBuffer(1, d.length, RATE); b.getChannelData(0).set(d); return b; }); }); /* Begrenzer: viele Treffer zugleich werden dichter, nicht lauter */ out = ac.createDynamicsCompressor(); out.threshold.value = -20; out.knee.value = 12; out.ratio.value = 7; out.attack.value = .004; out.release.value = .22; var g0 = ac.createGain(); g0.gain.value = .56; out.connect(g0); g0.connect(bus); }
+    KIT.d = [synth({ len: 2.4, cut: 1500, fall: 5, dec: 2.2, tail: .8, sub: 74, sd: 4, sv: .5, crack: .9, deb: 60, echo: 1.2, s: 2 })]; }
+  /* ---------- Waffen: je Waffe ein eigener Klang in mehreren Varianten ----------
+     fn(t, z) liefert den Rohklang zur Zeit t; z hält Rauschen (z.w), Phasen und Filter fest. top = Höhen über dieser Frequenz abschneiden (sonst klingt es blechern) */
+  function gun(len, top, drive, fn) { var n = Math.floor(len * RATE), d = new Float32Array(n), z = { p: 0, q: 0, a: 0, b: 0, c: 0, e: 0, g: 0, w: 0 }, l1 = 0, l2 = 0, hp = 0, k = 1 - Math.exp(-6.283 * top / RATE), mx = 0, i, v; for (i = 0; i < n; i++) { z.w = Math.random() * 2 - 1; v = Math.tanh(fn(i / RATE, z) * drive); l1 += (v - l1) * k; l2 += (l1 - l2) * k; hp += (l2 - hp) * .0055; d[i] = (l2 - hp) * Math.min(1, i / 24) * Math.min(1, (n - i) / (n * .25)); mx = Math.max(mx, Math.abs(d[i])); } for (i = 0; i < n; i++) d[i] *= .9 / mx; return d; }
+  function lp(z, k, x, f) { z[k] += (x - z[k]) * (1 - Math.exp(-6.283 * f / RATE)); return z[k]; }
+  /* Bandfilter mit Resonanz; Zustand in z[k+"1"], z[k+"2"] */
+  function bp(z, k, x, f, res) { var a = k + "1", b = k + "2", g = 2 * Math.sin(3.1416 * Math.min(f, 5200) / RATE); z[a] = z[a] || 0; z[b] = z[b] || 0; z[b] += g * z[a]; var h = x - z[b] - res * z[a]; z[a] += g * h; return z[a]; }
+  function sin(p) { return Math.sin(p * 6.2832); } function saw(p) { return (p - Math.floor(p)) * 2 - 1; } function E1(t, k) { return Math.exp(-t * k); }
+  var GUNS = {
+    /* Maschinenkanone: tiefer Schlag, trockener Knall, Druck im Bauch, kurzer Nachklang */
+    vul: [5, function (j) { return gun(.21, 4300, 2.3, function (t, z) { z.p += (84 + j * 4 + 230 * E1(t, 34)) / RATE; return sin(z.p) * E1(t, 24) * .72 + bp(z, "k", z.w, 1050 + j * 110, .6) * E1(t, 42) * 1.9 + lp(z, "a", z.w, 1300 + j * 60) * E1(t, 30) * 1.7 + lp(z, "b", z.w, 420) * E1(t, 13) * 1.2; }); }],
+    /* Laser: satter Strahl, der nach unten wegzieht, mit Anschlag und Unterton */
+    las: [4, function (j) { return gun(.34, 5200, 1.7, function (t, z) { var f = 128 + j * 5 + 1180 * E1(t, 15) + 1500 * E1(t, 75); z.p += f / RATE; z.q += f * 1.011 / RATE; z.c += f * .5 / RATE; var v = saw(z.p) * .42 + saw(z.q) * .42 + sin(z.c) * .75; return lp(z, "a", v, f * 2.6 + 260) * E1(t, 9.5) + sin(z.g += (46 + 90 * E1(t, 30)) / RATE) * E1(t, 17) * .7 + bp(z, "k", z.w, 2100, .8) * E1(t, 120) * .8; }); }],
+    /* Plasma: tiefer, wabernder Energieball */
+    pla: [3, function (j) { return gun(.62, 3600, 1.8, function (t, z) { var f = 58 + j * 4 + 210 * E1(t, 8.5); z.p += f / RATE; z.q += f * 1.503 / RATE; var w = .62 + .38 * Math.sin(t * (165 - t * 90) + j); return sin(z.p + .55 * E1(t, 4) * sin(z.q)) * E1(t, 5.2) * w * 1.3 + bp(z, "k", z.w, 260 + 1500 * E1(t, 7), .35) * E1(t, 7.5) * .55 + lp(z, "a", z.w, 300) * E1(t, 12) * 1.5; }); }],
+    /* Blitz: Entladung mit Schnalzer, unregelmäßigem Prasseln und tiefem Netzbrummen */
+    bli: [6, function (j) { var next = 0, amp = 0; return gun(.36, 6400, 2.1, function (t, z) { if (t >= next) { next = t + .0016 + Math.random() * Math.random() * .017; amp = Math.random() < .4 ? 0 : .3 + Math.random() * 1.1; } z.e += (amp - z.e) * .09; z.p += (186 + j * 7) * (1 + .05 * Math.sin(t * 90)) / RATE; var hum = Math.tanh(saw(z.p) * 3) * .6 + sin(z.p * .5) * .3; return (bp(z, "k", z.w, 1750 + j * 170, .5) * 1.7 + lp(z, "a", z.w, 1100) * 1.1 + hum * .6) * z.e * E1(t, 6.5) * 1.5 + hum * E1(t, 9) * .5 + z.w * E1(t, 260) * 1.1 + sin(z.q += (88 + 210 * E1(t, 40)) / RATE) * E1(t, 26) * .6; }); }],
+    /* Sägen: Abwurf und schweres Sirren wie eine Kreissäge */
+    sae: [3, function (j) { return gun(.46, 4400, 2.0, function (t, z) { var u = .5 + .5 * Math.sin(t * 6.283 * (31 + 20 * t + j * 2)); z.p += (118 + j * 7 + 70 * Math.min(1, t * 6)) / RATE; return (saw(z.p) * .5 + bp(z, "k", z.w, 1500 + 700 * u, .4) * 1.1) * (.25 + .75 * u) * E1(t, 5.2) * Math.min(1, t * 40) + sin(z.q += (60 + 160 * E1(t, 35)) / RATE) * E1(t, 18) * 1.0; }); }],
+    /* Welle: breiter, tiefer Schub */
+    wel: [3, function (j) { return gun(.48, 3800, 1.7, function (t, z) { var f = 66 + j * 4 + 190 * E1(t, 11); z.p += f / RATE; z.q += f * 2.01 / RATE; return (sin(z.p) * .75 + .55 * saw(z.q) * E1(t, 8)) * E1(t, 7) + bp(z, "k", z.w, 380 + 1700 * Math.sin(Math.min(1, t * 3.4) * 3.14), .32) * E1(t, 6) * .7; }); }],
+    /* Rakete: Zündschlag, dann fauchender Schub */
+    rak: [3, function (j) { return gun(.8, 4200, 1.9, function (t, z) { return sin(z.p += (48 + 130 * E1(t, 26)) / RATE) * E1(t, 13) * 1.1 + bp(z, "k", z.w, 420 + 1250 * Math.min(1, t * 3.2) + j * 70, .5) * Math.min(1, t * 22) * E1(t, 4.6) * 1.2 + lp(z, "a", z.w, 330) * E1(t, 4.4) * 1.7; }); }],
+    /* Treffer: dumpfes Tock statt Blech */
+    k: [4, function (j) { return gun(.085, 2300, 1.8, function (t, z) { return sin(z.p += (105 + j * 9 + 130 * E1(t, 60)) / RATE) * E1(t, 48) + lp(z, "a", z.w, 1100) * E1(t, 75) * 1.3; }); }],
+    /* Waffenwechsel: Klack-klack und hochlaufende Energie */
+    wex: [1, function () { return gun(.42, 4600, 1.8, function (t, z) { var u = t > .085 ? t - .085 : 9; return (bp(z, "k", z.w, 1500, .5) * 1.1 + sin(z.q += 150 / RATE)) * (E1(t, 90) + 1.2 * E1(u, 70)) + sin(z.p += (80 + 520 * t) / RATE) * .55 * Math.min(1, t * 9) * E1(t, 5); }); }]
+  };
+  Object.keys(GUNS).forEach(function (n) { KIT[n] = []; });
+  /* im Leerlauf bauen, immer nur ein Klang je Schritt; full() holt nach, was beim ersten Schuss noch fehlt */
+  function one() { if (!KIT.s) { build(); return true; } return Object.keys(GUNS).some(function (n) { if (KIT[n].length >= GUNS[n][0]) return false; KIT[n].push(GUNS[n][1](KIT[n].length)); return true; }); }
+  function full() { while (one()); }
+  (function idle() { var f = function () { if (one()) idle(); }; if (window.requestIdleCallback) requestIdleCallback(f, { timeout: 900 }); else setTimeout(f, 60); })();
+  function play(ac, bus, kind, vol, pan, rate, dull) { if (!buf) { full(); buf = {}; Object.keys(KIT).forEach(function (k) { buf[k] = KIT[k].map(function (d) { var b = ac.createBuffer(1, d.length, RATE); b.getChannelData(0).set(d); return b; }); }); /* Begrenzer: viele Treffer zugleich werden dichter, nicht lauter */ out = ac.createDynamicsCompressor(); out.threshold.value = -20; out.knee.value = 12; out.ratio.value = 7; out.attack.value = .004; out.release.value = .22; var g0 = ac.createGain(); g0.gain.value = .56; out.connect(g0); g0.connect(bus); }
     var l = buf[kind], i = Math.floor(Math.random() * l.length); if (l.length > 1 && i === last[kind]) i = (i + 1) % l.length; last[kind] = i; var s = ac.createBufferSource(), g = ac.createGain(), n = g; s.buffer = l[i]; s.playbackRate.value = rate; g.gain.value = vol; if (dull) { var f = ac.createBiquadFilter(); f.type = "lowpass"; f.frequency.value = dull; s.connect(f); f.connect(g); } else s.connect(g); if (pan && ac.createStereoPanner) { n = ac.createStereoPanner(); n.pan.value = pan; g.connect(n); } n.connect(out); s.start(); }
   var req = null; E.bang = function (x, r) { req = { pan: Math.max(-.6, Math.min(.6, (x / PX.V.w * 2 - 1) * .8)), r: r }; PX.fx(r > 20 ? "big" : "boom"); req = null; };
   /* Je dichter die Einschläge, desto leiser und dumpfer jeder einzelne */
   function crowd(ac, w) { var t = ac.currentTime; load *= Math.exp(-(t - seen) * 4.5); seen = t; var k = 1 / (1 + load * .8); load += w; return k; }
+  /* Schuss des eigenen Schiffs: E.lvl = Ausbaustufe, E.pan = Seite; gap = kürzester Abstand */
+  E.lvl = 1; E.pan = 0; function shotFx(ac, bus, t, kind, vol, rate, gap) { if (t - (last["t" + kind] || 0) < gap) return; last["t" + kind] = t; play(ac, bus, kind, vol * (.92 + Math.random() * .16), E.pan, rate * (.97 + Math.random() * .06)); }
   E.fx = {
     boom: function (t, o, n, ac, bus) { var q = req || { pan: 0, r: 9 }, k = crowd(ac, 1); if (k < .24) return; var m = q.r >= 15 && k > .55; play(ac, bus, m ? "m" : "s", (m ? .38 : .27 + q.r * .005) * k, q.pan, (1.2 - Math.min(.3, q.r * .014)) * (.9 + Math.random() * .2), 1200 + 5200 * k); },
     big: function (t, o, n, ac, bus) { var q = req || { pan: 0, r: 26 }, k = crowd(ac, 1.8); if (k < .2) return; play(ac, bus, k > .5 ? "l" : "m", .62 * k, q.pan * .6, .88 + Math.random() * .2, 1600 + 6000 * k); },
     donner: function (t, o, n, ac, bus) { play(ac, bus, "d", .5, 0, .9 + Math.random() * .25); },
-    hit: function (t, o, n, ac, bus) { if (t - (last.ht || 0) < .055) return; last.ht = t; play(ac, bus, "k", .10, 0, .85 + Math.random() * .5); },
-    shoot: function (t, o, n, ac, bus) { if (t - (last.st || 0) < .1) return; last.st = t; play(ac, bus, "g", .11, 0, 1.1 + Math.random() * .16, 2600); },
-    laser: function (t, o, n, ac, bus) { if (t - (last.lt || 0) < .12) return; last.lt = t; o(1050 + Math.random() * 120, t, .15, .022, "triangle", 210); o(520, t, .11, .012, "sawtooth", 130); },
+    hit: function (t, o, n, ac, bus) { if (t - (last.ht || 0) < .07) return; last.ht = t; play(ac, bus, "k", .085, E.pan, .85 + Math.random() * .4); },
+    vulkan: function (t, o, n, ac, bus) { shotFx(ac, bus, t, "vul", .17 + E.lvl * .010, 1.1 - E.lvl * .03, .05); },
+    laser: function (t, o, n, ac, bus) { shotFx(ac, bus, t, "las", .15 + E.lvl * .009, 1.08 - E.lvl * .03, .07); },
+    plasma: function (t, o, n, ac, bus) { shotFx(ac, bus, t, "pla", .30, 1.06 - E.lvl * .025, .1); },
+    blitz: function (t, o, n, ac, bus) { shotFx(ac, bus, t, "bli", .24, 1.03, .06); },
+    saegen: function (t, o, n, ac, bus) { shotFx(ac, bus, t, "sae", .24, 1.04, .1); },
+    welle: function (t, o, n, ac, bus) { shotFx(ac, bus, t, "wel", .19, 1.05, .08); },
+    rakete: function (t, o, n, ac, bus) { shotFx(ac, bus, t, "rak", .27, 1.02, .1); },
+    waffe: function (t, o, n, ac, bus) { play(ac, bus, "wex", .34, 0, 1); },
+    gegner: function (t, o, n, ac, bus) { if (t - (last.gt || 0) < .12) return; last.gt = t; play(ac, bus, "las", .10, 0, .66 + Math.random() * .08, 1500); },
     warp: function (t, o, n) { o(180, t, .42, .05, "sawtooth", 1500); o(90, t, .42, .06, "triangle", 760); n(t, .4, .05, 900, 6000); o(1500, t + .5, .34, .045, "sawtooth", 160); n(t + .5, .3, .07, 5200, 300); },
     hurt: function (t, o, n, ac, bus) { play(ac, bus, "m", .5, 0, .8, 3000); o(300, t, .3, .035, "triangle", 70); }
   };
-  E.synth = synth; E.kit = KIT; E.build = build;
+  E.synth = synth; E.kit = KIT; E.build = full;
   return E;
 })();
