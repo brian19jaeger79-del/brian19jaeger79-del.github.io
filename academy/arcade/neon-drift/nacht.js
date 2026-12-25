@@ -3,7 +3,7 @@
    Spiegelungen: Die Straße verfolgt Strahlen im vorherigen Bild (Farbe + Tiefe). Dadurch spiegelt sich alles, was man sieht: Schilder, Laternen, Autos, Flammen. */
 window.ND_POST = function (R) {
   "use strict";
-  var T = window.THREE, LEVELS = [216, 300, 432], lv = 1, ss = 2, W = 1, H = 1, A, B, bl = [], frame = 0;
+  var T = window.THREE, LEVELS = [360, 540, 720], lv = 1, ss = 1, W = 1, H = 1, A, B, bl = [], frame = 0;
   var U = { tPrev: { value: null }, tPrevD: { value: null }, uPV: { value: new T.Matrix4() }, uNF: { value: new T.Vector2(.4, 1700) }, uRays: { value: 2 }, uOn: { value: 0 } };
   var quad = new T.Mesh(new T.PlaneGeometry(2, 2)), qs = new T.Scene(), qc = new T.OrthographicCamera(-1, 1, 1, -1, 0, 1); quad.frustumCulled = false; qs.add(quad);
   var VS = "varying vec2 v;void main(){v=uv;gl_Position=vec4(position.xy,0.,1.);}";
@@ -16,25 +16,19 @@ window.ND_POST = function (R) {
     "float h1(float n){return fract(sin(n*91.7)*4375.5);}",
     "float bay(vec2 p){ivec2 q=ivec2(mod(p,4.));int i=q.x+q.y*4;int m[16]=int[16](0,8,2,10,12,4,14,6,3,11,1,9,15,7,13,5);return (float(m[i])+.5)/16.-.5;}",
     "void main(){vec2 d=v-c0;d.x*=g.x/g.y;float r=length(d);vec2 u=v;",
-    /* Druckwelle beim Zünden */
-    "float w=1.-pulse,ring=w>0.&&pulse>0.?exp(-pow((r-w*1.5)*9.,2.))*pulse:0.;u-=normalize(v-c0+1e-5)*ring*.05;",
-    /* Unschärfe zum Bildrand hin, im Boost kräftig und mit Farbsaum */
-    "float amt=(speed*.018+boost*.085)*smoothstep(.2,1.,r);vec2 dir=(u-c0)*amt;vec3 c=vec3(0.),ws=vec3(0.);float j=(bay(gl_FragCoord.xy)+.5)/10.;",
-    "for(int i=0;i<10;i++){float f=float(i)/10.+j;vec2 o=(vec2(i%2,(i/2)%2)-.5)*px;vec3 q=min(texture2D(t,u-dir*f+o).rgb,vec3(12.));vec3 m=vec3(1.+boost*(1.-f*2.)*.9,1.,1.+boost*(f*2.-1.)*.9);c+=q*m;ws+=m;}c/=ws;",
-    "c+=texture2D(b,u).rgb*.3;",
-    /* Tempostreifen */
-    "float a=atan(d.y,d.x)*38.,id=floor(a),fr=abs(fract(a)-.5),z=h1(id),tr=fract(z*7.+time*(1.6+z*1.8)-r*.55);",
-    "float ln=smoothstep(.5,.1,fr/(.25+z*.5))*step(.62,h1(id+floor(z*7.+time*(1.6+z*1.8)-r*.55)*13.))*smoothstep(0.,.25,tr)*smoothstep(1.,.5,tr)*smoothstep(.42,1.05,r);",
-    "c+=mix(vec3(.55,.75,1.),vec3(.25,.8,1.6),z)*ln*(boost*.55+max(0.,speed-.85)*.5);",
-    "c+=vec3(.25,.6,1.4)*ring*.25;c*=mix(vec3(1.),vec3(.62,.86,1.25),clamp(boost,0.,1.)*smoothstep(.25,1.,r));",
-    /* Filmkurve und Farbstimmung: Schatten blaugrün, Lichter warm */
-    "c*=1.12*(1.-smoothstep(.6,1.55,r)*.62);c=(c*(2.51*c+.03))/(c*(2.43*c+.59)+.14);c=clamp(c,0.,1.);float l=dot(c,vec3(.3,.59,.11));c=mix(c*vec3(.86,1.02,1.1)+vec3(0.,.004,.008),c*vec3(1.06,1.,.92),smoothstep(.08,.6,l));c=mix(vec3(l),c,1.14);",
+    /* Sanftes Verschmieren nur zu den Bildrändern hin (klassisches Tempogefühl ohne Neon-Ring) */
+    "float edge=smoothstep(.34,1.08,r);",
+    "float amt=(max(0.,speed-.45)*.016+boost*.068)*edge;vec2 dir=(u-c0)*amt;vec3 c=vec3(0.);float j=(bay(gl_FragCoord.xy)+.5)/10.;",
+    "for(int i=0;i<10;i++){float f=float(i)/10.+j;vec2 o=(vec2(i%2,(i/2)%2)-.5)*px;c+=min(texture2D(t,u-dir*f+o).rgb,vec3(12.));}c*=.1;",
+    "c+=texture2D(b,u).rgb*.28;",
+    /* Filmkurve und natürliche Nacht-Farbstimmung */
+    "c*=1.12*(1.-smoothstep(.62,1.55,r)*.58);c=(c*(2.51*c+.03))/(c*(2.43*c+.59)+.14);c=clamp(c,0.,1.);float l=dot(c,vec3(.3,.59,.11));c=mix(c*vec3(.88,1.01,1.09)+vec3(0.,.003,.007),c*vec3(1.06,1.,.93),smoothstep(.08,.6,l));c=mix(vec3(l),c,1.12);",
     "c*=1.-dark;c=pow(clamp(c,0.,1.),vec3(1./2.2));",
-    "float n=26.;c=floor(c*n+.5+bay(gl_FragCoord.xy)*.85)/n;gl_FragColor=vec4(c*(1.-fade),1.);}"].join("\n"),
+    "float n=96.;c=floor(c*n+.5+bay(gl_FragCoord.xy)*.22)/n;gl_FragColor=vec4(c*(1.-fade),1.);}"].join("\n"),
     { t: { value: null }, b: { value: null }, px: { value: new T.Vector2() }, g: { value: new T.Vector2() }, c0: { value: new T.Vector2(.5, .47) }, boost: { value: 0 }, speed: { value: 0 }, pulse: { value: 0 }, time: { value: 0 }, fade: { value: 0 }, dark: { value: 0 } });
   function rt(w, h, depth) { var q = new T.WebGLRenderTarget(w, h, { type: T.HalfFloatType, minFilter: T.LinearFilter, magFilter: T.LinearFilter, depthBuffer: !!depth }); if (depth) { q.depthTexture = new T.DepthTexture(w, h, T.UnsignedIntType); q.depthTexture.minFilter = q.depthTexture.magFilter = T.NearestFilter; } return q; }
   var P = { px: 1, get lv() { return lv; }, get ss() { return ss; } };
-  P.size = function () { var dpr = devicePixelRatio || 1, w = innerWidth * dpr, h = innerHeight * dpr, px = Math.max(1, Math.round(Math.min(w, h) / LEVELS[lv])); W = Math.ceil(w / px); H = Math.ceil(h / px); P.px = px; P.w = W; P.h = H; R.setPixelRatio(1); R.setSize(W, H, false); var s = R.domElement.style; s.width = W * px / dpr + "px"; s.height = H * px / dpr + "px"; s.right = s.bottom = "auto"; s.imageRendering = "pixelated";
+  P.size = function () { var dpr = devicePixelRatio || 1, w = innerWidth * dpr, h = innerHeight * dpr, px = Math.max(1, Math.round(Math.min(w, h) / LEVELS[lv])); W = Math.ceil(w / px); H = Math.ceil(h / px); P.px = px; P.w = W; P.h = H; R.setPixelRatio(1); R.setSize(W, H, false); var s = R.domElement.style; s.width = W * px / dpr + "px"; s.height = H * px / dpr + "px"; s.right = s.bottom = "auto"; s.imageRendering = lv === 0 ? "pixelated" : "auto";
     [A, B].concat(bl).forEach(function (q) { if (q) { if (q.depthTexture) q.depthTexture.dispose(); q.dispose(); } }); A = rt(W * ss, H * ss, true); B = rt(W * ss, H * ss, true); bl = []; var a = W, b = H; for (var i = 0; i < 5; i++) { bl.push(rt(Math.max(2, a), Math.max(2, b)), rt(Math.max(2, a), Math.max(2, b))); a = Math.ceil(a / 2); b = Math.ceil(b / 2); } U.uOn.value = 0; };
   P.level = function (n) { lv = (n + 3) % 3; P.size(); return lv; };
   /* Zu langsam? Erst weniger Strahlen, dann Glättung aus, dann gröbere Pixel */

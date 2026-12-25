@@ -19,10 +19,16 @@ window.ND_AUTOS = (function () {
     /* sportlicher Kompakter mit Heckklappe */
     klein: { r: .325, ax: [-1.24, 1.28], fl: .19, deck: [[-1.86, .8], [-1.86, .96], [-1.7, 1.0], [-1.0, .985], [.72, .94], [1.3, .895], [1.76, .8], [1.96, .69], [2.02, .54]], cab: [[-1.84, .95], [-1.56, 1.31], [-1.38, 1.41], [-.6, 1.455], [-.02, 1.435], [.2, 1.37], [.84, .92]], plan: [[-1.86, .81], [-1.74, .875], [-1.24, .925], [0, .895], [1.28, .925], [1.66, .87], [1.88, .78], [2.02, .6]], cw: [.785, .605], win: [-1.44, .62], pil: [-.3], doors: [.72, -.4], tail: "hoch", face: "rund", dl: 1, ex: 2 },
     bus: { r: .34, ax: [-1.34, 1.42], fl: .22, deck: [[-2.16, .86], [-2.18, 1.1], [-1.9, 1.14], [0, 1.13], [1.5, 1.1], [1.86, 1.02], [2.1, .84], [2.16, .56]], cab: [[-2.16, 1.08], [-2.04, 1.74], [-1.88, 1.86], [-.4, 1.91], [.78, 1.88], [1.06, 1.79], [1.76, 1.06]], plan: [[-2.18, .84], [-2.0, .9], [-1.34, .93], [0, .93], [1.42, .93], [1.8, .87], [2.02, .77], [2.16, .6]], cw: [.85, .72], win: [-1.96, 1.5], pil: [.52, -.72], doors: [1.42, .42, -.76], tail: "hoch", face: "rund", ex: 2 },
-    wagen: { r: .42, ax: [-1.34, 1.4], fl: .36, deck: [[-2.12, .94], [-2.14, 1.14], [-1.9, 1.18], [-.4, 1.16], [.86, 1.12], [1.6, 1.08], [2.0, 1.0], [2.12, .86], [2.16, .7]], cab: [[-2.08, 1.12], [-1.92, 1.62], [-1.74, 1.73], [-.5, 1.78], [.2, 1.755], [.42, 1.69], [.98, 1.1]], plan: [[-2.14, .85], [-2.0, .91], [-1.34, .96], [0, .92], [1.4, .96], [1.84, .9], [2.06, .82], [2.16, .7]], cw: [.83, .68], win: [-1.86, .78], pil: [-.12, -1.02], doors: [.88, -.08, -.98], tail: "hoch", face: "rund", ex: 2 }
+    wagen: { r: .42, ax: [-1.34, 1.4], fl: .36, deck: [[-2.12, .94], [-2.14, 1.14], [-1.9, 1.18], [-.4, 1.16], [.86, 1.12], [1.6, 1.08], [2.0, 1.0], [2.12, .86], [2.16, .7]], cab: [[-2.08, 1.12], [-1.92, 1.62], [-1.74, 1.73], [-.5, 1.78], [.2, 1.755], [.42, 1.69], [.98, 1.1]], plan: [[-2.14, .85], [-2.0, .91], [-1.34, .96], [0, .92], [1.4, .96], [1.84, .9], [2.06, .82], [2.16, .7]], cw: [.83, .68], win: [-1.86, .78], pil: [-.12, -1.02], doors: [.88, -.08, -.98], tail: "hoch", face: "rund", ex: 2 },
+    /* flacher Mittelmotor-Keilsportwagen ohne großen Flügel */
+    keil: { r: .34, ax: [-1.38, 1.38], fl: .15, deck: [[-2.24, .76], [-2.2, .92], [-1.95, .95], [-1.2, .92], [.4, .86], [1.35, .79], [1.92, .68], [2.2, .56], [2.28, .44]], cab: [[-1.78, .92], [-.82, 1.16], [-.25, 1.22], [.25, 1.21], [.58, 1.14], [1.34, .78]], plan: [[-2.24, .82], [-2.12, .92], [-1.6, .97], [-1.38, .99], [0, .94], [1.38, .96], [1.86, .9], [2.14, .78], [2.28, .58]], cw: [.78, .54], win: [-.96, 1.02], pil: [], doors: [1.02, -.42], tail: "keil", face: "oval", lip: 1, ex: 4 },
+    /* klassisches Muscle-Coupé mit langer Haube und kraftvollem Heck */
+    muscle: { r: .345, ax: [-1.38, 1.44], fl: .18, deck: [[-2.28, .82], [-2.24, .98], [-2.05, 1.01], [-1.35, .99], [-.4, .96], [1.05, .94], [1.75, .9], [2.16, .82], [2.3, .68], [2.36, .54]], cab: [[-1.92, .98], [-1.2, 1.29], [-.72, 1.37], [-.2, 1.39], [.18, 1.36], [.38, 1.29], [1.06, .92]], plan: [[-2.28, .82], [-2.16, .9], [-1.75, .94], [-1.38, .965], [0, .925], [1.44, .95], [1.96, .9], [2.24, .82], [2.36, .68]], cw: [.8, .59], win: [-1.32, .82], pil: [-.28], doors: [.9, -.46], tail: "block", face: "vier", lip: 1, hutze: 1, ex: 4 },
+    /* tiefergelegter Sport-Kombi */
+    kombi: { r: .335, ax: [-1.36, 1.4], fl: .18, deck: [[-2.24, .82], [-2.2, .98], [-1.96, 1.01], [-1.2, .99], [.85, .95], [1.5, .9], [2.0, .81], [2.22, .69], [2.3, .55]], cab: [[-2.14, .96], [-1.86, 1.38], [-1.62, 1.44], [-.5, 1.46], [.12, 1.43], [.34, 1.36], [1.04, .91]], plan: [[-2.24, .82], [-2.12, .89], [-1.7, .93], [-1.36, .945], [0, .915], [1.4, .94], [1.86, .88], [2.14, .79], [2.3, .62]], cw: [.8, .62], win: [-1.78, .82], pil: [-.1, -.96], doors: [.92, -.08, -.94], tail: "hoch", face: "vier", dl: 1, ex: 2 }
   };
   /* sportliche Formen: breiter und tiefer als die Serie */
-  ["coupe", "gt", "rallye", "limo", "klein"].forEach(function (k) { var f = F[k], w = k === "limo" ? 1.035 : 1.055, t = k === "limo" ? .025 : .04; f.r += .008; f.fl -= .025; f.deck.forEach(function (p) { p[1] -= t; }); f.cab.forEach(function (p) { p[1] -= t * 1.15; }); f.plan.forEach(function (p) { p[1] *= w; }); f.fw = 1; });
+  ["coupe", "gt", "rallye", "limo", "klein", "keil", "muscle", "kombi"].forEach(function (k) { var f = F[k], w = k === "limo" || k === "kombi" ? 1.035 : 1.055, t = k === "limo" || k === "kombi" ? .025 : .04; f.r += .008; f.fl -= .025; f.deck.forEach(function (p) { p[1] -= t; }); f.cab.forEach(function (p) { p[1] -= t * 1.15; }); f.plan.forEach(function (p) { p[1] *= w; }); f.fw = 1; });
   var L = {
     "": { c: 0xd01420, form: "coupe", rim: 0xb8bcc4, neon: 0xff4a28 },
     sonne: { c: 0xf2a900, form: "coupe", rim: 0x24262b, neon: 0xffb020 },
@@ -31,8 +37,27 @@ window.ND_AUTOS = (function () {
     wueste: { c: 0xa98c5a, form: "wagen", rim: 0x1c1d20, lamps: 1, spare: 1 },
     nacht: { c: 0x0c0d12, form: "gt", rim: 0x202228, neon: 0x20ffb0 },
     blaulicht: { c: 0xf0f2f6, form: "limo", rim: 0x9aa0a8, blue: 1, band: "#1746b8", neon: 0x3070ff },
-    schwebe: { c: 0xaab6cc, form: "gt", hover: 1, neon: 0x9a6cff }
+    schwebe: { c: 0xaab6cc, form: "gt", hover: 1, neon: 0x9a6cff },
+    rallye: { c: 0x1638a8, form: "rallye", rim: 0xc89a38, neon: 0x3078ff },
+    kombi: { c: 0x7a1628, form: "kombi", rim: 0x9e7c48, neon: 0xff5040 },
+    klassik: { c: 0x14583c, form: "muscle", rim: 0xcad0d8, stripe: "#dce2e8" },
+    keil: { c: 0x9ea6b2, form: "keil", rim: 0x22252b, neon: 0xffb040 }
   };
+/* Reihenfolge in der Auswahl. Namen wie in der Lumina Station. Preise und Besitz stehen nur dort (core.js, SHOP) */
+  var GARAGE = [
+    { key: "", name: "Roter Blitz", info: "Klassisches Sportcoupé" },
+    { key: "sonne", name: "Sonnenkeil", info: "Flaches Coupé mit schwarzen Felgen" },
+    { key: "kugel", name: "Knutschkugel", info: "Wendiger Kompakt-Sportler" },
+    { key: "bus", name: "Strandbus", info: "Kult-Bus mit Brettern auf dem Dach" },
+    { key: "wueste", name: "Wüstenfuchs", info: "Robust mit Dachlampen & Ersatzrad" },
+    { key: "rallye", name: "Rallye-Turbo", info: "Viertürer mit Lufthutze & Goldfelgen" },
+    { key: "kombi", name: "Street-Kombi", info: "Tiefergelegter Sport-Kombi" },
+    { key: "nacht", name: "Nachtfalke", info: "Tiefschwarzes Reisecoupé" },
+    { key: "blaulicht", name: "Blaulicht", info: "Sportlimousine mit Blaulicht" },
+    { key: "klassik", name: "Muscle-Coupé", info: "Kraftvolles Coupé mit Rennstreifen" },
+    { key: "keil", name: "Flach-Sportler", info: "Extra flacher Mittelmotor-Keil" },
+    { key: "schwebe", name: "Schwebeflitzer", info: "Schwebt leise über dem Asphalt" }
+  ];
   /* Gegner */
   var RIV = [[0x1240b0, "coupe", 0xc8ccd4, 0x2890ff], [0xc4c8ce, "gt", 0x8a8e96, 0xb8d8ff], [0xf0f2f4, "rallye", 0xa87c3a, 0xffb040], [0xf0c010, "coupe", 0x1c1d20, 0], [0x15171c, "limo", 0xb0b4bc, 0xb050ff], [0x108048, "klein", 0xd8dade, 0x40ff80], [0x3a4450, "rallye", 0xc0c4cc, 0xff3060]].map(function (r) { return { c: r[0], form: r[1], rim: r[2], neon: r[3] }; });
 
@@ -98,6 +123,7 @@ window.ND_AUTOS = (function () {
     var hy = s.deck(zf - .3), ty = yT; rect(zr - .1, ty - .25, zr + (f.tail === "hoch" ? .1 : .2), ty - .07, "#a01018", "licht", "#c81420"); if (f.tail === "hoch") rect(zr - .1, ty - .34, zr + .12, ty + .02, "#a01018", "licht", "#c81420"); poly([[zf + .1, hy - .2], [zf - .36, hy - .13], [zf - .42, hy - .035], [zf + .1, hy - .06]], "#c8d4e0", "chrom", "#303438");
 
     /* ---- Draufsicht ---- */ view(1);
+    if (m.stripe) both(function (k) { rect(zr, k * .05, zf, k * .22, m.stripe, "lack"); });
     if (m.top != null) { var ro = f.cab.filter(function (p) { return p[1] > s.H - .2; }); rect(ro[0][0] - .02, -.8, ro[ro.length - 1][0] + .02, .8, hex(m.top)); }
     function pane(za, zb, a, b) { poly([[za, -a], [zb, -b], [zb, b], [za, a]], BK, "matt"); var d = zb > za ? .035 : -.035; poly([[za + d, -a + .045], [zb - d, -b + .04], [zb - d, b - .04], [za + d, a - .045]], GL, "glas"); }
     var top = f.cab.filter(function (p) { return p[1] > s.H - .16; }), tz0 = top[0][0], tz1 = top[top.length - 1][0]; pane(s.c1 + .02, tz1 - .02, s.cx(s.c1 - .08, s.deck(s.c1)) + .01, f.cw[1] - .02); pane(s.c0 - .01, tz0 + .02, s.cx(s.c0 + .1, s.deck(s.c0)) - .02, f.cw[1] - .03);
@@ -107,6 +133,7 @@ window.ND_AUTOS = (function () {
     /* Leuchten von oben */ both(function (k) { poly([[zf - .42, k * .86], [zf - .14, k * .82], [zf + .05, k * .5], [zf - .06, k * .5], [zf - .26, k * .66]], "#c8d4e0", "chrom", "#26292c"); });
 
     /* ---- Heck ---- */ view(2);
+    if (m.stripe) both(function (k) { rect(k * .05, .45, k * .22, yT, m.stripe, "lack"); });
     g = X[0].createLinearGradient(0, f.fl, 0, yT); g.addColorStop(0, "rgba(0,0,0,.4)"); g.addColorStop(.5, "rgba(0,0,0,.05)"); g.addColorStop(1, "rgba(255,255,255,.06)"); X[0].fillStyle = g; X[0].fillRect(-1.05, 0, 2.1, s.H);
     rect(-1.05, 0, 1.05, f.fl + .14, BK, "matt"); [-.3, -.1, .1, .3].forEach(function (x) { rect(x - .012, f.fl - .06, x + .012, f.fl + .12, "#26282d", "matt"); }); line([[-.95, .55], [.95, .55]], .014, GAP); line([[-.95, .535], [.95, .535]], .012, HI);
     var RD = "#b01019", RL = "#ff2a30", lw = s.plan(zr + .06);
@@ -126,7 +153,7 @@ window.ND_AUTOS = (function () {
     line([[-.9, .5], [.9, .5]], .012, GAP); rect(-.4, .52, .4, .62, "#0a0b0d", "matt"); [.545, .57, .595].forEach(function (y) { rect(-.38, y - .005, .38, y + .005, "#8a9098", "chrom"); }); if (f.face !== "rund") rect(-.018, .52, .018, .62, body, "lack");
     both(function (k) { poly([[k * .46, .55], [k * .95, .56], [k * .95, .72], [k * .5, .66]], "#14171b", "glas"); if (f.face === "vier") [[.56, .045], [.7, .052]].forEach(function (q) { disc(k * q[0], .612, q[1], "#e8f0f8", "chrom", "#8890a0"); }); else if (f.face === "oval") poly([[k * .5, .575], [k * .8, .585], [k * .82, .66], [k * .54, .645]], "#e8f0f8", "chrom", "#8890a0"); else disc(k * .64, .615, .066, "#e8f0f8", "chrom", "#8890a0"); });
     X.forEach(function (x) { x.restore(); });
-    var tx = X.map(function (x, i) { var t = new T.CanvasTexture(x.canvas); if (i !== 1) t.colorSpace = T.SRGBColorSpace; t.anisotropy = 4; return t; }); return new T.MeshStandardMaterial({ map: tx[0], roughnessMap: tx[1], metalnessMap: tx[1], roughness: 1, metalness: 1, emissive: 0xffffff, emissiveMap: tx[2], emissiveIntensity: 1.2, envMapIntensity: 1.25, side: T.DoubleSide }); }
+    var tx = X.map(function (x, i) { var t = new T.CanvasTexture(x.canvas); if (i !== 1) t.colorSpace = T.SRGBColorSpace; t.anisotropy = 4; return t; }); return new T.MeshStandardMaterial({ map: tx[0], roughnessMap: tx[1], metalnessMap: tx[1], roughness: 1, metalness: 1, emissive: 0xffffff, emissiveMap: tx[2], emissiveIntensity: 1.5, envMapIntensity: 1.55, side: T.DoubleSide }); }
 
   function build(m) { var s = shape(m.form), f = s.f, g = new T.Group(), D = [], P = [], hov = m.hover ? .12 : 0, dk = 0x101114, zr = s.z0, zf = s.z1, i, C = m.c, gl = [];
     var skin = paintCar(m), b = new T.Mesh(bodyGeo(m.form), skin); b.position.y = hov; g.add(b);
@@ -141,8 +168,8 @@ window.ND_AUTOS = (function () {
     if (m.lamps) { D.push(box(1.3, .05, .06, 0, gmax + .06, .14, dk)); [-.45, -.15, .15, .45].forEach(function (x) { D.push(cyl(.09, .09, .1, 14, x, gmax + .15, .15, 0xffe9b0, "z")); }); D.push(box(1.15, .05, 1.3, 0, gmax + .05, -.95, 0x26282c)); D.push(box(.5, .2, .8, .2, gmax + .17, -1, 0x46543a)); }
     if (m.spare) { D.push(cyl(.37, .37, .2, 20, 0, 1.0, zr - .12, 0x15161a, "z")); D.push(cyl(.2, .2, .22, 14, 0, 1.0, zr - .125, 0x9a9ea6, "z")); }
     if (m.blue) { D.push(box(1.05, .05, .24, 0, gmax + .04, -.35, dk)); [-1, 1].forEach(function (k) { var mt = new T.MeshBasicMaterial({ color: k < 0 ? 0x2a6cff : 0xff3048 }), h = new T.Mesh(new T.BoxGeometry(.44, .11, .2), mt); h.position.set(k * .27, gmax + .12 + hov, -.35); g.add(h); gl.push(mt); }); }
-    if (m.neon) { var np = new T.Mesh(new T.PlaneGeometry(3.7, 6.2), new T.MeshBasicMaterial({ color: m.neon, transparent: true, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -300, opacity: .7, blending: T.AdditiveBlending, depthWrite: false, map: soft() })); np.rotation.x = -PI / 2; np.position.y = .06; np.userData.glow = 1; g.add(np); }
-    var paint = new T.MeshStandardMaterial({ vertexColors: true, metalness: .45, roughness: .26, envMapIntensity: 1.2 }), dark = new T.MeshStandardMaterial({ vertexColors: true, metalness: .3, roughness: .6 }); [[P, paint], [D, dark]].forEach(function (q) { if (!q[0].length) return; var h = new T.Mesh(T.mergeGeometries(q[0]), q[1]); h.position.y = hov; g.add(h); });
+    if (m.neon) { var np = new T.Mesh(new T.PlaneGeometry(3.8, 6.3), new T.MeshBasicMaterial({ color: m.neon, transparent: true, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -300, opacity: .88, blending: T.AdditiveBlending, depthWrite: false, map: soft() })); np.rotation.x = -PI / 2; np.position.y = .06; np.userData.glow = 1; g.add(np); }
+    var paint = new T.MeshStandardMaterial({ vertexColors: true, metalness: .45, roughness: .24, envMapIntensity: 1.38 }), dark = new T.MeshStandardMaterial({ vertexColors: true, metalness: .3, roughness: .6 }); [[P, paint], [D, dark]].forEach(function (q) { if (!q[0].length) return; var h = new T.Mesh(T.mergeGeometries(q[0]), q[1]); h.position.y = hov; g.add(h); });
     /* Räder */ var wheels = []; f.ax.slice().reverse().forEach(function (z) { [-1, 1].forEach(function (k) { var p = new T.Group(), w = new T.Mesh(wheel(f.r, m.hover, m.rim == null ? 0xc8ccd4 : m.rim), wheelMat()), o = s.plan(z) + s.flare(z) - .02; if (m.hover) { w.rotation.z = PI / 2; p.position.set(k * (o - .2), .26, z); p.userData.hover = 1; } else p.position.set(k * (o - .125), f.r, z); if (k < 0) w.scale.x = -1; p.add(w); p.userData.w = w; g.add(p); wheels.push(p); }); });
     return { shiny: [skin, paint], g: g, wheels: wheels, brake: { color: { setRGB: function (r) { skin.emissiveIntensity = r > 3 ? 5.5 : 1.7; } } }, blue: gl, r: f.r, len: zf - zr, w: s.plan(zr + .06) * 2, back: zr, exY: f.fl + .125, lampY: s.deck(zr + .12) - .16, form: m.form }; }
   /* geparkte Autos: Karosserie und Kleinteile als je eine Geometrie */
@@ -155,5 +182,5 @@ window.ND_AUTOS = (function () {
     for (i = 0; i < 5; i++) [-.11, .11].forEach(function (o) { var b = new T.BoxGeometry(.028, r * .68, r * .09).toNonIndexed(); b.translate(.128, r * .36, 0); b.rotateX(i * PI * .4 + o); b.deleteAttribute("uv"); A.push(paintG(b, rim)); });
     cy(r * .13, .04, .125, rim, 12); var t = new T.TorusGeometry(r * .72, .022, 6, 28).toNonIndexed(); t.rotateY(PI / 2); t.translate(.12, 0, 0); t.deleteAttribute("uv"); A.push(paintG(t, rim)); return (WG[k] = T.mergeGeometries(A)); }
   var SF; function soft() { if (SF) return SF; var c = document.createElement("canvas"); c.width = c.height = 64; var x = c.getContext("2d"), q = x.createRadialGradient(32, 32, 2, 32, 32, 32); q.addColorStop(0, "#fff"); q.addColorStop(.5, "#ffffff70"); q.addColorStop(1, "#fff0"); x.fillStyle = q; x.fillRect(0, 0, 64, 64); return (SF = new T.CanvasTexture(c)); }
-  return { L: L, RIV: RIV, F: F, build: build, parked: parked, soft: soft };
+  return { L: L, RIV: RIV, F: F, GARAGE: GARAGE, build: build, parked: parked, soft: soft };
 })();
