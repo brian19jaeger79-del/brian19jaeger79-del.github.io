@@ -46,7 +46,7 @@
     { id: "paper-garden", icon: "🌸", title: "Paper Garden", info: "Zerschneide englische Wörter auf Papierblüten mit einem Lichtstrich, genau an der richtigen Stelle. Jeder gute Schnitt lässt deinen Garten wachsen.", rent: 5, ready: true },
     { id: "sternenhagel", icon: "🚀", title: "Sternenhagel", info: "Weltraum-Shooter wie am Spielautomaten: Weich dem Kugelhagel aus, sammle Extrawaffen und zerlege die Bosse.", rent: 8, ready: true },
     { id: "traktorstrahl", icon: "🧲", title: "Traktorstrahl", info: "Schwing dich am Strahl von Asteroid zu Asteroid. Beim Loslassen feuern deine Raketen auf Minen und Drohnen.", rent: 6, ready: true },
-    { id: "station-schabernack", icon: "🛸", title: "Station Schabernack", info: "Zwölf Räume, zwölf Gemeinheiten: Böden verschwinden, Türen laufen weg. Schaffst du es bis zum Bordcomputer?", rent: 8, ready: true },
+    { id: "station-schabernack", icon: "🛸", title: "Station Schabernack", info: "24 Räume voller Gemeinheiten in drei Etappen: Böden verschwinden, Türen laufen weg, dein eigener Schatten jagt dich. Schaffst du es bis zum großen Finale?", rent: 8, ready: true },
     { id: "imbiss", icon: "🍜", title: "Imbiss am Ende der Milchstraße", info: "Koche für hungrige Aliens, verteidige das Dach gegen Asteroiden und baue deinen Imbiss aus.", rent: 10, ready: true },
     { id: "neon-drift", icon: "🏎️", title: "Neon Drift", info: "Straßenrennen bei Nacht: Drifte durch nasse Kurven, zünde den Boost und überhol sieben Gegner. Fünf Strecken von der Nachtstadt bis zur Bergstraße.", rent: 8, ready: true },
     { id: "sternenhof", icon: "🐄", title: "Sternenhof", info: "Dein eigener Bauernhof auf einem kleinen Planeten: säen, ernten, Weltraumtiere füttern und den Hof ausbauen. Er bleibt gespeichert und wächst auch weiter, wenn du nicht da bist.", rent: 5, ready: true, nohs: true },
@@ -163,11 +163,12 @@
     var bb = Array.isArray(b.by) ? b.by : []; o.by = (a.by || []).concat(bb.filter(function (x) { return (a.by || []).indexOf(x) < 0; }));
     var bf = b.fr || []; o.fr = o.by.filter(function (x) { return (a.fr || []).indexOf(x) >= 0 || bf.indexOf(x) >= 0; }); o.tc = join(a.tc, b.tc);
     if ((+b.ot || 0) > (a.ot || 0)) { o.on = b.on || {}; o.ot = +b.ot; }
-    o.hp = a.hp || +b.hp || 0;
+    o.hp = a.hp || +b.hp || 0; o.sg = tops(a.sg, b.sg);
     o.bonus = Math.max(a.bonus || 0, +b.bonus || 0) || undefined;
     if ((b.pd || 0) > (a.pd || 0)) { o.pd = b.pd; o.ps = b.ps; } else if (b.pd === a.pd) o.ps = Math.max(a.ps || 0, b.ps || 0);
     if ((b.sd || 0) > (a.sd || 0)) { o.sd = b.sd; o.sn = b.sn; } else if (b.sd === a.sd) o.sn = Math.max(a.sn || 0, b.sn || 0);
     return o; }
+  function tops(a, b) { var o = Object.assign({}, a), k; for (k in b || {}) o[k] = Math.max(o[k] || 0, +b[k] || 0); return o; }
   function join(a, b) { a = a || []; return a.concat((b || []).filter(function (x) { return a.indexOf(x) < 0; })); }
   function room() { return "arcade-" + (klasse() || "alle"); }
   function keyOf(code) { var h = 5381, t = "arc:" + code; for (var i = 0; i < t.length; i++) h = ((h * 33) ^ t.charCodeAt(i)) >>> 0; return "a" + h.toString(36) + "-" + t.length; }
@@ -220,7 +221,7 @@
         Object.keys(s.tr).forEach(function (x) { o.tr[x] = o.tr[x] ? Math.min(o.tr[x], s.tr[x]) : s.tr[x]; }); Object.keys(s.rt).forEach(function (x) { o.rt[x] = Math.max(o.rt[x] || 0, s.rt[x]); }); Object.keys(s.rl).forEach(function (x) { o.rl[x] = (o.rl[x] || 0) + s.rl[x]; }); o.tc = join(o.tc, s.tc); if (o.pd === s.pd) o.ps = Math.max(o.ps || 0, s.ps || 0); else if ((s.pd || 0) > (o.pd || 0)) { o.pd = s.pd; o.ps = s.ps; }
         if (o.sd === s.sd) o.sn = Math.min(SMALL_DAY, (o.sn || 0) + (s.sn || 0)); else if ((s.sd || 0) > (o.sd || 0)) { o.sd = s.sd; o.sn = s.sn; }
         s.by.forEach(function (x) { if (o.by.indexOf(x) < 0) { o.by.push(x); if (s.fr.indexOf(x) >= 0) o.fr.push(x); } }); if ((s.ot || 0) > (o.ot || 0)) { o.on = s.on; o.ot = s.ot; } }
-      takeHof(l, c, !!s.code && s.code !== c); o.hp = s.hp || o.hp || 0; if (s.hq) o.hq = s.hq;
+      if (!s.code) o.sg = tops(o.sg, s.sg); takeHof(l, c, !!s.code && s.code !== c); o.hp = s.hp || o.hp || 0; if (s.hq) o.hq = s.hq;
       o.code = c; put(o); return c; });
   }
 
@@ -266,6 +267,8 @@
   function access(id) { if (teacher) return "today"; var s = state(), t = today(); return !s.tr[id] ? "test" : s.tr[id] === t || s.rt[id] === t ? "today" : "rent"; }
   /* Runde beginnt: startet beim ersten Mal den Gratis-Tag */
   function begin(id) { var a = access(id); if (a === "rent") return false; if (a === "test") { var s = state(); s.tr = Object.assign({}, s.tr); s.tr[id] = today(); put(s); } return true; }
+  /* Etappen (Station Schabernack): höchste freigespielte Etappe, sg im Stand. Mit n wird sie gemerkt, sinkt aber nie */
+  function stage(id, n) { var s = state(), v = (s.sg || {})[id] || 0; if (n > v) { s.sg = Object.assign({}, s.sg); s.sg[id] = v = n; put(s); } return v; }
   function rent(id) { var g = game(id), s = state(); if (!g || access(id) !== "rent" || dust(s) < g.rent) return false; s.rt = Object.assign({}, s.rt); s.rl = Object.assign({}, s.rl); s.rt[id] = today(); s.rl[id] = (s.rl[id] || 0) + 1; put(s); return true; }
   /* ---------- Shop ---------- */
   function owns(id) { return teacher || state().by.indexOf(id) >= 0; }
@@ -333,7 +336,7 @@
     setTimeout(function () { d.style.transform = "translate(-50%,-80px)"; setTimeout(function () { d.remove(); }, 600); }, 3600);
   }
 
-  window.ARC = { GAMES: GAMES, VALUES: VALUES, LEVELS: LEVELS, PLAY_MIN: PLAY_MIN, freeAt: freeAt, schoolDay: schoolDay, SMALL_DAY: SMALL_DAY, here: here, smallLeft: smallLeft, gramLine: gramLine, BASE: BASE, DEMO: DEMO, teacher: teacher, lg: LG, lk: LK, state: state, dust: dust, collect: collect, game: game, access: access, begin: begin, rent: rent, finish: finish, hsOn: hsOn, hsTop: hsTop, hsSend: hsSend, hsJoin: hsJoin, hsNo: hsNo, hsOut: hsOut, hsName: function () { var m = hsMe(); return m ? m.n : ""; }, hsAsk: function () { return hsOn() && !!hsMe() && !state().hp; }, limit: limit, playLeft: playLeft, addPlay: addPlay, redeem: redeem,
+  window.ARC = { GAMES: GAMES, VALUES: VALUES, LEVELS: LEVELS, PLAY_MIN: PLAY_MIN, freeAt: freeAt, schoolDay: schoolDay, SMALL_DAY: SMALL_DAY, here: here, smallLeft: smallLeft, gramLine: gramLine, BASE: BASE, DEMO: DEMO, teacher: teacher, lg: LG, lk: LK, state: state, dust: dust, collect: collect, game: game, access: access, begin: begin, stage: stage, rent: rent, finish: finish, hsOn: hsOn, hsTop: hsTop, hsSend: hsSend, hsJoin: hsJoin, hsNo: hsNo, hsOut: hsOut, hsName: function () { var m = hsMe(); return m ? m.n : ""; }, hsAsk: function () { return hsOn() && !!hsMe() && !state().hp; }, limit: limit, playLeft: playLeft, addPlay: addPlay, redeem: redeem,
     locked: locked, checkLock: checkLock, newCode: newCode, useCode: useCode, pull: pull, push: function (last) { pushHof(last); return push(last); }, klasse: klasse, toast: toast, onChange: function (f) { subs.push(f); },
     SHOP: SHOP, GOLD_DUST: GOLD_DUST, item: item, earned: function () { return earned(state()); }, hof: hof, saveHof: saveHof, onHof: function (f) { hofSubs.push(f); }, owns: owns, why: why, buy: buy, wear: wear, worn: worn,
     demoBonus: function (n) { if (!DEMO) return; var s = state(); s.bonus = (s.bonus || 0) + n; put(s); } };
