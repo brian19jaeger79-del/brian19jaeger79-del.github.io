@@ -5,6 +5,8 @@
    Positionen werden zusätzlich als Streckenmeter s und Abstand zur Mitte d geführt (rechts = plus). Eigene Autos sind nur Optik. */
 (function () {
   "use strict";
+  /* Ordner der Tondateien: Academy und Demo nutzen denselben, ohne Lerngalaxie liegt er neben game.js */
+  var SRC = (document.currentScript || {}).src || "", KLANG = /\/academy\/arcade\//.test(SRC) ? "/academy/arcade/neon-drift/klang/" : SRC.replace(/[^\/]*$/, "") + "klang/";
   var T = window.THREE, D = document, TR = ND_TRACK.TR, PI = Math.PI, LAPS = 3, VMAX = 65, VT = 86, $ = function (i) { return D.getElementById(i); };
   function clamp(x, a, b) { return x < a ? a : x > b ? b : x; } function lerp(a, b, t) { return a + (b - a) * t; } function damp(a, b, k, h) { return a + (b - a) * (1 - Math.exp(-k * h)); } function wrap(a) { while (a > PI) a -= PI * 2; while (a < -PI) a += PI * 2; return a; }
   var gl = D.createElement("canvas"); gl.id = "gl"; D.body.insertBefore(gl, D.body.firstChild); var R;
@@ -206,7 +208,7 @@
         var vx = Math.sin(me.phi) * me.v * .75, vz = Math.cos(me.phi) * me.v * .75;
         burstDebris(p.x, p.y + .55, p.z, vx, 3.2, vz, p.c, 6, p.y);
         for (var j = 0; j < 5; j++) puff(sparks, p.x, p.y + .5, p.z, vx + (Math.random() - .5) * 8, 2 + Math.random() * 3.5, vz + (Math.random() - .5) * 8, .25, .07, .3, CO);
-        fx("smash"); shake = Math.max(shake, .08);
+        if (!shot("kegel", clamp(.55 + me.v * .012, .6, 1.3), 1)) fx("smash"); shake = Math.max(shake, .08);
         if (phase === "race") {
           tank = Math.min(1, tank + .055);
           comboAdd(80, propChain % 3 === 0 ? 1 : 0, propChain % 3 === 0 ? "ZERTRÜMMERT!" : "");
@@ -442,7 +444,15 @@
   /* Schneefall rund um die Kamera */
   function snow(h) { var s = K.snowP; if (!s) { var P = new Float32Array(700 * 3); for (var i = 0; i < P.length; i++) P[i] = Math.random() * 50; var g = new T.BufferGeometry(); g.setAttribute("position", new T.BufferAttribute(P, 3)); s = K.snowP = new T.Points(g, new T.PointsMaterial({ map: ND_AUTOS.soft(), size: .28, color: 0xffffff, transparent: true, opacity: .9, depthWrite: false })); s.frustumCulled = false; K.group.add(s); } var a = s.geometry.attributes.position, c = cam.position; for (i = 0; i < 700; i++) { var x = a.array[i * 3], y = a.array[i * 3 + 1] - 5 * h, z = a.array[i * 3 + 2]; a.array[i * 3] = c.x - 25 + (((x + Math.sin(t + i) * h * 1.5 - c.x + 25) % 50) + 50) % 50; a.array[i * 3 + 1] = c.y - 10 + (((y - c.y + 10) % 26) + 26) % 26; a.array[i * 3 + 2] = c.z - 25 + (((z - c.z + 25) % 50) + 50) % 50; } a.needsUpdate = true; }
 
-  /* ---------- 100 % Browser-Sound: Motor aus nachgebildeten Zündschlägen, Auspuff, Turbo, Reifen, Wind, Gegner ----------
+  /* ---------- Aufgenommene Effekte (Ordner klang/, Quellen in klang/QUELLEN.txt) ----------
+     Einzelklänge: nitro, rempler, aufprall, wrack, kegel. Schleifen mit Länge in Sekunden: brennt, reifen, schaben (tief), schrill (hell).
+     Schleifen haben vorn und hinten je 0,2 s Überstand, deshalb stört die Pause nicht, die MP3 am Rand hinzufügt.
+     Solange eine Datei fehlt, springt der einfache berechnete Klang aus FX ein. */
+  var KV = "?v=1", LOOPS = { brennt: 4.7, reifen: 3.8, schaben: 3.4, schrill: 2.3 }, RAW = {};
+  ["nitro", "rempler", "aufprall", "wrack", "kegel", "brennt", "reifen", "schaben", "schrill"].forEach(function (n) { try { fetch(KLANG + n + ".mp3" + KV).then(function (q) { if (!q.ok) throw 0; return q.arrayBuffer(); }).then(function (b) { RAW[n] = b; decode(); }).catch(function () {}); } catch (e) {} });
+  function decode() { if (!ac || !en) return; Object.keys(RAW).forEach(function (n) { var b = RAW[n]; delete RAW[n]; try { ac.decodeAudioData(b, function (a) { if (!LOOPS[n]) { en.one[n] = a; return; } en.lp4[n] = loopSrc(a, en.fb, .1 + Math.random(), .1, .1 + LOOPS[n]); }, function () {}); } catch (e) {} }); }
+
+  /* ---------- Browser-Sound: Motor aus nachgebildeten Zündschlägen, Auspuff, Turbo, Reifen, Wind, Gegner ----------
      Beim ersten Tastendruck werden kurze Endlosschleifen berechnet (engBuf): sechs Drehzahlen, je einmal mit und ohne Gas.
      Beim Fahren blendet engine() zwischen den benachbarten Drehzahlen über. So klingt der Motor lebendig statt wie eine Orgel. */
   var ac, en, musOn = true, motOn = true, prevGas = false, bovCd = 0, burbleCd = 0, thr = 0, spool = 0;
@@ -462,7 +472,7 @@
     for (k = 0; k < 2; k++) for (i = 0; i < N; i++) { var x = e[i], o = x * .35; for (j = 0; j < 6; j++) { var r = RS[j], z = r.b * (x - r.x2) - r.a1 * r.y1 - r.a2 * r.y2; r.x2 = r.x1; r.x1 = x; r.y2 = r.y1; r.y1 = z; o += z * r.g; } l1 += (o - l1) * lpA; hp += (l1 - hp) * .004; y[i] = Math.tanh((l1 - hp) * drv); }
     for (i = 0; i < N; i++) sum += y[i] * y[i]; sum = .24 / Math.sqrt(sum / N || 1);
     var b = ac.createBuffer(1, N, SR), d = b.getChannelData(0); for (i = 0; i < N; i++) d[i] = y[i] * sum; return b; }
-  function loopSrc(buf, to, at) { var s = ac.createBufferSource(), g = ac.createGain(); s.buffer = buf; s.loop = true; g.gain.value = 0; s.connect(g); g.connect(to); s.start(0, at || 0); return [g.gain, s.playbackRate, 0]; }
+  function loopSrc(buf, to, at, a, b) { var s = ac.createBufferSource(), g = ac.createGain(); s.buffer = buf; s.loop = true; if (b) { s.loopStart = a; s.loopEnd = b; } g.gain.value = 0; s.connect(g); g.connect(to); s.start(0, at || 0); return [g.gain, s.playbackRate, 0]; }
   function audio() { try { if (ac) { if (ac.state === "suspended") ac.resume(); return; } ac = new (window.AudioContext || window.webkitAudioContext)();
       var out = ac.createGain(), nb = ac.createBuffer(1, ac.sampleRate * 2, ac.sampleRate), d = nb.getChannelData(0), i, b0 = 0, b1 = 0, b2 = 0;
       for (i = 0; i < d.length; i++) { var w = Math.random() * 2 - 1; b0 = .997 * b0 + w * .03; b1 = .985 * b1 + w * .045; b2 = .95 * b2 + w * .06; d[i] = clamp((b0 + b1 + b2 + w * .18) * 1.4, -1, 1); }
@@ -477,45 +487,17 @@
       var rv = loopSrc(engBuf(4300, 1), rb, .2);
       function nz(f, q, ty, to) { var s = ac.createBufferSource(), b = ac.createBiquadFilter(), g = ac.createGain(); s.buffer = nb; s.loop = true; b.type = ty; b.frequency.value = f; b.Q.value = q; g.gain.value = 0; s.connect(b); b.connect(g); g.connect(to || out); s.start(0, Math.random()); return [g, b]; }
       en = { out: out, fb: fb, lp: lp, eg: eg, hi: hi, lo: lo, rv: rv, pan: pan, nb: nb,
-        hs: nz(1700, .7, "bandpass", fb), wd: nz(340, .5, "lowpass"), sp: nz(1300, .6, "bandpass"), rb: nz(95, 1.1, "lowpass"), ps: nz(620, .7, "bandpass"), one: {} };
-      /* Effekt-Klänge nacheinander berechnen, damit nichts stockt */
-      [function () { en.sq = loopSrc(squealBuf(0), fb); en.sq2 = loopSrc(squealBuf(1), fb, .4); }, function () { en.roar = loopSrc(roarBuf(), fb); }, function () { en.scr = loopSrc(metalBuf(3), fb); }, function () { en.one.bump = metalBuf(0); }, function () { en.one.crash = metalBuf(1); }, function () { en.one.wreck = metalBuf(2); }].forEach(function (f, i) { setTimeout(function () { try { f(); } catch (e) {} }, 60 + i * 60); }); } catch (e) { ac = null; en = null; } }
-  function mkBuf(y, SR, lvl) { var N = y.length, p = 0, i; for (i = 0; i < N; i++) p += y[i] * y[i]; p = lvl / Math.sqrt(p / N || 1); var b = ac.createBuffer(1, N, SR), d = b.getChannelData(0); for (i = 0; i < N; i++) d[i] = y[i] * p; return b; }
-  function reso(f, t60, SR) { var R = Math.pow(.001, 1 / (t60 * SR)), w = 2 * PI * f / SR; return { a: 2 * R * Math.cos(w), b: -R * R, g: Math.sin(w), y1: 0, y2: 0 }; }
-  /* Reifenquietschen als Endlosschleife: Gummi haftet und rutscht im Wechsel, die Tonhöhe zittert dabei */
-  function squealBuf(k) { var SR = 22050, N = Math.round(SR * 1.9), y = new Float32Array(N), ph = 0, nl = 0, i, j, W = []; for (j = 0; j < 14; j++) W.push([1 + Math.floor(Math.random() * (j < 6 ? 14 : 70)), Math.random() * 6.28, j < 6 ? .035 : .014]);
-    var f0 = k ? 742 : 618, F = new Float32Array(N), sum = 0; for (i = 0; i < N; i++) { var m = 0; for (j = 0; j < 14; j++) m += Math.sin(2 * PI * W[j][0] * i / N + W[j][1]) * W[j][2]; F[i] = f0 * (1 + m); sum += F[i] / SR; }
-    var fix = Math.round(sum) / sum; for (i = 0; i < N; i++) { ph += F[i] * fix / SR; var a = 2 * PI * ph, am = .72 + .28 * Math.sin(2 * PI * 23 * i / N + 1) * Math.sin(2 * PI * 61 * i / N); nl += (Math.random() * 2 - 1 - nl) * .3;
-      y[i] = (Math.sin(a) + .55 * Math.sin(2 * a + .6) + .3 * Math.sin(3 * a + 1.1) + .12 * Math.sin(4 * a)) * am + nl * 1.15; }
-    return mkBuf(y, SR, .22); }
-  /* Boost: tiefes, sattes Fauchen als Endlosschleife (weiche Naht durch Überblenden) */
-  function roarBuf() { var SR = 22050, N = SR * 2, X = 4000, M = N + X, y = new Float32Array(M), a = 0, b = 0, c = 0, r1 = reso(150, .022, SR), r2 = reso(330, .016, SR), r3 = reso(640, .008, SR), i;
-    for (i = 0; i < M; i++) { var w = Math.random() * 2 - 1; if (Math.random() < .0035) w += (Math.random() - .5) * 9; a += (w - a) * .05; b += (a - b) * .05; var o = 0; [r1, r2, r3].forEach(function (r, q) { var z = r.a * r.y1 + r.b * r.y2 + w * r.g; r.y2 = r.y1; r.y1 = z; o += z * [.9, 1.25, .6][q]; }); c = .8 + .2 * Math.sin(2 * PI * 31 * i / SR) + .12 * Math.sin(2 * PI * 47.5 * i / SR); y[i] = Math.tanh((b * 1.6 + o * 1.9) * c * .8); }
-    for (i = 0; i < X; i++) { var u = i / X; y[i] = y[i] * Math.sqrt(u) + y[N + i] * Math.sqrt(1 - u); } return mkBuf(y.slice(0, N), SR, .26); }
-  /* Metall auf Metall: Schlag, verbeultes Blech mit eigenen Resonanzen, Nachklappern. k: 0 Rempler, 1 Aufprall, 2 schwerer Unfall, 3 Schrammen (Schleife) */
-  function metalBuf(k) { var SR = 32000, N = Math.round(SR * [.55, 1, 1.7, 1.5][k]), X = k === 3 ? 6000 : 0, M = N + X, e = new Float32Array(M), y = new Float32Array(M), i, j, n, c = 0, l = 0;
-    function hit(t, a, tau) { var s0 = Math.floor(t * SR), L = Math.floor(tau * SR * 6); for (var q = 0; q < L && s0 + q < M; q++) e[s0 + q] += a * (Math.random() * 2 - 1) * Math.exp(-q / (tau * SR)); }
-    if (k === 3) for (i = 0; i < M; i++) { l += ((Math.random() < .02 ? 1 : .25) - l) * .02; e[i] = (Math.random() * 2 - 1) * l * .5; }
-    else { hit(0, 1, [.006, .011, .016][k]); for (n = [4, 13, 30][k], j = 0; j < n; j++) { var tt = .012 + Math.pow(Math.random(), 1.6) * [.1, .34, .95][k]; hit(tt, (.62 - .4 * tt / [.12, .36, 1][k]) * (.4 + Math.random() * .6), .0025 + Math.random() * .006); } }
-    var MO = [131, 197, 288, 413, 571, 793, 1046, 1391, 1822, 2417, 3180, 4250, 5600].map(function (f, q) { var o = reso(f * (.94 + Math.random() * .12), (k === 3 ? .09 : [.16, .34, .5][k]) * Math.pow(.86, q), SR); o.v = [1.5, 1.5, 1.3, 1.2, 1.1, 1, .9, .75, .6, .45, .32, .2, .12][q]; return o; });
-    for (i = 0; i < M; i++) { var x = e[i], o = 0; for (j = 0; j < 13; j++) { var q = MO[j], z = q.a * q.y1 + q.b * q.y2 + x * q.g; q.y2 = q.y1; q.y1 = z; o += z * q.v; } c += (x - c) * .45; y[i] = o * .32 + c * 1.1; }
-    if (k < 3) { var ph = 0; for (i = 0; i < N; i++) { var u = i / SR; ph += (40 + 62 * Math.exp(-u * 16)) / SR; y[i] += Math.sin(2 * PI * ph) * Math.exp(-u * [15, 10, 7][k]) * [1.1, 1.7, 2.2][k]; } }
-    if (k === 2) for (j = 0; j < 34; j++) { var g = reso(3300 + Math.random() * 4200, .05 + Math.random() * .08, SR), s0 = Math.floor((.05 + Math.pow(Math.random(), 1.4) * .95) * SR), v = .12 + Math.random() * .2; for (i = 0; i < 3500 && s0 + i < N; i++) { var zz = g.a * g.y1 + g.b * g.y2 + (i ? 0 : v); g.y2 = g.y1; g.y1 = zz; y[s0 + i] += zz * .8; } }
-    for (i = 0; i < M; i++) y[i] = Math.tanh(y[i] * (k === 3 ? 1.5 : 1.15 * (.3 + .9 * Math.exp(-i / SR * [11, 6, 3.6][k]))));
-    if (X) for (i = 0; i < X; i++) { var w = i / X; y[i] = y[i] * Math.sqrt(w) + y[N + i] * Math.sqrt(1 - w); } else for (i = N - 1500; i < N; i++) y[i] *= (N - i) / 1500;
-    if (k === 3) return mkBuf(y.slice(0, N), SR, .2); var b = ac.createBuffer(1, N, SR), d = b.getChannelData(0); for (i = 0; i < N; i++) d[i] = y[i] * .9; return b; }
+        hs: nz(1700, .7, "bandpass", fb), wd: nz(340, .5, "lowpass"), sp: nz(1300, .6, "bandpass"), rb: nz(95, 1.1, "lowpass"), ps: nz(620, .7, "bandpass"), one: {}, lp4: {} }; decode(); } catch (e) { ac = null; en = null; } }
   /* einmaliger Klang aus dem Vorrat; false = noch nicht berechnet, dann springt der einfache Klang aus FX ein */
-  var hitT = 0, scrT = 0, spinT = 0, scrV = 0;
-  function shot(name, vol, rate) { if (!en || !en.one[name] || !snd) return false; var s = ac.createBufferSource(), g = ac.createGain(); s.buffer = en.one[name]; s.playbackRate.value = rate * (.93 + Math.random() * .14); g.gain.value = vol; s.connect(g); g.connect(en.fb); s.start(); return true; }
+  var duck = 1, hitT = 0, scrT = 0, spinT = 0, scrV = 0;
+  function shot(name, vol, rate, cut) { if (!en || !en.one[name] || !snd) return false; var s = ac.createBufferSource(), g = ac.createGain(); s.buffer = en.one[name]; s.playbackRate.value = rate * (.93 + Math.random() * .14); g.gain.value = vol; if (cut) { var f = ac.createBiquadFilter(); f.type = "lowpass"; f.frequency.value = cut; s.connect(f); f.connect(g); } else s.connect(g); g.connect(en.fb); s.start(); return g.gain; }
   /* Zusammenstoß: p = Wucht in m/s */
-  function clash(p, kind) { if (hitT > 0 && kind !== "wreck") return; var k = kind || (p > 15 ? "crash" : "bump"); hitT = .2; if (!shot(k, k === "wreck" ? .95 : k === "crash" ? clamp(.5 + p * .012, .5, .9) : clamp(.3 + p * .03, .34, .75), k === "bump" ? 1.05 : 1)) fx(k === "bump" ? "bump" : "crash"); }
+  function clash(p, kind) { if (hitT > 0 && kind !== "wreck") return; var k = kind || (p > 15 ? "crash" : "bump"), F = { bump: "rempler", crash: "aufprall", wreck: "wrack" }[k]; hitT = .2; duck = Math.min(duck, k === "wreck" ? .25 : k === "crash" ? .4 : .75); /* Motor kurz leiser, damit der Schlag wuchtig wirkt */ if (!shot(F, k === "wreck" ? 1.35 : k === "crash" ? clamp(.65 + p * .014, .7, 1.2) : clamp(.5 + p * .05, .55, 1.2), k === "bump" ? 1 : .96)) fx(k === "bump" ? "bump" : "crash"); }
   /* Schrammen: solange Blech aneinander reibt */
-  function scrape(v) { scrT = .11; scrV = clamp(v, .25, 1); if (!en || !en.scr) fx("scrape"); }
-  /* Boost zündet: Knall, tiefer Schlag und aufreißendes Fauchen */
-  function boom(small) { if (!en || !snd) return fx(small ? "boost" : "turbo"); var n = ac.currentTime, k = small ? .55 : 1;
-    function whoosh(f0, f1, f2, q, v, d) { var s = ac.createBufferSource(), b = ac.createBiquadFilter(), g = ac.createGain(); s.buffer = en.nb; s.loop = true; b.type = "bandpass"; b.Q.value = q; b.frequency.setValueAtTime(f0, n); b.frequency.exponentialRampToValueAtTime(f1, n + d * .3); b.frequency.exponentialRampToValueAtTime(f2, n + d); g.gain.setValueAtTime(.0001, n); g.gain.linearRampToValueAtTime(v * k, n + d * .12); g.gain.exponentialRampToValueAtTime(.0001, n + d); s.connect(b); b.connect(g); g.connect(en.fb); s.start(n, Math.random()); s.stop(n + d + .02); }
-    function sub(f0, f1, v, d, ty) { var o = ac.createOscillator(), g = ac.createGain(); o.type = ty; o.frequency.setValueAtTime(f0, n); o.frequency.exponentialRampToValueAtTime(f1, n + d * .7); g.gain.setValueAtTime(.0001, n); g.gain.linearRampToValueAtTime(v * k, n + .008); g.gain.exponentialRampToValueAtTime(.0001, n + d); o.connect(g); g.connect(en.fb); o.start(n); o.stop(n + d + .02); }
-    sub(150, 38, .75, .5, "sine"); sub(260, 70, .2, .28, "triangle"); whoosh(260, 1250, 380, .8, 1.5, small ? .5 : .95); whoosh(900, 420, 160, .6, 1.1, .3); }
+  function scrape(v) { scrT = .11; scrV = clamp(v, .25, 1); if (!en || !en.lp4.schaben) { if (Math.random() < .3) fx("scrape"); } }
+  /* Boost zündet. small = kurzer Schub nach einem Drift oder guten Start: leiser. Endet der Boost, klingt auch die Zündung aus (engine) */
+  var nit = null, nitT = 0;
+  function boom(small) { if (nitT > 0) return; var g = shot("nitro", small ? .5 : 1, small ? 1.12 : 1, small ? 2400 : 0); if (g) { nit = g; nitT = .5; } else fx(small ? "boost" : "turbo"); }
 
   /* Auspuff-Blubbern beim Gaswegnehmen und Zischen des Turbo-Ventils */
   function popBov(vent, soft) { if (!ac || !en || !snd || !motOn) return; var n = ac.currentTime + Math.random() * .01, k = soft ? .6 + Math.random() * .5 : 1;
@@ -553,10 +535,12 @@
     /* Reifen: auf nasser Straße mehr Zischen, Quietschen erst bei starkem Rutschen */
     if (spinT > 0) spinT -= h; var slip = air > .05 || !live ? 0 : spinT > 0 ? .8 : drift ? clamp(.32 + Math.abs(me.beta) * 1.35, 0, 1) * clamp(v / 24, .4, 1) : on.down && v > 14 ? .55 : clamp((Math.abs(me.latG) - .85) * .8, 0, .3) * clamp(v / 40, 0, 1);
     /* Quietschen: beim Driften immer deutlich, beim harten Bremsen und in sehr schnellen Kurven leiser */
-    var sqv = slip > .14 ? .12 + slip * .42 : 0; if (en.sq2) { en.sq[0].setTargetAtTime(sqv, n, sqv ? .03 : .07); en.sq2[0].setTargetAtTime(sqv * .7 * slip, n, .06); en.sq[1].setTargetAtTime(.86 + slip * .2 + v * .0016, n, .06); en.sq2[1].setTargetAtTime(.84 + slip * .24 + v * .0014, n, .08); } en.hs[0].gain.setTargetAtTime(slip * .1, n, .05);
+    var sqv = slip > .14 ? .1 + slip * .5 : 0; run("reifen", sqv, .88 + slip * .16 + v * .0012 + Math.sin(t * 5.3) * .012, sqv ? .035 : .09, n); en.hs[0].gain.setTargetAtTime(slip * .05, n, .05);
     /* Boost-Fauchen und Schrammen */
-    var bg = live && glow > .03 ? Math.min(1, glow) : 0; if (en.roar) { en.roar[0].setTargetAtTime(bg * .95, n, .05); en.roar[1].setTargetAtTime(.78 + bg * .3 + clamp(v / 86, 0, 1) * .16, n, .08); }
-    if (hitT > 0) hitT -= h; if (scrT > 0) scrT -= h; if (en.scr) { en.scr[0].setTargetAtTime(scrT > 0 && live ? .16 + scrV * .34 : 0, n, scrT > 0 ? .015 : .06); en.scr[1].setTargetAtTime(.8 + clamp(v / 70, 0, 1) * .4, n, .05); }
+    var bg = live && glow > .03 ? Math.min(1, glow) : 0; run("brennt", bg * .95, .92 + bg * .1 + clamp(v / 86, 0, 1) * .1, bg > .5 ? .12 : .07, n);
+    if (nitT > 0) nitT -= h; if (nit && !burn && boost <= 0 && nitT <= 0) { nit.setTargetAtTime(0, n, .22); nit = null; }
+    if (hitT > 0) hitT -= h; if (scrT > 0) scrT -= h; /* tiefes Schaben immer, das helle Quietschen kommt mit dem Tempo dazu */
+    var sg = scrT > 0 && live ? 1 : 0, sf = clamp((v - 14) / 46, 0, 1); run("schaben", sg * (.3 + scrV * .6), .84 + sf * .26, sg ? .015 : .07, n); run("schrill", sg * (.05 + sf * .42), .62 + sf * .16 + Math.sin(t * 3.7) * .02, sg ? .05 : .08, n);
     var sp = clamp(v / 80, 0, 1); en.wd[0].gain.setTargetAtTime(sp * sp * .15 + draft * .03, n, .08); en.wd[1].frequency.setTargetAtTime(200 + sp * 620, n, .08); en.sp[0].gain.setTargetAtTime(air < .05 ? sp * sp * .022 : 0, n, .08);
     en.rb[0].gain.setTargetAtTime(air < .05 && v > 5 ? (kerb ? .2 : .06) * clamp(v / 45, 0, 1) : 0, n, .04);
     /* Gegner und Verkehr in der Nähe */
@@ -565,7 +549,9 @@
       en.rv[1].setTargetAtTime(clamp((.42 + c.v / GT[gi] * .95) * (1 - rel / 340), .4, 2), n, .06); if (en.pan) en.pan.pan.setTargetAtTime(clamp(side, -1, 1) * .8, n, .06); }
     en.rv[0].setTargetAtTime(c && live ? .3 / (1 + bd * bd / 90) : 0, n, .08);
     if (traf) for (i = 0; i < traf.cars.length; i++) { var q = traf.cars[i], e = Math.hypot(q.x - me.x, q.z - me.z); if (e < 16) pg = Math.max(pg, (1 - e / 16) * clamp(Math.abs(v - q.dir * q.v) / 60, 0, 1.4)); } en.ps[0].gain.setTargetAtTime(pg * .16, n, .035);
-    en.out.gain.setTargetAtTime(live && snd && motOn ? 1 : 0, n, .04); en.fb.gain.setTargetAtTime(live && snd ? 1 : 0, n, .04); }
+    duck = Math.min(1, duck + h * 1.1); en.out.gain.setTargetAtTime(live && snd && motOn ? duck * duck : 0, n, duck < 1 ? .015 : .04); en.fb.gain.setTargetAtTime(live && snd ? 1 : 0, n, .04); }
+  /* Schleife weich auf Lautstärke g und Tempo q stellen */
+  function run(name, g, q, tau, n) { var l = en.lp4[name]; if (!l) return; l[0].setTargetAtTime(g, n, tau); l[1].setTargetAtTime(q, n, .07); }
   function hush() { if (en) { en.out.gain.setTargetAtTime(0, ac.currentTime, .02); en.fb.gain.setTargetAtTime(0, ac.currentTime, .02); } }
 
   /* ---------- Eingabe ---------- */
@@ -701,7 +687,8 @@
   var HOW_HTML = 'Nachtrennen auf fünf Strecken mit Verkehr, Abkürzungen, Windschatten und zwölf Autos.' + (SHOP ? ' Neue Autos holst du dir in der Lumina Station.' : '<div class="nd-ctl">' +
     '<div class="nd-col"><b>Tastatur (PC / Laptop)</b><div><span class="nd-k">↑</span><span class="nd-k">W</span> Gas &nbsp; <span class="nd-k">←</span><span class="nd-k">→</span> Lenken &nbsp; <span class="nd-k">↓</span><span class="nd-k">S</span> Bremse</div><div><span class="nd-k">Leertaste</span> Drift &nbsp; <span class="nd-k">X</span> / <span class="nd-k">⇧</span> Boost</div><div><span class="nd-k">C</span> Kamera &nbsp; <span class="nd-k">M</span> Musik &nbsp; <span class="nd-k">Esc</span> Pause</div></div>' +
     '<div class="nd-col"><b>Tablet &amp; Handy (Touch)</b><div>Gas gibt das Auto <b>automatisch</b></div><div><span class="nd-k">◀</span><span class="nd-k">▶</span> Lenken &nbsp; <span class="nd-k">DRIFT</span> halten</div><div><span class="nd-k">BOOST</span> halten &nbsp; <span class="nd-k">BREMSE</span> tippen</div></div>' +
-    '</div><div class="nd-tip">Tipp: Beim 3-2-1-Start die Nadel im <b>grünen Feld</b> halten für einen Perfekten Start!</div>');
+    '</div><div class="nd-tip">Tipp: Beim 3-2-1-Start die Nadel im <b>grünen Feld</b> halten für einen Perfekten Start!</div>') +
+    '<span class="nd-src">Klänge: elevenlabs.io · Boost-Start: <a href="https://freesound.org/people/newlocknew/sounds/716972/" target="_blank" rel="noopener">newlocknew, Freesound</a>, <a href="https://creativecommons.org/licenses/by-nc/4.0/deed.de" target="_blank" rel="noopener">CC BY-NC 4.0</a>, bearbeitet</span>';
 
   var I = null; pick = 0; load(0); grid(); all.forEach(function (c) { c.v = 40; c.s += 160; }); lt = performance.now();
   if (SHOP && ARC.onChange) ARC.onChange(function () { if (phase === "pick" && !flipped && carOf(worn()) !== carIdx) { carIdx = carOf(worn()); swapPreviewCar(); } });
@@ -711,7 +698,7 @@
     reset: function () { drop(); if (I) reset(); }, step: step, after: function (h) { if (phase === "out" || phase === "end") { drive(h); stepTraffic(h); riv.forEach(function (c) { ai(c, h); }); collide(h); stepDebris(h); camera(h); } }, draw: draw, down: function () { audio(); }, up: function () {} });
   bind(); (function () {
     var st = D.createElement("style");
-    st.textContent = ".nd-ctl{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:10px 0 8px;text-align:left;font-size:13px;line-height:1.75}.nd-col{background:#ffffff0d;border:1px solid #ffffff1c;border-radius:6px;padding:8px 10px}.nd-col b{display:block;color:#ffb030;margin-bottom:2px;font-size:13px}.nd-k{display:inline-block;background:#ffffff1c;border:1px solid #ffffff36;border-radius:4px;padding:0 5px;margin:0 2px 0 0;color:#fff;font:700 12px/1.45 Hud,sans-serif}.nd-tip{font-size:13px;color:#8ad8a8;margin-top:4px}@media(max-width:560px){.nd-ctl{grid-template-columns:1fr;gap:6px}.hud{gap:5px;padding-left:6px;padding-right:6px}.hud>*{padding:0 8px;font-size:13px}.hud .sc{margin:0 auto 0 0;font-size:20px}}@media(min-height:461px) and (max-height:600px) and (min-width:561px){.over{padding:58px 12px 8px}.box{padding:14px 22px;width:min(640px,100%)}.box h1{font-size:34px;margin-bottom:4px}.box p{margin-bottom:8px;font-size:15px}.go{min-height:46px;line-height:46px}.nd-ctl{margin:6px 0 4px}}";
+    st.textContent = ".nd-ctl{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:10px 0 8px;text-align:left;font-size:13px;line-height:1.75}.nd-col{background:#ffffff0d;border:1px solid #ffffff1c;border-radius:6px;padding:8px 10px}.nd-col b{display:block;color:#ffb030;margin-bottom:2px;font-size:13px}.nd-k{display:inline-block;background:#ffffff1c;border:1px solid #ffffff36;border-radius:4px;padding:0 5px;margin:0 2px 0 0;color:#fff;font:700 12px/1.45 Hud,sans-serif}.nd-tip{font-size:13px;color:#8ad8a8;margin-top:4px}.box p .nd-src,.nd-src{display:block;font-size:11px;line-height:1.35;color:#8496a8;margin-top:6px}.nd-src a{color:inherit}@media(max-width:560px){.nd-ctl{grid-template-columns:1fr;gap:6px}.hud{gap:5px;padding-left:6px;padding-right:6px}.hud>*{padding:0 8px;font-size:13px}.hud .sc{margin:0 auto 0 0;font-size:20px}}@media(min-height:461px) and (max-height:600px) and (min-width:561px){.over{padding:58px 12px 8px}.box{padding:14px 22px;width:min(640px,100%)}.box h1{font-size:34px;margin-bottom:4px}.box p{margin-bottom:8px;font-size:15px}.go{min-height:46px;line-height:46px}.nd-ctl{margin:6px 0 4px}}";
     D.head.appendChild(st);
     var hud = D.querySelector(".hud"), sndBtn = $("snd");
     function mkBtn(id, label, aria, fn) { var b = D.createElement("button"); b.type = "button"; b.id = id; b.textContent = label; b.setAttribute("aria-label", aria); b.onclick = function () { fn(); b.blur(); }; hud.insertBefore(b, sndBtn); }
@@ -720,7 +707,7 @@
     mkBtn("mot", motOn ? "Motor: an" : "Motor: aus", "Motorgeräusch ein- oder ausschalten", toggleMot);
   })();
 
-  window.__game = { get s() { return { phase: phase, pick: pick, carIdx: carIdx, carKey: GAR[carIdx].key, race: race, s: Math.round(me.s), d: +me.d.toFixed(2), v: +me.v.toFixed(1), place: place, time: +time.toFixed(1), cp: cpN, tank: +tank.toFixed(2), drift: drift, draft: +draft.toFixed(2), beta: +me.beta.toFixed(2), charge: +charge.toFixed(2), boost: boost, total: Math.round(total), passed: passed, won: won, bestDrift: bestDrift, mishaps: mishaps, minus: minus, debt: debt, shortcuts: shortcuts, smashed: smashed, comboPts: comboPts, comboMult: comboMult, inShortcut: !!me.sc, musOn: musOn, motOn: motOn, lap: bestLap, mode: I.mode, glow: +glow.toFixed(2), px: PO.px, w: PO.w, h: PO.h, ss: PO.ss, calls: PO.calls, tri: PO.tri, len: K.len }; },
+  window.__game = { klang: function () { return en ? Object.keys(en.one).concat(Object.keys(en.lp4)) : []; }, get s() { return { phase: phase, pick: pick, carIdx: carIdx, carKey: GAR[carIdx].key, race: race, s: Math.round(me.s), d: +me.d.toFixed(2), v: +me.v.toFixed(1), place: place, time: +time.toFixed(1), cp: cpN, tank: +tank.toFixed(2), drift: drift, draft: +draft.toFixed(2), beta: +me.beta.toFixed(2), charge: +charge.toFixed(2), boost: boost, total: Math.round(total), passed: passed, won: won, bestDrift: bestDrift, mishaps: mishaps, minus: minus, debt: debt, shortcuts: shortcuts, smashed: smashed, comboPts: comboPts, comboMult: comboMult, inShortcut: !!me.sc, musOn: musOn, motOn: motOn, lap: bestLap, mode: I.mode, glow: +glow.toFixed(2), px: PO.px, w: PO.w, h: PO.h, ss: PO.ss, calls: PO.calls, tri: PO.tri, len: K.len }; },
     set: function (o) { if (o.pick != null) pick = o.pick; if (o.carIdx != null) { carIdx = o.carIdx; swapPreviewCar(); } if (o.tank != null) tank = o.tank; if (o.view != null) view = o.view; if (o.touch != null) touch = o.touch; if (o.time) time = o.time; }, start: function () { loadT = 0; begin(); }, next: next, on: function (o) { on = o; }, post: PO, render: function (o) { paint3(o); }, three: function () { return [S, cam, R, K, me, riv]; },
     /* Testfahrer: art „gut“ driftet, weicht Verkehr aus und nutzt Turbo */
     bot: function (art) { if (phase !== "race") return; var c = me, a = pos(c.s + 10 + c.v * (art === "anfang" ? .3 : .42), 0), tx = clamp(a.k * 330, -4, 4); riv.forEach(function (r) { var e = r.s - c.s; if (art !== "anfang" && e > 0 && e < 16 && Math.abs(r.d - tx) < 2.4) tx = r.d + (r.d > 0 ? -3 : 3); }); if (traf) { var L = K.len, cs = ((c.s % L) + L) % L; traf.cars.forEach(function (tr) { var ds = tr.s - cs; if (ds < -L * .5) ds += L; else if (ds > L * .5) ds -= L; if (ds > 2 && ds < 40 && Math.abs(tr.d - tx) < 3.0) tx = tr.d > 0 ? tr.d - 3.6 : tr.d + 3.6; }); } tx = clamp(tx, -5.8, 5.8); var p = pos(c.s + 10 + c.v * .4, tx), ang = wrap(c.phi - Math.atan2(p.x - c.x, p.z - c.z)), kk = 0; for (var j = 0; j < 5; j++) { var q = pos(c.s + j * 12 + c.v * .3, 0).k; if (Math.abs(q) > Math.abs(kk)) kk = q; } var o = { up: true }, th = art === "anfang" ? .1 : .035; if (ang > th) o.right = true; if (ang < -th) o.left = true; var vm = Math.sqrt((art === "gut" ? 32 : 26) / Math.max(.0001, Math.abs(kk))); if (art === "gut" && Math.abs(kk) > .012 && c.v > 24 && (ang * kk > 0 || drift)) { o.drift = true; } if (c.v > vm * (art === "anfang" ? 1.5 : 1.12) && !o.drift) o.down = true, o.up = false; on = o; if (art === "gut" && tank > (burn ? 0 : .3) && Math.abs(kk) < .006) { on.turbo = true; } },
