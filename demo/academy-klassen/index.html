@@ -161,12 +161,31 @@ h3{font:800 15px "Nunito Sans",sans-serif;margin:14px 0 6px;color:var(--bronze3)
 .dev{font-size:13.5px;color:var(--mut);font-weight:700}
 .vres{display:flex;flex-wrap:wrap;gap:6px;padding:8px 0 10px}.vres>span{background:#f6f9ff;border:1px solid #dfe8f6;border-radius:99px;padding:3px 10px;font-weight:700;font-size:14px}.vres .no{background:#faf6ef;border-color:#eee3d0;color:var(--mut)}
 @media(max-width:800px){.tsplit,.secs{grid-template-columns:minmax(0,1fr)}.kinds{flex-direction:row}.kind{flex:1 1 0;flex-direction:column;gap:4px;padding:10px 3px;font-size:12.5px;justify-content:center;text-align:center}.kind .n{margin:0}}
+/* Reihenfolge ändern: Klassen-Kacheln und Karten ziehen (Maus, Finger) oder mit Pfeilen schieben */
+.arrbar{display:flex;flex-wrap:wrap;align-items:center;justify-content:flex-end;gap:8px 10px;margin:14px 0 0;min-height:40px}.arrbar .dev,.arrbar .savest{margin-right:auto}
+.arrbar.on{position:sticky;top:8px;z-index:20;background:#fff8ec;border:1px solid #f1dfc2;border-radius:16px;padding:8px 12px;box-shadow:0 8px 22px rgba(22,40,74,.12)}
+.arrbar.on+.tabs{margin-top:16px}
+[data-mv]{cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+[data-mv].drag{cursor:grabbing;z-index:5;position:relative;box-shadow:0 20px 44px rgba(22,40,74,.32)!important;transition:none}
+.arr .tabs,.mvl{position:relative}.arr .tile{border:3px dashed var(--bronze2);background:#fff}.arr .tile:hover{transform:none}.arr .tab{cursor:inherit}
+.mvb{display:flex;gap:8px}.mvb button{flex:1;min-width:44px;min-height:40px;border-radius:11px;border:1px solid var(--line);background:#fff;color:var(--bronze3);font:900 15px "Nunito Sans",sans-serif;cursor:pointer}
+.mvb button:hover{border-color:var(--bronze2);background:#fff3e2}.mvb button:disabled{opacity:.35;cursor:default;background:#fff;border-color:var(--line)}
+.arr .tile .mvb{margin:0 12px 12px}
+.mvl{display:flex;flex-direction:column;gap:10px}
+.mvr{display:flex;align-items:center;gap:14px;min-height:62px;padding:8px 14px 8px 18px;border:2px dashed var(--bronze2);border-radius:18px;background:#fff;box-shadow:0 6px 18px rgba(22,40,74,.07);font:800 18px/1.2 "Nunito Sans",sans-serif;color:var(--navy)}
+.mvr .grip{color:var(--bronze2);font-size:22px}.mvr .mvb{margin-left:auto;flex:none}
+@media(max-width:700px){.arrbar.on .dev{display:none}.arrbar.on{gap:6px}.arrbar.on .btn{padding:0 9px;font-size:13px}.mvr{gap:10px;padding:8px 10px;font-size:16.5px}}
+/* Link und Lernende stehen nebeneinander, wenn sie direkt aufeinander folgen, sonst jede Karte über die ganze Breite */
+.duo,.solo{grid-column:1/-1}.duo{display:grid;grid-template-columns:minmax(0,280px) minmax(0,1fr);gap:14px;align-items:start}.duo.r{grid-template-columns:minmax(0,1fr) minmax(0,280px)}
+@media(max-width:900px){.duo,.duo.r{grid-template-columns:minmax(0,1fr)}}
+@media(min-width:701px){.solo .linkbox{display:grid;grid-template-columns:164px minmax(0,1fr);grid-template-rows:auto auto 1fr;gap:10px 24px;text-align:left}.solo .linkbox .qr{grid-row:1/4;grid-column:1;margin:0}.solo .linkbox>:not(.qr){grid-column:2;margin:0}.solo .linkbox .btn,.solo .linkbox .btn.p{flex:0 0 auto}}
 </style>
 </head>
 <body>
 <div class="band">
   <a class="back" href="/demo/#academies">← Mr. Jaeger's Lerngalaxie</a>
   <h1>🏫 Meine Academies<small>Klasse antippen – darunter stehen ihre Aufgaben, der Link mit QR-Code, der Fortschritt und die Missionen.</small></h1>
+  <div class="arrbar" id="arrbar"></div>
   <div class="tabs" id="tabs" role="tablist"></div>
   <div id="view"></div>
 </div>
@@ -211,12 +230,88 @@ const packName = (id) => /^auf-/.test(id) ? (() => { for (const c of CODES) { co
 const fmt = (n) => Number(n || 0).toLocaleString("de-DE");
 
 const HASH = decodeURIComponent(location.hash.slice(1)).split(":");
-let CUR = KL[HASH[0]] ? HASH[0] : CODES[0] || "";
+let CUR = KL[HASH[0]] ? HASH[0] : "";   /* sonst die erste Klasse der eigenen Reihenfolge, siehe unten */
 /* Missionen pro Klasse: geänderte Listen kommen vom Apps Script (acaCfgGet), sonst klassen.js */
 let CFG = (() => { try { return JSON.parse(localStorage.getItem("aca-cfg") || "{}") || {}; } catch (e) { return {}; } })();
 const missionsOf = (code) => ACA_MISSIONEN(code, CFG[code]);
 let SAVE = { st: "", msg: "" };
 let DATA = null, ERR = "", LOADING = false, OPEN = "", SORT = { k: "last", dir: -1 }, LOADED_AT = 0;
+
+/* ---------- Reihenfolge der Klassen-Kacheln und Karten ----------
+   Gespeichert als Academy-Einstellung „lw-reihenfolge“: ["k:<Klassencode>", …, "c:<Karte>", …], gilt auf allen Lehrkraft-Geräten.
+   Die Karten stehen bei jeder Klasse gleich. Neue Klassen oder Karten, die noch nicht in der Liste sind, kommen ans Ende. */
+const OKEY = "lw-reihenfolge";
+const KARTEN = { aufgaben: ["📋", "Aufgaben", (c) => tasksCard(c)], blaetter: ["📄", "Arbeitsblätter", (c) => BLAETTER.card(c)], spiele: ["🕹️", "Spiele", (c) => arcadeCard(c)],
+  link: ["🔗", "Link und QR-Code", (c) => linkCard(c)], lernende: ["👩‍🚀", "Lernende & Fortschritt", (c) => studentsCard(c)], missionen: ["🪐", "Missionen", (c) => missionsCard(c)] };
+let ARR = null, ONEW = null, OMSG = { st: "", msg: "" };   /* ARR = {k: [Klassen], c: [Karten]}, solange verschoben wird */
+function orderOf(p, all) { const o = (ONEW || CFG[OKEY] || []).filter((x) => x.startsWith(p + ":")).map((x) => x.slice(2)).filter((x) => all.includes(x)); return [...new Set(o.concat(all))]; }
+const klassen = () => orderOf("k", CODES), karten = () => orderOf("c", Object.keys(KARTEN));
+if (!CUR) CUR = klassen()[0] || "";
+function cardsHtml(code) {
+  const L = karten().map((id) => [id, KARTEN[id][2](code)]).filter((x) => x[1]), half = (x) => x && (x[0] === "link" || x[0] === "lernende"); let h = "";
+  for (let i = 0; i < L.length; i++) {
+    if (!half(L[i])) h += L[i][1];
+    else if (half(L[i + 1])) { h += `<div class="duo${L[i][0] === "link" ? "" : " r"}">${L[i][1]}${L[i + 1][1]}</div>`; i++; }
+    else h += `<div class="solo">${L[i][1]}</div>`;
+  }
+  return h;
+}
+function drawBar() {
+  const b = $("arrbar"); b.hidden = !CUR; b.classList.toggle("on", !!ARR); document.body.classList.toggle("arr", !!ARR);
+  b.innerHTML = ARR ? `<span class="dev">Kacheln mit Maus oder Finger ziehen oder mit den Pfeilen verschieben.</span><button class="btn" type="button" data-o="std">Ursprüngliche Reihenfolge</button><button class="btn" type="button" data-o="no">Abbrechen</button><button class="btn p" type="button" data-o="ok">Fertig</button>`
+    : `<span class="savest ${OMSG.st}" role="status">${esc(OMSG.msg)}</span><button class="btn" type="button" data-o="go">⇅ Reihenfolge ändern</button>`;
+}
+function drawArr() {
+  const mvb = (n, a, z) => `<span class="mvb"><button type="button" data-d="-1" aria-label="${esc(n)} nach vorne">${a}</button><button type="button" data-d="1" aria-label="${esc(n)} nach hinten">${z}</button></span>`;
+  TABHTML = ""; $("tabs").setAttribute("role", "group");
+  $("tabs").innerHTML = ARR.k.map((c) => { const col = colorOf(c); return `<div class="tile" data-mv="${c}"${col ? ` style="--cc:${col}"` : ""}><div class="tab"><span class="im" style="background-image:url(/galaxie-v2/assets/${PICS[c]}.webp)"></span><span class="tx"><span class="cn">${esc(KL[c].name)}</span><span class="st">${esc(KL[c].stufe || "")}</span></span></div>${mvb(KL[c].name, "◀", "▶")}</div>`; }).join("");
+  $("view").innerHTML = `<p class="dev" style="margin:18px 0 10px">Karten unter den Klassen: Die Reihenfolge gilt für alle Klassen. Stehen „Link“ und „Lernende“ direkt hintereinander, teilen sie sich eine Zeile.</p><div class="mvl" id="mvl">${ARR.c.map((id) => `<div class="mvr" data-mv="${id}"><span class="grip" aria-hidden="true">⠿</span><span aria-hidden="true">${KARTEN[id][0]}</span><span>${esc(KARTEN[id][1])}</span>${mvb(KARTEN[id][1], "▲", "▼")}</div>`).join("")}</div>`;
+  readArr();
+}
+/* Reihenfolge aus den Kacheln ablesen, Pfeile am Rand sperren */
+function readArr() { [["k", $("tabs")], ["c", $("mvl")]].forEach(([p, box]) => { const L = [...box.children]; ARR[p] = L.map((x) => x.dataset.mv);
+  L.forEach((x, i) => { x.querySelector('[data-d="-1"]').disabled = !i; x.querySelector('[data-d="1"]').disabled = i === L.length - 1; }); }); }
+/* el an den Platz von ziel schieben. Bewegt werden die anderen Kacheln, el bleibt im Dokument (sonst bricht das Ziehen auf dem iPad ab). */
+function shift(el, ziel) {
+  const box = el.parentNode, L = [...box.children], fwd = L.indexOf(ziel) > L.indexOf(el), old = new Map(L.map((x) => [x, [x.offsetLeft, x.offsetTop]])); let n;
+  do { n = fwd ? el.nextElementSibling : el.previousElementSibling; fwd ? box.insertBefore(n, el) : el.after(n); } while (n !== ziel);
+  if (!matchMedia("(prefers-reduced-motion:reduce)").matches) L.forEach((x) => { const [l, t] = old.get(x), dx = l - x.offsetLeft, dy = t - x.offsetTop; if ((dx || dy) && !x.classList.contains("drag")) x.animate([{ transform: `translate(${dx}px,${dy}px)` }, { transform: "none" }], { duration: 180, easing: "ease-out" }); });
+}
+let DRAG = null;
+addEventListener("pointerdown", (e) => {
+  if (!ARR || DRAG || e.button || !e.isPrimary || !e.target.closest) return; const el = e.target.closest("[data-mv]"); if (!el || e.target.closest("button")) return;
+  e.preventDefault(); const r = el.getBoundingClientRect(), D = DRAG = { el, box: el.parentNode, id: e.pointerId, gx: e.clientX - r.left, gy: e.clientY - r.top, x: e.clientX, y: e.clientY, y0: e.clientY }; el.classList.add("drag");
+  const step = () => { if (DRAG !== D) return; const v = D.y < 80 && D.y < D.y0 - 8 ? D.y - 80 : D.y > innerHeight - 80 && D.y > D.y0 + 8 ? D.y - innerHeight + 80 : 0; if (v) { scrollBy(0, Math.max(-14, Math.min(14, v / 4))); dragTo(); } requestAnimationFrame(step); }; requestAnimationFrame(step);
+});
+function dragTo() {
+  const { el, box, x, y, gx, gy } = DRAG, b = box.getBoundingClientRect(), px = Math.max(1, Math.min(b.width - 1, x - b.left)), py = Math.max(1, Math.min(b.height - 1, y - b.top));
+  const over = [...box.children].find((c) => c !== el && px >= c.offsetLeft && px <= c.offsetLeft + c.offsetWidth && py >= c.offsetTop && py <= c.offsetTop + c.offsetHeight);
+  if (over) shift(el, over);
+  el.style.transform = `translate(${box.id === "mvl" ? 0 : x - gx - b.left - el.offsetLeft}px,${y - gy - b.top - el.offsetTop}px)`;
+}
+addEventListener("pointermove", (e) => { if (!DRAG || e.pointerId !== DRAG.id) return; DRAG.x = e.clientX; DRAG.y = e.clientY; dragTo(); });
+["pointerup", "pointercancel"].forEach((t) => addEventListener(t, (e) => { if (!DRAG || e.pointerId !== DRAG.id) return; const el = DRAG.el; DRAG = null; el.classList.remove("drag"); el.style.transform = ""; if (ARR) readArr(); }));
+document.addEventListener("click", (e) => {
+  const m = ARR && e.target.closest("[data-d]"); if (!m) return; const el = m.closest("[data-mv]"), d = +m.dataset.d, z = d < 0 ? el.previousElementSibling : el.nextElementSibling; if (!z) return;
+  shift(el, z); readArr(); (m.disabled ? el.querySelector("[data-d]:not(:disabled)") : m).focus({ preventScroll: true }); });
+function arrEnd() { ARR = null; DRAG = null; $("tabs").setAttribute("role", "tablist"); drawBar(); draw(); }
+$("arrbar").onclick = (e) => {
+  const o = (e.target.closest("[data-o]") || { dataset: {} }).dataset.o; if (!o) return;
+  if (o === "go") { OMSG = { st: "", msg: "" }; ARR = { k: klassen(), c: karten() }; drawBar(); drawArr(); $("arrbar").querySelector('[data-o="ok"]').focus({ preventScroll: true }); }
+  if (o === "no") { arrEnd(); $("arrbar").querySelector("button").focus({ preventScroll: true }); }
+  if (o === "std") ask("Ursprüngliche Reihenfolge?", "Klassen und Karten stehen danach wieder so wie am Anfang. Deine eigene Reihenfolge geht dabei verloren, sobald du auf „Fertig“ tippst.", () => { if (!ARR) return; ARR = { k: CODES.slice(), c: Object.keys(KARTEN) }; drawArr(); }, "Zurücksetzen");
+  if (o === "ok") saveOrder(); };
+async function saveOrder() {
+  const prev = ONEW, now = JSON.stringify([klassen(), karten()]), next = ARR.k.map((x) => "k:" + x).concat(ARR.c.map((x) => "c:" + x));
+  if (JSON.stringify([ARR.k, ARR.c]) === now) { arrEnd(); return; }
+  ONEW = next; OMSG = { st: "", msg: "⏳ Speichere Reihenfolge …" }; arrEnd(); $("arrbar").querySelector("button").disabled = true;
+  try { let token = ""; try { token = localStorage.getItem("lw-teacher") || ""; } catch (e) {}
+    await LW.toolsRaw("acaCfgSet", { token, k: OKEY, missionen: next }, 30000);
+    CFG[OKEY] = next; try { localStorage.setItem("aca-cfg", JSON.stringify(CFG)); } catch (e) {}
+    OMSG = { st: "ok", msg: "✅ Reihenfolge gespeichert, gilt auf allen deinen Geräten." };
+  } catch (e) { ONEW = prev; OMSG = { st: "bad", msg: "⚠️ Reihenfolge nicht gespeichert: " + e.message }; }
+  drawBar(); draw();
+}
 
 /* ---------- Daten holen ---------- */
 async function loadCfg() {
@@ -288,7 +383,7 @@ const plural = (n, a, b) => n + " " + (n === 1 ? a : b);
 let TABHTML = "";
 function drawTabs() {
   $("tabs").style.setProperty("--n", Math.min(6, Math.max(4, CODES.length)));
-  const html = CODES.map((c) => { const n = DATA ? people(c).list.length : null, cnt = (k) => LWV.items(k, c, CFG).length, col = colorOf(c);
+  const html = klassen().map((c) => { const n = DATA ? people(c).list.length : null, cnt = (k) => LWV.items(k, c, CFG).length, col = colorOf(c);
     return `<div class="tile${c === CUR ? " on" : ""}"${col ? ` style="--cc:${col}"` : ""} role="presentation"><button class="tab" type="button" role="tab" data-c="${c}" data-f="c-${c}" aria-selected="${c === CUR}"><span class="im" style="background-image:url(/galaxie-v2/assets/${PICS[c]}.webp)"></span><span class="tx"><span class="cn">${esc(KL[c].name)}</span><span class="st">${esc(KL[c].stufe || "")}</span><span class="nr">${plural(cnt("sw") + cnt("vt") + cnt("gr"), "Aufgabe", "Aufgaben")} · ${plural(cnt("ib"), "Board", "Boards")}<br>${n != null ? n + " angemeldet" : "…"}</span></span></button><a class="pv" href="${linkOf(c)}" target="_blank" rel="noopener" data-f="pv-${c}" title="So sieht die Academy der ${esc(KL[c].name)} für die Lernenden aus" aria-label="Vorschau der Academy ${esc(KL[c].name)}">👁️ Vorschau</a></div>`; }).join("");
   if (html !== TABHTML) $("tabs").innerHTML = TABHTML = html;   /* nur bei Änderung, sonst startet der Schimmer neu */
 }
@@ -427,12 +522,13 @@ function studentsCard(code) {
       : `<p class="empty">🛰️ Noch niemand angemeldet. Zeig der ${esc(KL[code].name)} den QR-Code – sobald sich jemand mit Vornamen anmeldet, erscheint der Name hier.</p>`}</div>`;
 }
 function draw() {
+  if (ARR) return;   /* beim Verschieben nichts neu zeichnen */
   /* Neu zeichnen ohne Sprung: Fokus und Scrollstand der Listen bleiben erhalten */
   const f = document.activeElement && document.activeElement.dataset ? document.activeElement.dataset.f : "", pos = {};
   document.querySelectorAll("[data-scroll]").forEach((x) => { pos[x.dataset.scroll] = x.scrollTop; });
   drawTabs();
   if (!CUR) { $("view").innerHTML = '<p class="empty">Noch keine Klassen-Academy angelegt. Sag Claude: „Leg eine Academy für die Klasse … an.“</p>'; return; }
-  $("view").innerHTML = `<div class="grid">${tasksCard(CUR)}${BLAETTER.card(CUR)}${arcadeCard(CUR)}${linkCard(CUR)}${studentsCard(CUR)}${missionsCard(CUR)}</div>`;
+  $("view").innerHTML = `<div class="grid">${cardsHtml(CUR)}</div>`;
   document.querySelectorAll("[data-scroll]").forEach((x) => { x.scrollTop = pos[x.dataset.scroll] || 0; });
   if (f) { const el = document.querySelector(`[data-f="${CSS.escape(f)}"]`); if (el) el.focus({ preventScroll: true }); }
   const go = $("gone"); if (go) go.ontoggle = () => { GOPEN = go.open; };
@@ -475,7 +571,7 @@ $("view").addEventListener("click", (e) => {
   const th = e.target.closest("th[data-s]"); if (th) { const k = th.dataset.s; SORT = SORT.k === k ? { k, dir: -SORT.dir } : { k, dir: k === "name" ? 1 : -1 }; draw(); return; }
   const tr = e.target.closest("tr.p"); if (tr) { OPEN = OPEN === tr.dataset.p ? "" : tr.dataset.p; draw(); }
 });
-$("tabs").onclick = (e) => { const b = e.target.closest(".tab"); if (!b) return; CUR = b.dataset.c; OPEN = OPENV = KIND = ARCST = ARCOK = ""; SAVE = { st: "", msg: "" }; history.replaceState(null, "", "#" + CUR); draw(); };
+$("tabs").onclick = (e) => { const b = e.target.closest(".tab"); if (!b || ARR) return; CUR = b.dataset.c; OPEN = OPENV = KIND = ARCST = ARCOK = ""; SAVE = { st: "", msg: "" }; history.replaceState(null, "", "#" + CUR); draw(); };
 $("bigX").onclick = () => { $("big").hidden = true; };
 $("big").onclick = (e) => { if (e.target.id === "big") $("big").hidden = true; };
 
@@ -514,9 +610,9 @@ async function del(o) {
 }
 
 const BLAETTER = ACA_AB_LEHRKRAFT({ klassen: KL, aktuell: () => CUR, draw, ask });
-draw(); load(); loadCfg();
+drawBar(); draw(); load(); loadCfg();
 if (HASH[1] === "qr" && CUR) setTimeout(() => $("showQr").click(), 50);
-setInterval(() => { if (!document.hidden && $("dlg").hidden && $("gd").hidden && !BLAETTER.busy()) load(); }, 60000);
+setInterval(() => { if (!document.hidden && !ARR && $("dlg").hidden && $("gd").hidden && !BLAETTER.busy()) load(); }, 60000);
 }
 </script>
 </body>
