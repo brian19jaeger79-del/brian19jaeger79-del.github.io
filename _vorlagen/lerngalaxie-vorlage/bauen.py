@@ -21,8 +21,8 @@ lib operatoren-dojo peer-feedback qr-code randomizer schreibwerkstatt short-stor
 talk-roulette tense-quest timer turnierplaner vokabel-duell welten whats-yours-is-mine wuerfel-workout zirkeltraining""".split()
 # Live-Quiz der Grammatikseiten fehlt: Der Quiz-Server (Netlify) lässt nur brian19jaeger79-del.github.io zu, bei anderen liefe es nie.
 # Nicht in der Vorlage: Räume mit eigenem Google-Script (Döner 1/2, TSST Lockdown, Romeo and Juliet), Kollegiums-Seiten, private Seiten
-RAUS_RAEUME = ["grand-theft-doener-1", "grand-theft-doener-2", "lab-lockdown", "romeo-and-juliet"]
-RAUS = re.compile(r"""^(galaxie-v2/index\.html|galaxie-v2/assets/(chronik-der-lauren|grand-theft-gluehwein|lernwelten-fortbildung|flug-\d(-klein)?)\.webp|lib/apps-script-werkzeuge\.gs|christmas-carol/voice/
+RAUS_RAEUME = ["grand-theft-doener-1", "grand-theft-doener-2", "lab-lockdown", "romeo-and-juliet", "the-vanishing-pattern"]   # letzter: braucht Brians gedrucktes Arbeitsblatt
+RAUS = re.compile(r"""^(galaxie-v2/index\.html|galaxie-v2/assets/(chronik-der-lauren|grand-theft-gluehwein|lernwelten-fortbildung|the-vanishing-pattern|flug-\d(-klein)?)\.webp|lib/apps-script-werkzeuge\.gs|christmas-carol/voice/
   |academy/listening/|academy/arcade/ringdrift/|academy/design/schlacht\.js|academy/design/art/shop/w-schlacht-|academy/design/art/shop/bewegt/schlacht-
   |[a-z-]+/quiz-audio/|[a-z-]+/quiz(\.html|-client\.js|-music\.js|-podium\.js|-voice\.js|-qr\.js|-qr-LICENSE\.txt|-topics\.json)$|(abitur|engineering)-lab/fonts/|simple-past-quest/fonts/|[a-z-]+/site-qr\.svg)""".replace("\n  ", ""))
 LABS = ["abitur-lab", "engineering-lab", "simple-past-quest", "tense-quest"]
@@ -89,7 +89,7 @@ def startseite(t):
     t = ers(t, '<div class="owner">Mr. Jaeger\'s</div>', '<div class="owner">Herrn Musters</div>', 1, w)
     t = ers(t, "TSST  ·  Sternzeit", "Sternzeit", 1, w); t = ers(t, "Link: brian19jaeger79-del.github.io/academy", "Link: eure-adresse.github.io/academy", 1, w)
     t = ers(t, "'grand-theft-gluehwein','hoerverstehen'", "'hoerverstehen'", 1, w); t = ers(t, "'lernwelten-fortbildung','operatoren-dojo'", "'operatoren-dojo'", 1, w)
-    t = rers(t, r'  "/(grand-theft-gluehwein|lernwelten-fortbildung|grand-theft-doener-[12]|lab-lockdown|romeo-and-juliet)/": \[[^\n]*\n', "", 6, w)
+    t = rers(t, r'  "/(grand-theft-gluehwein|lernwelten-fortbildung|grand-theft-doener-[12]|lab-lockdown|romeo-and-juliet|the-vanishing-pattern)/": \[[^\n]*\n', "", 7, w); t = ers(t, "'the-vanishing-pattern',", "", 1, w)
     t = ers(t, " und für Live-Quizze in der Klasse", "", 1, w); t = ers(t, "Spickzettel & Live-Quiz", "Spickzettel", 4, w); t = ers(t, ", mit Spickzettel und Live-Quiz", ", mit Spickzettel", 1, w); t = ers(t, " · früher Tense Quest", "", 1, w)
     # Kacheln bearbeiten: ohne Script vorerst nur auf diesem Gerät; das Script lernt die eigene Webseite kennen
     t = ers(t, "body:JSON.stringify(body)})", "body:JSON.stringify({site:location.origin,...body})})", 1, w)
@@ -140,8 +140,10 @@ def besonders(f, t):
     if f == "academy/arcade/core.js":
         t = rers(t, r"  var API = window\.ER_API \|\| " + EXEC + r";\n  var TOOLS = window\.LW_TOOLS_API \|\| " + EXEC + r";\n",
           LADEN + "  /* EIN Google-Script für alles: beide Adressen sind gleich. Ohne Script bleibt alles auf dem Gerät. */\n  var api = function () { return window.ER_API || window.LW_TOOLS_API || \"\"; }, tools = function () { return window.LW_TOOLS_API || window.ER_API || \"\"; };\n", 1, f)
-        t = rers(t, r"call\(API \+", "call(api() +", None, f); t = ers(t, "call(TOOLS,", "call(tools(),", 1, f)
+        t = rers(t, r"call\(API \+", "call(api() +", None, f); t = rers(t, r"call\(TOOLS,", "call(tools(),", None, f)
+        t = rers(t, r"  if \(DEMO\) window\.LW_TOOLS_API = TOOLS;[^\n]*\n", "", 1, f)
         t = ers(t, "function call(url, opt, ms) {\n", "function call(url, opt, ms) {\n    if (!/^https:/.test(url)) return Promise.reject(new Error(\"Dafür fehlt noch das Google-Script eurer Lehrkraft.\"));\n", 1, f)
+        t = ers(t, '"Mr. Jaeger"', '"Lehrkraft"', 1, f)   # Name in der Bestenliste, wird beim Einrichten angepasst
         return rers(t, r',?\s*\["w\.schlacht"[^\]]*\]', "", 1, f)
     if f == "academy/design/look.js":
         t = rers(t, r"    schlacht: \{[^\n]*\n", "", 1, f); return ers(t, " (Die Welt „schlacht“ hat ihre Szene in schlacht.js.)", "", 1, f)
@@ -179,7 +181,7 @@ def bild(q, z, f):
     if getattr(im, "is_animated", False): return
     im = im.convert("RGBA" if "A" in im.getbands() else "RGB")
     if "/rahmen/" in f: im = im.resize((1600, 1600), Image.LANCZOS)
-    o = io.BytesIO(); im.save(o, "WEBP", quality=72, alpha_quality=86, method=5)
+    o = io.BytesIO(); im.save(o, "WEBP", quality=64, alpha_quality=80, method=5)
     if o.tell() < n * .92: open(z, "wb").write(o.getvalue())
 
 def main():
@@ -191,7 +193,7 @@ def main():
         q, z = f"{R}/{f}", f"{OUT}/{f}"; os.makedirs(os.path.dirname(z), exist_ok=True)
         if f in ("academy/klassen.js",): schreib(z, lies(HIER + "/klassen.js")); continue
         if f == "lib/tools-config.js": schreib(z, lies(HIER + "/tools-config.js")); continue
-        if f.startswith("academy/abi-simulator/audio/"): ton(q, z, "-ac", "1", "-ar", "24000", "-b:a", "40k"); continue   # Sprache
+        if f.startswith("academy/abi-simulator/audio/"): ton(q, z, "-ac", "1", "-ar", "24000", "-b:a", "32k"); continue   # Sprache
         if f.endswith(".webp"): bild(q, z, f); continue
         if not f.endswith(TEXT) or f == "lib/jspdf.umd.min.js" or f.startswith("lib/extern/"): shutil.copyfile(q, z); continue
         M = karte(f.split("/")[0]); fertig = lambda t: lehrkraft(namen(t, M))

@@ -1,8 +1,8 @@
 /**
  * MEINE LERNGALAXIE – EIN Google-Script für alles
  * (Escape Rooms mit Ranking & Lehrkraft-Ansicht, Exit Ticket, Peer-Feedback, Schreibwerkstatt, Word Fighters,
- *  Short Story Lab, Listening Studio, Ideen-Board, Klassen-Academies mit Fortschritt)
- * Stand: 24. Dezember 2026 (Version 4)
+ *  Short Story Lab, Listening Studio, Ideen-Board, Klassen-Academies mit Fortschritt, Arbeitsblättern und Bestenliste)
+ * Stand: 25. Dezember 2026 (Version 5: mit Bestenliste und Arbeitsblättern)
  *
  * EINRICHTUNG (einmalig, ca. 10 Minuten):
  * 1. script.google.com → „Neues Projekt“ → diesen ganzen Code einfügen (alles ersetzen) → speichern (💾).
@@ -76,7 +76,13 @@ function toolsPost_(e) {
     if (a === "acaDel") return out_(acaDel_(b));
     if (a === "acaCfgGet") return out_(acaCfgGet_());
     if (a === "acaCfgSet") return out_(acaCfgSet_(b));
-    if (a === "ping") return out_({ ok: true, ai: true, v: 4, aca: true });
+    if (a === "hsSave") return out_(hsSave_(b));
+    if (a === "hsTop") return out_(hsTop_(b));
+    if (a === "hsOut") return out_(hsOut_(b));
+    if (a === "hsAll") return out_(hsAll_(b));
+    if (a === "hsDel") return out_(hsDel_(b));
+    if (/^ws[A-Z]/.test(a || "")) return out_(wsRun_(a, b));
+    if (a === "ping") return out_({ ok: true, ai: true, v: 5, aca: true, ws: true, hs: true });
     return out_({ ok: false, error: "unknown action" });
   } catch (err) {
     return out_({ ok: false, error: String(err && err.message || err) });
@@ -824,6 +830,221 @@ function acaCfgSet_(b) {
   CacheService.getScriptCache().remove("aca_cfg");
   return { ok: true };
 }
+
+/* ---------- Bestenliste der Lumina Station (seit 24.12.2026) ----------
+   Tabellenblatt „bestenliste“, eine Zeile pro Klasse + Vorname. data = { a: {spiel: Rekord}, w: Woche, s: {spiel: Rekord dieser Woche}, i: [Geräte-Kennungen] }.
+   Mitmachen ist freiwillig (die Academy fragt vorher). Ausgeliefert werden nur die besten 10 und der eigene Platz.
+   Aus für eine Klasse: Einstellung „ar-<Klasse>“ enthält "best:0". Dann wird nichts gespeichert und die Klasse erscheint auch nicht bei „Alle Klassen“.
+   Die Lehrkraft spielt unter der Klasse „lehrkraft“ mit; die Webseite setzt sie in jede Klassenliste ein (hsMix in academy/arcade/core.js).
+   Aktionen: hsSave, hsTop, hsOut (Lernende) · hsAll, hsDel (nur Lehrkraft-Geräte). */
+var HS_TOP = 10, HS_MAX_ROWS = 2000, HS_CAP = 5000000;
+var HS_CAPS = { "kometenritt": 100000, "station-schabernack": 50000, "traktorstrahl": 500000, "imbiss": 500000, "paper-garden": 1000000, "rover-rumpel": 1000000 };  /* höher geht im Spiel nicht: wird abgewiesen */
+function hsSheet_() { var ss = book_(), s = ss.getSheetByName("bestenliste"); if (!s) { s = ss.insertSheet("bestenliste"); s.appendRow(["klasse", "person", "name", "data", "time"]); } return s; }
+function hsWeek_() { var d = new Date(); return Math.floor((Math.floor((d.getTime() - d.getTimezoneOffset() * 60000) / 86400000) + 3) / 7); }  /* wechselt montags */
+function hsNorm_(n) { n = clean_(n, 40).toLowerCase().trim(); return n.normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]/g, "") || n; }
+function hsOff_(k) { var c = acaCfgGet_().cfg["ar-" + k]; return Array.isArray(c) && c.indexOf("best:0") >= 0; }
+function hsScores_(g) {
+  var o = {}; Object.keys(g || {}).slice(0, 40).forEach(function (id) { var n = Math.floor(Number(g[id]));
+    if (/^[a-z0-9-]{2,40}$/.test(id) && n > 0 && n <= (HS_CAPS[id] || HS_CAP)) o[id] = n; });
+  return o;
+}
+function hsRows_() {
+  var v = hsSheet_().getDataRange().getValues(), out = [];
+  for (var i = 1; i < v.length; i++) { var d = {}; try { d = JSON.parse(v[i][3] || "{}"); } catch (e) {}
+    out.push({ row: i + 1, k: String(v[i][0]), p: String(v[i][1]), n: String(v[i][2]), d: d, t: new Date(v[i][4]).getTime() }); }
+  return out;
+}
+/* g = Punkte dieser Runde, a = frühere Rekorde beim ersten Mitmachen (zählen nur für „ewig“) */
+function hsSave_(b) {
+  var k = acaKey_(b.k), name = clean_(b.name, 24).replace(/[<>"]/g, "").replace(/\s+/g, " ").trim(), p = hsNorm_(name), id = clean_(b.id, 60);
+  if (!k || !p || !id) return { ok: false, error: "Angaben fehlen" };
+  if (hsOff_(k)) return { ok: true, off: true };
+  var g = hsScores_(b.g), a = hsScores_(b.a), wk = hsWeek_(), lock = LockService.getScriptLock(); lock.waitLock(20000);
+  try {
+    var R = hsRows_(), r = R.filter(function (x) { return x.k === k && x.p === p; })[0], d = r ? r.d : {};
+    if (!r && R.length >= HS_MAX_ROWS) return { ok: false, error: "Speicher voll" };
+    d.a = d.a || {}; if (d.w !== wk || !d.s) { d.w = wk; d.s = {}; }
+    Object.keys(a).forEach(function (x) { d.a[x] = Math.max(d.a[x] || 0, a[x]); });
+    Object.keys(g).forEach(function (x) { d.a[x] = Math.max(d.a[x] || 0, g[x]); d.s[x] = Math.max(d.s[x] || 0, g[x]); });
+    d.i = (d.i || []).filter(function (x) { return x !== id; }).concat(id).slice(-12);
+    var s = hsSheet_(), val = [k, p, name, JSON.stringify(d), new Date()];
+    if (r) s.getRange(r.row, 1, 1, 5).setValues([val]); else s.appendRow(val);
+  } finally { lock.releaseLock(); }
+  return hsTop_(b);
+}
+function hsTop_(b) {
+  var k = acaKey_(b.k), p = hsNorm_(b.name), wk = hsWeek_(), off = {}, R = hsRows_().filter(function (r) { if (off[r.k] === undefined) off[r.k] = hsOff_(r.k); return !off[r.k]; });
+  if (!k || hsOff_(k)) return { ok: true, off: true };
+  var make = function (rows, week) {
+    var by = {}, out = {};
+    rows.forEach(function (r) { var s = (week ? (r.d.w === wk ? r.d.s : null) : r.d.a) || {}; Object.keys(s).forEach(function (g) { (by[g] = by[g] || []).push({ n: r.n, k: r.k.replace(/-[a-z0-9]+$/, ""), s: s[g], me: p && r.k === k && r.p === p ? 1 : undefined }); }); });
+    Object.keys(by).forEach(function (g) {
+      var l = by[g].sort(function (x, y) { return y.s - x.s; }), last = null, me = null;
+      l.forEach(function (x, i) { x.r = last && last.s === x.s ? last.r : i + 1; last = x; if (x.me) me = { r: x.r, s: x.s }; });
+      out[g] = { top: l.slice(0, HS_TOP), n: l.length, me: me };
+    });
+    return out;
+  };
+  var mine = R.filter(function (r) { return r.k === k; });
+  return { ok: true, kw: make(mine, true), ke: make(mine, false), aw: make(R, true), ae: make(R, false), joined: mine.some(function (r) { return p && r.p === p; }) };
+}
+/* nicht mehr mitmachen: löscht nur die eigene Zeile (Geräte-Kennung muss passen) */
+function hsOut_(b) {
+  var k = acaKey_(b.k), p = hsNorm_(b.name), id = clean_(b.id, 60), lock = LockService.getScriptLock(); lock.waitLock(20000);
+  try { var r = hsRows_().filter(function (x) { return x.k === k && x.p === p && (x.d.i || []).indexOf(id) >= 0; })[0]; if (r) hsSheet_().deleteRow(r.row); return { ok: true, deleted: r ? 1 : 0 }; }
+  finally { lock.releaseLock(); }
+}
+function hsAll_(b) {
+  if (!acaTeacher_(b.token, b.site)) return { ok: false, error: "Kein Zugriff (Gerät als Lehrkraft entsperren)" };
+  var wk = hsWeek_();
+  return { ok: true, entries: hsRows_().map(function (r) { return { k: r.k, p: r.p, n: r.n, a: r.d.a || {}, s: r.d.w === wk ? r.d.s || {} : {}, t: r.t }; }) };
+}
+/* p = Person, g = nur dieses Spiel (fehlt = alle Rekorde der Person), all = ganze Klasse */
+function hsDel_(b) {
+  if (!acaTeacher_(b.token, b.site)) return { ok: false, error: "Kein Zugriff" };
+  var k = acaKey_(b.k), n = 0; if (!k || (!b.p && !b.all)) return { ok: false, error: "Angaben fehlen" };
+  var lock = LockService.getScriptLock(); lock.waitLock(20000);
+  try {
+    var s = hsSheet_(), R = hsRows_().filter(function (r) { return r.k === k && (b.all || r.p === String(b.p)); }).reverse();
+    R.forEach(function (r) { n++;
+      if (b.g && !b.all) { delete (r.d.a || {})[b.g]; delete (r.d.s || {})[b.g]; if (Object.keys(r.d.a || {}).length) { s.getRange(r.row, 4).setValue(JSON.stringify(r.d)); return; } }
+      s.deleteRow(r.row); });
+    return { ok: true, deleted: n };
+  } finally { lock.releaseLock(); }
+}
+
+
+/* ---------------- Arbeitsblätter der Klassen-Academies (Google Drive) ----------------
+   Ordner in Drive: „Lerngalaxie – Arbeitsblätter“ → ein Ordner pro Klasse → beliebige Unterordner (bis 5 Ebenen).
+   Dateien dürfen auch direkt in Drive abgelegt werden. Sie werden NICHT per Link freigegeben: Lernende bekommen sie nur über
+   dieses Script und nur, wenn sie sichtbar sind. Die Sichtbarkeit steht in der Drive-Beschreibung der Datei bzw. des Ordners:
+   „Lerngalaxie: versteckt“ oder „Lerngalaxie: ab 2026-12-31“ (leer = sichtbar).
+   Aktionen: wsList, wsGet (Lernende: nur Sichtbares) · wsUp, wsDir, wsSet, wsDel, wsCopy (nur Lehrkraft-Geräte). */
+var WS_MAX_MB = 20, WS_MAX_ITEMS = 600, WS_DEPTH = 5;
+function wsFolderBy_(prop) {
+  var id = PropertiesService.getScriptProperties().getProperty(prop); if (!id) return null;
+  try { var f = DriveApp.getFolderById(id); return f.isTrashed() ? null : f; } catch (e) { if (/ermission|Berechtigung|authoriz/i.test(String(e))) throw e; return null; }
+}
+function wsRoot_(k, name) {   /* name angegeben = Ordner bei Bedarf anlegen (nur nach Lehrkraft-Prüfung aufrufen) */
+  var f = wsFolderBy_("WS_DIR_" + k); if (f || !name) return f;
+  var lock = LockService.getScriptLock(); lock.waitLock(20000);
+  try {
+    f = wsFolderBy_("WS_DIR_" + k); if (f) return f;
+    var p = PropertiesService.getScriptProperties(), top = wsFolderBy_("WS_ROOT");
+    if (!top) { top = DriveApp.createFolder("Lerngalaxie – Arbeitsblätter"); p.setProperty("WS_ROOT", top.getId()); }
+    f = top.createFolder(wsName_(name) || k); p.setProperty("WS_DIR_" + k, f.getId());
+    return f;
+  } finally { lock.releaseLock(); }
+}
+function wsName_(s) { return clean_(s, 120).replace(/[\\\/:*?"<>|\u0000-\u001f]+/g, " ").replace(/\s+/g, " ").trim(); }
+function wsVis_(desc) { var m = String(desc || "").match(/Lerngalaxie: (versteckt|ab (\d{4}-\d\d-\d\d))/); return m ? m[2] || "x" : ""; }
+function wsDesc_(v) { return v === "x" ? "Lerngalaxie: versteckt" : /^\d{4}-\d\d-\d\d$/.test(v || "") ? "Lerngalaxie: ab " + v : ""; }
+function wsScan_(root) {
+  var out = [], walk = function (dir, pid, depth) {
+    var it = dir.getFolders(), subs = [];
+    while (it.hasNext() && out.length < WS_MAX_ITEMS) { var d = it.next(), o = { id: d.getId(), p: pid, n: d.getName(), d: 1 }, v = wsVis_(d.getDescription()); if (v) o.v = v; out.push(o); subs.push(d); }
+    var fi = dir.getFiles();
+    while (fi.hasNext() && out.length < WS_MAX_ITEMS) {
+      var f = fi.next(), n = f.getName(), m = f.getMimeType();
+      if (/^(~\$|\.|desktop\.ini$)/i.test(n) || (/^application\/vnd\.google-apps\./.test(m) && !/\.(document|spreadsheet|presentation|drawing)$/.test(m))) continue;
+      var q = { id: f.getId(), p: pid, n: n, m: m, s: f.getSize(), t: f.getDateCreated().getTime() }, w = wsVis_(f.getDescription()); if (w) q.v = w; out.push(q);
+    }
+    if (depth < WS_DEPTH) subs.forEach(function (s) { walk(s, s.getId(), depth + 1); });
+  };
+  walk(root, "", 1);
+  return out;
+}
+function wsBust_(k) { try { CacheService.getScriptCache().remove("ws_" + k); } catch (e) {} }
+function wsAll_(k, fresh) {
+  var cache = CacheService.getScriptCache(), hit = fresh ? null : cache.get("ws_" + k); if (hit) return JSON.parse(hit);
+  var root = wsRoot_(k), list = root ? wsScan_(root) : [];
+  try { cache.put("ws_" + k, JSON.stringify(list), 90); } catch (e) {}
+  return list;
+}
+/* nur Sichtbares; ein versteckter Ordner versteckt alles darin */
+function wsOpen_(list) {
+  var today = Utilities.formatDate(new Date(), "Europe/Berlin", "yyyy-MM-dd"), by = {}; list.forEach(function (x) { by[x.id] = x; });
+  var ok = function (x) { for (var i = 0; x && i < 10; i++) { if (x.v === "x" || (x.v && x.v > today)) return false; if (!x.p) return true; x = by[x.p]; } return false; };
+  return list.filter(ok).map(function (x) { var o = {}; for (var a in x) if (a !== "v") o[a] = x[a]; if (x.v && !x.d) o.t = Math.max(o.t || 0, new Date(x.v + "T00:00:00+01:00").getTime()); return o; });
+}
+function wsErr_(e) { return /ermission|Berechtigung|authoriz/i.test(String(e)) ? { ok: false, error: "Google Drive ist noch nicht freigegeben (im Apps Script einmal „driveEinrichten“ ausführen und „Zulassen“ klicken)." } : { ok: false, error: String(e && e.message || e) }; }
+/* Ordner oder Datei – aber nur, wenn sie wirklich im Ordner dieser Klasse liegt */
+function wsItem_(root, id, isDir) {
+  if (!/^[\w-]{10,100}$/.test(String(id || ""))) return null;
+  var x; try { x = isDir ? DriveApp.getFolderById(id) : DriveApp.getFileById(id); } catch (e) { return null; }
+  var cur = x, rid = root.getId();
+  for (var i = 0; i < 10; i++) { var ps = cur.getParents(); if (!ps.hasNext()) return null; cur = ps.next(); if (cur.getId() === rid) return x; }
+  return null;
+}
+function wsDirOf_(root, id) { return id ? wsItem_(root, id, true) : root; }
+function wsHas_(it) { return it.hasNext() ? it.next() : null; }
+
+function wsRun_(a, b) {
+  try {
+    var k = acaKey_(b.k); if (!k) return { ok: false, error: "Klasse fehlt" };
+    if (a === "wsGet") return wsGet_(k, b);
+    if (a === "wsList" && !b.token) return { ok: true, items: wsOpen_(wsAll_(k)) };
+    if (!acaTeacher_(b.token, b.site)) return { ok: false, error: "Kein Zugriff (Gerät als Lehrkraft entsperren)" };
+    var root = wsRoot_(k, b.name0 || k);
+    if (a === "wsList") return { ok: true, items: wsAll_(k, true), url: root.getUrl(), max: WS_MAX_MB, full: WS_MAX_ITEMS };
+    var r = a === "wsUp" ? wsUp_(root, b) : a === "wsDir" ? wsDir_(root, b) : a === "wsSet" ? wsSet_(root, b) : a === "wsDel" ? wsDel_(root, b) : a === "wsCopy" ? wsCopy_(root, k, b) : { ok: false, error: "unknown action" };
+    wsBust_(k); return r;
+  } catch (e) { return wsErr_(e); }
+}
+function wsGet_(k, b) {
+  var id = String(b.id || ""), find = function (l) { return l.filter(function (x) { return x.id === id && !x.d; })[0]; };
+  var teacher = b.token && acaTeacher_(b.token, b.site), x = teacher ? find(wsAll_(k)) || find(wsAll_(k, true)) : find(wsOpen_(wsAll_(k)));
+  if (!x) return { ok: false, error: "Diese Datei gibt es hier nicht mehr." };
+  if (x.s > WS_MAX_MB * 1048576) return { ok: false, error: "Die Datei ist zu groß (max. " + WS_MAX_MB + " MB)." };
+  var f = DriveApp.getFileById(id); if (f.isTrashed()) { wsBust_(k); return { ok: false, error: "Diese Datei gibt es hier nicht mehr." }; }
+  var g = /^application\/vnd\.google-apps\./.test(x.m), blob = g ? f.getAs("application/pdf") : f.getBlob();
+  return { ok: true, name: g ? x.n + ".pdf" : x.n, mime: g ? "application/pdf" : x.m, data: Utilities.base64Encode(blob.getBytes()) };
+}
+function wsUp_(root, b) {
+  var dir = wsDirOf_(root, b.dir); if (!dir) return { ok: false, error: "Der Ordner wurde nicht gefunden." };
+  var bytes = Utilities.base64Decode(String(b.data || "")), name = wsName_(b.name) || "Datei";
+  if (!bytes.length) return { ok: false, error: "Leere Datei" };
+  if (bytes.length > WS_MAX_MB * 1048576) return { ok: false, error: "Datei zu groß (max. " + WS_MAX_MB + " MB)." };
+  var old = b.replace ? wsItem_(root, b.replace, false) : null;
+  var f = dir.createFile(Utilities.newBlob(bytes, clean_(b.mime, 120) || "application/octet-stream", name)), d = old ? old.getDescription() : wsDesc_(b.v);
+  if (d) f.setDescription(d);
+  if (old) old.setTrashed(true);
+  return { ok: true, id: f.getId() };
+}
+function wsDir_(root, b) {
+  var dir = wsDirOf_(root, b.dir), name = wsName_(b.name); if (!dir) return { ok: false, error: "Der Ordner wurde nicht gefunden." };
+  if (!name) return { ok: false, error: "Bitte einen Namen eingeben." };
+  if (wsHas_(dir.getFoldersByName(name))) return { ok: false, error: "Diesen Ordner gibt es hier schon." };
+  for (var n = 1, c = dir; c.getId() !== root.getId(); n++) c = c.getParents().next();
+  if (n >= WS_DEPTH) return { ok: false, error: "Tiefer geht es nicht: höchstens " + (WS_DEPTH - 1) + " Ordner ineinander." };
+  return { ok: true, id: dir.createFolder(name).getId() };
+}
+/* Umbenennen, Verschieben, Sichtbarkeit */
+function wsSet_(root, b) {
+  var x = wsItem_(root, b.id, !!b.d); if (!x) return { ok: false, error: "Nicht gefunden." };
+  if (b.to !== undefined) { var t = wsDirOf_(root, b.to); if (!t) return { ok: false, error: "Der Zielordner wurde nicht gefunden." };
+    if (b.d) for (var c = t; c.getId() !== root.getId(); c = c.getParents().next()) if (c.getId() === x.getId()) return { ok: false, error: "Ein Ordner kann nicht in sich selbst liegen." };
+    if (x.getParents().next().getId() !== t.getId()) x.moveTo(t); }
+  var name = b.name !== undefined ? wsName_(b.name) : ""; if (name && name !== x.getName()) x.setName(name);
+  if (b.v !== undefined) x.setDescription(wsDesc_(b.v));
+  return { ok: true };
+}
+function wsDel_(root, b) { var x = wsItem_(root, b.id, !!b.d); if (x) x.setTrashed(true); return { ok: true }; }
+/* Datei als eigene Kopie an andere Klassen geben – gleicher Unterordner, wird dort bei Bedarf angelegt */
+function wsCopy_(root, k, b) {
+  var x = wsItem_(root, b.id, false); if (!x) return { ok: false, error: "Nicht gefunden." };
+  var path = []; for (var c = x.getParents().next(); c.getId() !== root.getId(); c = c.getParents().next()) path.unshift(c.getName());
+  var done = 0, had = 0;
+  (b.to || []).slice(0, 20).forEach(function (t) {
+    var tk = acaKey_(t.k); if (!tk || tk === k) return;
+    var dir = wsRoot_(tk, t.n || tk);
+    path.forEach(function (n) { dir = wsHas_(dir.getFoldersByName(n)) || dir.createFolder(n); });
+    if (wsHas_(dir.getFilesByName(x.getName()))) { had++; return; }
+    x.makeCopy(x.getName(), dir).setDescription(x.getDescription() || ""); wsBust_(tk); done++;
+  });
+  return { ok: true, done: done, had: had };
+}
+
 
 /* =========================================================================================
    TEIL 2: ESCAPE ROOMS (Teams, Punkte, Live-Ranking, Lehreransicht, KI-Rückmeldung in Räumen)

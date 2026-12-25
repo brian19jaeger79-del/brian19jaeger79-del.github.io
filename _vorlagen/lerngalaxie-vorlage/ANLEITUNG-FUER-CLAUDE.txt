@@ -1,7 +1,7 @@
 # Anleitung für Claude – Lerngalaxie-Vorlage
 
 Dies ist eine statische Website (GitHub Pages, Benutzer-Seite `<name>.github.io`). Jede Seite ist ein Ordner mit `index.html`.
-Startseite: `index.html` – alle Reiter und Kacheln stehen im Block `const SECTIONS = [...]` (Kommentar „INHALT“ darüber). Stand: 24. Dezember 2026.
+Startseite: `index.html` – alle Reiter und Kacheln stehen im Block `const SECTIONS = [...]` (Kommentar „INHALT“ darüber). Stand: 25. Dezember 2026.
 
 ## Aufbau der Startseite
 - Kachel = Eintrag in `SECTIONS` (`icon, title, info, href`, optional `link`) PLUS Zeile in `portraits`: `"/ordner/": ["Kurztext", "Schlagwort|Schlagwort", "bildname"]`.
@@ -14,7 +14,7 @@ Startseite: `index.html` – alle Reiter und Kacheln stehen im Block `const SECT
 ## Vorhandene Lerngalaxie auf diesen Stand bringen
 Hat die Lehrkraft schon eine Lerngalaxie aus einer älteren Vorlage: ZUERST vergleichen und in einfachen Worten auflisten, was neu ist, dann fragen, was sie übernehmen
 möchte (z. B. neues Design, Klassen-Academies, neue Trainer). Immer behalten: eigene Seiten und Kacheln, Namen/Titel, `CHECK` in `lib/lw-gate.js`,
-`er-config.js`, `lib/tools-config.js`, `academy/klassen.js`. Das Google-Script braucht dafür Version 4 (siehe unten).
+`er-config.js`, `lib/tools-config.js`, `academy/klassen.js`. Das Google-Script braucht dafür Version 5 (siehe unten).
 
 ## ⚠ GITHUB ZUERST – nie woanders veröffentlichen (gilt für JEDEN Auftrag)
 „Online stellen“ heißt hier IMMER: Dateien ins Repository `<benutzername>.github.io` der Lehrkraft schreiben und committen.
@@ -41,7 +41,7 @@ und ein eingerichtetes Google-Script. Deshalb:
 - **Vorhandene Script-Adressen weiterverwenden:** steht schon eine `/exec`-URL in einer vorhandenen `er-config.js`, einem
   Escape Room oder einer `tools-config.js`, diese in `er-config.js` bzw. `lib/tools-config.js` der Lerngalaxie eintragen –
   dann laufen Ranking & Lehrkraft-Ansicht sofort.
-- Ist das vorhandene Script älter (die Antwort auf `{"action":"ping"}` enthält kein `"aca":true` – oder „Meine Academies“ meldet, dass es aktualisiert werden muss):
+- Ist das vorhandene Script älter (die Antwort auf `{"action":"ping"}` enthält kein `"aca":true` und `"hs":true` – oder „Meine Academies“ meldet, dass es aktualisiert werden muss):
   den Code einmal durch `apps-script/lerngalaxie.gs` ersetzen lassen (Code ersetzen → speichern → Bereitstellungen verwalten → ✏️ → Neue Version). Adresse und Daten bleiben.
 - Fehlt noch ein Google-Script, das kurz anbieten (siehe unten) – nicht ungefragt neue Konten anlegen lassen.
 - Ziel: Die Lehrkraft muss nur sagen, was sie will. Alles Technische erledigt Claude; nur Klicks bei Google/GitHub macht sie selbst.
@@ -107,6 +107,10 @@ Die Startseite (`/`) ist die volle Lehrkraft-Ansicht (Werkzeuge, Ideen-Board, Sc
 - `academy-klassen/` = „Meine Academies“ (nur Lehrkräfte): Links, QR-Codes, Missionen, Aufgaben, Fortschritt, Spielzeit.
 - Lumina Station (`academy/arcade/`): Werte und Preise in `core.js`. Lumina gibt es nur fürs Lernen. Ohne Script bleibt der Stand auf dem Gerät. Möchte die Lehrkraft keine Spiele: pro Klasse
   in „Meine Academies“ sperren.
+- Bestenliste und Reiter „Arcade“ (Startseite): Die Lehrkraft spielt auf jedem entsperrten Gerät automatisch mit und steht in der Bestenliste JEDER Klasse, auch künftiger. Dafür ist
+  nichts einzurichten. Beim Anlegen der Galaxie nur ihren Anzeigenamen eintragen: `LG_NAME` in `academy/arcade/core.js` (ab Werk „Lehrkraft“, z. B. „Frau Kuhlmann“). Braucht das Google-Script
+  Version 5. Wird der Name später geändert, bleibt die alte Zeile stehen: im Tabellenblatt „bestenliste“ die Zeile mit der Klasse „lehrkraft“ und dem alten Namen löschen lassen.
+  Möchte sie nicht mitmachen: in der Bestenliste „Nicht mehr mitmachen“.
 - Neue Seite für Lernende → Kachel in `SECTIONS` der Startseite UND in `academy/missionen.js` (und bei den Klassen, die sie sehen sollen). Seite entfernt → überall entfernen.
   Hinweise passend zu Fach und Lernenden der Lehrkraft umschreiben (Reiter, Texte, Stufen in `LEVELS`/`LVNAME` in academy/index.html).
 - Abgeschlossenes System: `warp-in.js` biegt auf nicht entsperrten Geräten alle Links zur Startseite (`/`, `/#…`) in die Academy um.
