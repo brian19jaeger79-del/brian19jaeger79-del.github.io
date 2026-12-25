@@ -8,8 +8,8 @@
    Rückgabe: { over(), pop(t), fx(name), get playing } – Zeichenfläche ist immer 600 Einheiten hoch (hochkant: 600 breit). */
 window.ArcadeGame = function (G) {
   "use strict";
-  var D = document, A = window.ARC, HOME = A.BASE + "/academy/#spiele", $ = function (i) { return D.getElementById(i); };
-  D.body.insertAdjacentHTML("beforeend", '<canvas id="cv" aria-label="' + G.title + '"></canvas><div class="hud"><a href="' + HOME + '" data-warp-title="Lumina Station" data-warp-ico="✨">← Spiele</a><span class="sc" id="sc">0</span><button id="snd" type="button"></button><button id="ps" type="button" aria-label="Pause">⏸</button></div><div class="over" id="ov"><div class="box" id="bx" role="dialog" aria-live="polite"></div></div>');
+  var D = document, A = window.ARC, HOME = A.BASE + (A.lg ? "/#arcade" : "/academy/#spiele"), WT = A.lg ? "Arcade" : "Lumina Station", WI = A.lg ? "🕹️" : "✨", $ = function (i) { return D.getElementById(i); };
+  D.body.insertAdjacentHTML("beforeend", '<canvas id="cv" aria-label="' + G.title + '"></canvas><div class="hud"><a href="' + HOME + '" data-warp-title="' + WT + '" data-warp-ico="' + WI + '">← Spiele</a><span class="sc" id="sc">0</span><button id="snd" type="button"></button><button id="ps" type="button" aria-label="Pause">⏸</button></div><div class="over" id="ov"><div class="box" id="bx" role="dialog" aria-live="polite"></div></div>');
   var cv = $("cv"), x = cv.getContext("2d", G.fit ? { alpha: false } : undefined), qual = 1, W = 0, H = 0, k = 1, mode = "menu", score = 0, shown = -1, last = 0, startedAt = 0;
   function size() { var r = Math.min(2, devicePixelRatio || 1), w = innerWidth, h = innerHeight; if (G.fit) r = Math.min(r, Math.sqrt(2.6e6 / (w * h))) * qual; cv.width = w * r; cv.height = h * r; k = Math.min(w, h) / 600 * r; if (w > h) { H = 600; W = 600 * w / h; } else { W = 600; H = 600 * h / w; } }
   if (G.fit) try { qual = +sessionStorage.getItem("arc-qual") || 1; } catch (e) {}
@@ -36,7 +36,7 @@ window.ArcadeGame = function (G) {
 
   /* ---------- Fenster ---------- */
   function show(h) { $("bx").innerHTML = h; $("ov").hidden = false; var b = $("bx").querySelector(".go"); if (b) b.focus({ preventScroll: true }); }
-  var back = '<a class="lnk" href="' + HOME + '" data-warp-title="Lumina Station" data-warp-ico="✨">Zurück zu den Spielen</a>';
+  var back = '<a class="lnk" href="' + HOME + '" data-warp-title="' + WT + '" data-warp-ico="' + WI + '">Zurück zu den Spielen</a>';
   function closed() { mode = "closed"; show("<h1>Die Spiele machen Pause</h1><p>Deine Lehrkraft hat sie gerade gesperrt. Dein Stand ist gespeichert.</p><a class=\"go\" href=\"" + HOME + '" data-warp-title="Lerngalaxie Academy">Zur Academy</a>'); }
   /* Spielzeit pro Tag: zählt nur, während wirklich gespielt wird */
   function rest() { var f = A.freeAt(); return (f ? "Ab " + f + " Uhr kannst du ohne Zeitlimit weiterspielen." : "Morgen kannst du weiterspielen.") + " Lernen geht immer, und Lumina sammelst du auch jetzt noch."; }
@@ -53,7 +53,7 @@ window.ArcadeGame = function (G) {
     var ac = A.access(G.id), rt = A.game(G.id).rent, du = A.dust();
     if (ac === "rent") { show("<h1>" + G.title + "</h1><p>Deinen Gratis-Tag hattest du schon. Für <b>" + rt + " Lumina</b> leihst du dir das Spiel für den ganzen heutigen Tag.</p><p>Du hast gerade <b>" + du + " ✨</b></p>" + (du >= rt ? '<button class="go" type="button" id="go">Für heute leihen · ' + rt + " ✨</button>" : "<p><b>Dir fehlen noch " + (rt - du) + " ✨.</b> Eine kleine Übung reicht dafür meistens schon.</p><a class=\"go\" href=\"" + A.BASE + '/academy/#grammatik" data-warp-title="Lerngalaxie Academy">Zu den Übungen</a>') + back);
       if ($("go")) $("go").onclick = function () { if (A.rent(G.id)) start(); else menu(); }; return; }
-    var b = A.state().hs[G.id]; show("<h1>" + G.title + "</h1><p>" + G.how + "</p>" + (b ? "<p><b>" + (G.recName || "Dein Rekord") + ": " + b + "</b></p>" : "") + (ac === "test" ? "<p>🎁 <b>Heute gratis zum Testen.</b> Ab morgen kostet ein Spieltag " + rt + " ✨.</p>" : "") + minutes() + '<button class="go" type="button" id="go">Los geht’s</button>' + back); $("go").onclick = start; }
+    var b = A.state().hs[G.id]; show("<h1>" + G.title + "</h1><p>" + G.how + "</p>" + (b ? "<p><b>" + (G.recName || "Dein Rekord") + ": " + b + "</b></p>" : "") + (ac === "test" ? "<p>🎁 <b>Heute gratis zum Testen.</b> Ab morgen kostet ein Spieltag " + rt + " ✨.</p>" : "") + (A.lg && A.hsOn() && !A.game(G.id).nohs && A.state().hp === 1 ? "<p>Du spielst als <b>" + A.hsName() + "</b> und stehst mit deinen Punkten in der Bestenliste.</p>" : "") + minutes() + '<button class="go" type="button" id="go">Los geht’s</button>' + back); $("go").onclick = start; }
   function start() { if (A.playLeft() <= 0) return spent(); if (!A.begin(G.id)) return menu(); audio(); score = 0; ni = 0; G.reset(W, H); $("ov").hidden = true; mode = "play"; startedAt = Date.now(); if (D.activeElement) D.activeElement.blur(); }
   function pause() { if (mode !== "play") return; mode = "pause"; keep(); G.up && G.up(); show('<h1>Pause</h1><p>Durchatmen. Es geht genau hier weiter.</p><button class="go" type="button" id="go">Weiter</button>' + back); $("go").onclick = function () { audio(); $("ov").hidden = true; mode = "play"; }; }
   $("ps").onclick = pause;
@@ -63,7 +63,7 @@ window.ArcadeGame = function (G) {
     setTimeout(function () { if (mode !== "end") return;
       show("<p style=\"margin:0;font-weight:700\">" + (out ? "⏰ Spielzeit vorbei" : r.record && score ? "🏆 Neuer Rekord!" : (G.endTitle && G.endTitle()) || "Runde vorbei") + '</p><div class="big">' + score + '</div><div class="nums"><div><b>' + r.best + '</b>Rekord</div></div>' + (G.endInfo ? G.endInfo() : "") + (out ? "<p>" + rest() + "</p>" : "") + (out ? '<a class="go" href="' + HOME + '" data-warp-title="Lumina Station">Zu den Spielen</a>' : '<button class="go" type="button" id="go">Noch einmal</button>' + back)); if ($("go")) $("go").onclick = start; board(pts, sent); }, G.endDelay || 750); }
   /* Bestenliste: eigener Platz oder (einmal) die Frage, ob man mitmachen möchte */
-  function place(el, p) { p.then(function (r) { if (!r || !r.k) { el.remove(); return; } el.innerHTML = "🏆 Diese Woche: <b>Platz " + r.k.r + "</b> in deiner Klasse" + (r.a ? ", <b>Platz " + r.a.r + "</b> in allen Klassen" : "") + '<br><a href="' + A.BASE + '/academy/#bestenliste" data-warp-title="Bestenliste" data-warp-ico="🏆">Zur Bestenliste</a>'; }).catch(function () { el.textContent = "Keine Verbindung zur Bestenliste. Deine Punkte werden später nachgetragen."; }); }
+  function place(el, p) { p.then(function (r) { if (!r || !(A.lg ? r.a : r.k)) { el.remove(); return; } el.innerHTML = "🏆 Diese Woche: " + (A.lg ? "<b>Platz " + r.a.r + "</b> von allen" : "<b>Platz " + r.k.r + "</b> in deiner Klasse" + (r.a ? ", <b>Platz " + r.a.r + "</b> in allen Klassen" : "")) + '<br><a href="' + A.BASE + (A.lg ? "/academy/arcade/bestenliste/?lg#" + G.id : "/academy/#bestenliste") + '" data-warp-title="Bestenliste" data-warp-ico="🏆">Zur Bestenliste</a>'; }).catch(function () { el.textContent = "Keine Verbindung zur Bestenliste. Deine Punkte werden später nachgetragen."; }); }
   function board(n, sent) {
     if (!A.hsOn() || !(n > 0) || A.game(G.id).nohs) return; var ask = A.hsAsk(); if (!ask && A.state().hp !== 1) return;
     var el = D.createElement("div"); el.className = "hsr"; el.setAttribute("role", "status"); $("bx").querySelector(".nums").insertAdjacentElement("afterend", el);

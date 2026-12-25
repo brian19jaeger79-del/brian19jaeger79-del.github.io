@@ -36,6 +36,7 @@
   var DEMO = !!window.__DEMO_MODE__, BASE = DEMO ? "/demo" : "";
   var API = window.ER_API || "https://script.google.com/macros/s/AKfycbyW2AUqQaOUYNukqbZRJ2twrAwBbTyzFmUTBi3DvuWqcy3OeU6_U5TIUXd42b-YMJq4/exec";
   var TOOLS = window.LW_TOOLS_API || "https://script.google.com/macros/s/AKfycbzQBfwrQ2E-7wpzvCrNYM_j0jGOEIhP2y-BaULryU-rTfek6Pl3SYUnadO587SkIx6UwA/exec";
+  if (DEMO) window.LW_TOOLS_API = TOOLS;  /* damit demo-mode.js die Bestenliste auch auf den Spielseiten simuliert */
   var VALUES = { x: [100, 25], g: [10, 5], v: [10, 5], t: [10, 10], w: [60], a: [25, 25], b: [10, 10], d: [5, 5], m: [10] };  /* erstes Mal, danach (fehlt = nur einmal) */
   var LEVELS = [[5, 3], [8, 4], [10, 5]];  /* Grammatik: leicht, mittel, schwer */
   var SMALL = /^[gvtbd]:/, SMALL_DAY = 60;
@@ -79,7 +80,12 @@
   /* Lehrkraft-Testmodus: alle fertigen Spiele offen, nichts wird gezählt. Echt: nur entsperrte Geräte. Demo: über „Alle Spiele testen“ (nur dieser Tab). */
   var teacher = !DEMO && !!raw("lw-teacher");
   if (DEMO) try { if (/[?&]arctest=1/.test(location.search)) sessionStorage.setItem("arc-test", "1"); teacher = sessionStorage.getItem("arc-test") === "1"; } catch (e) {}
-  function klasse() { try { return (teacher ? sessionStorage : localStorage).getItem("aca-klasse") || ""; } catch (e) { return ""; } }
+  /* LEHRKRAFT SPIELT MIT (Reiter „Arcade“ auf der Startseite, seit 25.12.2026): Spiel-Adresse mit ?lg auf einem entsperrten Gerät.
+     Alles offen und ohne Limit wie im Testmodus, aber Rekorde zählen: Name LG_NAME, eigene „Klasse“ LG_KLASSE (steht bei „Alle Klassen“, in keiner Klassenliste).
+     Eigener Stand „aca-arc-lk“. Ohne ?lg (Vorschau in der Academy) wird weiterhin nichts gezählt. */
+  var LG = /[?&]lg\b/.test(location.search) && (DEMO || teacher), LG_KLASSE = "lehrkraft", LG_NAME = DEMO ? "Demo-Lehrkraft" : "Mr. Jaeger", STORE = LG ? "aca-arc-lk" : "aca-arc";
+  if (LG) teacher = true;
+  function klasse() { if (LG) return LG_KLASSE; try { return (teacher ? sessionStorage : localStorage).getItem("aca-klasse") || ""; } catch (e) { return ""; } }
   function today() { var d = new Date(); return Math.floor((d.getTime() - d.getTimezoneOffset() * 6e4) / 864e5); }
   function blank() { return { e: {}, un: [], tr: {}, rt: {}, rl: {}, hs: {}, code: "", by: [], fr: [], tc: [], pd: 0, ps: 0, sd: 0, sn: 0, on: {}, ot: 0, hp: 0 }; }
   /* Stände aus der Zeit mit Arcade-Chips (vor dem 23.12.2026): Gekauftes bleibt kostenlos erhalten, bestandene Tests zählen voll */
@@ -88,7 +94,7 @@
       Object.keys(s.e).forEach(function (k) { if (k.charAt(0) === "t") s.e[k] = 2; }); delete s.ch; delete s.d; delete s.dn; }
     if (s.v < 3) { s.v = 3; s.un = []; s.tr = {}; s.rt = {}; s.rl = {}; } /* seit 23.12.2026 Leihen statt Freischalten: Ausgegebenes kommt zurück */
     return s; }
-  function state() { var s = Object.assign(blank(), jget("aca-arc", {})); if (!Array.isArray(s.un)) s.un = []; if (!Array.isArray(s.by)) s.by = []; if (!Array.isArray(s.tc)) s.tc = []; mig(s); if (!s.on || typeof s.on !== "object") s.on = {};
+  function state() { var s = Object.assign(blank(), jget(STORE, {})); if (!Array.isArray(s.un)) s.un = []; if (!Array.isArray(s.by)) s.by = []; if (!Array.isArray(s.tc)) s.tc = []; mig(s); if (!s.on || typeof s.on !== "object") s.on = {}; if (LG && !s.hp) s.hp = 1;
     if (s.un.indexOf("ringdrift") >= 0) s.un = s.un.filter(function (x) { return x !== "ringdrift" && x !== "sternenhagel"; }).concat("sternenhagel"); /* Ringdrift wurde am 22.12.2026 durch Sternenhagel ersetzt */
     return s; }
   function worth(k, n) { var v = VALUES[k.charAt(0)], l = /^g:.*\/([0-2])$/.exec(k); if (l) v = LEVELS[+l[1]]; if (k.charAt(0) === "t") n = Math.min(n, 2); return !v || n < 1 ? 0 : v[0] + (n - 1) * (v[1] || 0); }
@@ -148,7 +154,7 @@
 
   /* ---------- Speichern und zusammenführen ---------- */
   var subs = [];
-  function put(s, quiet) { jset("aca-arc", s); if (!quiet) pushSoon(); subs.forEach(function (f) { try { f(s); } catch (e) {} }); }
+  function put(s, quiet) { jset(STORE, s); if (!quiet) pushSoon(); subs.forEach(function (f) { try { f(s); } catch (e) {} }); }
   function merge(a, b) { /* höherer Wert gewinnt */
     b = mig(Object.assign({}, b)); var o = Object.assign(blank(), a), k; o.e = Object.assign({}, a.e); o.hs = Object.assign({}, a.hs);
     for (k in b.e || {}) o.e[k] = Math.max(o.e[k] || 0, +b.e[k] || 0);
@@ -253,7 +259,7 @@
   /* Uhrzeit, ab der heute ohne Limit gespielt werden kann, z. B. "14:45" ("" = gilt bis Mitternacht oder gerade kein Limit) */
   function freeAt() { var w = playWin(); return !limit() || !inWin() || w[1] >= 1440 ? "" : Math.floor(w[1] / 60) + ":" + ("0" + w[1] % 60).slice(-2); }
   function playLeft() { var l = limit(); if (!l || !inWin()) return Infinity; var s = state(); return Math.max(0, l * 60 - (s.pd === today() ? s.ps || 0 : 0)); }  /* Sekunden */
-  function addPlay(sec) { if (teacher || !(sec > 0) || !inWin()) return; var s = state(), t = today(); if (s.pd !== t) { s.pd = t; s.ps = 0; } s.ps = Math.round(((s.ps || 0) + sec) * 10) / 10; jset("aca-arc", s); dirty = true; }
+  function addPlay(sec) { if (teacher || !(sec > 0) || !inWin()) return; var s = state(), t = today(); if (s.pd !== t) { s.pd = t; s.ps = 0; } s.ps = Math.round(((s.ps || 0) + sec) * 10) / 10; jset(STORE, s); dirty = true; }
 
   /* ---------- Spiele ---------- */
   function game(id) { return GAMES.find(function (g) { return g.id === id; }); }
@@ -275,19 +281,21 @@
     var s = state(), o = {}; Object.keys(s.on).forEach(function (k) { var id = k + "." + s.on[k], x = item(id); if (x && !x.soon && s.by.indexOf(id) >= 0) o[k] = s.on[k]; }); return o; }
   /* Runde beendet: nur der Bestwert zählt */
   function finish(id, score) {
-    if (teacher) return { best: score, record: false };
+    if (teacher && !LG) return { best: score, record: false };
     var s = state(), rec = score > (s.hs[id] || 0); if (rec) s.hs[id] = score; put(s);
     return { best: s.hs[id] || score, record: rec };
   }
   /* ---------- Bestenliste (Anzeige: bestenliste.js, Script-Aktionen hsSave/hsTop/hsOut) ----------
-     hp im Stand: 0 = noch nicht gefragt, 1 = macht mit, -1 = nein. hq = noch nicht gesendete Punkte (keine Verbindung). Spiele mit nohs (Sternenhof) stehen nicht in der Liste. Lehrkraft-Geräte senden nie etwas. */
-  function hsMe() { var m = jget("aca-me", null); return !teacher && m && m.id && m.n ? m : null; }
+     hp im Stand: 0 = noch nicht gefragt, 1 = macht mit, -1 = nein. hq = noch nicht gesendete Punkte (keine Verbindung). Spiele mit nohs (Sternenhof) stehen nicht in der Liste. Lehrkraft-Geräte senden nur mit ?lg (siehe LG). */
+  function hsMe() { if (LG) { var i = raw("aca-lk-id"); if (!i) { i = "lk-" + Math.random().toString(36).slice(2, 12); try { localStorage.setItem("aca-lk-id", i); } catch (e) {} } return { id: i, n: LG_NAME }; }
+    var m = jget("aca-me", null); return !teacher && m && m.id && m.n ? m : null; }
   function hsOn() { return !!klasse() && rules().indexOf("best:0") < 0; }
   function hsCall(a, o) { var m = hsMe() || {}; return call(TOOLS, { method: "POST", keepalive: a === "hsSave" && !DEMO, body: JSON.stringify(Object.assign({ action: a, k: klasse(), id: m.id, name: m.n }, o)) }).then(function (j) { if (!j || !j.ok) throw new Error((j && j.error) || "Keine Verbindung"); return j; }); }
   function hsFlush(a) { var q = Object.assign({}, state().hq);
-    return hsCall("hsSave", { g: q, a: a }).then(function (j) { var s = state(), n = Object.assign({}, s.hq); Object.keys(q).forEach(function (k) { if (n[k] === q[k]) delete n[k]; }); if (Object.keys(n).length) s.hq = n; else delete s.hq; jset("aca-arc", s); return j; }); }
-  function hsTop() { return !teacher && state().hp === 1 && hsMe() && Object.keys(state().hq || {}).length ? hsFlush() : hsCall("hsTop"); }
-  function hsQueue(id, n) { var s = state(); s.hq = Object.assign({}, s.hq); s.hq[id] = Math.max(s.hq[id] || 0, n); jset("aca-arc", s); }
+    return hsCall("hsSave", { g: q, a: a }).then(function (j) { var s = state(), n = Object.assign({}, s.hq); Object.keys(q).forEach(function (k) { if (n[k] === q[k]) delete n[k]; }); if (Object.keys(n).length) s.hq = n; else delete s.hq; jset(STORE, s); return j; }); }
+  function hsTop() { return hsTop0().then(function (j) { if (LG && j.ke) { /* Rekorde von anderen Geräten übernehmen */ var s = state(), ch = false; Object.keys(j.ke).forEach(function (g) { var m = j.ke[g].me; if (m && m.s > (s.hs[g] || 0)) { s.hs[g] = m.s; ch = true; } }); if (ch) jset(STORE, s); } return j; }); }
+  function hsTop0() { return state().hp === 1 && hsMe() && Object.keys(state().hq || {}).length ? hsFlush() : hsCall("hsTop"); }
+  function hsQueue(id, n) { var s = state(); s.hq = Object.assign({}, s.hq); s.hq[id] = Math.max(s.hq[id] || 0, n); jset(STORE, s); }
   /* Runde melden. Ergebnis: null (macht nicht mit) oder { k: Platz in der Klasse, a: Platz in allen Klassen } für diese Woche */
   function hsRank(j, id) { var f = function (l) { return ((l || {})[id] || {}).me || null; }; return j.off ? null : { k: f(j.kw), a: f(j.aw) }; }
   function hsSend(id, n) { if (!hsOn() || !hsMe() || state().hp !== 1 || !(n > 0) || (game(id) || {}).nohs) return Promise.resolve(null); hsQueue(id, n); return hsFlush().then(function (j) { return hsRank(j, id); }); }
@@ -306,7 +314,7 @@
     setTimeout(function () { d.style.transform = "translate(-50%,-80px)"; setTimeout(function () { d.remove(); }, 600); }, 3600);
   }
 
-  window.ARC = { GAMES: GAMES, VALUES: VALUES, LEVELS: LEVELS, PLAY_MIN: PLAY_MIN, freeAt: freeAt, schoolDay: schoolDay, SMALL_DAY: SMALL_DAY, here: here, smallLeft: smallLeft, gramLine: gramLine, BASE: BASE, DEMO: DEMO, teacher: teacher, state: state, dust: dust, collect: collect, game: game, access: access, begin: begin, rent: rent, finish: finish, hsOn: hsOn, hsTop: hsTop, hsSend: hsSend, hsJoin: hsJoin, hsNo: hsNo, hsOut: hsOut, hsName: function () { var m = hsMe(); return m ? m.n : ""; }, hsAsk: function () { return hsOn() && !!hsMe() && !state().hp; }, limit: limit, playLeft: playLeft, addPlay: addPlay, redeem: redeem,
+  window.ARC = { GAMES: GAMES, VALUES: VALUES, LEVELS: LEVELS, PLAY_MIN: PLAY_MIN, freeAt: freeAt, schoolDay: schoolDay, SMALL_DAY: SMALL_DAY, here: here, smallLeft: smallLeft, gramLine: gramLine, BASE: BASE, DEMO: DEMO, teacher: teacher, lg: LG, state: state, dust: dust, collect: collect, game: game, access: access, begin: begin, rent: rent, finish: finish, hsOn: hsOn, hsTop: hsTop, hsSend: hsSend, hsJoin: hsJoin, hsNo: hsNo, hsOut: hsOut, hsName: function () { var m = hsMe(); return m ? m.n : ""; }, hsAsk: function () { return hsOn() && !!hsMe() && !state().hp; }, limit: limit, playLeft: playLeft, addPlay: addPlay, redeem: redeem,
     locked: locked, checkLock: checkLock, newCode: newCode, useCode: useCode, pull: pull, push: function (last) { pushHof(last); return push(last); }, klasse: klasse, toast: toast, onChange: function (f) { subs.push(f); },
     SHOP: SHOP, GOLD_DUST: GOLD_DUST, item: item, earned: function () { return earned(state()); }, hof: hof, saveHof: saveHof, onHof: function (f) { hofSubs.push(f); }, owns: owns, why: why, buy: buy, wear: wear, worn: worn,
     demoBonus: function (n) { if (!DEMO) return; var s = state(); s.bonus = (s.bonus || 0) + n; put(s); } };

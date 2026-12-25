@@ -4,9 +4,9 @@
    Mitmachen ist freiwillig. Abschalten pro Klasse: „Meine Academies“ → Spiele. */
 window.ACA_HS = (function () {
   "use strict";
-  var data = null, at = 0, busy = false, err = "", msg = "", scope = "k", span = "w", game = "", redraw = function () {};
+  var data = null, at = 0, busy = false, err = "", msg = "", scope = ARC.lg ? "a" : "k", span = "w", game = ARC.lg && ARC.game(location.hash.slice(1)) ? location.hash.slice(1) : "", redraw = function () {};
   var esc = function (s) { return ACA.esc(s); }, num = function (n) { return Number(n).toLocaleString("de-DE"); };
-  function klasse(k) { var K = window.ACA_KLASSEN || {}, c = Object.keys(K).find(function (x) { return x === k || x.replace(/-[a-z0-9]+$/, "") === k; }); return c ? K[c].name : k.toUpperCase(); }
+  function klasse(k) { var K = window.ACA_KLASSEN || {}, c = Object.keys(K).find(function (x) { return x === k || x.replace(/-[a-z0-9]+$/, "") === k; }); return c ? K[c].name : k === "lehrkraft" ? "Lehrkraft" : k.toUpperCase(); }
   function load(force) {
     if (busy || (!force && Date.now() - at < 45000)) return; busy = true; at = Date.now();
     ARC.hsTop().then(function (j) { data = j; err = ""; }).catch(function () { err = "Die Bestenliste lädt gerade nicht. Versuch es gleich noch einmal."; }).then(function () { busy = false; redraw(); }); }
@@ -18,13 +18,13 @@ window.ACA_HS = (function () {
     var L = list(), G = ARC.GAMES.filter(function (x) { return !x.nohs; }), hp = ARC.state().hp;
     if (!game && data) { var best = G.slice().sort(function (a, b) { return ((L[b.id] || {}).n || 0) - ((L[a.id] || {}).n || 0); })[0]; game = best.id; }
     var g = ARC.game(game) || G[0], q = L[g.id], own = q && q.me && !q.top.some(function (x) { return x.me; }) ? q.me : null, name = ARC.hsName();
-    var join = ARC.teacher ? "" : hp === 1 ? '<div class="hjoin on"><span>Du machst mit als <b>' + esc(name) + '</b>.</span><button type="button" class="sb" data-hs="out">Nicht mehr mitmachen</button></div>'
-      : '<div class="hjoin"><span><b>Möchtest du mitmachen?</b> Dann sehen alle Klassen deinen Vornamen, deine Klasse und deine Rekorde.</span><button type="button" class="sb pri" data-hs="in"' + (name ? "" : " disabled") + ">Ja, mitmachen</button></div>";
+    var join = ARC.teacher && !ARC.lg ? "" : hp === 1 ? '<div class="hjoin on"><span>Du machst mit als <b>' + esc(name) + '</b>.</span><button type="button" class="sb" data-hs="out">Nicht mehr mitmachen</button></div>'
+      : '<div class="hjoin"><span><b>Möchtest du mitmachen?</b> ' + (ARC.lg ? "Dann sehen alle Klassen deinen Namen und deine Rekorde." : "Dann sehen alle Klassen deinen Vornamen, deine Klasse und deine Rekorde.") + '</span><button type="button" class="sb pri" data-hs="in"' + (name ? "" : " disabled") + ">Ja, mitmachen</button></div>";
     var body = !data ? '<p class="hempty">' + (err ? esc(err) : "Einen Moment, die Bestenliste lädt …") + "</p>"
       : !q ? '<p class="hempty">' + (span === "w" ? "Diese Woche steht hier noch niemand. Wer holt sich Platz 1?" : "Hier steht noch niemand. Wer holt sich Platz 1?") + "</p>"
       : '<ol class="hlist">' + q.top.map(row).join("") + (own ? '<li class="gap" aria-hidden="true">···</li>' + row({ r: own.r, s: own.s, n: name, me: 1, k: scope === "a" ? ARC.klasse().replace(/-[a-z0-9]+$/, "") : "" }) : "") + "</ol>";
     return '<div class="hs">' + join + (msg ? '<p class="hmsg" role="status">' + esc(msg) + "</p>" : "") +
-      '<div class="hsegs">' + seg("Wer", scope, [["k", "Meine Klasse"], ["a", "Alle Klassen"]]) + seg("Zeitraum", span, [["w", "Diese Woche"], ["e", "Ewige Bestenliste"]]) + "</div>" +
+      '<div class="hsegs">' + (ARC.lg ? "" : seg("Wer", scope, [["k", "Meine Klasse"], ["a", "Alle Klassen"]])) + seg("Zeitraum", span, [["w", "Diese Woche"], ["e", "Ewige Bestenliste"]]) + "</div>" +
       '<div class="hgames" role="group" aria-label="Spiel">' + G.map(function (x) { return '<button type="button" data-hsg="' + x.id + '" aria-pressed="' + (x.id === g.id) + '"><img src="/academy/design/art/arcade-' + x.id + '.webp" alt="" width="46" height="46" loading="lazy" decoding="async"><span>' + esc(x.title) + "</span></button>"; }).join("") + "</div>" +
       '<div class="hboard"><h2>' + esc(g.title) + '</h2>' + body + '<p class="hfoot">' + (span === "w" ? "Die Wochenliste beginnt jeden Montag neu." : "Hier zählt der beste Rekord aller Zeiten.") + "</p></div></div>"; }
   function click(e) {

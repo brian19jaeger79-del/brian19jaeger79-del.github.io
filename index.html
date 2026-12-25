@@ -177,7 +177,7 @@ footer{position:relative;margin-top:30px;min-height:250px;height:clamp(290px,25v
 #portal .card:focus-visible{outline:2px solid var(--edge)!important;outline-offset:3px!important}
 #portal .card:focus-visible .panel{box-shadow:inset 0 0 0 2px var(--edge)}
 #results button{max-width:58%}
-@media(min-width:1041px) and (max-width:1120px){#portal #tabs button{font-size:.84rem;padding-inline:.35em;gap:.38em}}
+@media(min-width:1041px) and (max-width:1120px){#portal #tabs button{font-size:.84rem;padding-inline:.35em;gap:.38em}}@media(min-width:1041px) and (max-width:1300px){#portal #tabs .n{display:none}}
 @media(max-width:760px){.footrow{gap:7px;bottom:12px}.footrow #date{display:none}.footrow #up,.footrow #lock{font-size:.85rem;padding:11px 12px}}
 @media(max-width:540px){#jump{font-size:.8rem}#portal .find .field{gap:5px}.copy:after{display:none}}
 #tabs .n{flex:none;display:inline-flex;align-items:center;justify-content:center;min-width:1.75em;height:1.5em;padding:0 .45em;border-radius:.75em;font-size:.76em;font-weight:700;font-variant-numeric:tabular-nums;line-height:1;background:#93ceff1f;color:#cfe3ff;border:1px solid #93ceff33;text-shadow:none}
@@ -373,6 +373,19 @@ const SECTIONS = [
     { icon: "🥋", title: "Operator Dojo", info: "Abi-Operatoren trainieren · Lernkarten, AFB, Fehler finden · Gürtel-System · Oberstufe", href: "/operatoren-dojo/" },
     { icon: "🎟", title: "Exit Ticket", info: "Stundenabschluss per QR-Code · Selbsteinschätzung, Quizfrage, offene Fragen · Live-Auswertung", href: "/exit-ticket/" },
   ]},
+  /* Spiele der Lumina Station. „?lg“ = Lehrkraft spielt mit: alles offen, Rekorde zählen als „Mr. Jaeger“ (siehe LG in academy/arcade/core.js) */
+  { id: "arcade", title: "🕹️ Arcade", intro: "Alle Spiele der Lumina Station, sofort spielbar.", items: [
+    { icon: "🏆", title: "Bestenliste", info: "Rekorde aller Klassen in den Arcade-Spielen · diese Woche und ewig · Highscore, Ranking", href: "/academy/arcade/bestenliste/?lg" },
+    { icon: "☄️", title: "Kometenritt", info: "Geschicklichkeit · ein Knopf: halten zum Steigen, loslassen zum Sinken · Kristallschlucht", href: "/academy/arcade/kometenritt/?lg" },
+    { icon: "🌸", title: "Paper Garden", info: "Englische Wörter auf Papierblüten zerschneiden · Aquarellstil · ohne Ballern", href: "/academy/arcade/paper-garden/?lg" },
+    { icon: "🚀", title: "Sternenhagel", info: "Weltraum-Shooter · Extrawaffen und Bosse · Pixel-Look", href: "/academy/arcade/sternenhagel/?lg" },
+    { icon: "🛻", title: "Rover Rumpel", info: "Fahren, springen, Saltos · Asteroiden, Drohnen und Mutterschiff", href: "/academy/arcade/rover-rumpel/?lg" },
+    { icon: "🧲", title: "Traktorstrahl", info: "Schwingen von Asteroid zu Asteroid · Raketen beim Loslassen", href: "/academy/arcade/traktorstrahl/?lg" },
+    { icon: "🛸", title: "Station Schabernack", info: "Plattformspiel mit Fallen · zwölf Räume", href: "/academy/arcade/station-schabernack/?lg" },
+    { icon: "🍜", title: "Imbiss am Ende der Milchstraße", info: "Kochen, Dach verteidigen, Imbiss ausbauen", href: "/academy/arcade/imbiss/?lg" },
+    { icon: "🏎️", title: "Neon Drift", info: "Straßenrennen bei Nacht · driften und Boost · fünf Strecken, sieben Gegner", href: "/academy/arcade/neon-drift/?lg" },
+    { icon: "🐄", title: "Sternenhof", info: "Aufbauspiel · Bauernhof auf einem kleinen Planeten · bleibt gespeichert · ohne Bestenliste", href: "/academy/arcade/sternenhof/?lg" },
+  ]},
   { id: "kollegium", title: "🎄 Fürs Kollegium", intro: "Spiele und Aktionen für Kolleginnen und Kollegen.", items: [
     { icon: "🎓", title: "Lernwelten selbst gestalten", info: "Fortbildung · Montag, 18. Januar 2027 · 7./8. Stunde · Demo zum Ausprobieren, Präsentation, Handout & Vorlagen-Paket", href: "/lernwelten-fortbildung/" },
     { icon: "🍷", title: "Grand Theft Glühwein", info: "Weihnachtsfeier des Kollegiums · Logikrätsel auf Deutsch · ca. 20 Minuten", href: "/grand-theft-gluehwein/" },
@@ -429,11 +442,21 @@ const portraits = {
   "/grand-theft-doener-3/": ["Plant den nächsten Coup. Entscheidet zwischen „will“ und „going to“.", "Future|Klasse 10|45 Min.", "grand-theft-doener-3"],
   "/grand-theft-doener-4/": ["Wertet die Reisespuren aus. Wann passt das Simple Past, wann das Present Perfect?", "Past & Perfect|Klasse 10|45 Min.", "grand-theft-doener-4"],
   "/grand-theft-doener-5/": ["Reist durch die Zeit und kombiniert im Finale alle gelernten Zeitformen.", "Mixed Tenses|Klasse 10|45 Min.", "grand-theft-doener-5"],
-  "/grand-theft-doener-6/": ["Beschreibt Verdächtige und ihre Bewegungen mit Adjektiven und Adverbien.", "Adjectives & Adverbs|Kl. 10|45 Min.", "grand-theft-doener-6"]
+  "/grand-theft-doener-6/": ["Beschreibt Verdächtige und ihre Bewegungen mit Adjektiven und Adverbien.", "Adjectives & Adverbs|Kl. 10|45 Min.", "grand-theft-doener-6"],
+  "/academy/arcade/bestenliste/?lg": ["Schau nach, wer in welchem Spiel vorne liegt: diese Woche und aller Zeiten.", "Alle Klassen|Rekorde", "arcade-bestenliste"],
+  "/academy/arcade/kometenritt/?lg": ["Bring den kleinen Kometen Juno durch die Kristallschlucht: halten zum Steigen, loslassen zum Sinken.", "Geschicklichkeit|Ein Knopf", "arcade-kometenritt"],
+  "/academy/arcade/paper-garden/?lg": ["Zerschneide englische Wörter auf Papierblüten an der richtigen Stelle und lass deinen Garten wachsen.", "Englische Wörter|Ruhig", "arcade-paper-garden"],
+  "/academy/arcade/sternenhagel/?lg": ["Weich dem Kugelhagel aus, sammle Extrawaffen und zerlege die Bosse.", "Shooter|Pixel-Look", "arcade-sternenhagel"],
+  "/academy/arcade/rover-rumpel/?lg": ["Spring über Krater, dreh Saltos in der Luft und hol das Mutterschiff vom Himmel.", "Fahren & Springen|Pixel-Look", "arcade-rover-rumpel"],
+  "/academy/arcade/traktorstrahl/?lg": ["Schwing dich am Strahl von Asteroid zu Asteroid. Beim Loslassen feuern deine Raketen.", "Geschicklichkeit|Pixel-Look", "arcade-traktorstrahl"],
+  "/academy/arcade/station-schabernack/?lg": ["Zwölf Räume, zwölf Gemeinheiten: Böden verschwinden, Türen laufen weg.", "Plattformspiel|12 Räume", "arcade-station-schabernack"],
+  "/academy/arcade/imbiss/?lg": ["Koche für hungrige Aliens, verteidige das Dach und baue deinen Imbiss aus.", "Kochen & Bauen|Pixel-Look", "arcade-imbiss"],
+  "/academy/arcade/neon-drift/?lg": ["Drifte bei Nacht durch nasse Kurven, zünde den Boost und überhol sieben Gegner.", "Rennspiel|5 Strecken", "arcade-neon-drift"],
+  "/academy/arcade/sternenhof/?lg": ["Säe, ernte, füttere Weltraumtiere und baue deinen Hof aus. Er wächst auch weiter, wenn du nicht da bist.", "Aufbauspiel|Bleibt gespeichert", "arcade-sternenhof"]
 };
 
 const sectionIds=SECTIONS.map(s=>s.id);
-const symbols={sonstiges:'tools',academies:'cap',escape:'lock',grammatik:'book',englisch:'lang',kollegium:'team'};
+const symbols={sonstiges:'tools',academies:'cap',escape:'lock',grammatik:'book',englisch:'lang',arcade:'joy',kollegium:'team'};
 const byTitle=(a,b)=>a.localeCompare(b,'de',{numeric:true,sensitivity:'base'});
 let cIndex=0;
 const bereiche=SECTIONS.map(s=>[s.title.replace(/^\S+\s/,''),symbols[s.id]||'tag',s.items.map(item=>{
@@ -484,6 +507,7 @@ const paths={
  book:'M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5q-5-2-10 1v14',
  lang:'M2 5h12 M8 2v3 M12 5Q10 14 2 17 M5 9l6 6 M12 21l5-12 5 12 M14 17h6',
  team:'M11 8a4 4 0 1 1-8 0 4 4 0 0 1 8 0 M1 20v-1a6 5 0 0 1 12 0v1z M15 5a3.5 3.5 0 1 1 0 7 M16 15q6 0 6 5h-6',
+ joy:'M3 15h18v6H3z M12 15V9 M15.5 5.5a3.5 3.5 0 1 1-7 0 3.5 3.5 0 0 1 7 0 M16 18h2',
  eye:'M2 12Q12 -2 22 12 12 26 2 12Z M15 12a3 3 0 1 1-6 0 3 3 0 0 1 6 0',
  clock:'M22 12a10 10 0 1 1-20 0 10 10 0 0 1 20 0 M12 6v6l4 2',
  lens:'M18 10.5a7.5 7.5 0 1 1-15 0 7.5 7.5 0 0 1 15 0 M16 16l5.5 5.5',
@@ -639,7 +663,8 @@ const GALERIE=['academy-gi-1','academy-gi-2','academy-gi-3','academy-gi-4','acad
  'grand-theft-gluehwein','hoerverstehen','ideen-board','lab-lockdown','lernwelten-fortbildung','operatoren-dojo','qr-code','randomizer','romeo-and-juliet','schreibwerkstatt',
  'short-story-lab','simple-past-quest','slay-the-dragon','statement-wand','talk-roulette','tense-quest','timer','vokabel-duell','whats-yours-is-mine','the-vanishing-pattern',
  // eigene Bilder der Englisch-Trainer, danach Vorrat für künftige Kacheln (vorrat-…)
- 'ad-analysis','painting-analysis','art-design','chart-graph','tech-explainer','summary-trainer','listening-exam','abi-simulator','vorrat-cartoon','vorrat-debatte','vorrat-grammatik','vorrat-if-clauses','vorrat-kollegium','vorrat-lesen','vorrat-medien','vorrat-passiv','vorrat-planung','vorrat-praesentation','vorrat-schreiben','vorrat-shakespeare','vorrat-speaking','vorrat-textanalyse','vorrat-umfrage','vorrat-umwelt'];
+ 'ad-analysis','painting-analysis','art-design','chart-graph','tech-explainer','summary-trainer','listening-exam','abi-simulator','vorrat-cartoon','vorrat-debatte','vorrat-grammatik','vorrat-if-clauses','vorrat-kollegium','vorrat-lesen','vorrat-medien','vorrat-passiv','vorrat-planung','vorrat-praesentation','vorrat-schreiben','vorrat-shakespeare','vorrat-speaking','vorrat-textanalyse','vorrat-umfrage','vorrat-umwelt',
+ 'arcade-bestenliste','arcade-kometenritt','arcade-paper-garden','arcade-sternenhagel','arcade-rover-rumpel','arcade-traktorstrahl','arcade-station-schabernack','arcade-imbiss','arcade-neon-drift','arcade-sternenhof'];
 const imgUrl=key=>art[key]||'/galaxie-v2/assets/'+key+'.webp';
 const editor=$('#editor');let editHref='',editPick='';
 function openEditor(href){
