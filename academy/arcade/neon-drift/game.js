@@ -196,7 +196,7 @@
 
   var I = null; pick = 0; load(0); grid(); all.forEach(function (c) { c.v = 40; c.s += 160; }); lt = performance.now();
   I = window.ArcadeGame({ id: "neon-drift", title: "Neon Drift", smooth: true, tempo: 172, beat: beat, FX: FX, endDelay: 1600,
-    how: "Nachtrennen auf fünf Strecken gegen sieben Gegner. In Kurven <b>Drift</b> halten und hineinlenken, das füllt den Boost. Auf der Geraden <b>Boost gedrückt halten</b>.<br><b>Tastatur:</b> Pfeiltasten fahren, Leertaste Drift, X (oder Umschalttaste) Boost, C Kamera. <b>Handy und Tablet:</b> Gas gibt das Auto von allein.",
+    how: "Nachtrennen auf fünf Strecken gegen sieben Gegner. In Kurven <b>Drift</b> halten und hineinlenken, das füllt den Boost. Auf der Geraden <b>Boost gedrückt halten</b>.",
     endTitle: function () { return won >= 5 ? "Alle fünf Rennen gefahren!" : won === 1 ? "1 Rennen gefahren" : won + " Rennen gefahren"; }, endInfo: function () { return "<p>" + (wins ? wins + (wins === 1 ? " Sieg, " : " Siege, ") : "") + passed + " überholt, bester Drift " + bestDrift + " Punkte</p>"; },
     reset: function () { drop(); if (I) reset(); }, step: step, after: function (h) { if (phase === "out" || phase === "end") { drive(h); riv.forEach(function (c) { ai(c, h); }); collide(h); camera(h); } }, draw: draw, down: function () { audio(); }, up: function () {} });
   bind(); (function () { var b = D.createElement("button"); b.type = "button"; b.id = "px"; b.textContent = "Pixel: " + ["grob", "mittel", "fein"][PO.lv]; b.onclick = function () { pixel(); b.blur(); }; D.querySelector(".hud").insertBefore(b, $("snd")); })();
