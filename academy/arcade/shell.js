@@ -1,6 +1,6 @@
 /* Lerngalaxie Academy – gemeinsamer Rahmen der Arcade-Spiele: Start, Pause, Ende, Ton, Punkte, Klassen-Sperre, Spielzeit pro Tag.
    ArcadeGame({ id, title, how, reset(), step(dt), draw(ctx,w,h), down(), up(), song: [Töne], tempo })
-   Für die Pixel-Spiele (pixel.js) zusätzlich: FX {name: f(t,tone,noise)}, beat(n,zeit,schritt,tone,noise) statt song,
+   Für die Pixel-Spiele (pixel.js) zusätzlich: FX {name: f(t,tone,noise,ac,bus)}, beat(n,zeit,schritt,tone,noise) statt song,
    after(dt) läuft nach dem Rundenende weiter (Explosionen), endTitle() = eigene Überschrift, endDelay in ms,
    recName = Wort statt „Dein Rekord“ im Startfenster, endInfo() = zusätzlicher HTML-Text im Fenster am Rundenende.
    fit: true = Auflösung begrenzen und bei Ruckeln automatisch senken (für gemalte Spiele mit großen Bildern).
@@ -28,7 +28,7 @@ window.ArcadeGame = function (G) {
     g.gain.setValueAtTime(v, at); g.gain.exponentialRampToValueAtTime(.0001, at + d); s.connect(l); l.connect(g); g.connect(bus); s.start(at, Math.random() * .5); s.stop(at + d + .02); }
   var FX = { star: function (t) { tone(988, t, .12, .07, "triangle"); tone(1480, t + .06, .18, .06, "triangle"); }, swap: function (t) { tone(420, t, .12, .06, "sine", 700); }, close: function (t) { tone(784, t, .1, .08, "triangle"); tone(1175, t + .07, .2, .08, "triangle"); },
     shield: function (t) { [523, 659, 988].forEach(function (f, i) { tone(f, t + i * .07, .3, .07); }); }, bump: function (t) { tone(300, t, .35, .14, "triangle", 90); }, over: function (t) { [523, 440, 349, 262].forEach(function (f, i) { tone(f, t + i * .13, .35, .09, "triangle"); }); } };
-  function fx(n) { if (ac && on) ((G.FX || {})[n] || FX[n])(ac.currentTime, tone, noise); }
+  function fx(n) { if (ac && on) ((G.FX || {})[n] || FX[n])(ac.currentTime, tone, noise, ac, bus); }
   function music() { if (!ac || mode !== "play") return; var st = 60 / G.tempo / 2; if (nextT < ac.currentTime) nextT = ac.currentTime + .05;
     while (nextT < ac.currentTime + .25) { if (G.beat) { G.beat(ni, nextT, st, tone, noise); nextT += st; ni++; continue; } var n = G.song[ni % G.song.length]; if (n) tone(n, nextT, st * 1.9, .028, "triangle"); if (ni % 8 === 0) tone((G.bass || [131])[(ni / 8 | 0) % (G.bass || [131]).length], nextT, st * 6, .05); nextT += st; ni++; } }
   function sndLabel() { $("snd").textContent = on ? "🔊" : "🔇"; $("snd").setAttribute("aria-label", on ? "Ton ausschalten" : "Ton einschalten"); }
