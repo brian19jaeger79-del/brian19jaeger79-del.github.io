@@ -838,7 +838,7 @@ function acaCfgSet_(b) {
    Die Lehrkraft spielt unter der Klasse „lehrkraft“ mit; die Webseite setzt sie in jede Klassenliste ein (hsMix in academy/arcade/core.js).
    Aktionen: hsSave, hsTop, hsOut (Lernende) · hsAll, hsDel (nur Lehrkraft-Geräte). */
 var HS_TOP = 10, HS_MAX_ROWS = 2000, HS_CAP = 5000000;
-var HS_CAPS = { "kometenritt": 100000, "station-schabernack": 50000, "traktorstrahl": 500000, "imbiss": 500000, "paper-garden": 1000000, "rover-rumpel": 1000000 };  /* höher geht im Spiel nicht: wird abgewiesen */
+var HS_CAPS = { "kometenritt": 100000, "station-schabernack": 50000, "traktorstrahl": 500000, "imbiss": 500000, "paper-garden": 1000000 };  /* höher geht im Spiel nicht: wird abgewiesen */
 function hsSheet_() { var ss = book_(), s = ss.getSheetByName("bestenliste"); if (!s) { s = ss.insertSheet("bestenliste"); s.appendRow(["klasse", "person", "name", "data", "time"]); } return s; }
 function hsWeek_() { var d = new Date(); return Math.floor((Math.floor((d.getTime() - d.getTimezoneOffset() * 60000) / 86400000) + 3) / 7); }  /* wechselt montags */
 function hsNorm_(n) { n = clean_(n, 40).toLowerCase().trim(); return n.normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]/g, "") || n; }

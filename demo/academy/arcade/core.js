@@ -45,14 +45,13 @@
     { id: "kometenritt", icon: "☄️", title: "Kometenritt", info: "Halte gedrückt und steig auf, lass los und sink. Bring den kleinen Kometen Juno durch die Kristallschlucht.", rent: 5, ready: true },
     { id: "paper-garden", icon: "🌸", title: "Paper Garden", info: "Zerschneide englische Wörter auf Papierblüten mit einem Lichtstrich, genau an der richtigen Stelle. Jeder gute Schnitt lässt deinen Garten wachsen.", rent: 5, ready: true },
     { id: "sternenhagel", icon: "🚀", title: "Sternenhagel", info: "Weltraum-Shooter wie am Spielautomaten: Weich dem Kugelhagel aus, sammle Extrawaffen und zerlege die Bosse.", rent: 8, ready: true },
-    { id: "rover-rumpel", icon: "🛻", title: "Rover Rumpel", info: "Spring über Krater und Stacheln, dreh Saltos in der Luft und schieß Asteroiden, Drohnen und das Mutterschiff ab.", rent: 8, ready: true },
     { id: "traktorstrahl", icon: "🧲", title: "Traktorstrahl", info: "Schwing dich am Strahl von Asteroid zu Asteroid. Beim Loslassen feuern deine Raketen auf Minen und Drohnen.", rent: 6, ready: true },
     { id: "station-schabernack", icon: "🛸", title: "Station Schabernack", info: "Zwölf Räume, zwölf Gemeinheiten: Böden verschwinden, Türen laufen weg. Schaffst du es bis zum Bordcomputer?", rent: 8, ready: true },
     { id: "imbiss", icon: "🍜", title: "Imbiss am Ende der Milchstraße", info: "Koche für hungrige Aliens, verteidige das Dach gegen Asteroiden und baue deinen Imbiss aus.", rent: 10, ready: true },
     { id: "neon-drift", icon: "🏎️", title: "Neon Drift", info: "Straßenrennen bei Nacht: Drifte durch nasse Kurven, zünde den Boost und überhol sieben Gegner. Fünf Strecken von der Nachtstadt bis zur Bergstraße.", rent: 8, ready: true },
     { id: "sternenhof", icon: "🐄", title: "Sternenhof", info: "Dein eigener Bauernhof auf einem kleinen Planeten: säen, ernten, Weltraumtiere füttern und den Hof ausbauen. Er bleibt gespeichert und wächst auch weiter, wenn du nicht da bist.", rent: 5, ready: true, nohs: true },
   ];
-  /* Shop: Kürzel vor dem Punkt = Art (o Outfit, w Welt, s Raumschiff, t Titel). Kürzel nie ändern, sie stehen in den Spielständen. */
+  /* Shop: Kürzel vor dem Punkt = Art (o Outfit, w Welt, s Raumschiff, t Titel). Kürzel nie ändern, sie stehen in den Spielständen. Das r ist verbraucht (früheres Spiel, Käufe stehen noch in alten Ständen) und wird nicht neu vergeben. */
   var GOLD_DUST = 300;
   var SHOP = [
     ["o.streifen", "Hotdog-Matrose", 35], ["o.tarn", "Expedition", 35], ["o.silber", "Silber", 35], ["o.hase", "Hase", 40], ["o.leopard", "Leopard", 40], ["o.fussball", "Anpfiff", 40],
@@ -61,9 +60,8 @@
     ["w.herbst", "Herbstwelt", 70], ["w.strand", "Strandplanet", 70], ["w.mondnacht", "Mondnacht", 75], ["w.kirsch", "Kirschblüten", 75], ["w.winter", "Winterdorf", 80], ["w.zucker", "Süßigkeitenwelt", 80],
     ["w.eisringe", "Eisringe", 85], ["w.dschungel", "Dschungelplanet", 85], ["w.neonstadt", "Neonstadt", 95], ["w.glut", "Glutwelt", 95], ["w.unterwasser", "Unterwasserwelt", 100], ["w.riss", "Weltenriss", 100], ["w.loch", "Schwarzes Loch", 100 /* , 0, 1 = kommt bald */], ["w.schlacht", "Sternenschlacht", 150],
     ["s.pfeil", "Roter Pfeil", 6], ["s.biene", "Brummer", 8], ["s.ufo", "Untertasse", 10], ["s.hai", "Sternenhai", 10], ["s.rakete", "Retro-Rakete", 12], ["s.pizza", "Pizzablitz", 15], ["s.gold", "Goldener Falke", 50, 1],
-    /* Modelle für die Spiele: k Kometen, r Rover, m Gleiter, b Avatare, i Imbiss, l Lichtspuren (Paper Garden), c Autos (Neon Drift, neon-drift/autos.js) – gezeichnet in modelle.js bzw. kometenritt/art */
+    /* Modelle für die Spiele: k Kometen, m Gleiter, b Avatare, i Imbiss, l Lichtspuren (Paper Garden), c Autos (Neon Drift, neon-drift/autos.js) – gezeichnet in modelle.js bzw. kometenritt/art */
     ["k.rubin", "Rubin", 6], ["k.rosen", "Rosenquarz", 6], ["k.amethyst", "Amethyst", 8], ["k.smaragd", "Smaragd", 8], ["k.nacht", "Nachtkomet", 10], ["k.gold", "Goldstück", 15],
-    ["r.taxi", "Mondtaxi", 6], ["r.kaefer", "Krabbelkäfer", 6], ["r.eis", "Eiswagen", 8], ["r.gurke", "Gurkenmobil", 10], ["r.feuerwehr", "Feuerwehr", 10], ["r.flitzer", "Roter Flitzer", 15],
     ["m.papier", "Papierflieger", 5], ["m.banane", "Fliegende Banane", 6], ["m.libelle", "Libelle", 8], ["m.wal", "Weltraumwal", 8], ["m.komet", "Feuerkugel", 10], ["m.drache", "Minidrache", 15],
     ["b.kuerbis", "Kürbiskopf", 6], ["b.pinguin", "Pinguin", 6], ["b.katze", "Bordkatze", 8], ["b.astro", "Astronaut", 8], ["b.ninja", "Ninja", 10], ["b.pirat", "Pirat", 10],
     ["i.ozean", "Ozeanbude", 5], ["i.minze", "Minzbude", 5], ["i.watte", "Zuckerwatte", 6], ["i.lava", "Lavagrill", 6], ["i.regenbogen", "Regenbogenbude", 10],

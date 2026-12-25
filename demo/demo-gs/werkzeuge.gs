@@ -399,11 +399,11 @@ function acaCfgSet_(b) {
    Aus für eine Klasse: Einstellung „ar-<Klasse>“ enthält "best:0". Dann wird nichts gespeichert und die Klasse erscheint auch nicht bei „Alle Klassen“.
    Aktionen: hsSave, hsTop, hsOut (Lernende) · hsAll, hsDel (nur Lehrkraft-Geräte). */
 var HS_TOP = 10, HS_MAX_ROWS = 2000, HS_CAP = 5000000;
-var HS_CAPS = { "kometenritt": 100000, "station-schabernack": 50000, "traktorstrahl": 500000, "imbiss": 500000, "paper-garden": 1000000, "rover-rumpel": 1000000 };  /* höher geht im Spiel nicht: wird abgewiesen */
+var HS_CAPS = { "kometenritt": 100000, "station-schabernack": 50000, "traktorstrahl": 500000, "imbiss": 500000, "paper-garden": 1000000 };  /* höher geht im Spiel nicht: wird abgewiesen */
 function hsSheet_() { var ss = book_(), s = ss.getSheetByName("bestenliste"); if (!s) { s = ss.insertSheet("bestenliste"); s.appendRow(["klasse", "person", "name", "data", "time"]); hsDemo_(s); } return s; }
 /* NUR DEMO: erfundene Beispiel-Einträge */
 function hsDemo_(s) {
-  var G = { "kometenritt": 620, "paper-garden": 2900, "sternenhagel": 9800, "rover-rumpel": 4100, "traktorstrahl": 1700, "station-schabernack": 1450, "imbiss": 1150, "neon-drift": 6400 }, wk = hsWeek_();
+  var G = { "kometenritt": 620, "paper-garden": 2900, "sternenhagel": 9800, "traktorstrahl": 1700, "station-schabernack": 1450, "imbiss": 1150, "neon-drift": 6400 }, wk = hsWeek_();
   [["11a-demo", "Mila"], ["11a-demo", "Jonas"], ["11a-demo", "Emre"], ["11a-demo", "Sophie"], ["11a-demo", "Ben"], ["11a-demo", "Lina"], ["13b-demo", "Noah"], ["13b-demo", "Clara"], ["13b-demo", "Yusuf"], ["13b-demo", "Paula"], ["13b-demo", "Finn"], ["13b-demo", "Hanna"], ["13b-demo", "Luis"]].forEach(function (x, i) {
     var a = {}, w = {}; Object.keys(G).forEach(function (g, j) { var q = (i * 7 + j * 5) % 13; if (q > 10) return; a[g] = Math.round(G[g] * (.35 + q * .085)); if ((i + j) % 3) w[g] = Math.round(a[g] * (.7 + (i * j % 4) * .1)); });
     s.appendRow([x[0], hsNorm_(x[1]), x[1], JSON.stringify({ a: a, w: wk, s: w, i: ["demo"] }), new Date()]); });
