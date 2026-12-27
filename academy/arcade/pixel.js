@@ -2,6 +2,8 @@
    PX.game({ id, title, how, chips, tempo, tune, min:[b,h], buttons:[…], reset(), step(dt), draw(c,w,h,mode), tap(x,y), key(name) })
    Gezeichnet wird auf eine kleine Leinwand (kurze Seite rund 240 Pixel), die ganzzahlig vergrößert wird.
    step läuft immer mit 1/120 s. PX.on.<taste> = gedrückt (left, right, up, fire – Tastatur und Touch-Tasten gleich).
+   stack: true = kleine Tasten übereinander am rechten Rand; nur die sichtbare Taste reagiert, jeder andere Finger steuert über steer(dx,dy) (siehe Sternenhagel).
+     Je Taste dazu: d = Farbe der Unterkante, ok() = gerade benutzbar (sonst grau).
    Optional je Spiel: glow: true = weiche Lichtebene über den Pixeln (P.light = Zeichenfläche dafür, dazu überstrahlen helle Pixel),
    gpu: Objekt mit open/show/hide/ok (siehe sternenhagel/boden.js) setzt das Bild auf der Grafikkarte zusammen, Lichtflecke kommen dann als Liste in P.glows,
    keys {Tastencode: name}, icons {name: Pixelbild} und fx {name: f(t,tone,noise)} ergänzen die eingebauten. */
@@ -97,23 +99,34 @@ window.PX = (function () {
     if (d === "k") { o(150, at, .1, .1, "sine", 42); } else if (d === "s") noise(at, .11, .05, 5200, 900); else if (d === "h") noise(at, .03, .022, 9000); }; }
 
   /* ---------- Eingabe ---------- */
-  var on = P.on = {}, touch = false, ptr = {}, btn = [], G; try { touch = matchMedia("(pointer:coarse)").matches; } catch (e) {} P.isTouch = function () { return touch; };
+  var on = P.on = {}, touch = false, ptr = {}, pos = {}, btn = [], G; try { touch = matchMedia("(pointer:coarse)").matches; } catch (e) {} P.isTouch = function () { return touch; };
   var KEYS = { ArrowLeft: "left", KeyA: "left", ArrowRight: "right", KeyD: "right", ArrowUp: "up", KeyW: "up", ArrowDown: "down", KeyS: "down", Space: "fire", KeyX: "fire", KeyF: "fire", ShiftLeft: "fire" };
   var ICON = { left: "\n...7\n..77\n.777\n7777\n.777\n..77\n...7\n", right: "\n7...\n77..\n777.\n7777\n777.\n77..\n7...\n", up: "\n...7...\n..777..\n.77777.\n7777777\n..777..\n..777..\n", fire: "\n...a...\na..a..a\n.a.7.a.\n..777..\naa777aa\n..777..\n.a.7.a.\na..a..a\n...a...\n", swap: "\n.....7...\n.....77..\n77777777.\n.....77..\n.....7...\n...a.....\n..aa.....\n.aaaaaaaa\n..aa.....\n...a.....\n" }; Object.keys(ICON).forEach(function (k) { ICON[k] = P.spr(ICON[k]); });
   function press(n) { if (on[n]) return; on[n] = true; if (inst && inst.mode === "play" && G.key) G.key(n); }
-  function layout() { var u = V.r / V.s, R = Math.round(P.clamp(37 * u, 9, 34)), m = Math.round(20 * u) + R, y = V.h - m - Math.round(6 * u); btn = !touch ? [] : (G.buttons || []).map(function (b, i, a) { var l = b.side === "l", k = a.slice(0, i).filter(function (z) { return z.side === b.side; }).length; return { n: b.n, ic: ICON[b.ic || b.n], r: R, x: l ? m + k * (R * 2 + Math.round(12 * u)) : V.w - m - k * (R * 2 + Math.round(12 * u)), y: y - (l ? 0 : k * Math.round(R * .7)), c: b.c || "#29adff" }; }); }
+  /* Tasten übereinander am rechten Rand (stack); quer etwas tiefer, neben Kamera-Aussparungen bleibt Platz */
+  function inset() { var e = D.createElement("div"), v; e.style.cssText = "position:fixed;visibility:hidden;padding-right:env(safe-area-inset-right,0px)"; D.body.appendChild(e); v = parseFloat(getComputedStyle(e).paddingRight) || 0; e.remove(); return v; }
+  function column(u) { var L = G.buttons || [], R = Math.round(P.clamp((Math.min(innerWidth, innerHeight) >= 600 ? 28 : 23) * u, 9, 28)), st = R * 2 + 1 + Math.round(16 * u), x = V.w - R - 1 - Math.round((inset() + 8) * u), y = Math.round(V.h * (V.w > V.h ? .76 : .6) + st * (L.length - 1) / 2);
+    return L.map(function (b, i) { return { n: b.n, ic: ICON[b.ic || b.n], r: R, x: x, y: y - i * st, c: b.c || "#29adff", d: b.d || "#065ab5", ok: b.ok }; }); }
+  function on1(p, tol) { tol *= V.r / V.s; return btn.filter(function (b) { return Math.abs(b.x - p[0]) <= b.r + tol && Math.abs(b.y - p[1]) <= b.r + tol; })[0]; }
+  function free(n) { if (n && !Object.keys(ptr).some(function (k) { return ptr[k] === n; })) { on[n] = false; if (G.keyUp && inst.mode === "play") G.keyUp(n); } }
+  /* Finger auf einer Taste drückt nur sie; rutscht er herunter, steuert er sofort. Alle anderen Finger steuern immer, auch wenn ihr Aufsetzen verpasst wurde (z. B. in der Pause). */
+  function down1(e) { var p = where(e), b = on1(p, 3); if (b) { ptr[e.pointerId] = b.n; delete pos[e.pointerId]; on[b.n] = false; press(b.n); return null; } ptr[e.pointerId] = ""; pos[e.pointerId] = p; return p; }
+  function move1(e, cv) { if (e.pointerType === "mouse" || inst.mode !== "play") return; var i = e.pointerId, p = where(e), w = ptr[i], q = pos[i];
+    if (w == null) { if (e.target !== cv || !e.buttons) return; ptr[i] = ""; } else if (w) { if (on1(p, 9)) return; ptr[i] = ""; free(w); q = null; }
+    if (q && G.steer) G.steer(p[0] - q[0], p[1] - q[1]); pos[i] = p; }
+  function layout() { var u = V.r / V.s; if (G.stack) { btn = touch ? column(u) : []; return; } var R = Math.round(P.clamp(37 * u, 9, 34)), m = Math.round(20 * u) + R, y = V.h - m - Math.round(6 * u); btn = !touch ? [] : (G.buttons || []).map(function (b, i, a) { var l = b.side === "l", k = a.slice(0, i).filter(function (z) { return z.side === b.side; }).length; return { n: b.n, ic: ICON[b.ic || b.n], r: R, x: l ? m + k * (R * 2 + Math.round(12 * u)) : V.w - m - k * (R * 2 + Math.round(12 * u)), y: y - (l ? 0 : k * Math.round(R * .7)), c: b.c || "#29adff" }; }); }
   function where(e) { return [e.clientX * V.r / V.s, e.clientY * V.r / V.s]; }
-  function hold(e, first) { if (!first && G.noSlide && ptr[e.pointerId] === "") return null; /* Finger steuert schon das Schiff: Tasten nicht im Vorbeiziehen auslösen */ var p = where(e), was = ptr[e.pointerId], hit = null, bd = 1e9; btn.forEach(function (b) { var d = Math.hypot(b.x - p[0], b.y - p[1]); if (d < b.r * 1.55 && d < bd) { bd = d; hit = b; } }); var n = hit ? hit.n : "";
+  function hold(e, first) { var p = where(e), was = ptr[e.pointerId], hit = null, bd = 1e9; btn.forEach(function (b) { var d = Math.hypot(b.x - p[0], b.y - p[1]); if (d < b.r * 1.55 && d < bd) { bd = d; hit = b; } }); var n = hit ? hit.n : "";
     ptr[e.pointerId] = n; if (was && was !== n) { if (!Object.keys(ptr).some(function (k) { return ptr[k] === was; })) on[was] = false; } if (n && (first || was !== n)) { if (first) on[n] = false; press(n); } return first && !hit ? p : null; }
   function bind(cv) {
-    cv.addEventListener("pointerdown", function (e) { if (e.pointerType !== "mouse" && !touch) { touch = true; layout(); } if (inst.mode !== "play") return; var p = hold(e, true); if (p) { if (G.tapKey) { ptr[e.pointerId] = G.tapKey; press(G.tapKey); } if (G.tap) G.tap(p[0], p[1], e.pointerId, e.pointerType, e.button); } });
-    addEventListener("pointermove", function (e) { if (e.pointerId in ptr && !G.tapKey) hold(e, false); if (G.hover) { var p = where(e); G.hover(p[0], p[1], e.pointerId, e.pointerType); } });
-    ["pointerup", "pointercancel"].forEach(function (n) { addEventListener(n, function (e) { var w = ptr[e.pointerId]; delete ptr[e.pointerId]; if (w && !Object.keys(ptr).some(function (k) { return ptr[k] === w; })) { on[w] = false; if (G.keyUp && inst.mode === "play") G.keyUp(w); } }); });
+    cv.addEventListener("pointerdown", function (e) { if (e.pointerType !== "mouse" && !touch) { touch = true; layout(); } if (inst.mode !== "play") return; var p = G.stack ? down1(e) : hold(e, true); if (p) { if (G.tapKey) { ptr[e.pointerId] = G.tapKey; press(G.tapKey); } if (G.tap) G.tap(p[0], p[1], e.pointerId, e.pointerType, e.button); } });
+    addEventListener("pointermove", function (e) { if (G.stack) move1(e, cv); else if (e.pointerId in ptr && !G.tapKey) hold(e, false); if (G.hover) { var p = where(e); G.hover(p[0], p[1], e.pointerId, e.pointerType); } });
+    ["pointerup", "pointercancel"].forEach(function (n) { addEventListener(n, function (e) { var w = ptr[e.pointerId]; delete ptr[e.pointerId]; delete pos[e.pointerId]; if (w && !Object.keys(ptr).some(function (k) { return ptr[k] === w; })) { on[w] = false; if (G.keyUp && inst.mode === "play") G.keyUp(w); } }); });
     addEventListener("keydown", function (e) { var k = (G.keys || KEYS)[e.code] || KEYS[e.code]; if (inst.mode !== "play") return; if (k) { e.preventDefault(); if (!e.repeat) press(G.allKeys || k); } else if (G.char && !e.repeat) G.char(e.key); });
     addEventListener("keyup", function (e) { var k = (G.keys || KEYS)[e.code] || KEYS[e.code]; if (k) { k = G.allKeys || k; on[k] = false; if (G.keyUp && inst.mode === "play") G.keyUp(k); } });
     addEventListener("blur", drop);
   }
-  function drop() { Object.keys(on).forEach(function (k) { on[k] = false; }); ptr = {}; }
+  function drop() { Object.keys(on).forEach(function (k) { on[k] = false; }); ptr = {}; pos = {}; }
 
   /* ---------- Spiel starten ---------- */
   P.game = function (cfg) { G = cfg; Object.keys(cfg.icons || {}).forEach(function (n) { ICON[n] = P.spr(cfg.icons[n]); }); var li = mk(8, 8), bl = mk(8, 8), lx = P.light = cfg.glow ? li.getContext("2d") : null, bx = bl.getContext("2d"), buf = mk(8, 8), b = buf.getContext("2d"), acc = 0, gpu = null, key = "", min = cfg.min || [220, 220], css = D.createElement("div"); css.className = "crt"; D.body.appendChild(css);
@@ -127,7 +140,10 @@ window.PX = (function () {
         x.setTransform(1, 0, 0, 1, 0, 0); x.imageSmoothingEnabled = false; if (sx || sy) x.drawImage(buf, 0, 0, V.w * V.s, V.h * V.s); x.drawImage(buf, sx * V.s, sy * V.s, V.w * V.s, V.h * V.s);
         if (lx) { /* helle Stellen herauslösen (mit sich selbst malnehmen), weich vergrößern und aufaddieren */ bx.globalCompositeOperation = "copy"; bx.globalAlpha = 1; bx.imageSmoothingEnabled = true; bx.drawImage(buf, 0, 0, bl.width, bl.height); bx.globalCompositeOperation = "multiply"; bx.drawImage(bl, 0, 0); bx.drawImage(bl, 0, 0); x.globalCompositeOperation = "lighter"; x.imageSmoothingEnabled = true; x.globalAlpha = .5; x.drawImage(bl, 0, 0, V.w * V.s, V.h * V.s); x.globalAlpha = 1; x.drawImage(li, sx * V.s, sy * V.s, V.w * V.s, V.h * V.s); x.globalCompositeOperation = "source-over"; } } });
     function drop0(m) { if (Object.keys(ptr).length || Object.keys(on).some(function (k) { return on[k]; })) drop(); }
-    function btns(c) { btn.forEach(function (q) { var d = on[q.n]; c.globalAlpha = d ? .85 : .5; P.disc(c, q.x, q.y + 1, q.r, "#0b0b1e"); P.disc(c, q.x, q.y + (d ? 1 : 0), q.r - 1, q.c); P.disc(c, q.x, q.y + (d ? 1 : 0), q.r - 3, d ? q.c : "#1d2b53"); c.globalAlpha = 1; P.put(c, q.ic, q.x, q.y + (d ? 1 : 0), { z: q.r > 15 ? 2 : 1 }); }); }
+    function box(c, x, y, w, h, f) { c.fillStyle = f; c.fillRect(x + 2, y, w - 4, h); c.fillRect(x + 1, y + 1, w - 2, h - 2); c.fillRect(x, y + 2, w, h - 4); }
+    /* Tastenkappe mit Unterkante; gedrückt sinkt sie ein, grau = gerade nichts da */
+    function caps(c) { btn.forEach(function (q) { var d = on[q.n], g = q.ok && !q.ok(), S = q.r * 2 + 1, l = Math.max(2, Math.round(q.r / 5)), x = q.x - q.r, y = q.y - q.r, h = S - 2 - l, fy = y + 1 + (d ? l : 0); c.globalAlpha = g ? .6 : .94; box(c, x, y, S, S, "#0b0b1e"); box(c, x + 1, y + 3, S - 2, S - 4, g ? "#2b2a6b" : q.d); box(c, x + 1, fy, S - 2, h, g ? "#5a5f86" : q.c); c.fillStyle = g ? "#8a90ab" : "#ffffffb0"; c.fillRect(x + 4, fy + 1, S - 8, 1); P.put(c, q.ic, q.x, fy + h / 2, { z: q.r >= 13 ? 2 : 1 }); c.globalAlpha = 1; }); }
+    function btns(c) { if (G.stack) return caps(c); btn.forEach(function (q) { var d = on[q.n]; c.globalAlpha = d ? .85 : .5; P.disc(c, q.x, q.y + 1, q.r, "#0b0b1e"); P.disc(c, q.x, q.y + (d ? 1 : 0), q.r - 1, q.c); P.disc(c, q.x, q.y + (d ? 1 : 0), q.r - 3, d ? q.c : "#1d2b53"); c.globalAlpha = 1; P.put(c, q.ic, q.x, q.y + (d ? 1 : 0), { z: q.r > 15 ? 2 : 1 }); }); }
     if (cfg.gpu && cfg.gpu.open(D.getElementById("cv"))) { gpu = cfg.gpu; P.glows = { n: 0, d: new Float32Array(600 * 7), edge: 0 }; }
     bind(D.getElementById("cv")); P.inst = inst; if (D.fonts) D.fonts.load("8px PS2P"); return inst; };
   P.add = function (n) { inst.add(n); }; P.over = function () { inst.over(); }; P.time = function () { return T; };

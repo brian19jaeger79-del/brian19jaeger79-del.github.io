@@ -70,7 +70,6 @@ window.EF = (function () {
     /* Blitz: Entladung mit Schnalzer, unregelmäßigem Prasseln und tiefem Netzbrummen */
     bli: [6, function (j) { var next = 0, amp = 0; return gun(.36, 2700, 1.3, function (t, z) { if (t >= next) { next = t + .0016 + Math.random() * Math.random() * .017; amp = Math.random() < .4 ? 0 : .3 + Math.random() * 1.1; } z.e += (amp - z.e) * .035; z.p += (186 + j * 7) * (1 + .05 * Math.sin(t * 90)) / RATE; var hum = Math.tanh(saw(z.p) * 3) * .6 + sin(z.p * .5) * .3; return (bp(z, "k", z.w, 1250 + j * 120, .6) * 1.25 + lp(z, "a", z.w, 1100) * 1.1 + hum * .6) * z.e * E1(t, 6.5) * 1.5 + hum * E1(t, 9) * .5 + z.w * E1(t, 260) * .4 + sin(z.q += (88 + 210 * E1(t, 40)) / RATE) * E1(t, 26) * .6; }, 80); }],
     /* Sägen: Abwurf und schweres Sirren wie eine Kreissäge */
-    sae: [3, function (j) { return gun(.46, 4400, 2.0, function (t, z) { var u = .5 + .5 * Math.sin(t * 6.283 * (31 + 20 * t + j * 2)); z.p += (118 + j * 7 + 70 * Math.min(1, t * 6)) / RATE; return (saw(z.p) * .5 + bp(z, "k", z.w, 1500 + 700 * u, .4) * 1.1) * (.25 + .75 * u) * E1(t, 5.2) * Math.min(1, t * 40) + sin(z.q += (60 + 160 * E1(t, 35)) / RATE) * E1(t, 18) * 1.0; }); }],
     /* Welle: breiter, tiefer Schub */
     wel: [3, function (j) { return gun(.48, 3800, 1.7, function (t, z) { var f = 66 + j * 4 + 190 * E1(t, 11); z.p += f / RATE; z.q += f * 2.01 / RATE; return (sin(z.p) * .75 + .55 * saw(z.q) * E1(t, 8)) * E1(t, 7) + bp(z, "k", z.w, 380 + 1700 * Math.sin(Math.min(1, t * 3.4) * 3.14), .32) * E1(t, 6) * .7; }); }],
     /* Rakete: Zündschlag, dann fauchender Schub */
@@ -101,7 +100,6 @@ window.EF = (function () {
     laser: function (t, o, n, ac, bus) { shotFx(ac, bus, t, "las", .15 + E.lvl * .009, 1.08 - E.lvl * .03, .07); },
     plasma: function (t, o, n, ac, bus) { shotFx(ac, bus, t, "pla", .30, 1.06 - E.lvl * .025, .1); },
     blitz: function (t, o, n, ac, bus) { shotFx(ac, bus, t, "bli", .15, 1.03, .06); },
-    saegen: function (t, o, n, ac, bus) { shotFx(ac, bus, t, "sae", .24, 1.04, .1); },
     welle: function (t, o, n, ac, bus) { shotFx(ac, bus, t, "wel", .19, 1.05, .08); },
     rakete: function (t, o, n, ac, bus) { shotFx(ac, bus, t, "rak", .27, 1.02, .1); },
     waffe: function (t, o, n, ac, bus) { play(ac, bus, "wex", .34, 0, 1); },
