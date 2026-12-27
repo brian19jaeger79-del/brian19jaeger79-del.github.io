@@ -51,7 +51,7 @@
     { id: "neon-drift", icon: "🏎️", title: "Neon Drift", info: "Straßenrennen bei Nacht: Drifte durch nasse Kurven, zünde den Boost und überhol sieben Gegner. Fünf Strecken von der Nachtstadt bis zur Bergstraße.", rent: 8, ready: true },
     { id: "sternenhof", icon: "🐄", title: "Sternenhof", info: "Dein eigener Bauernhof auf einem kleinen Planeten: säen, ernten, Weltraumtiere füttern und den Hof ausbauen. Er bleibt gespeichert und wächst auch weiter, wenn du nicht da bist.", rent: 5, ready: true, nohs: true },
   ];
-  /* Shop: Kürzel vor dem Punkt = Art (o Outfit, w Welt, s Raumschiff, t Titel). Kürzel nie ändern, sie stehen in den Spielständen. r und m sind verbraucht (frühere Spiele, Käufe stehen noch in alten Ständen und kosten nichts mehr) und werden nicht neu vergeben. */
+  /* Shop: Kürzel vor dem Punkt = Art (o Outfit, w Welt, s Raumschiff). Kürzel nie ändern, sie stehen in den Spielständen. r, m und t sind verbraucht (frühere Spiele und die früheren Titel, Käufe stehen noch in alten Ständen und kosten nichts mehr) und werden nicht neu vergeben. */
   var GOLD_DUST = 300;
   var SHOP = [
     ["o.streifen", "Hotdog-Matrose", 35], ["o.tarn", "Expedition", 35], ["o.silber", "Silber", 35], ["o.hase", "Hase", 40], ["o.leopard", "Leopard", 40], ["o.fussball", "Anpfiff", 40],
@@ -66,9 +66,7 @@
     ["b.kuerbis", "Kürbiskopf", 6], ["b.pinguin", "Pinguin", 6], ["b.katze", "Bordkatze", 8], ["b.astro", "Astronaut", 8], ["b.ninja", "Ninja", 10], ["b.pirat", "Pirat", 10],
     ["i.ozean", "Ozeanbude", 5], ["i.minze", "Minzbude", 5], ["i.watte", "Zuckerwatte", 6], ["i.lava", "Lavagrill", 6], ["i.regenbogen", "Regenbogenbude", 10],
     ["l.rosen", "Rosenlicht", 5], ["l.mond", "Mondlicht", 5], ["l.farn", "Waldlicht", 6], ["l.glut", "Abendglut", 8], ["l.nacht", "Sternennacht", 10],
-    ["c.sonne", "Sonnenkeil", 6], ["c.kugel", "Knutschkugel", 6], ["c.bus", "Strandbus", 8], ["c.wueste", "Wüstenfuchs", 8], ["c.rallye", "Rallye-Turbo", 8], ["c.kombi", "Street-Kombi", 8], ["c.nacht", "Nachtfalke", 10], ["c.blaulicht", "Blaulicht", 10], ["c.klassik", "Muscle-Coupé", 10], ["c.keil", "Flach-Sportler", 12], ["c.schwebe", "Schwebeflitzer", 15],
-    ["t.mond", "Mondsüchtig", 10], ["t.komet", "Komet auf Kurs", 10], ["t.atmo", "Außer Atmosphäre", 10], ["t.schwerelos", "Team Schwerelos", 10], ["t.snack", "Snack-Kommando", 10], ["t.wlan", "Sucht WLAN im All", 10],
-    ["t.montag", "Montags im Schwarzen Loch", 10], ["t.vulkan", "Vokabel-Vulkan", 10], ["t.grammatik", "Grammatik-Rakete", 10], ["t.profi", "Past-Perfect-Profi", 10], ["t.turbo", "Turbo mit Schlafmodus", 10], ["t.galaktisch", "Galaktisch gut", 10], ["t.legende", "Legende der Galaxie", 150, 1]
+    ["c.sonne", "Sonnenkeil", 6], ["c.kugel", "Knutschkugel", 6], ["c.bus", "Strandbus", 8], ["c.wueste", "Wüstenfuchs", 8], ["c.rallye", "Rallye-Turbo", 8], ["c.kombi", "Street-Kombi", 8], ["c.nacht", "Nachtfalke", 10], ["c.blaulicht", "Blaulicht", 10], ["c.klassik", "Muscle-Coupé", 10], ["c.keil", "Flach-Sportler", 12], ["c.schwebe", "Schwebeflitzer", 15]
   ].map(function (a) { return { id: a[0], kind: a[0].charAt(0), key: a[0].slice(2), title: a[1], cost: a[2], gold: !!a[3], soon: !!a[4] }; });
   var WORDS = ["KOMET", "MOND", "MARS", "VENUS", "SATURN", "ORBIT", "NOVA", "STERN", "ROVER", "RAKETE", "NEBEL", "KRATER", "SONNE", "PLUTO", "TITAN", "ATLAS", "LUNA", "ASTRO", "GALAXIE", "METEOR", "PULSAR", "QUASAR", "APOLLO", "POLAR", "ZENIT", "KOSMOS", "SONDE", "MODUL", "FUNKE", "AURORA"];
 

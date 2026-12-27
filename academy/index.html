@@ -6,7 +6,7 @@
 <title>Mr. Jaeger's Lerngalaxie Academy · für Lernende</title>
 <meta name="description" content="Escape Rooms, Grammatik-Training, Abi-Training und Wortschatz – zum selbstständigen Üben.">
 <link rel="preload" href="/academy/design/art/sky.webp" as="image">
-<link rel="stylesheet" href="/academy/design/start.css?v=18">
+<link rel="stylesheet" href="/academy/design/start.css?v=19">
 <script src="/academy/design/look.js?v=6"></script>
 <script src="/academy/design/motion.js?v=6" defer></script>
 </head>
@@ -103,13 +103,13 @@
 <script src="/academy/arbeitsblaetter.js?v=2"></script>
 <script src="/academy/grammatik.js?v=1"></script>
 <script src="/academy/track.js?v=12"></script>
-<script src="/academy/arcade/core.js?v=32"></script>
+<script src="/academy/arcade/core.js?v=33"></script>
 <script src="/academy/arcade/ships.js?v=1"></script>
 <script src="/academy/arcade/modelle.js?v=6"></script>
 <script src="/academy/arcade/zuckersturz/steine.js?v=1"></script>
 <script src="/academy/arcade/bestenliste.js?v=4"></script>
-<script src="/academy/arcade/shop.js?v=16"></script>
-<script src="/academy/tour.js?v=3"></script>
+<script src="/academy/arcade/shop.js?v=17"></script>
+<script src="/academy/tour.js?v=4"></script>
 <script>
 {
 /* Inhalt: missionen.js · Klassen-Freigaben: klassen.js */
@@ -123,7 +123,7 @@ const kGet = () => { try { return kStore.getItem("aca-klasse") || ""; } catch (e
 const kSet = (v) => { try { v ? kStore.setItem("aca-klasse", v) : kStore.removeItem("aca-klasse"); } catch (e) {} };
 const hrefKey = (h) => String(h || "").replace(/^https:\/\/jaegers-escaperooms\.netlify\.app(?=\/abitur-lab\/)/, "").replace(/^\/demo(?=\/)/, "").replace(/index\.html$/, "");
 let KCODE = "";
-const arcSection = () => ({ id: "arcade", title: "✨ Lumina Station", intro: "Lernen bringt Lumina. Hier tauschst du sie ein: gegen Outfits, Welten, Titel oder einen Tag mit deinem Lieblingsspiel.", items: ARC.GAMES.map((g) => ({ arc: g.id, title: g.title, info: g.info, href: "", lv: [], tags: [] })) });
+const arcSection = () => ({ id: "arcade", title: "✨ Lumina Station", intro: "Lernen bringt Lumina. Hier tauschst du sie ein: gegen Outfits, Welten oder einen Tag mit deinem Lieblingsspiel.", items: ARC.GAMES.map((g) => ({ arc: g.id, title: g.title, info: g.info, href: "", lv: [], tags: [] })) });
 const withArcade = (secs) => secs.filter((s) => s.id !== "arcade").concat(arcSection());
 { let q = ""; try { q = (new URLSearchParams(location.search).get("k") || "").trim().toLowerCase(); } catch (e) {}
   if (q === "alle" && TEACH) kSet("");
@@ -359,7 +359,7 @@ function arcadeHtml() {
       <div class="arcc">${s.code ? `<span>Dein Code</span><b>${esc(s.code)}</b><small>Aufschreiben! Damit geht es auf jedem Gerät weiter.</small>` : `<span>Auf einem anderen Gerät weiterspielen?</span><button type="button" data-arc="new">Code erstellen</button>`}<button type="button" class="q" data-arc="use">Code eingeben</button><button type="button" class="q" data-arc="team">Team-Code einlösen</button></div>
       ${ARC.DEMO ? `<button type="button" class="q" data-arc="demo">Demo: +50 Lumina</button><button type="button" class="q" data-arc="demo3">Demo: +300 Lumina</button>` : ""}
       <p class="arcm" role="status">${esc(arcMsg)}</p></div>`;
-  return bar + ACA_SHOP.html(() => ARC.locked() ? `<div class="empty"><h3>Die Spiele machen gerade Pause</h3><p>Deine Lehrkraft öffnet sie wieder. Outfits, Welten und Titel kannst du trotzdem holen.</p></div>` : gamesHtml(s, d));
+  return bar + ACA_SHOP.html(() => ARC.locked() ? `<div class="empty"><h3>Die Spiele machen gerade Pause</h3><p>Deine Lehrkraft öffnet sie wieder. Outfits und Welten kannst du trotzdem holen.</p></div>` : gamesHtml(s, d));
 }
 function gamesHtml(s, d) {
   return ARC.GAMES.map((g) => { const a = ARC.access(g.id), can = a !== "rent" || d >= g.rent, best = s.hs[g.id];

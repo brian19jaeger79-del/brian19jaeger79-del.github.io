@@ -1,4 +1,4 @@
-/* Lerngalaxie Academy – gekauftes Aussehen der Übersichtsseite (Chip-Shop): Welt, Outfit und Titel.
+/* Lerngalaxie Academy – gekauftes Aussehen der Übersichtsseite (Chip-Shop): Welt und Outfit.
    Hier stehen die Farben jeder Welt; bewegt werden sie in worlds.js, eingebunden von motion.js.
    Muss im <head> stehen: So ist die richtige Welt schon beim ersten Bild da.
    NEUE WELT: Bilder w-<kürzel>-himmel.webp und w-<kürzel>-land.webp (3:1) plus kleine Fassungen mit „-s“ nach art/shop legen,
