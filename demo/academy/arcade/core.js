@@ -45,13 +45,13 @@
     { id: "kometenritt", icon: "☄️", title: "Kometenritt", info: "Halte gedrückt und steig auf, lass los und sink. Bring den kleinen Kometen Juno durch die Kristallschlucht.", rent: 5, ready: true },
     { id: "paper-garden", icon: "🌸", title: "Paper Garden", info: "Zerschneide englische Wörter auf Papierblüten mit einem Lichtstrich, genau an der richtigen Stelle. Jeder gute Schnitt lässt deinen Garten wachsen.", rent: 5, ready: true },
     { id: "sternenhagel", icon: "🚀", title: "Sternenhagel", info: "Weltraum-Shooter wie am Spielautomaten: Weich dem Kugelhagel aus, sammle Extrawaffen und zerlege die Bosse.", rent: 8, ready: true },
-    { id: "traktorstrahl", icon: "🧲", title: "Traktorstrahl", info: "Schwing dich am Strahl von Asteroid zu Asteroid. Beim Loslassen feuern deine Raketen auf Minen und Drohnen.", rent: 6, ready: true },
+    { id: "zuckersturz", icon: "🍬", title: "Zuckersturz", info: "Süßigkeiten purzeln vom Himmel: Stapel sie zu vollen Reihen. Sechs Etappen mit Keksen, steigender Schokolade, frechen Lollis und einem Turm, der im Zuckernebel verschwindet.", rent: 6, ready: true },
     { id: "station-schabernack", icon: "🛸", title: "Station Schabernack", info: "24 Räume voller Gemeinheiten in drei Etappen: Böden verschwinden, Türen laufen weg, dein eigener Schatten jagt dich. Schaffst du es bis zum großen Finale?", rent: 8, ready: true },
     { id: "imbiss", icon: "🍜", title: "Imbiss am Ende der Milchstraße", info: "Koche für hungrige Aliens, verteidige das Dach gegen Asteroiden und baue deinen Imbiss aus.", rent: 10, ready: true },
     { id: "neon-drift", icon: "🏎️", title: "Neon Drift", info: "Straßenrennen bei Nacht: Drifte durch nasse Kurven, zünde den Boost und überhol sieben Gegner. Fünf Strecken von der Nachtstadt bis zur Bergstraße.", rent: 8, ready: true },
     { id: "sternenhof", icon: "🐄", title: "Sternenhof", info: "Dein eigener Bauernhof auf einem kleinen Planeten: säen, ernten, Weltraumtiere füttern und den Hof ausbauen. Er bleibt gespeichert und wächst auch weiter, wenn du nicht da bist.", rent: 5, ready: true, nohs: true },
   ];
-  /* Shop: Kürzel vor dem Punkt = Art (o Outfit, w Welt, s Raumschiff, t Titel). Kürzel nie ändern, sie stehen in den Spielständen. Das r ist verbraucht (früheres Spiel, Käufe stehen noch in alten Ständen) und wird nicht neu vergeben. */
+  /* Shop: Kürzel vor dem Punkt = Art (o Outfit, w Welt, s Raumschiff, t Titel). Kürzel nie ändern, sie stehen in den Spielständen. r und m sind verbraucht (frühere Spiele, Käufe stehen noch in alten Ständen und kosten nichts mehr) und werden nicht neu vergeben. */
   var GOLD_DUST = 300;
   var SHOP = [
     ["o.streifen", "Hotdog-Matrose", 35], ["o.tarn", "Expedition", 35], ["o.silber", "Silber", 35], ["o.hase", "Hase", 40], ["o.leopard", "Leopard", 40], ["o.fussball", "Anpfiff", 40],
@@ -60,9 +60,9 @@
     ["w.herbst", "Herbstwelt", 70], ["w.strand", "Strandplanet", 70], ["w.mondnacht", "Mondnacht", 75], ["w.kirsch", "Kirschblüten", 75], ["w.winter", "Winterdorf", 80], ["w.zucker", "Süßigkeitenwelt", 80],
     ["w.eisringe", "Eisringe", 85], ["w.dschungel", "Dschungelplanet", 85], ["w.neonstadt", "Neonstadt", 95], ["w.glut", "Glutwelt", 95], ["w.unterwasser", "Unterwasserwelt", 100], ["w.riss", "Weltenriss", 100], ["w.loch", "Schwarzes Loch", 100 /* , 0, 1 = kommt bald */], ["w.schlacht", "Sternenschlacht", 150],
     ["s.pfeil", "Roter Pfeil", 6], ["s.biene", "Brummer", 8], ["s.ufo", "Untertasse", 10], ["s.hai", "Sternenhai", 10], ["s.rakete", "Retro-Rakete", 12], ["s.pizza", "Pizzablitz", 15], ["s.gold", "Goldener Falke", 50, 1],
-    /* Modelle für die Spiele: k Kometen, m Gleiter, b Avatare, i Imbiss, l Lichtspuren (Paper Garden), c Autos (Neon Drift, neon-drift/autos.js) – gezeichnet in modelle.js bzw. kometenritt/art */
+    /* Modelle für die Spiele: k Kometen, z Süßigkeiten (Zuckersturz, zuckersturz/steine.js), b Avatare, i Imbiss, l Lichtspuren (Paper Garden), c Autos (Neon Drift, neon-drift/autos.js) – gezeichnet in modelle.js bzw. kometenritt/art */
     ["k.rubin", "Rubin", 6], ["k.rosen", "Rosenquarz", 6], ["k.amethyst", "Amethyst", 8], ["k.smaragd", "Smaragd", 8], ["k.nacht", "Nachtkomet", 10], ["k.gold", "Goldstück", 15],
-    ["m.papier", "Papierflieger", 5], ["m.banane", "Fliegende Banane", 6], ["m.libelle", "Libelle", 8], ["m.wal", "Weltraumwal", 8], ["m.komet", "Feuerkugel", 10], ["m.drache", "Minidrache", 15],
+    ["z.lakritz", "Lakritzkonfekt", 6], ["z.eis", "Wassereis", 6], ["z.macaron", "Macarons", 8], ["z.donut", "Donuts", 10], ["z.gold", "Goldpapier", 15],
     ["b.kuerbis", "Kürbiskopf", 6], ["b.pinguin", "Pinguin", 6], ["b.katze", "Bordkatze", 8], ["b.astro", "Astronaut", 8], ["b.ninja", "Ninja", 10], ["b.pirat", "Pirat", 10],
     ["i.ozean", "Ozeanbude", 5], ["i.minze", "Minzbude", 5], ["i.watte", "Zuckerwatte", 6], ["i.lava", "Lavagrill", 6], ["i.regenbogen", "Regenbogenbude", 10],
     ["l.rosen", "Rosenlicht", 5], ["l.mond", "Mondlicht", 5], ["l.farn", "Waldlicht", 6], ["l.glut", "Abendglut", 8], ["l.nacht", "Sternennacht", 10],
@@ -267,7 +267,7 @@
   function access(id) { if (teacher) return "today"; var s = state(), t = today(); return !s.tr[id] ? "test" : s.tr[id] === t || s.rt[id] === t ? "today" : "rent"; }
   /* Runde beginnt: startet beim ersten Mal den Gratis-Tag */
   function begin(id) { var a = access(id); if (a === "rent") return false; if (a === "test") { var s = state(); s.tr = Object.assign({}, s.tr); s.tr[id] = today(); put(s); } return true; }
-  /* Etappen (Station Schabernack): höchste freigespielte Etappe, sg im Stand. Mit n wird sie gemerkt, sinkt aber nie */
+  /* Etappen (Station Schabernack, Zuckersturz): höchste freigespielte Etappe, sg im Stand. Mit n wird sie gemerkt, sinkt aber nie */
   function stage(id, n) { var s = state(), v = (s.sg || {})[id] || 0; if (n > v) { s.sg = Object.assign({}, s.sg); s.sg[id] = v = n; put(s); } return v; }
   function rent(id) { var g = game(id), s = state(); if (!g || access(id) !== "rent" || dust(s) < g.rent) return false; s.rt = Object.assign({}, s.rt); s.rl = Object.assign({}, s.rl); s.rt[id] = today(); s.rl[id] = (s.rl[id] || 0) + 1; put(s); return true; }
   /* ---------- Shop ---------- */
