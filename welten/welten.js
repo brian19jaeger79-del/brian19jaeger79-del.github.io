@@ -1,4 +1,4 @@
-/* Mr. Jaeger's Lerngalaxie – sieben Welten: Galaxie, Natur, Steampunk (hier) und vier Bildwelten (bildwelten.js).
+/* Mr. Jaeger's Lerngalaxie – acht Welten: Galaxie, Natur, Steampunk (hier) und fünf Bildwelten (bildwelten.js).
    Galaxie bleibt die Standardwelt und wird weiter von blue/blue-hour.js gezeichnet.
    Natur und Steampunk: Landschaft mit Tiefenkarte (WebGL), eigener 3D-Planet, Vögel bzw. Luftschiffe.
    Braucht in index.html die Haken window.LGPlanet (Planet fertig) und window.LGWelten.bild (vor jedem Planetenbild). */
@@ -16,7 +16,8 @@ const WELTEN={
  'enchanted-forest':{name:'Zauberwald',thema:'#081421',boot:'Der Wald erwacht',bild:true},
  'orbital-dock':{name:'Raumhafen',thema:'#080d15',boot:'Andockfreigabe erteilt',bild:true},
  'solarpunk-coast':{name:'Sonnenküste',thema:'#0c1c28',boot:'Sonnensegel gesetzt',bild:true},
- 'cloud-classroom':{name:'Wolkenwelt',thema:'#8fb4d4',boot:'Guten Morgen',bild:true}
+ 'cloud-classroom':{name:'Wolkenwelt',thema:'#8fb4d4',boot:'Guten Morgen',bild:true},
+ 'hidden-valley':{name:'Verborgenes Tal',thema:'#7f9fb8',boot:'Das Tal erwacht',bild:true}
 };
 const TIEFE=w=>w==='natur'||w==='steampunk'; // Welten mit Tiefenkarte und 3D-Planet (WebGL)
 let welt=WELTEN[portal.dataset.welt]?portal.dataset.welt:'galaxie';

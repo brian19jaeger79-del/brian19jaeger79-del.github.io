@@ -146,8 +146,8 @@
   function weltNow() {
     var p = D.getElementById("portal"), w = p && p.dataset ? p.dataset.welt : null;
     if (!w && !p) { try { w = localStorage.getItem("lw-welt"); } catch (e) {} }
-    /* Zauberwald, Sonnenküste und Wolkenwelt reisen mit dem Wind, der Raumhafen durch den Hyperraum */
-    w = { "enchanted-forest": "natur", "solarpunk-coast": "natur", "cloud-classroom": "natur" }[w] || w;
+    /* Zauberwald, Sonnenküste, Wolkenwelt und Verborgenes Tal reisen mit dem Wind, der Raumhafen durch den Hyperraum */
+    w = { "enchanted-forest": "natur", "solarpunk-coast": "natur", "cloud-classroom": "natur", "hidden-valley": "natur" }[w] || w;
     return REISE.hasOwnProperty(w) ? w : "";
   }
   var CSS_W = "@font-face{font-family:'Welt Natur';src:url(/welten/fraunces-700.woff2);font-weight:600 800;font-display:swap}@font-face{font-family:'Welt Dampf';src:url(/welten/playfair-800.woff2);font-weight:600 900;font-display:swap}" +
@@ -404,7 +404,7 @@
     if (/^\/academy\/(index\.html)?$/.test(location.pathname)) return; /* die Academy bindet es selbst ein */
     var s = document.createElement("script"); s.src = "/academy/track.js?v=11"; s.defer = true;
     (document.head || document.documentElement).appendChild(s);
-    if (!window.ARC) { var c = document.createElement("script"); c.src = "/academy/arcade/core.js?v=33"; c.defer = true; (document.head || document.documentElement).appendChild(c); }
+    if (!window.ARC) { var c = document.createElement("script"); c.src = "/academy/arcade/core.js?v=34"; c.defer = true; (document.head || document.documentElement).appendChild(c); }
   } catch (e) {}
 })();
 

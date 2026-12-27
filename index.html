@@ -236,16 +236,16 @@ footer{position:relative;margin-top:30px;min-height:250px;height:clamp(290px,25v
 </style>
 <link rel="stylesheet" href="/blue/blue-hour.css?v=4">
 <link rel="stylesheet" href="/welten/welten.css?v=4">
-<link rel="stylesheet" href="/welten/bildwelten.css?v=3">
+<link rel="stylesheet" href="/welten/bildwelten.css?v=4">
 <script defer src="/blue/blue-hour.js?v=3"></script>
-<script defer src="/welten/klang.js?v=3"></script>
-<script defer src="/welten/bildwelten.js?v=3"></script>
-<script defer src="/welten/welten.js?v=3"></script>
+<script defer src="/welten/klang.js?v=4"></script>
+<script defer src="/welten/bildwelten.js?v=4"></script>
+<script defer src="/welten/welten.js?v=4"></script>
 </head>
 <body>
 <p id="offline" role="alert" hidden>Die Gerätefreigabe konnte nicht geladen werden. Bitte lade die Seite erneut.</p>
 <div id="portal" class="blue-hour" hidden>
-<script>/* gewählte Welt sofort setzen */try{const w=localStorage.getItem('lw-welt'),p=document.getElementById('portal');const n=['enchanted-forest','orbital-dock','solarpunk-coast','cloud-classroom'].includes(w);if(n||w==='natur'||w==='steampunk'){p.dataset.welt=w;p.setAttribute('data-neu','');if(n)p.setAttribute('data-bild','')}}catch(e){}</script>
+<script>/* gewählte Welt sofort setzen */try{const w=localStorage.getItem('lw-welt'),p=document.getElementById('portal');const n=['enchanted-forest','orbital-dock','solarpunk-coast','cloud-classroom','hidden-valley'].includes(w);if(n||w==='natur'||w==='steampunk'){p.dataset.welt=w;p.setAttribute('data-neu','');if(n)p.setAttribute('data-bild','')}}catch(e){}</script>
 <div id="space" aria-hidden="true">
   <canvas id="flat"></canvas><canvas id="world"></canvas>
  
@@ -539,7 +539,7 @@ function clickTone(){if(window.LGKlang?.klick(audio,fx))return;tone(450,750,.115
 function hover(){if(!audio||audio.state!=='running')return;if(performance.now()-lastTone>115){lastTone=performance.now();if(window.LGKlang?.hover(audio,fx))return;tone(860,1100,.065,.022)}}
 function jumpSound(){
  if(!fx||!audio)return;
- if(window.LerngalaxieWarpAudio){void window.LerngalaxieWarpAudio.play({natur:'natur',steampunk:'steampunk','enchanted-forest':'natur','solarpunk-coast':'natur','cloud-classroom':'natur'}[portal.dataset.welt]||'abflug',audio,fx);return}
+ if(window.LerngalaxieWarpAudio){void window.LerngalaxieWarpAudio.play({natur:'natur',steampunk:'steampunk','enchanted-forest':'natur','solarpunk-coast':'natur','cloud-classroom':'natur','hidden-valley':'natur'}[portal.dataset.welt]||'abflug',audio,fx);return}
  tone(135,940,.58,.087,0,'triangle');tone(78,36,1.3,.24,.29);tone(232,43,.86,.084,.5,'triangle');
  const t=audio.currentTime,b=audio.createBuffer(1,Math.floor(audio.sampleRate*1.38),audio.sampleRate),d=b.getChannelData(0);
  for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;

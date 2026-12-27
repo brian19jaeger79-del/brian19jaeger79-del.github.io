@@ -177,8 +177,35 @@ l_riss:`void main(){float t=T;vec2 p=uv*S;vec3 m=texture(M,uv).rgb;
  c*=1.+m.b*.26*(n(vec2(p.x/26.-t*.35,p.y/40.+t*.12))*2.-.95);
  ${sparks(24,'vec2 e=vec2(mix(800.,905.,b)+sin(t*.7+f)*12.+(a-.5)*150.*v,mix(450.,290.,b)-v*(120.+150.*a));')}
  o=vec4(c,1);}`});
+// Elbenwald: oben schwebende Inseln (M.r Wasserfall, M.g Wolken), unten Akademie im Wald mit Bach, Laternen und Glühwürmchen
+const blossoms=petal.replace('h1>.45','h1>.7');
+Object.assign(FS,{
+elb:`void main(){float t=T;vec2 p=uv*S;vec3 m=texture(M,uv).rgb;
+ vec2 d=(vec2(n(p/95.+vec2(t*.10,t*.05)),n(p/95.+vec2(7.,3.)-vec2(t*.07,t*.09)))-.5)*vec2(16.,9.)*m.g;
+ ${floats([[882,228,52,78],[980,405,40,56],[1610,310,235,285]])}
+ vec3 c=I3(uv-d/S);
+ if(m.r>.01){float a=fract(t*.6),b=fract(t*.6+.5),x=abs(a*2.-1.);vec2 f=vec2(0.,20.);
+  vec3 w=mix(I3(uv-(d+f*(a-.5))/S),I3(uv-(d+f*(b-.5))/S),x);w*=1.+.3*(n(vec2(p.x/3.,p.y/26.-t*2.2))-.42);c=mix(c,w,m.r);}
+ {float ry=n(vec2((p.x+p.y*.5)/90.,t*.16))*n(vec2((p.x+p.y*.5)/210.+4.,t*.1+3.));c+=vec3(1.,.96,.82)*(ry-.24)*.16*(1.-smoothstep(120.,520.,p.y));}
+ ${blossoms}
+ o=vec4(c,1);}`,
+l_elb:land({sway:2.3,rip:1.2,glint:.6,gc:'.9,1.,.92',haze:[9,5,.04],glow:.34,gs:60,pre:'float bt=length((p-vec2(1262.,436.))/vec2(82.,10.));',
+ extra:`c*=1.-.3*exp(-bt*bt);c+=vec3(1.,.72,.34)*m.g*.16*(1.+sin(t*1.1+p.x*.02));
+ {float ry=n(vec2((p.x-p.y*1.1)/46.,t*.2))*n(vec2((p.x-p.y*1.1)/130.+4.,t*.12+3.));c+=vec3(1.,.95,.62)*(ry-.2)*.4*exp(-pow((p.x-p.y*1.1-830.)/190.,2.))*(1.-smoothstep(120.,330.,p.y));}
+ c+=vec3(1.,.95,.5)*motes(p,118.,4.6)*smoothstep(90.,230.,p.y)*(1.-smoothstep(500.,560.,p.y))*.85;
+ ${blossoms.replace('*.85','*.7')}`})});
+/* Weißer Hirsch: Filmstreifen 10 × 10 Bilder (0–23 steht, 24–41 senkt den Kopf, 42–61 äst, 62–85 geht). Ein Besuch dauert 62 s, danach 26 s Pause.
+   Er tritt rechts vom Steinbogen aus dem Schatten, äst zweimal und geht wieder zurück. */
+const HIRSCH=[['geht',0,4.2,1640,1512],['steht',4.2,8.4],['senkt',8.4,9.5],['aest',9.5,19],['hebt',19,20.1],['steht',20.1,24.6],['geht',24.6,27.4,1512,1426],['steht',27.4,30],['senkt',30,31.1],['aest',31.1,41],['hebt',41,42.1],['steht',42.1,48],['zurueck',48,55,1426,1640]];
+function hirsch(t){
+ const u=t%82;let x=1640,n=0,links=true;
+ for(const [was,a,b,x0,x1] of HIRSCH){if(u<a)break;const v=u-a,p=Math.min(1,v/(b-a));if(x1)x=mix(x0,x1,p);if(u>=b){if(was==='zurueck')return null;continue}
+  links=was!=='zurueck';n=was==='geht'||was==='zurueck'?62+Math.floor(v*22)%24:was==='steht'?Math.floor(v*10)%24:was==='senkt'?24+17.9*p:was==='aest'?42+Math.floor(v*11)%20:41.9-17.9*p;break}
+ n=Math.floor(n);const g=.93+(1640-x)*.0002;
+ return{n:'stag',b:[(n%10)*.1,Math.floor(n/10)*132/1430,.1,132/1430,132/137],w:137*g,x:x+(links?-1:1)*12,y:326-62*g,flip:links,alpha:Math.max(0,Math.min(1,(1632-x)/34)),ph:0};
+}
 // Fliegende und schwimmende Dinge: Lage als Funktion der Zeit
-const ATLAS={"risshimmel":{"r0":[0.0,0.0,0.13086,1.0,1.13433],"r1":[0.13477,0.0,0.08984,0.68421,1.13043],"r2":[0.22852,0.0,0.10352,0.71053,1.01887],"r3":[0.33594,0.0,0.09375,0.76316,1.20833],"r4":[0.43359,0.0,0.0957,0.75,1.16327],"r5":[0.5332,0.0,0.10742,0.85526,1.18182],"r6":[0.64453,0.0,0.11719,0.82895,1.05],"r7":[0.76562,0.0,0.08789,0.65789,1.11111],"r8":[0.85742,0.0,0.08984,0.69737,1.15217]},"rissland":{"r0":[0.0,0.0,0.12109,0.38947,1.19355],"r1":[0.125,0.0,0.11328,0.31053,1.01724],"r2":[0.24219,0.0,0.14844,0.49474,1.23684],"r3":[0.39453,0.0,0.09766,0.30526,1.16],"r4":[0.49609,0.0,0.10156,0.34737,1.26923],"r5":[0.60156,0.0,0.10938,0.36316,1.23214],"r6":[0.71484,0.0,0.18359,0.63158,1.2766],"r7":[0.0,0.64211,0.11719,0.35789,1.13333],"r8":[0.12109,0.64211,0.11328,0.34737,1.13793],"r9":[0.23828,0.64211,0.10547,0.31579,1.11111],"r10":[0.34766,0.64211,0.10742,0.28421,0.98182],"r11":[0.45898,0.64211,0.09766,0.27368,1.04],"r12":[0.56055,0.64211,0.10547,0.25789,0.90741],"r13":[0.66992,0.64211,0.09375,0.24211,0.95833]},"meer":{"ray":[0.0,0.0,0.78125,0.45233,0.51],"f3":[0.0,0.4612,0.33203,0.30599,0.81176],"f1":[0.33984,0.4612,0.33203,0.2306,0.61176],"f0":[0.0,0.77605,0.33203,0.22395,0.59412],"f2":[0.33984,0.77605,0.33203,0.21951,0.58235]},"auto":{"c1":[0.0,0.0,0.54688,0.51887,0.39286],"c0":[0.0,0.53774,0.54688,0.46226,0.35]},"strand":{"boat":[0.0,0.0,0.37109,1.0,1.20526],"gull":[0.37891,0.0,0.50781,0.8559,0.75385]},"dschungel":{"parrot":[0.0,0.0,0.58594,1.0,0.90667],"fly":[0.59375,0.0,0.3125,0.43382,0.7375]},"kranich":{"crane":[0.0,0.0,0.58594,1.0,0.68667]},"herbst":{"ballon":[0.0,0.0,0.44922,0.76316,1.51304],"l0":[0.45703,0.0,0.19531,0.25,1.14],"l4":[0.66016,0.0,0.19531,0.24123,1.1],"l2":[0.0,0.77193,0.19531,0.22807,1.04],"l1":[0.20312,0.77193,0.19531,0.21272,0.97],"l3":[0.40625,0.77193,0.19531,0.19737,0.9]},"schlitten":{"sled":[0.0,0.0,0.82031,1.0,0.39048]},"luft":{"ship":[0.0,0.0,0.78125,1.0,0.68]}};
+const ATLAS={"elben":{"boat":[0.00438,0.92587,0.13577,0.07203,0.55376],"fly":[0.16058,0.92587,0.07153,0.05455,0.79592]},"risshimmel":{"r0":[0.0,0.0,0.13086,1.0,1.13433],"r1":[0.13477,0.0,0.08984,0.68421,1.13043],"r2":[0.22852,0.0,0.10352,0.71053,1.01887],"r3":[0.33594,0.0,0.09375,0.76316,1.20833],"r4":[0.43359,0.0,0.0957,0.75,1.16327],"r5":[0.5332,0.0,0.10742,0.85526,1.18182],"r6":[0.64453,0.0,0.11719,0.82895,1.05],"r7":[0.76562,0.0,0.08789,0.65789,1.11111],"r8":[0.85742,0.0,0.08984,0.69737,1.15217]},"rissland":{"r0":[0.0,0.0,0.12109,0.38947,1.19355],"r1":[0.125,0.0,0.11328,0.31053,1.01724],"r2":[0.24219,0.0,0.14844,0.49474,1.23684],"r3":[0.39453,0.0,0.09766,0.30526,1.16],"r4":[0.49609,0.0,0.10156,0.34737,1.26923],"r5":[0.60156,0.0,0.10938,0.36316,1.23214],"r6":[0.71484,0.0,0.18359,0.63158,1.2766],"r7":[0.0,0.64211,0.11719,0.35789,1.13333],"r8":[0.12109,0.64211,0.11328,0.34737,1.13793],"r9":[0.23828,0.64211,0.10547,0.31579,1.11111],"r10":[0.34766,0.64211,0.10742,0.28421,0.98182],"r11":[0.45898,0.64211,0.09766,0.27368,1.04],"r12":[0.56055,0.64211,0.10547,0.25789,0.90741],"r13":[0.66992,0.64211,0.09375,0.24211,0.95833]},"meer":{"ray":[0.0,0.0,0.78125,0.45233,0.51],"f3":[0.0,0.4612,0.33203,0.30599,0.81176],"f1":[0.33984,0.4612,0.33203,0.2306,0.61176],"f0":[0.0,0.77605,0.33203,0.22395,0.59412],"f2":[0.33984,0.77605,0.33203,0.21951,0.58235]},"auto":{"c1":[0.0,0.0,0.54688,0.51887,0.39286],"c0":[0.0,0.53774,0.54688,0.46226,0.35]},"strand":{"boat":[0.0,0.0,0.37109,1.0,1.20526],"gull":[0.37891,0.0,0.50781,0.8559,0.75385]},"dschungel":{"parrot":[0.0,0.0,0.58594,1.0,0.90667],"fly":[0.59375,0.0,0.3125,0.43382,0.7375]},"kranich":{"crane":[0.0,0.0,0.58594,1.0,0.68667]},"herbst":{"ballon":[0.0,0.0,0.44922,0.76316,1.51304],"l0":[0.45703,0.0,0.19531,0.25,1.14],"l4":[0.66016,0.0,0.19531,0.24123,1.1],"l2":[0.0,0.77193,0.19531,0.22807,1.04],"l1":[0.20312,0.77193,0.19531,0.21272,0.97],"l3":[0.40625,0.77193,0.19531,0.19737,0.9]},"schlitten":{"sled":[0.0,0.0,0.82031,1.0,0.39048]},"luft":{"ship":[0.0,0.0,0.78125,1.0,0.68]}};
 const lap=(t,dur,off=0)=>{const v=t/dur+off;return[v-Math.floor(v),Math.floor(v)]};
 const rnd=(a,b)=>{const v=Math.sin(a*127.1+b*311.7)*43758.5453;return v-Math.floor(v)},mix=(a,b,u)=>a+(b-a)*u,{sin,cos,PI}=Math;
 const cross=(t,o)=>{const[u,i]=lap(t,o.dur,o.off),v=u/(o.busy||1);if(v>1)return null;const w=o.dir<0?1-v:v;
@@ -191,6 +218,7 @@ const flit=(t,x,y,w,i)=>({n:'fly',w,x:x+sin(t*.43+i)*70+sin(t*1.1+i*2)*22,y:y+co
 // Felsen: Mitte x, y und Breite im Bild; jeder schwebt in eigenem Takt um seine gemalte Stelle
 const rocks=(t,list)=>list.map(([x,y,w],i)=>({n:'r'+i,w,x:x+sin(t*.31+i*2.1)*3,y:y+sin(t*(.5+.13*(i%4))+i*1.7)*(4+w*.07),rot:sin(t*(.3+.05*(i%3))+i*2.6)*.13}));
 const SPR={
+l_elb:['elben',t=>[hirsch(t),{n:'boat',w:168,x:1262+sin(t*.21)*5,y:393+sin(t*.8)*1.6,rot:sin(t*.62)*.018,ph:0},flit(t,1180,300,30,1),flit(t,520,330,34,4),flit(t,1610,390,38,7)]],
 riss:['risshimmel',t=>rocks(t,[[1298.3,97.9,44.9],[1240.3,70.4,30.9],[1140.7,72.4,35.6],[1263.1,420.6,32.2],[1246.0,457.2,32.9],[1229.3,480.6,36.9],[1313.4,496.7,40.2],[1230.6,521.2,30.2],[1288.0,464.5,30.9]])],
 l_riss:['rissland',t=>rocks(t,[[723.8,134.8,41.6],[706.4,188.8,38.9],[764.7,199.2,51.0],[798.9,227.4,33.5],[794.2,267.7,34.9],[805.0,351.2,37.6],[1000.2,157.0,63.1],[928.4,237.5,40.2],[910.3,265.0,38.9],[950.5,197.2,36.2],[950.2,254.2,36.9],[976.0,206.6,33.5],[1037.7,186.8,36.2],[665.4,207.3,32.2]])],
 l_neon:['auto',t=>[cross(t,{n:'c0',w:52,y:206,dur:44,off:.5,bob:2,fog:[.72,.55,.75,.42]}),cross(t,{n:'c1',w:78,y:92,dur:33,off:.25,dir:-1,bob:3,fog:[.8,.62,.8,.2]}),cross(t,{n:'c0',w:106,y:158,dur:25,off:.35,bob:4,vary:30})]],
@@ -222,13 +250,13 @@ in vec2 a;out vec2 uv;void main(){uv=vec2(a.x*.5+.5,.5-a.y*.5);gl_Position=vec4(
 const GLOW={mond:[.72,.86,1,.55],neon:[1,.62,.72,.66],eis:[.62,.93,1,.5],glut:[1,.36,.16,.5],kir:[1,.95,.9,.86],lolli:[1,.82,.88,1],dsch:[.55,.92,.78,.45],str:[.5,.85,1,.5],win:[1,.86,.52,.74],herb:[1,.68,.46,.55]};
 
 /* Kürzel der Welten: look.js -> Szenen */
-const KEY={mondnacht:'mond',neonstadt:'neon',eisringe:'eis',glut:'glut',unterwasser:'qual',loch:'bh',riss:'riss',kirsch:'kir',zucker:'lolli',dschungel:'dsch',strand:'str',winter:'win',herbst:'herb'};
-const LAND={bh:'bl',mond:'mondl'},SIZE={bl:[2576,859]},NOMASK=['bh','qual'];
+const KEY={mondnacht:'mond',neonstadt:'neon',eisringe:'eis',glut:'glut',unterwasser:'qual',loch:'bh',riss:'riss',kirsch:'kir',zucker:'lolli',dschungel:'dsch',strand:'str',winter:'win',herbst:'herb',elben:'elb'};
+const LAND={bh:'bl',mond:'mondl'},SIZE={bl:[2576,859]},NOMASK=['bh','qual'],NOMAP=['elb'];
 const DIR='/academy/design/art/shop/bewegt/';
 const load=n=>new Promise((r,j)=>{const i=new Image();i.decoding='async';i.onload=()=>r(i);i.onerror=()=>j(Error('Bild fehlt: '+n));i.src=DIR+n.replace(/_/g,'-')+'.webp'});
 async function open(world,part,img){
  const s=KEY[world];if(!s)throw Error('Unbekannte Welt');
- const k=part==='land'?LAND[s]||'l_'+s:s,isL=k.startsWith('l_'),map=part!=='land'&&!NOMASK.includes(k);
+ const k=part==='land'?LAND[s]||'l_'+s:s,isL=k.startsWith('l_'),map=part!=='land'&&!NOMASK.includes(k)&&!NOMAP.includes(k);
  const cv=document.createElement('canvas'),gl=cv.getContext('webgl2',{alpha:false,antialias:false,powerPreference:'low-power'});
  if(!gl)throw Error('WebGL2 fehlt');
  const w={canvas:cv,lost:false,draw(){},size(){},close(){cv.remove();gl.getExtension('WEBGL_lose_context')?.loseContext()}};
@@ -253,7 +281,7 @@ async function open(world,part,img){
   for(const n of'BRUFOH')u[n]=V(n);const [an,list]=SPR[k],box=ATLAS[an];
   gl.useProgram(qp);gl.uniform1i(V('P'),2);gl.uniform1i(V('A'),3);gl.uniform2f(V('S'),sw,sh);gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA);gl.useProgram(pr);
   paint=t=>{gl.useProgram(pr);scene(t);gl.useProgram(qp);gl.enable(gl.BLEND);
-   for(const q of list(t)){if(!q)continue;const b=box[q.n],f=q.fog||[0,0,0,0];
+   for(const q of list(t)){if(!q)continue;const b=q.b||box[q.n],f=q.fog||[0,0,0,0];
     gl.uniform4f(u.B,q.x,q.y,q.w,q.w*b[4]);gl.uniform4f(u.R,q.flip?-(q.rot||0):q.rot||0,0,q.sx??1,q.flip?-1:1);gl.uniform4f(u.U,b[0],b[1],b[2],b[3]);gl.uniform4f(u.F,...f);
     gl.uniform4f(u.O,t,q.mode||0,q.ph||0,q.alpha??1);gl.uniform1f(u.H,q.occ?1:0);gl.drawArrays(gl.TRIANGLE_STRIP,3,4)}
    gl.disable(gl.BLEND)}}

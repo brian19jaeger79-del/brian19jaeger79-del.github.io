@@ -1,4 +1,4 @@
-/* Mr. Jaeger's Lerngalaxie – Bildwelten: Zauberwald, Raumhafen, Sonnenküste, Wolkenwelt.
+/* Mr. Jaeger's Lerngalaxie – Bildwelten: Zauberwald, Raumhafen, Sonnenküste, Wolkenwelt, Verborgenes Tal.
    Aufbau jeder Welt: oben Orbit (Kopfbereich), Mitte ruhiger Verlauf für die Karten, unten Oberfläche (Fußzeile).
    Beide Szenen rechnen in Bildpunkten der Originalbilder (2576 breit) und werden als Ganzes skaliert – alle Orte unten sind also
    direkt am Bild ablesbar. Bewegt werden ausschließlich transform und opacity.
@@ -174,7 +174,52 @@ function sonnenstrahlen(eltern,x,y,r,ebenen){
  });
 }
 
-/* ================= Die vier Welten ================= */
+/* Adler – Bilder 0–23 ein voller Flügelschlag (0 = Flügel oben, 11 = Flügel unten); geglitten wird mit gespreizten Flügeln zwischen Bild 4 und 5.
+   Meist segelt er in weiten Bögen, dazwischen zwei bis vier ruhige Schläge. */
+function adler(eltern,quelle,{gross:[g0,g1],y:[y0,y1],start,ri=1,pausen=[8,24]}){
+ const w=kasten(eltern,'nw-flug',0,0,252,273);w.style.transformOrigin='128px 150px';const f=film(w,quelle+'eagle-anim.webp',6,252,273);f.i.addEventListener('error',()=>w.remove());
+ let x,y,g,gz,v,vy,zustand,t,rest,pause=0,phase=Math.random()*6;
+ const neu=p=>{g=zz(g0,g1);gz=zz(g0,g1);x=lin(-170,B+170,ri>0?p:1-p);y=zz(y0,y1);v=1;vy=0;zustand='gleit';t=0;rest=zz(3,6)};neu(start);
+ figur(eltern,dt=>{
+  if(pause>0){pause-=dt;if(pause<=0){ri=-ri;neu(0)}return}
+  t+=dt;phase+=dt;let n;
+  if(zustand==='schlag'){n=(4+t*21)%24;if(t>=rest){zustand='gleit';t=0;rest=zz(4,9)}}
+  else{n=t<.1?4:4+Math.min(1.9,.75+1.2*(.5-.5*Math.cos((t-.1)*1.1)));if(t>=rest&&n<5){zustand='schlag';t=0;rest=Math.round(zz(2,4))*24/21}}
+  const kraft=zustand==='schlag'?1:0,hoch=(y-(y0+y1)/2)/((y1-y0)/2+1);
+  v+=((kraft?1.1:.94)-v)*dt*.6;vy+=((kraft?-12:6)-hoch*9+Math.sin(phase*.42)*6-vy)*dt*.7;g+=(gz-g)*dt*.05;
+  x+=ri*v*(40+62*g)*dt;y+=vy*g*2*dt;f.zeige(n);
+  w.style.transform=`translate3d(${(x-128).toFixed(1)}px,${(y-150).toFixed(1)}px,0) rotate(${(ri*(vy*.4+Math.sin(phase*.42)*2)).toFixed(2)}deg) scale(${(ri*g).toFixed(3)},${g.toFixed(3)})`;
+  if(x<-190||x>B+190)pause=zz(...pausen);
+ });
+}
+/* Boot: gleitet mit der Strömung unter der Brücke hindurch, Laterne und Spiegelung fahren mit. weg: [x,Wasserlinie,Größe] */
+function boot(eltern,datei,punkte,dauer,start){
+ const w=kasten(eltern,'nw-flug',0,0,345,190);w.style.transformOrigin='172px 178px';
+ const s=bild(w,datei,0,0,345,190,'nw-spiegel');s.style.transformOrigin='50% 181px';const i=bild(w,datei,0,0,345,190);i.addEventListener('error',()=>w.remove());
+ bewege(s,[T(0,0,'1,-.55',0,.3),T(3,0,'1.02,-.6',0,.2),T(-2,0,'1,-.52',0,.3)],3.7);
+ licht(w,322,72,46,'#ffc56e',2.6,{von:.45,bis:.95});
+ const p=weg(punkte);
+ bewege(w,pfad(q=>{const [x,y,g]=p.bei(q*p.lang);return T(x-172,y-178+Math.sin(q*60)*1.2,g,Math.sin(q*47)*1.1,Math.min(1,q*12,(1-q)*8))},70),dauer,{start,still:.6});
+}
+/* Echte gemalte Blätter aus Bildern, trudeln im Wind */
+function laub(eltern,quelle,n,[x0,x1,y0,y1],{gross=[.5,1]}={}){
+ for(let i=0;i<n;i++){const d=bild(eltern,quelle+'blatt-'+(i%4+1)+'.webp',0,0,null,null,'nw-laub'),x=zz(x0,x1),w=zz(120,420),g=zz(...gross),dr=zz(160,420);
+  bewege(d,pfad(p=>{const k=Math.cos(p*17+i*2);return T(x+w*p+Math.sin(p*9+i)*46,lin(y0,y1,p),`${g.toFixed(3)},${(g*(.35+.65*Math.abs(k))).toFixed(3)}`,dr*p+Math.sin(p*11+i)*50,Math.min(1,p*8,(1-p)*6))},34),zz(17,29),{start:Math.random()})}
+}
+/* Schmetterling: besucht Blüten [x,y], flattert dazwischen in kleinen Bögen */
+function falter(eltern,datei,orte,g){
+ const w=kasten(eltern,'nw-flug',0,0,160,126),i=bild(w,datei,0,0,160,126);w.style.transformOrigin='80px 63px';i.style.transformOrigin='50% 50%';i.addEventListener('error',()=>w.remove());
+ let k=0,[x,y]=orte[0],von=orte[0],nach=orte[0],t=0,dauer=1,sitzt=zz(1,3),fl=0;
+ figur(eltern,dt=>{
+  fl+=dt;let f;
+  if(sitzt>0){sitzt-=dt;f=.72+.28*Math.sin(fl*2.3);if(sitzt<=0){von=[x,y];let j;do j=Math.floor(Math.random()*orte.length);while(j===k);k=j;nach=orte[k];t=0;dauer=Math.max(1.6,Math.hypot(nach[0]-x,nach[1]-y)/70)}}
+  else{t+=dt/dauer;const p=weich(Math.min(1,t)),h=Math.sin(Math.PI*p);x=lin(von[0],nach[0],p)+Math.sin(fl*3.1)*16*h;y=lin(von[1],nach[1],p)-h*55+Math.sin(fl*7.3)*9*h;f=.16+.84*Math.abs(Math.cos(fl*13));if(t>=1)sitzt=zz(2.5,7)}
+  const r=sitzt>0?28:(nach[0]>von[0]?52:-52)+Math.sin(fl*2.2)*12;
+  w.style.transform=`translate3d(${(x-80).toFixed(1)}px,${(y-63).toFixed(1)}px,0) rotate(${r.toFixed(1)}deg) scale(${(g*f).toFixed(3)},${g})`;
+ });
+}
+
+/* ================= Die fünf Welten ================= */
 const WELTEN={
 'enchanted-forest':{fokus:[1882,.7],hoch:-230,ueber:600,dateien:['sprites/stag-anim.webp','sprites/hare-anim.webp','ebenen/wasser.webp'],
  oben(e,nah,q){
@@ -271,6 +316,34 @@ const WELTEN={
   const m=q+'sprites/';moewe(e,m,{gross:[.4,.55],y:[60,280],start:.55});moewe(e,m,{gross:[.26,.34],y:[120,300],start:.7,ri:-1});moewe(e,m,{gross:[.2,.27],y:[220,380],start:.62});moewe(e,m,{gross:[.32,.42],y:[-60,140],start:.4});
   hase(e,m,[[1660,958,.6],[1800,938,.56],[1930,925,.53],[2080,912,.5]]);
   blaetter(e,7,['#a9c452','#7fa544','#e0c860'],[100,2450,60,900]);pollen(e,14,'#fff6b4',[1300,2500,640,930]);
+ }},
+
+'hidden-valley':{fokus:[2090,.72],dateien:['sprites/eagle-anim.webp','ebenen/bruecke.webp'],
+ oben(e,nah,q){
+  funkeln(e,q+'ebenen/sterne-%.webp',[0,0,2576,500],3.6);
+  // Mond zwischen Überschrift und Turm, mit weichem Hof
+  licht(e,1640,268,190,'#fff6dc',11,{von:.12,bis:.34});bild(e,q+'ebenen/mond.webp',1561,189,157,157);
+  licht(e,2098,640,150,'#ffcf85',5.5,{von:.12,bis:.42});licht(e,676,760,80,'#ffd79a',6.3,{von:.08,bis:.4});
+  for(const [n,k,w,d] of [[1,[850,850,1110,480],30,44],[2,[0,1150,2576,299],-44,57]]){const i=bild(e,q+'ebenen/bank-'+n+'.webp',...k);bewege(i,[T(-w,2,1.01),T(w,-5,1.03)],d,{hin:true,kurve:'ease-in-out'})}
+  nebel(nah,-300,980,1900,280,240,52,.7);nebel(nah,1200,1010,1800,260,-220,61,.65);
+  const m=q+'sprites/';adler(nah,m,{gross:[.55,.72],y:[230,480],start:.46});adler(nah,m,{gross:[.26,.34],y:[430,600],start:.66,ri:-1,pausen:[14,40]});
+ },
+ unten(e,q){
+  licht(e,1625,335,330,'#ffedb4',10,{von:.15,bis:.55});strahlen(e,1625,335,620,.26,120);
+  funkeln(e,q+'ebenen/glanz-%.webp',[1220,480,620,560],1.9,{dx:4});
+  wasserfilm(e,q+'ebenen/fall-1.webp',1984,236,112,410,112,410,12,24,20);wasserfilm(e,q+'ebenen/fall-2.webp',2222,180,114,332,114,332,12,24,20);wasserfilm(e,q+'ebenen/fall-3.webp',1818,686,138,246,138,246,12,24,20);
+  // Gischt am Fuß der Wasserfälle
+  for(const [x,y,g,t] of [[2030,628,1,7],[1872,905,1.05,6],[2262,440,.6,8]])for(const k of [0,.5]){const d=bild(e,'gemeinsam/dampf.webp',x-128,y-128,256,256);bewege(d,[T(0,16,.35*g,0,0),T(4,-6,.72*g,10,.42),T(12,-44,1.15*g,24,0)],t,{start:k,still:k?.5:.3})}
+  // Rauch aus den Schornsteinen
+  for(const [x,y,g,t] of [[1861,470,.32,10],[2399,466,.46,12]])for(const k of [0,.33,.66]){const d=bild(e,'gemeinsam/dampf.webp',x-128,y-128,256,256);bewege(d,[T(0,4,.16*g,0,0),T(8,-34*g,.45*g,14,.3),T(38,-150*g,1.15*g,40,0)],t,{start:k,still:k||.2})}
+  const m=q+'sprites/';adler(e,m,{gross:[.4,.55],y:[210,330],start:.45,ri:-1});
+  nebel(e,1050,330,1500,150,150,49,.4);nebel(e,-200,330,1500,190,-130,55,.3);
+  boot(e,m+'boot.webp',[[1450,768,.19],[1487,815,.24],[1545,868,.29],[1630,922,.35],[1720,956,.39],[1800,968,.41]],46,.3);
+  bild(e,q+'ebenen/bruecke.webp',1220,680,520,200);
+  // Laternen im Studiersaal, Lichtschein auf den Büchern
+  for(const [x,y,r,t] of [[194,524,64,4.3],[470,531,78,5.1],[667,532,48,3.7],[767,528,70,4.7]]){licht(e,x,y,r,'#ffc56e',t,{von:.35,bis:.85});licht(e,x,y,r*2.4,'#ffb14e',t*1.7,{von:.06,bis:.2})}
+  falter(e,m+'falter.webp',[[1085,868],[1190,900],[1010,845],[1255,880],[470,985]],.3);
+  laub(e,m,11,[-100,2300,-60,980]);pollen(e,15,'#fff0b0',[250,2400,560,980]);
  }}
 };
 

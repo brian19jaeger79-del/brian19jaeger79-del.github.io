@@ -6,11 +6,13 @@
      sky/page/land = Farben: Himmel oben, hinter den Karten, Übergang zur Landschaft · hero/text = Schrift im Himmel / hinter den Karten
      glow = Farbe direkt unter dem Himmel (fehlt sie, gilt page) · up: 1 = es gibt w-<kürzel>-oben.webp (Landschaft wächst nach oben weiter)
      Jede Welt braucht außerdem w-<kürzel>-unten.webp (Himmel läuft hinter den Reitern weiter); beide erzeugen die Skripte in _vorlagen/welten-uebergaenge.
+     mid: 1 = es gibt w-<kürzel>-mitte.webp (ruhiges Bild hinter den Karten, senkrecht kachelbar)
      em = Verlauf „Academy“ · veil = ruhige Fläche hinter der Überschrift · cloud = Deckkraft der ziehenden Wolken */
 (function () {
   "use strict";
   var ART = "/academy/design/art/", NIGHT = ["#ffe9b8", "#ffc566", "#ffab5e"], D = document.documentElement;
   var WORLDS = {
+    elben: { sky: "#9fcbea", glow: "#f3ecdc", page: "#f4eddd", land: "#f4eddd", up: 1, mid: 1, hero: "#123f3a", text: "#2b4a3d", em: ["#9a4a12", "#b8661a", "#87400f"], veil: "240,249,255", cloud: .4 },
     mondnacht: { sky: "#263756", page: "#3d5e82", land: "#173357", hero: "#fff", text: "#fff", em: NIGHT, veil: "20,36,70", cloud: .16 },
     neonstadt: { sky: "#5f5089", page: "#c693a7", land: "#ada4cb", up: 1, hero: "#fff", text: "#26193f", em: ["#fff0b8", "#ffd27a", "#ffc0a0"], veil: "66,42,104", cloud: .3 },
     eisringe: { sky: "#1b3150", page: "#76aabb", land: "#8fc0d4", up: 1, hero: "#fff", text: "#0c2238", em: ["#e6fffb", "#9df0e4", "#7fd6ff"], veil: "18,44,72", cloud: .2 },
@@ -40,6 +42,7 @@
     D.style.setProperty("--landimg", "url(" + ART + (w ? "shop/w-" + w + "-land" : "surface") + ".webp)");
     /* Fortsetzung der Landschaft nach oben (w-<kürzel>-oben.webp) und des Himmels nach unten (-unten.webp), damit Bäume und Himmel nicht an der Bildkante abreißen */
     D.classList.toggle("lookup", !!(X && X.up)); if (X && X.up) D.style.setProperty("--upimg", "url(" + ART + "shop/w-" + w + "-oben.webp)"); else D.style.removeProperty("--upimg");
+    D.classList.toggle("lookmid", !!(X && X.mid)); if (X && X.mid) D.style.setProperty("--midimg", "url(" + ART + "shop/w-" + w + "-mitte.webp)"); else D.style.removeProperty("--midimg");
     if (w) D.style.setProperty("--downimg", "url(" + ART + "shop/w-" + w + "-unten.webp)"); else D.style.removeProperty("--downimg");
     window.dispatchEvent(new Event("acalook"));
   }
