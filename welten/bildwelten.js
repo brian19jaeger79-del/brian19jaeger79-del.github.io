@@ -165,10 +165,18 @@ function pollen(eltern,n,farbe,[x0,x1,y0,y1]){
 function strahlen(eltern,x,y,r,deck,dauer=90){
  const i=bild(eltern,'gemeinsam/strahlen.webp',x-r,y-r,2*r,2*r);bewege(i,pfad(p=>T(0,0,1,p*24-12,deck*(.55+.45*Math.sin(p*18.85))),18),dauer,{hin:true});
 }
+/* Sonnenstrahlen aus einem Punkt nach rechts unten. Je Ebene: [[Winkel (90 = rechts, 180 = unten), halbe Breite, Deckkraft]…], Dauer, Schwenk in Grad */
+function sonnenstrahlen(eltern,x,y,r,ebenen){
+ ebenen.forEach(([strahl,dauer,schwenk],n)=>{
+  const d=kasten(eltern,'nw-sonne',x,y,r,r),f=o=>`rgb(255 246 196/${o.toFixed(3)})`;
+  d.style.backgroundImage=strahl.map(([w,h,o])=>`conic-gradient(from 0deg at 0 0,transparent ${w-h}deg,${f(o*.3)} ${w-h*.55}deg,${f(o)} ${w}deg,${f(o*.3)} ${w+h*.55}deg,transparent ${w+h}deg)`).join(',');
+  bewege(d,[{opacity:.12,transform:`rotate(${-schwenk}deg)`},{opacity:1,transform:'rotate(0deg)'},{opacity:.22,transform:`rotate(${schwenk}deg)`}],dauer,{hin:true,kurve:'ease-in-out',start:n*.37%1});
+ });
+}
 
 /* ================= Die vier Welten ================= */
 const WELTEN={
-'enchanted-forest':{fokus:[1882,.7],ueber:600,dateien:['sprites/stag-anim.webp','sprites/hare-anim.webp','ebenen/wasser.webp'],
+'enchanted-forest':{fokus:[1882,.7],hoch:-230,ueber:600,dateien:['sprites/stag-anim.webp','sprites/hare-anim.webp','ebenen/wasser.webp'],
  oben(e,nah,q){
   funkeln(e,q+'ebenen/sterne-%.webp',[0,0,2576,970],3.4);
   // zwei Monde auf eigenen Bahnen; hinter dem Planeten verdeckt sie dessen Scheibe
@@ -184,17 +192,20 @@ const WELTEN={
  },
  unten(e,q){
   funkeln(e,q+'ebenen/laub-%.webp',[0,0,2576,480],3.1,{dx:2.5,bis:.95});
-  for(const [x,y,b,l,w,t] of [[610,40,120,820,-49,9],[700,30,70,900,-43,13],[520,90,90,760,-56,11]]){const s=kasten(e,'nw-strahl',x,y,b,l);s.style.rotate=w+'deg';bewege(s,[{opacity:.08},{opacity:.5},{opacity:.14}],t,{hin:true,kurve:'ease-in-out'})}
+  // Sonne bricht bei (641,112) durchs Laub: Lichtfächer aus einzeln atmenden, leicht schwenkenden Strahlen
+  licht(e,641,112,250,'#ffe9a0',7,{von:.35,bis:.95});
+  sonnenstrahlen(e,641,112,1150,[[[[153,3.2,.62],[121,2.4,.5]],7.5,2.2],[[[143,2.2,.7],[109,2.6,.42]],9.5,-2.6],[[[133,3.6,.66]],6.2,1.8],[[[148,1.3,.8],[127,1.4,.75]],5.1,-1.6],[[[138,1.2,.8],[115,1.5,.6],[160,1.8,.5]],8.3,2.4]]);
+  for(const [x,y,r,t] of [[905,560,120,7.5],[1010,655,95,9.5],[790,470,90,6.2]]){const l=licht(e,x,y,r,'#fff0a8',t,{von:.05,bis:.42});l.style.scale='1.7 .5'}
   nebel(e,150,430,1500,250,130,37,.34);nebel(e,1150,360,1500,230,-110,43,.3);
   wasserfilm(e,q+'ebenen/wasser.webp',1120,636,748,468,568,356,5,20,20);
   hirsch(e,q+'sprites/');
   bild(e,q+'ebenen/vorn.webp',1069,358,1354,345);
   hase(e,q+'sprites/',[[452,902,.66],[600,868,.61],[700,838,.56],[790,806,.51],[838,752,.45],[846,700,.4]]);
   blaetter(e,8,['#b9cf5a','#86b04a','#e2c65c','#6f9a45'],[200,2400,-160,980]);
-  pollen(e,16,'#f6ffb8',[250,2350,420,980]);
+  pollen(e,16,'#f6ffb8',[250,2350,420,980]);pollen(e,14,'#fff3b0',[700,1250,230,640]);
  }},
 
-'orbital-dock':{fokus:[1560,.62],dateien:['sprites/shuttle-dock.png','sprites/drone-copper.png'],
+'orbital-dock':{fokus:[1560,.62],dateien:['sprites/shuttle-dock.png'],
  oben(e,nah,q){
   funkeln(e,q+'ebenen/sterne-%.webp',[0,0,2576,1040],4.1);
   // ferne Frachter auf ihren Leitstrahlen
@@ -215,19 +226,6 @@ const WELTEN={
   for(const [x,y,t] of [[941,388,2.7],[997,406,3.3],[1703,260,2.5],[2019,393,3.6],[1822,447,2.9],[2106,458,3.2],[839,575,3.9],[1604,709,2.2]])licht(e,x,y,15,'#ff5238',t,{blinkt:true,von:0});
   for(const [x,y,r,t] of [[475,474,70,6],[622,488,60,7.5],[872,508,60,5.6],[1620,613,75,6.8],[1812,608,75,8],[2330,482,85,7.1],[120,555,90,9],[2140,574,60,6.2],[800,604,60,7.7]])licht(e,x,y,r,'#ffb566',t,{von:.12,bis:.5});
   nebel(e,-200,420,1700,300,150,41,.5);nebel(e,1150,500,1700,300,-170,47,.45);
-  // Drohne: fliegt zwischen den Plattformen; bei jedem Kurswechsel Dampfstoß und zweite Drohnenansicht
-  const w=kasten(e,'nw-flug',0,0,440,300);w.style.transformOrigin='50% 50%';
-  const schweb=kasten(w,'nw-ganz'),dreh=kasten(schweb,'nw-ganz nw-dreh'),p=haltungen(dreh,q+'sprites/drone-copper.png',q+'sprites/drone-copper-turn.png',440,300);
-  licht(dreh,120,215,30,'#ffb35c',1.8,{von:.2,bis:.8});
-  bewege(schweb,[T(0,-9,1,-1.4),T(0,9,1,1.6)],2.3,{hin:true,kurve:'ease-in-out'});
-  const stoss=(x,y)=>{for(let k=0;k<3;k++){const d=bild(e,"gemeinsam/dampf.webp",x-90+zz(-34,34),y-90+zz(-20,30),180,180);const a=bewege(d,[T(0,0,.35,0,0),T(zz(-14,14),-16,.8,zz(-20,20),.42),T(zz(-50,50),-70,1.5,zz(-50,50),0)],1.5+k*.16,{mal:1,kurve:'ease-out'});a.finished.then(()=>d.remove()).catch(()=>{})}};
-  const orte=[[1960,570,.46],[1500,640,.54],[1120,590,.4],[1640,520,.32],[2080,640,.42]];let i=0,[x,y,s]=orte[0],ri=1,zwei=false;
-  const lage=()=>T(x-220,y-150,s);w.style.transform=lage().transform;
-  const weiter=()=>{
-   i=(i+1)%orte.length;const v=lage(),neu=orte[i][0]>x?-1:1,weg=Math.hypot(orte[i][0]-x,orte[i][1]-y);
-   if(neu!==ri){ri=neu;zwei=!zwei;stoss(x,y+30);spaeter(()=>{p.zeige(zwei);dreh.style.transform=`scaleX(${ri})`},.16)}
-   spaeter(()=>{[x,y,s]=orte[i];const z=lage(),d=Math.max(4.5,weg/75);w.style.transform=z.transform;bewege(w,[v,z],d,{mal:1,kurve:'cubic-bezier(.45,.05,.4,1)'});spaeter(weiter,d+zz(1.6,3.6))},.55);
-  };spaeter(weiter,2.2);
   // Dampf aus den Schächten
   for(const [dx,dy,g,t] of [[560,985,1.3,7],[300,960,1,9],[1080,960,1.2,8],[1540,1000,1.4,10],[905,560,.7,6.5],[1760,690,.7,8.5],[2300,600,.8,7.6]])for(const k of [0,.5]){
    const d=bild(e,'gemeinsam/dampf.webp',dx-128,dy-128,256,256);bewege(d,[T(0,40,.3*g,0,0),T(-8,-20,.75*g,12,.42),T(-46,-130,1.45*g,34,0)],t,{start:k+dx%7/20,still:k?.5:.3})}
