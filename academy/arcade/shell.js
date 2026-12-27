@@ -32,7 +32,7 @@ window.ArcadeGame = function (G) {
     shield: function (t) { [523, 659, 988].forEach(function (f, i) { tone(f, t + i * .07, .3, .07); }); }, bump: function (t) { tone(300, t, .35, .14, "triangle", 90); }, over: function (t) { [523, 440, 349, 262].forEach(function (f, i) { tone(f, t + i * .13, .35, .09, "triangle"); }); } };
   function fx(n) { if (ac && on) ((G.FX || {})[n] || FX[n])(ac.currentTime, tone, noise, ac, bus); }
   function music() { if (!ac || mode !== "play") return; var st = 60 / G.tempo / 2; if (nextT < ac.currentTime) nextT = ac.currentTime + .05;
-    while (nextT < ac.currentTime + .25) { if (G.beat) { G.beat(ni, nextT, st, tone, noise, ac); nextT += st; ni++; continue; } var n = G.song[ni % G.song.length]; if (n) tone(n, nextT, st * 1.9, .028, "triangle"); if (ni % 8 === 0) tone((G.bass || [131])[(ni / 8 | 0) % (G.bass || [131]).length], nextT, st * 6, .05); nextT += st; ni++; } }
+    while (nextT < ac.currentTime + .25) { if (G.beat) { G.beat(ni, nextT, st, tone, noise, ac, bus); nextT += st; ni++; continue; } var n = G.song[ni % G.song.length]; if (n) tone(n, nextT, st * 1.9, .028, "triangle"); if (ni % 8 === 0) tone((G.bass || [131])[(ni / 8 | 0) % (G.bass || [131]).length], nextT, st * 6, .05); nextT += st; ni++; } }
   function sndLabel() { $("snd").textContent = on ? "🔊" : "🔇"; $("snd").setAttribute("aria-label", on ? "Ton ausschalten" : "Ton einschalten"); }
   $("snd").onclick = function () { on = !on; try { localStorage.setItem("lw-sfx", on ? "1" : "0"); } catch (e) {} audio(); sndLabel(); this.blur(); }; sndLabel();
 
