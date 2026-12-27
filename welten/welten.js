@@ -1,4 +1,4 @@
-/* Mr. Jaeger's Lerngalaxie – drei Welten: Galaxie, Natur, Steampunk.
+/* Mr. Jaeger's Lerngalaxie – sieben Welten: Galaxie, Natur, Steampunk (hier) und vier Bildwelten (bildwelten.js).
    Galaxie bleibt die Standardwelt und wird weiter von blue/blue-hour.js gezeichnet.
    Natur und Steampunk: Landschaft mit Tiefenkarte (WebGL), eigener 3D-Planet, Vögel bzw. Luftschiffe.
    Braucht in index.html die Haken window.LGPlanet (Planet fertig) und window.LGWelten.bild (vor jedem Planetenbild). */
@@ -11,8 +11,14 @@ const ruhe=matchMedia('(prefers-reduced-motion: reduce)');
 const WELTEN={
  galaxie:{name:'Galaxie',thema:'#070e20',boot:'Systeme online'},
  natur:{name:'Natur',thema:'#0e253c',boot:'Der Tag erwacht',hoehe:.5},
- steampunk:{name:'Steampunk',thema:'#172838',boot:'Kessel unter Dampf',hoehe:.535}
+ steampunk:{name:'Steampunk',thema:'#172838',boot:'Kessel unter Dampf',hoehe:.535},
+ // Bildwelten: Szene in bildwelten.js, Farben in bildwelten.css, Bilder in /assets/themes/<name>/
+ 'enchanted-forest':{name:'Zauberwald',thema:'#081421',boot:'Der Wald erwacht',bild:true},
+ 'orbital-dock':{name:'Raumhafen',thema:'#080d15',boot:'Andockfreigabe erteilt',bild:true},
+ 'solarpunk-coast':{name:'Sonnenküste',thema:'#0c1c28',boot:'Sonnensegel gesetzt',bild:true},
+ 'cloud-classroom':{name:'Wolkenwelt',thema:'#8fb4d4',boot:'Guten Morgen',bild:true}
 };
+const TIEFE=w=>w==='natur'||w==='steampunk'; // Welten mit Tiefenkarte und 3D-Planet (WebGL)
 let welt=WELTEN[portal.dataset.welt]?portal.dataset.welt:'galaxie';
 
 /* ---------- Bilder laden ---------- */
@@ -21,7 +27,7 @@ function bild(name){
  return ablage[name]||=new Promise((gut,schlecht)=>{const i=new Image();i.decoding='async';i.onload=()=>gut(i);i.onerror=()=>{delete ablage[name];schlecht(new Error(name))};i.src=ORT+name+'.webp'});
 }
 const figur=w=>w==='natur'?'kranich':'luftschiff';
-const vorrat=w=>w==='galaxie'?Promise.resolve():Promise.all([w+'-himmel',w+'-land',w+'-tiefe',w+'-schein',w+'-planet',figur(w)].map(bild));
+const vorrat=w=>w==='galaxie'?Promise.resolve():WELTEN[w].bild?window.LGBildwelten?.vorrat(w):Promise.all([w+'-himmel',w+'-land',w+'-tiefe',w+'-schein',w+'-planet',figur(w)].map(bild));
 
 /* ---------- Mausbewegung ---------- */
 let mx=0,my=0,sx=0,sy=0;
@@ -193,7 +199,7 @@ function grund(){
  if(!gl){glAus=true;return false}
  aufbau();
  leinwand.addEventListener('webglcontextlost',e=>{e.preventDefault();portal.classList.remove('land-da')});
- leinwand.addEventListener('webglcontextrestored',()=>{for(const k in fertig)delete fertig[k];aufbau();if(welt!=='galaxie')landschaft(welt)});
+ leinwand.addEventListener('webglcontextrestored',()=>{for(const k in fertig)delete fertig[k];aufbau();if(TIEFE(welt))landschaft(welt)});
  return true;
 }
 function aufbau(){
@@ -295,7 +301,7 @@ function zeichne(){
  portal.classList.add('land-da');return true;
 }
 function takt(jetzt){
- laeuft=0;if(welt==='galaxie'||document.hidden||!sicht||portal.hidden)return;
+ laeuft=0;if(!TIEFE(welt)||document.hidden||!sicht||portal.hidden)return;
  const dt=jetzt-zeit;
  if(ruhe.matches){masse();zeichne();return}
  if(dt>=26){
@@ -423,32 +429,54 @@ function planetBild(clock,spin,pan,px,py,stufe){
  portal.classList.add('planet-da');
 }
 let ersatzBild=null;
-const planetDa=()=>{P=window.LGPlanet;if(P&&welt!=='galaxie')planet(welt).catch(()=>{})};
+const planetDa=()=>{P=window.LGPlanet;if(P&&TIEFE(welt))planet(welt).catch(()=>{})};
 addEventListener('lgplanet',planetDa);planetDa();
 window.LGWelten={bild:planetBild,
+ // Bildwelten brauchen weder Planet noch Sternebenen: Schleife in index.html ruht
+ ruht:()=>!!WELTEN[welt].bild,
  // Ersatzplanet ohne WebGL: null = Originalbild, false = noch warten
- flach(){if(welt==='galaxie')return null;if(ersatzBild?.w===welt){portal.classList.add('planet-da');return ersatzBild.i}bild(welt+'-planet').then(i=>{ersatzBild={w:welt,i};dispatchEvent(new Event('lgflach'))}).catch(()=>{});return false}};
+ flach(){if(welt==='galaxie')return null;if(!TIEFE(welt))return false;if(ersatzBild?.w===welt){portal.classList.add('planet-da');return ersatzBild.i}bild(welt+'-planet').then(i=>{ersatzBild={w:welt,i};dispatchEvent(new Event('lgflach'))}).catch(()=>{});return false}};
 
 /* ================= Umschalter ================= */
-const wahl=document.createElement('div');wahl.className='we-wahl';wahl.setAttribute('role','group');wahl.setAttribute('aria-label','Welt wählen');
+const wahl=document.createElement('div');wahl.className='we-wahl';
+const symbol=k=>WELTEN[k].bild?new URL('../assets/themes/'+k+'/knopf.webp',ORT).href:ORT+k+'-knopf.webp';
+wahl.innerHTML='<button type="button" class="we-knopf" aria-haspopup="menu" aria-expanded="false" aria-controls="weMenue"><img alt="" width="36" height="36"><span></span><svg viewBox="0 0 12 12" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 4l4 4 4-4"/></svg></button><div class="we-menue" id="weMenue" role="menu" aria-label="Welt wählen" hidden></div>';
+const oeffner=wahl.firstChild,menue=wahl.lastChild;
 for(const [k,w] of Object.entries(WELTEN)){
- const b=document.createElement('button');b.type='button';b.dataset.w=k;b.title='Welt: '+w.name;b.setAttribute('aria-label','Welt '+w.name);
- b.innerHTML='<img alt="" width="40" height="40" src="'+ORT+k+'-knopf.webp"><span>'+w.name+'</span>';b.onclick=()=>wechsel(k,b);wahl.append(b);
+ const b=document.createElement('button');b.type='button';b.dataset.w=k;b.tabIndex=-1;b.setAttribute('role','menuitemradio');
+ b.innerHTML='<img alt="" width="38" height="38" loading="lazy" src="'+symbol(k)+'"><span>'+w.name+'</span>';b.onclick=()=>{klappe(false,true);wechsel(k,oeffner)};menue.append(b);
 }
+wahl.querySelectorAll('img').forEach(i=>i.onerror=()=>{i.style.visibility='hidden'});
+function klappe(auf,fokus){
+ if(menue.hidden===!auf)return;menue.hidden=!auf;oeffner.setAttribute('aria-expanded',String(auf));
+ if(auf&&fokus)(menue.querySelector('[aria-checked=true]')||menue.firstChild).focus();else if(!auf&&fokus)oeffner.focus();
+}
+oeffner.onclick=e=>klappe(menue.hidden,e.detail===0);
+wahl.addEventListener('keydown',e=>{
+ if(e.key==='Escape'&&!menue.hidden){e.stopPropagation();klappe(false,true);return}
+ if(menue.hidden){if(e.key==='ArrowDown'){e.preventDefault();klappe(true,true)}return}
+ const l=[...menue.children],i=l.indexOf(document.activeElement),z={ArrowDown:i+1,ArrowUp:i<0?-1:i-1,Home:0,End:-1}[e.key];
+ if(z!==undefined){e.preventDefault();l.at(z%l.length).focus()}
+});
+wahl.addEventListener('focusout',e=>{if(e.relatedTarget&&!wahl.contains(e.relatedTarget))klappe(false)});
+addEventListener('pointerdown',e=>{if(!wahl.contains(e.target))klappe(false)});
 portal.querySelector('.controls')?.before(wahl);
 function anwenden(w){
- welt=w;portal.dataset.welt=w;portal.toggleAttribute('data-neu',w!=='galaxie');portal.classList.remove('land-da','planet-da');
+ welt=w;portal.dataset.welt=w;portal.toggleAttribute('data-neu',w!=='galaxie');portal.toggleAttribute('data-bild',!!WELTEN[w].bild);portal.classList.remove('land-da','planet-da');
  document.documentElement.style.background=WELTEN[w].thema;
  document.querySelector('meta[name=theme-color]')?.setAttribute('content',WELTEN[w].thema);
- for(const b of wahl.children)b.setAttribute('aria-pressed',String(b.dataset.w===w));
- if(w!=='galaxie'){landschaft(w).then(()=>{masse();zeichne();los()}).catch(()=>{});planet(w).catch(()=>{})}
+ for(const b of menue.children)b.setAttribute('aria-checked',String(b.dataset.w===w));
+ const zeichen=oeffner.querySelector('img');zeichen.style.visibility='';zeichen.src=symbol(w);oeffner.querySelector('span').textContent=WELTEN[w].name;
+ oeffner.title='Welt wechseln';oeffner.setAttribute('aria-label','Welt wechseln, aktuell: '+WELTEN[w].name);
+ if(WELTEN[w].bild)window.LGBildwelten?.zeige(w);else window.LGBildwelten?.aus();
+ if(TIEFE(w)){landschaft(w).then(()=>{masse();zeichne();los()}).catch(()=>{});planet(w).catch(()=>{})}
  dispatchEvent(new Event('lgflach'));dispatchEvent(new Event('lgwelt'));dispatchEvent(new Event('resize'));
 }
 let auftrag=0;
 async function wechsel(w,knopf){
  if(w===welt&&!auftrag)return;
  const nr=++auftrag;knopf.setAttribute('aria-busy','true');
- try{await Promise.race([vorrat(w),new Promise(r=>setTimeout(r,6000))]);if(w!=='galaxie'){await landschaft(w);await planet(w)}}catch(e){}
+ try{await Promise.race([vorrat(w),new Promise(r=>setTimeout(r,6000))]);if(TIEFE(w)){await landschaft(w);await planet(w)}}catch(e){}
  knopf.removeAttribute('aria-busy');if(nr!==auftrag)return;auftrag=0;
  try{localStorage.setItem(SPEICHER,w)}catch(e){}
  const r=knopf.getBoundingClientRect(),x=r.left+r.width/2,y=r.top+r.height/2,weit=Math.hypot(Math.max(x,innerWidth-x),Math.max(y,innerHeight-y));

@@ -1,11 +1,13 @@
-/* Klänge der Welten Natur und Steampunk. Alles wird im Browser erzeugt (keine Audiodateien).
+/* Klänge der Welten. Natur und Steampunk eigene Klänge; Zauberwald = Natur, Sonnenküste = Brandung und Möwen,
+   Wolkenwelt = Wind und wenige Vögel, Raumhafen = leises Maschinenbrummen. Alles wird im Browser erzeugt (keine Audiodateien).
    Galaxie behält den Sphärenklang aus index.html: dort liefern alle Funktionen hier null/false.
    Vor welten.js laden. Haken in index.html: bus(), start(), klick(), hover(), name(). */
 (() => {
 'use strict';
 if(window.LGKlang)return;
 const portal=document.getElementById('portal');
-const welt=()=>{const w=portal?.dataset.welt;return w==='natur'||w==='steampunk'?w:null};
+const welt=()=>{const w=portal?.dataset.welt;return {natur:'natur',steampunk:'steampunk','enchanted-forest':'natur','solarpunk-coast':'kueste','cloud-classroom':'wolken','orbital-dock':'dock'}[w]||null};
+const draussen=w=>w==='natur'||w==='kueste'||w==='wolken';
 const zz=(a,b)=>a+Math.random()*(b-a), hz=m=>440*Math.pow(2,(m-69)/12);
 let quellen=[],uhr=0;
 
@@ -54,8 +56,9 @@ function stoss(ctx,puffer,ziel,t,art,f,q,vol,an,ab,fEnde){
 
 /* ---------- Natur: Bach, Wind, Vögel, vereinzelt ein warmer Holzton ---------- */
 function natur(ctx,b,t0){
- const rosa=rauschen(ctx,7,true);
- const wasser=dauerton(ctx,bach(ctx),b.input,[['highpass',420,.4],['lowpass',3000,.3]],.026);schwanken(ctx,wasser.g.gain,29,.008); // nur noch ein ferner Bach
+ const rosa=rauschen(ctx,7,true),art=b.welt;
+ if(art==='kueste')for(const [s,v] of [[9.7,.03],[13.3,.022]]){const w=dauerton(ctx,rosa,b.input,[['highpass',160,.4],['lowpass',1500,.3]],v);schwanken(ctx,w.g.gain,s,v*.8);schwanken(ctx,w.filter.frequency,s,620)} // zwei Wellenschläge, die sich überlagern
+ if(art==='natur'){const wasser=dauerton(ctx,bach(ctx),b.input,[['highpass',420,.4],['lowpass',3000,.3]],.026);schwanken(ctx,wasser.g.gain,29,.008)} // nur noch ein ferner Bach
  const w=dauerton(ctx,rosa,b.input,[['bandpass',1150,.45]],.003);schwanken(ctx,w.g.gain,7.3,.001);
  const wind=dauerton(ctx,rosa,b.input,[['highpass',220,.5],['bandpass',420,.7]],.013);schwanken(ctx,wind.g.gain,17,.007);schwanken(ctx,wind.g.gain,11.3,.004);schwanken(ctx,wind.filter.frequency,23,130);
  const amsel=platz(ctx,b,-.55,1.05,.8),meise=platz(ctx,b,.6,.85,.7),spatz=platz(ctx,b,.2,.8,.9),amsel2=platz(ctx,b,.8,.36,1.2),kuckuck=platz(ctx,b,-.8,.24,1.2),specht=platz(ctx,b,.45,.18,1.1),holz=platz(ctx,b,-.1,.9,1.1);
@@ -72,6 +75,11 @@ function natur(ctx,b,t0){
   [t0+31,()=>zz(45,80),t=>{for(let i=0;i<13;i++)stoss(ctx,rosa,specht,t+i*(.047+i*.0009),'bandpass',980,5,.16*(1-i*.05),.001,.045)}],
   [t0+4.4,()=>zz(5.2,9.5),t=>{const l=[60,62,64,67,69,72,74],i=Math.floor(Math.random()*l.length);const ton=(m,z,v)=>zupf(ctx,holz,z,hz(m),v,2.6,[[1,1,1],[2,.12,.5],[4.2,.05,.1]]);ton(l[i],t,.016);if(Math.random()<.45)ton(l[(i+2)%l.length],t+zz(.28,.5),.011)}]
  ];
+ if(art!=='natur'){
+  const moewe=(z,v)=>t=>{for(let i=0,k=t,n=2+Math.floor(Math.random()*4);i<n;i++){const f=zz(1150,1450);pfiff(ctx,z,k,[[0,f*.8],[.07,f*1.16],[.2,f],[.34,f*.72]],v*(1-i*.12),.3,14);k+=zz(.36,.5)}};
+  stimmen.splice(0,4,[t0+3,()=>zz(13,26),moewe(amsel2,.011)],[t0+10,()=>zz(19,38),moewe(kuckuck,.012)]);stimmen.splice(2,2);
+  if(art==='wolken')stimmen.push([t0+6,()=>zz(9,18),t=>flöte(meise,t,.016,2050)]);
+ }
  return bis=>{for(const s of stimmen)while(s[0]<bis){s[2](s[0]);s[0]+=s[1]()}};
 }
 
@@ -113,16 +121,31 @@ function dampf(ctx,b,t0){
  return bis=>{while(zeit<bis){takt(zeit);zeit+=S}for(const s of extras)while(s[0]<bis){s[2](s[0]);s[0]+=s[1]()}};
 }
 
+/* ---------- Raumhafen: tiefes, leises Brummen, ferne Druckluft, vereinzelt Metall und ein Funkton ---------- */
+function dock(ctx,b,t0){
+ const rosa=rauschen(ctx,7,true),hell=rauschen(ctx,3,false),tief=ctx.createGain();tief.gain.value=.006;tief.connect(b.input);schwanken(ctx,tief.gain,23,.002);
+ for(const [f,v] of [[55,1],[82.6,.55],[110.4,.3]]){const o=ctx.createOscillator(),g=ctx.createGain();o.frequency.value=f;g.gain.value=v;o.connect(g).connect(tief);o.start();quellen.push(o)}
+ const luft=dauerton(ctx,rosa,b.input,[['highpass',70,.5],['lowpass',420,.4]],.009);schwanken(ctx,luft.g.gain,17,.003);
+ const links=platz(ctx,b,-.6,.3,.9),rechts=platz(ctx,b,.65,.25,1),mitte=platz(ctx,b,.1,.35,1);
+ const extras=[
+  [t0+5,()=>zz(11,23),t=>stoss(ctx,hell,links,t,'bandpass',3600,.6,.05,.25,1.9,1500)],
+  [t0+9,()=>zz(16,34),t=>{for(const k of [0,zz(.35,.6)])zupf(ctx,rechts,t+k,196,.03,2.4,[[1,1,1],[1.62,.6,.7],[2.73,.35,.5],[4.4,.15,.3]])}],
+  [t0+14,()=>zz(21,40),t=>{for(const [k,f] of [[0,784],[.17,1047]])zupf(ctx,mitte,t+k,f,.012,.5,[[1,1,1],[2,.12,.5]])}],
+  [t0+22,()=>zz(35,60),t=>stoss(ctx,rosa,rechts,t,'lowpass',240,.6,.2,2.6,3.4,520)]
+ ];
+ return bis=>{for(const s of extras)while(s[0]<bis){s[2](s[0]);s[0]+=s[1]()}};
+}
+
 /* ---------- Anschluss an die Startseite ---------- */
 function bus(ctx,ziel){
  const w=welt();if(!w)return null;
- const aus=ctx.createGain(),input=ctx.createGain(),raum=ctx.createConvolver(),nass=ctx.createGain(),n=Math.floor(ctx.sampleRate*(w==='natur'?1.9:2.8)),ir=ctx.createBuffer(2,n,ctx.sampleRate);
+ const aus=ctx.createGain(),input=ctx.createGain(),raum=ctx.createConvolver(),nass=ctx.createGain(),n=Math.floor(ctx.sampleRate*(draussen(w)?1.9:2.8)),ir=ctx.createBuffer(2,n,ctx.sampleRate);
  for(let c=0;c<2;c++){const d=ir.getChannelData(c);let l=0;for(let i=0;i<n;i++){const q=i/n;l+=(Math.random()*2-1-l)*(.75-.55*q);d[i]=l*Math.pow(1-q,3.2)}}
- raum.buffer=ir;nass.gain.value=w==='natur'?.75:.85;const pegel=ctx.createGain();pegel.gain.value=w==='natur'?.95:1.35;input.connect(pegel);raum.connect(nass).connect(pegel);pegel.connect(aus).connect(ziel);
+ raum.buffer=ir;nass.gain.value=draussen(w)?.75:.85;const pegel=ctx.createGain();pegel.gain.value=draussen(w)?.95:1.35;input.connect(pegel);raum.connect(nass).connect(pegel);pegel.connect(aus).connect(ziel);
  return {bus:aus,input,raum,welt:w};
 }
 function stop(){clearInterval(uhr);uhr=0;const alt=quellen;quellen=[];setTimeout(()=>alt.forEach(q=>{try{q.stop()}catch(e){}}),1900)}
-const bauen=(ctx,b,t)=>(b.welt==='natur'?natur:dampf)(ctx,b,t);
+const bauen=(ctx,b,t)=>(draussen(b.welt)?natur:b.welt==='dock'?dock:dampf)(ctx,b,t);
 function start(ctx,b,wach){
  if(!b.welt)return false;
  const plan=bauen(ctx,b,ctx.currentTime);plan(ctx.currentTime+1.6);
@@ -132,16 +155,16 @@ let kratz=null;
 function knacks(ctx,ziel,f,q,v,ab){kratz||=rauschen(ctx,1.2,false);stoss(ctx,kratz,ziel,ctx.currentTime,'bandpass',f,q,v,.001,ab)}
 const kurz=(ctx,a,b,d,v,z=0)=>{const t=ctx.currentTime+z,o=ctx.createOscillator(),g=ctx.createGain();o.frequency.setValueAtTime(a,t);o.frequency.exponentialRampToValueAtTime(b,t+d);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+.004);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g).connect(ctx.destination);o.start(t);o.stop(t+d+.02)};
 function klick(ctx,an){
- const w=welt();if(!w)return false;if(!an||!ctx)return true;
- if(w==='natur'){zupf(ctx,ctx.destination,ctx.currentTime,392,.06,.3,[[1,1,1],[3.9,.2,.2]]);kurz(ctx,620,1350,.075,.035,.07)}
+ const w=welt();if(!w||w==='dock')return false;if(!an||!ctx)return true;
+ if(draussen(w)){zupf(ctx,ctx.destination,ctx.currentTime,392,.06,.3,[[1,1,1],[3.9,.2,.2]]);kurz(ctx,620,1350,.075,.035,.07)}
  else{knacks(ctx,ctx.destination,2100,3,.16,.03);zupf(ctx,ctx.destination,ctx.currentTime+.035,1245,.026,.5,[[1,1,1],[2.76,.45,.5],[5.4,.2,.2]])}
  return true;
 }
 function hover(ctx,an){
- const w=welt();if(!w)return false;if(!an)return true;
- if(w==='natur')kurz(ctx,780,1180,.05,.016);else knacks(ctx,ctx.destination,3000,8,.07,.018);
+ const w=welt();if(!w||w==='dock')return false;if(!an)return true;
+ if(draussen(w))kurz(ctx,780,1180,.05,.016);else knacks(ctx,ctx.destination,3000,8,.07,.018);
  return true;
 }
-window.LGKlang={bus,start,stop,klick,hover,name:()=>({natur:'Naturklänge',steampunk:'Klang der Dampfstadt'})[welt()]||null,
+window.LGKlang={art:welt,bus,start,stop,klick,hover,name:()=>({natur:'Naturklänge',steampunk:'Klang der Dampfstadt',kueste:'Meeresrauschen',wolken:'Wind und Vögel',dock:'Klang des Raumhafens'})[welt()]||null,
  _probe:(ctx,sek)=>{const b=bus(ctx,ctx.destination);b.bus.gain.value=.9;bauen(ctx,b,0)(sek)}};
 })();

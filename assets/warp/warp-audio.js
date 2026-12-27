@@ -25,6 +25,7 @@
   }
   function preload(ctx) {
     let w = null; try { w = localStorage.getItem('lw-welt'); } catch {} // nur den Klang der gewählten Welt laden
+    w = {'enchanted-forest':'natur','solarpunk-coast':'natur','cloud-classroom':'natur'}[w] || w;
     return Promise.allSettled((w === 'natur' || w === 'steampunk' ? [w] : ['abflug','rueckkehr']).map(k => ctx ? buffer(ctx,k) : load(k)));
   }
   function stop() {

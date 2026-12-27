@@ -119,6 +119,8 @@
   function weltNow() {
     var p = D.getElementById("portal"), w = p && p.dataset ? p.dataset.welt : null;
     if (!w && !p) { try { w = localStorage.getItem("lw-welt"); } catch (e) {} }
+    /* Zauberwald, Sonnenküste und Wolkenwelt reisen mit dem Wind, der Raumhafen durch den Hyperraum */
+    w = { "enchanted-forest": "natur", "solarpunk-coast": "natur", "cloud-classroom": "natur" }[w] || w;
     return REISE.hasOwnProperty(w) ? w : "";
   }
   var CSS_W = "@font-face{font-family:'Welt Natur';src:url(/welten/fraunces-700.woff2);font-weight:600 800;font-display:swap}@font-face{font-family:'Welt Dampf';src:url(/welten/playfair-800.woff2);font-weight:600 900;font-display:swap}" +
