@@ -99,7 +99,7 @@ window.BOSSE = function (G) {
     box.forEach(function (e, s) { if (e[2] < e[0]) return; var W = e[2] - e[0] + 1, Hh = e[3] - e[1] + 1, c = PX.mk(W, Hh); c.getContext("2d").putImageData(S[s], -e[0], -e[1]); var cx = e[0] + W / 2 - w / 2; wracks.push({ im: c, x: b.x + cx, y: b.y + e[1] + Hh / 2, vx: halb ? (cx < 0 ? -26 : 26) : rnd(-6, 6), vy: 22, a: 0, w: halb ? (cx < 0 ? -.55 : .55) : .12, t: 0, l: 2.6, r: Math.max(W, Hh) / 2 }); });
     b.burn = b.burn.filter(function (z) { return !f(Math.abs(z[0]), z[1]); }); for (i = 0; i < 4 && edge.length; i++) b.burn.push(PX.pick(edge)); mask(b); }
   function weiter(b) { var ph = b.ph, last = ph === b.D.ph.length - 1; G.leer(); b.beams = []; b.c = {}; b.s = 0; if (last) return ende(b); b.parts.forEach(function (q) { if (q.ph === ph) q.dead = true; }); b.inv = 2.1; b.ph++; b.pt = 0; b.st = null; b.wp = null; b.man = null; b.mT = 3; b.rissT = .75; PX.fx("win"); PX.shake(6); G.safe(1.2); }
-  function ende(b) { b.hp[b.ph] = 0; b.dying = .001; G.banner("BESIEGT!", "#7dffb0"); PX.fx("win"); EF.wave(kx(b) + G.ox, ky(b), 7, 200, .7); }
+  function ende(b) { b.hp[b.ph] = 0; b.dying = .001; G.banner("BESIEGT!", "#7dffb0"); if (!(window.MUS && MUS.laeuft())) PX.fx("win"); /* sonst spielt die Musik den Siegesklang */ EF.wave(kx(b) + G.ox, ky(b), 7, 200, .7); }
 
   /* ---------- Angriffe ---------- */
   function every(b, k, s, dt, st) { if (b.c[k] == null) b.c[k] = st == null ? s : st; if ((b.c[k] -= dt) > 0) return false; b.c[k] += s; return true; }
