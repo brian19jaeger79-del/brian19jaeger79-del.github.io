@@ -104,7 +104,7 @@
 
   /* ---------- Fenster: Saat, Post, Lager, Bauen ---------- */
   var tab = null, seite = 0, acts = [], rows = "";
-  function auf(k, s) { tab = k; seite = s || 0; rows = ""; fx("click"); $("fen").hidden = false; fuelle(); $("flist").scrollTop = 0; swipe = null; if (k === "o") schritt("post"); }
+  function auf(k, s) { hebe(null); tab = k; seite = s || 0; rows = ""; fx("click"); $("fen").hidden = false; fuelle(); $("flist").scrollTop = 0; swipe = null; if (k === "o") schritt("post"); }
   function zu() { if (!tab) return; tab = null; $("fen").hidden = true; if (ein >= 0) zeigEin(); }
   $("fzu").onclick = function () { fx("click"); zu(); }; $("fen").onclick = function (e) { if (e.target === this) { fx("click"); zu(); } };
   $("flist").onclick = function (e) { var b = e.target.closest("[data-a]"); if (!b) return; if (b.getAttribute("aria-disabled") === "true") { fx("bad"); b.classList.remove("nein"); void b.offsetWidth; b.classList.add("nein"); return; } acts[+b.dataset.a](); if (tab) fuelle(); };
@@ -161,8 +161,19 @@
   function Z() { return { nacht: B.nachtTest != null ? B.nachtTest : night(), haus: up("h"), turm: up("w"), deko: S.d, post: !rocket && S.o.some(can), beete: S.p.map(function (p, i) { if (!p) return 0; var l = left(p), g = grow(p[0]); return [p[0], l <= 0 ? 3 : Math.min(2, Math.floor((1 - l / g) * 3)), p[2], clamp(1 - l / g, 0, 1), wob[i] || 0]; }), bot: bot, rakete: [rk(), !(rocket > 2.4 && rocket < 2.75), rocket > .3 && rocket < 4.9],
     tiere: ents.map(function (e, i) { var a = S.a[i], A = AN[a[0]], r = a[1] && !aleft(a); return { k: e.k, x: e.x, z: e.z, dir: e.dir, geht: e.geht, hops: e.j > 0 ? Math.sin((.4 - e.j) / .4 * PI) * .4 : 0, herz: e.h, blase: !a[1] ? "w" + A.f : r ? "w" + A.g : null, fertig: r }; }) }; }
   function tap(x, y) { var h = B.treffer(x, y, Z()); if (h.t === "tier") return animal(h.i); if (h.t === "feld") { swipe = { m: null, i: h.i, first: true }; swipe.m = field(h.i); if (swipe) swipe.first = false; return; } if (h.t === "frei") return auf("b", 0); if (h.t === "haus") return auf(h.k === "h" ? "b" : h.k === "b" ? "l" : "o"); walk(h.x, h.z); }
-  B.gl.addEventListener("pointerdown", function (e) { e.preventDefault(); if (I.mode === "play" && !tab && e.isPrimary !== false) tap(e.clientX, e.clientY); });
-  addEventListener("pointermove", function (e) { if (I.mode !== "play" || tab) return; if (swipe && swipe.m) { var i = B.feld(e.clientX, e.clientY, S.p.length); if (i >= 0 && i !== swipe.i) { swipe.i = i; field(i, swipe.m); } } else if (e.pointerType === "mouse" && e.target === B.gl) B.gl.style.cursor = B.treffer(e.clientX, e.clientY, Z()).t === "boden" ? "" : "pointer"; });
+  /* Was man anklicken kann, leuchtet auf: Maus = beim Daraufgehen, Finger = kurz beim Antippen */
+  var hebT = 0; function hebe(e) { var h = null; if (e && I.mode === "play" && !tab && e.target === B.gl) { h = B.treffer(e.clientX, e.clientY, Z()); h = h.t === "tier" ? "t" + h.i : h.t === "haus" ? h.k : h.t === "boden" ? null : "f" + h.i; } B.hebe(h); B.gl.classList.toggle("kl", !!h); clearTimeout(hebT); if (h && e.pointerType !== "mouse") hebT = setTimeout(function () { B.hebe(null); }, 450); }
+  D.documentElement.addEventListener("pointerleave", function () { hebe(null); });
+  /* größerer, leuchtender Handzeiger, der sanft pulsiert (nur mit Maus) */
+  (function () { if (!window.matchMedia || !matchMedia("(hover:hover)").matches) return; var set = ["image-set(", "-webkit-image-set("].filter(function (q) { return window.CSS && CSS.supports("cursor", q + 'url("a.png") 2x) 2 2, pointer'); })[0], f = set ? 2 : 1, N = 60;
+    function hand(z, glow) { var c = D.createElement("canvas"); c.width = c.height = N * f; var x = c.getContext("2d"); x.scale(f, f); x.translate(20, 8); x.scale(z, z); x.rotate(-.2);
+      function form(d) { [[-4.5, 0, 9, 26, 4.5], [4, 13, 8.4, 16, 4.2], [11.6, 14.5, 8, 15, 4], [18.6, 17, 7.4, 13, 3.7], [-4.5, 19, 30.5, 19, 8]].forEach(function (r) { x.beginPath(); x.roundRect(r[0] - d, r[1] - d, r[2] + 2 * d, r[3] + 2 * d, r[4] + d); x.fill(); }); x.save(); x.translate(-3, 28); x.rotate(-.75); x.beginPath(); x.roundRect(-12 - d, -4.2 - d, 16 + 2 * d, 8.4 + 2 * d, 4.2 + d); x.fill(); x.restore(); }
+      x.shadowColor = "#ffcf33"; x.shadowBlur = glow * f; x.fillStyle = "#3f2b52"; form(2.4); form(2.4); x.shadowBlur = 0; x.fillStyle = "#fffaf0"; form(0); x.strokeStyle = "#3f2b5255"; x.lineWidth = 1.5; x.lineCap = "round"; [[4.2, 20, 26], [11.8, 21, 26], [18.8, 22, 26]].forEach(function (l) { x.beginPath(); x.moveTo(l[0], l[1]); x.lineTo(l[0], l[2]); x.stroke(); }); x.fillStyle = "#ffcf33"; x.beginPath(); x.roundRect(-3, 34, 27.5, 5, 2.5); x.fill();
+      var u = 'url("' + c.toDataURL() + '")'; return (set ? set + u + " 2x)" : u) + " 20 8, pointer"; }
+    var b = [hand(.92, 6), hand(.98, 9), hand(1.04, 12), hand(.98, 9)], i = 0, ruhig = matchMedia("(prefers-reduced-motion:reduce)").matches, da = false; function setz() { D.body.style.setProperty("--hand", b[i]); } setz();
+    D.addEventListener("pointerover", function (e) { da = e.pointerType === "mouse"; }); if (!ruhig) setInterval(function () { if (!da || D.hidden || !D.querySelector("canvas.kl:hover,button:hover,a:hover")) return; i = (i + 1) % b.length; setz(); }, 170); })();
+  B.gl.addEventListener("pointerdown", function (e) { e.preventDefault(); if (I.mode === "play" && !tab && e.isPrimary !== false) hebe(e), tap(e.clientX, e.clientY); });
+  addEventListener("pointermove", function (e) { if (I.mode !== "play" || tab) return; if (swipe && swipe.m) { var i = B.feld(e.clientX, e.clientY, S.p.length); if (i >= 0 && i !== swipe.i) { B.hebe("f" + i); swipe.i = i; field(i, swipe.m); } } else if (e.pointerType === "mouse") hebe(e); });
   ["pointerup", "pointercancel"].forEach(function (n) { addEventListener(n, function () { swipe = null; }); });
   addEventListener("keydown", function (e) { if (e.key === "Escape" && tab) { e.stopImmediatePropagation(); zu(); } }, true);
   addEventListener("resize", function () { var p = L.port; B.groesse(); if (p !== L.port && ents) { ents.forEach(place); bot.x = bot.tx = L.b.x; bot.z = bot.tz = -1.7; } });
@@ -173,7 +184,7 @@
   ARC.onHof(function (h) { if (!h || !S) return; var old = S.x; load(h); if (loaded) { I.add(S.x - old); if (ein >= 0 && S.x) { ein = -1; zeigEin(); } talk("Dein Hof ist da!", "Stufe " + level()); } });
   var uhr = 0, tt = 0, lz = 0, wm = "";
   function step(h) { uhr += h; move(h); if (Math.floor(uhr) !== Math.floor(uhr - h)) { if (orders()) save(); dirtyUi = true; } }
-  function draw(c, w, h, mode) { if (!S) return; var n = performance.now(), dt = Math.min(.05, (n - lz) / 1000 || 0); lz = n; if (B.stop) return; if (mode !== wm) { wm = mode; D.body.dataset.mode = mode; B.sauber(); } if (mode === "pause" || mode === "closed" || mode === "end") { if ((tt += dt) && Math.floor(n / 33) === Math.floor((n - dt * 1000) / 33)) return; } else tt += dt; if (mode !== "play") move(dt); else { einTick(); }
+  function draw(c, w, h, mode) { if (!S) return; var n = performance.now(), dt = Math.min(.05, (n - lz) / 1000 || 0); lz = n; if (B.stop) return; if (mode !== wm) { wm = mode; if (mode !== "play" && I) hebe(null); D.body.dataset.mode = mode; B.sauber(); } if (mode === "pause" || mode === "closed" || mode === "end") { if ((tt += dt) && Math.floor(n / 33) === Math.floor((n - dt * 1000) / 33)) return; } else tt += dt; if (mode !== "play") move(dt); else { einTick(); }
     B.zeige(Z(), tt, dt); B.male(mode === "play"); if (dirtyUi) { dirtyUi = false; leiste(); tipp(); if (tab) fuelle(); } }
 
   /* ---------- Klang: weiche Töne statt Pixel-Piepsen ---------- */

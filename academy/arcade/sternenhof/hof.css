@@ -112,3 +112,19 @@ body.hof:not([data-mode=play]) #oma{visibility:hidden}
 /* Bildchen auf Farbfeldern, damit auch weiße Tiere und Waren gut zu sehen sind */
 .ze>img,.hil img,.bw img{background:radial-gradient(circle at 50% 35%,#c9ecd0,#9fd8b4);border-radius:16px}
 .ze.an>img,.be.ok .bw img{background:radial-gradient(circle at 50% 35%,#fff3c4,#ffdf8a)}
+/* Mit der Maus: alles Anklickbare zoomt, leuchtet und bewegt sich leicht */
+.hof canvas#gl.kl,.hof button,.hof a[href]{cursor:var(--hand,pointer)}
+.hof .kn[aria-disabled=true]{cursor:not-allowed}
+@media(hover:hover){
+#bar button{transition:transform .22s cubic-bezier(.3,1.8,.5,1),box-shadow .2s}
+#bar button:hover{transform:translateY(-8px) scale(1.12);z-index:1;box-shadow:inset 0 -5px 0 var(--rand),0 0 0 4px #ffe98a,0 0 26px 6px #ffd23fcc,0 14px 24px #10302255}
+#bar button:hover img{animation:wipp .75s ease-in-out infinite}
+#bar button:active{transform:translateY(-1px) scale(1.04)}
+.hof .hud>a,.hof .hud>button{transition:transform .2s cubic-bezier(.3,1.8,.5,1),box-shadow .2s}
+.hof .hud>a:hover,.hof .hud>button:hover{transform:scale(1.08);box-shadow:0 0 0 4px #ffe98a,0 0 22px 5px #ffd23fbb}
+.kn,.nb,#fzu,#freg button,.omk button,.hof .go{transition:transform .18s cubic-bezier(.3,1.7,.5,1),box-shadow .18s}
+.kn:not([aria-disabled=true]):not(.an):hover,#fzu:hover,#omw:hover{transform:scale(1.07);box-shadow:0 0 0 3px #ffe98a,0 0 16px 3px #ffd23fbb}
+.nb:hover,.hof .go:hover,#freg button:hover{transform:scale(1.025);box-shadow:0 0 0 3px #ffe98a,0 0 18px 4px #ffd23faa}
+}
+@keyframes wipp{0%,100%{transform:translateY(0) rotate(-5deg)}50%{transform:translateY(-7px) rotate(5deg) scale(1.08)}}
+@media(prefers-reduced-motion:reduce){#bar button:hover img{animation:none}}
