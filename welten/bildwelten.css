@@ -39,6 +39,8 @@
 .nw-scheibe{border-radius:50%;overflow:hidden}
 .nw-hof{border-radius:50%;background:radial-gradient(circle,transparent 595px,#ffe7ab70 606px,#ffcf7a3d 622px,transparent 694px)}
 .nw-strahl{transform-origin:50% 0;background:linear-gradient(90deg,transparent,#fff7c44d 35%,#fffbe05c 50%,#fff7c44d 65%,transparent);-webkit-mask-image:linear-gradient(transparent,#000 18%,transparent);mask-image:linear-gradient(transparent,#000 18%,transparent)}
+.nw-film{overflow:hidden}
+.nw-film img{will-change:transform}
 .nw-schatten{border-radius:50%;background:radial-gradient(closest-side,#1021128c,#10211240 60%,transparent)}
 .nw-blatt{border-radius:0 100% 0 100%;box-shadow:inset 2px 2px 3px #ffffff59}
 .nw-dreh{transform-origin:50% 50%}
@@ -48,6 +50,8 @@
 .nw-paar.zwei .nw-a{opacity:0;transition:opacity .2s ease-in .04s}
 .nw-paar.zwei .nw-b{opacity:1;transition:opacity .2s ease-out}
 .nw-schleier,.nw-vignette{position:absolute;inset:0;width:auto;height:auto;pointer-events:none}
+/* Die Oberfläche reicht über das Originalbild hinaus (Kronen, Himmel); die Abdunklung bleibt unten */
+.nw-vignette{top:auto!important;height:calc(var(--city-width)*.42)}
 .nw-schleier{background:var(--w-schleier);-webkit-mask-image:linear-gradient(#000 45%,transparent 88%);mask-image:linear-gradient(#000 45%,transparent 88%)}
 .nw-vignette{background:linear-gradient(transparent 72%,var(--w-vignette)),linear-gradient(90deg,var(--w-vignette) -14%,transparent 12% 88%,var(--w-vignette) 114%);-webkit-mask-image:linear-gradient(transparent 6%,#000 46%);mask-image:linear-gradient(transparent 6%,#000 46%)}
 
@@ -58,7 +62,7 @@
 
 /* ---------- Zauberwald ---------- */
 #portal.blue-hour[data-welt=enchanted-forest]{
- --w-boden:#6d7a50;--w-verlauf:linear-gradient(#081421,#0d2431 9%,#17434a 24%,#2a6257 44%,#4a7b5d 64%,#6b8c60 82%,#7f8f62);
+ --w-hoehe:.66149;--w-fuss:.36;--w-boden:#7f8f62;--w-ab:calc(100% - var(--city-width)*.52);--w-verlauf:linear-gradient(#081421,#0d2431 calc(var(--w-ab)*.12),#17434a calc(var(--w-ab)*.3),#33705f calc(var(--w-ab)*.5),#74a184 calc(var(--w-ab)*.7),#b3cba9 calc(var(--w-ab)*.86),#dde2cb var(--w-ab));
  --w-schleier:linear-gradient(90deg,#040d1899,transparent 52%);--w-vignette:#0b1c10b0;
  --w-schrift:"Welt Natur",Georgia,serif;--w-akzent:#bdf7d6;--w-glanz:#7fe9c39c;--gold:#e3c6ff;--w-v1:#d9c2ff;--w-v2:#9fe8d0;--w-v3:#c9f58e;
  --w-dunkel:#0d2f33ee;--w-linie:#a8ecd06b;--w-feld:linear-gradient(105deg,#1c3350,#0f423f);--w-leiste:linear-gradient(105deg,#28305a,#174046 45%,#175044);--w-aktiv:#3f9277;
@@ -90,7 +94,7 @@
 
 /* ---------- Sonnenküste ---------- */
 #portal.blue-hour[data-welt=solarpunk-coast]{
- --w-fuss:.4;--w-boden:#b99a72;--w-verlauf:linear-gradient(#0c1c28,#183540 10%,#2f554f 24%,#6b7a5e 42%,#ab9a72 60%,#d2b588 78%,#d8bd97);
+ --w-hoehe:.61491;--w-fuss:.4;--w-boden:#b99a72;--w-ab:calc(100% - var(--city-width)*.56);--w-verlauf:linear-gradient(#0c1c28,#183540 calc(var(--w-ab)*.14),#2f554f calc(var(--w-ab)*.32),#6b7a5e calc(var(--w-ab)*.52),#ab9a72 calc(var(--w-ab)*.72),#d2b588 calc(var(--w-ab)*.9),#d8bd97 var(--w-ab));
  --w-schleier:linear-gradient(90deg,#0b1a20ad,#0b1a2052 38%,transparent 58%);--w-vignette:#2a1c0ca8;
  --w-schrift:"Welt Dampf",Georgia,serif;--w-akzent:#ffe2a3;--w-glanz:#ffcf7a94;--gold:#ffc08f;--w-v1:#ffd88f;--w-v2:#f0a876;--w-v3:#8fd6c4;
  --w-dunkel:#173b3cee;--w-linie:#f3d79a73;--w-feld:linear-gradient(105deg,#3b3a24,#14484a);--w-leiste:linear-gradient(105deg,#5a4426,#2d4a3a 45%,#14545a);--w-aktiv:#a9803a;
@@ -109,7 +113,7 @@
 /* ---------- Wolkenwelt ---------- */
 #portal.blue-hour[data-welt=cloud-classroom] nav{filter:drop-shadow(0 4px 12px #1b456c59)}
 #portal.blue-hour[data-welt=cloud-classroom]{
- --w-hoehe:.39208;--w-fuss:.365;--w-boden:#a9b7a4;--w-verlauf:url(../assets/themes/cloud-classroom/mitte.webp) center/100% 100%,linear-gradient(#8fb4d4,#cfdde2 30%,#f3ead8 65%,#dcd4c6);
+ --w-hoehe:.57842;--w-fuss:.365;--w-boden:#a9b7a4;--w-verlauf:url(../assets/themes/cloud-classroom/mitte.webp) center/100% 100%,linear-gradient(#8fb4d4,#cfdde2 30%,#f3ead8 65%,#dcd4c6);
  --w-schleier:linear-gradient(90deg,#f6fbffb8,#f6fbff80 36%,transparent 60%);--w-vignette:#14200fb8;
  --w-schrift:"Welt Natur",Georgia,serif;--w-akzent:#ffe3a0;--w-glanz:#ffd27a94;--gold:#ffd27a;--w-v1:#1c5d94;--w-v2:#2f7fb5;--w-v3:#b97516;
  --w-dunkel:#1b456cf0;--w-linie:#d5ebff80;--w-feld:linear-gradient(105deg,#24557f,#1d4668);--w-leiste:linear-gradient(105deg,#2b608f,#23537c 55%,#2c6487);--w-aktiv:#4f8dbb;
