@@ -16,7 +16,7 @@ window.MUS = (function () {
   var LAUT = .31, M = { quelle: null }, D = document, buf = [], vor = [0, 0], fehler = false, ac = null, bus = null, K = null, cur = null, art = "", list = [], rate = 1, treffer = 0, duck = 0, herz = 0, bomb = 0, zeit = 0;
   function hol(u, i) { return fetch(u).then(function (r) { if (!r.ok) throw 0; return r.arrayBuffer(); }).then(function (d) { var O = window.OfflineAudioContext || window.webkitOfflineAudioContext, o = new O(1, 1, 32000); return new Promise(function (ok, no) { var p = o.decodeAudioData(d, ok, no); if (p && p.then) p.then(ok, no); }); })
     .then(function (b) { buf[i] = b; /* manche Browser lassen die Leerstelle am MP3-Anfang stehen */ vor[i] = b.duration - LAENGE[i] * TAKT > .03 ? .025 : 0; }); }
-  M.laden = function (ort) { hol(ort + "flug.mp3?v=1", 0).then(function () { return hol(ort + "kampf.mp3?v=2", 1).catch(function () {}); }, function () { fehler = true; }); };
+  M.laden = function (ort) { hol(ort + "flug.mp3?v=2", 0).then(function () { return hol(ort + "kampf.mp3?v=2", 1).catch(function () {}); }, function () { fehler = true; }); };
   M.an = function (a, b) { if (fehler) return false; if (!ac && a && b) { ac = a; bus = b; bau(); setInterval(takt, 50); } return true; };
   M.neu = function () { art = ""; herz = 0; bomb = 0; };
   function g(v) { var n = ac.createGain(); n.gain.value = v; return n; }
