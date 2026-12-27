@@ -109,6 +109,7 @@ window.EF = (function () {
     rakete: function (t, o, n, ac, bus) { shotFx(ac, bus, t, "rak", .27, 1.02, .1); },
     waffe: function (t, o, n, ac, bus) { play(ac, bus, "wex", .34, 0, 1); },
     gegner: function (t, o, n, ac, bus) { if (t - (last.gt || 0) < .12) return; last.gt = t; play(ac, bus, "las", .10, 0, .66 + Math.random() * .08, 1500); },
+    grollen: function (t, o, n, ac, bus) { play(ac, bus, "d", .2, 0, .55 + Math.random() * .1, 620); },
     warp: function (t, o, n) { o(180, t, .42, .05, "sawtooth", 1500); o(90, t, .42, .06, "triangle", 760); n(t, .4, .05, 900, 6000); o(1500, t + .5, .34, .045, "sawtooth", 160); n(t + .5, .3, .07, 5200, 300); },
     hurt: function (t, o, n, ac, bus) { play(ac, bus, "m", .5, 0, .8, 3000); o(300, t, .3, .035, "triangle", 70); }
   };
