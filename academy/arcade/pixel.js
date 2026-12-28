@@ -108,7 +108,9 @@ window.PX = (function () {
   function press(n) { if (on[n]) return; on[n] = true; if (inst && inst.mode === "play" && G.key) G.key(n); }
   /* Tasten übereinander am rechten Rand (stack); quer etwas tiefer, neben Kamera-Aussparungen bleibt Platz */
   function inset() { var e = D.createElement("div"), v; e.style.cssText = "position:fixed;visibility:hidden;padding-right:env(safe-area-inset-right,0px)"; D.body.appendChild(e); v = parseFloat(getComputedStyle(e).paddingRight) || 0; e.remove(); return v; }
-  function column(u) { var L = G.buttons || [], R = Math.round(P.clamp((Math.min(innerWidth, innerHeight) >= 600 ? 28 : 23) * u, 9, 28)), st = R * 2 + 1 + Math.round(16 * u), x = V.w - R - 1 - Math.round((inset() + 8) * u), y = Math.round(V.h * (V.w > V.h ? .76 : .6) + st * (L.length - 1) / 2);
+  /* P.fuss = Platz in Spielpixeln, der unten frei bleiben muss: Strich zum Wischen und auf dem iPhone etwas Luft für die Safari-Leiste */
+  P.fuss = function () { var e = D.createElement("div"), v; e.style.cssText = "position:fixed;visibility:hidden;padding-bottom:env(safe-area-inset-bottom,0px)"; D.body.appendChild(e); v = parseFloat(getComputedStyle(e).paddingBottom) || 0; e.remove(); if (/iP(hone|od)/.test(navigator.userAgent)) v = Math.max(v, 24); return Math.round(v * V.r / V.s); };
+  function column(u) { var L = G.buttons || [], R = Math.round(P.clamp((Math.min(innerWidth, innerHeight) >= 600 ? 28 : 23) * u, 9, 28)), st = R * 2 + 1 + Math.round(16 * u), x = V.w - R - 1 - Math.round((inset() + 8) * u), y = Math.round(V.h * (V.w > V.h ? .76 : .5) + st * (L.length - 1) / 2);
     return L.map(function (b, i) { return { n: b.n, ic: ICON[b.ic || b.n], r: R, x: x, y: y - i * st, c: b.c || "#29adff", d: b.d || "#065ab5", ok: b.ok, zahl: b.zahl }; }); }
   /* P.unten = Höhe der Tastenmitte: Tasten groß nebeneinander in der Leiste am unteren Rand (Seitenansicht im Hochformat), erste Taste rechts */
   P.unten = 0; P.tasten = function (y) { if (P.unten === y) return; P.unten = y; layout(); };
