@@ -3,7 +3,7 @@
    z Zuckersturz: Süßigkeiten, siehe zuckersturz/steine.js
    b Station Schabernack: Kopf und Körper, 9 × 9, Blick nach rechts, darunter die Beine (9 Hüfte, q Beine, r Füße)
    i Imbiss: Farben der Markise [Streifen: oben, Schatten], der Theke [hell, dunkel] und der Kante
-   c Neon Drift: 3D-Autos, siehe neon-drift/autos.js; Vorschaubilder neon-drift/autos/<key>.webp („original“ = ohne Kürzel)
+   c Neon Drift: 3D-Autos, siehe neon-drift/models.js; Vorschaubilder neon-drift/wagen/<key>.webp („r32“ = ohne Kürzel). Der Ordner autos gehört zur alten Fassung in der Demo
    Kometen (k) sind gemalte Bilder: kometenritt/art/juno-<key>.webp und schweif-<key>.webp (rubin und gold nutzen den normalen Schweif). */
 window.ACA_MODELS = {
   /* l Paper Garden: Farben der Lichtspur [innen, Mitte, Rand] */

@@ -1,0 +1,628 @@
+/* Neon Drift · shared mesh builder and Rhein R32.
+ * Coordinates in metres, nose +Z. One indexed batch per finish.
+ * Player and opponents share panel outlines and opaque reflective glass.
+ */
+window.ND_GARAGE = function (T, spec, hero, api) {
+  "use strict";
+  const {sin,cos,abs,pow,sqrt,PI,max,min}=Math, tau=2*PI;
+  const {curve}=api, root=new T.Group(), body=new T.Group();
+  root.add(body);
+  const K=[-1,1], lerp=(a,b,u)=>a+(b-a)*u, unit=x=>min(1,max(0,x));
+  const mix=(a,b,t)=>[lerp(a[0],b[0],t),lerp(a[1],b[1],t),lerp(a[2],b[2],t)];
+  const add=([x,y,z],i,j,k)=>[x+i,y+j,z+k];
+  const smooth=x=>unit(x)**2*(3-2*unit(x));
+  const steps=(n,lo=0,hi=1)=>Array.from({length:n+1},(_,i)=>lerp(lo,hi,i/n));
+  const q=(n,low)=>hero?n:low;
+  const swatches=new Map();
+  function color(hex){
+    if (!swatches.has(hex)) swatches.set(hex,new T.Color(hex));
+    return swatches.get(hex);
+  }
+  const C=spec.c, ink=0x080c13, rubber=0x171b22, steel=0x8995a3, silver=0xd4e1ee, white=0xffffff;
+  const mat=(metalness,roughness,envMapIntensity,more={})=>new T.MeshStandardMaterial({
+    metalness,roughness,envMapIntensity,side:T.DoubleSide,vertexColors:true,...more
+  });
+  const lamp=()=>new T.MeshBasicMaterial({side:T.DoubleSide,vertexColors:true});
+  // Consecutive patches may have distinct crease normals, but all four sides
+  // of a smooth patch share their vertices. Colours are in linear light.
+  function batch(material){
+    const verts=[],colors=[],uv=[],indices=[];
+    const normals=[];
+    function patch(nx,ny,position,tint,texture,normal){
+      const U=Array.isArray(nx)?nx:steps(nx),V=Array.isArray(ny)?ny:steps(ny);
+      const n=U.length;
+      for(let j=0;j<V.length;j++)for(let i=0;i<n;i++){
+        const u=U[i],v=V[j],p=position(u,v),b=verts.length/3;
+        const h=typeof tint==="function"?tint(u,v,p):tint, col=h&&h.isColor?h:color(h);
+        verts.push(...p);colors.push(col.r,col.g,col.b);
+        if(normal)normals.push([b,normal(u,v,p)]);
+        if(material.map)uv.push(...(texture?texture(u,v,p):[.031,.938]));
+        if(i&&j)indices.push(b-n-1,b-n,b,b-n-1,b,b-1);
+      }
+    }
+    function finish(parent,name){
+      if(!verts.length)return;
+      const g=new T.BufferGeometry();
+      g.setAttribute("position",new T.Float32BufferAttribute(verts,3));
+      g.setAttribute("color",new T.Float32BufferAttribute(colors,3));
+      if(uv.length)g.setAttribute("uv",new T.Float32BufferAttribute(uv,2));
+      g.setIndex(indices);g.computeVertexNormals();
+      for(const [index,n] of normals)g.attributes.normal.setXYZ(index,...n);
+      const mesh=new T.Mesh(g,material);mesh.name=name;parent.add(mesh);return mesh;
+    }
+    return {patch,finish,material};
+  }
+  const lacquer=mat(.57,.232,.83,spec.deco?{map:api.decals(spec)}:{});
+  const paint=batch(lacquer), trim=batch(mat(.08,.61,.49)), metal=batch(mat(.72,.233,1.28));
+  const glass=batch(mat(.944,.117,1.08));
+  const glassTint=0x102032;
+  const light=batch(lamp()), tail=batch(lamp()), clear=batch(mat(.12,.128,.85,{transparent:true,opacity:.131,depthWrite:false,forceSinglePass:true}));
+  const lit=spec.lamp||0xe0f3ff;
+  const shade=(h,f)=>color(h).clone().multiplyScalar(f);
+  const wrap=(u,v,p)=>[.5+p[2]/4.4,p[1]/1.6];
+  const sideColor=(u,v,p)=>shade(spec.deco?white:C,.51+.49*smooth((p[1]-.12)/.58));
+  const topColor=spec.deco?white:C;
+  const topUV=(u,v,p)=>[.5+p[0]*.5,.822];
+  // Superellipsoids for filleted castings and recessed details.
+  function blob(bin,c,r,tint,exp=1,rx=0,ry=0,n=q(12,8),m=q(6,4)){
+    const sp=x=>Math.sign(x)*pow(abs(x)<1e-8?0:abs(x),exp);
+    const ca=cos(rx),sa=sin(rx),cb=cos(ry),sb=sin(ry);
+    bin.patch(n,m,(u,v)=>{
+      const h=PI*(v-.5),a=tau*u,rad=sp(cos(h));
+      const x=r[0]*rad*sp(cos(a)),y=r[1]*sp(sin(h)),z=r[2]*rad*sp(sin(a));
+      const s=z*ca+y*sa;
+      return add(c,x*cb+s*sb,y*ca-z*sa,s*cb-x*sb);
+    },tint);
+  }
+  function line(bin,points,r,tint,n=5){
+    if(!hero&&points.length>6) points=points.filter((p,i)=>i%2===0||i===points.length-1);
+    const path=points.map(p=>new T.Vector3(...p));
+    const basis=[];
+    for(let i=0;i<points.length;i++){
+      const d=new T.Vector3().subVectors(path[min(path.length-1,i+1)],path[max(0,i-1)]).normalize();
+      const p=i?basis[i-1][0]:abs(d.y)>.9?new T.Vector3(1,0,0):new T.Vector3(0,1,0);
+      const a=p.clone().addScaledVector(d,-p.dot(d)).normalize();
+      const b=new T.Vector3().crossVectors(a,d);
+      basis.push([a,b]);
+    }
+    bin.patch(n,points.map((_,i)=>i),(u,i)=>{
+      const [a,b]=basis[i];
+      return path[i].clone().addScaledVector(a,r*cos(u*tau)).addScaledVector(b,r*sin(u*tau)).toArray();
+    },tint);
+  }
+  const seam=(pts,r=.0045,h=0x101320)=>line(trim,pts,r,h,hero?4:3);
+  function circle(bin,project,x,y,rx,ry,r0,r1,h,n=q(24,12),uv){
+    bin.patch(n,1,(u,v)=>{const a=tau*u,r=lerp(r0,r1,v);return project(x+r*rx*cos(a),y+r*ry*sin(a),v);},h,uv);
+  }
+  function ribbon(bin,pts,ax,ay,az,h){
+    bin.patch(pts.map((_,i)=>i),1,(i,v)=>add(pts[i],v*ax,v*ay,v*az),h);
+  }
+  const id=spec.form,f=api.shape.f,axles=f.ax,[rear,front]=axles,R=f.r;
+  const code={r32:"R 32",m46:"M 46",sti:"STI",p206:"206",raijin:"R 34",tora:"GT",rotor:"R 7",quak:"Q 1",apex:"X 01"}[id];
+  // Trim sheet: a single sampler for number plates, lettering, badges,
+  // radiator mesh and moulded lens ribs. Canvas Y runs from top to bottom.
+  function trimSheet(){
+    const a=document.createElement("canvas");a.width=1024;a.height=512;
+    const c=a.getContext("2d");
+    c.fillStyle="#10131b";c.fillRect(0,0,1024,512);
+    c.textAlign="center";c.textBaseline="middle";
+    c.fillStyle="#d8dfdf";c.fillRect(6,6,756,154);
+    c.fillStyle="#0d1932";c.fillRect(12,12,744,142);
+    c.fillStyle="#e1e6e5";c.fillRect(17,17,734,132);
+    c.fillStyle="#003299";c.fillRect(18,18,63,131);
+    c.fillStyle="#fcf1c2";c.font="bold 39px sans-serif";c.fillText("D",49,118);
+    for(let i=0;i<12;i++){
+      c.beginPath();c.arc(49+19*cos(i*PI/6),57+19*sin(i*PI/6),2.6,0,tau);c.fill();
+    }
+    c.fillStyle="#131923";c.font="700 138px sans-serif";c.fillText("ND",201,91,217);c.fillText(code,535,91,337);
+    for(const [y,col] of [[56,"#f1ae42"],[111,"#72adcc"]]){
+      c.fillStyle="#182131";c.beginPath();c.arc(325,y,22,0,tau);c.fill();
+      c.fillStyle=col;c.beginPath();c.arc(325,y,19,0,tau);c.fill();
+      c.fillStyle="#283341";c.fillRect(317,y-3,16,6);
+    }
+    c.fillStyle="#132238";c.fillRect(774,0,250,250);
+    const metalGrad=c.createLinearGradient(0,18,0,212);
+    for(const [t,h] of [[0,"#fff"],[.38,"#acb7bd"],[.5,"#f8fafc"],[.63,"#718694"],[1,"#e3f7ff"]])metalGrad.addColorStop(t,h);
+    c.lineJoin="round";c.lineWidth=15;c.strokeStyle=metalGrad;c.beginPath();c.arc(899,125,108,0,tau);c.stroke();
+    c.beginPath();c.moveTo(837,176);c.lineTo(863,67);c.lineTo(937,175);c.lineTo(962,66);c.lineWidth=24;c.stroke();
+    c.font="italic 900 106px sans-serif";c.fillStyle="#e2ecfd";c.fillText(code.replace(" ",""),124,228,237);
+    c.fillStyle="#080c13";c.fillRect(0,296,1024,216);
+    c.lineWidth=2.3;
+    for(let row=0;row<12;row++)for(let col=0;col<47;col++){
+      const x=col*22+(row%2)*11,y=302+row*18;
+      c.beginPath();
+      for(let j=0;j<=6;j++)c.lineTo(x+12*sin(j*PI/3),y+12*cos(j*PI/3));
+      c.lineWidth=3.5;c.strokeStyle="#495461";c.stroke();c.strokeStyle="#1a2433";c.lineWidth=1.35;c.stroke();
+    }
+    const tx=new T.CanvasTexture(a);tx.colorSpace=T.SRGBColorSpace;tx.anisotropy=4;return tx;
+  }
+  const sheet=batch(mat(.21,.41,.6,{map:trimSheet()}));
+  function graphic(sign,w,h,y,z,area,x=0){
+    sheet.patch(1,1,(u,v)=>[x+(u-.5)*w*sign,y+(v-.5)*h,z],white,
+      (u,v)=>[(area[0]+u*area[2])/1024,1-(area[1]+(1-v)*area[3])/512]);
+  }
+  const mounts=id==="r32"?rhein():window.ND_MODELS({
+    spec,id,hero,curve,f,axles,rear,front,R,K,lerp,mix,add,unit,smooth,steps,q,color,
+    C,ink,rubber,steel,silver,white,lit,shade,paint,metal,trim,glass,glassTint,light,
+    tail,clear,sheet,wrap,sideColor,topColor,topUV,blob,line,seam,circle,ribbon,graphic
+  });
+  function rhein(){
+    // Body shell. Wheel openings are cut into the flank, not painted circles.
+    const arch=.358,edge=1.708;
+    const base=.14, belt=z=>.928-.026*z;
+    const shoulder=curve([[-edge,.904],[-1.28,.884],[-.44,.853],[.82,.835],[1.23,.841],[edge,.785]]);
+    const sideSection=curve([[0,.825],[.038,.851],[.076,.851],[.13,.834],[.345,.847],[.57,.861],[.798,.863],[.945,.854],[1,.84]]);
+    function radius(z,y){
+      return Math.hypot(abs(z-(z>0?front:rear)),max(0,y-R));
+    }
+    function sideWidth(z,y){
+      const t=unit((y-base)/(shoulder(z)-base));
+      const d=radius(z,y);
+      return sideSection(t)+(.041*smooth((.595-d)/.22)+.008*smooth((.39-d)/.025))*(1-smooth((t-.895)/.12))
+        -.019*smooth((abs(z)-1.51)/.22);
+    }
+    function sillY(z){
+      const dist=abs(z-(z>0?front:rear));
+      return dist<arch?R+sqrt(max(0,arch*arch-dist*dist)):base;
+    }
+    // Nose and hatch are wrapped continuously into the quarter panels.
+    const bumper=curve([[0,2.053],[.035,2.094],[.087,2.083],[.218,2.108],[.285,2.102],[.345,2.087],[.392,2.049],[.432,2.048],[.602,2.002],[.63,1.968],[.645,1.91]]);
+    const boot=curve([[0,1.955],[.066,1.999],[.236,2.041],[.308,2.047],[.343,2.039],[.381,2.001],[.395,1.959],[.52,1.944],[.74,1.915],[.80,1.897]]);
+    function face(sign,u,y,off=0){
+      const t=abs(u),w=sideWidth(sign*edge,y);
+      const x=w*(1.2*u-.2*u**7),bend=.38*t*t+.62*t**7;
+      const c=sign>0?bumper(y-base):boot(y-base);
+      return [x+off*u**5,y,sign*(lerp(c,edge,bend)+off*(1-.64*t**5))];
+    }
+    const nose=(u,y,o)=>face(1,u,y,o),back=(u,y,o)=>face(-1,u,y,o);
+    const panelSteps=q(24,14);
+    for(const k of K){
+      for(const dir of K){
+          const ys=(dir===1?[0,.016,.034,.054,.088,.155,.224,.28,.316,.346,.378,.394,.403,.433,.515,.597,.625,.637,.645]:
+          [0,.026,.067,.135,.234,.304,.325,.345,.363,.38,.39,.395,.421,.53,.648,.74,.764]).map(t=>t+base);
+        paint.patch(panelSteps,ys,(u,y)=>face(dir,k*u,y),(u,y)=>shade(C,.54+.46*smooth((y-.12)/.49)));
+      }
+      const arcs=q(34,20);
+      const side=(z,y)=>[k*sideWidth(z,y),y,z];
+      const zs=[-edge,rear-arch-.016,rear-arch-.003,
+        ...steps(arcs,PI-.015,.015).map(a=>rear+arch*cos(a)),rear+arch+.003,rear+arch+.017,
+        ...steps(q(23,13),rear+arch+.055,front-arch-.055),
+        front-arch-.017,front-arch-.003,...steps(arcs,PI-.015,.015).map(a=>front+arch*cos(a)),front+arch+.003,front+arch+.016,edge];
+      const bands=hero?[0,.014,.026,.04,.061,.084,.113,.154,.22,.33,.449,.58,.69,.79,.875,.94,.98,1]:
+        [0,.037,.08,.159,.3,.56,.78,.915,1];
+      // Normals from the continuous skin avoid waviness where the sampling
+      // of the door surface follows the curved edges of the wheel arches.
+      function sideNormal(z,v,p){
+        const y=p[1],e=.001;
+        const dy=sideWidth(z,y-e)-sideWidth(z,y+e);
+        const dz=sideWidth(z-e,y)-sideWidth(z+e,y);
+        const inv=1/Math.hypot(2*e,dy,dz);
+        return [-2*e*inv,-dy*k*inv,-dz*k*inv];
+      }
+      paint.patch(zs,bands,(z,v)=>side(z,lerp(sillY(z),shoulder(z),v)),sideColor,wrap,hero?sideNormal:null);
+      for(const a of axles){
+        const lip=[side(a-arch-.003,base),side(a-arch,R),
+          ...steps(arcs-2,PI-.08,.08).map(t=>side(a+arch*cos(t),R+arch*sin(t))),side(a+arch,R),side(a+arch+.003,base)];
+        ribbon(paint,lip,-k*.016,0,0,shade(C,.59));
+        ribbon(trim,lip.map(p=>add(p,-k*.016,0,0)),-k*.286,0,0,ink);
+        trim.patch(arcs,1,(u,v)=>[k*.571,lerp(.125,R+arch*sin(PI*u),v),a+arch*cos(PI*u)],ink);
+      }
+      // Rolled shoulder from door skin to window seals and to hood perimeter.
+      const topW=z=>.797+.025*smooth((z-.865)/.843);
+      function upper(z,v){
+        const b=shoulder(z),top=lerp(belt(z),b,smooth((z-.865)/.843));
+        const x=lerp(sideWidth(z,b),topW(z),v*v);
+        return [k*x,lerp(b,top,sin(v*PI*.5)),z];
+      }
+      paint.patch(steps(q(47,25),-edge,edge),q(6,4),upper,C);
+      if(hero){
+        function linePoint(z,y){return add(side(z,y),k*.001,0,0);}
+        const door=[];
+        for(const z of [-.426,.841]){
+          const end=z>0?-.045:.083;
+          const run=steps(16).map(t=>linePoint(z+end*t**6,lerp(shoulder(z),.271,t)));
+          run.unshift(...steps(5,1,.05).map(v=>upper(z,v)));
+          const z0=z+end, dz=z>0?-.071:.083;
+          for(const t of steps(5,.1,PI/2))run.push(linePoint(z0+dz*(1-cos(t)),.271-.038*sin(t)));
+          if(z<0)door.push(...run);else door.push(...run.reverse());
+        }
+        seam(door,.0041);
+        // Narrow rubbing strips, handle pocket, side marker and petrol door.
+        for(const [a,b] of [[-.879,-.44],[-.414,.839]]){
+          paint.patch(12,6,(u,v)=>{
+            const z=lerp(a,b,u),y=.459+.029*v-.006*z;
+            return add(side(z,y),k*(.006+.012*sin(PI*v)),0,0);
+          },shade(C,.93));
+          seam(steps(10,a,b).map(z=>linePoint(z,.455-.006*z)),.0033);
+        }
+        blob(trim,[k*.86,.786,-.261],[.006,.042,.071],shade(C,.27));
+        blob(paint,[k*.874,.788,-.255],[.022,.017,.106],C,.6);
+        blob(metal,[k*.889,.788,-.332],[.006,.008,.009],steel);
+        blob(metal,[k*.88,.756,.966],[.009,.016,.042],silver,.59);
+        if(k<0)seam(steps(28,0,tau).map(t=>linePoint(-1.463+.072*cos(t),.796+.072*sin(t))),.0036);
+        seam(steps(12,1.511,edge).map(z=>linePoint(z,.565+.016*sin((z-1.511)*7))),.0042);
+        seam(steps(12,-edge,-1.546).map(z=>linePoint(z,.656-.133*((z+edge)/.162)**1.37)),.0042);
+      }
+    }
+    blob(trim,[0,.265,0],[.748,.129,1.828],ink,.14,0,0,16,6);
+    // A-pillar, C-pillar and matching windscreen boundaries.
+    const pillar=(dir,v)=>dir===1?.865-.723*(.884*v+.116*v*v):-edge+.356*(.77*v+.23*v*v);
+    const cabinW=v=>.797-.102*v-.067*v*v;
+    const header=z=>1.392-.034*(z+.61)**2;
+    const height=(z,v)=>lerp(belt(z),header(z),v);
+    function wind(dir,t,v,off=0){
+      const z=pillar(dir,v),crown=1-t*t;
+      const bow=dir===1?lerp(.154,.094,v):lerp(.165,.102,v);
+      return [cabinW(v)*t,height(z,v)+crown*lerp(.012,.053,v)+off*.57,
+         z+dir*(bow*crown+off)];
+    }
+    const beltFront=(u,v)=>nose(u,.785,v);
+    // Hood and the upper tailgate lip share edges with the glazing.
+    for(const k of K){
+      function hood(u,v){
+        const a=beltFront(k*u,0),b=wind(1,k*u,0);
+        const p=mix(a,b,v),z=lerp(edge,.865,v),h=shoulder(z);
+        const rise=lerp(belt(z),h,smooth((z-.865)/.843))-lerp(.785,belt(.865),v);
+        p[0]+=k*u*(topWidthAt(z)-lerp(.821,.797,v));
+        p[1]+=rise*u**4+(.064*pow(v,.56)*(1-v)+.014*sin(v*PI))*(1-u**6)
+          +(.014*smooth((u-.56+.12*v)/.085)-.014*smooth((u-.8)/.17))*sin(PI*v);
+        return p;
+      }
+      function topWidthAt(z){return .797+.025*smooth((z-.865)/.843);}
+      paint.patch(q(28,16),q(18,10),hood,topColor,topUV);
+      paint.patch(panelSteps,7,(t,v)=>{
+        const a=back(k*t,.904,0),b=wind(-1,k*t,0),p=mix(a,b,v);
+        p[0]+=k*(v*v-v)*(.797-sideWidth(-edge,.904))*t**6;
+        p[1]+=.008*sin(PI*v)*(1-t**6)+(sin(PI*v*.5)-v)*(belt(-edge)-.904)*t**6;return p;
+      },C);
+      if(hero){
+        seam(steps(22).map(v=>hood(.743+.16*v,v)),.0039);
+        seam(steps(20).map(u=>hood(u*.743,.086+.038*(1-u*u))),.0043);
+        seam(steps(15).map(u=>wind(1,u*k,0,.001)),.0058);
+      }
+    }
+    // Genuine openings: body, rubber and glass terminate on the same perimeter.
+    const windowRows=hero?[0,.029,.052,.08,.105,.15,.23,.35,.47,.59,.72,.81,.875,.912,.94,.963,.986,1]:
+        [0,.052,.105,.23,.47,.72,.875,.94,1];
+    for(const k of K){
+      const cabin=(z,v,off=0)=>[k*(cabinW(v)+off),height(z,v),z];
+      const left=v=>-1.383+.29*v+.062*(1-smooth((v-.052)/.122))+.045*smooth((v-.814)/.126);
+      const right=v=>pillar(1,v)-.077-.04*smooth((v-.81)/.13);
+      const post=v=>-.426-.083*v;
+      const bands=[
+        [v=>pillar(-1,v),left,paint,C,6],
+        [left,v=>post(v)-.018,glass,glassTint,10],
+        [v=>post(v)-.018,v=>post(v)+.028,paint,C,2],
+        [v=>post(v)+.028,right,glass,glassTint,12],
+        [right,v=>pillar(1,v),paint,C,3]
+      ];
+      for(const [a,b,bin,tint,n] of bands){
+        const shape=(u,v)=>cabin(lerp(a(v),b(v),u),v);
+        if(bin!==glass){bin.patch(n,windowRows,shape,tint);continue;}
+        const rows=windowRows.filter(t=>t>=.052&&t<=.94);
+        paint.patch(n,[0,.052],shape,C);
+        paint.patch(n,[.94,1],shape,C);
+        const cut=(u,v)=>cabin(lerp(a(v),b(v),u),v,-.007);
+        glass.patch(n,rows,cut,glassTint);
+        for(const u of [0,1]){
+          const edge=rows.map(v=>shape(u,v));
+          ribbon(trim,edge,k*-.012,0,0,rubber);
+          seam(edge,hero?.011:.013,rubber);
+        }
+        for(const v of [.052,.94]){
+          const edge=steps(n).map(u=>shape(u,v));
+          ribbon(trim,edge,k*-.011,0,0,rubber);
+          seam(edge,v<.1?.012:.009,rubber);
+        }
+        if(hero)seam(steps(n).map(u=>add(shape(u,.052),k*.003,-.012,0)),.0026,steel);
+      }
+      if(hero){
+        seam(steps(12).map(v=>cabin(post(v)+.003,v,.001)),.0039);
+        seam(steps(12).map(v=>cabin(pillar(1,v)-.03,v,.001)),.0038);
+      }
+      // Side mirror plinth, lower gasket, painted upper cap and mirrored insert.
+      const z=.639;
+      blob(trim,[k*.784,.974,z],[.021,.067,.111],ink,.52,-.17);
+      blob(trim,[k*.851,.947,z],[.113,.026,.057],rubber,.59);
+      blob(trim,[k*.935,.978,z],[.111,.051,.07],rubber,.54,0,k*.207);
+      blob(paint,[k*.935,1.001,z+.008],[.112,.045,.069],C,.6,0,k*.207);
+      blob(metal,[k*.922,.986,z-.057],[.094,.039,.009],0x8e9eaf,.65,0,k*.207);
+    }
+    for(const dir of K){
+      const uMax=v=>.945-.036*smooth((v-.793)/.154)-.019*(1-smooth((v-.052)/.075));
+      const lo=dir>0?.052:.08,hi=.94;
+      const rows=windowRows.filter(t=>t>=lo&&t<=hi);
+      if(!rows.includes(lo))rows.unshift(lo);
+      const pane=(u,v)=>wind(dir,uMax(v)*u,v);
+      for(const k of K){
+        paint.patch(4,windowRows,(u,v)=>wind(dir,k*lerp(uMax(v),1,u),v),C);
+        const edge=rows.map(v=>pane(k,v));
+        seam(edge,.013,rubber);
+      }
+      paint.patch(20,[0,lo],(u,v)=>pane(2*u-1,v),C);
+      paint.patch(20,[hi,1],(u,v)=>pane(2*u-1,v),C);
+      glass.patch(q(24,14),rows,(u,v)=>pane(u*2-1,v),glassTint);
+      for(const v of [lo,hi])seam(steps(24,-1,1).map(u=>pane(u,v)),.014,ink);
+      if(hero){
+        for(const v of [lo+.021,hi-.019])seam(steps(22,-1,1).map(u=>pane(u,v)),.007,ink);
+        if(dir<0){
+          for(let l=0;l<9;l++)ribbon(trim,steps(12,-.935,.935).map(u=>wind(-1,u,.211+l*.071,.004)),0,.0017,0,0x554237);
+          const wiper=steps(12).map(u=>wind(-1,.03-.612*u,.181+.034*u,.016));
+          seam(wiper,.009);seam([wind(-1,.035,.114,.021),wiper[4]],.013);
+          blob(trim,wind(-1,.034,.116,.017),[.023,.022,.021],rubber);
+        }else for(const k of K){
+          const wiper=steps(12).map(u=>wind(1,k*.435-.382+.774*u,.101+.051*u,.009));
+          seam(wiper,.008);seam([wind(1,k*.435+.294,.045,.014),wiper[6]],.012);
+        }
+      }
+    }
+    function roof(t,v){
+      const z=lerp(pillar(-1,1),pillar(1,1),v);
+      const a=wind(-1,t,1),b=wind(1,t,1),p=mix(a,b,v);
+      p[1]=header(z)+.053*(1-t*t);return p;
+    }
+    paint.patch(q(32,16),q(15,9),(u,v)=>roof(2*u-1,v),topColor,topUV);
+    for(const k of K)seam(steps(18).map(v=>roof(.931*k,v)),.006,rubber);
+    if(hero){
+      const mount=roof(0,.176);
+      blob(trim,mount,[.032,.023,.059],ink);
+      line(trim,[mount,add(mount,0,.151,-.194)],.0046,ink);
+    }
+    // Body-coloured lip, or the user's selected wing on the same mounting.
+    if(spec.wing!==1){
+      const style=spec.wing||2, high=style>2, carbon=style===4;
+      const w=carbon?.767:.651,lift=high?(carbon?.196:.114):.019;
+      function foil(t,v){
+        return [t*w,1.412+lift-.042*t*t+.02*sin(PI*v)-.019*v,-1.401-.069*(1-t*t)-v*(high?.193:.18)];
+      }
+      if(!high){
+        const third=(u,v)=>add(foil((u-.5)*.536,1),0,-.041+.026*v,-.004);
+        trim.patch(16,1,third,ink);
+        tail.patch(16,1,(u,v)=>add(third(.035+.93*u,.115+.77*v),0,0,-.002),0xaf0613);
+      }
+      const foilBatch=carbon?trim:paint, foilColor=carbon?0x111921:C;
+      for(const i of [0,1])foilBatch.patch(24,5,(u,v)=>add(foil(2*u-1,v),0,-i*(high?.028:.049),0),i===0?foilColor:shade(foilColor,.6));
+      for(const i of [0,1])ribbon(foilBatch,steps(24,-1,1).map(u=>foil(u,i)),0,high?-.028:-.049,0,foilColor);
+      for(const k of K){
+        ribbon(foilBatch,steps(7).map(v=>foil(k,v)),0,high?-.028:-.049,0,foilColor);
+        if(high)blob(trim,[k*.417,1.369+lift*.5,-1.503],[.019,lift*.52+.035,.071],ink,.37,-.29);
+        if(carbon)blob(trim,foil(k,.5),[.012,.079,.141],ink,.32,.115);
+      }
+    }
+    for(const dir of K){
+      const y=dir===1?.481:.418,z=face(dir,0,y)[2]+dir*.012;
+      blob(trim,[0,y,z],[.276,.065,.028],ink,.215,0,0,20,6);
+      graphic(dir,.525,.112,y,z+dir*.03,[0,0,768,166]);
+      const Y=dir===1?.674:.824,Z=face(dir,0,Y)[2]+dir*.031,r=dir===1?.086:.072;
+      blob(metal,[0,Y,Z-dir*.014],[r*1.045,r*1.045,.03],silver,1);
+      circle(sheet,(x,y)=>[x,y+Y,Z+dir*.019],0,0,r,r,.001,1,white,32,(u,v)=>[(899+dir*122*v*cos(u*tau))/1024,1-(125-122*v*sin(u*tau))/512]);
+    }
+    // Variable radii and curved lips for all three lower grille openings.
+    function intake(k,start,end,lo,hi){
+      function surface(u,v,edge){
+        const ext=.024*(1-sin(PI*v))**3;
+        const t=lerp(start+ext,end-ext,u)+(u-.5)*.032*v;
+        const y=lerp(lo,hi,v)+.008*(1-v)*(u-.5)**2;
+        return nose(k*t,y,edge);
+      }
+      sheet.patch(q(16,10),7,(u,v)=>surface(u,v,.008),0xb7bfcc,(u,v)=>[(.021+u*(k===1&&start<0?.957:.34)),.014+v*.39]);
+      for(const i of [0,1]){
+        const side=steps(q(9,6)).map(v=>surface(i,v,.008));
+        const end=steps(q(12,6)).map(u=>surface(u,i,.008));
+        line(paint,side,.014,shade(C,.59),q(5,4));line(paint,end,.014,i?shade(C,.46):C,q(5,4));
+        if(hero){seam(side,.008);seam(end,.006);}
+      }
+    }
+    intake(1,-.372,.372,.211,.395);
+    for(const k of K)intake(k,.456,.761,.225,.395);
+    // Upper grille with separate painted slats.
+    trim.patch(22,5,(u,v)=>nose((2*u-1)*(.329+.03*v),.58+.181*v,.006),ink);
+    for(const y of [.603,.657,.715]){
+      const path=steps(20,-.339,.339).map(u=>nose(u,y,.018));
+      line(paint,path,.009,shade(C,.9),6);
+      if(hero)ribbon(trim,path,0,-.013,-.012,0x101622);
+    }
+    // Reflector dish, concentric lens, main projector and warm indicators.
+    for(const k of K){
+      function head(u,v,off){
+        const inset=.06*(1-sin(PI*v))**1.65;
+        const t=lerp(.338+inset,.866-inset,u);
+        const y=lerp(.572+.009*u,.753+.031*u,v)+.009*sin(PI*u);
+        return nose(k*t,y,off);
+      }
+      metal.patch(q(16,9),9,(u,v)=>head(u,v,.01),(u,v)=>shade(0x617082,.18+.39*sin(PI*v)));
+      if(hero){
+        trim.patch(16,2,(u,v)=>head(u,.91+.074*v,.021),ink);
+        metal.patch(16,2,(u,v)=>head(u,.033+.067*v,.021),steel);
+      }
+      for(const i of [0,1]){
+        seam(steps(16).map(u=>head(u,i,.017)),.009);
+        seam(steps(13).map(v=>head(i,v,.017)),.009);
+      }
+      const dish=(cx,y,r,main)=>{
+        const map=(t,b,v)=>nose(k*t,b,.017+v*.015);
+        circle(metal,map,cx,y,r,r,.065,1,(u,v)=>shade(silver,.38+.38*cos(12*tau*u)+.21*v));
+        circle(trim,(t,b)=>nose(k*t,b,.033),cx,y,r,r,.78,.853,0x192031);
+        circle(light,(t,b)=>nose(k*t,b,.036),cx,y,r,r,main?.61:.56,.78,
+          (u,v)=>shade(lit,(main?1:.56)*(.93-.57*sin(u*tau))));
+        circle(metal,(t,b)=>nose(k*t,b,.038),cx,y,r,r,.01,main?.61:.56,main?0x142743:0x444e60);
+        circle(light,(t,b)=>nose(k*t,b,.04),cx,y,r,r,.001,main?.413:.275,
+          (u,v)=>shade(lit,(main?3.5:1.55)*(1-.68*v)));
+        if(hero)circle(light,(t,b)=>nose(k*t,b,.041),cx,y+r*.401,.024,.004,.001,1,lit,10);
+      };
+      dish(.443,.665,.079,false);dish(.705,.679,.092,true);
+      for(const y of [.629,.709]){
+        const map=(t,b)=>nose(k*t,b,.029);
+        circle(metal,map,.566,y,.043,.039,.001,1,silver,14);
+        circle(light,(t,b)=>nose(k*t,b,.033),.566,y,.032,.029,.001,1,y>.68?0xea8236:0x9daebd,14);
+      }
+      if(hero){
+        clear.patch(15,9,(u,v)=>head(u,v,.044+.006*sin(PI*v)*sin(PI*u)),0xa0b9d1);
+        line(metal,steps(13).map(u=>head(u,.073,.028)),.0033,silver,4);
+        const washer=steps(5,.581,.698).map(u=>nose(k*u,.536,.007));
+        ribbon(paint,washer,0,.022,-.011,shade(C,.74));seam(washer,.0037);
+        seam(steps(14,.345,1).map(u=>nose(k*u,.581,.001)),.0039);
+      }
+      // Rear lens wraps around the side instead of ending at the tailgate.
+      function lens(u,v,o){
+        const inboard=.515-.024*v+.017*(1-sin(PI*v))**2;
+        const t=lerp(inboard,1,u);
+        const p=back(k*t,.653+.246*v+.005*sin(PI*u),o);
+        p[2]+=(.106-.108*v)*u**6;
+        p[0]+=k*.025*u**5;
+        return p;
+      }
+      const N=q(20,12);
+      trim.patch(N,8,(u,v)=>lens(u,v,.01),0x310d19);
+      for(const i of [0,1]){
+        seam(steps(N).map(u=>lens(u,i,.012)),.006);
+        seam(steps(8).map(v=>lens(i,v,.012)),.006);
+      }
+      for(const [a,b,col] of [[.023,.323,0xdd1122],[.355,.57,0x5a1921],[.596,.773,0x7d2814],[.798,.979,0xe7192e]]){
+        const bin=a<.1||a>.79?tail:metal;
+        bin.patch(N,3,(u,v)=>lens(.012+.966*u,lerp(a,b,v),.017),
+          (u,v)=>shade(a===.355&&u<.35?0xc1ac9f:col,.44+.48*sin(PI*v)*(.74+.26*cos(14*PI*u))));
+      }
+      if(hero){
+        for(let j=1;j<16;j++){
+          const v=j/16;
+          ribbon(trim,steps(14).map(u=>lens(u,v,.019)),0,.0027,0,0x5f1422);
+        }
+        clear.patch(N,9,(u,v)=>lens(u,v,.023),0xb71a1b);
+      }
+      // Recessed rear apron with a dark opening and concentric polished tips.
+      const tx=k*.493;
+      const at=(x,y,v)=>[x,y,-2.066+.023*v];
+      blob(trim,[tx,.227,-1.968],[.094,.088,.039],ink,.68);
+      circle(metal,at,tx,.217,.071,.071,.795,1,silver);
+      circle(metal,(x,y,v)=>[x,y,-2.046+.151*v],tx,.217,.071,.071,1,1,steel);
+      circle(trim,(x,y,v)=>[x,y,-2.066+.064*v],tx,.217,.058,.058,1,.05,ink);
+      trim.patch(8,3,(u,v)=>back(k*(.611+.165*u),.226+.046*v,.008),rubber);
+      if(hero){
+        const seamPts=steps(14).map(v=>back(k*(.493+.022*v),.904-.329*v,.005));
+        seamPts.push(...steps(6,0,PI/2).map(t=>back(k*(.44+.075*cos(t)),.575-.038*sin(t),.007)));
+        seamPts.push(...steps(12,.44,0).map(u=>back(k*u,.537,.005)));seam(seamPts,.0057);
+        seam(steps(12,.534,1).map(u=>back(k*u,.653,.004)),.0052);
+      }
+    }
+    const plateZ=back(.346,.823)[2];
+    graphic(-1,.132,.048,.813,plateZ-.032,[0,169,244,117],.36);
+    graphic(1,.107,.041,.681,2.041,[0,169,244,117],-.222);
+    blob(trim,[0,.64,-1.946],[.092,.028,.021],ink,.33);
+    blob(paint,[0,.659,-1.956],[.086,.008,.016],C,.47);
+    trim.patch(18,2,(u,v)=>back(.722*u-.361,.182+v*.061,.01),0x080b12);
+    if(spec.wing===1||spec.wing>2)tail.patch(12,1,(u,v)=>wind(-1,.436*u-.218,.852+v*.039,.012),0xbe111a);
+    return {track:.746,len:4.155,w:1.73,back:-2.046,pipeX:.493,exY:.217,
+      lampY:.746,tailZ:-1.926,tailX:.652,hoodY:1.221,hoodZ:1.055,caliper:0x1052b3};
+  }
+  const wheelNodes=[],axleInfo=[];
+  const shiny=[lacquer,glass.material,null,metal.material,clear.material,sheet.material];
+  for(const [bin,name] of [[paint,"Karosserie"],[trim,"Gitter und Dichtungen"],[metal,"Metall"],[glass,"Verglasung"],[sheet,"Plaketten"],[light,"Projektoren"],[tail,"Bremslichter"],[clear,"Streuscheiben"]]){
+    const mesh=bin.finish(body,name);
+    if(mesh&&bin===clear)mesh.renderOrder=2;
+  }
+  for(const z of [front,rear])for(const k of K){
+    const mount=new T.Group(),hub=new T.Group();mount.position.set(mounts.track*k,R,z);
+    const scale=hero?R/.329:1;hub.scale.set(k*scale,scale,scale);mount.userData.w=hub;mount.userData.y0=R;
+    mount.add(hub);root.add(mount);wheelNodes.push(mount);axleInfo.push({mount,hub,k});
+  }
+  // Positive UVs sample the existing tyre map. Negative U selects brushed
+  // alloy (-1) or heated steel (-2). The four hubs share one indexed mesh.
+  function rimGeometry(parts){
+    const style=parts.spokes??11,rim=parts.rim||0xc8ccd4,tx=api.wheelTex(rim,style);
+    const alloy=mat(.76,.255,.81,{map:tx.map});
+    const heat=alloy.userData.discHeat={value:0};
+    alloy.customProgramCacheKey=()=>"rhein-wheel-1";
+    alloy.onBeforeCompile=shader=>{
+      shader.uniforms.rimHeat=heat;
+      shader.fragmentShader="uniform float rimHeat;\n"+shader.fragmentShader
+        .replace("#include <map_fragment>","if(vMapUv.x>=0.) diffuseColor*=texture2D(map,vMapUv);")
+        .replace("#include <roughnessmap_fragment>","float roughnessFactor=roughness;if(vMapUv.x>=0.)roughnessFactor=.86;else if(vMapUv.x< -1.5)roughnessFactor=.47;")
+        .replace("#include <metalnessmap_fragment>","float metalnessFactor=metalness;if(vMapUv.x>=0.)metalnessFactor=.025;")
+        .replace("#include <opaque_fragment>","if(vMapUv.x< -1.5) outgoingLight+=rimHeat*vec3(3.2,.26,.012);\n#include <opaque_fragment>");
+    };
+    const mesh=batch(alloy),raw=()=>[-1,0],disc=()=>[-2,0];
+    const polar=(x,r,t)=>[x,r*cos(t),r*sin(t)];
+    function lathe(profile,col,uv=raw,n=40){
+      mesh.patch(n,profile.map((_,i)=>i),(u,i)=>polar(...profile[i],u*tau),col,uv);
+    }
+    // Keep the sidewall and the repeating tread on separate UV islands.
+    lathe([[-.109,.222],[-.117,.282],[-.101,.317],[-.068,.328],[0,.329],[.072,.328],[.105,.317]],
+      white,(u,i)=>[.525+.45*i/6,u*4]);
+    lathe([[.105,.317],[.117,.303],[.119,.278],[.116,.245],[.113,.234]],
+      white,(u,i,p)=>[.25+p[1]/.329*.237,.5+p[2]/.329*.475]);
+    lathe([[-.113,.228],[-.088,.218],[.085,.218],[.115,.229]],0x262a30);
+    lathe([[.106,.235],[.121,.239],[.126,.236],[.126,.227],[.114,.219],[.079,.217]],
+      (u,i)=>i===1||i===2?color(rim).clone().lerp(color(white),.31):rim);
+    lathe([[-.083,.217],[-.083,.001]],ink);
+    lathe([[.037,.001],[.037,.184],[.04,.186],[.046,.184],[.046,.09],[.051,.083],[.051,.001]],
+      (u,i)=>i<3?0x343b46:i<5?0x727882:0x393e47,disc,32);
+    // Staggered rows of drilled holes and concentric wear bands.
+    for(let i=0;i<30;i++){
+      const a=i*tau/30,rr=.146+.018*(i%2);
+      circle(mesh,(y,z)=>[.047,y,z],rr*cos(a),rr*sin(a),.004,.004,.001,1,ink,5,raw);
+    }
+    lathe([[.047,.182],[.047,.178]],steel,disc,32);
+    lathe([[.048,.081],[.087,.077],[.112,.065],[.115,.05],[.107,.023],[.107,0]],rim,raw,28);
+    lathe([[.114,.028],[.116,.024],[.116,.001]],0x151f2c,raw,18);
+    lathe([[.117,.021],[.117,.024]],silver,raw,18);
+    for(let i=0;i<5;i++){
+      const theta=tau*i/5;
+      const hub=(y,z,v)=>[.116+.003*v,y,z];
+      circle(mesh,hub,.044*cos(theta),.044*sin(theta),.011,.011,.01,1,ink,9,raw);
+      circle(mesh,(y,z)=>[.121,y,z],.044*cos(theta),.044*sin(theta),.006,.006,.001,1,silver,6,raw);
+    }
+    const [count,spread,turn,foot,tip]=api.spokeSpec[style]||api.spokeSpec[11];
+    const section=[[-1,-.027],[-1,-.004],[-.76,0],[.76,0],[1,-.004],[1,-.027]];
+    for(let j=0;j<count;j++)for(const branch of (spread?K:[1])){
+      const a=tau*j/count;
+      mesh.patch([0,1,2,3,4,5],[0,.32,.78,1],(i,t)=>{
+        const [dx,dz]=section[i],r=.054+.173*t;
+        const width=lerp(foot,tip,t)*.00235*(.77+.23*abs(2*t-1));
+        const y=width*dx+(turn+branch*spread)*.00228*t*t;
+        return [lerp(.108,.118,t)+.008*sin(t*PI)+dz,r*cos(a)-y*sin(a),r*sin(a)+y*cos(a)];
+      },(i,v)=>shade(rim,(i===0||i===5?.44:1)*(.73+.28*v)),raw);
+    }
+    return mesh;
+  }
+  if(hero){
+    const caliper=batch(mat(.29,.335,.86));
+    blob(caliper,[.06,0,-.157],[.021,.067,.034],mounts.caliper,.42,0,0,10,6);
+    blob(caliper,[.081,.002,-.16],[.001,.032,.006],0xcad3e2,.43,0,0,8,4);
+    let clip;
+    for(const {mount,k} of axleInfo){
+      if(!clip)clip=caliper.finish(mount,"Bremssattel");
+      else {clip=clip.clone();mount.add(clip);}
+      clip.scale.set(k*R/.329,R/.329,R/.329);
+    }
+  }
+  function dressWheels(parts){
+    if(!hero){
+      const w=api.wheelMat(false,parts.rim,parts.spokes,false);shiny[2]=w;
+      for(const {hub} of axleInfo)hub.add(new T.Mesh(api.wheel(R,false,-1),w));
+      return;
+    }
+    const old=axleInfo[0].hub.children[0];
+    const next=rimGeometry(parts);
+    let rimMesh;
+    for(const {hub} of axleInfo){
+      hub.clear();
+      if(!rimMesh)rimMesh=next.finish(hub,"Leichtmetallrad");
+      else hub.add(rimMesh.clone());
+    }
+    shiny[2]=next.material;
+    if(old){
+      old.geometry.dispose();old.material.dispose();
+    }
+  }
+  dressWheels(spec);
+  const fx=api.glowKit(spec,root,body,api.shape,0,mounts);
+  const brake={color:{setRGB(r){
+    const on=r>3;tail.material.color.setRGB(on?5.4:1.26,on?2.45:.95,1);
+    fx.tail.color.setRGB(on?3.5:1.65,on?.24:.12,on?.18:.14);
+    fx.tail.opacity=on?.37:.066;fx.halo.opacity=on?.53:.085;
+  }}};
+  brake.color.setRGB(1.9);
+  return {g:root,body,shiny,glowPools:fx.pools,wheels:wheelNodes,
+    brake,blue:[],r:R,...mounts,form:id,phys:api.phys,replaceWheels:dressWheels};
+};
