@@ -133,7 +133,7 @@ window.ND_COAST = (function () {
     return { junction: null, village: null, layout: layout, basis: N, spiral: null, P: P, N: N, len: len, dl: dl, U: U, at: at };
   }
 
-  var TRACK = { n: "Küstenstraße", info: "Highway, Pastellstadt & Palmenstrand", laps: 3, bank: .065, weather: "none", coast: true, startX: -190,
+  var TRACK = { n: "Küstenstraße", info: "Highway, Pastellstadt & Palmenstrand", laps: 3, bank: .065, weather: "none", coast: true, mid: [290, 470], zoom: .092, startX: -190,
     cuts: [{ v0: 7.95, v1: 10.86, side: 1, lift: 0, name: "POOL-PASSAGE", via: [[1010, 466, 10.6], [1062, 506, 7.2]], out: [[40, 13.5], [20, 6.6]] }, { v0: 13.62, v1: 16.55, side: 1, lift: 0, name: "HOLZSTEG", via: [[770, 742, 4.9], [650, 733, 3.9], [500, 729, 3.6], [360, 731, 3.7], [240, 733, 4.2], [165, 741, 4.9], [105, 764, 5.4]], out: [[78, 21], [50, 12.6], [25, 6.4]] }],
     splits: [{ v0: 1.06, v1: 1.5, extra: 9.2, isl: 3.2, kind: "palms", name: "PALMENALLEE" }],
     crests: [{ v: 18.2, span: .049, h: 4.25, name: "DÜNENSPRUNG" }, { v: .635, span: .049, h: 4.1, name: "HIGHWAY-WELLE" }], catchers: [], narrows: [] };
@@ -1097,5 +1097,6 @@ window.ND_COAST = (function () {
     apply(0); return ctl;
   }
 
-  return { TRACK: TRACK, path: path, guide: guide, settle: settle, seams: seams, aprons: aprons, lane: lane, WORLD: WORLD, sky: sky, rail: rail, walk: walk, surfaces: surfaces, pbr: pbr, verge: verge, ground: ground, scenery: scenery, prop: prop, parasols: parasols };
+  return { TRACK: TRACK, path: path, guide: guide, settle: settle, seams: seams, aprons: aprons, lane: lane, WORLD: WORLD, sky: sky, rail: rail, walk: walk, surfaces: surfaces, pbr: pbr, verge: verge, ground: ground, scenery: scenery, prop: prop, parasols: parasols,
+    /* gemeinsame Bausteine, auch für skyline.js */ kit: { palmGeo: palmGeo, frondTex: frondTex, fbm: fbm, toHalf: toHalf } };
 })();

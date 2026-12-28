@@ -4304,7 +4304,7 @@ window.ND_POST = function (R) {
   bright.uniforms.threshold.value.set(hdr?1.06:.84,hdr?2.36:.999);
   var scatter=mat([
     "uniform sampler2D t,sceneDepth;uniform vec2 p,clipNF;",
-    "uniform mat4 invProjection;uniform vec3 sun;uniform vec3 lightPos[4],hue[4],vertical;",
+    "uniform mat4 invProjection;uniform float gain;uniform vec3 shaft;uniform vec3 sun;uniform vec3 lightPos[4],hue[4],vertical;",
     "void main(){",
     "vec3 base=texture2D(t,v).rgb*4.+texture2D(t,v+p).rgb+texture2D(t,v-p).rgb+texture2D(t,v+vec2(-p.x,p.y)).rgb+texture2D(t,v+vec2(p.x,-p.y)).rgb;",
     "float depth=texture2D(sceneDepth,v).x;",
@@ -4316,7 +4316,7 @@ window.ND_POST = function (R) {
     "  for(int i=0;i<12;i++){vec2 q=v+stepUV*(float(i)+.5);",
     "    float sky=smoothstep(.9988,.9999,texture2D(sceneDepth,q).x);",
     "    exposure+=sky*(1.-float(i)*.056);}",
-    "  haze=vec3(1.,.51,.19)*exposure*.108*exp(-d*3.1)*smoothstep(3.,52.,z);",
+    "  haze=shaft*exposure*.108*exp(-d*3.1)*smoothstep(3.,52.,z);",
     "}else if(sun.z<-.5){",
     "  vec3 ray=(invProjection*vec4(v*2.-1.,1.,1.)).xyz;ray/=max(-ray.z,.001);",
     "  for(int i=0;i<4;i++){",
@@ -4331,11 +4331,11 @@ window.ND_POST = function (R) {
     "             *smoothstep(-.8,.8,z-mid-t0)/(1.+h*h*.19);",
     "    }haze+=hue[i]*power*.43;",
     "  }",
-    "}gl_FragColor=vec4(base*.125+haze,1.);}"].join("\n"),
+    "}gl_FragColor=vec4(base*.125+haze*gain,1.);}"].join("\n"),
     {t:{value:null},sceneDepth:{value:null},p:{value:new T.Vector2()},clipNF:U.uNF,
      lightPos:{value:Array.from({length:4},function(){return new T.Vector3();})},
      hue:{value:Array.from({length:4},function(){return new T.Vector3();})},
-     invProjection:{value:null},vertical:{value:new T.Vector3()},sun:{value:new T.Vector3()}});
+     invProjection:{value:null},gain:{value:1},shaft:{value:new T.Color(1,.51,.19)},vertical:{value:new T.Vector3()},sun:{value:new T.Vector3()}});
   /* Volumetrisches Licht: Der Sehstrahl wird in 16 Schritten durch die Schattenkarte verfolgt. Beleuchtete Luft hellt auf,
      Luft im Hausschatten nicht. Läuft in einem Achtel der Auflösung, die Weichzeichner-Kette glättet das Ergebnis. */
   var shafts=null;
@@ -4372,8 +4372,9 @@ window.ND_POST = function (R) {
     var u=scatter.uniforms,s=u.sun.value;
     u.sceneDepth.value=A.depthTexture;u.invProjection.value=cam.projectionMatrixInverse;
     var look=scene.userData.look;
-    if(look&&look.dusk<.5)return false;
-    if(look||loc===2||loc===4){
+    u.gain.value=look&&look.vol||1;if(look&&look.shaftTint)u.shaft.value.copy(look.shaftTint);else u.shaft.value.setRGB(1,.51,.19);
+    if(look&&look.dusk<.5&&!look.lamps)return false;
+    if(look?look.dusk>=.5:loc===2||loc===4){
       s.fromArray(look?look.sun:ND_TRACK.WORLD[loc].sun).transformDirection(cam.matrixWorldInverse);
       if(s.z>-.25)return false;
       s.applyMatrix4(cam.projectionMatrix);
@@ -4470,7 +4471,7 @@ window.ND_POST = function (R) {
     u.deep.value.setHex([0x393875,0x226074,0x984f44,0x863a21,0x9b8391][loc]||0);
     u.highTint.value.setHex([0xfff6ff,0xfffcf4,0xffe6c6,0xffdec6,0xfff1de][loc]||0xffffff);
     u.mist.value=look?look.mist:[.49,.6,.285,.52,.33][loc];
-    u.shadowTint.value.fromArray([[.94,.945,1.17],[.78,1.055,1.11],[.96,.97,1.10],[1.10,.91,.85],[.905,1.02,1.09],[1,1,1]][loc]);
+    u.shadowTint.value.fromArray([[.94,.945,1.17],[.78,1.055,1.11],[.96,.97,1.10],[1.10,.91,.85],[.905,1.02,1.09],[1,1,1]][loc]||[1,1,1]);
     if(look){u.deep.value.copy(look.deep);u.highTint.value.copy(look.high);u.shadowTint.value.copy(look.shadow);}
     u.hotAir.value.set(0,0,0,0);
     if(o.vent&&o.boost>.05){
@@ -4653,7 +4654,8 @@ window.ND_POST = function (R) {
 </script>
 <script src="/academy/arcade/neon-drift/models.js?v=1"></script>
 <script src="/academy/arcade/neon-drift/rhein.js?v=1"></script>
-<script src="/academy/arcade/neon-drift/kueste.js?v=2"></script>
+<script src="/academy/arcade/neon-drift/kueste.js?v=3"></script>
+<script src="/academy/arcade/neon-drift/skyline.js?v=1"></script>
 <script>
 /* Neon Drift – Autos: Karosserien mit echten Proportionen (Sportcoupé, Sportlimousine, Kompakter …), aber ohne fremde Marken und Logos.
    Maße in Metern, vorne ist +z, Mitte unten ist 0. Die Form entsteht aus Seitenlinie (deck = Hauben und Gürtellinie, cab = Scheiben und Dach) und Grundriss (plan).
@@ -6373,6 +6375,9 @@ window.ND_TRACK = (function () {
   });
   // Strecke 6 steht mit Verlauf und Kulisse in kueste.js.
   TR.push(window.ND_COAST.TRACK);
+  // Strecke 7 steht mit Verlauf und Kulisse in skyline.js. Vorerst nur für die Lehrkraft sichtbar,
+  // für die Klassen in der Academy genügt es, die Bedingung zu entfernen.
+  if(window.ARC&&(ARC.lk||ARC.alleStrecken))TR.push(window.ND_SKYLINE.TRACK);
   /* ---------- Hilfen ---------- */
   function rng(s) { return function () { s |= 0; s = s + 0x6D2B79F5 | 0; var t = Math.imul(s ^ s >>> 15, 1 | s); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
   function h2(x, y) { var n = Math.sin(x * 127.1 + y * 311.7) * 43758.5453; return n - Math.floor(n); }
@@ -6501,6 +6506,7 @@ window.ND_TRACK = (function () {
   /* ---------- Verlauf ---------- */
   function path(d) {
     if(d.coast)return window.ND_COAST.path(d);
+    if(d.skyline)return window.ND_SKYLINE.path(d);
     var n = (d.q || d.p).length, c = d.q ? d.q.map(function (q) { return new T.Vector3(q[0], q[2], q[1]); }) : d.p.map(function (q, i) { var a = i / n * Math.PI * 2 + (d.rot || 0); return new T.Vector3(Math.cos(a) * q[0], q[1], Math.sin(a) * q[0]); }), k = new T.CatmullRomCurve3(c, true, "centripetal");
     var route=TR.indexOf(d),stretch=[1.355,1.385,1.35,1.365,1.37][route]||1;
     c.forEach(function(p){p.x*=stretch;p.z*=stretch;});
@@ -6807,6 +6813,7 @@ window.ND_TRACK = (function () {
   }
   function skyDome(R, w) {
     if(w.coast)return window.ND_COAST.sky(R,w);
+    if(w.skyline)return window.ND_SKYLINE.sky(R,w);
     var wide=!w.night&&R.capabilities.maxTextureSize>=4096;
     var c=cv(wide?3584:2048,wide?1344:1024,function(x,W,H){x.scale(W/1024,H/512); W = 1024; H = 512; var g = x.createLinearGradient(0, 0, 0, H); w.sky.forEach(function (q) { g.addColorStop(q[0], q[1]); }); x.fillStyle = g; x.fillRect(0, 0, W, H); if(w.night)nightAir(x,W,w);else highCloud(x,W,w);if(w===WORLD[1])distantPort(x,W);else if(w.paint)w.paint(x,W,H); }), t = new T.CanvasTexture(c); t.colorSpace = T.SRGBColorSpace; t.wrapS = T.RepeatWrapping;
     var art=null,loaded=false;
@@ -6878,7 +6885,7 @@ window.ND_TRACK = (function () {
     };
   });
 
-  WORLD.push(window.ND_COAST.WORLD);
+  WORLD.push(window.ND_COAST.WORLD);WORLD.push(window.ND_SKYLINE.WORLD);
   /* ---------- Texturen (dunkler, kontrastreicher Asphalt mit feiner Fahrspur-/Abrieb-Textur & hellen Randlinien) ---------- */
   function softBand(x, x0, w, y0, h, colS, op) {
     var g = x.createLinearGradient(x0 - 2.5, 0, x0 + w + 2.5, 0);
@@ -6938,7 +6945,7 @@ window.ND_TRACK = (function () {
         x.fillStyle="#5b6568a0";for(var i=-9;i<11;i+=3)x.fillRect(-10,i,20,1.2);x.restore();
       }
     }),1,.25,R);}
-  function railTex(R, kind) { if(kind==="coast")return tex(cv(256,128,window.ND_COAST.rail),1,1,R); return tex(cv(256, 128, function (x, W, H) { if (kind === "steel") { var g = x.createLinearGradient(0, 0, 0, H); g.addColorStop(0, "#8a94a2"); g.addColorStop(.16, "#eef2f8"); g.addColorStop(.38, "#949eaa"); g.addColorStop(.52, "#626a76"); g.addColorStop(.68, "#dce2ea"); g.addColorStop(.86, "#8892a0"); g.addColorStop(1, "#525864"); x.fillStyle = g; x.fillRect(0, 0, W, H); x.fillStyle = "rgba(0,0,0,.22)"; x.fillRect(0, 0, 3, H); x.fillRect(128, 0, 3, H); }
+  function railTex(R, kind) { if(kind==="coast")return tex(cv(256,128,window.ND_COAST.rail),1,1,R);if(kind==="skyline")return tex(cv(256,128,window.ND_SKYLINE.rail),1,1,R); return tex(cv(256, 128, function (x, W, H) { if (kind === "steel") { var g = x.createLinearGradient(0, 0, 0, H); g.addColorStop(0, "#8a94a2"); g.addColorStop(.16, "#eef2f8"); g.addColorStop(.38, "#949eaa"); g.addColorStop(.52, "#626a76"); g.addColorStop(.68, "#dce2ea"); g.addColorStop(.86, "#8892a0"); g.addColorStop(1, "#525864"); x.fillStyle = g; x.fillRect(0, 0, W, H); x.fillStyle = "rgba(0,0,0,.22)"; x.fillRect(0, 0, 3, H); x.fillRect(128, 0, 3, H); }
       else { x.fillStyle = "#5c5e62"; x.fillRect(0, 0, W, H); noise(x, W, H, 1000, ["#000", "#fff", "#4a4038"], .09, 5); x.fillStyle = "#0009"; x.fillRect(0, 100, W, 28); x.fillStyle = "#1a1a1c"; x.fillRect(0, 0, 3, H); x.fillRect(128, 0, 3, H); x.fillStyle = "#ffa628"; x.fillRect(22, 30, 14, 12); x.fillRect(150, 30, 14, 12); x.globalAlpha = .55; x.fillStyle = "#c8202c"; x.font = "italic 900 44px Arial Black, sans-serif"; x.fillText("//", 60, 82); x.fillStyle = "#e8e8e8"; x.fillText("//", 190, 82); x.globalAlpha = 1; } }), 1, 1, R); }
   function groundTex(R, c, sp) { return tex(cv(256, 256, function (x, W, H) { x.fillStyle = "#d8d8d8"; x.fillRect(0, 0, W, H); noise(x, W, H, 3200, ["#fff", "#8a8a8a", "#b8b8b8", "#707070"], sp || .24, 5); }), 1, 1, R); }
   /* Gefaster 8-eckiger Stahl-/Beton-Träger (keine harten 90°-Kanten an Brückenstreben & Pfeilern!) */
@@ -7127,10 +7134,11 @@ window.ND_TRACK = (function () {
 
   /* ---------- Strecke zusammensetzen ---------- */
   function make(nr, R) {
+    var NX = nr===5?window.ND_COAST:nr===6?window.ND_SKYLINE:null; // Strecken mit eigener Datei
     var d = TR[nr], w = WORLD[nr], g = new T.Group(), ran = rng(400 + nr * 77), k = path(d), N = k.N, ticks = [], i, j, s, o, soft = ND_AUTOS.soft(), VC = new T.MeshStandardMaterial({ vertexColors: true, roughness: .8 });
     d=k.layout;
     var sky = skyDome(R, w); g.add(sky.mesh);
-    if(w.night)[[900, .85, .45], [220, 1.18, .73]].forEach(function (q) { var P = []; for (var i = 0; i < q[0]; i++) { var a = ran() * 6.2832, y = .12 + ran() * .88, c = Math.sqrt(1 - y * y); P.push(Math.cos(a) * c * 1300, y * 1300, Math.sin(a) * c * 1300); } var h = new T.Points(geo(P), new T.PointsMaterial({ size: q[1], sizeAttenuation: false, color: 0xffffff, transparent: true, opacity: q[2]*(nr===3?.16:nr===1?.37:.56), fog: false, depthWrite: false })); h.frustumCulled = false; h.renderOrder = -9; sky.mesh.add(h); });
+    if(w.night&&!w.skyline)[[900, .85, .45], [220, 1.18, .73]].forEach(function (q) { var P = []; for (var i = 0; i < q[0]; i++) { var a = ran() * 6.2832, y = .12 + ran() * .88, c = Math.sqrt(1 - y * y); P.push(Math.cos(a) * c * 1300, y * 1300, Math.sin(a) * c * 1300); } var h = new T.Points(geo(P), new T.PointsMaterial({ size: q[1], sizeAttenuation: false, color: 0xffffff, transparent: true, opacity: q[2]*(nr===3?.16:nr===1?.37:.56), fog: false, depthWrite: false })); h.frustumCulled = false; h.renderOrder = -9; sky.mesh.add(h); });
     function add(gm, m) { var h = new T.Mesh(gm, m); g.add(h); return h; }
     function hot(c, f) { return col(c).multiplyScalar(f); }
     function lit(c, f) { return new T.MeshBasicMaterial({ color: hot(c, f) }); }
@@ -7181,7 +7189,7 @@ window.ND_TRACK = (function () {
         // Breiter Bogen vor dem Anschluss, tangentialer Auslauf auf dem Seitenstreifen.
         var approach=at(k,i1-8,sd*5.25,.06);
         var approachPt=new T.Vector3(approach[0],approach[1],approach[2]);
-        var wideArc=nr<2 || (nr!==2 && nr!==5 && cuts.length>0);
+        var wideArc=nr<2 || (nr!==2 && nr<5 && cuts.length>0);
         function mergePoint(m,d){
           var a=at(k,i1-Math.round(m/k.dl),sd*d,.12);
           return new T.Vector3(a[0],a[1],a[2]);
@@ -7193,11 +7201,11 @@ window.ND_TRACK = (function () {
           straight.y=inner.y;
           guide=[q0,crv.points[1],straight,approachBend,approachPt,q4];
         }
-        if(nr===5)guide=window.ND_COAST.guide(cd,k,q0,crv.points[1],mergePoint,q4);
+        if(NX)guide=NX.guide(cd,k,q0,crv.points[1],mergePoint,q4);
         if(nr===2&&cuts.length)guide=[q0,crv.points[1],inner,mergePoint(129,31),mergePoint(77,20),mergePoint(42,8.6),approachPt,q4];
         // Früher parallel zur Hauptfahrbahn einlaufen, damit der Drift
         // nicht quer über die Gegenfahrbahn ausgetragen werden muss.
-        var lead=[[68,50],[84,69],[42,0],[0,62],[39,65],[0,0]][nr][cuts.length];
+        var lead=([[68,50],[84,69],[42,0],[0,62],[39,65]][nr]||[])[cuts.length];
         if(lead){
           guide.splice(guide.length-3,2,mergePoint(lead+72,16),mergePoint(lead+30,6.6),mergePoint(lead,5),approachPt);
           if(nr===1&&!cuts.length)guide.splice(guide.length-2,0,mergePoint(60,10));
@@ -7233,19 +7241,19 @@ window.ND_TRACK = (function () {
         }
       }
       // Hochstraße mit breitem, geradem Landefeld zwischen den Ausfädelungen.
-      var lip=Math.round((nr===1 ? .36 : nr===4 ? .39 : .412)*sN),raised=cuts.length===[0,1,1,0,0,1][nr];
+      var lip=Math.round((nr===1 ? .36 : nr===4 ? .39 : .412)*sN),raised=cuts.length===[0,1,1,0,0,1,1][nr];
       if(raised)for(var j=0;j<=sN;j++){
         var dx=(j-lip)*slen/sN;
         spts[j].y+=3.65*ss(-41,0,dx)*ss(68,0,dx);
       }
-      if(nr===5)window.ND_COAST.settle(k,spts,sN);
+      if(NX)NX.settle(k,spts,sN);
       for (var ii = 0; ii <= sN; ii++) {
         var a = spts[Math.max(0, ii - 1)], b = spts[Math.min(sN, ii + 1)], t = b.clone().sub(a).normalize(), rr = new T.Vector3(-t.z, 0, t.x).normalize();
         var nn = new T.Vector3().crossVectors(rr, t).normalize(); if (nn.y < 0) nn.negate();
         sP.push({ p: spts[ii], t: t, r: rr, h: Math.atan2(t.x, t.z), k: 0, bank: 0, n: nn, b: rr.clone() });
       }
       // Die Außenkante öffnet sich links schon vor dem Scheitel der Ausfahrt.
-      var right=[0,0,cuts.length?1.8:0,!cuts.length?2.5:0,0,0][nr];
+      var right=[0,0,cuts.length?1.8:0,!cuts.length?2.5:0,0,0,0][nr];
       // Schmaler Eingang, danach sanft zurück auf die normale Gassenbreite.
       var mouth=function(m,d){
         return (d>=0?right:4.8)*ss(123,57,slen-m)-1.36*ss(121,89,m);
@@ -7273,7 +7281,7 @@ window.ND_TRACK = (function () {
       }
       sc.inOuter=seam(false,1);sc.inInner=seam(false,-1);
       sc.outOuter=seam(true,1);sc.outInner=seam(true,-1);
-      if(nr===5)window.ND_COAST.seams(k,sc);
+      if(NX)NX.seams(k,sc);
     });
     function cutGap(sc,i){
       return (i>=sc.inOuter.main && i<sc.inInner.main) || (i>=sc.outInner.main && i<sc.outOuter.main);
@@ -7347,6 +7355,7 @@ window.ND_TRACK = (function () {
 
     if(nr===3)tube(.10,30);
     if(nr===4){tube(269/N,42);tube(94/N,28);}
+    if(NX&&NX.tunnels)NX.tunnels(k).forEach(function(q){tuns.push(q);});
     var shed=nr===1?[Math.round(N*.54),Math.round(N*.60)]:nr===3?[Math.round(N*.24),Math.round(N*.32)]:null;
     function routeLight(){
       var nose=0;
@@ -7374,7 +7383,7 @@ window.ND_TRACK = (function () {
           [[.09,.212,.34,.476,.548,.63,.79,.906],[0xffb160,0x96cffa,0xff8c32,0xffc285,0x97dafa,0xffa144,0xef7532,0xaacaff,0xffb160]],
           [[.084,.241,.287,.386,.489,.541,.619,.82],[0xffc279,0x91caff,0xc0eaff,0xffd18c,0xffb969,0xb9dcff,0xffd68c,0x7cd6ff,0xffc279]],
           [[.2,.5,.7],[0xffd9a8,0xffb3d2,0x9fe8ff,0xffd9a8]]
-        ][nr];
+        ][nr]||NX.zones(k);
         tones=zones[1];centers=zones[0].map(function(x){return x*N;});
         radii=centers.map(function(){return 11;});
       }
@@ -7420,6 +7429,7 @@ window.ND_TRACK = (function () {
         for(i=0;i<6;i++)fixtures.push([657+6*i,0,11,8,palette[5],.035]);
         for(i=0;i<2;i++)fixtures.push([i?411:349,0,19,6,archB,.036]);
       }
+      if(NX&&NX.fixtures)NX.fixtures(k,fixtures,col);
       var warm=col(0xff921b),ice=col(0x4bdcff);
       function relief(a){a=Math.max(0,1-a*a);return a*a;}
       function ribbonLight(mesh,path,first,count){
@@ -7466,11 +7476,11 @@ window.ND_TRACK = (function () {
       // Lokale Lichtquellen der Abkürzungen für Straßenbelag und Autolack.
       cuts.forEach(function(a,id){
         a.lanterns=[];
-        a.glass=col([[0xff683a,0xffbb60],[0xffaf52,0x90dfff],[0x8bc4ff,0xffb663],[0xff8f37,0xffc75c],[0xffbc6d,0x94d8ff],[0xff9fcb,0xffd9a0]][nr][id]);
+        a.glass=col([[0xff683a,0xffbb60],[0xffaf52,0x90dfff],[0x8bc4ff,0xffb663],[0xff8f37,0xffc75c],[0xffbc6d,0x94d8ff],[0xff9fcb,0xffd9a0],[0xff8a3c,0xff4fc8,0x4fe6ff,0x8affc0]][nr][id]);
         a.frames=[];
         if(nr!==0){
-          a.headroom=(id?[0,5.7,5.8,6.3,2.3,7]:[0,8.35,7.3,7.5,6.7,7])[nr];
-          var step=id?7:[0,12,6,12,8,12][nr];
+          a.headroom=(id?[0,5.7,5.8,6.3,2.3,7,7]:[0,8.35,7.3,7.5,6.7,7,7])[nr];
+          var step=id?7:[0,12,6,12,8,12,7][nr];
           for(var j=Math.max(26,a.inInner.cut+4);j<Math.min(a.N-20,a.outInner.cut-4);j+=step)if(!a.lip||j<a.lip-12||j>a.lip+32)a.frames.push(j);
         }else for(var j=0;j<4;j++){
           var n=Math.round(a.N*(id?.34:.38))+j*5;
@@ -7485,7 +7495,7 @@ window.ND_TRACK = (function () {
       return wetAmt > 0 ? make.wet(m, wetAmt, true) : m;
     }
     var SURFS = { cobble: mkSurfM(cobbleT, .72, .08, .65), metal: mkSurfM(metalT, .42, .55, .52), concrete: mkSurfM(concT, .84, .05, .32), gravel: mkSurfM(gravelT, .98, 0, .14) };
-    if(nr===5)window.ND_COAST.surfaces(SURFS,function(c,a,b){return tex(c,a,b,R);},cv,mkSurfM);
+    if(NX)NX.surfaces(SURFS,function(c,a,b){return tex(c,a,b,R);},cv,mkSurfM);
     function addSurfZone(i0, i1, kind) {
       surfZones.push([i0, i1, kind]);
       var mesh=add(varRibbon(k, function (q) { var h = q.hw; return [[-h, .016, 0], [-h * .5, .052, .25], [0, .065, .5], [h * .5, .052, .75], [h, .016, 1]]; }, kind === "cobble" ? 7 : 11, i0, i1), SURFS[kind]);
@@ -7595,7 +7605,7 @@ window.ND_TRACK = (function () {
       }
       m.normalMap=map(true);m.roughnessMap=map(false);m.normalScale.setScalar(kind?.62:.26);return m;
     }
-    var rt = roadTex(R, w, nr), rm = make.wet(new T.MeshStandardMaterial({ map: rt, roughness: .72, envMapIntensity: .25 }), [1,.98,.09,.74,.06,.02][nr],true);
+    var rt = roadTex(R, w, nr), rm = make.wet(new T.MeshStandardMaterial({ map: rt, roughness: .72, envMapIntensity: .25 }), [1,.98,.09,.74,.06,.02,.66][nr],true);
     detailMaps(rm,0);
     var asphaltMesh=add(varRibbon(k, function (q) { var h = q.hw;
       if(k.junction){
@@ -7609,7 +7619,7 @@ window.ND_TRACK = (function () {
       return [[-h, 0, 0], [-h * .5, .037, .25], [0, .05, .5], [h * .5, .037, .75], [h, 0, 1]]; }, 15), rm);
     lightPlan.bake(asphaltMesh,k,0,k.junction?9:5);
     /* Kurbs mit sanfter 5-Punkt-Fase & weich gezeichneten Streifenkanten (reduziert Treppchenbildung in Kurven) */
-    var kerb=[["#747a81","#92979a"],["#af852e","#313538"],["#898c95","#b5afb0"],["#ac7738","#463e39"],["#847971","#a49485"],["#ff86b6","#fff6f2"]][nr];
+    var kerb=[["#747a81","#92979a"],["#af852e","#313538"],["#898c95","#b5afb0"],["#ac7738","#463e39"],["#847971","#a49485"],["#ff86b6","#fff6f2"],["#3a2f66","#c3c6e4"]][nr];
     var ct = tex(cv(64, 256, function (x) {
       x.fillStyle = kerb[0]; x.fillRect(0, 0, 64, 128); x.fillStyle = kerb[1]; x.fillRect(0, 128, 64, 128);
       /* Weicher 4px-Übergang zwischen den Farbfeldern gegen Flimmern bei flachem Winkel */
@@ -7650,10 +7660,11 @@ window.ND_TRACK = (function () {
         if(j<=23)taper[a.i0+j]=y;taper[a.i1-j]=ss(-4,1,j)*ss(end,end-6,j);
       }
     });
-    if(nr===5)window.ND_COAST.aprons(k,cuts,taper);
+    if(NX)NX.aprons(k,cuts,taper);
     if(nr>0)for(var j=0;j<N;j++)k.P[j].apron=taper[j];
-    var sideM = nr === 4 ? new T.MeshStandardMaterial({ map: alpineStone(1), roughness: .96, envMapIntensity: .2 }) : make.wet(new T.MeshStandardMaterial({ map: nr===5?tex(cv(256,256,window.ND_COAST.walk),1,1,R):pave(["#626874", "#646a68", "#5e6470", "#5e5852"][nr], nr < 2), roughness: .84, envMapIntensity: .22 }), nr===5?.02:.42);
+    var sideM = nr === 4 ? new T.MeshStandardMaterial({ map: alpineStone(1), roughness: .96, envMapIntensity: .2 }) : make.wet(new T.MeshStandardMaterial({ map: NX?tex(cv(256,256,NX.walk),1,1,R):pave(["#626874", "#646a68", "#5e6470", "#5e5852"][nr], nr < 2), roughness: .84, envMapIntensity: .22 }), nr===5?.02:.42);
     if(nr===5)window.ND_COAST.pbr(sideM,"walk",cv,function(c,a,b){return tex(c,a,b,R);});
+    if(nr===6)detailMaps(sideM,2);
     [-1, 1].forEach(function (s) {
       add(varRibbon(k, function (qp) {
         var h = qp.hw, wl = qp.wall, ex = Math.max(0, wl - WALL);
@@ -7663,7 +7674,7 @@ window.ND_TRACK = (function () {
           [[s * (h - .05), -.015, 0], [s * wl, -.03, 1], [s * (wl + 1.0), -.03, 1.3], [s * (wl + 1.1), -1.7, 1.7]],
           [[s * (h - .05), -.015, 0], [s * wl, -.03, 1], [s * (18.4 + ex), -.03, 2.6], [s * (25 + ex), -.05, 4], [s * (28 + ex), -3.5, 5]],
           [[s * (h - .05), -.015, 0], [s * (h + 1.9), -.03, .5], [s * (wl + .6), -.05, 1.1], [s * (wl + 3.9), -.7, 2], [s * (wl + 7.4), -2.6, 2.8]]
-        ][nr]||window.ND_COAST.verge(qp,s);
+        ][nr]||NX.verge(qp,s);
         if(s>0&&qp.apron){
           var gap=qp.apron;
           for(var z=1;z<a.length;z++){
@@ -7677,8 +7688,9 @@ window.ND_TRACK = (function () {
     /* Gefaste Leitplanken: Beton mit Jersey-Fase, Stahl als echtes 3D-W-Profil (kein flimmerndes alphaTest!) + InstancedMesh-Pfosten & Reflektoren */
     var rl = railTex(R, w.rail), beton = w.rail !== "steel", rlm = new T.MeshStandardMaterial({ map: rl, roughness: beton ? .78 : .36, metalness: beton ? .05 : .55, envMapIntensity: beton ? .3 : .75 });
     if(nr===5)window.ND_COAST.pbr(rlm,"rail",cv,function(c,a,b){return tex(c,a,b,R);});
-    if (beton) { rlm.emissive = col(0xffffff); rlm.emissiveMap = rl; rlm.emissiveIntensity = .16; }
-    var railPosts = [], railRefs = [], low = nr===5?.66:1; // niedrigere Brüstung: freier Blick aufs Meer
+    if (beton) { rlm.emissive = col(0xffffff); rlm.emissiveMap = rl; rlm.emissiveIntensity = NX&&NX.railGlow||.16; }
+    if(nr===6)detailMaps(rlm,1);
+    var railPosts = [], railRefs = [], low = NX?.66:1; // niedrigere Brüstung: freier Blick aufs Meer
     [-1, 1].forEach(function (s) {
       var seg0 = -1;
       for (var i = 0; i <= N; i++) {
@@ -7777,7 +7789,7 @@ window.ND_TRACK = (function () {
       }
       add(tg,new T.MeshStandardMaterial({map:gt,vertexColors:true,roughness:1,envMapIntensity:.35}));
       return function (x, z) { var u = (x - x0) / sx, v = (z - z0) / sz, a = Math.floor(u), b = Math.floor(v); if (a < 0 || b < 0 || a >= G || b >= G) return -5; u -= a; v -= b; var q = b * (G + 1) + a; return (H[q] * (1 - u) + H[q + 1] * u) * (1 - v) + (H[q + G + 1] * (1 - u) + H[q + G + 2] * u) * v; }; })();
-    else if (nr === 5) hgt = window.ND_COAST.ground({k:k,cuts:cuts,add:add,geo:geo,group:g,ticks:ticks,sky:sky,cv:cv,tex:function(c,a,b){return tex(c,a,b,R);}});
+    else if (NX) hgt = NX.ground({k:k,cuts:cuts,add:add,geo:geo,group:g,ticks:ticks,sky:sky,cv:cv,tex:function(c,a,b){return tex(c,a,b,R);}});
     else if (nr === 1) { var wm = make.wet(new T.MeshStandardMaterial({ color: 0x06141e, roughness: .28, envMapIntensity: .35 }), 1.0), sea = add(new T.PlaneGeometry(3000, 3000, 1, 1).rotateX(-Math.PI / 2), wm); sea.position.y = -2.4; var pts = []; for (i = 0; i < N; i += 2) { var p = at(k, i, inS * (k.P[i].wall + 2.4)); pts.push(new T.Vector2(p[0], -p[2])); } var yard = add(new T.ShapeGeometry(new T.Shape(pts)).rotateX(-Math.PI / 2), new T.MeshStandardMaterial({ map: (function () { var t = pave("#4c4e4e", 1); t.repeat.set(.06, .06); return t; })(), roughness: .95, envMapIntensity: .2 })); yard.position.y = -.12; hgt = function () { return -.12; }; }
     else { var gy = nr === 2 ? -13 : -.35, gm = new T.MeshStandardMaterial({ color: [0x14161a, 0, 0x101018, 0x2a221c][nr], map: gt, roughness: 1 }); gt.repeat.set(200, 200); if (nr === 2) { var lt = tex(cv(512, 512, function (x) { x.fillStyle = "#0b0b12"; x.fillRect(0, 0, 512, 512); x.strokeStyle = "#2a2018"; x.lineWidth = 14; for (var i = 0; i < 4; i++) { x.beginPath(); x.moveTo(i * 128 + 64, 0); x.lineTo(i * 128 + 64, 512); x.moveTo(0, i * 128 + 64); x.lineTo(512, i * 128 + 64); x.stroke(); } for (i = 0; i < 4; i++) for (var j = 0; j < 32; j++) { x.fillStyle = ["#ffa850", "#ffd8a0", "#ff5040", "#ffffff"][Math.floor(Math.random() * 4)]; x.fillRect(i * 128 + 60 + Math.random() * 8, j * 16, 3, 3); x.fillRect(j * 16, i * 128 + 60 + Math.random() * 8, 3, 3); } }), 18, 18, R); gm = new T.MeshBasicMaterial({ map: lt }); } var gp = add(new T.PlaneGeometry(3000, 3000).rotateX(-Math.PI / 2), gm); gp.position.y = nr === 2 ? gy : -4; hgt = function () { return nr === 2 ? gy : -.3; }; if (nr === 3) { pts = []; for (i = 0; i < N; i += 2) { p = at(k, i, inS * (k.P[i].wall + 2.4)); pts.push(new T.Vector2(p[0], -p[2])); } var yd = add(new T.ShapeGeometry(new T.Shape(pts)).rotateX(-Math.PI / 2), new T.MeshStandardMaterial({ color: 0x2c2620, roughness: 1 })); yd.position.y = -.4; } }
 
@@ -7805,7 +7817,7 @@ window.ND_TRACK = (function () {
       q.position.set(o.x, o.y, o.z); q.rotation.y = o.ry; g.add(q);
     }
     function gate(i, txt, c1, c2) { var o = side(i, 1, 0, 0), wl = k.P[i % N].wall, q = new T.Group(), c = cv(1024, 128, function (x, W, H) { x.fillStyle = c1; x.fillRect(0, 0, W, H); x.fillStyle = c2; x.font = "italic 900 92px Hud, Arial Black, sans-serif"; x.textAlign = "center"; x.textBaseline = "middle"; x.fillText(txt, W / 2, H / 2 + 6); }), m = new T.MeshBasicMaterial({ map: tex(c, 1, 1, R) }), dk = new T.MeshStandardMaterial({ color: 0x3a3e4a, metalness: .5, roughness: .5 }), p = new T.Mesh(new T.BoxGeometry(wl * 2 + 2, 2.7, .9), [dk, dk, dk, dk, m, m]); p.position.y = 7.6; q.add(p); [-1, 1].forEach(function (s) { var b = new T.Mesh(new T.BoxGeometry(.9, 10, .9), dk); b.position.set(s * (wl + .8), 3.6, 0); q.add(b); var l = new T.Mesh(new T.BoxGeometry(.2, 8, .2), lit(0xff8a28, 3)); l.position.set(s * (wl + .3), 3.6, -.5); q.add(l); }); q.position.set(o.x, o.y, o.z); q.rotation.y = o.ry; g.add(q); return q; }
-    if(nr===5)gate(Math.round(N/2),"CHECKPOINT","#ff4f9a","#fff6ee");else{startGate(); gate(Math.round(N / 2), "CHECKPOINT", "#101418", "#ffb030");}
+    if(nr===5)gate(Math.round(N/2),"CHECKPOINT","#ff4f9a","#fff6ee");else if(!NX){startGate(); gate(Math.round(N / 2), "CHECKPOINT", "#101418", "#ffb030");}
     add(ribbon(k, [[-HW, 0, 0], [HW, 0, 1]], 6, 0, 2, .075), new T.MeshStandardMaterial({ map: tex(cv(256, 64, function (x) { for (var a = 0; a < 16; a++) for (var b = 0; b < 4; b++) { x.fillStyle = (a + b) % 2 ? "#fff" : "#16171c"; x.fillRect(a * 16, b * 16, 16, 16); } }), 1, 1, R), roughness: .8 }));
 
     /* Kurvenpfeile außen an der Leitplanke (nutzt variable Split-Breite) */
@@ -10381,7 +10393,7 @@ window.ND_TRACK = (function () {
     }
 
     /* ================= 5 Küstenstraße ================= */
-    var coast=nr===5?window.ND_COAST.scenery({k:k,cuts:cuts,splits:splits,near:near,hgt:hgt,add:add,inst:inst,struts:instStruts,geo:geo,group:g,ticks:ticks,sky:sky,
+    var coast=NX?NX.scenery({tuns:tuns,narrows:narrows,posts:lightPlan.posts,tints:lightPlan.tints,canopy:lightPlan.canopy,lights:lightPoints,lit:lit,soft:soft,k:k,cuts:cuts,splits:splits,near:near,hgt:hgt,add:add,inst:inst,struts:instStruts,geo:geo,group:g,ticks:ticks,sky:sky,
       cv:cv,tex:function(c,a,b){return tex(c,a,b,R);},tint:tint,merge:merge,side:side,at:at,scAt:scAt,inCutOpen:inCutOpen,shade:skylineShade,glows:glows,viaM:viaM,addRoof:addRoof,R:R}):null;
     (function advanceSigns(){
       var peaks=[],signs=[[],[]],posts=[],lamps=[],seen=k.warnings=[];
@@ -10665,7 +10677,9 @@ window.ND_TRACK = (function () {
         [0xff9a28, 0x60d8ff],
         [0xffa828, 0xe8f4ff],
         [0xff8820, 0xffd058],
-        [0xffb840, 0xe8f4ff]
+        [0xffb840, 0xe8f4ff],
+        [0xffb030, 0x28d8ff],
+        [0xff4fd0, 0x38e0ff]
       ][nr];
       narrows.forEach(function (nrw) {
         var span = Math.max(12, nrw.i1 - nrw.i0);
@@ -10711,10 +10725,10 @@ window.ND_TRACK = (function () {
     var scWallM=new T.MeshStandardMaterial({color:nr===5?0xfff4ee:0x3b3d42,roughness:.88,side:T.DoubleSide});
     var scWarnM=lit(0xffdfaa,1.22);
     var scPi = [], scGlows = [];
-    var SC_SURF = [["cobble", "cobble"], ["gravel", "metal"], ["concrete", "gravel"], ["metal", "gravel"], ["gravel", "cobble"], ["concrete", "cobble"]][nr];
+    var SC_SURF = [["cobble", "cobble"], ["gravel", "metal"], ["concrete", "gravel"], ["metal", "gravel"], ["gravel", "cobble"], ["concrete", "cobble"], ["cobble", "metal", "tiles", "concrete"]][nr];
     cuts.forEach(function (sc, ci) {
       sc.surf = SC_SURF[ci % SC_SURF.length];
-      if(nr===5){window.ND_COAST.lane(k,sc,{add:add,geo:geo,bake:lightPlan.bake,top:SURFS[sc.surf],wall:rlm,under:viaM});return;}
+      if(NX){NX.lane(k,sc,{add:add,geo:geo,bake:lightPlan.bake,top:SURFS[sc.surf],wall:rlm,under:viaM});return;}
       var profile=[[-sc.HW,.02,0],[0,.05,.5],[sc.HW,.02,1]],gate=sc.inInner.cut+1;
       var apron=add(scRibbon(sc,profile,15,0,gate),rm);
       lightPlan.bake(apron,sc,0,3);
@@ -10827,7 +10841,7 @@ window.ND_TRACK = (function () {
       instStruts(braces,new T.MeshStandardMaterial({color:nr===4?0xbb8860:steel,roughness:.63}),new T.BoxGeometry(1,1,1));
       if(pipes.length)instStruts(pipes,new T.MeshStandardMaterial({color:0xb95c32,metalness:.43,roughness:.61}),new T.CylinderGeometry(1,1,1,10));
     }
-    if(nr!==0&&nr!==5)sideRoads();
+    if(nr!==0&&!NX)sideRoads();
     // Gemeinsame Markierungen auf allen fünf Strecken, mit der echten
     // Fahrbahnneigung. Keine freischwebenden Pfeilflächen in den Kurven.
     function routeLights(){
@@ -10973,7 +10987,8 @@ window.ND_TRACK = (function () {
       [0xff3830, 0xf4c820, 0xff6218, 0x3890e8, 0xf4c820], /* Autobahn: Maut-Schranke, gelbe Aufprall-Tonne, Leitbake, Baustellen-Kiste, Tonne */
       [0xf4b820, 0xff7018, 0xd85818, 0xb88446, 0x9aa0a8], /* Industrie: Werkstor-Schranke, Kegel, Metallfass, Holzverschlag, Rohr-Stapel */
       [0xb48048, 0xf07820, 0x9a6c3c, 0xf4c428, 0x9a6c3c], /* Bergstraße: Holzzaun, Schneepfahl, Holzstapel, Berg-Warnschild, Holzstapel */
-      [0xff5fa2, 0xff7a18, 0x38d0d8, 0xff4f86, 0xffd257]  /* Küstenstraße: Absperrung, Kegel, Surfbretter, Getränkeautomat, Strandstuhl */
+      [0xff5fa2, 0xff7a18, 0x38d0d8, 0xff4f86, 0xffd257], /* Küstenstraße: Absperrung, Kegel, Surfbretter, Getränkeautomat, Strandstuhl */
+      [0xff4060, 0xff7a18, 0xd83048, 0x2fa8c8, 0xc89a64]  /* Skyline-Bucht: Absperrung, Kegel, Telefonzelle, Zeitungskasten, Kartonstapel */
     ][nr];
     var PROP_MAT = [
       ["sign", "cone", "sign", "metal", "cardboard"],
@@ -10981,7 +10996,8 @@ window.ND_TRACK = (function () {
       ["sign", "cone", "sign", "wood", "cone"],
       ["metal", "cone", "metal", "wood", "metal"],
       ["wood", "wood", "wood", "sign", "wood"],
-      ["sign", "cone", "sign", "metal", "wood"]
+      ["sign", "cone", "sign", "metal", "wood"],
+      ["sign", "cone", "glass", "metal", "cardboard"]
     ][nr];
     /* Zerstörbare Drift-Effekte (Absperrungen, Kegel, Fässer, Schilder, Kisten) gezielt in den leicht kurvigen Engstellen am Scheitel- & Drift-Rand! */
     narrows.forEach(function (nrw) {
@@ -11031,7 +11047,7 @@ window.ND_TRACK = (function () {
       merge([tint(new T.CylinderGeometry(.46, .46, 1.15, 10).translate(0, .58, 0), 0xc84818), tint(new T.CylinderGeometry(.48, .48, .22, 10).translate(0, .6, 0), 0xffc830)]),
       /* 4 Bergstraße: Gestapelter Holzstoß */
       merge([tint(new T.CylinderGeometry(.16, .16, 1.3, 6).rotateZ(Math.PI / 2).translate(0, .18, -.28), 0x8e6034), tint(new T.CylinderGeometry(.16, .16, 1.3, 6).rotateZ(Math.PI / 2).translate(0, .18, .02), 0x7c522c), tint(new T.CylinderGeometry(.16, .16, 1.3, 6).rotateZ(Math.PI / 2).translate(0, .18, .32), 0x98683a), tint(new T.CylinderGeometry(.16, .16, 1.25, 6).rotateZ(Math.PI / 2).translate(0, .46, -.12), 0x82562e), tint(new T.CylinderGeometry(.16, .16, 1.25, 6).rotateZ(Math.PI / 2).translate(0, .46, .18), 0x9a6c3c)])
-    ][nr]||window.ND_COAST.prop(0,bx,tint,merge);
+    ][nr]||NX.prop(0,bx,tint,merge);
     var gProp3 = [
       /* 0 Nachtstadt: Zeitungskasten / Straßen-Mülleimer */
       merge([bx(.66, 1.18, .54, 0, .59, 0, 0x268858), bx(.54, .34, .58, 0, .86, 0, 0xf2f4f8), bx(.7, .12, .58, 0, 1.22, 0, 0x1a5c3c)]),
@@ -11043,7 +11059,7 @@ window.ND_TRACK = (function () {
       merge([bx(1.12, 1.02, 1.12, 0, .51, 0, 0xb08044), bx(1.16, .14, 1.16, 0, .51, 0, 0x6c4824), bx(1.16, .14, 1.16, 0, .96, 0, 0x6c4824)]),
       /* 4 Bergstraße: Gelbes Berg-Warnschild auf Pfosten */
       merge([bx(.12, 1.4, .12, 0, .7, 0, 0x6c4c2c), bx(.95, .75, .08, 0, 1.38, 0, 0xf4c428), bx(.76, .56, .1, 0, 1.38, 0, 0x1c1e22)])
-    ][nr]||window.ND_COAST.prop(1,bx,tint,merge);
+    ][nr]||NX.prop(1,bx,tint,merge);
     var gProp4 = [
       /* 0 Nachtstadt: Kartonstapel */
       merge([bx(.74, .58, .7, -.16, .29, 0, 0xb88a56), bx(.62, .48, .58, .28, .24, .14, 0xa07444), bx(.58, .44, .54, -.04, .78, .04, 0xc89a64)]),
@@ -11055,7 +11071,7 @@ window.ND_TRACK = (function () {
       merge([tint(new T.CylinderGeometry(.15, .15, 1.5, 8).rotateZ(Math.PI / 2).translate(0, .42, -.16), 0x8e96a0), tint(new T.CylinderGeometry(.15, .15, 1.5, 8).rotateZ(Math.PI / 2).translate(0, .42, .16), 0x767e88), tint(new T.CylinderGeometry(.15, .15, 1.5, 8).rotateZ(Math.PI / 2).translate(0, .68, 0), 0xa8b0ba), bx(.12, .42, .6, -.5, .21, 0, 0x5c3e24), bx(.12, .42, .6, .5, .21, 0, 0x5c3e24)]),
       /* 4 Bergstraße: Zweiter Holzstapel */
       merge([bx(1.1, .68, .72, 0, .34, 0, 0x8e6034), bx(.9, .32, .56, 0, .82, 0, 0xa2703e)])
-    ][nr]||window.ND_COAST.prop(2,bx,tint,merge);
+    ][nr]||NX.prop(2,bx,tint,merge);
     var pMat = new T.MeshStandardMaterial({ vertexColors: true, roughness: .52, emissive: 0x261a0c, emissiveIntensity: .38 });
     // Stoßbare Laternen, Schirme und Obststände mit gemeinsamer Instanzierung.
     var lantern;
@@ -11067,7 +11083,7 @@ window.ND_TRACK = (function () {
       lantern=merge([bx(.53,.16,.51,0,.08,0,0x414045),bx(.33,1.36,.38,0,.79,0,0xe9681e),
         bx(.36,.44,.42,0,1.4,0,0x293449),bx(.37,.22,.21,0,1.4,0,0xffd472),
         bx(.42,.123,.45,0,1.66,0,0xe47227),bx(.34,.107,.4,0,.37,0,0xd1d2c8)]);
-    }else if(nr===5){lantern=window.ND_COAST.prop(3,bx,tint,merge);
+    }else if(NX){lantern=NX.prop(3,bx,tint,merge);
     }else if(nr!==0){
       var beacon=[bx(.66,.21,.65,0,.105,0,0x393e47),bx(.23,1.45,.23,0,.92,0,0xb88938)];
       for(var p=0;p<4;p++)beacon.push(bx(.237,.17,.237,0,.37+p*.35,0,0x23252d));
@@ -11110,8 +11126,8 @@ window.ND_TRACK = (function () {
       glows(bulbs.map(function(p){return [p.x,p.y,p.z];}),1.55,0xff9842,.45);
       direction(.47,"NACHTMARKT ↑","ALTSTADT ↑");
     }
-    if(nr===5)window.ND_COAST.parasols(k,streetObj,inCutOpen,inSplit);
-    var pMeshes = [gBar, gCone, gProp2, gProp3, gProp4,lantern,parasol,stall].map(function (gm, kind) { return inst(gm, pMat, pLists[kind],true); });
+    if(NX)NX.parasols(k,streetObj,inCutOpen,inSplit,{add:function(kind,x,y,z,ry,r,c,mat){while(pLists.length<=kind)pLists.push([]);addProp(kind,x,y,z,ry,r,c,mat);},at:at,scAt:scAt,cuts:cuts,inTun:inTun,inNarrow:inNarrow});
+    var pMeshes = [gBar, gCone, gProp2, gProp3, gProp4,lantern,parasol,stall].concat(NX&&NX.extra?NX.extra(bx,tint,merge):[]).map(function (gm, kind) { return pLists[kind]?inst(gm, NX&&NX.propMat&&NX.propMat(kind)||pMat, pLists[kind],true):null; });
     function hideProp(p) { var h = pMeshes[p.kind]; if (!h) return; M4.makeScale(0, 0, 0); h.setMatrixAt(p.idx, M4); h.instanceMatrix.needsUpdate = true; }
     function showProp(p) { var h = pMeshes[p.kind]; if (!h) return; setI(h, p.idx, pLists[p.kind][p.idx]); h.instanceMatrix.needsUpdate = true; }
 
@@ -11209,7 +11225,8 @@ window.ND_TRACK = (function () {
             if(s>0&&sideGate)continue;
             var x=s<0?-1.35:2.39;stroke(i,x,x,.174,ivory,shade);
           }
-        }else if(nr===5){
+        }else if(NX){
+          if(a.slim>.35)continue;
           // Doppelte gelbe Mittellinie, auf dem vierspurigen Highway zusätzlich Spurtrenner.
           stroke(i,-.2,-.2,.15,warm,shade);stroke(i,.2,.2,.15,warm,shade);
           if(i%5<2&&a.hwy>.7)for(s=-1;s<=1;s+=2)if(!(s>0&&sideGate))stroke(i,s*6.1,s*6.1,.18,ivory,shade);
@@ -11294,7 +11311,7 @@ Promise.all([
   document.fonts ? document.fonts.load("700 20px Hud").catch(function(){}) : Promise.resolve(),
   new Promise(function(done){requestAnimationFrame(function(){requestAnimationFrame(done);});})
 ]).then(function () {
-/* Neon Drift – Straßenrennen bei Nacht: sechs Strecken in 3D, sieben Gegner, Drift und Boost, grobes Pixelraster.
+/* Neon Drift – Straßenrennen bei Nacht: sieben Strecken in 3D, sieben Gegner, Drift und Boost, grobes Pixelraster.
    Aufbau: shell.js (Fenster, Punkte, Spielzeit) + three.js (3D) + autos.js (Autos) + strecken.js (Kurse) + nacht.js (Bildaufbau, Spiegelungen, Effekte) + diese Datei (Fahren, Gegner, Kamera, Anzeigen, Ton).
    #gl zeigt die 3D-Welt, darüber liegt die Zeichenfläche des Rahmens (#cv) mit den Anzeigen.
    FAHRPHYSIK: v Tempo (m/s), phi Fahrtrichtung, beta Schwimmwinkel. Das Auto zeigt nach phi + beta. Normal bleibt beta klein; im Drift folgt es der Lenkung, die Fahrtrichtung dreht langsamer nach.
@@ -11569,6 +11586,7 @@ Promise.all([
       else if (mat === "sign") { q.sx=sc*1.25;q.sy=sc*.21;q.sz=sc*.85; }
       else if (mat === "metal") { q.sx = sc * .85; q.sy = sc * .75; q.sz = sc * .85; }
       else if (mat === "cardboard") { q.sx=sc*1.22;q.sy=sc*.25;q.sz=sc*.83; }
+      else if (mat === "glass") { q.sx=sc*.95;q.sy=sc*.09;q.sz=sc*.62;_dc.setHex([0x9fe8ff,0xe8fbff,0x5fc8f0,colHex][j%4]).multiplyScalar(1.5); }
       else { q.sx = sc; q.sy = sc; q.sz = sc; }
       debris.m.setColorAt(i, _dc); } debris.m.instanceColor.needsUpdate = true; }
   function stepDebris(h) { if (!debris) return; var dirty = false; for (var i = 0; i < debris.a.length; i++) { var q = debris.a[i]; if (q.t <= 0) continue; dirty = true; q.t -= h; if (q.t <= 0) { debris.m.setMatrixAt(i, _dm.makeScale(0, 0, 0)); continue; } q.vy -= 22 * h; q.x += q.vx * h; q.y += q.vy * h; q.z += q.vz * h; if (q.y < q.gy + .12) { q.y = q.gy + .12; q.vy = Math.abs(q.vy) * .38; q.vx *= .78; q.vz *= .78; } q.rx += q.vrx * h; q.ry += q.vry * h; q.rz += q.vrz * h; var s = Math.min(1, q.t * 3);
@@ -11579,7 +11597,7 @@ Promise.all([
 
   /* Normaler Ausweichverkehr (rechts Mitverkehr, links Gegenverkehr; auf der Autobahn nur Mitverkehr) */
   function mkTraffic(){
-    var n=K.nr===5?30:K.nr===2?20:12,view=ND_AUTOS.fleet(S,n,5,K.w.night),types=view.stock.length;
+    var n=K.nr===5?30:K.nr===6?26:K.nr===2?20:12,view=ND_AUTOS.fleet(S,n,5,K.w.night),types=view.stock.length;
     var cars = [], hwy = K.nr === 2;
     // Beide Richtungen nutzen dieselbe geglättete Linie, mit festem Abstand.
     // Keine spontanen Spurwechsel als Reaktion auf die Spielerposition.
@@ -11621,11 +11639,13 @@ Promise.all([
         .forEach(function(row,i){if(view.stock[i])view.stock[i].paint=row.map(function(c){return new T.Color(c).multiplyScalar(1.1);});});
       return {spare:[],slots:[],check:0,cars:cars,view:view,coast:true};
     }
+    if(K.nr===6)return {spare:[],slots:[],check:0,cars:cars,view:view,coast:true};
     return {spare:cars.splice(12),slots:slots,check:0,cars:cars,view:view};
   }
   // Küstenstraße: Der Verkehr läuft in einem Fenster um den Spieler mit. Auf dem Highway
   // fahren zwei Spuren pro Richtung dicht, in Stadt und am Strand deutlich lockerer.
   // Neue Autos erscheinen nur weit vorn, nie im Nahbereich.
+  function slimAt(s){var L=K.len;return K.P[Math.floor(((s%L)+L)%L/K.dl)%K.N].slim||0;}
   function coastFlow(h,fill){
     var cars=traf.cars,L=K.len,ms=((me.s%L)+L)%L;
     function gap(a,b){var x=(a-b)%L;return x>L/2?x-L:x< -L/2?x+L:x;}
@@ -11640,6 +11660,11 @@ Promise.all([
           if(g<(o.outer===outer?room:wide?21:room))ok=false;
         }
         for(j=0;j<riv.length&&ok;j++)if(Math.abs(gap(riv[j].s,s))<44)ok=false;
+        // Schmale Abschnitte bleiben frei: weder dort starten noch vor der Begegnung hineinfahren.
+        if(ok&&K.w.skyline){
+          var meet=clamp(ahead/Math.max(18,52-dir*25),0,16)+1.5,run=dir*26*meet;
+          for(j=0;j<=12&&ok;j++)if(slimAt(s+run*j/12)>.02)ok=false;
+        }
         if(!ok)continue;
         c.dir=dir;c.outer=outer;c.s=s;c.idle=false;c.v=c.baseV=dir<0?23+Math.random()*3:outer?23:28;
         c.baseD=dir*(outer?9.3:3.9);clearTrafficCar(c);return true;
@@ -11724,6 +11749,11 @@ Promise.all([
         if (c.wreck) { c.sr *= Math.exp(-1.5 * h); c.vs *= Math.exp(-1.3 * h); c.d = damp(c.d, c.side, 1.5, h); if (smoke && Math.random() < h * 9) puff(smoke, c.x, c.y + .9, c.z, (Math.random() - .5) * .8, 1.7, (Math.random() - .5) * .8, .7, 3.4, 1.5, gray); if (c.hit <= 0 && Math.hypot(c.x - me.x, c.z - me.z) < 90) c.hit = .3; }
         if (c.hit <= 0) { c.wreck = false; c.spin = 0; c.d = c.baseD; c.v = c.baseV; }
       } else {
+        // Vor schmalen Abschnitten rollt der Verkehr am Rand aus und wartet.
+        if(K.w.skyline&&!c.idle){
+          var stopAt=slimAt(c.s+c.dir*62)>.02||slimAt(c.s+c.dir*30)>.02||slimAt(c.s)>.02;
+          c.v=stopAt?Math.max(0,c.v-13*h):Math.min(c.baseV,c.v+6*h);
+        }
         c.s = ((c.s + c.dir * c.v * h) % L + L) % L;
         var index=c.s/K.dl,j=Math.floor(index)%K.N,f=index-Math.floor(index);
         var a=K.P[j],b=K.P[(j+1)%K.N];
@@ -12592,7 +12622,7 @@ Promise.all([
       if (dx * dx + dz * dz < rr * rr && Math.abs(me.y - p.y) < 3.2) {
         p.hit = true; p.resp = 22; K.hideProp(p); smashed++; propChain++;
         var vx = Math.sin(me.phi) * me.v * .75, vz = Math.cos(me.phi) * me.v * .75;
-        burstDebris(p.x, p.y + .55, p.z, vx, 3.2, vz, p.c, p.mat === "wood" ? 8 : 6, p.y, p.mat);
+        burstDebris(p.x, p.y + .55, p.z, vx, 3.2, vz, p.c, p.mat==="glass" ? 14 : p.mat === "wood" ? 8 : 6, p.y, p.mat);
         var spN = p.mat === "metal" || p.mat === "sign" ? 12 : 4;
         if (p.mat === "metal" || p.mat === "sign") burstSparks(p.x, p.y + .55, p.z, vx * .7, 2.5, vz * .7, 14, p.y, 9);
         for (var j = 0; j < spN; j++) puff(sparks, p.x, p.y + .5, p.z, vx + (Math.random() - .5) * 9, 2 + Math.random() * 3.8, vz + (Math.random() - .5) * 9, .26, .07, .32, CO);
@@ -12600,7 +12630,7 @@ Promise.all([
         if (!shot("kegel", clamp(.55 + me.v * .012, .6, 1.3), 1)) fx("smash"); shake = Math.max(shake, p.kind === 0 ? .14 : .09);
         if (phase === "race") {
           tank = Math.min(2, tank + .02);
-          comboAdd(80, propChain % 3 === 0 ? 1 : 0, propChain % 3 === 0 ? "ZERTRÜMMERT!" : "");
+          comboAdd(80, propChain % 3 === 0 ? 1 : 0, p.kind===8 ? "DURCH DIE SCHEIBE!" : propChain % 3 === 0 ? "ZERTRÜMMERT!" : "");
         }
       }
     }
@@ -13036,7 +13066,7 @@ Promise.all([
     var sl = drift ? 1 : br && v > 14 && phase === "race" ? .8 : phase === "race" && cnt > 0 && gas ? .9 : 0; wheelsFx(c, air > .05 ? 0 : sl, h);
     if (air < .05 && c.v > 22 && !grav) sprayFx(c, h, 1);
     /* Gegenverkehr-Bonus auf der linken Spur (außer Autobahn) */
-    if (phase === "race" && !c.sc && K.nr !== 2 && c.d < -1.4 && c.v > 28) {
+    if (phase === "race" && !c.sc && K.nr !== 2 && !(K.P[c.i].slim>.3) && c.d < -1.4 && c.v > 28) {
       tank = Math.min(2, tank + h * .04); oncT += h;
       if (oncT > 1.2) { oncT = 0; comboAdd(70, 0, "GEGENVERKEHR"); }
     } else oncT = Math.max(0, oncT - h);
@@ -13372,6 +13402,17 @@ Promise.all([
     {name:"Allround",look:.51,line:1,pace:1.025,turn:1.025,side:6.6,pass:1.23}
   ];
   var neutral={look:.5,line:1,pace:1,turn:1,side:6.4,pass:1.1};
+  // Etwa jede vierte Einfahrt wird genommen, „Risiko“ greift öfter zu. Nie zwei Autos zugleich in derselben Abkürzung.
+  function nextCut(c,local){
+    for(var j=0;j<K.cuts.length;j++){
+      var a=K.cuts[j].s0-local;if(a<0||a>=130)continue;
+      var key=Math.floor(c.s/K.len)*8+j;
+      if(c.cutKey!==key){c.cutKey=key;c.cutTry=Math.random()<(c.id===5?.6:c.id===3||c.id===1?.32:.2);}
+      if(!c.cutTry||me.sc===K.cuts[j]||riv.some(function(r){return r!==c&&r.sc===K.cuts[j]&&r.scs<70;}))return -1;
+      return j;
+    }
+    return -1;
+  }
   function rivalCut(c,h) {
     var cut=c.sc;
     var travel=c.scs, left=cut.len-travel, side=0;
@@ -13393,9 +13434,10 @@ Promise.all([
     if(c.sc && !c.me)return rivalCut(c,h);
     var style=demo?neutral:drivers[c.id-1], local=((c.s%K.len)+K.len)%K.len;
     var seek=null;
-    if(!demo && c.id===5 && c.s>0 && !c.fin) {
+    if(!demo && (K.w.skyline?c.id!==6:c.id===5) && c.s>0 && !c.fin) {
       var index=(Math.floor(c.s/K.len)+K.nr)%K.cuts.length;
-      var candidate=K.cuts[index],ahead=candidate.s0-local;
+      if(K.w.skyline)index=nextCut(c,local);
+      var candidate=index<0?{s0:-1}:K.cuts[index],ahead=candidate.s0-local;
       if(ahead<86 && ahead>=0 && candidate.len<(candidate.s1-candidate.s0)*1.12)seek=candidate;
       if(seek && ahead<1.6 && Math.abs(c.d-4.5*seek.side)<1.6 && me.sc!==seek){
         c.sc=seek;c.scLap=Math.floor(c.s/K.len)*K.len;c.scd=0;c.scs=0;c.shortRuns=(c.shortRuns||0)+1;
@@ -14499,7 +14541,7 @@ Promise.all([
         c.strokeStyle="#9af6ff";c.stroke();c.restore();
       } else txt(c, b.n === "drift" ? "DRIFT" : b.n === "turbo" ? "BOOST" : "BREMSE", b.x, b.y + (b.n === "down" ? 4 : 7), b.n === "down" ? 12 : 20); });
     if (res) { c.fillStyle = "rgba(6,9,13," + Math.min(.66, res.t) + ")"; c.fillRect(0, 0, W, H); var Y = H * .25; fit(c,"TUNING    +"+earned+" RP     /     "+book.rp+" RP",W/2,Y-83,19,425,"#6bf4ef"); slab(c,W/2-224,Y+20,448,205,.74);txt(c, res.pl === 1 ? "SIEG!" : "PLATZ " + res.pl, W / 2, Y, 84, res.pl <= 3 ? "#ffb030" : "#fff"); [[res.record?"Neue Bestzeit":"Gesamtzeit", clock(res.time)], ["Schnellste Runde", clock(bestLap)], ["Überholt · Abkürzungen", res.passed + " · " + res.shortcuts], ["Beste Serie", String(res.bestCombo)], ["Punkte für Platz und Zeit", "+" + (res.a + res.b)]].concat(res.mishaps ? [["Unfälle im Verkehr: " + res.mishaps, "\u2212" + res.minus]] : []).forEach(function (r, i) { if (res.t < .35 + i * .2) return; txt(c, r[0], W / 2 - 200, Y + 52 + i * 33, 21, "#dfe8f0", "left"); txt(c, r[1], W / 2 + 200, Y + 52 + i * 33, 21, i===0&&res.record?"#68f3cf":i === 5 ? "#ff5a48" : "#ffb030", "right"); }); if (res.t > 1.2) { txt(c, res.last ? "Alle "+TR.length+" Rennen gefahren!" : "Nächste Strecke: " + TR[(pick + 1) % TR.length].n, W / 2, Y + 246, 22); if (res.last) { slab(c, W / 2 - 130, Y + 260, 260, 52, 1, "#e85a10"); txt(c, padActive ? "A / ×: WEITER" : touch ? "WEITER" : "ENTER: WEITER", W / 2, Y + 294, 24); } else { slab(c, W / 2 - 232, Y + 260, 214, 52, 1, "#28323e"); txt(c, padActive ? "B / ○: ENDE" : touch ? "BEENDEN" : "E: BEENDEN", W / 2 - 125, Y + 294, 23); slab(c, W / 2 + 14, Y + 260, 214, 52, 1, "#e85a10"); txt(c, padActive ? "A / ×: WEITER" : touch ? "WEITER" : "ENTER: WEITER", W / 2 + 121, Y + 294, 23); } } } }
-  var PK = {}; function minimapPick(c, W, H, port) { var k = PK[pick] || (PK[pick] = ND_TRACK.path(TR[pick]).P.filter(function (q, i) { return i % 6 === 0; }).map(function (q) { return [q.p.x-(TR[pick].coast?290:0), q.p.z-(TR[pick].coast?470:0)]; })), z = K&&TR[pick].coast ? .092 : port ? .15 : .15, x = safeLeft+137, y = H-safeBottom-107; c.lineJoin = "round"; [[11, "rgba(6,9,13,.7)"], [4.5, "#e6eef6"]].forEach(function (q) { c.beginPath(); k.forEach(function (p, i) { i ? c.lineTo(x - p[0] * z, y - p[1] * z) : c.moveTo(x - p[0] * z, y - p[1] * z); }); c.closePath(); c.lineWidth = q[0]; c.strokeStyle = q[1]; c.stroke(); }); if (K && K.nr === pick && K.cuts) K.cuts.forEach(function (sc) { c.beginPath(); for (var j = 0; j <= sc.N; j += 2) { var p = sc.P[j].p, ox=TR[pick].coast?290:0, oz=TR[pick].coast?470:0; j ? c.lineTo(x - (p.x-ox) * z, y - (p.z-oz) * z) : c.moveTo(x - (p.x-ox) * z, y - (p.z-oz) * z); } c.lineWidth = 3.5; c.strokeStyle = "#f0b840"; c.stroke(); }); c.beginPath(); c.arc(x - k[0][0] * z, y - k[0][1] * z, 6.5, 0, 7); c.fillStyle = "#ff7a20"; c.fill(); }
+  var PK = {}; function minimapPick(c, W, H, port) { var k = PK[pick] || (PK[pick] = ND_TRACK.path(TR[pick]).P.filter(function (q, i) { return i % 6 === 0; }).map(function (q) { var m=TR[pick].mid||[0,0];return [q.p.x-m[0], q.p.z-m[1]]; })), z = TR[pick].zoom||.15, x = safeLeft+137, y = H-safeBottom-107; c.lineJoin = "round"; [[11, "rgba(6,9,13,.7)"], [4.5, "#e6eef6"]].forEach(function (q) { c.beginPath(); k.forEach(function (p, i) { i ? c.lineTo(x - p[0] * z, y - p[1] * z) : c.moveTo(x - p[0] * z, y - p[1] * z); }); c.closePath(); c.lineWidth = q[0]; c.strokeStyle = q[1]; c.stroke(); }); if (K && K.nr === pick && K.cuts) K.cuts.forEach(function (sc) { c.beginPath(); for (var j = 0; j <= sc.N; j += 2) { var p = sc.P[j].p, ox=(TR[pick].mid||[0,0])[0], oz=(TR[pick].mid||[0,0])[1]; j ? c.lineTo(x - (p.x-ox) * z, y - (p.z-oz) * z) : c.moveTo(x - (p.x-ox) * z, y - (p.z-oz) * z); } c.lineWidth = 3.5; c.strokeStyle = "#f0b840"; c.stroke(); }); c.beginPath(); c.arc(x - k[0][0] * z, y - k[0][1] * z, 6.5, 0, 7); c.fillStyle = "#ff7a20"; c.fill(); }
   /* Leistungsmessung in echten Anzeigeintervallen. Fein bleibt fest eingestellt. */
   var lt=0, pausedFrame=false;
   var perf={fps:0,ms:0,peak:0,slowFrames:0}, frames=0, elapsed=0, peak=0, spikes=0, report=null;
@@ -14816,7 +14858,7 @@ Promise.all([
   function fx(n) { if (I) I.fx(n); }
 
   /* In der Lerngalaxie erklärt shell.js die Steuerung auf einer eigenen Seite, deshalb hier nur ohne Lerngalaxie */
-  var HOW_HTML = 'Sechs Strecken und neun Autos, zwischen Nachtstadt und Palmenstrand. G öffnet das Tuning. Je voller der Balken, desto besser der Wert. Jede halbe Runde bringt Rennpunkte, mit denen du dein Auto umbaust.' + (SHOP ? ' Neue Autos holst du dir in der Lumina Station.' : '<div class="nd-ctl">' +
+  var HOW_HTML = (TR.length>6?'Sieben Strecken und neun Autos, zwischen Nachtstadt, Palmenstrand und Skyline-Bucht.':'Sechs Strecken und neun Autos, zwischen Nachtstadt und Palmenstrand.')+' G öffnet das Tuning. Je voller der Balken, desto besser der Wert. Jede halbe Runde bringt Rennpunkte, mit denen du dein Auto umbaust.' + (SHOP ? ' Neue Autos holst du dir in der Lumina Station.' : '<div class="nd-ctl">' +
     '<div class="nd-col"><b>Tastatur (PC / Laptop)</b><div><span class="nd-k">↑</span><span class="nd-k">W</span> Gas &nbsp; <span class="nd-k">←</span><span class="nd-k">→</span> Lenken &nbsp; <span class="nd-k">↓</span><span class="nd-k">S</span> Bremse</div><div><span class="nd-k">Leertaste</span> Drift &nbsp; <span class="nd-k">X</span> / <span class="nd-k">⇧</span> Boost</div><div><span class="nd-k">Esc</span> Pause &amp; Einstellungen</div></div>' +
     '<div class="nd-col"><b>Tablet &amp; Handy (Touch)</b><div>Gas gibt das Auto <b>automatisch</b></div><div>Mit dem Joystick lenken &nbsp; <span class="nd-k">DRIFT</span> halten</div><div><span class="nd-k">BOOST</span> halten &nbsp; <span class="nd-k">BREMSE</span> tippen</div></div>' +
     '</div><div class="nd-tip">Gamepad · RT/R2 Gas · LT/L2 Bremse · X/□ Drift · A/× Boost · Start / Options Pause · dort Y/△ Kamera und L1/LB Rumble</div><div class="nd-tip">Am Kurvenausgang <b>Drift lösen</b>, weiterlenken und sofort <b>Boost</b> halten.</div>') +
