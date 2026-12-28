@@ -28,6 +28,7 @@ window.SPUR = (function () {
     /* Singularität, riesig */ { b: "X-----x-X-x-X-xx", s: 1.3, q: .5, cut: 140, env: 800, det: 28, zerr: 1, v: .58, a: "8.......5.......", ao: 24, am: [0, .4, 1], af: 1600, av: .5, echo: .7, f: .9, eq: [-2, -2, -7], wucht: 2, st: "X.......X..X...." },
     /* Leviathan */ { b: "X---X---X-x-X-x-", s: 1.2, q: .4, cut: 160, env: 780, det: 20, zerr: .8, v: .75, a: "8...5...3...5...", ao: 24, am: [0, .5, 1], af: 2400, av: .5, echo: .7, f: .7, eq: [-3, -1, -4], wucht: 2 },
     /* Hochofen */ { b: "XXx.XXx.XXx.XxXO", s: 1.1, q: 1, cut: 190, env: 1200, det: 13, zerr: 1, v: .72, a: "1.1.8.1.1.5.1.3.", ao: 12, am: [1, 0, 0], af: 1700, av: .4, echo: .2, f: .2, eq: [-3, 0, -3], wucht: 4, st: "X...X...X...X..." }];
+  /* Donnerwal */ var WAL = { b: "X-xXX-xXX-xXXxXo", s: 1.3, q: .6, cut: 190, env: 1150, det: 16, zerr: 1, v: .95, a: "1.5.8.5.1.5.8.3.", ao: 24, am: [.8, .4, 0], af: 2300, av: .42, echo: .45, f: .9, eq: [1.5, 0, 1], wucht: 2, st: "X...X...X...X.X." };
   var S = {}, ac = null, N = null, P = null, wer = "", k = 0, seg = null;
   function hz(m) { return 440 * Math.pow(2, (m - 69) / 12); }
   function G(v, z) { var g = ac.createGain(); g.gain.value = v; if (z) g.connect(z); return g; }
@@ -48,13 +49,13 @@ window.SPUR = (function () {
   function ziel(p, v, at, s) { p.setTargetAtTime(v, at, s); }
   function kraft(d, takt) { var L = KRAFT[d], i = 0; while (i < L.length - 2 && takt >= L[i + 1][0]) i++; return L[i][1] + (L[i][2] - L[i][1]) * Math.min(1, (takt - L[i][0]) / (L[i + 1][0] - L[i][0])); }
   /* Klangfarbe zum Taktanfang wechseln */
-  function farbe(L, at) { var w = L.boss ? "b" + L.boss.k : "w" + L.welt; if (w === wer) return; wer = w; P = L.boss ? BOSS[L.boss.k % BOSS.length] : WELT[L.welt % WELT.length];
+  function farbe(L, at) { var w = L.wal ? "wal" : L.boss ? "b" + L.boss.k : "w" + L.welt; if (w === wer) return; wer = w; P = L.wal ? WAL : L.boss ? BOSS[L.boss.k % BOSS.length] : WELT[L.welt % WELT.length];
     ziel(N.lo.gain, P.eq[0], at, .25); ziel(N.mi.gain, P.eq[1], at, .25); ziel(N.hi.gain, P.eq[2], at, .25); ziel(N.g1.gain, P.s, at, .02); ziel(N.g2.gain, P.q * .6, at, .02); ziel(N.bz.gain, .25 + P.zerr * .6, at, .02);
     ziel(N.o1.detune, -P.det, at, .02); ziel(N.o2.detune, P.det, at, .02); N.a.forEach(function (a, i) { ziel(a.g.gain, P.am[i], at, .02); }); ziel(N.ds.gain, P.echo, at, .05); }
   /* Tiefschlag mit Nachhall: tief fallender Ton und dumpfes Rauschen */
   function schlag(at, v, lang) { var o = ac.createOscillator(), g = G(0, N.pump), s = ac.createBufferSource(), l, h = G(0, N.pump); o.frequency.setValueAtTime(130, at); o.frequency.exponentialRampToValueAtTime(39, at + .16); g.gain.setValueAtTime(v, at); ziel(g.gain, 0, at + .03, lang * .3); o.connect(g); o.start(at); o.stop(at + lang * 2);
     s.buffer = N.rb; l = F("lowpass", 900, .5, h); l.frequency.setValueAtTime(1400, at); ziel(l.frequency, 120, at, lang * .2); h.gain.setValueAtTime(v * .5, at); ziel(h.gain, 0, at + .01, lang * .22); s.connect(l); s.start(at); s.stop(at + Math.min(.95, lang * 1.5)); o.onended = function () { g.disconnect(); h.disconnect(); }; }
-  function note(at, t, m, rate, d) { var takt = Math.floor(k / 16), i = k % 16, L = m, a = AKK[d][takt] || "E", T = TON[a], K = kraft(d, k / 16), st = t * .86, z, n, e, q, r, l;
+  function note(at, t, L0, rate, d) { var takt = Math.floor(k / 16), i = k % 16, L = L0, a = AKK[d][takt] || "E", T = TON[a], K = kraft(d, k / 16) * (L0.wal ? 1.3 : 1), st = t * .86, z, n, e, q, r, l;
     if (!i || !P) { farbe(L, at); if (P.wucht && takt % P.wucht === 0 && K > .6) schlag(at, .5, L.boss ? .9 : .7); }
     if (P.st && P.st[i] === "X" && K > .6) schlag(at, .34, .3);
     /* Pumpen auf jedem Viertel */

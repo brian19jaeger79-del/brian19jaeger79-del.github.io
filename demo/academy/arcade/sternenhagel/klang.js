@@ -20,6 +20,7 @@ window.MUS = (function () {
     outro: { q: 1, a: [[2, 17, 29], [2, 1, 17]], w: [[2, 53, 61], [2, 1, 17]] }, abspann: { q: 1, a: [[2, 28, 53]], w: [[2, 53, 61], [2, 29, 53]] },
     flug: { q: 4, a: [[0, 0, 72]], w: [[0, 8, 72]] }, nach: { q: 4, a: [[0, 8, 72]], w: [[0, 8, 72]] },
     kurs: { q: 4, a: [[1, 2, 18]], w: [[1, 2, 18]] }, flucht: { q: 1, a: [[1, 34, 36], [0, 56, 72]], w: [[0, 56, 72]] },
+    /* am Steuer des Donnerwals: immer Dracains großes Thema, lauter und mit schweren Schlägen (spuren.js, WAL) */ wal: { q: 1, a: [[2, 28, 53]], w: [[2, 33, 53], [2, 29, 53]] },
     boss: { q: 1, a: [[1, 0, 34]], w: [[1, 2, 34]] }, finale: { q: 4, a: [[1, 34, 52]], w: [[1, 36, 52]] }, schluss: { q: 8, a: [[1, 52, 60]], w: [[1, 52, 60]] },
     sieg: { q: 1, a: [[1, 60, 64]], w: [[0, 32, 72], [0, 8, 72]] } };
   /* dieselben Lagen zu Dracain */
@@ -51,7 +52,7 @@ window.MUS = (function () {
   function start(neu, at) { art = neu; list = plan(neu).a.slice(); spiel(list.shift(), at); }
   function da(a) { return ART[a].a.concat(ART[a].w).every(function (s) { return buf[s[0]]; }); }
   /* Welche Musik passt zur Lage? */
-  function wahl(L) { if (L.sieg) return "sieg"; if (L.boss) return L.schluss && (art === "finale" || art === "schluss") ? cur.d === 1 && cur.pos >= 36 * TAKT || art === "schluss" ? "schluss" : "finale" : L.letzte ? "finale" : "boss"; if (L.flucht) return "flucht"; if (L.kurs) return "kurs"; return art === "flug" || art === "sieg" || art === "nach" ? art : art ? "nach" : "flug"; }
+  function wahl(L) { if (L.wal) return "wal"; if (L.sieg) return "sieg"; if (L.boss) return L.schluss && (art === "finale" || art === "schluss") ? cur.d === 1 && cur.pos >= 36 * TAKT || art === "schluss" ? "schluss" : "finale" : L.letzte ? "finale" : "boss"; if (L.flucht) return "flucht"; if (L.kurs) return "kurs"; return art === "flug" || art === "sieg" || art === "nach" ? art : art ? "nach" : "flug"; }
   function takt() { var m = PX.inst ? PX.inst.mode : "menu", L = M.quelle && M.quelle(), n = ac.currentTime; if (!buf[0] || !L) return; if (D.hidden) { zu(K.aus.gain, 0, .05); return; }
     var TI = (m === "menu" || M.kino) && M.titel, TN = TI && !da(TI) ? "film" : TI /* Datei noch nicht da: ruhiges Stück aus flug.mp3 */; if (m === "closed" || m === "menu" && !TI) { zu(K.aus.gain, 0, .3); if (cur && m === "closed") { halt(cur, n + .5); cur = null; } return; }
     var spielt = m === "play", dt = Math.min(.2, n - zeit), w, A, q; zeit = n; lage = L; if (n <= 0 || ac.state !== "running") return;
@@ -63,7 +64,7 @@ window.MUS = (function () {
       if (A !== art) { q = TAKT / 4 * ART[A].q; w = (Math.ceil((cur.pos + .03) / q) * q - cur.pos) / rate; if (w < .13) start(A, n + w); }
       if (A === art && (w = (cur.bis - cur.pos) / rate) < .13 && cur.t <= n) { if (!list.length) list = plan(art).w.slice(); spiel(list.shift(), n + Math.max(.01, w)); } }
     if (cur && !TI && K.ein !== K.tief) SPUR.plan(cur, L, TAKT, rate, n);
-    zu(K.tief.frequency, TI ? (M.titel === "film" ? 5200 : M.titel === "outro" ? 6500 : 16000) : !spielt ? 520 : treffer > .35 ? 700 : L.slow > 0 ? 2400 : 16000, treffer > .9 ? .02 : .16); zu(K.aus.gain, LAUT * M.laut * (TI ? .85 * M.pegel : !spielt ? .5 : 1 - duck * .6), duck > .9 ? .02 : .12); }
+    zu(K.tief.frequency, TI ? (M.titel === "film" ? 5200 : M.titel === "outro" ? 6500 : 16000) : !spielt ? 520 : treffer > .35 ? 700 : L.slow > 0 ? 2400 : 16000, treffer > .9 ? .02 : .16); zu(K.aus.gain, LAUT * M.laut * (TI ? .85 * M.pegel : !spielt ? .5 : (1 - duck * .6) * (art === "wal" ? 1.3 : 1)), duck > .9 ? .02 : .12); }
   M.info = function () { return { art: art, datei: cur && cur.d, takt: cur && +(cur.pos / TAKT).toFixed(2), rate: rate, buf: buf.length, vor: vor, fehler: fehler }; };
   /* Stelle der Musik in Schlägen (null = keine Musik), für Laserschranken im Takt */
   M.schlag = function () { return cur && ac && ac.state === "running" ? (cur.pos + Math.max(0, ac.currentTime - cur.t) * rate) / (TAKT / 4) : null; };

@@ -17,12 +17,13 @@ window.QUER = function (G) {
   /* ---------- Gelände ---------- */
   var off = 0, base = 0, dicke = [[], []], chunks = {}, eng = 0, engAb = 0, saat = 1, stufe = [0, 0, 0, 0], masse = "", ruhe = 0, amb = 6, lampen = {}, jagd = false;
   X.neu = function () { off = 0; base = -Math.ceil((G.H + 60) / COL); dicke = [[], []]; chunks = {}; lampen = {}; eng = 0; engAb = -1e9; saat = Math.random() * 1e4 | 0; stufe = [10, 14, 0, 0]; masse = G.F + "x" + G.H + "x" + V.h; amb = 6; ruhe = 0; jagd = false; fuell(); }; X.jagd = function () { return jagd; };
-  function vor() { return (jagd ? 104 : G.eng() ? 78 : G.boss ? 26 : 50) * G.hsc(); } X.tempo = vor;
+  function eT() { return art() ? 88 : 78; } /* Tempo in der engen Rinne */
+  function vor() { return (jagd ? 104 : G.eng() ? eT() : G.boss ? 26 : 50) * G.hsc(); } X.tempo = vor;
   function fuell() { var bis = Math.floor((off + CW + 24) / COL); while (base + dicke[0].length <= bis) spalte(base + dicke[0].length); while (dicke[0].length > (G.H + 3 * CW) / COL + 60) { dicke[0].shift(); dicke[1].shift(); base++; } }
-  function spalte(c) { var F = G.F, u = c * COL, A, B, k, w, m; eng += cl((u < engAb ? 1 : 0) - eng, -.018, .018); var e = eng * eng * (3 - 2 * eng), ru = G.boss ? .35 : 1; w = Math.max(F * .26, 56); m = F / 2 + (Math.sin(u / 96 + saat) * .6 + Math.sin(u / 47 + saat * 2) * .4) * (F / 2 - w - 8);
+  function spalte(c) { var F = G.F, u = c * COL, A, B, k, w, m; eng += cl((u < engAb ? 1 : 0) - eng, -.018, .018); var e = eng * eng * (3 - 2 * eng), ru = G.boss ? .35 : 1; w = art() ? Math.max(F * .215, 49) : Math.max(F * .26, 56); m = F / 2 + (Math.sin(u / 96 + saat) * .6 + Math.sin(u / 47 + saat * 2) * .4) * (F / 2 - w - 8);
     if (art() === 0) { A = 6 + vn(u / 60, 3, 0, 0, saat) * 20 * ru + vn(u / 17, 7, 0, 0, saat) * 6; B = 9 + vn(u / 74, 11, 0, 0, saat) * 30 * ru + vn(u / 19, 13, 0, 0, saat) * 7; A += (m - w - A) * e + vn(u / 14, 17, 0, 0, saat) * 6 * e; B += (F - m - w - B) * e + vn(u / 15, 19, 0, 0, saat) * 6 * e; }
     else { /* Stufen: Zielhöhe bleibt eine Weile gleich, Übergänge schräg */ if (--stufe[2] < 0) { stufe[2] = 10 + hs(c, 1, saat) * 14 | 0; k = e > .3; stufe[0] = k ? Math.round((m - w) / 8) * 8 : 8 + Math.floor(hs(c, 2, saat) * 3.4 * ru) * 8; stufe[1] = k ? Math.round((F - m - w) / 8) * 8 : 8 + Math.floor(hs(c, 3, saat) * 3.9 * ru) * 8; } k = dicke[0].length - 1; A = k < 0 ? 10 : dicke[0][k]; B = k < 0 ? 14 : dicke[1][k]; A += cl(stufe[0] - A, -4, 4); B += cl(stufe[1] - B, -4, 4); }
-    /* Es bleibt immer Platz zum Durchfliegen */ A = Math.max(4, A); B = Math.max(6, B); var MIN = Math.min(112, F * .5); if (F - A - B < MIN) { k = (MIN - F + A + B) / 2; A = Math.max(3, A - k); B = Math.max(3, B - k); } dicke[0].push(Math.round(A)); dicke[1].push(Math.round(B)); }
+    /* Es bleibt immer Platz zum Durchfliegen */ A = Math.max(4, A); B = Math.max(6, B); var MIN = art() && e > .3 ? Math.min(94, F * .43) : Math.min(112, F * .5); if (F - A - B < MIN) { k = (MIN - F + A + B) / 2; A = Math.max(3, A - k); B = Math.max(3, B - k); } dicke[0].push(Math.round(A)); dicke[1].push(Math.round(B)); }
   function dick(s, y) { var i = Math.floor((off - y) / COL) - base, L = dicke[s]; return L.length ? L[i < 0 ? 0 : i >= L.length ? L.length - 1 : i] : 0; }
   X.lo = function (y) { return dick(0, y); }; X.hi = function (y) { return dick(1, y); };
   X.fest = function (x, y) { if (y < -8 || y > G.H + 8) return false; if (x < dick(0, y) || x > G.F - dick(1, y)) return true; for (var i = 0; i < G.haz.length; i++) { var z = G.haz[i]; if (z.k === "prs" && Math.abs(y - z.y) < z.b && (x < z.l || x > G.F - z.l)) return true; } return false; };
@@ -36,9 +37,9 @@ window.QUER = function (G) {
   /* ---------- Gefahren ---------- */
   function haz(o) { G.hazNeu.push(Object.assign({ t: 0 }, o)); }
   /* Enge Rinne: verlangt vom Gelände ab jetzt eine enge Strecke von dur Sekunden Länge */
-  W.enge = function (art2) { G.q(.3, function () { haz({ k: "eng", dur: art() ? 10 : 15, l: 0 }); engAb = 1e9; var z = G.hazNeu[G.hazNeu.length - 1]; z.p = art2 || 0; }); };
-  H.eng = function (z, dt) { if (z.l === 0) { z.l = off + CW + 78 * G.hsc() * z.dur; engAb = z.l; z.c = off + 120; z.n = off + CW + 260; } while (off > z.c && z.c < z.l - 40) { G.drops.push({ k: "*", x: X.mitte(-6), y: -6, t: 0, v: vor() }); z.c += 26; }
-    if (off > z.n && z.n < z.l - 200) { z.n += rnd(150, 210) * (z.p ? 2.4 : 1); if (z.p) presse(); else { var x = X.mitte(-12); G.foe("mine", x + (Math.random() < .5 ? -1 : 1) * rnd(8, 20), -12, { path: mitGelaende }); } } return off < z.l + G.H + 60; };
+  W.enge = function (art2) { G.q(.3, function () { haz({ k: "eng", dur: art() ? 18 : 15, l: 0 }); engAb = 1e9; var z = G.hazNeu[G.hazNeu.length - 1]; z.p = art2 || 0; }); };
+  H.eng = function (z, dt) { if (z.l === 0) { z.l = off + CW + eT() * G.hsc() * z.dur; engAb = z.l; z.c = off + 120; z.n = off + CW + 260; } while (off > z.c && z.c < z.l - 40) { G.drops.push({ k: "*", x: X.mitte(-6), y: -6, t: 0, v: vor() }); z.c += 26; }
+    if (off > z.n && z.n < z.l - 200) { z.n += rnd(150, 210) * (z.p ? 1.05 : 1); /* Stahlfestung: im Wechsel Presse und Mine */ z.w = !z.w; if (z.p && z.w) presse(); else { var x = X.mitte(-12); G.foe("mine", x + (Math.random() < .5 ? -1 : 1) * rnd(8, 20), -12, { path: mitGelaende }); } } return off < z.l + G.H + 60; };
   function mitGelaende(f, dt) { f.y += vor() * dt; }
   /* Geysir am Meeresgrund: brodelt erst, schießt dann hoch */
   function geysir() { haz({ k: "gey", y: -14, o: rnd(.6, 1.4) }); }
@@ -175,7 +176,7 @@ window.QUER = function (G) {
   X.vorrat = function (k) { X.bilder(k); tunnelBild(k); }; X.vorTunnel = tunnelBild;
 
   /* ---------- Wellenpläne je Durchlauf (Index wie WORLD: 6 Tiefsee, 7 Stahlfestung) ---------- */
-  X.PLAN = [{ 6: ["snake,kminen:5", "layers,spins,gold", "stroemung:2,snake", "geysire:4,guns,gold"], 7: ["snake,spins,gold", "schranken:2,shields", "cloaks,guns,gold", "pressen:3,snipers"] },
+  X.PLAN = [{ 6: ["snake,kminen:5", "layers,spins,gold", "stroemung:2,snake", "geysire:4,guns,gold"], 7: ["snake,spins,gold", "schranken:3,shields", "cloaks,guns,gold", "pressen:4,snipers"] },
     { 6: ["kminen:7,diebe,gold", "stroemung:3,ketten", "geysire:5,spiegel:2,gold", "layers,splits"], 7: ["pressen:3,ketten,gold", "schranken:4,spiegel:2", "snake,magnete:3,gold", "schutt,snipers"] },
     { 6: ["dunkel,kminen:8,gold", "stroemung:3,cloaks", "geysire:6,ketten,gold", "layers,spiegel:3"], 7: ["snake,ketten,gold", "dunkel,pressen:3", "schranken:5,ketten,gold", "schutt,magnete:3,shields"] }];
   /* Hindernisstrecke: in der Tiefsee jagt der Riesenfisch, in der Stahlfestung geht es durch eine Rinne */
