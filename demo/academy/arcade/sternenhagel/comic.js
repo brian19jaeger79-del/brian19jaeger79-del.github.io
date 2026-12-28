@@ -1,13 +1,14 @@
-/* Sternenhagel – die Geschichte als bewegter Comic: „Rocco Stahl und die gestohlene Prinzessin“ (eigene Figuren, alles hier gezeichnet, keine Bilddateien).
+/* Sternenhagel – die Geschichte als bewegter Comic: „Rocco Stahl und die gestohlene Prinzessin“ (eigene Figuren, bis auf die Seite „start“ alles hier gezeichnet).
    Gezeichnet wie eine Zeichentrickserie der frühen 80er. Alle Bilder liegen auf einer langen Comic-Seite, die Kamera fährt von Bild zu Bild; Figuren blinzeln, bewegen sich und reden, Blasen springen auf.
    Seiten erscheinen beim ersten Mal von selbst (der Anfang vor der Titelsequenz, titel.js; danach je eine nach einer geschafften Welt) und lassen sich überspringen. Schon gesehene Seiten
-   stehen im Startmenü unter „Comic“. COMIC.zeig([Seiten], danach, { ende, film, warp }) öffnet. Stand: localStorage „sternenhagel-comic-2“ = [gesehene Seiten]; Stände aus der ersten Zeichnung („sternenhagel-comic“) gelten weiter, nur der Anfang läuft noch einmal.
+   stehen im Startmenü unter „Comic“. COMIC.zeig([Seiten], danach, { ende, film, warp }) öffnet. Stand: localStorage „sternenhagel-comic-3“ = [gesehene Seiten]; ältere Stände („sternenhagel-comic-2“, „sternenhagel-comic“) gelten weiter, nur der Anfang läuft noch einmal.
+   Der Anfang („start“) läuft als Film (film.js); hier stehen dieselben Bilder (Ordner film) als Comicseite zum Nachlesen und als Ersatz, falls der Film nicht laden kann.
    Neue Seite: in SEITEN eintragen. Ein Bild ist 400 x 300 groß und besteht aus P(Ort, Ebene, Ebene …): Figuren mit gr(x, y, Größe, Figur), Sprechblasen bl, Textkästen kas, Lautschrift laut, eigene Bewegung mit an(Klasse, …).
    Schrift: Comic Relief Bold (SIL Open Font License 1.1, github.com/loudifier/Comic-Relief, Lizenztext in comic-LICENSE.txt), auf deutsche Zeichen gekürzt. */
 window.COMIC = (function () {
   "use strict";
-  var D = document, C = {}, KEY = "sternenhagel-comic-2", mem = null, box = null, INK = "#17101f", VER = "?v=1", ORT = ((D.currentScript || {}).src || "/academy/arcade/sternenhagel/").replace(/[^\/]*$/, "");
-  function st() { var a = mem; try { a = JSON.parse(localStorage.getItem(KEY)) || a || (JSON.parse(localStorage.getItem("sternenhagel-comic")) || []).filter(function (k) { return k !== "start"; }); } catch (e) {} return a || []; }
+  var D = document, C = {}, KEY = "sternenhagel-comic-3", mem = null, box = null, INK = "#17101f", VER = "?v=1", ORT = ((D.currentScript || {}).src || "/academy/arcade/sternenhagel/").replace(/[^\/]*$/, "");
+  function st() { var a = mem; try { a = JSON.parse(localStorage.getItem(KEY)) || a || (JSON.parse(localStorage.getItem("sternenhagel-comic-2") || localStorage.getItem("sternenhagel-comic")) || []).filter(function (k) { return k !== "start"; }); } catch (e) {} return a || []; }
   function merk(id) { var a = st(); if (a.indexOf(id) < 0) a.push(id); mem = a; try { localStorage.setItem(KEY, JSON.stringify(a)); } catch (e) {} }
   /* ---------- Zeichenwerkzeug ---------- */
   function pf(d, f, w, x) { return '<path d="' + d + '" fill="' + (f || "none") + '"' + (w === 0 ? "" : ' stroke="' + INK + '" stroke-width="' + (w || 2.2) + '" stroke-linejoin="round" stroke-linecap="round"') + (x || "") + "/>"; }
@@ -160,14 +161,18 @@ window.COMIC = (function () {
   /* Bild: Ort und Ebenen von hinten nach vorn; jede Ebene ist eine eigene Zeichnung und kann sich einzeln bewegen */
   function P(ort) { return { b: ORTE[ort], L: [].slice.call(arguments, 1) }; }
   var WALV = vl([[0, "#8ad0ee"], [.5, "#3f7aa8"], [1, "#16304e"]]);
+  /* Gemalte Bilder aus dem Vorspann (Ordner film), Maße in Comic-Einheiten */
+  function foto(n, x, y, w, h) { return '<image href="' + ORT + "film/" + n + '.webp?v=1" x="' + x + '" y="' + y + '" width="' + w + '" height="' + h + '" preserveAspectRatio="none"/>'; }
+  [["fSchloss", "schloss"], ["fRaub", "raub"], ["fSaal", "saal"], ["fCockpit", "cockpit"], ["fAll", "all"]].forEach(function (q) { ORTE[q[0]] = function () { return foto(q[1], 0, 0, 400, 300); }; });
   /* ---------- Die Seiten ---------- */
   var SEITEN = {
     titel: { n: "Titelseite", s: function () { return [P("rot", gr(312, 150, [-.72, .72], nova("sauer")), gr(86, 142, .66, graf()), gr(200, 190, 1.02, rocco("grins", "hoch")), re(-5, -5, 410, 50, "#ffc93c", 2.4) + laut("STERNENHAGEL", 200, 37, 40, "#e0302c", 0), re(-5, 262, 410, 45, INK) + tx("Rocco Stahl und die gestohlene Prinzessin", 200, 287, 18, "#ffe27a"), an("wank", '<g transform="rotate(-10 46 232)">' + kr(46, 232, 32, "#fffdf4", 2.4) + tx("HEFT 1", 46, 230, 13) + tx("KRAH!", 46, 246, 13, "#d8342c") + "</g>", "12% 77%"))]; } },
     start: { n: "Der Raub", s: function () { return [
-      P("nacht", gr(6, 20, .94, schloss()), an("strahl", pf("M254 82L134 150L160 176L256 128Z", "#7dffea", 0, ' opacity=".55"')), an("saug", gr(168, 150, .22, nova("ruf", 1), -18), "42% 58%"), an("rein", gr(322, 104, [-.6, .6], sauger())), kas(10, 10, ["Planet Aurelia, Nacht der tausend Lichter."]), laut("SCHLÜRF!", 290, 232, 40, "#7dffea", -8)),
-      P("gruft", gr(112, 172, .86, graf()), gr(312, 200, [-.82, .82], nova("sauer")), bl(236, 34, ["DIE PRINZESSIN GEHÖRT", "JETZT MIR! MUHAHA!"], 168, 110, "z"), bl(320, 100, ["DAS WIRD DIR", "NOCH LEIDTUN."], 306, 176)),
-      P("bruecke", gr(142, 160, .7, rocco("grins", "hoch", "held")), gr(334, 218, [-.86, .86], schraube()), bl(286, 44, ["EINE PRINZESSIN IN NOT?", "MEIN KINN UND ICH", "SIND SCHON UNTERWEGS!"], 172, 124), bl(312, 122, ["KRAH! VOR ALLEM", "DAS KINN."], 312, 178)),
-      P("all", tempo(40, 260, 14, "#bfe0ff"), an("flug", gr(190, 176, 1.02, saebel(), -9), "48% 58%"), bl(112, 34, ["FESTHALTEN, SCHRAUBE!"], 224, 138), bl(306, 78, ["KRAH! WOMIT DENN?"], 242, 138), laut("WROOOM!", 262, 256, 48, "#ffc93c", -8))]; } },
+      P("fSchloss", foto("sauger", 186, 0, 213.8, 174.5), kas(10, 10, ["Planet Aurelia, Nacht der tausend Lichter."]), laut("BRRRUMM!", 110, 262, 40, "#ffc93c", -8)),
+      P("fRaub", pf("M172 92L306 139L330 320H-20Z", "#7dffea", 0, ' opacity=".34"'), an("wank", foto("nova", 10, 122, 185, 154.8), "24% 66%"), an("wank", foto("katze1", 252, 176, 110, 109.6), "76% 77%"), bl(92, 66, ["NICHT DIE KATZE!"], 122, 128, "z"), laut("SCHLÜRF!", 214, 278, 38, "#7dffea", -6)),
+      P("fSaal", bl(286, 36, ["DIE PRINZESSIN GEHÖRT", "JETZT MIR! MUHAHA!"], 135, 123, "z"), bl(276, 214, ["DAS WIRD DIR", "NOCH LEIDTUN."], 318, 152)),
+      P("fCockpit", bl(286, 46, ["EINE PRINZESSIN IN NOT?", "MEIN KINN UND ICH", "SIND SCHON UNTERWEGS!"], 136, 98), bl(208, 226, ["KRAH! VOR ALLEM", "DAS KINN."], 268, 166)),
+      P("fAll", an("flug", '<g transform="translate(118 186) rotate(63)"><svg x="-26" y="0" width="52" height="112" viewBox="600 0 200 560" preserveAspectRatio="none">' + foto("flammen", 0, 0, 800, 560) + "</svg></g>" + foto("rakete", 92, 58, 270, 205.2), "56% 53%"), bl(292, 24, ["FESTHALTEN, SCHRAUBE!"], 296, 104), bl(104, 74, ["KRAH! WOMIT DENN?"], 214, 106), laut("WROOOM!", 252, 278, 44, "#ffc93c", -8))]; } },
     w1: { n: "Nach Welt 1", s: function () { return [
       P("smaragd", gr(122, 182, .92, rocco("grins")), gr(322, 216, [-.84, .84], schraube()), bl(276, 44, ["DAS WAR ALLES?", "ICH HAB DABEI SOGAR", "MEINE FRISUR GERETTET."], 168, 150), bl(306, 118, ["KRAH! WELCHE?"], 300, 176)),
       P("bruecke", gr(110, 190, 1.05, schraube()), gr(312, 196, [-.8, .8], rocco("ernst", "hoch")), bl(214, 44, ["PIRATENSAGE, KRAH! WER DREI", "BLINKENDE BOJEN FINDET,", "WECKT DEN DONNERWAL."], 152, 142), kas(20, 262, ["Nur Seemannsgarn?"]))]; } },
@@ -244,7 +249,7 @@ window.COMIC = (function () {
   C.gesehen = function () { var a = st(); return FOLGE.filter(function (k) { return a.indexOf(k) >= 0; }); };
   C.merk = merk; C.neu = function (id) { return !!SEITEN[id] && st().indexOf(id) < 0; };
   C.html = function () { return C.gesehen().length ? '<button type="button" class="lnk cm-auf">📖 Comic lesen (' + C.gesehen().length + " von " + FOLGE.length + " Seiten)</button>" : ""; };
-  Object.defineProperty(C, "offen", { get: function () { return !!lauf; } });
+  Object.defineProperty(C, "offen", { get: function () { return !!lauf || !!(window.FILM && FILM.offen); } });
   C.alle = FOLGE;
   C.fx = { cmBlase: function (t, o) { o(420, t, .07, .05, "sine", 760); }, cmLaut: function (t, o, n) { n(t, .22, .16, 3800, 300); o(180, t, .2, .08, "square", 90); }, cmFahrt: function (t, o, n) { n(t, .5, .05, 500, 2600); }, cmSaug: function (t, o, n) { n(t, 1.7, .13, 400, 5200); o(110, t, 1.7, .06, "sawtooth", 880); } };
   return C;
