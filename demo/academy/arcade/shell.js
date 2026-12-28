@@ -114,6 +114,8 @@ window.ArcadeGame = function (G) {
   function halt(h, weiter) { if (mode !== "play") return false; mode = "pause"; keep(); G.up && G.up(); var n = Math.floor(score);
     if (!(G.probe && G.probe()) && n > 0) { zwRek = (A.zwischen || A.finish)(G.id, n).record || zwRek; if (!A.zwischen) A.hsSend(G.id, n).catch(function () {}); }
     show(h); $("go").onclick = function () { audio(); $("ov").hidden = true; mode = "play"; if (weiter) weiter(); }; $("aus").onclick = function () { audio(); $("ov").hidden = true; mode = "play"; over(); }; return true; }
+  /* Kurze Erklärung mitten in der Runde: hält nur an, ohne Punkte zu sichern; h = Inhalt mit #go */
+  function hinweis(h, weiter) { if (mode !== "play") return false; mode = "pause"; G.up && G.up(); show(h); $("go").onclick = function () { audio(); $("ov").hidden = true; mode = "play"; if (weiter) weiter(); }; return true; }
   function over() { if (mode !== "play") return; mode = "end"; fx("over"); score = Math.floor(score);
     keep();
     var probe = !!(G.probe && G.probe()), r = probe ? { best: score, record: false } : A.finish(G.id, score), out = A.playLeft() <= 0, pts = score, sent = probe ? Promise.resolve(null) : A.hsSend(G.id, pts); sent.catch(function () {}); if (zwRek) r.record = true; zwRek = false;
@@ -145,5 +147,5 @@ window.ArcadeGame = function (G) {
   G.reset(W, H); menu(); requestAnimationFrame(loop);
   setTimeout(function () { A.pull().catch(function () {}); }, 400);
   var guard = function () { A.checkLock().then(function (z) { if (z && mode !== "closed") closed(); }); }; guard(); setInterval(function () { if (!D.hidden) guard(); }, 45000);
-  return { over: over, halt: halt, fx: fx, add: function (n) { score += n; }, pop: function (s, px, py, c) { pops.push({ s: s, x: px, y: py, t: .9, c: c }); }, get score() { return score; }, get mode() { return mode; } };
+  return { over: over, halt: halt, hinweis: hinweis, fx: fx, add: function (n) { score += n; }, pop: function (s, px, py, c) { pops.push({ s: s, x: px, y: py, t: .9, c: c }); }, get score() { return score; }, get mode() { return mode; } };
 };

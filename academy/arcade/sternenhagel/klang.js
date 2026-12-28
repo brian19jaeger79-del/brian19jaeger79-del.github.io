@@ -5,7 +5,7 @@
    meridian.mp3 (2): 0 Auftakt · 1 Thema leise · 17 ruhiger Teil · 29 Thema groß mit Schlagzeug (drei Runden zu 8 Takten) · 53 Thema zart · 61 Ausklang · 65 Ende
    tiefsee.mp3 (3): 0 Eintauchen · 2 Glocken und Sonar · 10 Thema · 26 ruhig, Wale · 34 Jagd · 50 Thema groß · 66 Ausklang · 68 Ende
    Verteilung: Beide Stücke kommen in jeder Welt vor. Welten 1, 5, 7 beginnen mit ragnar1105, dann übernimmt Dracains großes Thema, und so weiter im Wechsel; ihre Bosse gehören Dracain. Welten 2, 4, 6, 8 beginnen gleich mit Dracains Thema (MER),
-   ihre Bosse beginnen mit ragnar1105 und wechseln dann. Welt 3 (Tiefsee) hat eigene Musik samt Jagd (SEE), ihr Boss gehört Dracain. Fehlt eine Datei noch, läuft überall ragnar1105.
+   ihre Bosse beginnen mit ragnar1105 und wechseln dann. Welt 3 (Tiefsee) hat eigene Musik (SEE), zur Fischjagd kommt Dracains Thema (spuren.js, JAGD), ihr Boss gehört Dracain. Fehlt eine Datei noch, läuft überall ragnar1105.
    Ändert sich die Lage, springt die Musik am nächsten passenden Schlag. Treffer, Bombe und Pause dämpfen sie kurz.
    Bass, Arpeggio, Fläche und Schläge je Welt und Boss kommen live aus spuren.js dazu (SPUR).
    MUS.quelle = Funktion, die die Lage liefert; MUS.an(ac, bus) = true, solange diese Musik spielt (sonst spielt pixel.js die einfache Melodie). */
@@ -28,7 +28,7 @@ window.MUS = (function () {
   /* Welten von ragnar1105: nach seinem ersten Bogen kommt Dracains Thema dazu */
   var ART1 = { flug: { a: [[0, 0, 24]], w: [[2, 29, 53], [0, 48, 72], [2, 37, 53], [0, 8, 32]] }, nach: { a: [[0, 8, 24]], w: [[2, 29, 53], [0, 48, 72], [2, 37, 53], [0, 8, 24]] }, kurs: { a: [[1, 2, 18]], w: [[2, 33, 53], [1, 2, 18]] }, sieg: { a: [[1, 60, 64]], w: [[0, 32, 72], [2, 29, 53]] } };
   /* Tiefsee; hin = die Fahrt dorthin */
-  var SEE = { hin: { a: [[3, 0, 10]], w: [[3, 2, 10]] }, flug: { a: [[3, 0, 26]], w: [[3, 26, 34], [3, 10, 26]] }, nach: { a: [[3, 10, 26]], w: [[3, 26, 34], [3, 50, 66]] }, kurs: { a: [[3, 34, 50]], w: [[3, 50, 58], [3, 34, 50]] }, flucht: { a: [[3, 34, 50]], w: [[3, 50, 58], [3, 34, 50]] }, sieg: { a: [[1, 60, 64]], w: [[3, 50, 66], [3, 26, 34]] } };
+  var SEE = { hin: { a: [[3, 0, 10]], w: [[3, 2, 10]] }, flug: { a: [[3, 2, 26]], w: [[3, 50, 66], [3, 10, 26]] }, nach: { a: [[3, 10, 26]], w: [[3, 50, 66], [3, 34, 50], [3, 10, 26]] }, kurs: { a: [[3, 50, 66]], w: [[3, 34, 50], [3, 50, 66]] }, /* Fischjagd: Dracains großes Thema */ flucht: { a: [[2, 28, 53]], w: [[2, 29, 53]] }, sieg: { a: [[1, 60, 64]], w: [[3, 50, 66]] } };
   /* letzte Bossphase: bei Dracains Bossen mit seinem Thema */
   var FINALE2 = { a: [[1, 34, 36], [2, 29, 53]], w: [[2, 33, 53]] };
   var BOSSE2 = { 0: { a: [[1, 0, 2], [2, 29, 53]], w: [[2, 29, 53], [1, 18, 34]] }, 6: { a: [[2, 25, 53]], w: [[1, 18, 34], [2, 29, 53]] }, 3: { a: [[1, 0, 2], [2, 37, 53]], w: [[1, 2, 18], [2, 29, 53]] }, 4: { a: [[1, 34, 36], [2, 29, 53]], w: [[1, 18, 34], [2, 37, 53]] } };
@@ -64,7 +64,7 @@ window.MUS = (function () {
       if (A !== art) { q = TAKT / 4 * ART[A].q; w = (Math.ceil((cur.pos + .03) / q) * q - cur.pos) / rate; if (w < .13) start(A, n + w); }
       if (A === art && (w = (cur.bis - cur.pos) / rate) < .13 && cur.t <= n) { if (!list.length) list = plan(art).w.slice(); spiel(list.shift(), n + Math.max(.01, w)); } }
     if (cur && !TI && K.ein !== K.tief) SPUR.plan(cur, L, TAKT, rate, n);
-    zu(K.tief.frequency, TI ? (M.titel === "film" ? 5200 : M.titel === "outro" ? 6500 : 16000) : !spielt ? 520 : treffer > .35 ? 700 : L.slow > 0 ? 2400 : 16000, treffer > .9 ? .02 : .16); zu(K.aus.gain, LAUT * M.laut * (TI ? .85 * M.pegel : !spielt ? .5 : (1 - duck * .6) * (art === "wal" ? 1.3 : 1)), duck > .9 ? .02 : .12); }
+    zu(K.tief.frequency, TI ? (M.titel === "film" ? 5200 : M.titel === "outro" ? 6500 : 16000) : !spielt ? 520 : treffer > .35 ? 700 : L.slow > 0 ? 2400 : 16000, treffer > .9 ? .02 : .16); zu(K.aus.gain, LAUT * M.laut * (TI ? .85 * M.pegel : !spielt ? .5 : (1 - duck * .6) * (art === "wal" || L.jagd ? 1.35 : cur && cur.d === 3 ? 1.5 : 1)), duck > .9 ? .02 : .12); }
   M.info = function () { return { art: art, datei: cur && cur.d, takt: cur && +(cur.pos / TAKT).toFixed(2), rate: rate, buf: buf.length, vor: vor, fehler: fehler }; };
   /* Stelle der Musik in Schlägen (null = keine Musik), für Laserschranken im Takt */
   M.schlag = function () { return cur && ac && ac.state === "running" ? (cur.pos + Math.max(0, ac.currentTime - cur.t) * rate) / (TAKT / 4) : null; };
