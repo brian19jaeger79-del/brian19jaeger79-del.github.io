@@ -318,7 +318,7 @@ const WELTEN={
   blaetter(e,7,['#a9c452','#7fa544','#e0c860'],[100,2450,60,900]);pollen(e,14,'#fff6b4',[1300,2500,640,930]);
  }},
 
-'hidden-valley':{fokus:[2090,.72],dateien:['sprites/eagle-anim.webp','ebenen/bruecke.webp'],
+'hidden-valley':{fokus:[2090,.72],ueber:520,dateien:['sprites/eagle-anim.webp','ebenen/bruecke.webp'],
  oben(e,nah,q){
   funkeln(e,q+'ebenen/sterne-%.webp',[0,0,2576,500],3.6);
   // Mond zwischen Überschrift und Turm, mit weichem Hof
@@ -385,7 +385,7 @@ function zeige(welt){
  S.fern=kasten(S.oben,'nw-ebene');const drift=kasten(S.fern,'nw-ebene nw-drift');S.nah=kasten(S.oben,'nw-ebene');
  // Ohne Hintergrundbild ergäben Figuren und Wasser keinen Sinn: dann bleibt nur der Farbverlauf stehen
  const {oben,unten}=S;
- bild(drift,q+'orbit.webp',0,0,B,1449).addEventListener('error',()=>oben.hidden=true);bild(S.unten,q+'surface.webp?v=2',0,-(w.ueber||0),B,(w.hoehe||1104)+(w.ueber||0)).addEventListener('error',()=>unten.hidden=true);
+ bild(drift,q+'orbit.webp',0,0,B,1449).addEventListener('error',()=>oben.hidden=true);bild(S.unten,q+'surface.webp?v=3',0,-(w.ueber||0),B,(w.hoehe||1104)+(w.ueber||0)).addEventListener('error',()=>unten.hidden=true);
  bewege(drift,[T(-7,-12,1.016),T(7,-4,1.024)],38,{hin:true,kurve:'ease-in-out'});
  w.oben(drift,S.nah,q);w.unten(S.unten,q);
  kasten(orbit,'nw-schleier');kasten(land,'nw-vignette');masse();
@@ -394,5 +394,5 @@ ruhe.addEventListener?.('change',()=>{const w=S?.welt;if(w){raeumen();zeige(w)}}
 const geladen={};
 window.LGBildwelten={zeige,aus:raeumen,hat:w=>Object.hasOwn(WELTEN,w),
  // große Bilder vor dem Umschalten holen; fehlende Dateien halten den Wechsel nicht auf
- vorrat:w=>geladen[w]||=Promise.all(['orbit.webp','surface.webp?v=2',...WELTEN[w].dateien].map(d=>new Promise(r=>{const i=new Image();i.onload=()=>i.decode?i.decode().then(r,r):r();i.onerror=()=>{delete geladen[w];console.warn('Lerngalaxie: Bild fehlt –',w+'/'+d);r()};i.src=ORT+w+'/'+d})))};
+ vorrat:w=>geladen[w]||=Promise.all(['orbit.webp','surface.webp?v=3',...WELTEN[w].dateien].map(d=>new Promise(r=>{const i=new Image();i.onload=()=>i.decode?i.decode().then(r,r):r();i.onerror=()=>{delete geladen[w];console.warn('Lerngalaxie: Bild fehlt –',w+'/'+d);r()};i.src=ORT+w+'/'+d})))};
 })();
