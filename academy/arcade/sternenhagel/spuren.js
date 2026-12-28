@@ -16,14 +16,18 @@ window.SPUR = (function () {
     { b: "XxxxXxxxXxxxXxxx", s: 1.1, q: .4, cut: 180, env: 620, det: 14, zerr: .9, v: .64, a: "1.....3.1.....5.", ao: 12, am: [1, 0, 0], af: 900, av: .5, echo: .2, f: .2, eq: [-2, -1, -5] },
     { b: "X...x.x.X...x.o.", s: .8, q: .1, cut: 280, env: 1100, det: 5, zerr: .1, v: 1.15, a: "1358535813585358", ao: 36, am: [0, .3, 1], af: 6000, av: .34, echo: .5, f: .3, eq: [-3, -2, 1.5] },
     { b: "XoxoXoxoXoxoXoxO", s: 1, q: .5, cut: 260, env: 1300, det: 10, zerr: .45, v: .72, a: "1535853515358535", ao: 24, am: [1, .2, 0], af: 2300, av: .32, echo: .3, f: .15, eq: [-4, 0, -1] },
-    { b: "X-------X---x-x-", s: 1.1, q: .3, cut: 150, env: 520, det: 24, zerr: .7, v: .5, a: "8.......5.....3.", ao: 24, am: [0, .5, 1], af: 1800, av: .5, echo: .7, f: .75, eq: [-2, -2, -6], wucht: 8 }];
+    { b: "X-------X---x-x-", s: 1.1, q: .3, cut: 150, env: 520, det: 24, zerr: .7, v: .5, a: "8.......5.....3.", ao: 24, am: [0, .5, 1], af: 1800, av: .5, echo: .7, f: .75, eq: [-2, -2, -6], wucht: 8 },
+    /* Tiefsee */ { b: "X---..x-X---..o-", s: .7, q: .3, cut: 200, env: 520, det: 16, zerr: .2, v: .95, a: "1..5..8..3..5...", ao: 36, am: [0, .5, 1], af: 3200, av: .5, echo: .75, f: .85, eq: [-2, -2, -4] },
+    /* Stahlfestung */ { b: "XxX.XxX.XxX.XxOx", s: 1, q: .9, cut: 210, env: 1000, det: 9, zerr: .85, v: .7, a: "1.1.5.1.1.8.5.3.", ao: 12, am: [1, .2, 0], af: 1600, av: .42, echo: .25, f: .15, eq: [-3, 0, -2], st: "....X.......X..." }];
   var BOSS = [
     /* Rammbock */ { b: "XxXxXxXxXxXxXxOx", s: 1, q: .4, cut: 230, env: 950, det: 10, zerr: .7, v: .72, a: "1...5...1...8...", ao: 24, am: [1, 0, 0], af: 1500, av: .3, echo: .3, f: .1, eq: [-3, 0, -2] },
     /* Festung, riesig */ { b: "X---X-xxX---X-X-", s: 1.2, q: .7, cut: 160, env: 700, det: 18, zerr: 1, v: .6, a: "", ao: 12, am: [1, 0, 0], af: 900, av: 0, echo: .2, f: .6, eq: [-3, -1, -5], wucht: 2, st: "X.......X......." },
     /* Nachtfalter */ { b: "X.xxX.xxX.xxXxOo", s: .9, q: .3, cut: 250, env: 1300, det: 8, zerr: .5, v: .8, a: "1.35.8.53.5.8.5.", ao: 24, am: [.5, .7, 0], af: 2400, av: .4, echo: .5, f: .2, eq: [-3, 1, -2] },
     /* Frostzahn */ { b: "X..X..x.X..X..o.", s: 1, q: .2, cut: 260, env: 1200, det: 7, zerr: .4, v: .9, a: "8.5.3.5.8.5.3.1.", ao: 36, am: [0, .3, 1], af: 6000, av: .4, echo: .5, f: .3, eq: [-3, -2, 1], st: "X..X..X........." },
     /* Neonwächter */ { b: "XxoxXxoxXxoxXoxO", s: .9, q: .8, cut: 240, env: 1900, det: 11, zerr: .8, v: .68, a: "1853185318531853", ao: 24, am: [1, 0, 0], af: 2000, av: .34, echo: .3, f: .1, eq: [-4, 0, -1] },
-    /* Singularität, riesig */ { b: "X-----x-X-x-X-xx", s: 1.3, q: .5, cut: 140, env: 800, det: 28, zerr: 1, v: .58, a: "8.......5.......", ao: 24, am: [0, .4, 1], af: 1600, av: .5, echo: .7, f: .9, eq: [-2, -2, -7], wucht: 2, st: "X.......X..X...." }];
+    /* Singularität, riesig */ { b: "X-----x-X-x-X-xx", s: 1.3, q: .5, cut: 140, env: 800, det: 28, zerr: 1, v: .58, a: "8.......5.......", ao: 24, am: [0, .4, 1], af: 1600, av: .5, echo: .7, f: .9, eq: [-2, -2, -7], wucht: 2, st: "X.......X..X...." },
+    /* Leviathan */ { b: "X---X---X-x-X-x-", s: 1.2, q: .4, cut: 160, env: 780, det: 20, zerr: .8, v: .75, a: "8...5...3...5...", ao: 24, am: [0, .5, 1], af: 2400, av: .5, echo: .7, f: .7, eq: [-3, -1, -4], wucht: 2 },
+    /* Hochofen */ { b: "XXx.XXx.XXx.XxXO", s: 1.1, q: 1, cut: 190, env: 1200, det: 13, zerr: 1, v: .72, a: "1.1.8.1.1.5.1.3.", ao: 12, am: [1, 0, 0], af: 1700, av: .4, echo: .2, f: .2, eq: [-3, 0, -3], wucht: 4, st: "X...X...X...X..." }];
   var S = {}, ac = null, N = null, P = null, wer = "", k = 0, seg = null;
   function hz(m) { return 440 * Math.pow(2, (m - 69) / 12); }
   function G(v, z) { var g = ac.createGain(); g.gain.value = v; if (z) g.connect(z); return g; }
@@ -44,7 +48,7 @@ window.SPUR = (function () {
   function ziel(p, v, at, s) { p.setTargetAtTime(v, at, s); }
   function kraft(d, takt) { var L = KRAFT[d], i = 0; while (i < L.length - 2 && takt >= L[i + 1][0]) i++; return L[i][1] + (L[i][2] - L[i][1]) * Math.min(1, (takt - L[i][0]) / (L[i + 1][0] - L[i][0])); }
   /* Klangfarbe zum Taktanfang wechseln */
-  function farbe(L, at) { var w = L.boss ? "b" + L.boss.k : "w" + L.welt; if (w === wer) return; wer = w; P = L.boss ? BOSS[L.boss.k % 6] : WELT[L.welt % 6];
+  function farbe(L, at) { var w = L.boss ? "b" + L.boss.k : "w" + L.welt; if (w === wer) return; wer = w; P = L.boss ? BOSS[L.boss.k % BOSS.length] : WELT[L.welt % WELT.length];
     ziel(N.lo.gain, P.eq[0], at, .25); ziel(N.mi.gain, P.eq[1], at, .25); ziel(N.hi.gain, P.eq[2], at, .25); ziel(N.g1.gain, P.s, at, .02); ziel(N.g2.gain, P.q * .6, at, .02); ziel(N.bz.gain, .25 + P.zerr * .6, at, .02);
     ziel(N.o1.detune, -P.det, at, .02); ziel(N.o2.detune, P.det, at, .02); N.a.forEach(function (a, i) { ziel(a.g.gain, P.am[i], at, .02); }); ziel(N.ds.gain, P.echo, at, .05); }
   /* Tiefschlag mit Nachhall: tief fallender Ton und dumpfes Rauschen */

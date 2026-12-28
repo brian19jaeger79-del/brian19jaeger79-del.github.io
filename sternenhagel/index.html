@@ -2,7 +2,7 @@
 <html lang="de">
 <head>
 <!-- Sternenhagel zum freien Teilen: dasselbe Spiel wie in der Academy (academy/arcade/sternenhagel), aber ohne Anmeldung, Lumina, Zeitlimit
-     und ohne Wege in Lerngalaxie oder Academy. ARC ersetzt hier academy/arcade/core.js. Eigene Bestenliste mit Spitznamen: bestenliste.js.
+     und ohne Wege in Lerngalaxie oder Academy. ARC ersetzt hier academy/arcade/core.js. Eigene Bestenliste mit Spitznamen: bestenliste.js. Schiffe für erspielte Punkte: laden.js.
      Neue Versionsnummern (?v=) bitte aus academy/arcade/sternenhagel/index.html übernehmen. -->
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
@@ -21,37 +21,43 @@
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🚀</text></svg>">
 <link rel="preload" href="/academy/design/fonts/PressStart2P.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/academy/arcade/arcade.css?v=5">
-<link rel="stylesheet" href="/academy/arcade/pixel.css?v=1">
+<link rel="stylesheet" href="/academy/arcade/pixel.css?v=2">
 <style>.crt{opacity:.55}.hud *,.over,.over *{touch-action:pan-x pan-y}
 .lnk{background:none;border:0;cursor:pointer;font:inherit;font-weight:700;text-decoration:underline;display:block;margin:10px auto 0;padding:8px}
 .bl{z-index:60}.bl input{font:inherit;font-size:20px;width:100%;box-sizing:border-box;padding:12px 14px;background:#07071a;color:#fff1e8;border:3px solid #29adff;border-radius:0;text-align:center}.bl input:focus{outline:3px solid #ffec27}
 .bl-f{min-height:1.5em;color:#ffec27!important;font-weight:700}.bl-t{display:flex;gap:8px;margin-bottom:12px}.bl-t button{flex:1;font:inherit;font-weight:700;padding:10px 6px;background:#1f2160;color:#d5d9f2;border:3px solid #1f2160;cursor:pointer}.bl-t button[aria-pressed=true]{border-color:#ffec27;color:#ffec27}
-.bl ol{list-style:none;margin:0 0 14px;padding:0;max-height:46vh;overflow:auto;touch-action:pan-y}.bl li{display:flex;gap:10px;align-items:center;padding:8px 10px;background:#1f2160;margin-bottom:4px;color:#fff1e8;text-align:left}.bl li b{min-width:34px}.bl li span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.bl li em{font-style:normal;font-weight:700;color:#7dffb0}.bl li.ich{outline:2px solid #ffec27}.bl li button{background:#99003a;color:#fff;border:0;padding:6px 10px;cursor:pointer}</style>
+.bl ol{list-style:none;margin:0 0 14px;padding:0;max-height:46vh;overflow:auto;touch-action:pan-y}.bl li{display:flex;gap:10px;align-items:center;padding:8px 10px;background:#1f2160;margin-bottom:4px;color:#fff1e8;text-align:left}.bl li b{min-width:34px}.bl li span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.bl li em{font-style:normal;font-weight:700;color:#7dffb0}.bl li.ich{outline:2px solid #ffec27}.bl li button{background:#99003a;color:#fff;border:0;padding:6px 10px;cursor:pointer}
+.ha .box{width:min(560px,100%)}.ha-l{display:grid;grid-template-columns:repeat(auto-fill,minmax(118px,1fr));gap:8px;max-height:50vh;overflow:auto;touch-action:pan-y;margin-bottom:14px;padding:3px}.ha-k{background:#1f2160;padding:8px 6px;display:flex;flex-direction:column;align-items:center;gap:6px;color:#fff1e8;font-size:14px}.ha-k.an{outline:3px solid #ffec27}.ha-k canvas{position:static;width:108px;height:84px}.ha-k span{color:#ffec27;font-weight:700;padding:8px 0}.ha-k button{font:inherit;font-weight:700;width:100%;padding:8px 4px;border:0;background:#29adff;color:#07071a;cursor:pointer}.ha-k button:disabled{background:#3d3f6e;color:#a9aed0;cursor:default}</style>
 </head>
 <body>
-<script src="/sternenhagel/bestenliste.js?v=1"></script>
+<script src="/sternenhagel/bestenliste.js?v=2"></script>
+<script src="/sternenhagel/laden.js?v=1"></script>
 <script>
 window.ARC = (function () {
   var nix = function () {}, ja = function (v) { return function () { return v; }; };
-  return { BASE: "", lg: false, lk: false, frei: BL.html,
-    locked: ja(false), playLeft: ja(Infinity), freeAt: ja(""), addPlay: nix, access: ja("today"), rent: ja(false), dust: ja(0), begin: ja(true), toast: nix, worn: ja({}), stage: ja(0),
+  /* Zähler, die nur steigen (Token und höchste Welt), auf diesem Gerät */
+  var Z = {}; try { Z = JSON.parse(localStorage.getItem("sternenhagel-token")) || {}; } catch (e) {}
+  function stage(k, n) { if (n > (Z[k] || 0)) { Z[k] = n; try { localStorage.setItem("sternenhagel-token", JSON.stringify(Z)); } catch (e) {} } return Z[k] || 0; }
+  return { BASE: "", lg: false, lk: false, frei: HANGAR.html() + BL.html,
+    locked: ja(false), playLeft: ja(Infinity), freeAt: ja(""), addPlay: nix, access: ja("today"), rent: ja(false), dust: ja(0), begin: ja(true), toast: nix, worn: function () { return { s: HANGAR.schiff() }; }, stage: stage,
     game: ja({ id: "sternenhagel", rent: 0, nohs: true }), state: function () { return { hs: { sternenhagel: BL.best() }, hp: -1 }; },
-    finish: function (id, n) { return BL.ende(n, BL.sektor()); },
+    finish: function (id, n) { HANGAR.plus(n - window.__game.vorab); /* der Vorschuss vom Token zählt nicht noch einmal */ return BL.ende(n, BL.sektor()); },
     hsOn: ja(false), hsAsk: ja(false), hsName: ja(""), hsSend: function () { return Promise.resolve(null); }, pull: function () { return Promise.resolve(); }, checkLock: function () { return Promise.resolve(false); } };
 })();
 </script>
 <script src="/academy/arcade/shell.js?v=26"></script>
-<script src="/academy/arcade/pixel.js?v=13"></script>
-<script src="/academy/arcade/ships.js?v=1"></script>
-<script src="/academy/arcade/sternenhagel/boden.js?v=6"></script>
+<script src="/academy/arcade/pixel.js?v=14"></script>
+<script src="/academy/arcade/ships.js?v=2"></script>
+<script src="/academy/arcade/sternenhagel/boden.js?v=7"></script>
 <script src="/academy/arcade/sternenhagel/gebaeude.js?v=1"></script>
-<script src="/academy/arcade/sternenhagel/effekte.js?v=8"></script>
-<script src="/academy/arcade/sternenhagel/bosse.js?v=4"></script>
-<script src="/academy/arcade/sternenhagel/runden.js?v=2"></script>
+<script src="/academy/arcade/sternenhagel/effekte.js?v=9"></script>
+<script src="/academy/arcade/sternenhagel/bosse.js?v=5"></script>
+<script src="/academy/arcade/sternenhagel/runden.js?v=3"></script>
+<script src="/academy/arcade/sternenhagel/quer.js?v=1"></script>
 <script src="/academy/arcade/sternenhagel/kapseln.js?v=2"></script>
-<script src="/academy/arcade/sternenhagel/spuren.js?v=1"></script>
-<script src="/academy/arcade/sternenhagel/klang.js?v=6"></script>
-<script src="/academy/arcade/sternenhagel/game.js?v=22"></script>
+<script src="/academy/arcade/sternenhagel/spuren.js?v=2"></script>
+<script src="/academy/arcade/sternenhagel/klang.js?v=7"></script>
+<script src="/academy/arcade/sternenhagel/game.js?v=23"></script>
 <script>BL.start();</script>
 </body>
 </html>

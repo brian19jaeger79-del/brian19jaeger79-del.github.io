@@ -3,7 +3,7 @@
    Gezeichnet wird auf eine kleine Leinwand (kurze Seite rund 240 Pixel), die ganzzahlig vergrößert wird.
    step läuft immer mit 1/120 s. PX.on.<taste> = gedrückt (left, right, up, fire – Tastatur und Touch-Tasten gleich).
    stack: true = kleine Tasten übereinander am rechten Rand; nur die sichtbare Taste reagiert, jeder andere Finger steuert über steer(dx,dy) (siehe Sternenhagel).
-     Je Taste dazu: d = Farbe der Unterkante, ok() = gerade benutzbar (sonst grau).
+     Je Taste dazu: d = Farbe der Unterkante, ok() = gerade benutzbar (sonst grau), zahl() = Anzahl in einem Kreis oben links.
    Optional je Spiel: glow: true = weiche Lichtebene über den Pixeln (P.light = Zeichenfläche dafür, dazu überstrahlen helle Pixel),
    gpu: Objekt mit open/show/hide/ok (siehe sternenhagel/boden.js) setzt das Bild auf der Grafikkarte zusammen, Lichtflecke kommen dann als Liste in P.glows,
    keys {Tastencode: name}, icons {name: Pixelbild} und fx {name: f(t,tone,noise)} ergänzen die eingebauten. */
@@ -60,7 +60,10 @@ window.PX = (function () {
   /* Schrift */
   /* fertige Texte werden gemerkt: ein Bild statt sechsmal Schrift je Durchgang */
   var TXT = {}, txn = 0, fontOk = false;
-  P.text = function (c, s, x, y, o) { o = o || {}; if (!fontOk) { try { fontOk = D.fonts.check("8px PS2P"); } catch (e) {} if (!fontOk) return write(c, s, x, y, o); }
+  /* Gedrehtes Feld (Sternenhagel, Welten in Seitenansicht): P.quer = { H, oy, top, an }. Solange an = true ist, liegt die Zeichenfläche um 90° gedreht (Bild-X = H − y, Bild-Y = x + oy);
+     steh() zeichnet darin aufrecht um den Punkt x, y. Schrift macht das von selbst. */
+  P.quer = null; P.steh = function (c, x, y, f) { if (!P.quer || !P.quer.an) { c.save(); c.translate(Math.round(x), Math.round(y)); f(c); c.restore(); return; } c.save(); c.transform(0, -1, 1, 0, Math.round(x), Math.round(y)); P.quer.an = false; f(c); P.quer.an = true; c.restore(); };
+  P.text = function (c, s, x, y, o) { o = o || {}; if (P.quer && P.quer.an) { P.steh(c, x, y, function (c) { P.text(c, s, 0, 0, o); }); return 0; } if (!fontOk) { try { fontOk = D.fonts.check("8px PS2P"); } catch (e) {} if (!fontOk) return write(c, s, x, y, o); }
     var z = o.size || 8, k = s + "|" + z + (o.c || "") + "|" + o.ol, e = TXT[k]; if (!e) { if (txn++ > 300) { TXT = {}; txn = 1; } c.font = z + "px PS2P,monospace"; var w = c.measureText(String(s)).width; e = TXT[k] = mk(w + 3, z + 5); e.w = w; write(e.getContext("2d"), s, 1, 1, { al: "l", size: z, c: o.c, ol: o.ol }); }
     c.drawImage(e, Math.round(o.al === "l" ? x : o.al === "r" ? x - e.w : x - e.w / 2) - 1, Math.round(y) - 1); return e.w; };
   function write(c, s, x, y, o) { c.font = (o.size || 8) + "px PS2P,monospace"; c.textAlign = "left"; c.textBaseline = "top"; s = String(s); var w = c.measureText(s).width; x = Math.round(o.al === "l" ? x : o.al === "r" ? x - w : x - w / 2); y = Math.round(y); if (o.ol !== null) { c.fillStyle = o.ol || "#0b0b1e"; [[-1, 0], [1, 0], [0, -1], [0, 1], [1, 1]].forEach(function (d) { c.fillText(s, x + d[0], y + d[1]); }); } c.fillStyle = o.c || "#fff1e8"; c.fillText(s, x, y); return w; }
@@ -73,14 +76,14 @@ window.PX = (function () {
     P.shake(Math.min(7, r / 4)); P.fx(r > 20 ? "big" : "boom"); if (r > 24) freeze = .05; };
   P.shake = function (n) { shake = Math.max(shake, n); }; P.freeze = function (s) { freeze = s; };
   P.pop = function (s, x, y, c, z) { pops.push({ s: s, x: x, y: y, t: 1.1, c: c || "#ffec27", z: z || 8 }); };
-  function parts(dt) { shake = Math.max(0, shake - dt * 16); bits = bits.filter(function (b) { b.t -= dt; b.vy += b.g * dt; b.x += b.vx * dt; b.y += b.vy * dt; return b.t > 0; }); booms = booms.filter(function (b) { return (b.t += dt) < b.l; }); pops = pops.filter(function (p) { p.t -= dt; p.y -= 22 * dt * p.t; return p.t > 0; }); }
+  function parts(dt) { shake = Math.max(0, shake - dt * 16); bits = bits.filter(function (b) { b.t -= dt; b.vy += b.g * dt; b.x += b.vx * dt; b.y += b.vy * dt; return b.t > 0; }); booms = booms.filter(function (b) { return (b.t += dt) < b.l; }); pops = pops.filter(function (p) { p.t -= dt; if (P.quer) p.x -= 22 * dt * p.t; else p.y -= 22 * dt * p.t; return p.t > 0; }); }
   function disc(c, x, y, r) { for (var i = -Math.floor(r); i <= r; i++) { var w = Math.floor(Math.sqrt(r * r - i * i)); c.fillRect(x - w, y + i, w * 2 + 1, 1); } } P.disc = function (c, x, y, r, f) { if (f) c.fillStyle = f; disc(c, Math.round(x), Math.round(y), r); };
   P.circle = function (c, x, y, r, f) { if (f) c.fillStyle = f; var n = Math.max(8, Math.ceil(r * 5)); for (var i = 0; i < n; i++) c.fillRect(Math.round(x + Math.cos(i / n * 6.283) * r), Math.round(y + Math.sin(i / n * 6.283) * r), 1, 1); };
   P.line = function (c, x0, y0, x1, y1, f, z) { c.fillStyle = f; var n = Math.max(1, Math.ceil(Math.max(Math.abs(x1 - x0), Math.abs(y1 - y0)))); for (var i = 0; i <= n; i++) c.fillRect(Math.round(x0 + (x1 - x0) * i / n), Math.round(y0 + (y1 - y0) * i / n), z || 1, z || 1); };
-  P.parts = function (c, cx, cy) { var BC = ["#ffffff", "#ffec27", "#ffa300", "#ff004d", "#7e2553", "#2b2340"];
-    booms.forEach(function (b) { if (b.t < 0) return; var q = b.t / b.l, x = Math.round(b.x - cx), y = Math.round(b.y - cy); if (b.ring) return P.circle(c, x, y, b.r * Math.sqrt(q), q < .4 ? "#fff1e8" : q < .7 ? "#ffa300" : "#7e2553"); var r = b.r * (.45 + .55 * Math.sqrt(q)); c.fillStyle = BC[Math.min(5, Math.floor(q * 6))]; if (q < .7) { disc(c, x, y, r); if (q > .15) { c.fillStyle = BC[Math.max(0, Math.floor(q * 6) - 1)]; disc(c, x - 1, y - 1, r * .6); } } else for (var i = 0; i < 5; i++) disc(c, Math.round(x + Math.cos(i * 1.26 + b.r) * r * .7), Math.round(y + Math.sin(i * 1.26 + b.r) * r * .7), r * (1 - q) * .8); });
-    bits.forEach(function (b) { c.fillStyle = b.c[Math.min(b.c.length - 1, Math.floor((1 - b.t / b.l) * b.c.length))]; c.fillRect(Math.round(b.x - cx), Math.round(b.y - cy), b.z, b.z); });
-    pops.forEach(function (p) { if (p.t < .3 && Math.floor(p.t * 24) % 2) return; P.text(c, p.s, P.clamp(p.x - cx, p.s.length * p.z / 2 + 2, V.w - p.s.length * p.z / 2 - 2), Math.max(V.top + 16, p.y - cy), { c: p.c, size: p.z }); }); };
+  P.parts = function (c, cx, cy, teil) { /* teil 1 = nur Funken, 2 = nur Einblendtexte */ var BC = ["#ffffff", "#ffec27", "#ffa300", "#ff004d", "#7e2553", "#2b2340"];
+    if (teil !== 2) { booms.forEach(function (b) { if (b.t < 0) return; var q = b.t / b.l, x = Math.round(b.x - cx), y = Math.round(b.y - cy); if (b.ring) return P.circle(c, x, y, b.r * Math.sqrt(q), q < .4 ? "#fff1e8" : q < .7 ? "#ffa300" : "#7e2553"); var r = b.r * (.45 + .55 * Math.sqrt(q)); c.fillStyle = BC[Math.min(5, Math.floor(q * 6))]; if (q < .7) { disc(c, x, y, r); if (q > .15) { c.fillStyle = BC[Math.max(0, Math.floor(q * 6) - 1)]; disc(c, x - 1, y - 1, r * .6); } } else for (var i = 0; i < 5; i++) disc(c, Math.round(x + Math.cos(i * 1.26 + b.r) * r * .7), Math.round(y + Math.sin(i * 1.26 + b.r) * r * .7), r * (1 - q) * .8); });
+    bits.forEach(function (b) { c.fillStyle = b.c[Math.min(b.c.length - 1, Math.floor((1 - b.t / b.l) * b.c.length))]; c.fillRect(Math.round(b.x - cx), Math.round(b.y - cy), b.z, b.z); }); }
+    if (teil !== 1)    pops.forEach(function (p) { if (p.t < .3 && Math.floor(p.t * 24) % 2) return; var K = P.quer, X = K ? K.H - p.y : p.x - cx, Y = K ? p.x + K.oy : p.y - cy; P.text(c, p.s, P.clamp(X, p.s.length * p.z / 2 + 2, V.w - p.s.length * p.z / 2 - 2), Math.max((K ? K.top : V.top) + 16, Y), { c: p.c, size: p.z }); }); };
 
   var HEART = P.spr("\n.88.88.\n8e88888\n8888888\n.88888.\n..888..\n...8...\n"), HOFF = P.spr("\n.kk.kk.\nkkkkkkk\nkkkkkkk\n.kkkkk.\n..kkk..\n...k...\n"); P.HEART = HEART;
   P.hearts = function (c, n, max, x, y) { for (var i = 0; i < max; i++) c.drawImage(i < n ? HEART : HOFF, x + i * 10, y); };
@@ -106,7 +109,7 @@ window.PX = (function () {
   /* Tasten übereinander am rechten Rand (stack); quer etwas tiefer, neben Kamera-Aussparungen bleibt Platz */
   function inset() { var e = D.createElement("div"), v; e.style.cssText = "position:fixed;visibility:hidden;padding-right:env(safe-area-inset-right,0px)"; D.body.appendChild(e); v = parseFloat(getComputedStyle(e).paddingRight) || 0; e.remove(); return v; }
   function column(u) { var L = G.buttons || [], R = Math.round(P.clamp((Math.min(innerWidth, innerHeight) >= 600 ? 28 : 23) * u, 9, 28)), st = R * 2 + 1 + Math.round(16 * u), x = V.w - R - 1 - Math.round((inset() + 8) * u), y = Math.round(V.h * (V.w > V.h ? .76 : .6) + st * (L.length - 1) / 2);
-    return L.map(function (b, i) { return { n: b.n, ic: ICON[b.ic || b.n], r: R, x: x, y: y - i * st, c: b.c || "#29adff", d: b.d || "#065ab5", ok: b.ok }; }); }
+    return L.map(function (b, i) { return { n: b.n, ic: ICON[b.ic || b.n], r: R, x: x, y: y - i * st, c: b.c || "#29adff", d: b.d || "#065ab5", ok: b.ok, zahl: b.zahl }; }); }
   function on1(p, tol) { tol *= V.r / V.s; return btn.filter(function (b) { return Math.abs(b.x - p[0]) <= b.r + tol && Math.abs(b.y - p[1]) <= b.r + tol; })[0]; }
   function free(n) { if (n && !Object.keys(ptr).some(function (k) { return ptr[k] === n; })) { on[n] = false; if (G.keyUp && inst.mode === "play") G.keyUp(n); } }
   /* Finger auf einer Taste drückt nur sie; rutscht er herunter, steuert er sofort. Alle anderen Finger steuern immer, auch wenn ihr Aufsetzen verpasst wurde (z. B. in der Pause). */
@@ -142,7 +145,8 @@ window.PX = (function () {
     function drop0(m) { if (Object.keys(ptr).length || Object.keys(on).some(function (k) { return on[k]; })) drop(); }
     function box(c, x, y, w, h, f) { c.fillStyle = f; c.fillRect(x + 2, y, w - 4, h); c.fillRect(x + 1, y + 1, w - 2, h - 2); c.fillRect(x, y + 2, w, h - 4); }
     /* Tastenkappe mit Unterkante; gedrückt sinkt sie ein, grau = gerade nichts da */
-    function caps(c) { btn.forEach(function (q) { var d = on[q.n], g = q.ok && !q.ok(), S = q.r * 2 + 1, l = Math.max(2, Math.round(q.r / 5)), x = q.x - q.r, y = q.y - q.r, h = S - 2 - l, fy = y + 1 + (d ? l : 0); c.globalAlpha = g ? .6 : .94; box(c, x, y, S, S, "#0b0b1e"); box(c, x + 1, y + 3, S - 2, S - 4, g ? "#2b2a6b" : q.d); box(c, x + 1, fy, S - 2, h, g ? "#5a5f86" : q.c); c.fillStyle = g ? "#8a90ab" : "#ffffffb0"; c.fillRect(x + 4, fy + 1, S - 8, 1); P.put(c, q.ic, q.x, fy + h / 2, { z: q.r >= 13 ? 2 : 1 }); c.globalAlpha = 1; }); }
+    function caps(c) { btn.forEach(function (q) { var d = on[q.n], g = q.ok && !q.ok(), S = q.r * 2 + 1, l = Math.max(2, Math.round(q.r / 5)), x = q.x - q.r, y = q.y - q.r, h = S - 2 - l, fy = y + 1 + (d ? l : 0); c.globalAlpha = g ? .6 : .94; box(c, x, y, S, S, "#0b0b1e"); box(c, x + 1, y + 3, S - 2, S - 4, g ? "#2b2a6b" : q.d); box(c, x + 1, fy, S - 2, h, g ? "#5a5f86" : q.c); c.fillStyle = g ? "#8a90ab" : "#ffffffb0"; c.fillRect(x + 4, fy + 1, S - 8, 1); P.put(c, q.ic, q.x, fy + h / 2, { z: q.r >= 13 ? 2 : 1 }); c.globalAlpha = 1; if (q.zahl) { var Z = q.r >= 13 ? 16 : 8, R = Z === 16 ? 9 : 6, X = q.x - q.r + 3, Y = y + 2; disc0(c, X, Y, R + 1, "#0b0b1e"); disc0(c, X, Y, R, "#ffec27"); P.text(c, q.zahl(), X + 1, Y - Z / 2 + 1, { size: Z, c: "#0b0b1e", ol: null }); } }); }
+    function disc0(c, x, y, r, f) { P.disc(c, x, y, r, f); }
     function btns(c) { if (G.stack) return caps(c); btn.forEach(function (q) { var d = on[q.n]; c.globalAlpha = d ? .85 : .5; P.disc(c, q.x, q.y + 1, q.r, "#0b0b1e"); P.disc(c, q.x, q.y + (d ? 1 : 0), q.r - 1, q.c); P.disc(c, q.x, q.y + (d ? 1 : 0), q.r - 3, d ? q.c : "#1d2b53"); c.globalAlpha = 1; P.put(c, q.ic, q.x, q.y + (d ? 1 : 0), { z: q.r > 15 ? 2 : 1 }); }); }
     if (cfg.gpu && cfg.gpu.open(D.getElementById("cv"))) { gpu = cfg.gpu; P.glows = { n: 0, d: new Float32Array(600 * 7), edge: 0 }; }
     bind(D.getElementById("cv")); P.inst = inst; if (D.fonts) D.fonts.load("8px PS2P"); return inst; };

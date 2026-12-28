@@ -15,7 +15,7 @@ window.MUS = (function () {
     boss: { q: 1, a: [[1, 0, 34]], w: [[1, 2, 34]] }, finale: { q: 4, a: [[1, 34, 52]], w: [[1, 36, 52]] }, schluss: { q: 8, a: [[1, 52, 60]], w: [[1, 52, 60]] },
     sieg: { q: 1, a: [[1, 60, 64], [0, 32, 72]], w: [[0, 8, 72]] } };
   /* Ablauf je Boss: jeder beginnt an einer anderen Stelle und ist anders gebaut */
-  var BOSSE = [{ a: [[1, 0, 34]], w: [[1, 2, 34]] }, { a: [[1, 0, 2], [1, 18, 34]], w: [[1, 2, 18], [1, 18, 34]] }, { a: [[1, 0, 2], [1, 10, 34]], w: [[1, 2, 34]] }, { a: [[1, 0, 10], [1, 18, 34]], w: [[1, 2, 34]] }, { a: [[1, 34, 36], [0, 56, 72]], w: [[1, 18, 34], [0, 56, 72]] }, { a: [[1, 0, 2], [1, 18, 26]], w: [[1, 18, 34], [1, 2, 18]] }];
+  var BOSSE = [{ a: [[1, 0, 34]], w: [[1, 2, 34]] }, { a: [[1, 0, 2], [1, 18, 34]], w: [[1, 2, 18], [1, 18, 34]] }, { a: [[1, 0, 2], [1, 10, 34]], w: [[1, 2, 34]] }, { a: [[1, 0, 10], [1, 18, 34]], w: [[1, 2, 34]] }, { a: [[1, 34, 36], [0, 56, 72]], w: [[1, 18, 34], [0, 56, 72]] }, { a: [[1, 0, 2], [1, 18, 26]], w: [[1, 18, 34], [1, 2, 18]] }, { a: [[1, 0, 2], [1, 18, 34]], w: [[1, 2, 34]] }, { a: [[1, 34, 36], [1, 18, 34]], w: [[0, 56, 72], [1, 18, 34]] }];
   var LAUT = .31, M = { quelle: null }, D = document, buf = [], vor = [0, 0], fehler = false, ac = null, bus = null, K = null, cur = null, art = "", list = [], rate = 1, treffer = 0, duck = 0, herz = 0, bomb = 0, zeit = 0, lage = null;
   function hol(u, i) { return fetch(u).then(function (r) { if (!r.ok) throw 0; return r.arrayBuffer(); }).then(function (d) { var O = window.OfflineAudioContext || window.webkitOfflineAudioContext, o = new O(1, 1, 32000); return new Promise(function (ok, no) { var p = o.decodeAudioData(d, ok, no); if (p && p.then) p.then(ok, no); }); })
     .then(function (b) { buf[i] = b; /* manche Browser lassen die Leerstelle am MP3-Anfang stehen */ vor[i] = b.duration - LAENGE[i] * TAKT > .03 ? .025 : 0; }); }
@@ -28,7 +28,7 @@ window.MUS = (function () {
   /* Abschnitt ab Zeit at spielen, den alten dort ausblenden */
   function spiel(seg, at) { var o = cur, s = ac.createBufferSource(), v = g(0); s.buffer = buf[seg[0]]; s.playbackRate.value = rate; v.gain.setValueAtTime(0, at); v.gain.linearRampToValueAtTime(1, at + .008); s.connect(v); v.connect(K.ein); s.start(at, seg[1] * TAKT + vor[seg[0]]); cur = { d: seg[0], t: at, pos: seg[1] * TAKT, bis: seg[2] * TAKT, s: s, v: v }; if (o) halt(o, at); }
   function halt(o, at) { o.v.gain.setValueAtTime(1, at); o.v.gain.linearRampToValueAtTime(0, at + .03); try { o.s.stop(at + .05); } catch (e) {} }
-  function start(neu, at) { art = neu; if (neu === "boss") ART.boss = Object.assign({ q: 1 }, BOSSE[(lage && lage.boss ? lage.boss.k : 0) % 6]); list = ART[neu].a.slice(); spiel(list.shift(), at); }
+  function start(neu, at) { art = neu; if (neu === "boss") ART.boss = Object.assign({ q: 1 }, BOSSE[(lage && lage.boss ? lage.boss.k : 0) % BOSSE.length]); list = ART[neu].a.slice(); spiel(list.shift(), at); }
   function da(a) { return ART[a].a.concat(ART[a].w).every(function (s) { return buf[s[0]]; }); }
   /* Welche Musik passt zur Lage? */
   function wahl(L) { if (L.sieg) return "sieg"; if (L.boss) return L.schluss && (art === "finale" || art === "schluss") ? cur.d === 1 && cur.pos >= 36 * TAKT || art === "schluss" ? "schluss" : "finale" : L.letzte ? "finale" : "boss"; if (L.flucht) return "flucht"; if (L.kurs) return "kurs"; return art === "flug" || art === "sieg" || art === "nach" ? art : art ? "nach" : "flug"; }

@@ -39,7 +39,7 @@ window.RUNDEN = function (G) {
     G.foes.forEach(function (f) { if (!f.erst || f.dead || f.mate.dead) return; var a = f, b = f.mate, x = b.x - a.x, y = b.y - a.y, u = cl(((G.p.x - a.x) * x + (G.p.y - a.y) * y) / (x * x + y * y + 1), 0, 1); if (Math.hypot(a.x + x * u - G.p.x, a.y + y * u - G.p.y) < 5) G.hit(); }); megaStep(dt); };
   R.vor = function (c, T) { G.foes.forEach(function (f) { if (!f.erst || f.dead || f.mate.dead) return; G.zig(c, [f.x, f.y], [f.mate.x, f.mate.y], Math.floor(T * 20) % 2 ? "#fff" : "#ff8aa0"); PX.line(c, f.x, f.y, f.mate.x, f.mate.y, "#ff2050", 2); for (var i = 0; i < 6; i++) EF.glow(c, f.x + (f.mate.x - f.x) * i / 5, f.y + (f.mate.y - f.y) * i / 5, 16, "#ff2050", .6); }); };
   R.nach = function (c, T) { G.foes.forEach(function (f) { if (f.k === "spieg") { for (var i = -7; i < 8; i++) { var a = f.sp + i * .15, x = f.x + Math.cos(a) * 15, y = f.y + Math.sin(a) * 15; c.fillStyle = "#0b2c4c"; c.fillRect(Math.round(x) - 1, Math.round(y) - 1, 4, 4); } for (i = -7; i < 8; i++) { a = f.sp + i * .15; c.fillStyle = f.sf > 0 || i === Math.floor(T * 18) % 30 - 15 ? "#ffffff" : Math.abs(i) > 5 ? "#38a4d8" : "#a8ecff"; c.fillRect(Math.round(f.x + Math.cos(a) * 15), Math.round(f.y + Math.sin(a) * 15), 2, 2); } EF.glow(c, f.x + Math.cos(f.sp) * 13, f.y + Math.sin(f.sp) * 13, 18, "#60d0ff", .5); }
-      else if (f.beute) c.drawImage(KAPSEL.klein(f.beute), Math.round(f.x) - 7, Math.round(f.y) + 6); else if (f.k === "gener") EF.glow(c, f.x, f.y, 24, "#c050ff", .6 + .3 * Math.sin(T * 9)); else if (f.k === "fass" && Math.floor(T * 5 + f.x) % 2) EF.glow(c, f.x, f.y, 16, "#ff7020", .7); }); };
+      else if (f.beute) PX.steh(c, f.x, f.y, function (c) { c.drawImage(KAPSEL.klein(f.beute), -7, 6); }); else if (f.k === "gener") EF.glow(c, f.x, f.y, 24, "#c050ff", .6 + .3 * Math.sin(T * 9)); else if (f.k === "fass" && Math.floor(T * 5 + f.x) % 2) EF.glow(c, f.x, f.y, 16, "#ff7020", .7); }); };
 
   /* ---------- Hindernisse ---------- */
   W.schranken = function (n) { for (var i = 0; i < (n || 6); i++) (function (i) { G.q(i ? 1.9 : .4, function () { haz({ k: "schr", y: V.top - 8, v: 44 * G.hsc(), n: G.F < 260 ? 3 : 4, o: i }); }); })(i); };
@@ -86,7 +86,9 @@ window.RUNDEN = function (G) {
     function (v, b) { for (var i = 0; i < 10; i++) G.halt(b.x, b.y + b.bot * .5, i / 9 * 3.1416, v * 1.7, .9 + i * .1, v * 1.15); PX.fx("click"); },
     function () { [0, 1].forEach(function (i) { haz({ k: "com", d: i ? 1 : -1, y: cl(G.p.y + (i ? -34 : 12), G.H * .4, G.H - 22), t: -i * .5 }); }); PX.fx("warn"); },
     function () { haz({ k: "schr", y: G.H * .4, v: 40 * G.hsc(), n: G.F < 260 ? 3 : 4, o: 0 }); },
-    function (v, b) { b.pol = -(b.pol || 1); magnet(G.F * (b.pol > 0 ? .28 : .72), b.pol); }];
+    function (v, b) { b.pol = -(b.pol || 1); magnet(G.F * (b.pol > 0 ? .28 : .72), b.pol); },
+    function () { haz({ k: "gey", y: G.H * rnd(.5, .72), o: .5 }); haz({ k: "gey", y: G.H * rnd(.34, .46), o: 0 }); PX.fx("warn"); },
+    function () { haz({ k: "schr", y: G.H * .36, v: 44 * G.hsc(), n: G.F < 260 ? 3 : 4, o: 0 }); }];
   R.boss = function (b, dt, v) { if (!b.lap || b.pt < 2) return; b.zT = (b.zT == null ? 4 : b.zT) - dt; if (b.zT < 0) { b.zT = 7.6 - Math.min(2, b.lap) * .7; EXTRA[b.k](v, b); }
     if (b.lap < 2) return; b.fT = (b.fT == null ? 7 : b.fT) - dt; if (b.fT > 0 || b.beams.length || b.st && b.st.m > 0 || R.eng()) return; b.fT = 11.5; b.fN = (b.fN || 0) + 1; PX.fx("warn");
     if (b.fN % 2 && b.k !== 4) { haz({ k: "sperre", s: G.p.x < G.F / 2 ? -1 : 1 }); if (!b.sg) { b.sg = 1; G.banner("SPERRFELD!", "#c898f8"); } } else { var L = [.12, .31, .5, .69, .88].sort(function () { return Math.random() - .5; }).slice(0, 3); haz({ k: "unten", x: L.map(function (u) { return u * G.F; }) }); } };
