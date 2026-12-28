@@ -89,7 +89,7 @@ window.RUNDEN = function (G) {
     function (v, b) { b.pol = -(b.pol || 1); magnet(G.F * (b.pol > 0 ? .28 : .72), b.pol); },
     function () { haz({ k: "gey", y: G.H * rnd(.5, .72), o: .5 }); haz({ k: "gey", y: G.H * rnd(.34, .46), o: 0 }); PX.fx("warn"); },
     function () { haz({ k: "schr", y: G.H * .36, v: 44 * G.hsc(), n: G.F < 260 ? 3 : 4, o: 0 }); }];
-  R.boss = function (b, dt, v) { if (!b.lap || b.pt < 2) return; b.zT = (b.zT == null ? 4 : b.zT) - dt; if (b.zT < 0) { b.zT = 7.6 - Math.min(2, b.lap) * .7; EXTRA[b.k](v, b); }
+  R.boss = function (b, dt, v) { if (!b.lap || b.pt < 2) return; b.zT = (b.zT == null ? 4 : b.zT) - dt; if (b.zT < 0) { b.zT = 7.6 - Math.min(2, b.lap) * .7; EXTRA[b.k % 8](v, b); }
     if (b.lap < 2) return; b.fT = (b.fT == null ? 7 : b.fT) - dt; if (b.fT > 0 || b.beams.length || b.st && b.st.m > 0 || R.eng()) return; b.fT = 11.5; b.fN = (b.fN || 0) + 1; PX.fx("warn");
     if (b.fN % 2 && b.k !== 4) { haz({ k: "sperre", s: G.p.x < G.F / 2 ? -1 : 1 }); if (!b.sg) { b.sg = 1; G.banner("SPERRFELD!", "#c898f8"); } } else { var L = [.12, .31, .5, .69, .88].sort(function () { return Math.random() - .5; }).slice(0, 3); haz({ k: "unten", x: L.map(function (u) { return u * G.F; }) }); } };
   /* Feld gerade durch den Boss verkleinert? Dann stößt er nicht zusätzlich vor */
