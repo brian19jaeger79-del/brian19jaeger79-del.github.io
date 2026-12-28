@@ -6,12 +6,13 @@
    startInfo() = zusätzlicher HTML-Text über „Verstanden, los!“ (z. B. Etappenwahl in Station Schabernack).
    fit: true = Auflösung begrenzen und bei Ruckeln automatisch senken (für gemalte Spiele mit großen Bildern).
    pauseBox(P) = eigenes Pausenfenster (Sternenhof): P.show(html), P.go() spielt weiter, P.home und P.warp für den Rückweg, P.minutes().
+   probe() = true: Testlauf, zählt nicht für Rekord und Bestenliste.
    smooth: true = kleine Schwankungen zwischen den Bildern ausgleichen, ohne die Auflösung zu ändern.
    Rückgabe: { over(), pop(t), fx(name), get playing } – Zeichenfläche ist immer 600 Einheiten hoch (hochkant: 600 breit). */
 window.ArcadeGame = function (G) {
   "use strict";
   var D = document, A = window.ARC, HOME = A.BASE + (A.lg ? "/#arcade" : "/academy/#spiele"), WT = A.lg ? "Arcade" : "Lumina Station", WI = A.lg ? "🕹️" : "✨", $ = function (i) { return D.getElementById(i); };
-  D.body.insertAdjacentHTML("beforeend", '<canvas id="cv" aria-label="' + G.title + '"></canvas><div class="hud"><a href="' + HOME + '" data-warp-title="' + WT + '" data-warp-ico="' + WI + '">← Spiele</a><span class="sc" id="sc">0</span><button id="snd" type="button"></button><button id="ps" type="button" aria-label="Pause">⏸</button></div><div class="over" id="ov"><div class="box" id="bx" role="dialog" aria-live="polite"></div></div>');
+  D.body.insertAdjacentHTML("beforeend", '<canvas id="cv" aria-label="' + G.title + '"></canvas><div class="hud"><a' + (A.frei ? ' style="visibility:hidden" aria-hidden="true"' : ' href="' + HOME + '"') + ' data-warp-title="' + WT + '" data-warp-ico="' + WI + '">← Spiele</a><span class="sc" id="sc">0</span><button id="snd" type="button"></button><button id="ps" type="button" aria-label="Pause">⏸</button></div><div class="over" id="ov"><div class="box" id="bx" role="dialog" aria-live="polite"></div></div>');
   var cv = $("cv"), x = cv.getContext("2d", G.fit ? { alpha: false } : undefined), qual = 1, W = 0, H = 0, k = 1, mode = "menu", score = 0, shown = -1, last = 0, startedAt = 0;
   function size() { var r = Math.min(2, devicePixelRatio || 1), w = innerWidth, h = innerHeight; if (G.fit) r = Math.min(r, Math.sqrt(2.6e6 / (w * h))) * qual; cv.width = w * r; cv.height = h * r; k = Math.min(w, h) / 600 * r; if (w > h) { H = 600; W = 600 * w / h; } else { W = 600; H = 600 * h / w; } }
   if (G.fit) try { qual = +sessionStorage.getItem("arc-qual") || 1; } catch (e) {}
@@ -57,7 +58,8 @@ window.ArcadeGame = function (G) {
 
   /* ---------- Fenster ---------- */
   function show(h) { $("bx").innerHTML = h; $("ov").hidden = false; var b = $("bx").querySelector(".go"); if (b) b.focus({ preventScroll: true }); }
-  var back = '<a class="lnk" href="' + HOME + '" data-warp-title="' + WT + '" data-warp-ico="' + WI + '">Zurück zu den Spielen</a>';
+  /* ARC.frei = frei teilbare Einzelseite eines Spiels: ohne Rückwege in die Lerngalaxie; der Text in ARC.frei steht statt des Rücklinks im Fenster */
+  var back = A.frei ? A.frei : '<a class="lnk" href="' + HOME + '" data-warp-title="' + WT + '" data-warp-ico="' + WI + '">Zurück zu den Spielen</a>';
   function closed() { mode = "closed"; show("<h1>Die Spiele machen Pause</h1><p>Deine Lehrkraft hat sie gerade gesperrt. Dein Stand ist gespeichert.</p><a class=\"go\" href=\"" + HOME + '" data-warp-title="Lerngalaxie Academy">Zur Academy</a>'); }
   /* Spielzeit pro Tag: zählt nur, während wirklich gespielt wird */
   function rest() { var f = A.freeAt(); return (f ? "Ab " + f + " Uhr kannst du ohne Zeitlimit weiterspielen." : "Morgen kannst du weiterspielen.") + " Lernen geht immer, und Lumina sammelst du auch jetzt noch."; }
@@ -80,9 +82,9 @@ window.ArcadeGame = function (G) {
   $("ps").onclick = pause;
   function over() { if (mode !== "play") return; mode = "end"; fx("over"); score = Math.floor(score);
     keep();
-    var r = A.finish(G.id, score), out = A.playLeft() <= 0, pts = score, sent = A.hsSend(G.id, pts); sent.catch(function () {});
+    var probe = !!(G.probe && G.probe()), r = probe ? { best: score, record: false } : A.finish(G.id, score), out = A.playLeft() <= 0, pts = score, sent = probe ? Promise.resolve(null) : A.hsSend(G.id, pts); sent.catch(function () {});
     setTimeout(function () { if (mode !== "end") return;
-      show("<p style=\"margin:0;font-weight:700\">" + (out ? "⏰ Spielzeit vorbei" : r.record && score ? "🏆 Neuer Rekord!" : (G.endTitle && G.endTitle()) || "Runde vorbei") + '</p><div class="big">' + score + '</div><div class="nums"><div><b>' + r.best + '</b>Rekord</div></div>' + (G.endInfo ? G.endInfo() : "") + (out ? "<p>" + rest() + "</p>" : "") + (out ? '<a class="go" href="' + HOME + '" data-warp-title="Lumina Station">Zu den Spielen</a>' : '<button class="go" type="button" id="go">Noch einmal</button>' + back)); if ($("go")) $("go").onclick = start; board(pts, sent); }, G.endDelay || 750); }
+      show("<p style=\"margin:0;font-weight:700\">" + (out ? "⏰ Spielzeit vorbei" : r.record && score ? "🏆 Neuer Rekord!" : (G.endTitle && G.endTitle()) || "Runde vorbei") + '</p><div class="big">' + score + '</div><div class="nums"><div><b>' + r.best + '</b>Rekord</div></div>' + (G.endInfo ? G.endInfo() : "") + (out ? "<p>" + rest() + "</p>" : "") + (out ? '<a class="go" href="' + HOME + '" data-warp-title="Lumina Station">Zu den Spielen</a>' : '<button class="go" type="button" id="go">Noch einmal</button>' + back)); if ($("go")) $("go").onclick = start; if (!probe) board(pts, sent); }, G.endDelay || 750); }
   /* Bestenliste: eigener Platz oder (einmal) die Frage, ob man mitmachen möchte */
   function place(el, p) { p.then(function (r) { if (!r || !(A.lk ? r.a : r.k)) { el.remove(); return; } el.innerHTML = "🏆 Diese Woche: " + (A.lk ? "<b>Platz " + r.a.r + "</b> von allen" : "<b>Platz " + r.k.r + "</b> in deiner Klasse" + (r.a ? ", <b>Platz " + r.a.r + "</b> in allen Klassen" : "")) + '<br><a href="' + A.BASE + (A.lg ? "/academy/arcade/bestenliste/?lg#" + G.id : "/academy/#bestenliste") + '" data-warp-title="Bestenliste" data-warp-ico="🏆">Zur Bestenliste</a>'; }).catch(function () { el.textContent = "Keine Verbindung zur Bestenliste. Deine Punkte werden später nachgetragen."; }); }
   function board(n, sent) {

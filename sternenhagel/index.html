@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<!-- Sternenhagel zum freien Teilen: dasselbe Spiel wie in der Academy (academy/arcade/sternenhagel), aber ohne Anmeldung, Lumina, Zeitlimit, Bestenliste
+     und ohne Wege in Lerngalaxie oder Academy. ARC ersetzt hier academy/arcade/core.js; der Rekord bleibt nur auf dem Gerät.
+     Neue Versionsnummern (?v=) bitte aus academy/arcade/sternenhagel/index.html übernehmen. -->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="robots" content="noindex">
+<title>Sternenhagel</title>
+<meta name="description" content="Weltraum-Shooter im Pixel-Look: ausweichen, Waffen sammeln, riesige Bosse zerlegen. Direkt im Browser, kostenlos und ohne Anmeldung.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Sternenhagel – Weltraum-Shooter im Browser">
+<meta property="og:description" content="Ausweichen, Waffen sammeln, riesige Bosse zerlegen. Kostenlos und ohne Anmeldung, auf Handy, Tablet und Computer.">
+<meta property="og:url" content="https://brian19jaeger79-del.github.io/sternenhagel/">
+<meta property="og:image" content="https://brian19jaeger79-del.github.io/sternenhagel/vorschau.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#07071a">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🚀</text></svg>">
+<link rel="preload" href="/academy/design/fonts/PressStart2P.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/academy/arcade/arcade.css?v=5">
+<link rel="stylesheet" href="/academy/arcade/pixel.css?v=1">
+<style>.crt{opacity:.55}.hud *,.over,.over *{touch-action:pan-x pan-y}</style>
+</head>
+<body>
+<script>
+window.ARC = (function () {
+  var K = "sternenhagel-frei-rekord", nix = function () {}, best = function () { try { return +localStorage.getItem(K) || 0; } catch (e) { return 0; } }, ja = function (v) { return function () { return v; }; };
+  return { BASE: "", lg: false, lk: false, frei: "<p><small>Musik nach „Amiga Intro“ von ragnar1105</small></p>",
+    locked: ja(false), playLeft: ja(Infinity), freeAt: ja(""), addPlay: nix, access: ja("today"), rent: ja(false), dust: ja(0), begin: ja(true), toast: nix, worn: ja({}), stage: ja(0),
+    game: ja({ id: "sternenhagel", rent: 0, nohs: true }), state: function () { return { hs: { sternenhagel: best() }, hp: -1 }; },
+    finish: function (id, n) { var b = best(), r = n > b; if (r) try { localStorage.setItem(K, n); } catch (e) {} return { best: Math.max(b, n), record: r }; },
+    hsOn: ja(false), hsAsk: ja(false), hsName: ja(""), hsSend: function () { return Promise.resolve(null); }, pull: function () { return Promise.resolve(); }, checkLock: function () { return Promise.resolve(false); } };
+})();
+</script>
+<script src="/academy/arcade/shell.js?v=25"></script>
+<script src="/academy/arcade/pixel.js?v=13"></script>
+<script src="/academy/arcade/ships.js?v=1"></script>
+<script src="/academy/arcade/sternenhagel/boden.js?v=6"></script>
+<script src="/academy/arcade/sternenhagel/gebaeude.js?v=1"></script>
+<script src="/academy/arcade/sternenhagel/effekte.js?v=8"></script>
+<script src="/academy/arcade/sternenhagel/bosse.js?v=4"></script>
+<script src="/academy/arcade/sternenhagel/runden.js?v=2"></script>
+<script src="/academy/arcade/sternenhagel/kapseln.js?v=2"></script>
+<script src="/academy/arcade/sternenhagel/spuren.js?v=1"></script>
+<script src="/academy/arcade/sternenhagel/klang.js?v=6"></script>
+<script src="/academy/arcade/sternenhagel/game.js?v=21"></script>
+</body>
+</html>

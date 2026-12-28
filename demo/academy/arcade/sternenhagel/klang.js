@@ -45,6 +45,8 @@ window.MUS = (function () {
     if (cur && K.ein !== K.tief) SPUR.plan(cur, L, TAKT, rate, n);
     zu(K.tief.frequency, !spielt ? 520 : treffer > .35 ? 700 : L.slow > 0 ? 2400 : 16000, treffer > .9 ? .02 : .16); zu(K.aus.gain, LAUT * (!spielt ? .5 : 1 - duck * .6), duck > .9 ? .02 : .12); }
   M.info = function () { return { art: art, datei: cur && cur.d, takt: cur && +(cur.pos / TAKT).toFixed(2), rate: rate, buf: buf.length, vor: vor, fehler: fehler }; };
+  /* Stelle der Musik in Schlägen (null = keine Musik), für Laserschranken im Takt */
+  M.schlag = function () { return cur && ac && ac.state === "running" ? (cur.pos + Math.max(0, ac.currentTime - cur.t) * rate) / (TAKT / 4) : null; };
   M.laeuft = function () { return !!cur && !!buf[1]; };
   return M;
 })();

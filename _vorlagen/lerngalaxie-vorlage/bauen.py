@@ -22,8 +22,9 @@ talk-roulette tense-quest timer turnierplaner vokabel-duell welten whats-yours-i
 # Live-Quiz der Grammatikseiten fehlt: Der Quiz-Server (Netlify) lässt nur brian19jaeger79-del.github.io zu, bei anderen liefe es nie.
 # Nicht in der Vorlage: Räume mit eigenem Google-Script (Döner 1/2, TSST Lockdown, Romeo and Juliet), Kollegiums-Seiten, private Seiten
 RAUS_RAEUME = ["grand-theft-doener-1", "grand-theft-doener-2", "lab-lockdown", "romeo-and-juliet", "the-vanishing-pattern"]   # letzter: braucht Brians gedrucktes Arbeitsblatt
+# sternenhagel/klang/ (6 MB Musik) bleibt draußen, das Spiel nimmt dann seine einfache Melodie
 RAUS = re.compile(r"""^(galaxie-v2/index\.html|galaxie-v2/assets/(chronik-der-lauren|grand-theft-gluehwein|lernwelten-fortbildung|the-vanishing-pattern|flug-\d(-klein)?)\.webp|lib/apps-script-werkzeuge\.gs|christmas-carol/voice/
-  |academy/listening/|academy/arcade/ringdrift/|academy/design/schlacht\.js|academy/design/art/shop/w-schlacht-|academy/design/art/shop/bewegt/schlacht-
+  |academy/listening/|academy/arcade/ringdrift/|academy/arcade/sternenhagel/klang/|academy/design/schlacht\.js|academy/design/art/shop/w-schlacht-|academy/design/art/shop/bewegt/schlacht-
   |[a-z-]+/quiz-audio/|[a-z-]+/quiz(\.html|-client\.js|-music\.js|-podium\.js|-voice\.js|-qr\.js|-qr-LICENSE\.txt|-topics\.json)$|(abitur|engineering)-lab/fonts/|simple-past-quest/fonts/|[a-z-]+/site-qr\.svg)""".replace("\n  ", ""))
 LABS = ["abitur-lab", "engineering-lab", "simple-past-quest", "tense-quest"]
 TEXT = (".html", ".js", ".css", ".json", ".svg", ".txt", ".gs")

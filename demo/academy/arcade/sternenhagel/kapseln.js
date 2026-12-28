@@ -5,7 +5,7 @@ window.KAPSEL = (function () {
   "use strict";
   var Q = 8, A = {}, D = document;
   /* Form, Farben dunkel → hell */
-  var K = { V: ["w", "#ff9a1a"], L: ["w", "#38b4ff"], R: ["w", "#ff3a55"], 3: ["w", "#2cf06a"], 4: ["w", "#ffe03a"], 5: ["w", "#ff86b4"],
+  var K = { V: ["w", "#ff9a1a"], L: ["w", "#38b4ff"], R: ["w", "#ff3a55"], 3: ["w", "#2cf06a"], 4: ["w", "#ffe03a"], 5: ["w", "#ff86b4"], 6: ["w", "#7df0ff"], 7: ["w", "#ff9a3a"], 8: ["w", "#b070ff"], 9: ["w", "#ff6a1a"],
     P: ["r", "#064a26", "#12a050", "#7dffb0"], D: ["r", "#1c2c58", "#4668b8", "#b4ccff"], S: ["r", "#06404a", "#1496a8", "#90f4ff"], B: ["r", "#2e1260", "#7a3cc8", "#dcb0ff"], H: ["r", "#5a0a30", "#c8286a", "#ffb0cc"], ">": ["r", "#08307a", "#1c78f0", "#a8dcff"],
     T: ["s", "#082a60", "#1a6cc0", "#94d8ff"], E: ["s", "#5a1c06", "#d05a18", "#ffc880"], G: ["s", "#5a0c50", "#c83aa0", "#ffb8f0"], X: ["s", "#4a3400", "#b88a08", "#fff0a0"] };
   function weg(x, p) { x.beginPath(); p.forEach(function (q, i) { x[i ? "lineTo" : "moveTo"](q[0], q[1]); }); x.closePath(); }
@@ -22,6 +22,10 @@ window.KAPSEL = (function () {
     3: function (x) { var g = x.createRadialGradient(-1, -1, .5, 0, 0, 6.4); g.addColorStop(0, "#fff"); g.addColorStop(.35, "#a8ffc4"); g.addColorStop(.7, "#18d858"); g.addColorStop(1, "rgba(0,140,50,0)"); x.beginPath(); x.arc(0, 0, 6.4, 0, 7); voll(x, g); [[-.6, 0], [1.6, 2.1], [3.7, 4.2]].forEach(function (q) { x.beginPath(); x.arc(0, 0, 5.2, q[0], q[0] + 1); linie(x, "#d8ffe4", 1); }); },
     4: function (x) { weg(x, [[2, -7], [-4.4, 1], [-.4, 1], [-2.2, 7], [4.6, -1.8], [.6, -1.8]]); linie(x, "#8a6a00", 1.4); voll(x, "#fff27a"); },
     5: function (x) { [[-3.6, "#ffffff", 1.7], [.2, "#ffb0d0", 1.8], [4, "#ff5a98", 1.8]].forEach(function (q, i) { x.beginPath(); x.arc(0, q[0] + 6, 6.6 - i * .9, -2.5, -.64); linie(x, q[1], q[2]); }); },
+    6: function (x) { [[9.5, "rgba(30,120,230,.55)"], [6.6, "#38b4ff"], [3.8, "#c0f4ff"], [1.8, "#ffffff"]].forEach(function (q) { x.beginPath(); x.moveTo(0, 3); x.lineTo(0, -7); x.lineCap = "butt"; x.strokeStyle = q[1]; x.lineWidth = q[0]; x.stroke(); }); x.beginPath(); x.arc(0, 4, 3.6, 0, 7); voll(x, "#ffffff"); linie(x, "#38b4ff", 1.2); },
+    7: function (x) { [[-4.4, 1.6, -.5], [0, -1.4, 0], [4.4, 1.6, .5], [-2, 5.4, -.25], [2.4, 5.6, .25]].forEach(function (q) { x.save(); x.translate(q[0], q[1]); x.rotate(q[2]); x.beginPath(); x.moveTo(0, 1.6); x.lineTo(0, 3.4); linie(x, "#ff6a1a", 1.7); weg(x, [[0, -4.6], [1.7, -1.2], [1.5, 1.8], [-1.5, 1.8], [-1.7, -1.2]]); voll(x, "#fff2d8"); x.restore(); }); },
+    8: function (x) { var g = x.createRadialGradient(0, 0, 2.4, 0, 0, 7.6); g.addColorStop(0, "#f4e4ff"); g.addColorStop(.45, "#a858ff"); g.addColorStop(1, "rgba(80,20,160,0)"); x.beginPath(); x.arc(0, 0, 7.6, 0, 7); voll(x, g); [0, 2.1, 4.2].forEach(function (a) { x.beginPath(); x.arc(0, 0, 6, a, a + 1.2); linie(x, "#f0dcff", 1.1); }); x.beginPath(); x.arc(0, 0, 3.2, 0, 7); voll(x, "#08000f"); },
+    9: function (x) { x.beginPath(); x.moveTo(0, -3); x.quadraticCurveTo(-4, -8, -8, -5.4); x.quadraticCurveTo(-6, 0, -2.4, 2.4); x.lineTo(-2, 7); x.lineTo(0, 4.6); x.lineTo(2, 7); x.lineTo(2.4, 2.4); x.quadraticCurveTo(6, 0, 8, -5.4); x.quadraticCurveTo(4, -8, 0, -3); x.closePath(); voll(x, "#ff7a18"); x.beginPath(); x.moveTo(0, -1); x.quadraticCurveTo(-3, -5.4, -6, -4); x.quadraticCurveTo(-4, .4, 0, 3); x.quadraticCurveTo(4, .4, 6, -4); x.quadraticCurveTo(3, -5.4, 0, -1); voll(x, "#ffe070"); x.beginPath(); x.arc(0, -4.4, 1.7, 0, 7); voll(x, "#fff"); },
     P: function (x) { pfeil(x, -4, "#ffffff"); pfeil(x, .8, "#d0ffe0"); },
     ">": function (x) { pfeil(x, -4, "#ffffff"); pfeil(x, .8, "#c8e8ff"); },
     D: function (x) { weg(x, [[0, -5.6], [2, -1], [6.2, 3], [6.2, 5], [1.6, 3.4], [0, 5], [-1.6, 3.4], [-6.2, 5], [-6.2, 3], [-2, -1]]); voll(x, "#f2f6ff"); x.beginPath(); x.arc(0, -.6, 1.3, 0, 7); voll(x, "#2a7cff"); },
