@@ -6,6 +6,7 @@
    startInfo() = zusätzlicher HTML-Text über „Verstanden, los!“ (z. B. Etappenwahl in Station Schabernack).
    fit: true = Auflösung begrenzen und bei Ruckeln automatisch senken (für gemalte Spiele mit großen Bildern).
    pauseBox(P) = eigenes Pausenfenster (Sternenhof): P.show(html), P.go() spielt weiter, P.home und P.warp für den Rückweg, P.minutes().
+   direkt() = true: „So steuerst du“ dieses Mal überspringen (Zuckersturz erklärt beim ersten Start im Spiel).
    probe() = true: Testlauf, zählt nicht für Rekord und Bestenliste.
    smooth: true = kleine Schwankungen zwischen den Bildern ausgleichen, ohne die Auflösung zu ändern.
    startMenu(S) = eigener Startbildschirm statt des ersten Fensters (Sternenhagel, titel.js), titelZu() schließt ihn, sobald ein anderes Fenster oder das Spiel kommt; verdeckt() = true: Spielbild gerade nicht malen;
@@ -79,7 +80,7 @@ window.ArcadeGame = function (G) {
     function list(l) { return '<dl class="steu">' + l.map(function (z) { return "<dt>" + z[0].split("|").map(function (t) { return "<kbd>" + t + "</kbd>"; }).join(" <i>oder</i> ") + "</dt><dd>" + z[1] + "</dd>"; }).join("") + "</dl>"; }
     return (both ? (coarse ? "<h2>Mit dem Finger</h2>" + list(q.f) + "<h2>Mit Maus und Tastatur</h2>" + list(q.k) : "<h2>Mit Maus und Tastatur</h2>" + list(q.k) + "<h2>Mit dem Finger</h2>" + list(q.f)) : list(coarse ? q.f : q.k)) + "<p>💡 " + q.t + "</p>"; }
   /* Der Knopf wird erst nach einem Moment aktiv, damit ein Doppelklick die Seite nicht überspringt */
-  function brief() { if (A.playLeft() <= 0) return spent(); show("<h1>So steuerst du</h1>" + steuer() + (G.startInfo ? G.startInfo() : "") + '<button class="go" type="button" id="go">Verstanden, los!</button>' + back); $("ov").scrollTop = 0; var ab = Date.now() + 700; $("go").onclick = function () { if (Date.now() > ab) start(); }; }
+  function brief() { if (A.playLeft() <= 0) return spent(); if (G.direkt && G.direkt()) return start(); show("<h1>So steuerst du</h1>" + steuer() + (G.startInfo ? G.startInfo() : "") + '<button class="go" type="button" id="go">Verstanden, los!</button>' + back); $("ov").scrollTop = 0; var ab = Date.now() + 700; $("go").onclick = function () { if (Date.now() > ab) start(); }; }
 
   /* ---------- Fenster ---------- */
   function show(h) { if (G.titelZu) G.titelZu(); $("bx").innerHTML = h; $("ov").hidden = false; var b = $("bx").querySelector(".go"); if (b) b.focus({ preventScroll: true }); }

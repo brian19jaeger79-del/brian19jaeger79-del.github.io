@@ -2,22 +2,23 @@
    Feld: 10 × 18 sichtbare Kästchen, dazu 2 versteckte Reihen oben (grid[Reihe][Spalte] = null oder { k Sorte, ox/oy Versatz beim Rutschen, w Wackeln, hp }).
    Besondere Steine (SPECIAL): brause sprengt die Umgebung · kara zerläuft in Lücken · regen räumt eine ganze Sorte ab · gum klebt sofort fest.
    Hindernisse: keks/bruch (volle Reihen knacken sie) · schoko (steigt von unten) · Lollis (schubsen den fallenden Stein) · Nebel (Liegendes ist unsichtbar und blitzt beim Aufsetzen auf).
-   heat (0 bis 1) = wie hektisch es gerade ist (Turmhöhe und Etappe). Daran hängen Musik (Tempo, Bass, Schlagzeug), Strahlen, Farbe und das Pulsieren im Takt.
+   heat (0 bis 1) = wie hektisch es gerade ist (Turmhöhe und Etappe). Daran hängen Musik (musik.js), Strahlen, Farbe und das Pulsieren im Takt.
+   Musikauswahl: musik.js · Einführung beim ersten Start: einfuehrung.js
    Süßigkeiten: steine.js · Hintergrund: Bilder der Süßigkeitenwelt (design/art/shop/w-zucker-…) · Designs: core.js SHOP, Art z. */
 (function () {
   "use strict";
   var ART = "/academy/design/art/shop/w-zucker-", CN = 10, RN = 20, HID = 2, TAU = Math.PI * 2, I = {}, GID = "zuckersturz";
   ["himmel", "land"].forEach(function (n) { var i = new Image(); i.onload = function () { I[n] = i; bgK = ""; }; i.src = ART + n + ".webp"; });
   var SKIN = (window.ARC && ARC.worn().z) || "";
-  /* iv = Sekunden pro Reihe beim Fallen · goal = Reihen bis zum Ziel (keks: alle Kekse) · sp = besondere Steine · tint = Farbstimmung [Farbe, Stärke] · bd = Feldfarbe · key = Tonart */
+  /* iv = Sekunden pro Reihe beim Fallen · goal = Reihen bis zum Ziel (keks: alle Kekse) · sp = besondere Steine · tint = Farbstimmung [Farbe, Stärke] · bd = Feldfarbe */
   var STG = [
-    { n: "Bonbonwiese", s: "Füll ganze Reihen, dann zerplatzen sie zu Streuseln.", goal: 8, iv: .82, sp: ["brause"], bd: ["#7a3585", "#4a1c5c"], key: 0 },
-    { n: "Keksbruch", s: "Im Feld stecken Kekse. Knack sie mit vollen Reihen. Ganze Kekse brauchen zwei Treffer.", keks: 1, iv: .74, sp: ["brause", "kara"], tint: ["#ffc27a", .5], bd: ["#96407a", "#5a2258"], key: 2 },
-    { n: "Schokofluss", s: "Die Schokolade steigt! Räum Reihen ab, bevor sie dir bis zum Hals steht.", goal: 10, schoko: 15, iv: .7, sp: ["brause", "kara", "regen"], tint: ["#dba487", .6], bd: ["#b0527e", "#7a2f5e"], key: -3 },
-    { n: "Lolliwald", s: "Lollis schweben durchs Feld und schubsen deinen Stein zur Seite. Weich ihnen aus!", goal: 9, lolli: 2, iv: .68, sp: ["brause", "kara", "regen", "gum"], tint: ["#a4e8c0", .6], bd: ["#2f7a86", "#1c4668"], key: 4 },
-    { n: "Zuckernebel", s: "Was liegt, verschwindet im Nebel. Nur beim Aufsetzen blitzt es kurz auf. Gut merken!", goal: 6, nebel: 1, iv: .84, sp: ["brause", "regen"], tint: ["#cdb4ff", .6], bd: ["#6a5aa8", "#3c3276"], key: 0, moll: 1 },
-    { n: "Zuckerschock", s: "Kekse, Schokolade, Lolli und Nebel, alles durcheinander und schnell. Halt durch!", goal: 14, keks: 2, schoko: 21, lolli: 1, nebel: 2, iv: .46, sp: ["brause", "kara", "regen", "gum"], tint: ["#6a48c8", .85], bd: ["#5b1f86", "#260d4d"], key: 5 },
-    { n: "Endlos", s: "Alle 8 Reihen ändert sich etwas, und es wird immer schneller. Wie weit kommst du?", goal: Infinity, iv: .6, sp: ["brause", "kara", "regen", "gum"], tint: ["#ff9fd4", .5], bd: ["#7a2c86", "#3a1560"], key: 2 }];
+    { n: "Bonbonwiese", s: "Füll ganze Reihen, dann zerplatzen sie zu Streuseln.", goal: 8, iv: .82, sp: ["brause"], bd: ["#7a3585", "#4a1c5c"] },
+    { n: "Keksbruch", s: "Im Feld stecken Kekse. Knack sie mit vollen Reihen. Ganze Kekse brauchen zwei Treffer.", keks: 1, iv: .74, sp: ["brause", "kara"], tint: ["#ffc27a", .5], bd: ["#96407a", "#5a2258"] },
+    { n: "Schokofluss", s: "Die Schokolade steigt! Räum Reihen ab, bevor sie dir bis zum Hals steht.", goal: 10, schoko: 15, iv: .7, sp: ["brause", "kara", "regen"], tint: ["#dba487", .6], bd: ["#b0527e", "#7a2f5e"] },
+    { n: "Lolliwald", s: "Lollis schweben durchs Feld und schubsen deinen Stein zur Seite. Weich ihnen aus!", goal: 9, lolli: 2, iv: .68, sp: ["brause", "kara", "regen", "gum"], tint: ["#a4e8c0", .6], bd: ["#2f7a86", "#1c4668"] },
+    { n: "Zuckernebel", s: "Was liegt, verschwindet im Nebel. Nur beim Aufsetzen blitzt es kurz auf. Gut merken!", goal: 6, nebel: 1, iv: .84, sp: ["brause", "regen"], tint: ["#cdb4ff", .6], bd: ["#6a5aa8", "#3c3276"] },
+    { n: "Zuckerschock", s: "Kekse, Schokolade, Lolli und Nebel, alles durcheinander und schnell. Halt durch!", goal: 14, keks: 2, schoko: 21, lolli: 1, nebel: 2, iv: .46, sp: ["brause", "kara", "regen", "gum"], tint: ["#6a48c8", .85], bd: ["#5b1f86", "#260d4d"] },
+    { n: "Endlos", s: "Alle 8 Reihen ändert sich etwas, und es wird immer schneller. Wie weit kommst du?", goal: Infinity, iv: .6, sp: ["brause", "kara", "regen", "gum"], tint: ["#ff9fd4", .5], bd: ["#7a2c86", "#3a1560"] }];
   var WAVE = [["Alles ruhig", {}], ["Die Schokolade steigt!", { schoko: 15 }], ["Lolli-Alarm!", { lolli: 2 }], ["Der Nebel kommt!", { nebel: 1 }], ["Kekse im Weg!", { keks: 2 }], ["Alles auf einmal!", { schoko: 19, lolli: 1, nebel: 2 }]];
   var TELL = { brause: "Brause! Sprengt alles drumherum.", kara: "Karamell! Zerläuft in die Lücken.", regen: "Regenbogenbonbon! Räumt die Sorte ab, auf der es landet.", gum: "Kaugummi! Klebt sofort fest." };
   var SH = { I: [4, [0, 1], [1, 1], [2, 1], [3, 1]], O: [2, [0, 0], [1, 0], [0, 1], [1, 1]], T: [3, [1, 0], [0, 1], [1, 1], [2, 1]], S: [3, [1, 0], [2, 0], [0, 1], [1, 1]], Z: [3, [0, 0], [1, 0], [1, 1], [2, 1]], J: [3, [0, 0], [0, 1], [1, 1], [2, 1]], L: [3, [2, 0], [0, 1], [1, 1], [2, 1]] }, KIND = "IOTSZJL".split("");
@@ -28,7 +29,7 @@
   function Y(r) { return L.by + (r - HID) * L.c; } function X(c) { return L.bx + c * L.c; }
 
   /* ---------- Ablauf einer Runde ---------- */
-  function reset(w, h) { W = w; H = h; L = lay(); lives = 3; combo = 0; told = {}; bits = []; pops = []; drops = []; heat = 0; shake = 0; serial = 0; seen = 0; hold = null; soft = false; das = null; toast = null; stage = sel; wave = 0; begin(); }
+  function reset(w, h) { W = w; H = h; L = lay(); lives = 3; combo = 0; told = {}; bits = []; pops = []; drops = []; heat = 0; shake = 0; serial = 0; seen = 0; hold = null; soft = false; das = null; toast = null; stage = sel; wave = 0; ZMUS.neu(); begin(); }
   function begin() { var i; grid = []; for (i = 0; i < RN; i++) grid.push(blank()); bag = []; next = []; spec = 6; P = null; held = false; rowsN = 0; lollis = []; flash = 9; fogT = 0; fog = 0; chN = 0; chGap = Math.floor(rnd(1, 9)); full = null; if (stage < 6) wave = 0; tower = 0; hold = null; while (next.length < 3) next.push(draw1()); setup(); ph = "intro"; phT = 3.6; if (window.ARC && stage < 7) ARC.stage(GID, stage); }
   function blank() { var a = []; for (var i = 0; i < CN; i++) a.push(null); return a; }
   /* Hindernisse der Etappe (oder Endlos-Welle) aufbauen */
@@ -97,8 +98,12 @@
   function lose() { lives--; P = null; combo = 0; flash = 9; shake = .5; I0.fx("lose"); if (lives <= 0) { ph = "dead"; I0.over(); return; } ph = "melt"; phT = 1.5; say("Ein Herz geschmolzen!", L.bx + L.bw / 2, L.by + L.bh * .3, "#ff3f6e", 1.6); for (var r = 0; r < RN - 6; r++) for (var c = 0; c < CN; c++) kill(r, c); }
   function pts(n, x, y, s) { n = Math.round(n * mul()); I0.add(n); say(s + " +" + n, x, y, "#d4337f"); }
 
-  function step(dt) { t += dt; anim(dt); var q = cfg(), i;
-    heat += ((ph === "win" ? .2 : clamp((tower - 4) / 10, 0, 1) * .72 + (stage < 6 ? stage * .045 : Math.min(.28, .12 + wave * .03))) - heat) * dt * 1.1; I0spec.tempo = Math.round(100 + heat * 66);
+  /* Einführung am echten Spielbild (einfuehrung.js) */
+  function orte() { var u = innerWidth / W, q = L.p, o = {}, a = 9, b = 9, d = -9, e = -9, m = document.getElementById("mus").getBoundingClientRect(); function f(l) { return l.map(function (v) { return v * u; }); }
+    o.feld = f([L.bx, L.by, L.bw, L.bh]); ["hold", "next", "goal"].forEach(function (k) { o[k] = f(q[k]); }); o.musik = [m.left, m.top, m.width, m.height]; if (P) { P.q.forEach(function (z) { a = Math.min(a, z[0]); b = Math.min(b, z[1]); d = Math.max(d, z[0]); e = Math.max(e, z[1]); }); o.stein = f([X(P.vx + a), Math.max(L.by, Y(P.vy + b)), (d - a + 1) * L.c, (e - b + 1) * L.c]); } return o; }
+  function einfuehren() { ZEINF.los({ halten: I0.halten, orte: orte, stein: function (u) { if (P) { P.vx = P.x + u * 2; P.vy = Math.max(P.y, 3); } }, ende: function () { if (P) { P.vx = P.x; P.vy = P.y; } } }); }
+  function step(dt) { if (ph === "fall" && P && ZEINF.will()) return einfuehren(); t += dt; anim(dt); var q = cfg(), i;
+    heat += ((ph === "win" ? .2 : clamp((tower - 4) / 10, 0, 1) * .72 + (stage < 6 ? stage * .045 : Math.min(.28, .12 + wave * .03))) - heat) * dt * 1.1;
     phT -= dt; if (ph !== "clear" && ph !== "win" && ph !== "intro") flash -= dt;
     if (q.nebel === 2) { fogT += dt; } var on = q.nebel === 1 ? seen > 4 || stage === 6 : q.nebel === 2 ? fogT % 26 > 14 : false; if (q.nebel === 1 && stage === 4 && P && P.id !== undefined && !told.fog && seen > 4) { told.fog = 1; toast = { s: "Jetzt wird es neblig!", t: 2 }; } fog += ((on ? 1 : 0) - fog) * dt * 2.4;
     lollis.forEach(function (o) { var top = height0() - 3, r = Math.min(7 + o.k * 4, top - o.k * 3); o.show += ((r > 3 ? 1 : 0) - o.show) * dt * 4; if (r > 3) o.r = r; o.y += (o.r - o.y) * dt * 5; o.x += o.v * dt * (1 + heat * .5); if (o.x < 0) { o.x = 0; o.v = Math.abs(o.v); } if (o.x > CN - 1) { o.x = CN - 1; o.v = -Math.abs(o.v); } o.a += o.v * dt * (1.2 + o.h * 9); o.h = Math.max(0, o.h - dt * 1.4); });
@@ -162,8 +167,7 @@
     [[-7, 1], [L.bw + 7, 2]].forEach(function (q) { x.fillStyle = "#6a1f52"; x.beginPath(); x.arc(q[0], L.bh + 7, 13.5, 0, TAU); x.fill(); g = x.createRadialGradient(q[0] - 3, L.bh + 2, 1, q[0], L.bh + 7, 13); g.addColorStop(0, q[1] > 1 ? "#ffe99a" : "#c5fff0"); g.addColorStop(1, q[1] > 1 ? "#ffab1f" : "#28bfa2"); x.fillStyle = g; x.beginPath(); x.arc(q[0], L.bh + 7, 11.5, 0, TAU); x.fill(); }); }
 
   /* ---------- Zeichnen: jedes Bild ---------- */
-  var beats = [], pulseAt = -9, AC = null, ownBeat = 0;
-  function pulse() { if (AC && AC.state === "running") { while (beats.length && beats[0] <= AC.currentTime) pulseAt = beats.shift(); return Math.exp(-Math.max(0, AC.currentTime - pulseAt) * 6); } ownBeat = (t * I0spec.tempo / 60) % 1; return Math.exp(-ownBeat * 3.4); }
+  function pulse() { var p = ZMUS.puls(); return p === null ? Math.exp(-((t * 2) % 1) * 3.4) : p; }
   var FL = []; for (var fi = 0; fi < 15; fi++) FL.push({ x: Math.random(), y: Math.random(), s: rnd(.45, 1), k: KIND[fi % 7], o: rnd(0, 6), i: fi });
   function scene(c, w, h, pu) { back(c); var cx = w / 2, cy = L.by + L.bh * .5, i;
     if (heat > .06) { c.save(); c.translate(cx, cy); c.rotate(t * (.06 + heat * .22)); c.globalAlpha = Math.min(.34, heat * .4) * (.65 + .35 * pu); c.fillStyle = ["#fff3a8", "#ffd98a", "#ffd0a0", "#e8ffd0", "#efe0ff", "#ff9df0", "#fff0b0"][stage]; var R = Math.hypot(w, h) * .62; for (i = 0; i < 14; i++) { c.beginPath(); c.moveTo(0, 0); c.arc(0, 0, R, i * TAU / 14, (i + .5) * TAU / 14); c.fill(); } c.restore(); c.globalAlpha = 1; }
@@ -175,7 +179,7 @@
   function cells(c, vis) { var s = L.c, r, i, q; for (r = 0; r < RN; r++) for (i = 0; i < CN; i++) { q = grid[r][i]; if (!q || q.gone) continue; var al = q.k === "schoko" || q.k === "keks" || q.k === "bruch" ? Math.max(vis, .25) : vis; if (al < .02) continue; c.globalAlpha = al; var x = X(i + q.ox), y = Y(r + q.oy);
       if (q.k === "schoko") { c.drawImage(sprite("schoko", s * L.k), x - .4, y - .4, s + .8, s + .8); if (!(grid[r - 1] && grid[r - 1][i] && grid[r - 1][i].k === "schoko")) { c.fillStyle = "#9a5a35"; c.beginPath(); c.moveTo(x, y + s * .16); for (var j = 0; j <= 6; j++) c.lineTo(x + s * j / 6, y + Math.sin((i + j / 6) * 3.1 + t * 2.6) * s * .06 + s * .03); c.lineTo(x + s, y + s * .16); c.fill(); } continue; }
       if (q.w > 0) { var z = q.w * q.w * .2 * Math.cos((1 - q.w) * 13), sx = 1 + z * .7, sy = 1 - z; c.save(); c.translate(x + s / 2, y + s); c.scale(sx, sy); one(c, q.k, -s / 2, -s, s); c.restore(); } else one(c, q.k, x, y, s); } c.globalAlpha = 1; }
-  function draw(c, w, h, mode) { if (w !== W || h !== H || !L || L.iw !== innerWidth || L.ih !== innerHeight) { W = w; H = h; L = lay(); L.iw = innerWidth; L.ih = innerHeight; } L.k = c.canvas.width / W; if (mode !== "play") t += 1 / 60; var pu = pulse(), i, s = L.c;
+  function draw(c, w, h, mode) { ZMUS.tick(mode === "play" || ZEINF.an, stage, wave, heat); if (w !== W || h !== H || !L || L.iw !== innerWidth || L.ih !== innerHeight) { W = w; H = h; L = lay(); L.iw = innerWidth; L.ih = innerHeight; } L.k = c.canvas.width / W; if (mode !== "play") t += 1 / 60; var pu = pulse(), i, s = L.c;
     scene(c, w, h, pu); if (mode === "menu" || mode === "closed") return;
     c.save(); if (shake > 0) c.translate(Math.sin(t * 74) * 9 * shake, Math.cos(t * 61) * 5 * shake);
     /* Schein hinter dem Feld, im Takt */
@@ -212,21 +216,8 @@
   function note(c, o) { c.font = "700 16px DM,sans-serif"; var w = L.bw - 16, l = lines(c, o.s, w - 26), h = 16 + l.length * 21, x = L.bx + 8, y = L.by + L.c * 5.2; c.globalAlpha = Math.min(1, o.t * 3); c.fillStyle = "rgba(255,250,244,.95)"; c.beginPath(); c.roundRect(x, y, w, h, 16); c.fill(); c.strokeStyle = "#ff8fc0"; c.lineWidth = 2.5; c.stroke(); c.fillStyle = "#7a2360"; l.forEach(function (s, i) { c.fillText(s, x + w / 2, y + 19 + i * 21); }); c.globalAlpha = 1; }
   function card(c, w, h) { var S = STG[stage], a = clamp(Math.min(phT * 4, (3.6 - phT) * 4), 0, 1), pw = Math.min(w - 48, 500); c.globalAlpha = a; c.font = "19px DM,sans-serif"; var l = lines(c, S.s, pw - 64), hh = 158 + l.length * 25, y = h * .5 - hh / 2 + (1 - a) * 20, x = (w - pw) / 2, cx = w / 2; box(c, [x, y, pw, hh], ""); c.fillStyle = "#ff5f9a"; c.font = "700 18px DM,sans-serif"; c.fillText(stage < 6 ? "Etappe " + (stage + 1) + " von 6" : "Geschafft! Jetzt kommt", cx, y + 30); c.fillStyle = "#8a2f6c"; c.font = "700 40px Space,sans-serif"; c.fillText(S.n, cx, y + 68); c.fillStyle = "#6d4a66"; c.font = "19px DM,sans-serif"; l.forEach(function (s, i) { c.fillText(s, cx, y + 106 + i * 25); }); c.fillStyle = "#d4337f"; c.font = "700 19px DM,sans-serif"; c.fillText(stage === 1 ? "Ziel: alle " + need + " Kekse knacken" : stage < 6 ? "Ziel: " + S.goal + " Reihen" : "Ziel: die Bestenliste", cx, y + hh - 27); c.globalAlpha = 1; }
 
-  /* ---------- Musik: Spieluhr, zu der je nach heat Bass, Schlagzeug und Glitzer dazukommen (n zählt Achtel) ---------- */
-  var N = { C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 11 };
-  function f0(s, key, moll) { var o = +s[1], m = N[s[0]]; if (moll && (s[0] === "E" || s[0] === "A" || s[0] === "B")) m--; return 440 * Math.pow(2, (m + key + (o - 4) * 12 - 9) / 12); }
-  var MEL = ("E5 G5 - E5 C6 - G5 - A5 - E5 - C6 B5 A5 - F5 A5 - F5 C6 - A5 - G5 - B5 - D6 - B5 G5 E6 - D6 C6 - G5 E5 - G5 - B5 - E6 - D6 B5 A5 C6 A5 - B5 D6 B5 - C6 - G5 E5 C5 - - - " +
-    "A5 - A5 C6 F6 - C6 - B5 - B5 D6 G6 - D6 - E6 D6 B5 - G5 - B5 - C6 - A5 - E6 - - - F6 E6 D6 C6 A5 - F5 - G5 A5 B5 - D6 - G6 - E6 - C6 - G5 - C6 E6 G6 - E6 - C6 - - -").split(" ");
-  var CHD = ["CEG", "ACE", "FAC", "GBD", "CEG", "EGB", "FAC", "CEG", "FAC", "GBD", "EGB", "ACE", "FAC", "GBD", "CEG", "CEG"];
-  function beat(n, at, st, tone, noise, ac) { AC = ac; var S = STG[stage || 0], k = S.key, m = S.moll, i = n % 128, bar = Math.floor(i / 8), e = i % 8, ch = CHD[bar], s = MEL[i], hot = heat, f; if (e % 2 === 0) { beats.push(at); if (beats.length > 8) beats.shift(); }
-    function box1(fr, v, d) { tone(fr, at, d || st * 3.2, v, "sine"); tone(fr * 4, at, .12, v * .22, "sine"); }
-    if (s && s !== "-" && !(m && bar % 2 && e > 3)) { f = f0(s, k, m); box1(f, .042, m ? st * 6 : 0); if (m) tone(f, at + st * 1.5, st * 4, .014, "sine"); if (hot > .62) tone(f * 2, at, st * 1.4, .012, "triangle"); }
-    f = f0(ch[e % 3] + (e % 2 ? "4" : "5"), k, m); if (!m || e % 2 === 0) tone(f, at, st * 1.6, hot > .4 ? .016 : .012, "triangle");
-    if (e === 0) { tone(f0(ch[0] + "3", k, m), at, st * 7, .035, "sine"); tone(f0(ch[2] + "3", k, m), at, st * 7, .018, "sine"); }
-    if (hot > .16) { var b = f0(ch[0] + "2", k, m); if (e === 0 || e === 3 || e === 6) tone(b, at, st * 1.5, .075 * Math.min(1, hot * 2.5), "triangle"); if (e === 4) tone(b * 1.5, at, st * 1.3, .06 * Math.min(1, hot * 2.5), "triangle"); }
-    if (hot > .3) { if (e === 0 || e === 4 || hot > .7 && e === 6) tone(150, at, .16, .16, "sine", 48); if (e % 2) noise(at, .04, .028, 12000, 7000); }
-    if (hot > .46) { if (e === 2 || e === 6) { noise(at, .13, .06, 6500, 1400); tone(210, at, .07, .04, "triangle", 150); } }
-    if (hot > .66) { noise(at + st / 2, .03, .02, 14000, 9000); if (e % 2 === 0) tone(f0(ch[(e / 2) % 3] + "6", k, m), at + st / 2, st, .013, "square"); } }
+  /* ---------- Musik: musik.js; der Rahmen reicht hier nur die Tonausgabe herein ---------- */
+  function beat(n, at, st, tone, noise, ac, bus) { ZMUS.ton(ac, bus); }
   function ar(l, d, v, ty) { return function (at, tone) { l.forEach(function (f, i) { tone(f, at + i * d, .32, v, ty || "triangle"); }); }; }
   var FX = { tick: function (a, tone) { tone(740, a, .04, .022, "triangle"); }, turn: function (a, tone) { tone(560, a, .08, .04, "sine", 880); }, swap: function (a, tone) { tone(420, a, .1, .05, "sine", 760); tone(760, a + .07, .1, .04, "sine", 500); },
     lock: function (a, tone, noise) { tone(230, a, .1, .1, "sine", 120); noise(a, .05, .04, 1600, 500); }, gum: function (a, tone) { tone(190, a, .22, .09, "triangle", 420); }, flow: function (a, tone) { tone(520, a, .55, .05, "sine", 190); tone(390, a + .08, .55, .04, "sine", 150); },
@@ -239,10 +230,10 @@
   function choose() { var o = open(); if (!o) return ""; if (sel > o) sel = o; return '<div class="etp zs" role="group" aria-label="Wo möchtest du starten?"><b>Wo möchtest du starten?</b>' + STG.map(function (g, i) { return i > o ? "" : '<button type="button" data-etp="' + i + '" aria-pressed="' + (i === sel) + '"><span>' + g.n + "</span><small>" + (i < 6 ? "Etappe " + (i + 1) : "für die Bestenliste") + "</small></button>"; }).join("") + "<small>Von Etappe 1 an kannst du die meisten Punkte holen.</small></div>"; }
   document.addEventListener("click", function (e) { var b = e.target.closest("[data-etp]"); if (!b) return; sel = +b.dataset.etp; document.querySelectorAll("[data-etp]").forEach(function (q) { q.setAttribute("aria-pressed", q === b); }); });
 
-  var I0spec = { id: GID, title: "Zuckersturz", how: "Süßigkeiten purzeln vom Himmel. Stapel sie so, dass volle Reihen entstehen, dann zerplatzen sie zu Streuseln. Sechs Etappen mit Keksen, steigender Schokolade, frechen Lollis und Zuckernebel warten auf dich. Je voller es wird, desto wilder wird die Musik.", fit: true, tempo: 100, beat: beat, FX: FX, endDelay: 1500,
-    endTitle: function () { return stage < 6 ? "Bis Etappe " + (stage + 1) + ": " + STG[stage].n : "Endlos: " + rowsN + " Reihen"; }, endInfo: choose, startInfo: choose, reset: reset, step: step, draw: draw, after: function (dt) { anim(dt); }, down: function () {}, up: function () {} };
+  var I0spec = { id: GID, title: "Zuckersturz", how: "Süßigkeiten purzeln vom Himmel. Stapel sie so, dass volle Reihen entstehen, dann zerplatzen sie zu Streuseln. Sechs Etappen mit Keksen, steigender Schokolade, frechen Lollis und Zuckernebel warten auf dich. Je voller es wird, desto wilder wird die Musik.", fit: true, tempo: 120, laut: 2.4, beat: beat, direkt: function () { return ZEINF.neu(); }, pauseInfo: function () { return ZMUS.html() + ZEINF.html; }, FX: FX, endDelay: 1500,
+    endTitle: function () { return stage < 6 ? "Bis Etappe " + (stage + 1) + ": " + STG[stage].n : "Endlos: " + rowsN + " Reihen"; }, endInfo: choose, startInfo: function () { return choose() + ZEINF.html; }, reset: reset, step: step, draw: draw, after: function (dt) { anim(dt); }, down: function () {}, up: function () {} };
   /* Tests und erste Aufrufe laufen schon, während ArcadeGame startet: deshalb ein Platzhalter */
-  var I0 = { fx: function () {}, add: function () {}, over: function () {}, mode: "menu" }; I0 = ArcadeGame(I0spec);
+  var I0 = { fx: function () {}, add: function () {}, over: function () {}, mode: "menu" }; I0 = ArcadeGame(I0spec); ZMUS.knopf(function () { return I0.mode === "play"; });
 
   /* ---------- Tastatur ---------- */
   function skip() { if (ph === "intro" && phT < 3) { phT = Math.min(phT, .01); return true; } return ph === "intro"; }
