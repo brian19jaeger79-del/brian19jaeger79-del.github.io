@@ -50,5 +50,9 @@ window.GEB = (function () {
       if (dk > .01) { tx.globalCompositeOperation = "source-atop"; tx.fillStyle = "rgba(5,4,15," + Math.min(.8, dk) + ")"; tx.fillRect(0, 0, 200, 200); tx.globalCompositeOperation = "source-over"; }
       c.drawImage(tmp, bx - 100, by - 130);
       (A.rauch || []).forEach(function (r, n) { for (var i = 0; i < 8; i++) { var u = (t * .16 + i / 8 + n * .4) % 1, h = r[2] + u * 16; c.globalAlpha = Math.floor((1 - u) * Math.min(1, u * 8) * 6) / 6 * .62 * (1 - dk); PX.disc(c, Math.round(px(o, r[0] + u * 30 + Math.sin(i * 2.4 + t * .5) * 2 * u, h, F)), Math.round(py(o, r[1] - u * 7, h, sc, H)), 2 + Math.round(u * 5), C[6]); } }); c.globalAlpha = 1; }); }
-  return { step: step, draw: draw, leer: function () { list = []; was = -1; next = 0; }, vor: function (k) { if (k < 5) WELT[k].forEach(function (a) { bild(k, a === "park" ? "rad" : a); }); }, get n() { return list.map(function (o) { return o.a; }).join(); } };
+  /* Für das Schlachtschiff (bonus.js): Bauwerke im Umkreis zerstören, Anzahl zurück; nah = irgendeines im Streifen y0 bis y1 */
+  function lage(o, sc, F, H) { sc = Math.floor(sc); return [px(o, 0, 6, F), py(o, 0, 6, sc, H)]; }
+  function treffer(x, y, r, sc, F, H) { var n = list.length; list = list.filter(function (o) { var q = lage(o, sc, F, H); return Math.hypot(q[0] - x, q[1] - y) > r; }); return n - list.length; }
+  function nah(sc, F, H, y0, y1) { for (var i = 0; i < list.length; i++) { var q = lage(list[i], sc, F, H); if (q[1] > y0 && q[1] < y1) return q; } return null; }
+  return { treffer: treffer, nah: nah, step: step, draw: draw, leer: function () { list = []; was = -1; next = 0; }, vor: function (k) { if (k < 5) WELT[k].forEach(function (a) { bild(k, a === "park" ? "rad" : a); }); }, get n() { return list.map(function (o) { return o.a; }).join(); } };
 })();
