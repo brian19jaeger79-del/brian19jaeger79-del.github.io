@@ -165,8 +165,9 @@ window.COMIC = (function () {
   function foto(n, x, y, w, h) { return '<image href="' + ORT + "film/" + n + '.webp?v=1" x="' + x + '" y="' + y + '" width="' + w + '" height="' + h + '" preserveAspectRatio="none"/>'; }
   [["fSchloss", "schloss"], ["fRaub", "raub"], ["fSaal", "saal"], ["fCockpit", "cockpit"], ["fAll", "all"]].forEach(function (q) { ORTE[q[0]] = function () { return foto(q[1], 0, 0, 400, 300); }; });
   /* ---------- Die Seiten ---------- */
+  ORTE.fHeft = function () { return foto("heft1", 0, 9, 400, 295.2); };
   var SEITEN = {
-    titel: { n: "Titelseite", s: function () { return [P("rot", gr(312, 150, [-.72, .72], nova("sauer")), gr(86, 142, .66, graf()), gr(200, 190, 1.02, rocco("grins", "hoch")), re(-5, -5, 410, 50, "#ffc93c", 2.4) + laut("STERNENHAGEL", 200, 37, 40, "#e0302c", 0), re(-5, 262, 410, 45, INK) + tx("Rocco Stahl und die gestohlene Prinzessin", 200, 287, 18, "#ffe27a"), an("wank", '<g transform="rotate(-10 46 232)">' + kr(46, 232, 32, "#fffdf4", 2.4) + tx("HEFT 1", 46, 230, 13) + tx("KRAH!", 46, 246, 13, "#d8342c") + "</g>", "12% 77%"))]; } },
+    titel: { n: "Titelseite", s: function () { return [P("fHeft", re(-5, -5, 410, 50, "#ffc93c", 2.4) + laut("STERNENHAGEL", 200, 37, 40, "#e0302c", 0), re(-5, 262, 410, 45, INK) + tx("Rocco Stahl und die gestohlene Prinzessin", 200, 287, 18, "#ffe27a"), an("wank", '<g transform="rotate(-10 46 232)">' + kr(46, 232, 32, "#fffdf4", 2.4) + tx("HEFT 1", 46, 230, 13) + tx("KRAH!", 46, 246, 13, "#d8342c") + "</g>", "12% 77%"))]; } },
     start: { n: "Der Raub", s: function () { return [
       P("fSchloss", foto("sauger", 186, 0, 213.8, 174.5), kas(10, 10, ["Planet Aurelia, Nacht der tausend Lichter."]), laut("BRRRUMM!", 110, 262, 40, "#ffc93c", -8)),
       P("fRaub", pf("M172 92L306 139L330 320H-20Z", "#7dffea", 0, ' opacity=".34"'), an("wank", foto("nova", 10, 122, 185, 154.8), "24% 66%"), an("wank", foto("katze1", 252, 176, 110, 109.6), "76% 77%"), bl(92, 66, ["NICHT DIE KATZE!"], 122, 128, "z"), laut("SCHLÜRF!", 214, 278, 38, "#7dffea", -6)),
@@ -247,7 +248,7 @@ window.COMIC = (function () {
   addEventListener("keydown", function (e) { if (!lauf) return; e.stopImmediatePropagation(); if (e.key === "Escape") { e.preventDefault(); zu(true); } else if (/^(Enter| |ArrowRight|ArrowDown)$/.test(e.key) && !e.repeat) { e.preventDefault(); weiter(); } }, true);
   addEventListener("keyup", function (e) { if (lauf) e.stopImmediatePropagation(); }, true);
   C.gesehen = function () { var a = st(); return FOLGE.filter(function (k) { return a.indexOf(k) >= 0; }); };
-  C.merk = merk; C.neu = function (id) { return !!SEITEN[id] && st().indexOf(id) < 0; };
+  C.kennt = function (id) { return st().indexOf(id) >= 0; }; C.merk = merk; C.neu = function (id) { return !!SEITEN[id] && st().indexOf(id) < 0; };
   C.html = function () { return C.gesehen().length ? '<button type="button" class="lnk cm-auf">📖 Comic lesen (' + C.gesehen().length + " von " + FOLGE.length + " Seiten)</button>" : ""; };
   Object.defineProperty(C, "offen", { get: function () { return !!lauf || !!(window.FILM && FILM.offen); } });
   C.alle = FOLGE;

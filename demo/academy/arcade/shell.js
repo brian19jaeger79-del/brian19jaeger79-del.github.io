@@ -96,12 +96,18 @@ window.ArcadeGame = function (G) {
       if ($("go")) $("go").onclick = function () { if (A.rent(G.id) && !G.startMenu) brief(); else menu(); }; return; }
     if (G.startMenu) { $("ov").hidden = true; return G.startMenu(SM); }
     var b = A.state().hs[G.id]; show("<h1>" + G.title + "</h1><p>" + G.how + "</p>" + (b ? "<p><b>" + (G.recName || "Dein Rekord") + ": " + b + "</b></p>" : "") + (ac === "test" ? "<p>🎁 <b>Heute gratis zum Testen.</b> Ab morgen kostet ein Spieltag " + rt + " ✨.</p>" : "") + (A.lk && !A.game(G.id).nohs && A.state().hp === 1 ? "<p>Du spielst als <b>" + A.hsName() + "</b> und stehst mit deinen Punkten in der Bestenliste.</p>" : "") + minutes() + '<button class="go" type="button" id="go">Los geht’s</button>' + back); $("go").onclick = brief; }
-  function start() { if (A.playLeft() <= 0) return spent(); if (!A.begin(G.id)) return menu(); audio(); score = 0; ni = 0; if (G.titelZu) G.titelZu(); G.reset(W, H); $("ov").hidden = true; mode = "play"; startedAt = Date.now(); if (D.activeElement) D.activeElement.blur(); }
+  function start() { if (A.playLeft() <= 0) return spent(); if (!A.begin(G.id)) return menu(); audio(); score = 0; zwRek = false; ni = 0; if (G.titelZu) G.titelZu(); G.reset(W, H); $("ov").hidden = true; mode = "play"; startedAt = Date.now(); if (D.activeElement) D.activeElement.blur(); }
   function pause() { if (mode !== "play") return; mode = "pause"; keep(); G.up && G.up(); if (G.pauseBox) return G.pauseBox({ show: show, home: HOME, warp: 'data-warp-title="' + WT + '" data-warp-ico="' + WI + '"', minutes: minutes, go: function () { audio(); $("ov").hidden = true; mode = "play"; } }); show('<h1>Pause</h1><p>Durchatmen. Es geht genau hier weiter.</p>' + (STEU[G.id] ? '<details class="stp"><summary>Steuerung ansehen</summary>' + steuer() + "</details>" : "") + '<button class="go" type="button" id="go">Weiter</button>' + (G.pauseInfo ? G.pauseInfo() : "") + back); $("go").onclick = function () { audio(); $("ov").hidden = true; mode = "play"; }; }
   $("ps").onclick = pause;
+  /* Halt mitten in der Runde mit eigenem Fenster (Sternenhagel: Outro nach Welt 8). Die Punkte werden sofort gesichert, die Uhr steht.
+     h = Inhalt mit #go (weiter) und #aus (Runde beenden); false, wenn gerade keine Runde läuft. A.zwischen: eigene Zwischenspeicherung (freie Seite) */
+  var zwRek = false;
+  function halt(h, weiter) { if (mode !== "play") return false; mode = "pause"; keep(); G.up && G.up(); var n = Math.floor(score);
+    if (!(G.probe && G.probe()) && n > 0) { zwRek = (A.zwischen || A.finish)(G.id, n).record || zwRek; if (!A.zwischen) A.hsSend(G.id, n).catch(function () {}); }
+    show(h); $("go").onclick = function () { audio(); $("ov").hidden = true; mode = "play"; if (weiter) weiter(); }; $("aus").onclick = function () { audio(); $("ov").hidden = true; mode = "play"; over(); }; return true; }
   function over() { if (mode !== "play") return; mode = "end"; fx("over"); score = Math.floor(score);
     keep();
-    var probe = !!(G.probe && G.probe()), r = probe ? { best: score, record: false } : A.finish(G.id, score), out = A.playLeft() <= 0, pts = score, sent = probe ? Promise.resolve(null) : A.hsSend(G.id, pts); sent.catch(function () {});
+    var probe = !!(G.probe && G.probe()), r = probe ? { best: score, record: false } : A.finish(G.id, score), out = A.playLeft() <= 0, pts = score, sent = probe ? Promise.resolve(null) : A.hsSend(G.id, pts); sent.catch(function () {}); if (zwRek) r.record = true; zwRek = false;
     setTimeout(function () { if (mode !== "end") return;
       show("<p style=\"margin:0;font-weight:700\">" + (out ? "⏰ Spielzeit vorbei" : r.record && score ? "🏆 Neuer Rekord!" : (G.endTitle && G.endTitle()) || "Runde vorbei") + '</p><div class="big">' + score + '</div><div class="nums"><div><b>' + r.best + '</b>Rekord</div></div>' + (G.endInfo ? G.endInfo() : "") + (out ? "<p>" + rest() + "</p>" : "") + (out ? '<a class="go" href="' + HOME + '" data-warp-title="Lumina Station">Zu den Spielen</a>' : '<button class="go" type="button" id="go">Noch einmal</button>' + back)); if ($("go")) $("go").onclick = start; if (!probe) board(pts, sent); }, G.endDelay || 750); }
   /* Bestenliste: eigener Platz oder (einmal) die Frage, ob man mitmachen möchte */
@@ -130,5 +136,5 @@ window.ArcadeGame = function (G) {
   G.reset(W, H); menu(); requestAnimationFrame(loop);
   setTimeout(function () { A.pull().catch(function () {}); }, 400);
   var guard = function () { A.checkLock().then(function (z) { if (z && mode !== "closed") closed(); }); }; guard(); setInterval(function () { if (!D.hidden) guard(); }, 45000);
-  return { over: over, fx: fx, add: function (n) { score += n; }, pop: function (s, px, py, c) { pops.push({ s: s, x: px, y: py, t: .9, c: c }); }, get score() { return score; }, get mode() { return mode; } };
+  return { over: over, halt: halt, fx: fx, add: function (n) { score += n; }, pop: function (s, px, py, c) { pops.push({ s: s, x: px, y: py, t: .9, c: c }); }, get score() { return score; }, get mode() { return mode; } };
 };
