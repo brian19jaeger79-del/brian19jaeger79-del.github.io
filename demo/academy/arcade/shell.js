@@ -23,6 +23,15 @@ window.ArcadeGame = function (G) {
   var slow = 0, avg = 1 / 60;
   function watch(dt) { if (mode !== "play" || Date.now() - startedAt < 1500) return; slow = avg > .0205 ? slow + dt : 0; if (slow > 2 && qual > .66) { slow = 0; qual *= .81; try { sessionStorage.setItem("arc-qual", qual); } catch (e) {} size(); } }
 
+  /* ---------- Vollbild (G.voll liefert, ob gewünscht) und wacher Bildschirm ----------
+     Vollbild geht nur direkt nach einem Tippen und nicht auf dem iPhone. Wer es während einer Runde verlässt (Esc, Zurück), landet in der Pause. */
+  var ROOT = D.documentElement, warVoll = false, wl = null, wlAn = false;
+  function istVoll() { return !!(D.fullscreenElement || D.webkitFullscreenElement); }
+  function voll() { if (!G.voll || !G.voll() || istVoll()) return; var f = ROOT.requestFullscreen || ROOT.webkitRequestFullscreen; if (!f) return; try { var w = f.call(ROOT, { navigationUI: "hide" }); if (w && w.catch) w.catch(function () {}); } catch (e) {} }
+  ["fullscreenchange", "webkitfullscreenchange"].forEach(function (n) { D.addEventListener(n, function () { var v = istVoll(); if (warVoll && !v && mode === "play") pause(); warVoll = v; size(); }); });
+  function wach() { if (!G.voll || !navigator.wakeLock) return; var will = !D.hidden && (mode === "play" || !!(G.wach && G.wach())); if (will && !wl && !wlAn) { wlAn = true; navigator.wakeLock.request("screen").then(function (l) { wl = l; wlAn = false; l.addEventListener("release", function () { wl = null; }); }, function () { wlAn = false; }); } else if (!will && wl) { wl.release().catch(function () {}); wl = null; } }
+  setInterval(wach, 1000);
+
   /* ---------- Ton ---------- */
   var vol = (function () { try { var v = JSON.parse(localStorage.getItem("arc-laut")); return v && v.s >= 0 ? v.s : 1; } catch (e) { return 1; } })();
   var ac = null, bus, fb, on = (function () { try { return localStorage.getItem("lw-sfx") !== "0"; } catch (e) { return true; } })(), nextT = 0, ni = 0;
@@ -74,7 +83,7 @@ window.ArcadeGame = function (G) {
   var back = A.frei ? A.frei : '<a class="lnk" href="' + HOME + '" data-warp-title="' + WT + '" data-warp-ico="' + WI + '">Zurück zu den Spielen</a>';
   if (G.startMenu) back = '<button type="button" class="lnk ti-auf">Zum Startbildschirm</button>' + back;
   /* Zugriff für den eigenen Startbildschirm */
-  var SM = { brief: function () { brief(); }, start: function () { start(); }, menu: function () { menu(); }, pause: function () { return mode === "pause"; }, steuer: steuer, how: G.how, home: HOME, warp: 'data-warp-title="' + WT + '" data-warp-ico="' + WI + '"', frei: !!A.frei, lg: !!A.lg,
+  var SM = { voll: voll, brief: function () { brief(); }, start: function () { start(); }, menu: function () { menu(); }, pause: function () { return mode === "pause"; }, steuer: steuer, how: G.how, home: HOME, warp: 'data-warp-title="' + WT + '" data-warp-ico="' + WI + '"', frei: !!A.frei, lg: !!A.lg,
     ton: function () { audio(); return [ac, bus]; }, laeuft: function () { return !!ac && ac.state === "running" && on; }, fx: fx, klick: function () { audio(); fx("click"); }, an: function () { return on; }, stumm: function () { $("snd").onclick(); }, laut: function (v) { vol = v; if (fb) fb.gain.value = (G.laut || 1) * v; },
     schiff: function () { return A.worn().s || ""; }, frage: A.frage || function (f) { f(); }, get liste() { return A.hsOn() && !A.game(G.id).nohs ? A.BASE + (A.lg ? "/academy/arcade/bestenliste/?lg#" + G.id : "/academy/#bestenliste") : ""; },
     info: function () { var b = A.state().hs[G.id], ac = A.access(G.id); return (b ? "<p>" + (G.recName || "Dein Rekord") + ": <b>" + b.toLocaleString("de-DE") + "</b></p>" : "") + (ac === "test" ? "<p>🎁 <b>Heute gratis zum Testen.</b> Ab morgen kostet ein Spieltag " + A.game(G.id).rent + " ✨.</p>" : "") + (A.lk && !A.game(G.id).nohs && A.state().hp === 1 ? "<p>Du spielst als <b>" + A.hsName() + "</b>.</p>" : "") + minutes(); } };
@@ -96,8 +105,8 @@ window.ArcadeGame = function (G) {
       if ($("go")) $("go").onclick = function () { if (A.rent(G.id) && !G.startMenu) brief(); else menu(); }; return; }
     if (G.startMenu) { $("ov").hidden = true; return G.startMenu(SM); }
     var b = A.state().hs[G.id]; show("<h1>" + G.title + "</h1><p>" + G.how + "</p>" + (b ? "<p><b>" + (G.recName || "Dein Rekord") + ": " + b + "</b></p>" : "") + (ac === "test" ? "<p>🎁 <b>Heute gratis zum Testen.</b> Ab morgen kostet ein Spieltag " + rt + " ✨.</p>" : "") + (A.lk && !A.game(G.id).nohs && A.state().hp === 1 ? "<p>Du spielst als <b>" + A.hsName() + "</b> und stehst mit deinen Punkten in der Bestenliste.</p>" : "") + minutes() + '<button class="go" type="button" id="go">Los geht’s</button>' + back); $("go").onclick = brief; }
-  function start() { if (A.playLeft() <= 0) return spent(); if (!A.begin(G.id)) return menu(); audio(); score = 0; zwRek = false; ni = 0; if (G.titelZu) G.titelZu(); G.reset(W, H); $("ov").hidden = true; mode = "play"; startedAt = Date.now(); if (D.activeElement) D.activeElement.blur(); }
-  function pause() { if (mode !== "play") return; mode = "pause"; keep(); G.up && G.up(); if (G.pauseBox) return G.pauseBox({ show: show, home: HOME, warp: 'data-warp-title="' + WT + '" data-warp-ico="' + WI + '"', minutes: minutes, go: function () { audio(); $("ov").hidden = true; mode = "play"; } }); show('<h1>Pause</h1><p>Durchatmen. Es geht genau hier weiter.</p>' + (STEU[G.id] ? '<details class="stp"><summary>Steuerung ansehen</summary>' + steuer() + "</details>" : "") + '<button class="go" type="button" id="go">Weiter</button>' + (G.pauseInfo ? G.pauseInfo() : "") + back); $("go").onclick = function () { audio(); $("ov").hidden = true; mode = "play"; }; }
+  function start() { if (A.playLeft() <= 0) return spent(); if (!A.begin(G.id)) return menu(); audio(); voll(); score = 0; zwRek = false; ni = 0; if (G.titelZu) G.titelZu(); G.reset(W, H); $("ov").hidden = true; mode = "play"; startedAt = Date.now(); if (D.activeElement) D.activeElement.blur(); }
+  function pause() { if (mode !== "play") return; mode = "pause"; keep(); G.up && G.up(); if (G.pauseBox) return G.pauseBox({ show: show, home: HOME, warp: 'data-warp-title="' + WT + '" data-warp-ico="' + WI + '"', minutes: minutes, go: function () { audio(); $("ov").hidden = true; mode = "play"; } }); show('<h1>Pause</h1><p>Durchatmen. Es geht genau hier weiter.</p>' + (STEU[G.id] ? '<details class="stp"><summary>Steuerung ansehen</summary>' + steuer() + "</details>" : "") + '<button class="go" type="button" id="go">Weiter</button>' + (G.pauseInfo ? G.pauseInfo() : "") + back); $("go").onclick = function () { audio(); voll(); $("ov").hidden = true; mode = "play"; }; }
   $("ps").onclick = pause;
   /* Halt mitten in der Runde mit eigenem Fenster (Sternenhagel: Outro nach Welt 8). Die Punkte werden sofort gesichert, die Uhr steht.
      h = Inhalt mit #go (weiter) und #aus (Runde beenden); false, wenn gerade keine Runde läuft. A.zwischen: eigene Zwischenspeicherung (freie Seite) */
