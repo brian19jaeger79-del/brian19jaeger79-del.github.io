@@ -1,13 +1,14 @@
 /* Sternenhagel, freie Seite: eigene Bestenliste, völlig getrennt von Lerngalaxie und Academy.
-   Gespeichert wird im Escape-Room-Script im eigenen Raum RAUM (eigenes Tabellenblatt), je Gerät eine Zeile: team = Name, points = Rekord, message = { w: Woche, s: Rekord der Woche, k: Sektor }.
+   Gespeichert wird im Escape-Room-Script im eigenen Raum RAUM (eigenes Tabellenblatt), je Gerät eine Zeile: team = Name, points = Rekord, message = { r: Stand, w: Woche, s: Rekord der Woche, k: Sektor }.
    Gesendet wird nur, wenn sich ein Rekord verbessert; ohne Verbindung wird es beim nächsten Besuch nachgeholt. Austragen = Zeile mit leerem Namen überschreiben.
    Aufräumen: /sternenhagel/#verwalten zeigt ✕ hinter jedem Eintrag; gelöscht wird mit dem Lehrkraft-Passwort des Scripts, das Gerät kann sich danach nicht mehr eintragen.
-   Stand auf dem Gerät: localStorage „sternenhagel-frei“ = { id, n Name, b Rekord, w Woche, s Wochenrekord, k Sektor, o noch nicht gesendet }. */
+   Stand auf dem Gerät: localStorage „sternenhagel-frei-<Stand>“ = { id, n Name, b Rekord, w Woche, s Wochenrekord, k Sektor, o noch nicht gesendet }.
+   Alles zurücksetzen (Rekorde, Namen, Schiffe, Token, gesehener Vorspann, Bestenliste): in index.html SH_STAND um 1 erhöhen. Einträge mit anderem Stand zählen nicht mehr. */
 window.BL = (function () {
   "use strict";
-  var API = "https://script.google.com/macros/s/AKfycbyW2AUqQaOUYNukqbZRJ2twrAwBbTyzFmUTBi3DvuWqcy3OeU6_U5TIUXd42b-YMJq4/exec?room=sternenhagel-frei", KEY = "sternenhagel-frei", MAX = 5000000, D = document, B = {}, box = null, span = "w", rows = null, zeit = 0, letzte = 0, mem = null;
+  var API = "https://script.google.com/macros/s/AKfycbyW2AUqQaOUYNukqbZRJ2twrAwBbTyzFmUTBi3DvuWqcy3OeU6_U5TIUXd42b-YMJq4/exec?room=sternenhagel-frei", STAND = window.SH_STAND || 1, KEY = "sternenhagel-frei-" + STAND, MAX = 5000000, D = document, B = {}, box = null, span = "w", rows = null, zeit = 0, letzte = 0, mem = null;
   var ADMIN = location.hash === "#verwalten", pin = "";
-  function me() { var o = mem; try { o = JSON.parse(localStorage.getItem(KEY)) || o; } catch (e) {} o = o || {}; if (!o.id) { o.id = "s-" + Math.random().toString(36).slice(2, 12) + Date.now().toString(36); try { o.b = +localStorage.getItem("sternenhagel-frei-rekord") || 0; } catch (e) {} put(o); } if (o.w !== woche()) { o.w = woche(); o.s = 0; } return o; }
+  function me() { var o = mem; try { o = JSON.parse(localStorage.getItem(KEY)) || o; } catch (e) {} o = o || {}; if (!o.id) { o.id = "s-" + Math.random().toString(36).slice(2, 12) + Date.now().toString(36); o.b = 0; put(o); } if (o.w !== woche()) { o.w = woche(); o.s = 0; } return o; }
   function put(o) { mem = o; try { localStorage.setItem(KEY, JSON.stringify(o)); } catch (e) {} }
   function woche() { var d = new Date(); return Math.floor((Math.floor((d.getTime() - d.getTimezoneOffset() * 6e4) / 864e5) + 3) / 7); } /* wechselt montags */
   function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return "&#" + c.charCodeAt(0) + ";"; }); }
@@ -19,8 +20,8 @@ window.BL = (function () {
   function pfui(n) { return PFUI.test(norm(n)); }
   function call(opt) { var c = new AbortController(), t = setTimeout(function () { c.abort(); }, 20000); return fetch(API + (opt ? "" : "&action=teams"), Object.assign({ signal: c.signal }, opt)).then(function (r) { return r.json(); }).then(function (j) { if (!j || !j.ok) throw new Error((j && j.error) || "Fehler"); return j; }).finally(function () { clearTimeout(t); }); }
   function post(o) { return call({ method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, keepalive: true, body: JSON.stringify(o) }); }
-  function laden(neu) { if (rows && !neu && Date.now() - zeit < 30000) return Promise.resolve(rows); return call().then(function (j) { zeit = Date.now(); return rows = (j.teams || []).map(function (t) { var m = {}; try { m = JSON.parse(t.message) || {}; } catch (e) {} return { id: String(t.teamId), n: sauber(t.team), a: Math.floor(+t.points) || 0, w: m.w === woche() ? Math.floor(+m.s) || 0 : 0, k: Math.floor(+m.k) || 0 }; }).filter(function (r) { return r.n && !pfui(r.n) && r.a >= 0 && r.a <= MAX && r.w <= MAX; }); }); }
-  function senden() { var o = me(); if (!o.n) return Promise.resolve(); o.o = 1; put(o); return post({ action: "save", team: { teamId: o.id, team: o.n, points: o.b || 0, message: JSON.stringify({ w: o.w, s: o.s || 0, k: o.k || 0 }), updatedAt: Date.now() } }).then(function (j) { rows = null; var z = me(); if (z.b === o.b && z.s === o.s && z.n === o.n) { delete z.o; put(z); } if (j.kicked) throw new Error("gesperrt"); }); }
+  function laden(neu) { if (rows && !neu && Date.now() - zeit < 30000) return Promise.resolve(rows); return call().then(function (j) { zeit = Date.now(); return rows = (j.teams || []).map(function (t) { var m = {}; try { m = JSON.parse(t.message) || {}; } catch (e) {} return { r: +m.r || 1, id: String(t.teamId), n: sauber(t.team), a: Math.floor(+t.points) || 0, w: m.w === woche() ? Math.floor(+m.s) || 0 : 0, k: Math.floor(+m.k) || 0 }; }).filter(function (r) { return r.r === STAND && r.n && !pfui(r.n) && r.a >= 0 && r.a <= MAX && r.w <= MAX; }); }); }
+  function senden() { var o = me(); if (!o.n) return Promise.resolve(); o.o = 1; put(o); return post({ action: "save", team: { teamId: o.id, team: o.n, points: o.b || 0, message: JSON.stringify({ r: STAND, w: o.w, s: o.s || 0, k: o.k || 0 }), updatedAt: Date.now() } }).then(function (j) { rows = null; var z = me(); if (z.b === o.b && z.s === o.s && z.n === o.n) { delete z.o; put(z); } if (j.kicked) throw new Error("gesperrt"); }); }
   function liste(sp) { var f = sp === "w" ? "w" : "a", l = rows.filter(function (r) { return r[f] > 0; }).sort(function (x, y) { return y[f] - x[f]; }); l.forEach(function (r, i) { r.r = i && l[i - 1][f] === r[f] ? l[i - 1].r : i + 1; r.p = r[f]; }); return l; }
 
   /* ---------- Anbindung ans Spiel ---------- */

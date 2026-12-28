@@ -1,9 +1,9 @@
 /* Sternenhagel, freie Seite: Hangar. Jede Runde bringt ihre Punkte zusätzlich aufs Konto; damit kauft man Schiffe (nur Optik, Trefferfläche und Tempo bleiben gleich).
-   Rekord und Bestenliste ändern sich durch Käufe nicht. Stand auf dem Gerät: localStorage „sternenhagel-hangar“ = { g Guthaben, k gekauft, a ausgewählt }.
+   Rekord und Bestenliste ändern sich durch Käufe nicht. Stand auf dem Gerät: localStorage „sternenhagel-hangar-<Stand>“ = { g Guthaben, k gekauft, a ausgewählt }.
    Schiffe: ships.js (ACA_SHIPS und ACA_SHIPS_FREI), gezeichnet mit SCHIFFE aus game.js. Neues Schiff: dort zeichnen, hier Kürzel, Namen und Preis eintragen. */
 window.HANGAR = (function () {
   "use strict";
-  var KEY = "sternenhagel-hangar", D = document, H = {}, box = null, lauf = 0, mem = null;
+  var KEY = "sternenhagel-hangar-" + (window.SH_STAND || 1), D = document, H = {}, box = null, lauf = 0, mem = null;
   var L = [["", "Standard", 0], ["pfeil", "Roter Pfeil", 20000], ["biene", "Brummer", 25000], ["ufo", "Untertasse", 30000], ["hai", "Sternenhai", 40000], ["rakete", "Retro-Rakete", 50000], ["pizza", "Pizzablitz", 60000], ["sturm", "Sturmschwalbe", 80000], ["schwinge", "Schwingengleiter", 100000], ["sichel", "Mondsichel", 125000], ["drache", "Feuerdrache", 175000], ["gold", "Goldener Falke", 300000]];
   function st() { var o = mem; try { o = JSON.parse(localStorage.getItem(KEY)) || o; } catch (e) {} if (!o) { o = { g: window.BL ? BL.best() : 0, k: [], a: "" }; put(o); } return o; }
   function put(o) { mem = o; try { localStorage.setItem(KEY, JSON.stringify(o)); } catch (e) {} }

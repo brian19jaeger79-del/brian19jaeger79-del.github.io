@@ -30,14 +30,15 @@
 .ha .box{width:min(560px,100%)}.ha-l{display:grid;grid-template-columns:repeat(auto-fill,minmax(118px,1fr));gap:8px;max-height:50vh;overflow:auto;touch-action:pan-y;margin-bottom:14px;padding:3px}.ha-k{background:#1f2160;padding:8px 6px;display:flex;flex-direction:column;align-items:center;gap:6px;color:#fff1e8;font-size:14px}.ha-k.an{outline:3px solid #ffec27}.ha-k canvas{position:static;width:108px;height:84px}.ha-k span{color:#ffec27;font-weight:700;padding:8px 0}.ha-k button{font:inherit;font-weight:700;width:100%;padding:8px 4px;border:0;background:#29adff;color:#07071a;cursor:pointer}.ha-k button:disabled{background:#3d3f6e;color:#a9aed0;cursor:default}</style>
 </head>
 <body>
-<script src="/sternenhagel/bestenliste.js?v=3"></script>
-<script src="/sternenhagel/laden.js?v=2"></script>
+<script>window.SH_STAND = 2; /* um 1 erhöhen = alle fangen ganz von vorn an, Bestenliste leer */</script>
+<script src="/sternenhagel/bestenliste.js?v=4"></script>
+<script src="/sternenhagel/laden.js?v=3"></script>
 <script>
 window.ARC = (function () {
   var nix = function () {}, ja = function (v) { return function () { return v; }; };
   /* Zähler, die nur steigen (Token und höchste Welt), auf diesem Gerät */
-  var schon = 0, Z = {}; try { Z = JSON.parse(localStorage.getItem("sternenhagel-token")) || {}; } catch (e) {}
-  function stage(k, n) { if (n > (Z[k] || 0)) { Z[k] = n; try { localStorage.setItem("sternenhagel-token", JSON.stringify(Z)); } catch (e) {} } return Z[k] || 0; }
+  var schon = 0, Z = {}; try { Z = JSON.parse(localStorage.getItem("sternenhagel-token-" + SH_STAND)) || {}; } catch (e) {}
+  function stage(k, n) { if (n > (Z[k] || 0)) { Z[k] = n; try { localStorage.setItem("sternenhagel-token-" + SH_STAND, JSON.stringify(Z)); } catch (e) {} } return Z[k] || 0; }
   return { BASE: "", frage: BL.frage, lg: false, lk: false, frei: HANGAR.html() + BL.html,
     locked: ja(false), playLeft: ja(Infinity), freeAt: ja(""), addPlay: nix, access: ja("today"), rent: ja(false), dust: ja(0), begin: function () { schon = 0; return true; }, toast: nix, worn: function () { return { s: HANGAR.schiff() }; }, stage: stage,
     game: ja({ id: "sternenhagel", rent: 0, nohs: true }), state: function () { return { hs: { sternenhagel: BL.best() }, hp: -1 }; },
@@ -57,13 +58,13 @@ window.ARC = (function () {
 <script src="/academy/arcade/sternenhagel/runden.js?v=3"></script>
 <script src="/academy/arcade/sternenhagel/quer.js?v=5"></script>
 <script src="/academy/arcade/sternenhagel/bonus.js?v=1"></script>
-<script src="/academy/arcade/sternenhagel/comic.js?v=6"></script>
-<script src="/academy/arcade/sternenhagel/film.js?v=4"></script>
+<script src="/academy/arcade/sternenhagel/comic.js?v=7"></script>
+<script src="/academy/arcade/sternenhagel/film.js?v=5"></script>
 <script src="/academy/arcade/sternenhagel/outro.js?v=3"></script>
 <script src="/academy/arcade/sternenhagel/kapseln.js?v=2"></script>
 <script src="/academy/arcade/sternenhagel/spuren.js?v=5"></script>
 <script src="/academy/arcade/sternenhagel/klang.js?v=12"></script>
-<script src="/academy/arcade/sternenhagel/titel.js?v=6"></script>
+<script src="/academy/arcade/sternenhagel/titel.js?v=7"></script>
 <script src="/academy/arcade/sternenhagel/game.js?v=30"></script>
 <script>BL.start();</script>
 </body>
