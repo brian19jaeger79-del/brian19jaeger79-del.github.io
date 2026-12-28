@@ -1,8 +1,8 @@
 <!DOCTYPE html>
 <html lang="de">
 <head>
-<!-- Sternenhagel zum freien Teilen: dasselbe Spiel wie in der Academy (academy/arcade/sternenhagel), aber ohne Anmeldung, Lumina, Zeitlimit, Bestenliste
-     und ohne Wege in Lerngalaxie oder Academy. ARC ersetzt hier academy/arcade/core.js; der Rekord bleibt nur auf dem Gerät.
+<!-- Sternenhagel zum freien Teilen: dasselbe Spiel wie in der Academy (academy/arcade/sternenhagel), aber ohne Anmeldung, Lumina, Zeitlimit
+     und ohne Wege in Lerngalaxie oder Academy. ARC ersetzt hier academy/arcade/core.js. Eigene Bestenliste mit Spitznamen: bestenliste.js.
      Neue Versionsnummern (?v=) bitte aus academy/arcade/sternenhagel/index.html übernehmen. -->
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
@@ -22,16 +22,21 @@
 <link rel="preload" href="/academy/design/fonts/PressStart2P.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/academy/arcade/arcade.css?v=5">
 <link rel="stylesheet" href="/academy/arcade/pixel.css?v=1">
-<style>.crt{opacity:.55}.hud *,.over,.over *{touch-action:pan-x pan-y}</style>
+<style>.crt{opacity:.55}.hud *,.over,.over *{touch-action:pan-x pan-y}
+.lnk{background:none;border:0;cursor:pointer;font:inherit;font-weight:700;text-decoration:underline;display:block;margin:10px auto 0;padding:8px}
+.bl{z-index:60}.bl input{font:inherit;font-size:20px;width:100%;box-sizing:border-box;padding:12px 14px;background:#07071a;color:#fff1e8;border:3px solid #29adff;border-radius:0;text-align:center}.bl input:focus{outline:3px solid #ffec27}
+.bl-f{min-height:1.5em;color:#ffec27!important;font-weight:700}.bl-t{display:flex;gap:8px;margin-bottom:12px}.bl-t button{flex:1;font:inherit;font-weight:700;padding:10px 6px;background:#1f2160;color:#d5d9f2;border:3px solid #1f2160;cursor:pointer}.bl-t button[aria-pressed=true]{border-color:#ffec27;color:#ffec27}
+.bl ol{list-style:none;margin:0 0 14px;padding:0;max-height:46vh;overflow:auto;touch-action:pan-y}.bl li{display:flex;gap:10px;align-items:center;padding:8px 10px;background:#1f2160;margin-bottom:4px;color:#fff1e8;text-align:left}.bl li b{min-width:34px}.bl li span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.bl li em{font-style:normal;font-weight:700;color:#7dffb0}.bl li.ich{outline:2px solid #ffec27}.bl li button{background:#99003a;color:#fff;border:0;padding:6px 10px;cursor:pointer}</style>
 </head>
 <body>
+<script src="/sternenhagel/bestenliste.js?v=1"></script>
 <script>
 window.ARC = (function () {
-  var K = "sternenhagel-frei-rekord", nix = function () {}, best = function () { try { return +localStorage.getItem(K) || 0; } catch (e) { return 0; } }, ja = function (v) { return function () { return v; }; };
-  return { BASE: "", lg: false, lk: false, frei: "<p><small>Musik nach „Amiga Intro“ von ragnar1105</small></p>",
+  var nix = function () {}, ja = function (v) { return function () { return v; }; };
+  return { BASE: "", lg: false, lk: false, frei: BL.html,
     locked: ja(false), playLeft: ja(Infinity), freeAt: ja(""), addPlay: nix, access: ja("today"), rent: ja(false), dust: ja(0), begin: ja(true), toast: nix, worn: ja({}), stage: ja(0),
-    game: ja({ id: "sternenhagel", rent: 0, nohs: true }), state: function () { return { hs: { sternenhagel: best() }, hp: -1 }; },
-    finish: function (id, n) { var b = best(), r = n > b; if (r) try { localStorage.setItem(K, n); } catch (e) {} return { best: Math.max(b, n), record: r }; },
+    game: ja({ id: "sternenhagel", rent: 0, nohs: true }), state: function () { return { hs: { sternenhagel: BL.best() }, hp: -1 }; },
+    finish: function (id, n) { return BL.ende(n, BL.sektor()); },
     hsOn: ja(false), hsAsk: ja(false), hsName: ja(""), hsSend: function () { return Promise.resolve(null); }, pull: function () { return Promise.resolve(); }, checkLock: function () { return Promise.resolve(false); } };
 })();
 </script>
@@ -47,5 +52,6 @@ window.ARC = (function () {
 <script src="/academy/arcade/sternenhagel/spuren.js?v=1"></script>
 <script src="/academy/arcade/sternenhagel/klang.js?v=6"></script>
 <script src="/academy/arcade/sternenhagel/game.js?v=21"></script>
+<script>BL.start();</script>
 </body>
 </html>
