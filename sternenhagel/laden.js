@@ -12,7 +12,7 @@ window.HANGAR = (function () {
   H.schiff = function () { var o = st(); return hat(o, o.a) ? o.a : ""; };
   H.plus = function (n) { var o = st(); o.g += Math.max(0, Math.floor(n)); put(o); };
   H.html = function () { return '<button type="button" class="lnk ha-auf">🚀 Hangar: Schiffe tauschen</button>'; };
-  function zu() { box.hidden = true; lauf++; var g = D.querySelector("#bx .go"); if (g) g.focus({ preventScroll: true }); }
+  function zu() { box.hidden = true; lauf++; var g = D.querySelector("#bx .go"); if (window.TITEL && TITEL.an) TITEL.fokus(); else if (g) g.focus({ preventScroll: true }); }
   function auf() { if (!box) { box = D.createElement("div"); box.className = "over bl ha"; box.innerHTML = '<div class="box" role="dialog" aria-modal="true"></div>'; D.body.appendChild(box); } box.hidden = false; box.scrollTop = 0; malen(); }
   function malen(meld) { var o = st(), b = box.firstChild, mein = ++lauf, roll = b.querySelector(".ha-l"), top = roll ? roll.scrollTop : 0;
     b.innerHTML = '<h1>🚀 Hangar</h1><p>Dein Guthaben: <b>' + num(o.g) + ' Punkte</b><br><small>Jede Runde bringt dir ihre Punkte aufs Konto. Alle Schiffe fliegen gleich gut.</small></p><p class="bl-f" role="status">' + (meld || "") + '</p><div class="ha-l">' + L.map(function (s) { var h = hat(o, s[0]), an = H.schiff() === s[0]; return '<div class="ha-k' + (an ? " an" : "") + '"><canvas width="72" height="56" data-k="' + s[0] + '" aria-hidden="true"></canvas><b>' + s[1] + "</b>" + (an ? "<span>✓ Dein Schiff</span>" : '<button type="button" data-s="' + s[0] + '"' + (h || o.g >= s[2] ? "" : " disabled") + ">" + (h ? "Auswählen" : num(s[2])) + "</button>") + "</div>"; }).join("") + '</div><button class="go" type="button">Zurück</button>';

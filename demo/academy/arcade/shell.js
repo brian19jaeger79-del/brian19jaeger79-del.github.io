@@ -8,6 +8,8 @@
    pauseBox(P) = eigenes Pausenfenster (Sternenhof): P.show(html), P.go() spielt weiter, P.home und P.warp für den Rückweg, P.minutes().
    probe() = true: Testlauf, zählt nicht für Rekord und Bestenliste.
    smooth: true = kleine Schwankungen zwischen den Bildern ausgleichen, ohne die Auflösung zu ändern.
+   startMenu(S) = eigener Startbildschirm statt des ersten Fensters (Sternenhagel, titel.js), titelZu() schließt ihn, sobald ein anderes Fenster oder das Spiel kommt; verdeckt() = true: Spielbild gerade nicht malen;
+   pauseInfo() = zusätzlicher HTML-Text im Pausenfenster. Lautstärke der Geräusche: localStorage „arc-laut“ { m Musik, s Geräusche }, 0 bis 1.
    Rückgabe: { over(), pop(t), fx(name), get playing } – Zeichenfläche ist immer 600 Einheiten hoch (hochkant: 600 breit). */
 window.ArcadeGame = function (G) {
   "use strict";
@@ -22,6 +24,7 @@ window.ArcadeGame = function (G) {
   function watch(dt) { if (mode !== "play" || Date.now() - startedAt < 1500) return; slow = avg > .0205 ? slow + dt : 0; if (slow > 2 && qual > .66) { slow = 0; qual *= .81; try { sessionStorage.setItem("arc-qual", qual); } catch (e) {} size(); } }
 
   /* ---------- Ton ---------- */
+  var vol = (function () { try { var v = JSON.parse(localStorage.getItem("arc-laut")); return v && v.s >= 0 ? v.s : 1; } catch (e) { return 1; } })();
   var ac = null, bus, fb, on = (function () { try { return localStorage.getItem("lw-sfx") !== "0"; } catch (e) { return true; } })(), nextT = 0, ni = 0;
   /* iPhone und iPad: Der Stummschalter schaltet sonst jeden Spielton stumm. „playback“ meldet den Ton als Medienton an (ab iOS 16.4 bzw. 17);
      ältere Geräte brauchen dafür eine lautlos laufende Tonspur. Mit ausgeschaltetem Ton wird beides wieder freigegeben. */
@@ -29,7 +32,7 @@ window.ArcadeGame = function (G) {
   function medien() { try { if (navigator.audioSession) { navigator.audioSession.type = on ? "playback" : "ambient"; return; } if (!IOS) return;
       if (!leise) { var n = 8000, b = new Uint8Array(44 + n), v = new DataView(b.buffer), t = function (o, q) { for (var i = 0; i < q.length; i++) b[o + i] = q.charCodeAt(i); }; t(0, "RIFF"); v.setUint32(4, 36 + n, true); t(8, "WAVEfmt "); v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 1, true); v.setUint32(24, 8000, true); v.setUint32(28, 8000, true); v.setUint16(32, 1, true); v.setUint16(34, 8, true); t(36, "data"); v.setUint32(40, n, true); b.fill(128, 44); leise = new Audio(URL.createObjectURL(new Blob([b], { type: "audio/wav" }))); leise.loop = true; leise.setAttribute("playsinline", ""); }
       if (on && !D.hidden) { var w = leise.play(); if (w && w.catch) w.catch(function () {}); } else leise.pause(); } catch (e) {} }
-  function audio() { medien(); try { if (!ac) { ac = new (window.AudioContext || window.webkitAudioContext)(); bus = ac.createGain(); bus.connect(ac.destination); fb = ac.createGain(); fb.gain.value = G.laut || 1; /* nur Geräusche, nicht die Musik */ fb.connect(bus); } bus.gain.value = on ? 1 : 0; if (ac.state !== "running" && ac.state !== "closed") { var w = ac.resume(); if (w && w.catch) w.catch(function () {}); } } catch (e) {} }
+  function audio() { medien(); try { if (!ac) { ac = new (window.AudioContext || window.webkitAudioContext)(); bus = ac.createGain(); bus.connect(ac.destination); fb = ac.createGain(); fb.gain.value = (G.laut || 1) * vol; /* nur Geräusche, nicht die Musik */ fb.connect(bus); } bus.gain.value = on ? 1 : 0; if (ac.state !== "running" && ac.state !== "closed") { var w = ac.resume(); if (w && w.catch) w.catch(function () {}); } } catch (e) {} }
   /* iOS hält den Ton nach Anrufen, App-Wechsel oder Sperrbildschirm an: beim nächsten Tippen geht er weiter */
   ["touchend", "pointerup", "keydown"].forEach(function (n) { addEventListener(n, function () { if (ac && on && !D.hidden && (ac.state !== "running" || leise && leise.paused)) audio(); }, true); });
   D.addEventListener("visibilitychange", function () { if (D.hidden && leise) leise.pause(); });
@@ -44,7 +47,7 @@ window.ArcadeGame = function (G) {
   function music() { if (!ac || mode !== "play") return; var st = 60 / G.tempo / 2; if (nextT < ac.currentTime) nextT = ac.currentTime + .05;
     while (nextT < ac.currentTime + .25) { if (G.beat) { G.beat(ni, nextT, st, tone, noise, ac, bus); nextT += st; ni++; continue; } var n = G.song[ni % G.song.length]; if (n) tone(n, nextT, st * 1.9, .028, "triangle"); if (ni % 8 === 0) tone((G.bass || [131])[(ni / 8 | 0) % (G.bass || [131]).length], nextT, st * 6, .05); nextT += st; ni++; } }
   function sndLabel() { $("snd").textContent = on ? "🔊" : "🔇"; $("snd").setAttribute("aria-label", on ? "Ton ausschalten" : "Ton einschalten"); }
-  $("snd").onclick = function () { on = !on; try { localStorage.setItem("lw-sfx", on ? "1" : "0"); } catch (e) {} audio(); sndLabel(); this.blur(); }; sndLabel();
+  $("snd").onclick = function () { on = !on; try { localStorage.setItem("lw-sfx", on ? "1" : "0"); } catch (e) {} audio(); sndLabel(); $("snd").blur(); }; sndLabel();
 
   /* ---------- Steuerung ----------
      Vor jedem Spiel erscheint nach „Los geht’s“ die Seite „So steuerst du“, die man bewusst wegklicken muss (auch in der Pause nachzulesen).
@@ -66,9 +69,15 @@ window.ArcadeGame = function (G) {
   function brief() { if (A.playLeft() <= 0) return spent(); show("<h1>So steuerst du</h1>" + steuer() + (G.startInfo ? G.startInfo() : "") + '<button class="go" type="button" id="go">Verstanden, los!</button>' + back); $("ov").scrollTop = 0; var ab = Date.now() + 700; $("go").onclick = function () { if (Date.now() > ab) start(); }; }
 
   /* ---------- Fenster ---------- */
-  function show(h) { $("bx").innerHTML = h; $("ov").hidden = false; var b = $("bx").querySelector(".go"); if (b) b.focus({ preventScroll: true }); }
+  function show(h) { if (G.titelZu) G.titelZu(); $("bx").innerHTML = h; $("ov").hidden = false; var b = $("bx").querySelector(".go"); if (b) b.focus({ preventScroll: true }); }
   /* ARC.frei = frei teilbare Einzelseite eines Spiels: ohne Rückwege in die Lerngalaxie; der Text in ARC.frei steht statt des Rücklinks im Fenster */
   var back = A.frei ? A.frei : '<a class="lnk" href="' + HOME + '" data-warp-title="' + WT + '" data-warp-ico="' + WI + '">Zurück zu den Spielen</a>';
+  if (G.startMenu) back = '<button type="button" class="lnk ti-auf">Zum Startbildschirm</button>' + back;
+  /* Zugriff für den eigenen Startbildschirm */
+  var SM = { brief: function () { brief(); }, start: function () { start(); }, menu: function () { menu(); }, pause: function () { return mode === "pause"; }, steuer: steuer, how: G.how, home: HOME, warp: 'data-warp-title="' + WT + '" data-warp-ico="' + WI + '"', frei: !!A.frei, lg: !!A.lg,
+    ton: function () { audio(); return [ac, bus]; }, laeuft: function () { return !!ac && ac.state === "running" && on; }, fx: fx, klick: function () { audio(); fx("click"); }, an: function () { return on; }, stumm: function () { $("snd").onclick(); }, laut: function (v) { vol = v; if (fb) fb.gain.value = (G.laut || 1) * v; },
+    schiff: function () { return A.worn().s || ""; }, frage: A.frage || function (f) { f(); }, get liste() { return A.hsOn() && !A.game(G.id).nohs ? A.BASE + (A.lg ? "/academy/arcade/bestenliste/?lg#" + G.id : "/academy/#bestenliste") : ""; },
+    info: function () { var b = A.state().hs[G.id], ac = A.access(G.id); return (b ? "<p>" + (G.recName || "Dein Rekord") + ": <b>" + b.toLocaleString("de-DE") + "</b></p>" : "") + (ac === "test" ? "<p>🎁 <b>Heute gratis zum Testen.</b> Ab morgen kostet ein Spieltag " + A.game(G.id).rent + " ✨.</p>" : "") + (A.lk && !A.game(G.id).nohs && A.state().hp === 1 ? "<p>Du spielst als <b>" + A.hsName() + "</b>.</p>" : "") + minutes(); } };
   function closed() { mode = "closed"; show("<h1>Die Spiele machen Pause</h1><p>Deine Lehrkraft hat sie gerade gesperrt. Dein Stand ist gespeichert.</p><a class=\"go\" href=\"" + HOME + '" data-warp-title="Lerngalaxie Academy">Zur Academy</a>'); }
   /* Spielzeit pro Tag: zählt nur, während wirklich gespielt wird */
   function rest() { var f = A.freeAt(); return (f ? "Ab " + f + " Uhr kannst du ohne Zeitlimit weiterspielen." : "Morgen kannst du weiterspielen.") + " Lernen geht immer, und Lumina sammelst du auch jetzt noch."; }
@@ -84,10 +93,11 @@ window.ArcadeGame = function (G) {
     if (A.playLeft() <= 0) return spent();
     var ac = A.access(G.id), rt = A.game(G.id).rent, du = A.dust();
     if (ac === "rent") { show("<h1>" + G.title + "</h1><p>Deinen Gratis-Tag hattest du schon. Für <b>" + rt + " Lumina</b> leihst du dir das Spiel für den ganzen heutigen Tag.</p><p>Du hast gerade <b>" + du + " ✨</b></p>" + (du >= rt ? '<button class="go" type="button" id="go">Für heute leihen · ' + rt + " ✨</button>" : "<p><b>Dir fehlen noch " + (rt - du) + " ✨.</b> Eine kleine Übung reicht dafür meistens schon.</p><a class=\"go\" href=\"" + A.BASE + '/academy/#grammatik" data-warp-title="Lerngalaxie Academy">Zu den Übungen</a>') + back);
-      if ($("go")) $("go").onclick = function () { if (A.rent(G.id)) brief(); else menu(); }; return; }
+      if ($("go")) $("go").onclick = function () { if (A.rent(G.id) && !G.startMenu) brief(); else menu(); }; return; }
+    if (G.startMenu) { $("ov").hidden = true; return G.startMenu(SM); }
     var b = A.state().hs[G.id]; show("<h1>" + G.title + "</h1><p>" + G.how + "</p>" + (b ? "<p><b>" + (G.recName || "Dein Rekord") + ": " + b + "</b></p>" : "") + (ac === "test" ? "<p>🎁 <b>Heute gratis zum Testen.</b> Ab morgen kostet ein Spieltag " + rt + " ✨.</p>" : "") + (A.lk && !A.game(G.id).nohs && A.state().hp === 1 ? "<p>Du spielst als <b>" + A.hsName() + "</b> und stehst mit deinen Punkten in der Bestenliste.</p>" : "") + minutes() + '<button class="go" type="button" id="go">Los geht’s</button>' + back); $("go").onclick = brief; }
-  function start() { if (A.playLeft() <= 0) return spent(); if (!A.begin(G.id)) return menu(); audio(); score = 0; ni = 0; G.reset(W, H); $("ov").hidden = true; mode = "play"; startedAt = Date.now(); if (D.activeElement) D.activeElement.blur(); }
-  function pause() { if (mode !== "play") return; mode = "pause"; keep(); G.up && G.up(); if (G.pauseBox) return G.pauseBox({ show: show, home: HOME, warp: 'data-warp-title="' + WT + '" data-warp-ico="' + WI + '"', minutes: minutes, go: function () { audio(); $("ov").hidden = true; mode = "play"; } }); show('<h1>Pause</h1><p>Durchatmen. Es geht genau hier weiter.</p>' + (STEU[G.id] ? '<details class="stp"><summary>Steuerung ansehen</summary>' + steuer() + "</details>" : "") + '<button class="go" type="button" id="go">Weiter</button>' + back); $("go").onclick = function () { audio(); $("ov").hidden = true; mode = "play"; }; }
+  function start() { if (A.playLeft() <= 0) return spent(); if (!A.begin(G.id)) return menu(); audio(); score = 0; ni = 0; if (G.titelZu) G.titelZu(); G.reset(W, H); $("ov").hidden = true; mode = "play"; startedAt = Date.now(); if (D.activeElement) D.activeElement.blur(); }
+  function pause() { if (mode !== "play") return; mode = "pause"; keep(); G.up && G.up(); if (G.pauseBox) return G.pauseBox({ show: show, home: HOME, warp: 'data-warp-title="' + WT + '" data-warp-ico="' + WI + '"', minutes: minutes, go: function () { audio(); $("ov").hidden = true; mode = "play"; } }); show('<h1>Pause</h1><p>Durchatmen. Es geht genau hier weiter.</p>' + (STEU[G.id] ? '<details class="stp"><summary>Steuerung ansehen</summary>' + steuer() + "</details>" : "") + '<button class="go" type="button" id="go">Weiter</button>' + (G.pauseInfo ? G.pauseInfo() : "") + back); $("go").onclick = function () { audio(); $("ov").hidden = true; mode = "play"; }; }
   $("ps").onclick = pause;
   function over() { if (mode !== "play") return; mode = "end"; fx("over"); score = Math.floor(score);
     keep();
@@ -116,7 +126,7 @@ window.ArcadeGame = function (G) {
   function paint() { x.setTransform(k, 0, 0, k, 0, 0); G.draw(x, W, H, mode);
     x.textAlign = "center"; x.font = "700 24px Space,sans-serif"; pops.forEach(function (p) { x.globalAlpha = Math.min(1, p.t * 2); x.fillStyle = p.c || "#b55824"; x.fillText(p.s, p.x, p.y); }); x.globalAlpha = 1;
     var s = Math.floor(score); if (s !== shown) $("sc").textContent = shown = s; }
-  function loop(t) { var dt = Math.min(.05, (t - last) / 1000 || 0); last = t; clock(dt); if (G.fit) { avg += (dt - avg) * .08; watch(dt); if (Math.abs(dt - avg) < .006) dt = avg; } if (G.smooth) { avg += (dt - avg) * .08; if (Math.abs(dt - avg) < .006) dt = avg; } for (var n = Math.ceil(dt / .017) || 1, i = 0; i < n; i++) tick(dt / n); music(); paint(); requestAnimationFrame(loop); }
+  function loop(t) { var dt = Math.min(.05, (t - last) / 1000 || 0); last = t; clock(dt); if (G.fit) { avg += (dt - avg) * .08; watch(dt); if (Math.abs(dt - avg) < .006) dt = avg; } if (G.smooth) { avg += (dt - avg) * .08; if (Math.abs(dt - avg) < .006) dt = avg; } for (var n = Math.ceil(dt / .017) || 1, i = 0; i < n; i++) tick(dt / n); music(); if (!(G.verdeckt && G.verdeckt())) paint(); requestAnimationFrame(loop); }
   G.reset(W, H); menu(); requestAnimationFrame(loop);
   setTimeout(function () { A.pull().catch(function () {}); }, 400);
   var guard = function () { A.checkLock().then(function (z) { if (z && mode !== "closed") closed(); }); }; guard(); setInterval(function () { if (!D.hidden) guard(); }, 45000);

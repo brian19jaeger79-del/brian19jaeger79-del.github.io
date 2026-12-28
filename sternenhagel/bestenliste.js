@@ -31,11 +31,11 @@ window.BL = (function () {
   /* Die Zeile steht in jedem Fenster des Spiels (ARC.frei); gefüllt wird sie erst am Rundenende */
   var text = ""; function platz(t) { text = t; malen(); }
   function malen() { var e = D.getElementById("bl-platz"); if (e && e._t !== text) { e._t = text; e.innerHTML = text; } }
-  B.html = '<p id="bl-platz" role="status" style="min-height:1em"></p><button type="button" class="lnk bl-auf">🏆 Bestenliste</button><p><small>Musik nach „Amiga Intro“ von ragnar1105</small></p>';
+  B.html = '<p id="bl-platz" role="status" style="min-height:1em"></p><button type="button" class="lnk bl-auf">🏆 Bestenliste</button>';
 
   /* ---------- Fenster ---------- */
   function auf(h) { if (!box) { box = D.createElement("div"); box.className = "over bl"; box.innerHTML = '<div class="box" role="dialog" aria-modal="true"></div>'; D.body.appendChild(box); } box.hidden = false; box.firstChild.innerHTML = h; box.scrollTop = 0; return box.firstChild; }
-  function zu() { if (box) box.hidden = true; var g = D.querySelector("#bx .go"); if (g) g.focus({ preventScroll: true }); }
+  function zu() { if (box) box.hidden = true; var g = D.querySelector("#bx .go"); if (window.TITEL && TITEL.an) TITEL.fokus(); else if (g) g.focus({ preventScroll: true }); }
   function name(danach) { var o = me(), b = auf("<h1>" + (o.n ? "Name ändern" : "Wie heißt du?") + '</h1><p>Dieser Name steht in der Bestenliste, für alle sichtbar. Nimm am besten einen Spitznamen.</p><form><input id="bl-n" maxlength="14" autocomplete="off" autocapitalize="words" spellcheck="false" aria-label="Dein Name" value="' + esc(o.n || "") + '"><p class="bl-f" role="alert"></p><button class="go" type="submit">Speichern</button></form><button type="button" class="lnk bl-ohne">' + (o.n ? "Zurück" : "Ohne Bestenliste spielen") + "</button>"), i = b.querySelector("input"), f = b.querySelector(".bl-f"), k = b.querySelector(".go"); i.focus(); if (o.n) i.select();
     b.querySelector(".bl-ohne").onclick = function () { if (!o.n) { o = me(); o.x = 1; put(o); } danach ? danach() : zu(); };
     b.querySelector("form").onsubmit = function (e) { e.preventDefault(); var n = sauber(i.value); if (n.length < 2) return f.textContent = "Bitte mindestens zwei Zeichen."; if (pfui(n)) return f.textContent = "Bitte nimm einen anderen Namen."; k.disabled = true; f.textContent = "Einen Moment …";
@@ -49,8 +49,10 @@ window.BL = (function () {
     L.onclick = function (e) { var id = e.target.dataset.x, r = id && rows.filter(function (q) { return q.id === id; })[0]; if (!r || !confirm("„" + r.n + "“ wirklich aus der Bestenliste löschen?")) return; pin = pin || prompt("Lehrkraft-Passwort:") || ""; if (!pin) return; post({ action: "delete", teamId: id, pin: pin }).then(function () { return laden(true); }).then(zeig).catch(function (e) { alert(e.message === "pin" ? "Das Passwort stimmt nicht." : "Keine Verbindung."); if (e.message === "pin") pin = ""; }); };
     zeig(); laden(true).then(zeig).catch(function () { L.innerHTML = "<p>Die Bestenliste lädt gerade nicht. Versuch es gleich noch einmal.</p>"; }); }
   D.addEventListener("click", function (e) { if (e.target.closest && e.target.closest(".bl-auf")) tafel(); });
-  /* Nach dem Aufbau des Spiels: erst der Name, beim nächsten Besuch gleich das Spiel */
-  B.start = function () { new MutationObserver(function () { var h = D.querySelector("#bx .big"); if (!h) text = ""; malen(); }).observe(D.getElementById("bx"), { childList: true }); var o = me(); if (ADMIN) tafel(); else if (!o.n && !o.x) name(); else if (o.o) senden().catch(function () {}); };
+  /* Vor der ersten Runde (Knopf Start) wird einmal nach dem Namen gefragt, danach geht es mit f weiter */
+  B.frage = function (f) { var o = me(); if (o.n || o.x) return f(); name(function () { zu(); f(); }); };
+  /* Nach dem Aufbau des Spiels */
+  B.start = function () { new MutationObserver(function () { var h = D.querySelector("#bx .big"); if (!h) text = ""; malen(); }).observe(D.getElementById("bx"), { childList: true }); var o = me(); if (ADMIN) tafel(); else if (o.n && o.o) senden().catch(function () {}); };
   B.sektor = function () { try { return window.__game.s.sector + 1; } catch (e) { return 0; } };
   return B;
 })();

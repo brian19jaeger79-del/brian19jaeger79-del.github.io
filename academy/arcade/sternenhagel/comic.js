@@ -1,6 +1,6 @@
 /* Sternenhagel – die Geschichte als Comic-Heft: „Rocco Stahl und die gestohlene Prinzessin“ (eigene Figuren, alles hier gezeichnet, keine Bilddateien).
-   Seiten erscheinen beim ersten Mal von selbst (Anfang vor der ersten Runde, danach je eine nach einer geschafften Welt) und lassen sich überspringen. Schon gesehene Seiten
-   stehen im Startfenster unter „Comic lesen“. COMIC.zeig([Seiten], danach) öffnet, COMIC.einmal(id, danach) nur beim ersten Mal. Stand: localStorage „sternenhagel-comic“ = [gesehene Seiten].
+   Seiten erscheinen beim ersten Mal von selbst (der Anfang vor der Titelsequenz (titel.js), danach je eine nach einer geschafften Welt) und lassen sich überspringen. Schon gesehene Seiten
+   stehen im Startmenü unter „Comic“. COMIC.zeig([Seiten], danach) öffnet, COMIC.einmal(id, danach) nur beim ersten Mal. Stand: localStorage „sternenhagel-comic“ = [gesehene Seiten].
    Neue Seite: in SEITEN eintragen; ein Bild ist 400 x 300 groß und besteht aus Hintergrund, Figuren, Sprechblasen (bl), Textkästen (kas) und Lautschrift (laut).
    Schrift: Comic Relief Bold (SIL Open Font License 1.1, github.com/loudifier/Comic-Relief, Lizenztext in comic-LICENSE.txt), auf deutsche Zeichen gekürzt. */
 window.COMIC = (function () {
@@ -135,19 +135,19 @@ window.COMIC = (function () {
   var lauf = null;
   function form(n) { var W = innerWidth - 40, H = innerHeight - 100, best = null; for (var m = n; m > 0; m--) { [[1, m], [m, 1]].concat(m === 4 ? [[2, 2]] : []).forEach(function (f) { var b = Math.min((W - (f[0] - 1) * 8) / f[0], ((H - (f[1] - 1) * 8) / f[1]) * 4 / 3, 640); if (!best || best.m === m && b > best.b) best = best && best.m !== m ? best : { m: m, b: b, s: f[0] }; }); if (best && best.b >= 268) return best; if (m > 1) best = null; } return best; }
   /* Bilder aller Seiten nacheinander; passt eine Seite nicht lesbar auf den Schirm, wird sie auf mehrere Ansichten verteilt */
-  C.zeig = function (ids, danach) { bau(); var A = []; ids.forEach(function (id) { merk(id); A.push(SEITEN[id].s()); }); lauf = { A: A, i: 0, j: 0, n: danach, zeit: 0 }; box.hidden = false; seite(); };
+  C.zeig = function (ids, danach, ende) { bau(); var A = []; ids.forEach(function (id) { merk(id); A.push(SEITEN[id].s()); }); lauf = { A: A, i: 0, j: 0, n: danach, e: ende || "Los!", zeit: 0 }; box.hidden = false; seite(); };
   function seite() { var L = lauf, p = L.A[L.i], r = p.slice(L.j), f = form(p.length), v = r.slice(0, f.m), mehr = L.j + f.m < p.length || L.i < L.A.length - 1; L.k = v.length; L.offen = 0; clearTimeout(L.zeit); 
-    box.innerHTML = '<div class="cm-s" style="grid-template-columns:repeat(' + Math.min(f.s, v.length) + "," + Math.floor(f.b) + 'px)">' + v.map(bild).join("") + '</div><div class="cm-l"><button type="button" class="cm-w">Überspringen</button><button type="button" class="cm-v">' + (mehr ? "Weiter" : "Los!") + "</button></div>";
+    box.innerHTML = '<div class="cm-s" style="grid-template-columns:repeat(' + Math.min(f.s, v.length) + "," + Math.floor(f.b) + 'px)">' + v.map(bild).join("") + '</div><div class="cm-l"><button type="button" class="cm-w">Überspringen</button><button type="button" class="cm-v">' + (mehr ? "Weiter" : L.e) + "</button></div>";
     box.querySelectorAll(".cm-s svg").forEach(function (s) { s.style.height = Math.floor(f.b * .75) + "px"; }); auf(); box.querySelector(".cm-v").focus({ preventScroll: true }); }
   function auf() { var L = lauf; if (!L) return; var S = box.querySelectorAll(".cm-s svg"); if (L.offen < S.length) { requestAnimationFrame(function () { requestAnimationFrame(function () { if (S[L.offen]) S[L.offen].classList.add("an"); L.offen++; if (L.offen < S.length) L.zeit = setTimeout(auf, 1500); }); }); } }
   function weiter() { var L = lauf; if (!L) return; var S = box.querySelectorAll(".cm-s svg"); if (L.offen < S.length) { clearTimeout(L.zeit); S.forEach(function (s) { s.classList.add("an"); }); L.offen = S.length; return; } L.j += L.k; if (L.j >= L.A[L.i].length) { L.j = 0; L.i++; } if (L.i >= L.A.length) return zu(); seite(); }
   function zu() { var L = lauf; if (!L) return; clearTimeout(L.zeit); lauf = null; box.hidden = true; box.innerHTML = ""; if (L.n) L.n(); }
   addEventListener("resize", function () { if (lauf) seite(); });
-  D.addEventListener("click", function (e) { var t = e.target; if (lauf && box.contains(t)) { e.stopPropagation(); return t.closest(".cm-w") ? zu() : weiter(); } if (t.closest && t.closest(".cm-auf")) C.zeig(C.gesehen(), function () { var g = D.querySelector("#bx .go"); if (g) g.focus({ preventScroll: true }); }); });
+  D.addEventListener("click", function (e) { var t = e.target; if (lauf && box.contains(t)) { e.stopPropagation(); return t.closest(".cm-w") ? zu() : weiter(); } if (t.closest && t.closest(".cm-auf")) C.zeig(C.gesehen(), function () { var g = D.querySelector("#bx .go"); if (window.TITEL && TITEL.an) TITEL.fokus(); else if (g) g.focus({ preventScroll: true }); }, "Zurück"); });
   addEventListener("keydown", function (e) { if (!lauf) return; e.stopImmediatePropagation(); if (e.key === "Escape") { e.preventDefault(); zu(); } else if (/^(Enter| |ArrowRight|ArrowDown)$/.test(e.key) && !e.repeat) { e.preventDefault(); weiter(); } }, true);
   addEventListener("keyup", function (e) { if (lauf) e.stopImmediatePropagation(); }, true);
   C.gesehen = function () { var a = st(); return FOLGE.filter(function (k) { return a.indexOf(k) >= 0; }); };
-  C.neu = function (id) { return !!SEITEN[id] && st().indexOf(id) < 0; };
+  C.merk = merk; C.neu = function (id) { return !!SEITEN[id] && st().indexOf(id) < 0; };
   C.html = function () { return C.gesehen().length ? '<button type="button" class="lnk cm-auf">📖 Comic lesen (' + C.gesehen().length + " von " + FOLGE.length + " Seiten)</button>" : ""; };
   Object.defineProperty(C, "offen", { get: function () { return !!lauf; } });
   C.alle = FOLGE; C.bilder = function (id) { return SEITEN[id].s().map(bild); };

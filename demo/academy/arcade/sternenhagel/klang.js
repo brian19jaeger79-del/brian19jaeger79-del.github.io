@@ -10,13 +10,14 @@ window.MUS = (function () {
   var TAKT = 240 / 105, LAENGE = [73, 65.5];
   /* Abschnitte [Datei, von Takt, bis Takt]: erst a, danach w im Kreis; q = auf wie viele Schläge genau gesprungen wird */
   var ART = {
+    titel: { q: 4, a: [[0, 8, 24]], w: [[0, 32, 48], [0, 8, 24]] }, /* Startbildschirm, solange MUS.titel gesetzt ist */
     flug: { q: 4, a: [[0, 0, 72]], w: [[0, 8, 72]] }, nach: { q: 4, a: [[0, 8, 72]], w: [[0, 8, 72]] },
     kurs: { q: 4, a: [[1, 2, 18]], w: [[1, 2, 18]] }, flucht: { q: 1, a: [[1, 34, 36], [0, 56, 72]], w: [[0, 56, 72]] },
     boss: { q: 1, a: [[1, 0, 34]], w: [[1, 2, 34]] }, finale: { q: 4, a: [[1, 34, 52]], w: [[1, 36, 52]] }, schluss: { q: 8, a: [[1, 52, 60]], w: [[1, 52, 60]] },
     sieg: { q: 1, a: [[1, 60, 64], [0, 32, 72]], w: [[0, 8, 72]] } };
   /* Ablauf je Boss: jeder beginnt an einer anderen Stelle und ist anders gebaut */
   var BOSSE = [{ a: [[1, 0, 34]], w: [[1, 2, 34]] }, { a: [[1, 0, 2], [1, 18, 34]], w: [[1, 2, 18], [1, 18, 34]] }, { a: [[1, 0, 2], [1, 10, 34]], w: [[1, 2, 34]] }, { a: [[1, 0, 10], [1, 18, 34]], w: [[1, 2, 34]] }, { a: [[1, 34, 36], [0, 56, 72]], w: [[1, 18, 34], [0, 56, 72]] }, { a: [[1, 0, 2], [1, 18, 26]], w: [[1, 18, 34], [1, 2, 18]] }, { a: [[1, 0, 2], [1, 18, 34]], w: [[1, 2, 34]] }, { a: [[1, 34, 36], [1, 18, 34]], w: [[0, 56, 72], [1, 18, 34]] }];
-  var LAUT = .31, M = { quelle: null }, D = document, buf = [], vor = [0, 0], fehler = false, ac = null, bus = null, K = null, cur = null, art = "", list = [], rate = 1, treffer = 0, duck = 0, herz = 0, bomb = 0, zeit = 0, lage = null;
+  var LAUT = .31, M = { quelle: null, titel: false, laut: 1 /* Musiklautstärke aus den Einstellungen */ }, D = document, buf = [], vor = [0, 0], fehler = false, ac = null, bus = null, K = null, cur = null, art = "", list = [], rate = 1, treffer = 0, duck = 0, herz = 0, bomb = 0, zeit = 0, lage = null;
   function hol(u, i) { return fetch(u).then(function (r) { if (!r.ok) throw 0; return r.arrayBuffer(); }).then(function (d) { var O = window.OfflineAudioContext || window.webkitOfflineAudioContext, o = new O(1, 1, 32000); return new Promise(function (ok, no) { var p = o.decodeAudioData(d, ok, no); if (p && p.then) p.then(ok, no); }); })
     .then(function (b) { buf[i] = b; /* manche Browser lassen die Leerstelle am MP3-Anfang stehen */ vor[i] = b.duration - LAENGE[i] * TAKT > .03 ? .025 : 0; }); }
   M.laden = function (ort) { hol(ort + "flug.mp3?v=2", 0).then(function () { return hol(ort + "kampf.mp3?v=2", 1).catch(function () {}); }, function () { fehler = true; }); };
@@ -33,17 +34,17 @@ window.MUS = (function () {
   /* Welche Musik passt zur Lage? */
   function wahl(L) { if (L.sieg) return "sieg"; if (L.boss) return L.schluss && (art === "finale" || art === "schluss") ? cur.d === 1 && cur.pos >= 36 * TAKT || art === "schluss" ? "schluss" : "finale" : L.letzte ? "finale" : "boss"; if (L.flucht) return "flucht"; if (L.kurs) return "kurs"; return art === "flug" || art === "sieg" || art === "nach" ? art : art ? "nach" : "flug"; }
   function takt() { var m = PX.inst ? PX.inst.mode : "menu", L = M.quelle && M.quelle(), n = ac.currentTime; if (!buf[0] || !L) return; if (D.hidden) { zu(K.aus.gain, 0, .05); return; }
-    if (m === "closed" || m === "menu") { zu(K.aus.gain, 0, .3); if (cur && m === "closed") { halt(cur, n + .5); cur = null; } return; }
+    var TI = m === "menu" && M.titel; if (m === "closed" || m === "menu" && !TI) { zu(K.aus.gain, 0, .3); if (cur && m === "closed") { halt(cur, n + .5); cur = null; } return; }
     var spielt = m === "play", dt = Math.min(.2, n - zeit), w, A, q; zeit = n; lage = L; if (n <= 0 || ac.state !== "running") return;
     if (spielt) { if (L.hearts < herz) treffer = 1; if (L.bombs < bomb) duck = 1; herz = L.hearts; bomb = L.bombs; } treffer = Math.max(0, treffer - dt * 1.1); duck = Math.max(0, duck - dt * 1.4);
     /* Tempo: nur die Zeitlupe bremst */
     var R = spielt && L.slow > 0 ? .8 : 1; if (cur) { if (n > cur.t) { cur.pos += (n - cur.t) * rate; cur.t = n; } if (rate !== R) { rate += (R - rate) * .16; if (Math.abs(R - rate) < .002) rate = R; cur.s.playbackRate.setValueAtTime(rate, n); } } else rate = R;
-    if (!art || !cur) start("flug", n + .06);
-    else if (n >= cur.t - .001) { A = spielt ? wahl(L) : art; if (!da(A)) A = art;
+    if (!art || !cur) start(TI ? "titel" : "flug", n + .06);
+    else if (n >= cur.t - .001) { A = TI ? "titel" : spielt ? wahl(L) : art; if (!da(A)) A = art;
       if (A !== art) { q = TAKT / 4 * ART[A].q; w = (Math.ceil((cur.pos + .03) / q) * q - cur.pos) / rate; if (w < .13) start(A, n + w); }
       if (A === art && (w = (cur.bis - cur.pos) / rate) < .13 && cur.t <= n) { if (!list.length) list = ART[art].w.slice(); spiel(list.shift(), n + Math.max(.01, w)); } }
-    if (cur && K.ein !== K.tief) SPUR.plan(cur, L, TAKT, rate, n);
-    zu(K.tief.frequency, !spielt ? 520 : treffer > .35 ? 700 : L.slow > 0 ? 2400 : 16000, treffer > .9 ? .02 : .16); zu(K.aus.gain, LAUT * (!spielt ? .5 : 1 - duck * .6), duck > .9 ? .02 : .12); }
+    if (cur && !TI && K.ein !== K.tief) SPUR.plan(cur, L, TAKT, rate, n);
+    zu(K.tief.frequency, TI ? 16000 : !spielt ? 520 : treffer > .35 ? 700 : L.slow > 0 ? 2400 : 16000, treffer > .9 ? .02 : .16); zu(K.aus.gain, LAUT * M.laut * (TI ? .85 : !spielt ? .5 : 1 - duck * .6), duck > .9 ? .02 : .12); }
   M.info = function () { return { art: art, datei: cur && cur.d, takt: cur && +(cur.pos / TAKT).toFixed(2), rate: rate, buf: buf.length, vor: vor, fehler: fehler }; };
   /* Stelle der Musik in Schlägen (null = keine Musik), für Laserschranken im Takt */
   M.schlag = function () { return cur && ac && ac.state === "running" ? (cur.pos + Math.max(0, ac.currentTime - cur.t) * rate) / (TAKT / 4) : null; };
