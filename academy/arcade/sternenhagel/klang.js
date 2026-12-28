@@ -3,6 +3,7 @@
    flug.mp3  (0): 0 Intro · 8 Thema · 24 Brücke · 32 ruhiger Teil · 48 Aufbau · 56 Drop · 72 Ende
    kampf.mp3 (1): 0 Break · 2 großes Thema · 18 Antrieb mit Pulsbass und gebrochenem Beat · 34 Aufbau · 36 Finale · 52 Schluss · 60 Sieg · 64 Ende
    Ändert sich die Lage, springt die Musik am nächsten passenden Schlag. Treffer, Bombe und Pause dämpfen sie kurz.
+   Bass, Arpeggio, Fläche und Schläge je Welt und Boss kommen live aus spuren.js dazu (SPUR).
    MUS.quelle = Funktion, die die Lage liefert; MUS.an(ac, bus) = true, solange diese Musik spielt (sonst spielt pixel.js die einfache Melodie). */
 window.MUS = (function () {
   "use strict";
@@ -13,25 +14,27 @@ window.MUS = (function () {
     kurs: { q: 4, a: [[1, 2, 18]], w: [[1, 2, 18]] }, flucht: { q: 1, a: [[1, 34, 36], [0, 56, 72]], w: [[0, 56, 72]] },
     boss: { q: 1, a: [[1, 0, 34]], w: [[1, 2, 34]] }, finale: { q: 4, a: [[1, 34, 52]], w: [[1, 36, 52]] }, schluss: { q: 8, a: [[1, 52, 60]], w: [[1, 52, 60]] },
     sieg: { q: 1, a: [[1, 60, 64], [0, 32, 72]], w: [[0, 8, 72]] } };
-  var LAUT = .31, M = { quelle: null }, D = document, buf = [], vor = [0, 0], fehler = false, ac = null, bus = null, K = null, cur = null, art = "", list = [], rate = 1, treffer = 0, duck = 0, herz = 0, bomb = 0, zeit = 0;
+  /* Ablauf je Boss: jeder beginnt an einer anderen Stelle und ist anders gebaut */
+  var BOSSE = [{ a: [[1, 0, 34]], w: [[1, 2, 34]] }, { a: [[1, 0, 2], [1, 18, 34]], w: [[1, 2, 18], [1, 18, 34]] }, { a: [[1, 0, 2], [1, 10, 34]], w: [[1, 2, 34]] }, { a: [[1, 0, 10], [1, 18, 34]], w: [[1, 2, 34]] }, { a: [[1, 34, 36], [0, 56, 72]], w: [[1, 18, 34], [0, 56, 72]] }, { a: [[1, 0, 2], [1, 18, 26]], w: [[1, 18, 34], [1, 2, 18]] }];
+  var LAUT = .31, M = { quelle: null }, D = document, buf = [], vor = [0, 0], fehler = false, ac = null, bus = null, K = null, cur = null, art = "", list = [], rate = 1, treffer = 0, duck = 0, herz = 0, bomb = 0, zeit = 0, lage = null;
   function hol(u, i) { return fetch(u).then(function (r) { if (!r.ok) throw 0; return r.arrayBuffer(); }).then(function (d) { var O = window.OfflineAudioContext || window.webkitOfflineAudioContext, o = new O(1, 1, 32000); return new Promise(function (ok, no) { var p = o.decodeAudioData(d, ok, no); if (p && p.then) p.then(ok, no); }); })
     .then(function (b) { buf[i] = b; /* manche Browser lassen die Leerstelle am MP3-Anfang stehen */ vor[i] = b.duration - LAENGE[i] * TAKT > .03 ? .025 : 0; }); }
   M.laden = function (ort) { hol(ort + "flug.mp3?v=2", 0).then(function () { return hol(ort + "kampf.mp3?v=2", 1).catch(function () {}); }, function () { fehler = true; }); };
   M.an = function (a, b) { if (fehler) return false; if (!ac && a && b) { ac = a; bus = b; bau(); setInterval(takt, 50); } return true; };
   M.neu = function () { art = ""; herz = 0; bomb = 0; };
   function g(v) { var n = ac.createGain(); n.gain.value = v; return n; }
-  function bau() { K = { tief: ac.createBiquadFilter(), aus: g(0) }; K.tief.type = "lowpass"; K.tief.frequency.value = 16000; K.tief.Q.value = .3; K.tief.connect(K.aus); K.aus.connect(bus); }
+  function bau() { K = { tief: ac.createBiquadFilter(), aus: g(0) }; K.tief.type = "lowpass"; K.tief.frequency.value = 16000; K.tief.Q.value = .3; K.tief.connect(K.aus); K.aus.connect(bus); K.ein = window.SPUR ? SPUR.bau(ac, K.tief) : K.tief; }
   function zu(p, v, s) { if (p._z != null && Math.abs(p._z - v) < 1e-4 * Math.max(1, Math.abs(v))) return; p._z = v; p.setTargetAtTime(v, ac.currentTime, s); }
   /* Abschnitt ab Zeit at spielen, den alten dort ausblenden */
-  function spiel(seg, at) { var o = cur, s = ac.createBufferSource(), v = g(0); s.buffer = buf[seg[0]]; s.playbackRate.value = rate; v.gain.setValueAtTime(0, at); v.gain.linearRampToValueAtTime(1, at + .008); s.connect(v); v.connect(K.tief); s.start(at, seg[1] * TAKT + vor[seg[0]]); cur = { d: seg[0], t: at, pos: seg[1] * TAKT, bis: seg[2] * TAKT, s: s, v: v }; if (o) halt(o, at); }
+  function spiel(seg, at) { var o = cur, s = ac.createBufferSource(), v = g(0); s.buffer = buf[seg[0]]; s.playbackRate.value = rate; v.gain.setValueAtTime(0, at); v.gain.linearRampToValueAtTime(1, at + .008); s.connect(v); v.connect(K.ein); s.start(at, seg[1] * TAKT + vor[seg[0]]); cur = { d: seg[0], t: at, pos: seg[1] * TAKT, bis: seg[2] * TAKT, s: s, v: v }; if (o) halt(o, at); }
   function halt(o, at) { o.v.gain.setValueAtTime(1, at); o.v.gain.linearRampToValueAtTime(0, at + .03); try { o.s.stop(at + .05); } catch (e) {} }
-  function start(neu, at) { art = neu; list = ART[neu].a.slice(); spiel(list.shift(), at); }
+  function start(neu, at) { art = neu; if (neu === "boss") ART.boss = Object.assign({ q: 1 }, BOSSE[(lage && lage.boss ? lage.boss.k : 0) % 6]); list = ART[neu].a.slice(); spiel(list.shift(), at); }
   function da(a) { return ART[a].a.concat(ART[a].w).every(function (s) { return buf[s[0]]; }); }
   /* Welche Musik passt zur Lage? */
   function wahl(L) { if (L.sieg) return "sieg"; if (L.boss) return L.schluss && (art === "finale" || art === "schluss") ? cur.d === 1 && cur.pos >= 36 * TAKT || art === "schluss" ? "schluss" : "finale" : L.letzte ? "finale" : "boss"; if (L.flucht) return "flucht"; if (L.kurs) return "kurs"; return art === "flug" || art === "sieg" || art === "nach" ? art : art ? "nach" : "flug"; }
   function takt() { var m = PX.inst ? PX.inst.mode : "menu", L = M.quelle && M.quelle(), n = ac.currentTime; if (!buf[0] || !L) return; if (D.hidden) { zu(K.aus.gain, 0, .05); return; }
     if (m === "closed" || m === "menu") { zu(K.aus.gain, 0, .3); if (cur && m === "closed") { halt(cur, n + .5); cur = null; } return; }
-    var spielt = m === "play", dt = Math.min(.2, n - zeit), w, A, q; zeit = n; if (n <= 0 || ac.state !== "running") return;
+    var spielt = m === "play", dt = Math.min(.2, n - zeit), w, A, q; zeit = n; lage = L; if (n <= 0 || ac.state !== "running") return;
     if (spielt) { if (L.hearts < herz) treffer = 1; if (L.bombs < bomb) duck = 1; herz = L.hearts; bomb = L.bombs; } treffer = Math.max(0, treffer - dt * 1.1); duck = Math.max(0, duck - dt * 1.4);
     /* Tempo: nur die Zeitlupe bremst */
     var R = spielt && L.slow > 0 ? .8 : 1; if (cur) { if (n > cur.t) { cur.pos += (n - cur.t) * rate; cur.t = n; } if (rate !== R) { rate += (R - rate) * .16; if (Math.abs(R - rate) < .002) rate = R; cur.s.playbackRate.setValueAtTime(rate, n); } } else rate = R;
@@ -39,6 +42,7 @@ window.MUS = (function () {
     else if (n >= cur.t - .001) { A = spielt ? wahl(L) : art; if (!da(A)) A = art;
       if (A !== art) { q = TAKT / 4 * ART[A].q; w = (Math.ceil((cur.pos + .03) / q) * q - cur.pos) / rate; if (w < .13) start(A, n + w); }
       if (A === art && (w = (cur.bis - cur.pos) / rate) < .13 && cur.t <= n) { if (!list.length) list = ART[art].w.slice(); spiel(list.shift(), n + Math.max(.01, w)); } }
+    if (cur && K.ein !== K.tief) SPUR.plan(cur, L, TAKT, rate, n);
     zu(K.tief.frequency, !spielt ? 520 : treffer > .35 ? 700 : L.slow > 0 ? 2400 : 16000, treffer > .9 ? .02 : .16); zu(K.aus.gain, LAUT * (!spielt ? .5 : 1 - duck * .6), duck > .9 ? .02 : .12); }
   M.info = function () { return { art: art, datei: cur && cur.d, takt: cur && +(cur.pos / TAKT).toFixed(2), rate: rate, buf: buf.length, vor: vor, fehler: fehler }; };
   M.laeuft = function () { return !!cur && !!buf[1]; };
