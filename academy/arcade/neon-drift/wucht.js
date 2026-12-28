@@ -277,7 +277,7 @@ window.ND_WUCHT = (function () {
       var lie = clamp(-roll / 1.5, 0, 1), off = lie * 2.95; boxes.push({ s: s - off * Math.sin(yaw), d: d - off * Math.cos(yaw), yaw: yaw, hl: 7.1, hw: lerp(1.3, 1.95, lie), heavy: true });
       cargo.forEach(function (c) { if (c.loose && c.low < 1.6) boxes.push({ s: c.sn, d: c.dn, yaw: c.yn, hl: CL / 2, hw: Math.abs(Math.cos(c.roll1)) > .5 ? CW / 2 : CH / 2, c: c }); });
     }
-    function reset() { mode = "off"; warned = false; sway = roll = yaw = 0; T0 = 0; last = -9; sent = {}; cargo.forEach(function (c) { c.loose = c.down = false; c.vs0 = c.vd0 = c.vy0 = 0; c.vs = c.vd = c.vy = 0; c.low = 9; }); cones.forEach(function (c) { c.hit = false; }); led.map = boards[0]; arrows.forEach(function (a) { a.material.opacity = 0; }); showCones(false); visible(false); boxes.length = 0; list.length = 0; }
+    function reset() { mode = "off"; warned = false; sway = roll = yaw = 0; T0 = 0; last = -9; sent = {}; cargo.forEach(function (c) { c.loose = c.down = c.done = false; c.vs0 = c.vd0 = c.vy0 = 0; c.vs = c.vd = c.vy = 0; c.low = 9; }); cones.forEach(function (c) { c.hit = false; }); led.map = boards[0]; arrows.forEach(function (a) { a.material.opacity = 0; }); showCones(false); visible(false); boxes.length = 0; list.length = 0; }
     function visible(on) { G.visible = shade.visible = on; cargo.forEach(function (c) { c.m.visible = on; }); }
     function showCones(on) { cones.forEach(function (c, i) { if (on && !c.hit) frame(c.s, c.d, 0, M); else M.makeScale(0, 0, 0); coneM.setMatrixAt(i, M); coneL.setMatrixAt(i, M); }); coneM.instanceMatrix.needsUpdate = coneL.instanceMatrix.needsUpdate = true; coneM.visible = coneL.visible = on; }
     function drive0(at, side, speed) { mode = "fahrt"; s = at; d = side; v = speed; yaw = roll = sway = 0; visible(true); place(); }
@@ -311,7 +311,7 @@ window.ND_WUCHT = (function () {
       if (a < 1 && T0 >= 1) { H.sound("wrack", k); H.shake(.62 * k, .5 * k); for (var i = 0; i < 16; i++) { var w = H.pos(s - 6 + Math.random() * 13, d - 1.6 - Math.random() * 3.4); H.smoke(w.x, w.y + .3, w.z, (Math.random() - .5) * 7, 1.6 + Math.random() * 2, (Math.random() - .5) * 7, 1.6, 6.5, 1.7, "staub"); } w = H.pos(s + 5, d - 3); H.debris(w.x, w.y + 1, w.z, 0, 3, 0, 0xbfd6e4, 12, w.y, "glass"); }
       if (T0 > 1 && T0 < 2.2) for (i = 0; i < 2; i++) { w = H.pos(s - 6 + Math.random() * 13, d - 1.2 - Math.random() * 3); spark(w.x, w.y + .15, w.z, 5, 12 * (1 - e) + 3); }
       cargo.forEach(function (c) { if (!c.loose && T0 >= c.t0) { c.loose = true; c.m.matrix.decompose(c.p0, c.q0, V); var q = H.pos(s + c.z, d); c.g0 = q.y; c.sa = s + c.z; c.da = d; N.makeRotationFromQuaternion(c.q0); var r = N.elements; c.h0 = Math.max(0, c.p0.y - c.g0 - (Math.abs(r[1]) * CW / 2 + Math.abs(r[5]) * CH / 2 + Math.abs(r[9]) * CL / 2)); } });
-      if (T0 >= 2.3) { mode = "liegt"; s = SITE; }
+      if (T0 >= 2.5) { mode = "liegt"; s = SITE; }
     }
     function cargoStep(h) {
       cargo.forEach(function (c) {
