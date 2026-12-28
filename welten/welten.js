@@ -443,7 +443,8 @@ const wahl=document.createElement('div');wahl.className='we-wahl';
 const symbol=k=>WELTEN[k].bild?new URL('../assets/themes/'+k+'/knopf.webp',ORT).href:ORT+k+'-knopf.webp';
 wahl.innerHTML='<button type="button" class="we-knopf" aria-haspopup="menu" aria-expanded="false" aria-controls="weMenue"><img alt="" width="36" height="36"><span></span><svg viewBox="0 0 12 12" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 4l4 4 4-4"/></svg></button><div class="we-menue" id="weMenue" role="menu" aria-label="Welt wählen" hidden></div>';
 const oeffner=wahl.firstChild,menue=wahl.lastChild;
-for(const [k,w] of Object.entries(WELTEN)){
+// Auswahl immer alphabetisch nach Anzeigename, auch bei künftigen Welten
+for(const [k,w] of Object.entries(WELTEN).sort((a,b)=>a[1].name.localeCompare(b[1].name,'de'))){
  const b=document.createElement('button');b.type='button';b.dataset.w=k;b.tabIndex=-1;b.setAttribute('role','menuitemradio');
  b.innerHTML='<img alt="" width="38" height="38" loading="lazy" src="'+symbol(k)+'"><span>'+w.name+'</span>';b.onclick=()=>{klappe(false,true);wechsel(k,oeffner)};menue.append(b);
 }
