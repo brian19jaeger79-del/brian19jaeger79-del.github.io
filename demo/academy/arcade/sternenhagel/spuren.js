@@ -1,13 +1,13 @@
-/* Sternenhagel – Zusatzspuren (SPUR): live erzeugter Synthie-Bass, Arpeggio, Fläche und Schläge über klang/flug.mp3, klang/kampf.mp3 und klang/meridian.mp3.
+/* Sternenhagel – Zusatzspuren (SPUR): live erzeugter Synthie-Bass, Arpeggio, Fläche und Schläge über klang/flug.mp3, klang/kampf.mp3, klang/meridian.mp3 und klang/tiefsee.mp3.
    Jede Welt (WELT) und jeder Boss (BOSS) hat eigene Muster und Klangfarben; klang.js ruft SPUR.plan() auf und nennt Datei, Stelle und Lage.
    Tonart es-Moll. AKK = Grundton je Takt: E es-Moll, B H-Dur, G as-Moll, F Fis-Dur, C Cis-Dur, A B-Dur, D f-Moll.
    Bassmuster, 16 Zeichen je Takt: X/x Grundton betont/leise, O/o Oktave, f Quinte, - halten, . Pause. Arpeggio: 1 3 5 Akkordtöne, 8 Oktave, . Pause. */
 window.SPUR = (function () {
   "use strict";
-  var AKK = ["BBEEBBEEEEEEBBGGEEEEBBGGEEBBGGEEEEBBFFCCEEBBGGAABBCCEFAABBGGEEFFEEBBGGEA", "EEBBGGEEFFBBGGEEFFEEEEBBGGEEBBGGEAAAEEEEBBGGEEBBGGEAEEBBGGEAEEEE", "E" + "EEBBFFGAEEBBFFDA" + "EEEEECBBEAEA" + "EEBBFFGAEEBBFFGAEEBBFFDA" + "EEBBFFGA" + "EEEE"];
+  var AKK = ["BBEEBBEEEEEEBBGGEEEEBBGGEEBBGGEEEEBBFFCCEEBBGGAABBCCEFAABBGGEEFFEEBBGGEA", "EEBBGGEEFFBBGGEEFFEEEEBBGGEEBBGGEAAAEEEEBBGGEEBBGGEAEEBBGGEAEEEE", "E" + "EEBBFFGAEEBBFFDA" + "EEEEECBBEAEA" + "EEBBFFGAEEBBFFGAEEBBFFDA" + "EEBBFFGA" + "EEEE", "EEEEBBFFGAEEBBFFGAEEBBFFGAGGEEBBAAEEEEBBBBGGEEFFAAEEBBFFGAEEBBFFGAEE"];
   var TON = { E: [39, 3], B: [35, 4], G: [32, 3], F: [30, 4], C: [37, 4], A: [34, 4], D: [29, 3] };
   /* Stärke der Zusatzspuren je Abschnitt: [ab Takt, Stärke am Anfang, Stärke am Ende] */
-  var KRAFT = [[[0, 0, .2], [4, .3, .7], [8, .85, .85], [24, .7, .8], [32, 0, 0], [40, .15, .45], [48, .5, 1], [56, 1.1, 1.1], [72, 0, 0]], [[0, .5, .8], [2, .95, .95], [18, 1.05, 1.05], [34, .6, 1.1], [36, 1.15, 1.15], [52, 1.2, 1.2], [60, 0, 0], [64, 0, 0]], [[0, 0, .2], [1, .5, .8], [9, .8, .9], [17, 0, 0], [26, 0, .7], [29, .8, .85], [53, .35, .35], [61, 0, 0], [65, 0, 0]]];
+  var KRAFT = [[[0, 0, .2], [4, .3, .7], [8, .85, .85], [24, .7, .8], [32, 0, 0], [40, .15, .45], [48, .5, 1], [56, 1.1, 1.1], [72, 0, 0]], [[0, .5, .8], [2, .95, .95], [18, 1.05, 1.05], [34, .6, 1.1], [36, 1.15, 1.15], [52, 1.2, 1.2], [60, 0, 0], [64, 0, 0]], [[0, 0, .2], [1, .5, .8], [9, .8, .9], [17, 0, 0], [26, 0, .7], [29, .8, .85], [53, .35, .35], [61, 0, 0], [65, 0, 0]], /* tiefsee.mp3 hat Bass und Schläge schon selbst */ [[0, 0, 0], [10, .15, .25], [26, 0, 0], [34, .3, .6], [50, .3, .3], [66, 0, 0], [68, 0, 0]]];
   /* b Bassmuster, s Säge, q Rechteck, cut Filter, env Filterhub, det Verstimmung, zerr Verzerrung, v Lautstärke · a Arpeggio, ao Oktave, am [Säge, Dreieck, Sinus], af Filter, av Lautstärke, echo
      f Fläche · eq [Tiefen, Mitten, Höhen] in dB für die Musikdatei · wucht Tiefschlag alle n Takte, st Stampfer (Muster) */
   var WELT = [
