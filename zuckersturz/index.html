@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<!-- Zuckersturz zum freien Teilen: dasselbe Spiel wie in der Academy (academy/arcade/zuckersturz), aber ohne Lumina, Zeitlimit
+     und ohne Wege in Lerngalaxie oder Academy. ARC ersetzt hier academy/arcade/core.js. Anmeldung mit Namen und eigene Bestenliste: bestenliste.js.
+     Neue Versionsnummern (?v=) bitte aus academy/arcade/zuckersturz/index.html übernehmen. -->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="robots" content="noindex">
+<title>Zuckersturz</title>
+<meta name="description" content="Süßigkeiten stapeln, Reihen sprengen, sechs Etappen schaffen. Direkt im Browser und kostenlos.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Zuckersturz – das süße Stapelspiel im Browser">
+<meta property="og:description" content="Süßigkeiten stapeln, Reihen sprengen und in die Bestenliste kommen. Kostenlos auf Handy, Tablet und Computer.">
+<meta property="og:url" content="https://brian19jaeger79-del.github.io/zuckersturz/">
+<meta property="og:image" content="https://brian19jaeger79-del.github.io/zuckersturz/vorschau.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#f6cfe0">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🍬</text></svg>">
+<link rel="preload" href="/academy/design/art/shop/w-zucker-himmel.webp" as="image">
+<link rel="preload" href="/academy/design/art/shop/w-zucker-land.webp" as="image">
+<link rel="stylesheet" href="/academy/arcade/arcade.css?v=5">
+<style>button.lnk{background:none;border:0;cursor:pointer;font:inherit;font-weight:700;text-decoration:underline;display:block;margin:6px auto 0;padding:10px;color:#8a2f6c}
+#bl-platz{margin:14px 0 0}.go{background:#c22870}.go:hover{background:#a31d5b}.go:disabled{opacity:.6}
+.bl{z-index:60;background:#5a1c4a66}.bl .box{padding-bottom:16px}.bl input{font:inherit;font-size:20px;width:100%;padding:12px 14px;background:#fff3f9;color:#5a1c4a;border:2px solid #d4337f;border-radius:16px;text-align:center;-webkit-user-select:text;user-select:text}
+.bl p.bl-f{min-height:1.5em;margin:6px 0;color:#b0194f;font-weight:700}
+.bl-t{display:flex;gap:8px;margin-bottom:12px}.bl-t button{flex:1;min-height:46px;font:inherit;font-weight:700;border:2px solid #ffb3d6;border-radius:16px;background:#fff3f9;color:#7a2360;cursor:pointer}.bl-t button[aria-pressed=true]{background:#c22870;border-color:#c22870;color:#fff}
+.bl ol{list-style:none;margin:0 0 14px;padding:3px;max-height:44vh;overflow:auto;touch-action:pan-y}.bl li{display:flex;gap:10px;align-items:center;padding:9px 12px;border-radius:12px;background:#fff3f9;margin-bottom:5px;color:#5a1c4a;text-align:left}.bl li b{min-width:34px}.bl li span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.bl li em{font-style:normal;font-weight:700;color:#b0205f;font-variant-numeric:tabular-nums}.bl li.ich{outline:2px solid #d4337f}.bl li button{background:#b0194f;color:#fff;border:0;border-radius:8px;padding:6px 10px;cursor:pointer}</style>
+</head>
+<body>
+<script>window.ZS_STAND = 1; /* um 1 erhöhen = alle fangen ganz von vorn an, Bestenliste leer */</script>
+<script src="/zuckersturz/bestenliste.js?v=1"></script>
+<script>
+window.ARC = (function () {
+  var nix = function () {}, ja = function (v) { return function () { return v; }; };
+  /* höchste erreichte Etappe, auf diesem Gerät (für die Etappenwahl) */
+  var KEY = "zuckersturz-etappe-" + ZS_STAND, Z = {}; try { Z = JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) {}
+  function stage(k, n) { if (n > (Z[k] || 0)) { Z[k] = n; try { localStorage.setItem(KEY, JSON.stringify(Z)); } catch (e) {} } return Z[k] || 0; }
+  return { BASE: "", lg: false, lk: false, frei: BL.html,
+    locked: ja(false), playLeft: ja(Infinity), freeAt: ja(""), addPlay: nix, access: ja("today"), rent: ja(false), dust: ja(0), begin: ja(true), toast: nix, worn: ja({}), stage: stage,
+    game: ja({ id: "zuckersturz", rent: 0, nohs: true }), state: function () { return { hs: { zuckersturz: BL.best() }, hp: -1 }; },
+    finish: function (id, n) { return BL.ende(n, BL.etappe()); },
+    hsOn: ja(false), hsAsk: ja(false), hsName: ja(""), hsSend: function () { return Promise.resolve(null); }, pull: function () { return Promise.resolve(); }, checkLock: function () { return Promise.resolve(false); } };
+})();
+</script>
+<script src="/academy/arcade/shell.js?v=33"></script>
+<script src="/academy/arcade/zuckersturz/steine.js?v=1"></script>
+<script src="/academy/arcade/zuckersturz/game.js?v=1"></script>
+<script>BL.start();</script>
+</body>
+</html>
