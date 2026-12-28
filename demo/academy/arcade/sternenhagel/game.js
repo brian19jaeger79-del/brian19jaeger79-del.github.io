@@ -11,7 +11,9 @@
   "use strict";
   PX.boom = EF.boom;
   var V = PX.V, rnd = PX.rnd, S = PX.spr, on = PX.on, F = 260, H = 240, ox = 0, side = 0;
-  var SHIP = S((window.ACA_SHIPS || {})[window.ARC && ARC.worn().s || ""] || `
+  /* Eigenes Schiff rund 12 % größer: je zwei Spalten und Zeilen verdoppelt, so bleibt es symmetrisch und im Pixelraster. Trefferfläche unverändert. */
+  function groesser(s) { var w = s.width, h = s.height, a = Math.round(w * .3), X = [a, w - 1 - a], Y = [Math.round(h * .36), Math.round(h * .66)], c = PX.mk(w + 2, h + 2), x = c.getContext("2d"), i, j, u, v; for (j = v = 0; j < h; j++) for (var m = Y.indexOf(j) < 0 ? 1 : 2; m--; v++) for (i = u = 0; i < w; i++) for (var n = X.indexOf(i) < 0 ? 1 : 2; n--; u++) x.drawImage(s, i, j, 1, 1, u, v, 1, 1); return c; }
+  var SHIP = groesser(S((window.ACA_SHIPS || {})[window.ARC && ARC.worn().s || ""] || `
 .......7
 ......77
 ......7c
@@ -28,7 +30,7 @@
 66qq.rrr
 r8q..q99
 .8...qqq
-`, { mir: 2 }), GRUNT = S(`
+`, { mir: 2 })), GRUNT = S(`
 b.....33
 bb...3bb
 .bb.3bbb

@@ -23,7 +23,16 @@ window.ArcadeGame = function (G) {
 
   /* ---------- Ton ---------- */
   var ac = null, bus, fb, on = (function () { try { return localStorage.getItem("lw-sfx") !== "0"; } catch (e) { return true; } })(), nextT = 0, ni = 0;
-  function audio() { try { if (!ac) { ac = new (window.AudioContext || window.webkitAudioContext)(); bus = ac.createGain(); bus.connect(ac.destination); fb = ac.createGain(); fb.gain.value = G.laut || 1; /* nur Geräusche, nicht die Musik */ fb.connect(bus); } bus.gain.value = on ? 1 : 0; if (ac.state === "suspended") ac.resume(); } catch (e) {} }
+  /* iPhone und iPad: Der Stummschalter schaltet sonst jeden Spielton stumm. „playback“ meldet den Ton als Medienton an (ab iOS 16.4 bzw. 17);
+     ältere Geräte brauchen dafür eine lautlos laufende Tonspur. Mit ausgeschaltetem Ton wird beides wieder freigegeben. */
+  var IOS = /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1), leise = null;
+  function medien() { try { if (navigator.audioSession) { navigator.audioSession.type = on ? "playback" : "ambient"; return; } if (!IOS) return;
+      if (!leise) { var n = 8000, b = new Uint8Array(44 + n), v = new DataView(b.buffer), t = function (o, q) { for (var i = 0; i < q.length; i++) b[o + i] = q.charCodeAt(i); }; t(0, "RIFF"); v.setUint32(4, 36 + n, true); t(8, "WAVEfmt "); v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 1, true); v.setUint32(24, 8000, true); v.setUint32(28, 8000, true); v.setUint16(32, 1, true); v.setUint16(34, 8, true); t(36, "data"); v.setUint32(40, n, true); b.fill(128, 44); leise = new Audio(URL.createObjectURL(new Blob([b], { type: "audio/wav" }))); leise.loop = true; leise.setAttribute("playsinline", ""); }
+      if (on && !D.hidden) { var w = leise.play(); if (w && w.catch) w.catch(function () {}); } else leise.pause(); } catch (e) {} }
+  function audio() { medien(); try { if (!ac) { ac = new (window.AudioContext || window.webkitAudioContext)(); bus = ac.createGain(); bus.connect(ac.destination); fb = ac.createGain(); fb.gain.value = G.laut || 1; /* nur Geräusche, nicht die Musik */ fb.connect(bus); } bus.gain.value = on ? 1 : 0; if (ac.state !== "running" && ac.state !== "closed") { var w = ac.resume(); if (w && w.catch) w.catch(function () {}); } } catch (e) {} }
+  /* iOS hält den Ton nach Anrufen, App-Wechsel oder Sperrbildschirm an: beim nächsten Tippen geht er weiter */
+  ["touchend", "pointerup", "keydown"].forEach(function (n) { addEventListener(n, function () { if (ac && on && !D.hidden && (ac.state !== "running" || leise && leise.paused)) audio(); }, true); });
+  D.addEventListener("visibilitychange", function () { if (D.hidden && leise) leise.pause(); });
   function tone(f, at, d, v, ty, to) { if (!ac) return; var o = ac.createOscillator(), g = ac.createGain(); o.type = ty || "sine"; o.frequency.setValueAtTime(f, at); if (to) o.frequency.exponentialRampToValueAtTime(to, at + d); g.gain.setValueAtTime(.0001, at); g.gain.linearRampToValueAtTime(v, at + .012); g.gain.exponentialRampToValueAtTime(.0001, at + d); o.connect(g); g.connect(fb); o.start(at); o.stop(at + d + .03); }
   var nb = null; /* Rauschen für Explosionen und Schlagzeug */
   function noise(at, d, v, f, to) { if (!ac) return; if (!nb) { nb = ac.createBuffer(1, ac.sampleRate, ac.sampleRate); var q = nb.getChannelData(0); for (var i = 0; i < q.length; i++) q[i] = Math.random() * 2 - 1; }
