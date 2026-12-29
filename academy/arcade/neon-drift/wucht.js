@@ -219,9 +219,9 @@ window.ND_WUCHT = (function () {
   }
 
   function crash(H) {
-    var K = H.K, S = H.S, L = K.len, root = new T.Group(), SITE = 2592, WARN = 2250, SHOW = 2150;
+    var K = H.K, S = H.S, L = K.len, OFF = K.reverse ? 275 - 2592 : 0, at0 = H.pos, root = new T.Group(), SITE = 2592, WARN = 2250, SHOW = 2150;
     var truck = lorry(), G = truck.g, X = new T.Vector3(), Y = new T.Vector3(), F = new T.Vector3(), B = new T.Matrix4(), M = new T.Matrix4(), N = new T.Matrix4(), Q = new T.Quaternion(), V = new T.Vector3(), ONE = new T.Vector3(1, 1, 1);
-    root.name = "Unfallstelle"; S.add(root); root.add(G);
+    H = Object.assign({}, H, { pos: function (s, d) { return at0(((s + OFF) % L + L) % L, d); } }); root.name = "Unfallstelle"; S.add(root); root.add(G);
     /* Endlage: s, d (rechts = plus), Drehung auf der Straße, Rollwinkel, Ablösezeit, Aufschlagzeit */
     var cargo = [[0xd9641f, "NORDKAI", 0, CH, 2.95, 2566, -2.75, .5, -PI / 2, .62, 1.18], [0x178d86, "BLAUWAL", 0, 0, 2.95, 2579, -12.2, -.32, -PI / 2, .84, 1.5], [0xb92f28, "MÖWE LINES", 0, CH, -3.3, 2606, -2.5, 1.32, -PI, .55, 1.34], [0xd8d2c0, "KAI 9", 0, 0, -3.3, 2616, -8.6, .14, -PI / 2, .8, 1.62]].map(function (a) {
       var m = container(a[0], a[1]); m.matrixAutoUpdate = false; root.add(m); return { m: m, y: 1.24 + CH / 2 + a[3], z: a[4], s1: a[5], d1: a[6], yaw1: a[7], roll1: a[8], t0: a[9], t1: a[10], s: 0, d: 0, yaw: 0, vs: 0, vd: 0, vy: 0, loose: false, down: false, q0: new T.Quaternion(), p0: new T.Vector3(), low: 0, col: a[0] };
@@ -246,7 +246,7 @@ window.ND_WUCHT = (function () {
       g.add(new T.Mesh(bare(p), new T.MeshStandardMaterial({ vertexColors: true, roughness: .55, metalness: .5 }))); var f = new T.Mesh(new T.PlaneGeometry(10.2, 2.55).rotateY(PI).translate(0, 6.7, -.49), led); g.add(f); g.matrixAutoUpdate = false; g.matrix.copy(M); root.add(g); })();
     var posts = [], halo, lampM = new T.MeshBasicMaterial({ color: 0xffffff }), pts = [];
     function free(x, z, r) { return !K.cuts.some(function (c) { return c.P.some(function (q) { return Math.hypot(q.p.x - x, q.p.z - z) < c.HW + r; }); }); }
-    for (var s = 2262; s <= 2560; s += 21) for (var e = -1; e <= 1; e += 2) { var bd = K.bounds(s), q = H.pos(s, e * (bd.wall - 1.1)); if (!free(q.x, q.z, 2.2)) continue; posts.push([s, e * (bd.wall - 1.1)]); pts.push(q.x, q.y + 1.55, q.z); }
+    for (var s = 2262; s <= 2560; s += 21) for (var e = -1; e <= 1; e += 2) { var bd = K.bounds(s + OFF), q = H.pos(s, e * (bd.wall - 1.1)); if (!free(q.x, q.z, 2.2)) continue; posts.push([s, e * (bd.wall - 1.1)]); pts.push(q.x, q.y + 1.55, q.z); }
     (function () { var stick = new T.InstancedMesh(bare([box(.16, 1.3, .16, 0, .65, 0, 0xd8dce2), box(.18, .26, .18, 0, .95, 0, 0xd23a1e), box(.5, .12, .5, 0, .06, 0, 0x1b1e24)]), new T.MeshStandardMaterial({ vertexColors: true, roughness: .6 }), posts.length), bulb = new T.InstancedMesh(new T.CylinderGeometry(.17, .2, .34, 10).translate(0, 1.47, 0), lampM, posts.length); posts.forEach(function (p, i) { frame(p[0], p[1], 0, M); stick.setMatrixAt(i, M); bulb.setMatrixAt(i, M); }); stick.computeBoundingSphere(); bulb.computeBoundingSphere(); root.add(stick, bulb);
       var g = new T.BufferGeometry(); g.setAttribute("position", new T.Float32BufferAttribute(pts, 3)); halo = new T.Points(g, new T.PointsMaterial({ size: 3.1, map: soft, color: new T.Color(.62, .30, .05), transparent: true, opacity: 0, blending: T.AdditiveBlending, depthWrite: false })); root.add(halo); })();
     /* Pfeile auf der Straße führen nach rechts in die freie Spur */
@@ -284,16 +284,16 @@ window.ND_WUCHT = (function () {
     function trip() { mode = "kippt"; T0 = 0; sTrip = s; dTrip = d; H.sound("kipp", near()); H.fx("reifen", near()); }
     function step(h, racing) {
       clock += h; var m = H.me(); if (!racing || !m) { if (mode !== "off") reset(); blink(h, false); return; }
-      var lap = Math.floor(m.s / L), ms = m.s - lap * L, main = Math.min(1, H.laps() - 1);
+      var here = m.s - OFF - (K.reverse ? L : 0), lap = Math.floor(here / L), ms = here - lap * L, main = K.reverse ? (H.laps() > 1 ? 0 : 99) : Math.min(1, H.laps() - 1);
       if (lap < main) { /* Runde 1: ganz normaler Verkehr */
-        if (mode === "off" && ms > SHOW && ms < SHOW + 90) drive0(2440, 3.75, 17);
-        if (mode === "fahrt" && gap(m.s, s) > 240) { mode = "off"; visible(false); }
+        if (mode === "off" && !K.reverse && ms > SHOW && ms < SHOW + 90) drive0(2440, 3.75, 17);
+        if (mode === "fahrt" && gap(here, s) > 240) { mode = "off"; visible(false); }
       } else if (lap === main && !sent.done) {
         if (mode === "fahrt" && !sent.start && ms > 200) { mode = "off"; visible(false); }
         if (!sent.start && ms > SHOW) { sent.start = true; drive0(2478, 1.2, 15); }
-        if (!warned && ms > WARN - 34) { warned = true; led.map = boards[1]; H.talk("ACHTUNG, LADUNG!", "LKW SCHWANKT · RECHTS VORBEI", 2.6); H.sound("alarm", 1); }
+        if (!warned && ms > WARN - (K.reverse ? 95 : 34)) { warned = true; led.map = boards[1]; H.talk("ACHTUNG, LADUNG!", "LKW SCHWANKT · RECHTS VORBEI", 2.6); H.sound("alarm", 1); }
         if (mode === "fahrt" && sent.start) { sway = Math.min(1, sway + h * (warned ? .75 : .2)); v = clamp(m.v * .3, 12, 21); if (s > 2552) v *= clamp((2572 - s) / 20, .12, 1); if (ms > clamp(2562 - m.v * 2.35, 2390, 2440)) { sent.done = true; trip(); } }
-      } else if (warned && lap > main && !sent.third && ms > WARN - 60) { sent.third = true; H.talk("UNFALLSTELLE", "RECHTS VORBEI", 1.9); H.sound("alarm", .6); }
+      } else if (warned && lap > main && !sent.third && ms > WARN - (K.reverse ? 95 : 60) && (!K.reverse || lap < H.laps() - 1)) { sent.third = true; H.talk("UNFALLSTELLE", "RECHTS VORBEI", 1.9); H.sound("alarm", .6); }
       if (mode === "fahrt") {
         s += v * h; var wob = Math.sin(clock * 2.7); if (sway) { d = lerp(d, -3.2 + wob * 1.1 * sway, 1 - Math.exp(-1.1 * h)); roll = -.075 * sway * Math.sin(clock * 2.7 + .9); yaw = -.05 * sway * Math.cos(clock * 2.7); }
         if (lap > main - 1 && sway > .4 && Math.random() < h * 14) { var w = H.pos(s - 5, d + 1.2 * (Math.random() < .5 ? -1 : 1)); H.smoke(w.x, w.y + .2, w.z, 0, .9, 0, .5, 2.6, .8, "reifen"); }
@@ -301,9 +301,9 @@ window.ND_WUCHT = (function () {
       } else if (mode === "kippt") fall(h);
       cargoStep(h); boxesNow(); traffic(m, lap >= main && warned);
       if (mode === "liegt" && lap > main && !sent.cones && ms < 1800) { sent.cones = true; led.map = boards[2]; showCones(true); }
-      if (sent.cones) cones.forEach(function (c, i) { if (!c.hit && Math.abs(gap(m.s, c.s)) < 2.1 && Math.abs(m.d - c.d) < 1.25) { c.hit = true; frame(c.s, c.d, 0, M); H.debris(M.elements[12], M.elements[13] + .5, M.elements[14], Math.sin(m.phi) * m.v * .7, 3, Math.cos(m.phi) * m.v * .7, 0xf0561c, 6, M.elements[13]); H.fx("kegel", 1); showCones(true); } });
+      if (sent.cones) cones.forEach(function (c, i) { if (!c.hit && Math.abs(gap(here, c.s)) < 2.1 && Math.abs(m.d - c.d) < 1.25) { c.hit = true; frame(c.s, c.d, 0, M); H.debris(M.elements[12], M.elements[13] + .5, M.elements[14], Math.sin(m.phi) * m.v * .7, 3, Math.cos(m.phi) * m.v * .7, 0xf0561c, 6, M.elements[13]); H.fx("kegel", 1); showCones(true); } });
       blink(h, warned);
-      list.length = 0; if (mode === "fahrt") entry.forEach(function (e, i) { e.s = ((s + (i - 1) * 6.6) % L + L) % L; e.d = d; e.v = v; list.push(e); });
+      list.length = 0; if (mode === "fahrt") entry.forEach(function (e, i) { e.s = ((s + OFF + (i - 1) * 6.6) % L + L) % L; e.d = d; e.v = v; list.push(e); });
     }
     function fall(h) {
       var a = T0; T0 += h; var e = clamp(T0 / 2.15, 0, 1), o = 1 - (1 - e) * (1 - e); s = lerp(sTrip, SITE, o); d = lerp(dTrip, -4.9, ss(0, .75, e)); yaw = lerp(-.05, .2, ss(0, 1, e)) - .16 * Math.sin(PI * clamp(e * 1.6, 0, 1));
@@ -328,15 +328,15 @@ window.ND_WUCHT = (function () {
         }
       });
     }
-    function traffic(m, on) { if (!on) return; var cars = H.cars(); for (var i = 0; i < cars.length; i++) { var c = cars[i], r = gap(c.s, SITE); if (c.hit > 0 || r < -215 || r > 150) continue; var far = Math.abs(gap(c.s, m.s)); if (far > 165) { c.s = ((m.s + L * .5 + i * 17) % L + L) % L; H.setCar(c, null); } else if (c.dir < 0) { if (r > 30) c.s = ((SITE + 150) % L + L) % L; H.setCar(c, -10.5); } else if (r > -150) H.setCar(c, 11); } }
+    function traffic(m, on) { if (!on) return; var cars = H.cars(); for (var i = 0; i < cars.length; i++) { var c = cars[i], r = gap(c.s - OFF, SITE); if (c.hit > 0 || r < -215 || r > 150) continue; var far = Math.abs(gap(c.s, m.s)); if (far > 165) { c.s = ((m.s + L * .5 + i * 17) % L + L) % L; H.setCar(c, null); } else if (c.dir < 0) { if (r > 30) c.s = ((SITE + OFF + 150) % L + L) % L; H.setCar(c, -10.5); } else if (r > -150) H.setCar(c, 11); } }
     function blink(h, on) { var p = (clock * 1.7) % 1, a = on && p < .16 || on && p > .3 && p < .46; lampM.color.setRGB(a ? 7 : .5, a ? 3.4 : .22, a ? .5 : .05); halo.material.opacity = a ? .85 : 0; var k = on && mode !== "off";
       arrows.forEach(function (m, i) { var w = k ? .34 + .66 * Math.pow(Math.max(0, Math.cos((clock * 1.5 - i / 7) * PI * 2)), 3) : 0; m.material.opacity += (w - m.material.opacity) * Math.min(1, h * 12); m.visible = m.material.opacity > .01; });
       var hz = (clock * 1.35) % 1 < .5; flashM.opacity = hz && on ? .95 : 0; truck.amber.material.color.setRGB(hz && on ? 7 : .8, hz && on ? 3 : .34, .1); coneL.material.color.setRGB(a ? 7 : .7, a ? 3 : .3, .15); }
     /* Zusammenstoß des Spielers: kostet Tempo, danach geht es rechts weiter */
     function resolve(h) {
-      var m = H.me(); if (!boxes.length || m.sc || m.y > H.pos(m.s, m.d).y + 2.4) return; last += h;
-      for (var i = 0; i < boxes.length; i++) { var b = boxes[i], g0 = gap(m.s, ((b.s % L) + L) % L); if (Math.abs(g0) > 12) continue; var ca = Math.cos(b.yaw), sa = Math.sin(b.yaw);
-        for (var k = -1; k <= 1; k += 2) { var ds = gap(m.s, ((b.s % L) + L) % L) + k * 1.2, dd = m.d - b.d, lx = ds * ca - dd * sa, ly = ds * sa + dd * ca, qx = clamp(lx, -b.hl, b.hl), qy = clamp(ly, -b.hw, b.hw), ex = lx - qx, ey = ly - qy, dist = Math.hypot(ex, ey), rad = .98, nx, ny, pen; if (dist >= rad) continue;
+      var m = H.me(); if (!boxes.length || m.sc || m.crash || m.y > at0(m.s, m.d).y + 2.4) return; last += h; var mine = m.s - OFF;
+      for (var i = 0; i < boxes.length; i++) { var b = boxes[i], g0 = gap(mine, ((b.s % L) + L) % L); if (Math.abs(g0) > 12) continue; var ca = Math.cos(b.yaw), sa = Math.sin(b.yaw);
+        for (var k = -1; k <= 1; k += 2) { var ds = gap(m.s - OFF, ((b.s % L) + L) % L) + k * 1.2, dd = m.d - b.d, lx = ds * ca - dd * sa, ly = ds * sa + dd * ca, qx = clamp(lx, -b.hl, b.hl), qy = clamp(ly, -b.hw, b.hw), ex = lx - qx, ey = ly - qy, dist = Math.hypot(ex, ey), rad = .98, nx, ny, pen; if (dist >= rad) continue;
           if (dist > 1e-4) { nx = ex / dist; ny = ey / dist; pen = rad - dist; } else { var px = b.hl - Math.abs(lx), py = b.hw - Math.abs(ly); if (px < py) { nx = Math.sign(lx) || -1; ny = 0; pen = px + rad; } else { nx = 0; ny = Math.sign(ly) || 1; pen = py + rad; } }
           var ns = nx * ca + ny * sa, nd = -nx * sa + ny * ca; H.shove(m, ns * pen, nd * pen); var head = Math.max(0, -ns), rel = m.v * head;
           if (last > .35 && (rel > 5 || m.v > 14)) { last = 0; var before = m.v, side = nd >= 0 ? 1 : -1; m.v = Math.max(Math.min(before, 13), before * (1 - clamp(.05 + .5 * head, .05, b.heavy ? .62 : .48))); H.hit(m, side, before, head, b.heavy); if (b.c && b.c.done !== undefined) { b.c.vs += before * .34 * (.3 + head); b.c.vd += -nd * before * .1; b.c.vy += (nd >= 0 ? -1 : 1) * .5 * head; } }
@@ -344,10 +344,12 @@ window.ND_WUCHT = (function () {
           H.steer(m, h, head); } }
     }
     /* Gegner: freie Spur rechts, früh einordnen */
-    function aim(c, local, tgt) { if (!warned || c.sc) return tgt; var r = local - SITE; if (r < -210 || r > 45) return tgt; var lane = 4.6 + (c.id % 3) * 2.7; return lerp(tgt, Math.max(tgt, lane), ss(-210, -120, r)); }
-    function keep(c, local) { if (!warned || c.sc) return; var r = local - SITE; if (r > -48 && r < 34 && c.d < 2.3) { c.d = Math.min(2.3, c.d + .12); if (c.lv < 0) c.lv = 0; } }
+    function aim(c, local, tgt) { if (!warned || c.sc) return tgt; var r = gap(local - OFF, SITE); if (r < -210 || r > 45) return tgt; var lane = 4.6 + (c.id % 3) * 2.7; return lerp(tgt, Math.max(tgt, lane), ss(-210, -120, r)); }
+    function keep(c, local) { if (!warned || c.sc) return; var r = gap(local - OFF, SITE); if (r > -48 && r < 34 && c.d < 2.3) { c.d = Math.min(2.3, c.d + .12); if (c.lv < 0) c.lv = 0; } }
+    /* Unfallstelle belegt die linke Seite: Wiedereinstieg nach einem Takedown nur rechts davon */
+    function blocked(local) { var r = gap(local - OFF, SITE); return warned && r > -62 && r < 40; }
     reset();
-    return { step: step, resolve: resolve, reset: reset, aim: aim, keep: keep, list: list, casters: [truck.body].concat(cargo.map(function (c) { return c.m; })), boxes: boxes, get state() { return { mode: mode, s: s, d: d, t: T0, roll: roll, warned: warned, cones: !!sent.cones, boxes: boxes.map(function (b) { return [b.s.toFixed(1), b.d.toFixed(2), b.yaw.toFixed(2)]; }) }; } };
+    return { blocked: blocked, step: step, resolve: resolve, reset: reset, aim: aim, keep: keep, list: list, casters: [truck.body].concat(cargo.map(function (c) { return c.m; })), boxes: boxes, get state() { return { mode: mode, s: s, d: d, t: T0, roll: roll, warned: warned, cones: !!sent.cones, boxes: boxes.map(function (b) { return [b.s.toFixed(1), b.d.toFixed(2), b.yaw.toFixed(2)]; }) }; } };
   }
 
   return { Caster: Caster, silU: SIL_U, silHead: SIL_HEAD, silBody: SIL_BODY, Schwaden: Schwaden, Nebel: Nebel, concrete: concrete, crash: crash };
