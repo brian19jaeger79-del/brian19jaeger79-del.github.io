@@ -122,7 +122,7 @@ html,body{background:#06080c}
 #nd-home{grid-column:1/-1;min-height:36px}
 </style>
 <style>
-.nd-paused #nd-full{grid-column:1/-1}
+.nd-paused #nd-full,.nd-paused #qual{grid-column:1/-1}
 .nd-paused .box:has(.from-home) .nd-heading span{display:none}
 .nd-paused .nd-settings .nd-mix{order:-2}
 .nd-paused .nd-settings #radioStyle{order:-1}
@@ -4502,11 +4502,41 @@ window.ND_POST = function (R) {
     }
     return nearby[0]<82;
   }
-  function rt(w, h, depth) { var q = new T.WebGLRenderTarget(w, h, { type: hdr ? T.HalfFloatType : T.UnsignedByteType, minFilter: T.LinearFilter, magFilter: T.LinearFilter, depthBuffer: !!depth }); if (depth) { q.depthTexture = new T.DepthTexture(w, h, T.UnsignedIntType); q.depthTexture.minFilter = q.depthTexture.magFilter = T.NearestFilter; } return q; }
+  function rt(w, h, depth) { var q = new T.WebGLRenderTarget(w, h, { type: hdr ? T.HalfFloatType : T.UnsignedByteType, minFilter: T.LinearFilter, magFilter: T.LinearFilter, depthBuffer: !!depth, samples: depth ? msaa : 0 }); if (depth) { q.depthTexture = new T.DepthTexture(w, h, T.UnsignedIntType); q.depthTexture.minFilter = q.depthTexture.magFilter = T.NearestFilter; } return q; }
   var P = { invalidate: function(){ U.uOn.value = 0; }, get rays(){return !!U.uRays.value;}, get eco(){return tablet?(pressure>=2?2:pressure):economy;}, px: 1, get lv() { return lv; }, get ss() { return ss; } };
+  /* Bildqualität für PC und Fernseher: 0 = Auto (bis etwa 1080 Zeilen, senkt bei Ruckeln selbst), 1 = Scharf (1440), 2 = TV / 4K (2160).
+     Ab Stufe 1 bleibt die Auflösung fest, dazu Kantenglättung und schärfere Texturen in der Ferne. */
+  var quality=0,msaa=0,bloomDiv=2,laggy=0,sharpFor=null,sharpAge=0,plainAniso=new WeakMap(),sharpened=false;
+  function qualitySize(dpr,s){
+    var w=Math.max(1,innerWidth),h=Math.max(1,innerHeight),lines=quality===2?2160:1440,area=quality===2?8900000:5000000;
+    var native=Math.min(w,h)*dpr,m=Math.min(dpr*Math.min(1.5,lines/native),Math.sqrt(area/(w*h)));
+    W=Math.max(2,Math.round(w*m));H=Math.max(2,Math.round(h*m));P.px=1;
+    s.width=w+"px";s.height=h+"px";s.imageRendering="auto";
+  }
+  function sharpen(S){
+    var gl=R.getContext(),ext=gl.getExtension("EXT_texture_filter_anisotropic"),seen=new Set();if(!ext)return;
+    var max=Math.min(16,R.capabilities.getMaxAnisotropy());
+    S.traverse(function(o){[].concat(o.material||[]).forEach(function(m){
+      ["map","normalMap","roughnessMap","emissiveMap"].forEach(function(n){
+        var t=m[n];if(!t||!t.isTexture||t.isRenderTargetTexture||t.minFilter!==T.LinearMipmapLinearFilter||seen.has(t))return;seen.add(t);
+        if(!plainAniso.has(t))plainAniso.set(t,t.anisotropy);
+        var v=quality?max:plainAniso.get(t);if(t.anisotropy===v)return;
+        t.anisotropy=v;
+        var g=R.properties.get(t).__webglTexture;
+        if(g){R.state.activeTexture(gl.TEXTURE0);R.state.bindTexture(gl.TEXTURE_2D,g);gl.texParameterf(gl.TEXTURE_2D,ext.TEXTURE_MAX_ANISOTROPY_EXT,v);}
+      });
+    });});
+    sharpened=!!quality;
+  }
+  P.quality=function(n){
+    if(n===undefined||tablet)return quality;
+    n=n===1||n===2?n:0;if(n===quality)return quality;
+    quality=n;economy=slowWindows=fastWindows=laggy=0;resizePending=false;U.uRays.value=1;lv=2;sharpFor=null;P.size();return quality;
+  };
   P.size = function () {
     var rawDpr = devicePixelRatio || 1, s = R.domElement.style;
     if(tablet)tabletSize(rawDpr,s);
+    else if(quality)qualitySize(rawDpr,s);
     else if (lv === 0) {
       var w0 = innerWidth * rawDpr, h0 = innerHeight * rawDpr, px = Math.max(2, Math.round(Math.min(w0, h0) / LEVELS[0]));
       W = Math.max(2, Math.ceil(w0 / px)); H = Math.max(2, Math.ceil(h0 / px)); P.px = px;
@@ -4525,8 +4555,10 @@ window.ND_POST = function (R) {
     }
     P.w = W; P.h = H; R.setPixelRatio(1); R.setSize(W, H, false); s.right = s.bottom = "auto";
     [A, B].concat(bl).forEach(function (q) { if (q) { q.dispose(); } });
+    msaa=quality?(Math.min(W,H)>1900?2:4):0;
     A = rt(W * ss, H * ss, true); B = tablet?null:rt(W * ss, H * ss, true); bl = [];
-    var div=tablet?4:2; var a = Math.max(2, Math.ceil(W / div)), b = Math.max(2, Math.ceil(H / div));
+    /* Lichtschein behält bei hoher Auflösung dieselbe Größe im Bild */
+    var div=bloomDiv=tablet?4:quality?Math.max(2,Math.min(W,H)/540):2; var a = Math.max(2, Math.ceil(W / div)), b = Math.max(2, Math.ceil(H / div));
     for (var i = 0; i < (tablet?3:5); i++) { bl.push(rt(Math.max(2, a), Math.max(2, b)), rt(Math.max(2, a), Math.max(2, b))); a = Math.ceil(a / 2); b = Math.ceil(b / 2); }
     U.uOn.value = 0;
   };
@@ -4534,6 +4566,7 @@ window.ND_POST = function (R) {
   // Hysteresis keeps isolated loading spikes from toggling effects.
   P.budget=function(fps){
     if(tablet)return tabletBudget(fps);
+    if(quality){laggy=fps<45?laggy+1:0;return laggy>=6;}
     slowWindows=fps<48?slowWindows+1:0;
     fastWindows=fps>=57?fastWindows+1:0;
     var old=economy;
@@ -4554,9 +4587,9 @@ window.ND_POST = function (R) {
   };
   P.slower = function () { if(tablet)return false; if (U.uRays.value > 0 && lv === 0) { U.uRays.value = 0; return true; } if (ss > 1) { ss = 1; P.size(); return true; } if (lv > 1) { P.level(1); return true; } if (U.uRays.value > 0) { U.uRays.value = 0; return true; } if (lv > 0) { lv=0; P.size(); return true; } return false; };
   function pass(m, to) { quad.material = m; R.setRenderTarget(to || null); R.render(qs, qc); }
-  P.render = function (S, cam, o) { if(resizePending){P.size();resizePending=false;} frame++;U.ndWeather.value.set(o.time||0,S.userData.route===0||S.userData.route===1?(o.rain||0):S.userData.look&&S.userData.look.rain||0); U.ndSoak.value=S.userData.look&&S.userData.look.soak||0; U.uNF.value.set(cam.near, cam.far); var info = R.info; info.autoReset = false; info.reset();
+  P.render = function (S, cam, o) { if(resizePending){P.size();resizePending=false;} if(S!==sharpFor){sharpFor=S;sharpAge=0;}if((quality||sharpened)&&(sharpAge===0||sharpAge===150))sharpen(S);sharpAge++; frame++;U.ndWeather.value.set(o.time||0,S.userData.route===0||S.userData.route===1?(o.rain||0):S.userData.look&&S.userData.look.rain||0); U.ndSoak.value=S.userData.look&&S.userData.look.soak||0; U.uNF.value.set(cam.near, cam.far); var info = R.info; info.autoReset = false; info.reset();
     U.tPrev.value = B?B.texture:null; U.tPrevD.value = B?B.depthTexture:null; R.setRenderTarget(A); R.clear(); R.render(S, cam); U.uPV.value.multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse); U.uOn.value = tablet?0:1; P.calls = info.render.calls; P.tri = info.render.triangles;
-    var u = bright.uniforms, i; u.t.value = A.texture; u.p.value.set((tablet?1:.5) / W, (tablet?1:.5) / H); pass(bright, bl[0]);
+    var u = bright.uniforms, i; u.t.value = A.texture; u.p.value.set(bloomDiv*.25 / W, bloomDiv*.25 / H); pass(bright, bl[0]);
     var layers=tablet?(pressure?2:3):economy===2?3:economy===1?4:5;
     for (i = 1; i < layers; i++) { var lk=S.userData.look,shader=i!==2?down:lk&&lk.shaft&&lk.shaft.U.ndSA.value?(!tablet&&economy<1&&lv===2?shaftPass(lk,cam):down):volume(S,cam)?scatter:down;u=shader.uniforms; u.t.value = bl[i * 2 - 2].texture; u.p.value.set(1 / bl[i * 2 - 2].width, 1 / bl[i * 2 - 2].height); pass(shader, bl[i * 2]); }
     var last = bl[2*layers-2]; for (i = layers-2; i >= 0; i--) { u = up.uniforms;u.glare.value=!tablet&&!economy&&i===1&&lv===2&&S.userData.route!=null?(S.userData.route===2||S.userData.route>=4?.004:.014):0; u.t.value = last.texture; u.b.value = bl[i * 2].texture; u.p.value.set(1 / last.width, 1 / last.height); pass(up, bl[i * 2 + 1]); last = bl[i * 2 + 1]; }
@@ -11728,6 +11761,23 @@ Promise.all([
   R.toneMapping = T.NoToneMapping; R.outputColorSpace = T.LinearSRGBColorSpace; R.shadowMap.enabled = false; R.autoClear = false;
   var boostHold=0,boostRush=0,punch=0, punchLock=0, PO = ND_POST(R), glow = 0, pulse = 0, burn = 0, dark = 0; ND_TRACK.wet = PO.wet; PO.level(2);
   var cam = new T.PerspectiveCamera(62, 1, .4, 1700), S = null, K = null, sunL, me, riv = [], bodies = {}, V3 = T.Vector3;
+  /* Bildqualität: Wahl nur am PC und nur für die Lehrkraft, gemerkt pro Gerät. iPads, Handys und die Academy bleiben bei „Auto“. */
+  var QUAL=["Auto","Scharf","TV / 4K"],qualOk=!!(window.ARC&&ARC.lk)&&!window.ndIsIPad&&!(navigator.maxTouchPoints>0&&matchMedia("(pointer:coarse)").matches),qualTip=null,qualTold=false;
+  if(qualOk)try{PO.quality(+localStorage.getItem("nd-quality")||0);}catch(e){}
+  function nextQuality(){
+    var n=(PO.quality()+1)%3;PO.quality(n);qualTold=false;if(qualTip)qualTip.hidden=true;size();
+    try{localStorage.setItem("nd-quality",String(n));}catch(e){}
+  }
+  function qualityHint(fps){
+    if(qualTold)return;qualTold=true;
+    if(!qualTip){
+      qualTip=D.createElement("div");qualTip.id="nd-qualtip";qualTip.setAttribute("role","status");
+      qualTip.style.cssText="position:fixed;left:50%;top:17%;transform:translateX(-50%);z-index:30;max-width:min(560px,86vw);box-sizing:border-box;padding:11px 18px;border-left:4px solid #ffae41;border-radius:6px;background:#06131eea;color:#efffff;font:600 17px/1.35 system-ui,sans-serif;text-align:center;pointer-events:none";
+      D.body.appendChild(qualTip);
+    }
+    qualTip.textContent="Das Bild läuft gerade nur mit "+fps+" Bildern pro Sekunde. Flüssiger wird es unter Pause → Bildqualität"+(PO.quality()===2?" mit „Scharf“ oder „Auto“.":" mit „Auto“.");
+    qualTip.hidden=false;setTimeout(function(){qualTip.hidden=true;},8000);
+  }
   function size() { pausedFrame=false; PO.size(); cam.aspect = innerWidth / innerHeight; cam.updateProjectionMatrix(); }
   var safeTop=0,safeRight=0,safeBottom=0,safeLeft=0;
   function insets(t,r,b,l){safeTop=t;safeRight=r;safeBottom=b;safeLeft=l;if(stickId!=null)drop();lastW=lastH=null;}
@@ -15997,7 +16047,7 @@ Promise.all([
     if(elapsed>=600) {
       perf.fps=Math.round(1000*frames/elapsed); perf.ms=Math.round(elapsed*10/frames)/10;
       perf.peak=Math.round(peak); perf.slowFrames=spikes;
-      if(phase==="race"&&cnt<=0&&!res&&frames>1)PO.budget(perf.fps);
+      if(phase==="race"&&cnt<=0&&!res&&frames>1&&PO.budget(perf.fps)===true)qualityHint(perf.fps);
       elapsed=frames=peak=spikes=0; updateStats();
     }
     // Der HUD-Canvas bleibt bei allen Laststufen scharf.
@@ -16803,6 +16853,10 @@ Promise.all([
       buttons.cam.setAttribute("aria-label", "Kamera wechseln: " + VIEWS[view]);
       buttons.rumble.textContent="Rumble · "+(vibration?"an":"aus");
       buttons.rumble.setAttribute("aria-pressed",String(vibration));
+      if(buttons.qual){
+        buttons.qual.textContent="Bildqualität · "+QUAL[PO.quality()];
+        buttons.qual.setAttribute("aria-label","Bildqualität wechseln: "+QUAL[PO.quality()]);
+      }
     }
     add("cam", cycleView); add("rumble", toggleRumble); add("pssnd", function () { $("snd").click(); });
     add("mus", toggleMus); add("mot", toggleMot);
@@ -16810,6 +16864,7 @@ Promise.all([
       mirrorStick=!mirrorStick;drop();lastW=0;
       try{localStorage.setItem("nd-stick",mirrorStick?"R":"L");}catch(e){}
     });
+    if(qualOk)add("qual",nextQuality);
     var status=D.createElement("button");status.id="padStatus";status.type="button";status.onclick=openPadTest;status.setAttribute("aria-haspopup","dialog");
     panel.appendChild(status);status.textContent=padStatus();
     if(phase==="pick"&&!studio){
