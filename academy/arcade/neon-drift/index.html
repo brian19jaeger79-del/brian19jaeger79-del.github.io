@@ -4769,11 +4769,11 @@ window.ND_POST = function (R) {
 <script src="/academy/arcade/neon-drift/rhein.js?v=1"></script>
 <script src="/academy/arcade/neon-drift/kueste.js?v=5"></script>
 <script src="/academy/arcade/neon-drift/skyline.js?v=3"></script>
-<script src="/academy/arcade/neon-drift/muenster.js?v=4"></script>
+<script src="/academy/arcade/neon-drift/muenster.js?v=5"></script>
 <script src="/academy/arcade/neon-drift/burg.js?v=1"></script>
 <script src="/academy/arcade/neon-drift/nullstadt.js?v=1"></script>
 <script src="/academy/arcade/neon-drift/wucht.js?v=4"></script>
-<script src="/academy/arcade/neon-drift/online-daten.js?v=2"></script>
+<script src="/academy/arcade/neon-drift/online-daten.js?v=3"></script>
 <script src="/academy/arcade/neon-drift/online.js?v=1"></script>
 <script>
 /* Neon Drift – Autos: Karosserien mit echten Proportionen (Sportcoupé, Sportlimousine, Kompakter …), aber ohne fremde Marken und Logos.
@@ -10959,7 +10959,7 @@ window.ND_TRACK = (function () {
     var scWallM=new T.MeshStandardMaterial({color:nr===5?0xfff4ee:0x3b3d42,roughness:.88,side:T.DoubleSide});
     var scWarnM=lit(0xffdfaa,1.22);
     var scPi = [], scGlows = [];
-    var SC_SURF = TU?TU.surf:[["cobble", "cobble"], ["gravel", "metal"], ["concrete", "gravel"], ["metal", "gravel"], ["gravel", "cobble"], ["concrete", "cobble"], ["cobble", "metal", "tiles", "concrete"], ["gravel", "cobble", "tiles", "concrete"], ["cobble", "gravel", "tiles", "concrete"]][nr];
+    var SC_SURF = TU?TU.surf:[["cobble", "cobble"], ["gravel", "metal"], ["concrete", "gravel"], ["metal", "gravel"], ["gravel", "cobble"], ["concrete", "cobble"], ["cobble", "metal", "tiles", "concrete"], ["gravel", "cobble", "gravel", "gravel"], ["cobble", "gravel", "tiles", "concrete"]][nr];
     cuts.forEach(function (sc, ci) {
       sc.surf = SC_SURF[ci % SC_SURF.length];
       if(NX){NX.lane(k,sc,{add:add,geo:geo,bake:lightPlan.bake,top:SURFS[sc.surf],wall:rlm,under:viaM});return;}
@@ -11197,6 +11197,7 @@ window.ND_TRACK = (function () {
     var props = [], pLists = [[], [], [], [], [], [], [], []];
     function addProp(kind, x, y, z, ry, r, c, mat) {
       // Freier Ein- und Auslauf auch für die einzeln gestreuten Objekte am Rand.
+      if(nr===7)for(var pm=0;pm<N;pm++)if(k.P[pm].prom>.3&&Math.hypot(k.P[pm].p.x-x,k.P[pm].p.z-z)<14)return; // Promenade: Radwege und Fahrbahn bleiben frei
       if(nr!==0)for(var a=0;a<cuts.length;a++){
         var sc=cuts[a];
         for(var jj=0;jj<=16;jj++){
@@ -12971,7 +12972,7 @@ Promise.all([
     return [rdPrefs.mode?"Takedowns":"Normal",n+(n===1?" Runde":" Runden"),rdPrefs.reverse?"Rückwärts":"Vorwärts"].join("   ·   ");
   }
   function rdTimeKey(index){
-    const legacy="nd-timeDE3-"+index+(index===4?"-wald":index===7?"-promenade":"");
+    const legacy="nd-timeDE3-"+index+(index===4?"-wald":index===7?"-land":"");
     const id=[rdPrefs.mode,rdLaps(index),rdPrefs.reverse,rdCount(),rdPrefs.skill,rdPrefs.traffic];
     return id.join(".")===[0,TR[index].laps,0,7,1,2].join(".")?legacy:legacy+"-race-"+id.join(".");
   }
