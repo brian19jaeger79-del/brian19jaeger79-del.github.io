@@ -879,5 +879,6 @@ window.ND_SKYLINE = (function () {
     apply(0); return ctl;
   }
 
-  return { TRACK: TRACK, path: path, guide: guide, WORLD: WORLD, sky: sky, rail: rail, railGlow: .95, walk: walk, surfaces: surfaces, verge: verge, settle: C.settle, seams: C.seams, aprons: C.aprons, lane: C.lane, tunnels: tunnels, zones: zones, fixtures: fixtures, ground: ground, scenery: scenery, prop: prop, extra: extra, propMat: propMat, parasols: parasols, CORNERS: CORNERS };
+  return { TRACK: TRACK, path: path, guide: guide, WORLD: WORLD, sky: sky, rail: rail, railGlow: .95, walk: walk, surfaces: surfaces, verge: verge, settle: C.settle, seams: C.seams, aprons: C.aprons, lane: C.lane, tunnels: tunnels, zones: zones, fixtures: fixtures, ground: ground, scenery: scenery, prop: prop, extra: extra, propMat: propMat, parasols: parasols, CORNERS: CORNERS,
+    /* gemeinsame Bausteine, auch für muenster.js */ kit: { ss: ss, lerp: lerp, clamp: clamp, rng: rng, relief: relief, pbr: pbr, canvas: canvas, rgb: rgb, City: City, Glow: Glow, frame: frame } };
 })();

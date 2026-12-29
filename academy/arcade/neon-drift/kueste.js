@@ -735,17 +735,17 @@ window.ND_COAST = (function () {
      die einmal gezeichnet und danach nur noch abgefragt wird (keine zweite Szene pro Bild).
      Beim Rundenwechsel blenden zwei Karten ineinander. Dazu ziehen weiche Wolkenschatten über Land und Straße. */
   var CASTDEG = [47, 24, 19];   /* Schattenwinkel: abends etwas steiler als die sichtbare Sonne, sonst läge die ganze Stadt im Dunkeln */
-  function Sunlight(R, group) {
+  function Sunlight(R, group, opt) { /* opt (muenster.js): eigene Schattenrichtung je Stimmung, Ausschnitt und Ebene für unsichtbare Schattengeber */
     var small = false; try { small = matchMedia("(pointer:coarse)").matches; } catch (e) {}
     var size = small || R.capabilities.maxTextureSize < 8192 ? 2048 : 4096, slots = [null, null], held = [-1, -1], casters = [], self = this;
     var U = this.U = { ndSA: { value: null }, ndSB: { value: null }, ndMA: { value: new T.Matrix4() }, ndMB: { value: new T.Matrix4() }, ndSP: { value: new T.Vector4(0, 1 / size, 0, 0) }, ndSun: { value: new T.Vector3(0, 1, 0) }, ndCloud: { value: null }, ndSkA: { value: null }, ndSkB: { value: null }, ndExp: { value: new T.Vector4(1, .85, .5, 0) }, ndAmb: { value: new T.Color(1, 1, 1) } };
     group.traverse(function (o) { if (o.isMesh && !o.isInstancedMesh && o.userData.cast) casters.push(o); });
-    var depthM = new T.MeshBasicMaterial({ side: T.DoubleSide }), stage = new T.Scene(), cam = new T.OrthographicCamera(-1, 1, 1, -1, 1, 2); stage.overrideMaterial = depthM; stage.children = casters; depthM.colorWrite = false;
+    var depthM = new T.MeshBasicMaterial({ side: T.DoubleSide }), stage = new T.Scene(), cam = new T.OrthographicCamera(-1, 1, 1, -1, 1, 2); stage.overrideMaterial = depthM; stage.children = casters; depthM.colorWrite = false; if (opt && opt.layer) cam.layers.enable(opt.layer);
     function target() { var t = new T.WebGLRenderTarget(size, size, { format: 1028 /* Red */, minFilter: T.NearestFilter, magFilter: T.NearestFilter, generateMipmaps: false }); t.depthTexture = new T.DepthTexture(size, size, 1012 /* 16 Bit */); t.depthTexture.compareFunction = 515 /* LessEqual */; t.depthTexture.minFilter = t.depthTexture.magFilter = T.LinearFilter; return t; }
     function bake(p) {
       var s = p % 2; if (held[s] === p) return; held[s] = p; if (!slots[s]) slots[s] = target();
-      var d = sunAt(CASTDEG[p]), D = new T.Vector3(d[0], d[1], d[2]), mid = new T.Vector3(270, 20, 480); cam.position.copy(mid).addScaledVector(D, 1500); cam.up.set(0, 1, 0); cam.lookAt(mid); cam.updateMatrixWorld(); var inv = cam.matrixWorld.clone().invert(), b = [1e9, -1e9, 1e9, -1e9, 1e9, -1e9], v = new T.Vector3();
-      for (var i = 0; i < 8; i++) { v.set(i & 1 ? 1300 : -760, i & 2 ? 124 : -3, i & 4 ? 1190 : -190).applyMatrix4(inv); b[0] = Math.min(b[0], v.x); b[1] = Math.max(b[1], v.x); b[2] = Math.min(b[2], v.y); b[3] = Math.max(b[3], v.y); b[4] = Math.min(b[4], -v.z); b[5] = Math.max(b[5], -v.z); }
+      var d = opt ? opt.dir(p) : sunAt(CASTDEG[p]), D = new T.Vector3(d[0], d[1], d[2]), mid = opt ? new T.Vector3(opt.mid[0], opt.mid[1], opt.mid[2]) : new T.Vector3(270, 20, 480), lo = opt ? opt.lo : [-760, -3, -190], hi = opt ? opt.hi : [1300, 124, 1190]; cam.position.copy(mid).addScaledVector(D, 1500); cam.up.set(0, 1, 0); cam.lookAt(mid); cam.updateMatrixWorld(); var inv = cam.matrixWorld.clone().invert(), b = [1e9, -1e9, 1e9, -1e9, 1e9, -1e9], v = new T.Vector3();
+      for (var i = 0; i < 8; i++) { v.set(i & 1 ? hi[0] : lo[0], i & 2 ? hi[1] : lo[1], i & 4 ? hi[2] : lo[2]).applyMatrix4(inv); b[0] = Math.min(b[0], v.x); b[1] = Math.max(b[1], v.x); b[2] = Math.min(b[2], v.y); b[3] = Math.max(b[3], v.y); b[4] = Math.min(b[4], -v.z); b[5] = Math.max(b[5], -v.z); }
       cam.left = b[0]; cam.right = b[1]; cam.bottom = b[2]; cam.top = b[3]; cam.near = b[4] - 5; cam.far = b[5] + 5; cam.updateProjectionMatrix();
       var old = R.getRenderTarget(), info = R.info.autoReset; R.setRenderTarget(slots[s]); R.clear(); R.render(stage, cam); R.setRenderTarget(old); R.info.autoReset = info;
       var M = (s ? U.ndMB : U.ndMA).value; M.set(.5, 0, 0, .5, 0, .5, 0, .5, 0, 0, .5, .5, 0, 0, 0, 1).multiply(cam.projectionMatrix).multiply(cam.matrixWorldInverse);
@@ -1099,5 +1099,5 @@ window.ND_COAST = (function () {
   }
 
   return { TRACK: TRACK, path: path, guide: guide, settle: settle, seams: seams, aprons: aprons, lane: lane, WORLD: WORLD, sky: sky, rail: rail, walk: walk, surfaces: surfaces, pbr: pbr, verge: verge, ground: ground, scenery: scenery, prop: prop, parasols: parasols,
-    /* gemeinsame Bausteine, auch für skyline.js */ kit: { palmGeo: palmGeo, frondTex: frondTex, fbm: fbm, toHalf: toHalf } };
+    /* gemeinsame Bausteine, auch für skyline.js und muenster.js */ kit: { palmGeo: palmGeo, frondTex: frondTex, fbm: fbm, toHalf: toHalf, Sunlight: Sunlight } };
 })();

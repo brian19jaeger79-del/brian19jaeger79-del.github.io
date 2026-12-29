@@ -4614,7 +4614,7 @@ window.ND_POST = function (R) {
     var alpha=(l.y>c.y ? .54/(1+.0025*dist):.07)/(1+alt*1.7);
     if(lights.day.value&&lights.sun){
       var sun=lights.sun,len=Math.min(6,(.83+alt*.31)/sun[1]);
-      U.ndAxis.value.w=1;U.ndSunDir.value.fromArray(sun).normalize();
+      U.ndAxis.value.w=lights.mix==null?1:lights.mix;U.ndSunDir.value.fromArray(sun).normalize();
       U.ndCast.value.set(-(sun[0]*fz-sun[2]*fx)*len,-(sun[0]*fx+sun[2]*fz)*len,U.ndSilOn.value?.72:.63/(1+alt*.54));
     }else U.ndCast.value.set((dx*fz-dz*fx)*k,(dx*fx+dz*fz)*k,U.ndSilOn.value?Math.min(.74,alpha*(1+alt*1.7)*1.35):alpha);
   };
@@ -4648,7 +4648,7 @@ window.ND_POST = function (R) {
         "  if(ndAxis.w>.5){",
         "    float district=texture2D(ndRain,vWP.xz/372.+.163).r;",
         "    float film=texture2D(ndRain,vWP.xz/16.).r;",
-        "    dampRoad=smoothstep(.407,.602,district+.45*(film-.5));if(uWet<.03)dampRoad*=ndDry;",
+        "    dampRoad=smoothstep(.407,.602,district+.45*(film-.5));if(uWet<.03||ndDry<0.)dampRoad*=abs(ndDry);",
         "    mask+=.105*(film-.47);",
         "  }",
         "  float wetness=mix(uWet,.055+.93*dampRoad,ndAxis.w);",
@@ -4761,8 +4761,9 @@ window.ND_POST = function (R) {
 </script>
 <script src="/academy/arcade/neon-drift/models.js?v=1"></script>
 <script src="/academy/arcade/neon-drift/rhein.js?v=1"></script>
-<script src="/academy/arcade/neon-drift/kueste.js?v=4"></script>
-<script src="/academy/arcade/neon-drift/skyline.js?v=2"></script>
+<script src="/academy/arcade/neon-drift/kueste.js?v=5"></script>
+<script src="/academy/arcade/neon-drift/skyline.js?v=3"></script>
+<script src="/academy/arcade/neon-drift/muenster.js?v=1"></script>
 <script src="/academy/arcade/neon-drift/wucht.js?v=3"></script>
 <script>
 /* Neon Drift – Autos: Karosserien mit echten Proportionen (Sportcoupé, Sportlimousine, Kompakter …), aber ohne fremde Marken und Logos.
@@ -6486,6 +6487,8 @@ window.ND_TRACK = (function () {
   // Strecke 7 steht mit Verlauf und Kulisse in skyline.js. Vorerst nur für die Lehrkraft sichtbar,
   // für die Klassen in der Academy genügt es, die Bedingung zu entfernen.
   if(window.ARC&&(ARC.lk||ARC.alleStrecken))TR.push(window.ND_SKYLINE.TRACK);
+  // Strecke 8 steht in muenster.js. Ebenfalls vorerst nur für die Lehrkraft; sie braucht Strecke 7 vor sich in der Liste.
+  if(window.ARC&&(ARC.lk||ARC.alleStrecken)&&window.ND_MUENSTER)TR.push(window.ND_MUENSTER.TRACK);
   /* ---------- Hilfen ---------- */
   function rng(s) { return function () { s |= 0; s = s + 0x6D2B79F5 | 0; var t = Math.imul(s ^ s >>> 15, 1 | s); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
   function h2(x, y) { var n = Math.sin(x * 127.1 + y * 311.7) * 43758.5453; return n - Math.floor(n); }
@@ -6616,6 +6619,7 @@ window.ND_TRACK = (function () {
   /* ---------- Verlauf ---------- */
   function path(d,rdBack) {
     if(d.coast)return window.ND_COAST.path(d);
+    if(d.muenster)return window.ND_MUENSTER.path(d);
     if(d.skyline)return window.ND_SKYLINE.path(d);
     var n = (d.q || d.p).length, c = d.q ? d.q.map(function (q) { return new T.Vector3(q[0], q[2], q[1]); }) : d.p.map(function (q, i) { var a = i / n * Math.PI * 2 + (d.rot || 0); return new T.Vector3(Math.cos(a) * q[0], q[1], Math.sin(a) * q[0]); }), k = new T.CatmullRomCurve3(c, true, "centripetal");
     var route=TR.indexOf(d),stretch=[1.355,1.385,1.35,1.365,1.37][route]||1;
@@ -6960,6 +6964,7 @@ window.ND_TRACK = (function () {
   }
   function skyDome(R, w) {
     if(w.coast)return window.ND_COAST.sky(R,w);
+    if(w.muenster)return window.ND_MUENSTER.sky(R,w);
     if(w.skyline)return window.ND_SKYLINE.sky(R,w);
     var wide=!w.night&&R.capabilities.maxTextureSize>=4096;
     var c=cv(wide?3584:2048,wide?1344:1024,function(x,W,H){x.scale(W/1024,H/512); W = 1024; H = 512; var g = x.createLinearGradient(0, 0, 0, H); w.sky.forEach(function (q) { g.addColorStop(q[0], q[1]); }); x.fillStyle = g; x.fillRect(0, 0, W, H); if(w.night)nightAir(x,W,w);else highCloud(x,W,w);if(w===WORLD[1])distantPort(x,W);else if(w.paint)w.paint(x,W,H); }), t = new T.CanvasTexture(c); t.colorSpace = T.SRGBColorSpace; t.wrapS = T.RepeatWrapping;
@@ -7032,7 +7037,7 @@ window.ND_TRACK = (function () {
     };
   });
 
-  WORLD.push(window.ND_COAST.WORLD);WORLD.push(window.ND_SKYLINE.WORLD);
+  WORLD.push(window.ND_COAST.WORLD);WORLD.push(window.ND_SKYLINE.WORLD);if(window.ND_MUENSTER)WORLD.push(window.ND_MUENSTER.WORLD);
   /* ---------- Texturen (dunkler, kontrastreicher Asphalt mit feiner Fahrspur-/Abrieb-Textur & hellen Randlinien) ---------- */
   function softBand(x, x0, w, y0, h, colS, op) {
     var g = x.createLinearGradient(x0 - 2.5, 0, x0 + w + 2.5, 0);
@@ -7092,7 +7097,7 @@ window.ND_TRACK = (function () {
         x.fillStyle="#5b6568a0";for(var i=-9;i<11;i+=3)x.fillRect(-10,i,20,1.2);x.restore();
       }
     }),1,.25,R);}
-  function railTex(R, kind) { if(kind==="coast")return tex(cv(256,128,window.ND_COAST.rail),1,1,R);if(kind==="skyline")return tex(cv(256,128,window.ND_SKYLINE.rail),1,1,R); return tex(cv(256, 128, function (x, W, H) { if (kind === "steel") { var g = x.createLinearGradient(0, 0, 0, H); g.addColorStop(0, "#8a94a2"); g.addColorStop(.16, "#eef2f8"); g.addColorStop(.38, "#949eaa"); g.addColorStop(.52, "#626a76"); g.addColorStop(.68, "#dce2ea"); g.addColorStop(.86, "#8892a0"); g.addColorStop(1, "#525864"); x.fillStyle = g; x.fillRect(0, 0, W, H); x.fillStyle = "rgba(0,0,0,.22)"; x.fillRect(0, 0, 3, H); x.fillRect(128, 0, 3, H); }
+  function railTex(R, kind) { if(kind==="coast")return tex(cv(256,128,window.ND_COAST.rail),1,1,R);if(kind==="skyline")return tex(cv(256,128,window.ND_SKYLINE.rail),1,1,R);if(kind==="muenster")return tex(cv(256,128,window.ND_MUENSTER.rail),1,1,R); return tex(cv(256, 128, function (x, W, H) { if (kind === "steel") { var g = x.createLinearGradient(0, 0, 0, H); g.addColorStop(0, "#8a94a2"); g.addColorStop(.16, "#eef2f8"); g.addColorStop(.38, "#949eaa"); g.addColorStop(.52, "#626a76"); g.addColorStop(.68, "#dce2ea"); g.addColorStop(.86, "#8892a0"); g.addColorStop(1, "#525864"); x.fillStyle = g; x.fillRect(0, 0, W, H); x.fillStyle = "rgba(0,0,0,.22)"; x.fillRect(0, 0, 3, H); x.fillRect(128, 0, 3, H); }
       else { x.fillStyle = "#5c5e62"; x.fillRect(0, 0, W, H); noise(x, W, H, 1000, ["#000", "#fff", "#4a4038"], .09, 5); x.fillStyle = "#0009"; x.fillRect(0, 100, W, 28); x.fillStyle = "#1a1a1c"; x.fillRect(0, 0, 3, H); x.fillRect(128, 0, 3, H); x.fillStyle = "#ffa628"; x.fillRect(22, 30, 14, 12); x.fillRect(150, 30, 14, 12); x.globalAlpha = .55; x.fillStyle = "#c8202c"; x.font = "italic 900 44px Arial Black, sans-serif"; x.fillText("//", 60, 82); x.fillStyle = "#e8e8e8"; x.fillText("//", 190, 82); x.globalAlpha = 1; } }), 1, 1, R); }
   function groundTex(R, c, sp) { return tex(cv(256, 256, function (x, W, H) { x.fillStyle = "#d8d8d8"; x.fillRect(0, 0, W, H); noise(x, W, H, 3200, ["#fff", "#8a8a8a", "#b8b8b8", "#707070"], sp || .24, 5); }), 1, 1, R); }
   /* Gefaster 8-eckiger Stahl-/Beton-Träger (keine harten 90°-Kanten an Brückenstreben & Pfeilern!) */
@@ -7283,7 +7288,7 @@ window.ND_TRACK = (function () {
   function make(nr, R, rdBack, rdTraffic) {
     var rdSign=rdBack?-1:1;
     if(rdTraffic==null)rdTraffic=1;
-    var NX = nr===5?window.ND_COAST:nr===6?window.ND_SKYLINE:null; // Strecken mit eigener Datei
+    var NX = nr===5?window.ND_COAST:nr===6?window.ND_SKYLINE:nr===7?window.ND_MUENSTER:null; // Strecken mit eigener Datei
     var d = TR[nr], w = WORLD[nr], g = new T.Group(), ran = rng(400 + nr * 77), k = path(d,rdBack), N = k.N, ticks = [], i, j, s, o, soft = ND_AUTOS.soft(), VC = new T.MeshStandardMaterial({ vertexColors: true, roughness: .8 });
     d=k.layout;
     var sky = skyDome(R, w); g.add(sky.mesh);
@@ -7390,7 +7395,7 @@ window.ND_TRACK = (function () {
         }
       }
       // Hochstraße mit breitem, geradem Landefeld zwischen den Ausfädelungen.
-      var lip=Math.round((nr===1 ? .36 : nr===4 ? .39 : .412)*sN),raised=cuts.length===[0,1,1,0,0,1,1][nr];
+      var lip=Math.round((nr===1 ? .36 : nr===4 ? .39 : .412)*sN),raised=cuts.length===[0,1,1,0,0,1,1,3][nr];
       if(raised)for(var j=0;j<=sN;j++){
         var dx=rdSign*(j-lip)*slen/sN;
         spts[j].y+=3.65*ss(-41,0,dx)*ss(68,0,dx);
@@ -7402,7 +7407,7 @@ window.ND_TRACK = (function () {
         sP.push({ p: spts[ii], t: t, r: rr, h: Math.atan2(t.x, t.z), k: 0, bank: 0, n: nn, b: rr.clone() });
       }
       // Die Außenkante öffnet sich links schon vor dem Scheitel der Ausfahrt.
-      var right=[0,0,cuts.length?1.8:0,!cuts.length?2.5:0,0,0,0][nr];
+      var right=[0,0,cuts.length?1.8:0,!cuts.length?2.5:0,0,0,0,0][nr];
       // Schmaler Eingang, danach sanft zurück auf die normale Gassenbreite.
       var mouth=function(m,d){
         if(rdBack)return (d>=0?right:3.2)*ss(110,45,m)-1.12*ss(101,65,slen-m);
@@ -7626,11 +7631,11 @@ window.ND_TRACK = (function () {
       // Lokale Lichtquellen der Abkürzungen für Straßenbelag und Autolack.
       cuts.forEach(function(a,id){
         a.lanterns=[];
-        a.glass=col([[0xff683a,0xffbb60],[0xffaf52,0x90dfff],[0x8bc4ff,0xffb663],[0xff8f37,0xffc75c],[0xffbc6d,0x94d8ff],[0xff9fcb,0xffd9a0],[0xff8a3c,0xff4fc8,0x4fe6ff,0x8affc0]][nr][id]);
+        a.glass=col([[0xff683a,0xffbb60],[0xffaf52,0x90dfff],[0x8bc4ff,0xffb663],[0xff8f37,0xffc75c],[0xffbc6d,0x94d8ff],[0xff9fcb,0xffd9a0],[0xff8a3c,0xff4fc8,0x4fe6ff,0x8affc0],[0xffe0a0,0xffb060,0xffc070,0xa0d0ff]][nr][id]);
         a.frames=[];
         if(nr!==0){
-          a.headroom=(id?[0,5.7,5.8,6.3,2.3,7,7]:[0,8.35,7.3,7.5,6.7,7,7])[nr];
-          var step=id?7:[0,12,6,12,8,12,7][nr];
+          a.headroom=(id?[0,5.7,5.8,6.3,2.3,7,7,7]:[0,8.35,7.3,7.5,6.7,7,7,7])[nr];
+          var step=id?7:[0,12,6,12,8,12,7,9][nr];
           for(var j=Math.max(26,a.inInner.cut+4);j<Math.min(a.N-20,a.outInner.cut-4);j+=step)if(!a.lip||j<a.lip-12||j>a.lip+32)a.frames.push(j);
         }else for(var j=0;j<4;j++){
           var n=Math.round(a.N*(id?.34:.38))+j*5;
@@ -7755,7 +7760,7 @@ window.ND_TRACK = (function () {
       }
       m.normalMap=map(true);m.roughnessMap=map(false);m.normalScale.setScalar(kind?.62:.26);return m;
     }
-    var rt = roadTex(R, w, nr), rm = make.wet(new T.MeshStandardMaterial({ map: rt, roughness: .72, envMapIntensity: .25 }), [1,.98,.09,.74,.06,.02,.66][nr],true);
+    var rt = roadTex(R, w, nr), rm = make.wet(new T.MeshStandardMaterial({ map: rt, roughness: .72, envMapIntensity: .25 }), [1,.98,.09,.74,.06,.02,.66,.82][nr],true);
     detailMaps(rm,0);
     var asphaltMesh=add(varRibbon(k, function (q) { var h = q.hw;
       if(k.junction){
@@ -7769,7 +7774,7 @@ window.ND_TRACK = (function () {
       return [[-h, 0, 0], [-h * .5, .037, .25], [0, .05, .5], [h * .5, .037, .75], [h, 0, 1]]; }, 15), rm);
     lightPlan.bake(asphaltMesh,k,0,k.junction?9:5);
     /* Kurbs mit sanfter 5-Punkt-Fase & weich gezeichneten Streifenkanten (reduziert Treppchenbildung in Kurven) */
-    var kerb=[["#747a81","#92979a"],["#af852e","#313538"],["#898c95","#b5afb0"],["#ac7738","#463e39"],["#847971","#a49485"],["#ff86b6","#fff6f2"],["#3a2f66","#c3c6e4"]][nr];
+    var kerb=[["#747a81","#92979a"],["#af852e","#313538"],["#898c95","#b5afb0"],["#ac7738","#463e39"],["#847971","#a49485"],["#ff86b6","#fff6f2"],["#3a2f66","#c3c6e4"],["#b8322a","#f0ece0"]][nr];
     var ct = tex(cv(64, 256, function (x) {
       x.fillStyle = kerb[0]; x.fillRect(0, 0, 64, 128); x.fillStyle = kerb[1]; x.fillRect(0, 128, 64, 128);
       /* Weicher 4px-Übergang zwischen den Farbfeldern gegen Flimmern bei flachem Winkel */
@@ -7814,7 +7819,7 @@ window.ND_TRACK = (function () {
     if(nr>0)for(var j=0;j<N;j++)k.P[j].apron=taper[j];
     var sideM = nr === 4 ? new T.MeshStandardMaterial({ map: alpineStone(1), roughness: .96, envMapIntensity: .2 }) : make.wet(new T.MeshStandardMaterial({ map: NX?tex(cv(256,256,NX.walk),1,1,R):pave(["#626874", "#646a68", "#5e6470", "#5e5852"][nr], nr < 2), roughness: .84, envMapIntensity: .22 }), nr===5?.02:.42);
     if(nr===5)window.ND_COAST.pbr(sideM,"walk",cv,function(c,a,b){return tex(c,a,b,R);});
-    if(nr===6)detailMaps(sideM,2);
+    if(nr>=6)detailMaps(sideM,2);
     [-1, 1].forEach(function (s) {
       add(varRibbon(k, function (qp) {
         var h = qp.hw, wl = qp.wall, ex = Math.max(0, wl - WALL);
@@ -7839,7 +7844,7 @@ window.ND_TRACK = (function () {
     var rl = railTex(R, w.rail), beton = w.rail !== "steel", rlm = new T.MeshStandardMaterial({ map: rl, roughness: beton ? .78 : .36, metalness: beton ? .05 : .55, envMapIntensity: beton ? .3 : .75 });
     if(nr===5)window.ND_COAST.pbr(rlm,"rail",cv,function(c,a,b){return tex(c,a,b,R);});
     if (beton) { rlm.emissive = col(0xffffff); rlm.emissiveMap = rl; rlm.emissiveIntensity = NX&&NX.railGlow||.16; }
-    if(nr===6)detailMaps(rlm,1);
+    if(nr>=6)detailMaps(rlm,1);
     var railPosts = [], railRefs = [], low = NX?.66:1; // niedrigere Brüstung: freier Blick aufs Meer
     [-1, 1].forEach(function (s) {
       var seg0 = -1;
@@ -7879,7 +7884,7 @@ window.ND_TRACK = (function () {
     if (railRefs.length) inst(new T.BoxGeometry(1, 1, 1), new T.MeshBasicMaterial({ color: hot(0xffffff, 2.4) }), railRefs);
 
     /* ---- Viadukt-Unterbau für erhöhte Streckenabschnitte (0, 1, 3) ---- */
-    var viaM = new T.MeshStandardMaterial({ color: nr===5?0xd8ccc8:0x32353c, roughness: .9 });
+    var viaM = new T.MeshStandardMaterial({ color: nr===5?0xd8ccc8:nr===7?0x7a766e:0x32353c, roughness: .9 });
     if (nr === 0 || nr === 1 || nr === 3) {
       var vSeg = -1, vPi = [];
       for (i = 0; i <= N; i++) {
@@ -8514,6 +8519,7 @@ window.ND_TRACK = (function () {
 
     /* ---- Split-Mittelinseln bauen (mit eigenem markanten Hindernis je Strecke!) ---- */
     var islCurbM = new T.MeshStandardMaterial({ map: tex(cv(64, 64, function (x) { x.fillStyle = "#484c54"; x.fillRect(0, 0, 64, 64); x.fillStyle = "#f0b028"; x.fillRect(0, 0, 64, 16); x.fillStyle = "#181a1e"; x.fillRect(0, 16, 64, 14); }), 1, 1, R), roughness: .75 });
+    if(NX&&NX.island)islCurbM.map=tex(cv(128,128,NX.island),1,1,R);
     var splitTipT = tex(cv(256, 128, function (x) { x.fillStyle = "#181a1e"; x.fillRect(0, 0, 256, 128); x.strokeStyle = "#f4c848"; x.lineWidth = 16; x.beginPath();
         x.strokeStyle="#82f3ff";
         [-1,1].forEach(function(sign){
@@ -10603,7 +10609,8 @@ window.ND_TRACK = (function () {
 
     /* ================= 5 Küstenstraße ================= */
     var coast=NX?NX.scenery({back:rdBack,tuns:tuns,narrows:narrows,posts:lightPlan.posts,tints:lightPlan.tints,canopy:lightPlan.canopy,lights:lightPoints,lit:lit,soft:soft,k:k,cuts:cuts,splits:splits,near:near,hgt:hgt,add:add,inst:inst,struts:instStruts,geo:geo,group:g,ticks:ticks,sky:sky,
-      cv:cv,tex:function(c,a,b){return tex(c,a,b,R);},tint:tint,merge:merge,side:side,at:at,scAt:scAt,inCutOpen:inCutOpen,shade:skylineShade,glows:glows,viaM:viaM,addRoof:addRoof,R:R}):null;
+      cv:cv,tex:function(c,a,b){return tex(c,a,b,R);},tint:tint,merge:merge,side:side,at:at,scAt:scAt,inCutOpen:inCutOpen,shade:skylineShade,glows:glows,viaM:viaM,addRoof:addRoof,zone:addSurfZone,R:R}):null;
+    if(NX&&NX.COBBLE)NX.COBBLE.forEach(function(z){addSurfZone(k.at(z[0]),k.at(z[1]),"cobble");});
     (function advanceSigns(){
       var peaks=[],signs=[[],[]],posts=[],lamps=[],seen=k.warnings=[];
       var loop=k.spiral;
@@ -10879,7 +10886,7 @@ window.ND_TRACK = (function () {
 
     /* ---- Schmale, leicht kurvige Drift-Passagen: natürlich eingefügte, streckentypische Rand-Kulisse (Poller, schlanke Pfosten & Leitreflektoren außerhalb der Fahrbahn, komplett freie Sicht!) ---- */
     (function () {
-      if (!narrows.length) return;
+      if (!narrows.length||nr===7) return; // Strecke 8 hat dort eigene Mauern und Träger
       var bolList=[],postList=[],refList=[],glowList=[],fins=[],tips=[];
       var refCol = [
         [0xffb030, 0x28d8ff],
@@ -10934,7 +10941,7 @@ window.ND_TRACK = (function () {
     var scWallM=new T.MeshStandardMaterial({color:nr===5?0xfff4ee:0x3b3d42,roughness:.88,side:T.DoubleSide});
     var scWarnM=lit(0xffdfaa,1.22);
     var scPi = [], scGlows = [];
-    var SC_SURF = [["cobble", "cobble"], ["gravel", "metal"], ["concrete", "gravel"], ["metal", "gravel"], ["gravel", "cobble"], ["concrete", "cobble"], ["cobble", "metal", "tiles", "concrete"]][nr];
+    var SC_SURF = [["cobble", "cobble"], ["gravel", "metal"], ["concrete", "gravel"], ["metal", "gravel"], ["gravel", "cobble"], ["concrete", "cobble"], ["cobble", "metal", "tiles", "concrete"], ["gravel", "cobble", "tiles", "concrete"]][nr];
     cuts.forEach(function (sc, ci) {
       sc.surf = SC_SURF[ci % SC_SURF.length];
       if(NX){NX.lane(k,sc,{add:add,geo:geo,bake:lightPlan.bake,top:SURFS[sc.surf],wall:rlm,under:viaM});return;}
@@ -11138,6 +11145,7 @@ window.ND_TRACK = (function () {
       var sp=splits[0],nose=sp.nose,back=sp.end;
       board(k,rdBack?back+26:nr===4?tuns[0][1]+7:nose-26,0,13.2,sp.name,"BEIDE SPUREN");
       // Geteilte Lichtlinien und eine Sperrfläche mit breiter werdenden Schrägstrichen.
+      if(nr===7){ice=col(0xf2efe6);gold=ice;}
       [-1,1].forEach(function(s){
         function edge(j){return s*(.34+2.35*ss(nose-25,nose+1,j)*ss(back+21,back,j)+k.P[j].isl*.61);}
         line(k,nose-26,back+21,edge,.24,ice);
@@ -11203,7 +11211,8 @@ window.ND_TRACK = (function () {
       [0xf4b820, 0xff7018, 0xd85818, 0xb88446, 0x9aa0a8], /* Industrie: Werkstor-Schranke, Kegel, Metallfass, Holzverschlag, Rohr-Stapel */
       [0xb48048, 0xf07820, 0x9a6c3c, 0xf4c428, 0x9a6c3c], /* Bergstraße: Holzzaun, Schneepfahl, Holzstapel, Berg-Warnschild, Holzstapel */
       [0xff5fa2, 0xff7a18, 0x38d0d8, 0xff4f86, 0xffd257], /* Küstenstraße: Absperrung, Kegel, Surfbretter, Getränkeautomat, Strandstuhl */
-      [0xff4060, 0xff7a18, 0xd83048, 0x2fa8c8, 0xc89a64]  /* Skyline-Bucht: Absperrung, Kegel, Telefonzelle, Zeitungskasten, Kartonstapel */
+      [0xff4060, 0xff7a18, 0xd83048, 0x2fa8c8, 0xc89a64], /* Skyline-Bucht: Absperrung, Kegel, Telefonzelle, Zeitungskasten, Kartonstapel */
+      [0xff4030, 0xff7a18, 0xc8342c, 0x7a4a2c, 0xb07a44]  /* Münster: Absperrung, Kegel, Leeze, Blumenkübel, Obstkisten */
     ][nr];
     var PROP_MAT = [
       ["sign", "cone", "sign", "metal", "cardboard"],
@@ -11212,7 +11221,8 @@ window.ND_TRACK = (function () {
       ["metal", "cone", "metal", "wood", "metal"],
       ["wood", "wood", "wood", "sign", "wood"],
       ["sign", "cone", "sign", "metal", "wood"],
-      ["sign", "cone", "glass", "metal", "cardboard"]
+      ["sign", "cone", "glass", "metal", "cardboard"],
+      ["sign", "cone", "metal", "wood", "wood"]
     ][nr];
     /* Zerstörbare Drift-Effekte (Absperrungen, Kegel, Fässer, Schilder, Kisten) gezielt in den leicht kurvigen Engstellen am Scheitel- & Drift-Rand! */
     narrows.forEach(function (nrw) {
@@ -11408,6 +11418,7 @@ window.ND_TRACK = (function () {
           stroke(i,x-6.64,y-6.64,.19,edge,.69,true);stroke(i,x+6.64,y+6.64,.19,edge,.69,true);
           if(i%5<2)stroke(i,x,y,.18,ivory,.74,true);
         }
+        if(a.plaza)continue; // Kopfsteinpflaster ohne Markierung
         if(plaza){
           if(i===Math.round(.498*N)||i===Math.round(.532*N)-1){
             var reach=Math.floor(Math.min(a.hw,b.hw)-5.9);
@@ -11442,6 +11453,11 @@ window.ND_TRACK = (function () {
           }
         }else if(NX){
           if(a.slim>.35)continue;
+          if(nr===7){ // weiße Leitlinien statt gelber Doppellinie
+            if(i%5<2)stroke(i,0,0,.17,ivory,shade);
+            if(i%5<2&&a.hwy>.7)for(s=-1;s<=1;s+=2)if(!(s>0&&sideGate))stroke(i,s*6.1,s*6.1,.15,ivory,shade);
+            continue;
+          }
           // Doppelte gelbe Mittellinie, auf dem vierspurigen Highway zusätzlich Spurtrenner.
           stroke(i,-.2,-.2,.15,warm,shade);stroke(i,.2,.2,.15,warm,shade);
           if(i%5<2&&a.hwy>.7)for(s=-1;s<=1;s+=2)if(!(s>0&&sideGate))stroke(i,s*6.1,s*6.1,.18,ivory,shade);
@@ -11814,8 +11830,8 @@ Promise.all([
 
   /* Normaler Ausweichverkehr (rechts Mitverkehr, links Gegenverkehr; auf der Autobahn nur Mitverkehr) */
   function mkTraffic(){
-    var scale=rdTrafficScale(),normal=Math.round((K.nr===5?30:K.nr===6?26:12)*scale);
-    var n=normal+(K.nr===2?Math.round(8*scale):0),view=ND_AUTOS.fleet(S,Math.max(5,n),5,K.w.night),types=view.stock.length;
+    var scale=rdTrafficScale(),normal=Math.round((K.nr===5?30:K.nr>=6?26:12)*scale);
+    var n=normal+(K.nr===2?Math.round(8*scale):0),view=ND_AUTOS.fleet(S,Math.max(5,n),5,K.w.night||K.w.muenster),types=view.stock.length;
     var cars = [], hwy = K.nr === 2;
     // Beide Richtungen nutzen dieselbe geglättete Linie, mit festem Abstand.
     // Keine spontanen Spurwechsel als Reaktion auf die Spielerposition.
@@ -11857,7 +11873,7 @@ Promise.all([
         .forEach(function(row,i){if(view.stock[i])view.stock[i].paint=row.map(function(c){return new T.Color(c).multiplyScalar(1.1);});});
       return {spare:[],slots:[],check:0,cars:cars,view:view,coast:true};
     }
-    if(K.nr===6)return {spare:[],slots:[],check:0,cars:cars,view:view,coast:true};
+    if(K.nr>=6)return {spare:[],slots:[],check:0,cars:cars,view:view,coast:true};
     return {normal:normal,spare:cars.splice(normal),slots:slots,check:0,cars:cars,view:view};
   }
   // Küstenstraße: Der Verkehr läuft in einem Fenster um den Spieler mit. Auf dem Highway
@@ -11981,7 +11997,7 @@ Promise.all([
         // Freier Landekorridor auf den Geraden, mit sanftem Vor- und Nachlauf.
         var fromLip=c.s-crestLip(0);
         var runway=clamp((fromLip+78)/58,0,1)*clamp((185-fromLip)/49,0,1);
-        if(K.nr===5)for(var cr=1;cr<K.k.layout.crests.length;cr++){
+        if(K.nr===5||K.nr===7)for(var cr=1;cr<K.k.layout.crests.length;cr++){
           var hop=c.s-crestLip(cr);
           runway=Math.max(runway,clamp((hop+78)/58,0,1)*clamp((185-hop)/49,0,1));
         }
@@ -12096,7 +12112,7 @@ Promise.all([
   }
   function shine(c) {
     var day=!K.w.night&&!studio, e=day?K.env:env2;
-    coat.day.value=day?1:0;
+    coat.day.value=day?1:0;coat.mix=K.w.dayMix==null||studio?null:K.w.dayMix;if(coat.mix!=null)coat.day.value=coat.mix;if(beams)beams.visible=!!K.w.night;
     for(var i=0;i<c.b.glowPools.length;i++){
       var under=c.b.glowPools[i];
       under.material.opacity=under.userData.baseOpacity*(day?.155:studio?.51:.77);
@@ -12272,7 +12288,7 @@ Promise.all([
     wx = null;
     S = new T.Scene(); K=raceCourse(ND_TRACK(nr,R,!!rdPrefs.reverse,rdTrafficScale()),!!rdPrefs.reverse); K.roadTraffic=rdPrefs.traffic; S.userData.route=nr;S.userData.roadLamps=K.lights;coat.sky.value=K.sky.material.map;coat.sun=K.w.sun;S.add(K.group); S.environment = K.env; var w = K.w; S.fog = new T.Fog(w.fog[0], w.fog[1], w.fog[2]); S.add(new T.HemisphereLight(w.hemi[0], w.hemi[1], w.hemi[2])); sunL = new T.DirectionalLight(w.sunC, w.sunI); sunL.castShadow = false; sunL.shadow.mapSize.set(1024, 1024); sunL.shadow.bias = -.0006; sunL.shadow.normalBias = .05; var s = sunL.shadow.camera; s.left = s.bottom = -46; s.right = s.top = 46; s.near = 10; s.far = 320; S.add(sunL, sunL.target); if(K.coast)K.coast.bind(S,sunL,S.children.filter(function(o){return o.isHemisphereLight;})[0],PO.reflection,coat,K); S.add(mkFx());
     /* Scheinwerfer und satter Bodenschatten direkt unter den Reifen */
-    var pl = new T.PlaneGeometry(1, 1).rotateX(-PI / 2); blob = new T.InstancedMesh(pl, new T.MeshBasicMaterial({ map: ND_AUTOS.soft(), polygonOffset: true, polygonOffsetFactor: -5, polygonOffsetUnits: -380, color: 0, transparent: true, opacity: .88, depthWrite: false }), 12); blob.frustumCulled = false; blob.renderOrder = 3; S.add(blob); beams = null; if (w.night) { beams = new T.InstancedMesh(pl, new T.MeshBasicMaterial({ map: ND_AUTOS.soft(), polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -300, color: 0xdce8ff, transparent: true, opacity: .10, blending: T.AdditiveBlending, depthWrite: false }), 8); beams.frustumCulled = false; beams.renderOrder = 2; S.add(beams); }
+    var pl = new T.PlaneGeometry(1, 1).rotateX(-PI / 2); blob = new T.InstancedMesh(pl, new T.MeshBasicMaterial({ map: ND_AUTOS.soft(), polygonOffset: true, polygonOffsetFactor: -5, polygonOffsetUnits: -380, color: 0, transparent: true, opacity: .88, depthWrite: false }), 12); blob.frustumCulled = false; blob.renderOrder = 3; S.add(blob); beams = null; if (w.night||w.muenster) { beams = new T.InstancedMesh(pl, new T.MeshBasicMaterial({ map: ND_AUTOS.soft(), polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -300, color: 0xdce8ff, transparent: true, opacity: .10, blending: T.AdditiveBlending, depthWrite: false }), 8); beams.frustumCulled = false; beams.renderOrder = 2; S.add(beams); }
     env2 = env2 || lightEnv(); trails = mkTrails(); S.add(trails.m); fire = mkFire(); S.add(fire.g); traf = mkTraffic(); mkCrash(); if(caster)caster.reset();
     var par = 0; K.P.forEach(function (q) { par += K.dl / q.v; }); K.par = par; mapPts = null; }
   /* Strecke 2: LKW-Unfall (wucht.js). Hier hängen nur die Anschlüsse an Fahrphysik, Ton und Effekte. */
@@ -15255,24 +15271,24 @@ Promise.all([
     fit(c,sp.name,x,y+17,15,156,colour);
     txt(c,"BEIDE SEITEN   "+metres,x,y+36,14,"#ffffff");
   }
-  function minimap(c, x, y, z) { if (!mapPts) { var a = 1e9, b = -1e9, e = 1e9, f = -1e9; K.P.forEach(function (q) { a = Math.min(a, q.p.x); b = Math.max(b, q.p.x); e = Math.min(e, q.p.z); f = Math.max(f, q.p.z); }); mapPts = { x: (a + b) / 2, z: (e + f) / 2, s: 1 / Math.max(b - a, f - e) }; } var M = mapPts, X = function (v) { return x - (v - M.x) * M.s * z; }, Y = function (v) { return y - (v - M.z) * M.s * z; }; c.lineJoin = "round"; [[9, "rgba(8,10,20,.6)"], [3.5, "#dfe8f0"]].forEach(function (q) { c.beginPath(); for (var i = 0; i < K.N; i += 5) { var p = K.P[i].p; i ? c.lineTo(X(p.x), Y(p.z)) : c.moveTo(X(p.x), Y(p.z)); } c.closePath(); c.lineWidth = q[0]; c.strokeStyle = q[1]; c.stroke(); });
+  function minimap(c, x, y, z) { var cz=function(u,v){return ch?ch.z(u,v):v;},ch=TR[K.nr].chart,fl=ch?ch.flip:1; /* chart: eigene Kartendarstellung einer Strecke */ if (!mapPts) { var a = 1e9, b = -1e9, e = 1e9, f = -1e9; K.P.forEach(function (q) { a = Math.min(a, q.p.x); b = Math.max(b, q.p.x); var qz=cz(q.p.x,q.p.z);e = Math.min(e, qz); f = Math.max(f, qz); }); mapPts = { x: (a + b) / 2, z: (e + f) / 2, s: 1 / Math.max(b - a, f - e) }; } var M = mapPts, X = function (v) { return x - fl * (v - M.x) * M.s * z; }, Y = function (v, u) { return y - fl * (cz(u, v) - M.z) * M.s * z; }; c.lineJoin = "round"; [[9, "rgba(8,10,20,.6)"], [3.5, "#dfe8f0"]].forEach(function (q) { c.beginPath(); for (var i = 0; i < K.N; i += 5) { var p = K.P[i].p; i ? c.lineTo(X(p.x), Y(p.z,p.x)) : c.moveTo(X(p.x), Y(p.z,p.x)); } c.closePath(); c.lineWidth = q[0]; c.strokeStyle = q[1]; c.stroke(); });
     /* Geteilte Straßen (Splits) und Abkürzungen auf der Minikarte */
-    if (K.splits) K.splits.forEach(function (sp) { [-1, 1].forEach(function (sd) { c.beginPath(); for (var ii = sp.i0; ii <= sp.i1; ii += 2) { var qp = K.P[((ii % K.N) + K.N) % K.N], off = sd * (qp.isl > .1 ? qp.isl + 4.8 : 0), px = qp.p.x + qp.r.x * off, pz = qp.p.z + qp.r.z * off; ii === sp.i0 ? c.moveTo(X(px), Y(pz)) : c.lineTo(X(px), Y(pz)); } c.lineWidth = 3; c.strokeStyle = "#88e0ff"; c.stroke(); }); });
-    if (K.cuts) K.cuts.forEach(function (sc) { c.beginPath(); for (var j = 0; j <= sc.N; j += 2) { var p = sc.P[j].p; j ? c.lineTo(X(p.x), Y(p.z)) : c.moveTo(X(p.x), Y(p.z)); } c.lineWidth=me.sc===sc?2.8:1.65;c.strokeStyle=me.sc===sc?"#94e9bb":"#7bb399b0"; c.stroke(); });
+    if (K.splits) K.splits.forEach(function (sp) { [-1, 1].forEach(function (sd) { c.beginPath(); for (var ii = sp.i0; ii <= sp.i1; ii += 2) { var qp = K.P[((ii % K.N) + K.N) % K.N], off = sd * (qp.isl > .1 ? qp.isl + 4.8 : 0), px = qp.p.x + qp.r.x * off, pz = qp.p.z + qp.r.z * off; ii === sp.i0 ? c.moveTo(X(px), Y(pz,px)) : c.lineTo(X(px), Y(pz,px)); } c.lineWidth = 3; c.strokeStyle = "#88e0ff"; c.stroke(); }); });
+    if (K.cuts) K.cuts.forEach(function (sc) { c.beginPath(); for (var j = 0; j <= sc.N; j += 2) { var p = sc.P[j].p; j ? c.lineTo(X(p.x), Y(p.z,p.x)) : c.moveTo(X(p.x), Y(p.z,p.x)); } c.lineWidth=me.sc===sc?2.8:1.65;c.strokeStyle=me.sc===sc?"#94e9bb":"#7bb399b0"; c.stroke(); });
     if(K.k.spiral){
       // Die obere Fahrbahn vor den Fahrzeugmarkern über die Anfahrt zeichnen.
       var top=K.k.spiral.upper==null?K.k.spiral.end+11:K.k.spiral.upper;
       c.save();c.lineCap="butt";c.beginPath();
       for(var di=-16;di<=16;di+=2){
         var bp=K.P[top+di].p;
-        if(di===-16)c.moveTo(X(bp.x),Y(bp.z));else c.lineTo(X(bp.x),Y(bp.z));
+        if(di===-16)c.moveTo(X(bp.x),Y(bp.z,bp.x));else c.lineTo(X(bp.x),Y(bp.z,bp.x));
       }
       c.lineWidth=10;c.strokeStyle="#101725";c.stroke();
       c.lineWidth=3.5;c.strokeStyle="#ffdda5";c.stroke();c.restore();
     }
-    if (traf) traf.cars.forEach(function (tr) { c.beginPath(); c.arc(X(tr.x), Y(tr.z), 2.1, 0, 7); c.fillStyle = tr.dir < 0 ? "#ff7070" : "#d8c498"; c.fill(); });
-    all.forEach(function (q) { c.beginPath(); c.arc(X(q.x), Y(q.z), q.me ? 7 : 4, 0, 7); c.fillStyle = q.me ? "#ff7a20" : "#8ad8ff"; c.fill(); c.lineWidth = 2; c.strokeStyle = "#101220"; c.stroke(); });
-    rdPointer(c,X(me.x),Y(me.z),X(me.x+Math.sin(me.phi))-X(me.x),Y(me.z+Math.cos(me.phi))-Y(me.z)); }
+    if (traf) traf.cars.forEach(function (tr) { c.beginPath(); c.arc(X(tr.x), Y(tr.z,tr.x), 2.1, 0, 7); c.fillStyle = tr.dir < 0 ? "#ff7070" : "#d8c498"; c.fill(); });
+    all.forEach(function (q) { c.beginPath(); c.arc(X(q.x), Y(q.z,q.x), q.me ? 7 : 4, 0, 7); c.fillStyle = q.me ? "#ff7a20" : "#8ad8ff"; c.fill(); c.lineWidth = 2; c.strokeStyle = "#101220"; c.stroke(); });
+    rdPointer(c,X(me.x),Y(me.z,me.x),X(me.x+Math.sin(me.phi))-X(me.x),Y(me.z+Math.cos(me.phi),me.x+Math.sin(me.phi))-Y(me.z,me.x)); }
   /* Drehzahlmesser mit Boost-Bogen & grünem Zielbereich beim Start */
   function tacho(c, x, y, r) { var a0 = PI * .75, a1 = PI * 2.05, v = clamp(me.rpm || .1, 0, 1), k, a, hotc = "#ff4a28"; var g = c.createRadialGradient(x, y, r * .2, x, y, r * 1.25); g.addColorStop(0, "rgba(6,9,13,.82)"); g.addColorStop(.8, "rgba(6,9,13,.6)"); g.addColorStop(1, "rgba(6,9,13,0)"); c.fillStyle = g; c.beginPath(); c.arc(x, y, r * 1.25, 0, 7); c.fill(); c.lineCap = "butt";
     if (phase === "race" && cnt > .4) { c.beginPath(); c.arc(x, y, r - 6, a0 + (a1 - a0) * .60, a0 + (a1 - a0) * .90); c.lineWidth = 11; c.strokeStyle = v >= .60 && v <= .90 ? "rgba(72,235,130,.75)" : "rgba(72,235,130,.32)"; c.stroke(); }
@@ -15612,7 +15628,8 @@ Promise.all([
     if (res) { c.fillStyle = "rgba(6,9,13," + Math.min(.66, res.t) + ")"; c.fillRect(0, 0, W, H); var Y = H * .25;
       if(rdPrefs.mode)fit(c,"TAKEDOWNS   "+res.takedowns+"      /      EIGENE CRASHS   "+res.wrecks,W/2,Y-114,20,440,"#ffb246");
       fit(c,"TUNING    +"+earned+" RP     /     "+book.rp+" RP",W/2,Y-83,19,425,"#6bf4ef"); slab(c,W/2-224,Y+20,448,205,.74);txt(c, res.pl === 1 ? "SIEG!" : "PLATZ " + res.pl, W / 2, Y, 84, res.pl <= 3 ? "#ffb030" : "#fff"); [[res.record?"Neue Bestzeit":"Gesamtzeit", clock(res.time)], ["Schnellste Runde", clock(bestLap)], ["Überholt · Abkürzungen", res.passed + " · " + res.shortcuts], ["Beste Serie", String(res.bestCombo)], ["Punkte für Platz und Zeit", "+" + (res.a + res.b)]].concat(res.mishaps ? [["Unfälle im Verkehr: " + res.mishaps, "\u2212" + res.minus]] : []).forEach(function (r, i) { if (res.t < .35 + i * .2) return; txt(c, r[0], W / 2 - 200, Y + 52 + i * 33, 21, "#dfe8f0", "left"); txt(c, r[1], W / 2 + 200, Y + 52 + i * 33, 21, i===0&&res.record?"#68f3cf":i === 5 ? "#ff5a48" : "#ffb030", "right"); }); if (res.t > 1.2) { txt(c, res.last ? "Alle "+TR.length+" Rennen gefahren!" : "Nächste Strecke: " + TR[(pick + 1) % TR.length].n, W / 2, Y + 246, 22); if (res.last) { slab(c, W / 2 - 130, Y + 260, 260, 52, 1, "#e85a10"); txt(c, padActive ? "A / ×: WEITER" : touch ? "WEITER" : "ENTER: WEITER", W / 2, Y + 294, 24); } else { slab(c, W / 2 - 232, Y + 260, 214, 52, 1, "#28323e"); txt(c, padActive ? "B / ○: ENDE" : touch ? "BEENDEN" : "E: BEENDEN", W / 2 - 125, Y + 294, 23); slab(c, W / 2 + 14, Y + 260, 214, 52, 1, "#e85a10"); txt(c, padActive ? "A / ×: WEITER" : touch ? "WEITER" : "ENTER: WEITER", W / 2 + 121, Y + 294, 23); } } } }
-  var PK = {}; function minimapPick(c, W, H, port) { var k = PK[pick] || (PK[pick] = ND_TRACK.path(TR[pick]).P.filter(function (q, i) { return i % 6 === 0; }).map(function (q) { var m=TR[pick].mid||[0,0];return [q.p.x-m[0], q.p.z-m[1]]; })), z = TR[pick].zoom||.15, x = safeLeft+137, y = H-safeBottom-107; c.lineJoin = "round"; [[11, "rgba(6,9,13,.7)"], [4.5, "#e6eef6"]].forEach(function (q) { c.beginPath(); k.forEach(function (p, i) { i ? c.lineTo(x - p[0] * z, y - p[1] * z) : c.moveTo(x - p[0] * z, y - p[1] * z); }); c.closePath(); c.lineWidth = q[0]; c.strokeStyle = q[1]; c.stroke(); }); if (K && K.nr === pick && K.cuts) K.cuts.forEach(function (sc) { c.beginPath(); for (var j = 0; j <= sc.N; j += 2) { var p = sc.P[j].p, ox=(TR[pick].mid||[0,0])[0], oz=(TR[pick].mid||[0,0])[1]; j ? c.lineTo(x - (p.x-ox) * z, y - (p.z-oz) * z) : c.moveTo(x - (p.x-ox) * z, y - (p.z-oz) * z); } c.lineWidth = 3.5; c.strokeStyle = "#f0b840"; c.stroke(); }); c.beginPath(); c.arc(x - k[0][0] * z, y - k[0][1] * z, 6.5, 0, 7); c.fillStyle = "#ff7a20"; c.fill();
+  function pkAt(p){var m=TR[pick].mid||[0,0],h=TR[pick].chart;return h?[h.flip*(p.x-m[0]),h.flip*(h.z(p.x,p.z)-m[1])]:[p.x-m[0],p.z-m[1]];}
+  var PK = {}; function minimapPick(c, W, H, port) { var k = PK[pick] || (PK[pick] = ND_TRACK.path(TR[pick]).P.filter(function (q, i) { return i % 6 === 0; }).map(function (q) { return pkAt(q.p); })), z = TR[pick].zoom||.15, x = safeLeft+137, y = H-safeBottom-107; c.lineJoin = "round"; [[11, "rgba(6,9,13,.7)"], [4.5, "#e6eef6"]].forEach(function (q) { c.beginPath(); k.forEach(function (p, i) { i ? c.lineTo(x - p[0] * z, y - p[1] * z) : c.moveTo(x - p[0] * z, y - p[1] * z); }); c.closePath(); c.lineWidth = q[0]; c.strokeStyle = q[1]; c.stroke(); }); if (K && K.nr === pick && K.cuts) K.cuts.forEach(function (sc) { c.beginPath(); for (var j = 0; j <= sc.N; j += 2) { var p = pkAt(sc.P[j].p); j ? c.lineTo(x - p[0] * z, y - p[1] * z) : c.moveTo(x - p[0] * z, y - p[1] * z); } c.lineWidth = 3.5; c.strokeStyle = "#f0b840"; c.stroke(); }); c.beginPath(); c.arc(x - k[0][0] * z, y - k[0][1] * z, 6.5, 0, 7); c.fillStyle = "#ff7a20"; c.fill();
     var next=k[rdPrefs.reverse?k.length-2:2];
     rdPointer(c,x-k[0][0]*z,y-k[0][1]*z,k[0][0]-next[0],k[0][1]-next[1]); }
   function rdPointer(c,x,y,dx,dy){
