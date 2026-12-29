@@ -14807,13 +14807,18 @@ Promise.all([
       ["06-After-Hours","After Hours",100,72,0],
       ["07-Slipstream","Slipstream",174,88.3,64*60/174],
       ["08-Redline","Redline",168,91.4,64*60/168],
-      ["09-Side-Street","Side Street",96,80,32*60/96]
+      ["09-Side-Street","Side Street",96,80,32*60/96],
+      // Eigene Synthwave-Stücke. Letzter Wert: Einsatz beim Startsignal, der Countdown spielt den Wirbel davor.
+      ["10-Midnight-Bay","Midnight Bay",102,48*240/102,16*240/102,8*240/102],
+      ["11-Chrome-Horizon","Chrome Horizon",118,52*240/118,12*240/118,12*240/118]
     ];
     var ctx,output,current=null,paused=null,cache=new Map(),modeBefore="",target=-1;
     var master=.7,selected=-1,changedAt=0,ended=false,lastUpdate=-1,run=-1;
     try{var saved=localStorage.getItem("nd-soundtrack");if(saved!==null&&isFinite(+saved))master=clamp(+saved,0,1);}catch(e){}
 
     var formats=["Mix","Drum & Bass","Alternative Rock","Hip-Hop","Streckensongs"];
+    // Zum Probehören vorerst nur für die Lehrkraft. Für die Klassen die Bedingung entfernen.
+    if(window.ARC&&(ARC.lk||ARC.alleStrecken))formats.push("Synthwave 1","Synthwave 2");
     var style=0,rotation=[6,7,6,7,8],slot=0,played=false;
     try{
       var pref=Number(localStorage.getItem("nd-radio"));
@@ -14822,7 +14827,7 @@ Promise.all([
       if(Number.isInteger(next)&&rotation[next])slot=next;
     }catch(e){}
     function raceSong(){
-      return style===0?rotation[slot]:style===4?pick:style+5;
+      return style===0?rotation[slot]:style===4?pick:style>4?style+4:style+5;
     }
     function beginRace(){
       if(style!==0)return;
@@ -15000,7 +15005,7 @@ Promise.all([
       if(current&&current.stage!==stage)retire(.055,false);
       if(!current){
         var len=Math.min(item.buffer.duration,tracks[id][3]);
-        var pos=stage==="grid"?len-(cnt-.4):0;
+        var entry=tracks[id][5]||0,pos=stage==="grid"?(entry||len)-(cnt-.4):entry;
         if(paused&&paused.id===id&&paused.stage===stage)pos=paused.offset;
         paused=null;play(item,stage,pos);
       }
