@@ -118,7 +118,15 @@ html,body{background:#06080c}
 #ov.nd-title{padding:0;background:transparent;overflow:hidden}
 .nd-title #bx{background:none;box-shadow:none;padding:0;border:0;width:100%;height:100%;max-height:none}
 .nd-title #go{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0}
-#ov .nd-focus{outline:3px solid #ffc657;outline-offset:2px;box-shadow:0 0 16px #fc822966}
+#ov .nd-focus,#nd-online .nd-focus,#nd-test .nd-focus,#nd-keys .nd-focus{outline:3px solid #ffc657!important;outline-offset:2px;box-shadow:0 0 16px #fc822966}
+body:not(.nd-pad) .nd-focus{outline:none!important;box-shadow:none!important}
+#nd-keys{position:fixed;inset:0;z-index:220;display:grid;place-items:center;background:#020a18c9;color:#eafcff;font:700 18px/1.2 Hud,system-ui,sans-serif}
+#nd-keys>div{width:min(620px,94vw);background:#07192d;border:1px solid #6beaff;padding:16px;display:grid;gap:12px}
+#nd-keys output{background:#02091c;border:1px solid #35607c;padding:10px 14px;font-size:24px;min-height:30px;white-space:pre}
+#nd-keys section{display:grid;grid-template-columns:repeat(10,1fr);gap:6px}
+#nd-keys footer{display:flex;gap:8px}#nd-keys footer button{flex:1}
+#nd-keys button{min-height:44px;background:#12314a;color:#fff;border:1px solid #3c6c88;font:inherit;cursor:pointer}
+#nd-keys small{color:#a9cbe0;font:600 14px system-ui}
 #nd-home{grid-column:1/-1;min-height:36px}
 </style>
 <style>
@@ -194,6 +202,22 @@ html,body{background:#06080c}
 if (!ARC.frei) ARC.tuningProfile = function () { try { if (ARC.lk) { var i = localStorage.getItem("aca-lk-id"); if (!i) { ARC.hsName(); i = localStorage.getItem("aca-lk-id"); } return i || "lk"; } var m = JSON.parse(localStorage.getItem("aca-me") || "null"); return m && m.id && !m.s ? String(m.id) : ""; } catch (e) { return ""; } };
 </script>
 <script>
+/* Der Motorklang setzt je Bild Dutzende Lautstärken und Tonhöhen. Safari hebt jede davon auf und geht die Liste für jeden Tonblock
+   durch, dadurch wird ein Rennen mit der Zeit immer zäher. Deshalb die alten Einträge regelmäßig verwerfen, der Klang bleibt gleich. */
+(function(){
+  var P=window.AudioParam&&AudioParam.prototype;if(!P||!P.setTargetAtTime||!window.WeakMap)return;
+  var glide=P.setTargetAtTime,cancel=P.cancelScheduledValues,count=new WeakMap(),kept=new Set();
+  P.setTargetAtTime=function(value,at,lag){
+    var n=(count.get(this)||0)+1;
+    if(n===8)kept.add(this);
+    if(n>24){
+      n=1;
+      var now=this.value;cancel.call(this,0);this.setValueAtTime(now,at);
+    }
+    count.set(this,n);
+    return glide.call(this,value,at,lag);
+  };
+})();
 /* Lerngalaxie Academy – gemeinsamer Rahmen der Arcade-Spiele: Start, Pause, Ende, Ton, Punkte, Klassen-Sperre, Spielzeit pro Tag.
    ArcadeGame({ id, title, how, reset(), step(dt), draw(ctx,w,h), down(), up(), song: [Töne], tempo })
    Für die Pixel-Spiele (pixel.js) zusätzlich: FX {name: f(t,tone,noise)}, beat(n,zeit,schritt,tone,noise) statt song,
@@ -279,21 +303,49 @@ window.ArcadeGame = function (G) {
   var effectsBus;
   // ND-iPad · one output graph for soundtrack, effects and engine.
   var primed=false, retrySound=null, retryTimer=0, preparing=false;
+  // Stumme Endlosschleife: Damit behandelt das iPad das Spiel wie Musik. Sonst schluckt „Lautlos“ den gesamten Spielton,
+  // auf älteren Geräten ohne navigator.audioSession immer.
+  var quiet=null,stuckAt=-1,stuckFor=0,mutedUntil=0;
+  function holdSession(){
+    if(!window.ndIsIPad)return;
+    if(!quiet){
+      var n=4000,b=new Uint8Array(44+n),v=new DataView(b.buffer);
+      [[0,0x52494646],[8,0x57415645],[12,0x666d7420],[36,0x64617461]].forEach(function(q){v.setUint32(q[0],q[1]);});
+      v.setUint32(4,36+n,true);v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);
+      v.setUint32(24,8000,true);v.setUint32(28,8000,true);v.setUint16(32,1,true);v.setUint16(34,8,true);v.setUint32(40,n,true);
+      b.fill(128,44);
+      quiet=D.createElement("audio");quiet.loop=true;quiet.setAttribute("playsinline","");quiet.setAttribute("x-webkit-airplay","deny");
+      quiet.src=URL.createObjectURL(new Blob([b],{type:"audio/wav"}));
+    }
+    if(quiet.paused){var p=quiet.play();if(p&&p.catch)p.catch(function(){});}
+  }
+  // Nach dem Wechsel aus der Kamera (QR-Code) meldet Safari manchmal „läuft“, obwohl die Tonuhr steht.
+  setInterval(function(){
+    if(!window.ndIsIPad||!ac||!on||D.hidden||ac.state!=="running"||mode!=="play"){stuckAt=-1;stuckFor=0;showAudioState();return;}
+    if(ac.currentTime===stuckAt){
+      if(++stuckFor===2){primed=false;ac.suspend().then(function(){return ac.resume();}).catch(checkAudio);}
+    }else stuckFor=0;
+    stuckAt=ac.currentTime;showAudioState();
+  },700);
   function showAudioState(){
-    if(retrySound)retrySound.hidden=!on||D.hidden||mode==="menu"||mode==="closed"||!!(ac&&ac.state==="running");
+    if(!retrySound)return;
+    var off=!on&&Date.now()<mutedUntil,bad=on&&(!ac||ac.state!=="running"||stuckFor>2);
+    retrySound.hidden=D.hidden||mode==="menu"||mode==="closed"||!(off||bad);
+    retrySound.textContent=off?"Ton ist aus · einschalten":"Ton aktivieren";
+  }
+  function soundButton(){
+    if(retrySound)return;
+    retrySound=D.createElement("button");retrySound.type="button";retrySound.id="nd-retry-audio";
+    retrySound.style.cssText="position:fixed;z-index:230;top:calc(8px + env(safe-area-inset-top,0px));left:50%;transform:translateX(-50%);background:#07192d;color:#c4f6ff;border:1px solid #6beaff;padding:11px 18px;font:700 15px system-ui;border-radius:8px";
+    retrySound.onclick=function(){if(!on)$("snd").click();else{if(stuckFor>2&&ac){stuckFor=0;ac.suspend().catch(function(){});}audio(true);}showAudioState();};
+    D.body.appendChild(retrySound);
   }
   function checkAudio(){
     if(!on||ac&&ac.state==="running"){showAudioState();return;}
     if(retryTimer)return;
     retryTimer=setTimeout(function(){
       retryTimer=0;
-      if(on&&(!ac||ac.state!=="running")&&!retrySound){
-        retrySound=D.createElement("button");retrySound.type="button";retrySound.id="nd-retry-audio";
-        retrySound.textContent="Ton aktivieren";
-        retrySound.style.cssText="position:fixed;z-index:90;top:calc(8px + env(safe-area-inset-top,0px));left:50%;transform:translateX(-50%);background:#07192d;color:#c4f6ff;border:1px solid #6beaff;padding:11px 18px;font:700 15px system-ui;border-radius:8px";
-        retrySound.onclick=function(){audio(true);};
-        D.body.appendChild(retrySound);
-      }
+      if(on&&(!ac||ac.state!=="running"))soundButton();
       showAudioState();
     },900);
   }
@@ -302,6 +354,7 @@ window.ArcadeGame = function (G) {
       if(!on&&!ac)return;
       if(on&&window.ndIsIPad&&(!ac||gesture)){
         try{if(navigator.audioSession&&navigator.audioSession.type!=="playback")navigator.audioSession.type="playback";}catch(e){}
+        if(gesture)holdSession();
       }
       if(!ac){
         ac=new (window.AudioContext||window.webkitAudioContext)();
@@ -335,17 +388,20 @@ window.ArcadeGame = function (G) {
   function audioGesture(e){
     if(e.isTrusted===false||e.repeat||D.hidden||!on)return;
     if(mode!=="play"&&mode!=="pause"&&!(e.target&&e.target.id==="go"))return;
-    if(!ac||ac.state!=="running"||!primed)audio(true);
+    if(!ac||ac.state!=="running"||!primed||window.ndIsIPad&&(!quiet||quiet.paused))audio(true);
   }
   ["touchend","pointerup","click","keydown"].forEach(function(name){
     D.addEventListener(name,audioGesture,{capture:true,passive:true});
   });
   function returnAudio(){
+    if(quiet){if(D.hidden||!on)quiet.pause();else holdSession();}
     if(!D.hidden&&ac&&on&&(mode==="play"||mode==="pause"))audio(false);
   }
   D.addEventListener("visibilitychange",returnAudio);
   addEventListener("pageshow",returnAudio);
   addEventListener("focus",returnAudio);
+  // Der Wechsel ins Vollbild kann den Ton auf dem iPad unterbrechen.
+  ["fullscreenchange","webkitfullscreenchange"].forEach(function(n){D.addEventListener(n,function(){setTimeout(returnAudio,350);});});
 
   function tone(f, at, d, v, ty, to) { if (!ac) return; var o = ac.createOscillator(), g = ac.createGain(); o.type = ty || "sine"; o.frequency.setValueAtTime(f, at); if (to) o.frequency.exponentialRampToValueAtTime(to, at + d); g.gain.setValueAtTime(.0001, at); g.gain.linearRampToValueAtTime(v, at + .012); g.gain.exponentialRampToValueAtTime(.0001, at + d); o.connect(g); g.connect(effectsBus); o.start(at); o.stop(at + d + .03); }
   var nb = null; /* Rauschen für Explosionen und Schlagzeug */
@@ -357,7 +413,7 @@ window.ArcadeGame = function (G) {
   function fx(n) { if (ac && on) ((G.FX || {})[n] || FX[n])(ac.currentTime, tone, noise); }
   function music() { if(ac && G.soundtrack)G.soundtrack(ac,bus,mode,on,effectsBus); }
   function sndLabel() { $("snd").textContent = on ? "🔊" : "🔇"; $("snd").setAttribute("aria-label", on ? "Ton ausschalten" : "Ton einschalten"); }
-  $("snd").onclick = function () { on = !on; try { localStorage.setItem("lw-sfx", on ? "1" : "0"); } catch (e) {} audio(); sndLabel(); this.blur(); }; sndLabel();
+  $("snd").onclick = function () { on = !on; try { localStorage.setItem("lw-sfx", on ? "1" : "0"); } catch (e) {} audio(true); if(!on&&quiet)quiet.pause(); sndLabel(); showAudioState(); this.blur(); }; sndLabel();
 
   /* ---------- Fenster ---------- */
   function show(h) { $("ov").classList.toggle("nd-title",h.indexOf("nd-opening")>=0); $("ps").hidden=true; $("bx").innerHTML = h; $("ov").classList.toggle("nd-paused", mode === "pause"); $("ov").hidden = false; var b = $("bx").querySelector(".go"); if (b) b.focus({ preventScroll: true }); }
@@ -390,7 +446,7 @@ window.ArcadeGame = function (G) {
       if ($("go")) $("go").onclick = function () { if (A.rent(G.id)) brief(); else menu(); }; return; }
     if(ac==="own"&&G.opening){show('<button class="go nd-opening" type="button" id="go" aria-label="Neon Drift starten">Press Start</button>');$("go").onclick=start;return;}
     var b = A.state().hs[G.id]; show("<h1>" + G.title + "</h1><p>" + G.how + "</p>" + (b ? "<p><b>" + (G.recName || "Dein Rekord") + ": " + b + "</b></p>" : "") + (ac === "test" ? "<p>🎁 <b>Heute gratis zum Testen.</b> Ab morgen kostet ein Spieltag " + rt + " ✨.</p>" : "") + (A.lk && A.state().hp === 1 ? "<p>Du spielst als <b>" + A.hsName() + "</b> und stehst mit deinen Punkten in der Bestenliste.</p>" : "") + minutes() + '<button class="go" type="button" id="go">Los geht’s</button>' + back); $("go").onclick = brief; }
-  function start() { if (A.playLeft() <= 0) return spent(); if (!A.begin(G.id)) return menu(); audio(true); if(autoScreen)screenSwitch(true); score = 0; (G.enterHome||G.reset)(W, H); $("ov").hidden = true; mode = "play"; $("ps").hidden=false; startedAt = Date.now(); if (D.activeElement) D.activeElement.blur(); }
+  function start() { if (A.playLeft() <= 0) return spent(); if (!A.begin(G.id)) return menu(); audio(true); if(!on){mutedUntil=Date.now()+9000;soundButton();setTimeout(showAudioState,60);setTimeout(showAudioState,9100);} if(autoScreen)screenSwitch(true); score = 0; (G.enterHome||G.reset)(W, H); $("ov").hidden = true; mode = "play"; $("ps").hidden=false; startedAt = Date.now(); if (D.activeElement) D.activeElement.blur(); }
   function pause() { if (mode !== "play") return; if(G.onlinePause&&G.onlinePause())return; mode = "pause"; music(); keep(); G.up && G.up(); G.pauseInput && G.pauseInput(); show('<div class="nd-heading"><h1>Pause</h1><span>' + Math.floor(score).toLocaleString("de-DE") + ' Punkte</span></div>' + (G.pauseSettings ? '<div id="nd-settings" class="nd-settings"></div>' : "") + '<p id="nd-screen-note" hidden>Ohne Browserleisten spielen? Öffne Neon Drift über den Home-Bildschirm als Web-App.</p><button class="go" type="button" id="go">Weiter</button>' + (G.how.includes('<span class="nd-src">')?G.how.slice(G.how.indexOf('<span class="nd-src">')):"") + back); if (G.pauseSettings) { G.pauseSettings($("nd-settings")); screenSettings($("nd-settings")); if(G.mixPanel) G.mixPanel($("nd-settings"));
       var home=D.createElement("button");home.id="nd-home";home.type="button";home.textContent="Zum Hauptmenü";
       home.onclick=function(){if(G.confirmExit()&&!home.armed){home.armed=true;home.textContent="Rennen abbrechen? Erneut bestätigen";return;} bank();$("go").click();score=0;(G.enterHome||G.reset)(W,H);};
@@ -4282,23 +4338,33 @@ window.ND_POST = function (R) {
   /* Dezentes Arcade-Bloom: nur echte HDR-Lichter, Neon & Rücklichter leuchten sanft nach – Details bleiben knackscharf */
   var economy=0,slowWindows=0,fastWindows=0,resizePending=false;
   // ND-iPad · true for iPadOS in classic and desktop browsing mode.
-  var tablet=window.ndIsIPad, pressure=0, downCount=0, upCount=0;
-  // Offscreen history and volumetric light stay off on iPad. First thin out
-  // bloom, then reduce resolution only when the lower frame rate persists.
-  function tabletBudget(fps){
-    var isSlow=fps<[49,43,35][pressure];
-    downCount=isSlow?downCount+1:0;
-    upCount=fps>=56?upCount+1:0;
-    if(downCount>=4&&pressure<3){
-      pressure++;downCount=upCount=0;
-      if(pressure>=2)resizePending=true;
-    }else if(upCount>=24&&pressure>0){
-      if(pressure>=2)resizePending=true;
-      pressure--;downCount=upCount=0;
-    }
+  var tablet=window.ndIsIPad, pressure=0, downCount=0;
+  // iPad: Die Auflösung hat Vorrang. Wird es eng, fallen zuerst Effekte weg:
+  // 0 alles · 1 weniger Leuchten, einfache Schatten · 2 kein Leuchten, kein Regen, wenig Rauch · 3 kürzere Fernsicht
+  // Erst wenn auch das nicht reicht: 4 und 5 etwas gröberes Bild. Im Rennen geht es nur abwärts, sonst ruckelt das Hin und Her.
+  // Die passende Stufe merkt sich das Gerät, das nächste Rennen startet gleich flüssig.
+  var limitUp=0,windows=0,smooth=0;
+  if(tablet){pressure=1;try{var kept=parseInt(localStorage.getItem("nd-ipad-stufe"),10);if(kept>=0&&kept<=5)pressure=kept;}catch(e){}}
+  function setPressure(n){
+    if((n>3||pressure>3)&&n!==pressure)resizePending=true;
+    pressure=n;downCount=0;
+    try{localStorage.setItem("nd-ipad-stufe",String(n));}catch(e){}
+  }
+  function tabletBudget(fps,peak){
+    if(++windows<=4)return; // am Start werden noch Texturen geladen
+    smooth+=fps>=57?1:0;
+    // Gleichmäßige 30 Bilder kommen vom Stromsparmodus, dagegen hilft keine gröbere Auflösung.
+    var capped=fps>=29&&fps<=31&&peak<42;
+    downCount=fps<[55,53,52,46,41,0][pressure]&&!(capped&&pressure>=3)?downCount+1:0;
+    if(pressure<5&&downCount>=(pressure<3?2:6)){limitUp=Math.min(3,pressure+1);setPressure(pressure+1);}
+  }
+  // Vor jedem Rennen: Lief das letzte durchgehend flüssig, darf eine Stufe zurück, aber nie auf eine, die schon zu langsam war.
+  function tabletRace(){
+    if(tablet&&windows>50&&smooth>(windows-4)*.97&&pressure>limitUp)setPressure(pressure-1);
+    windows=smooth=downCount=0;
   }
   function tabletSize(dpr,s){
-    var tier=Math.max(0,pressure-1);
+    var tier=Math.max(0,pressure-3);
     var shortSide=[1280,1120,960][tier], area=[2250000,1820000,1400000][tier];
     var w=Math.max(1,innerWidth),h=Math.max(1,innerHeight);
     var k=Math.min(dpr,shortSide/Math.min(w,h),Math.sqrt(area/(w*h)));
@@ -4503,7 +4569,9 @@ window.ND_POST = function (R) {
     return nearby[0]<82;
   }
   function rt(w, h, depth) { var q = new T.WebGLRenderTarget(w, h, { type: hdr ? T.HalfFloatType : T.UnsignedByteType, minFilter: T.LinearFilter, magFilter: T.LinearFilter, depthBuffer: !!depth, samples: depth ? msaa : 0 }); if (depth) { q.depthTexture = new T.DepthTexture(w, h, T.UnsignedIntType); q.depthTexture.minFilter = q.depthTexture.magFilter = T.NearestFilter; } return q; }
-  var P = { invalidate: function(){ U.uOn.value = 0; }, get rays(){return !!U.uRays.value;}, get eco(){return tablet?(pressure>=2?2:pressure):economy;}, px: 1, get lv() { return lv; }, get ss() { return ss; } };
+  var P = { invalidate: function(){ U.uOn.value = 0; }, get rays(){return !!U.uRays.value;}, get eco(){return tablet?(pressure?2:0):economy;}, race:tabletRace,
+    // Anteil der Teilchen und Fernsicht, nur auf dem iPad eingeschränkt
+    get dust(){return tablet?[1,.6,.35,.2,.2,.2][pressure]:1;}, get rain(){return !tablet||pressure<2;}, get reach(){return tablet?(pressure<2?.86:pressure===2?.74:.58):U.uRays.value?1:.86;}, get level5(){return pressure;}, px: 1, get lv() { return lv; }, get ss() { return ss; } };
   /* Bildqualität für PC und Fernseher: 0 = Auto (bis etwa 1080 Zeilen, senkt bei Ruckeln selbst), 1 = Scharf (1440), 2 = TV / 4K (2160).
      Ab Stufe 1 bleibt die Auflösung fest, dazu Kantenglättung und schärfere Texturen in der Ferne. */
   var quality=0,msaa=0,bloomDiv=2,laggy=0,sharpFor=null,sharpAge=0,plainAniso=new WeakMap(),sharpened=false;
@@ -4564,8 +4632,8 @@ window.ND_POST = function (R) {
   };
   P.level = function(n) { U.uRays.value = tablet?0:1; lv = Number.isInteger(n) ? (n + 3) % 3 : 1; P.size(); return lv; };
   // Hysteresis keeps isolated loading spikes from toggling effects.
-  P.budget=function(fps){
-    if(tablet)return tabletBudget(fps);
+  P.budget=function(fps,peak){
+    if(tablet)return tabletBudget(fps,peak);
     if(quality){laggy=fps<45?laggy+1:0;return laggy>=6;}
     slowWindows=fps<48?slowWindows+1:0;
     fastWindows=fps>=57?fastWindows+1:0;
@@ -4586,13 +4654,21 @@ window.ND_POST = function (R) {
     return false;
   };
   P.slower = function () { if(tablet)return false; if (U.uRays.value > 0 && lv === 0) { U.uRays.value = 0; return true; } if (ss > 1) { ss = 1; P.size(); return true; } if (lv > 1) { P.level(1); return true; } if (U.uRays.value > 0) { U.uRays.value = 0; return true; } if (lv > 0) { lv=0; P.size(); return true; } return false; };
+  var black=null,wetFor=null,wetMesh=null;
+  function blackTex(){var c=document.createElement("canvas");c.width=c.height=2;var x=c.getContext("2d");x.fillStyle="#000";x.fillRect(0,0,2,2);return new T.CanvasTexture(c);}
   function pass(m, to) { quad.material = m; R.setRenderTarget(to || null); R.render(qs, qc); }
-  P.render = function (S, cam, o) { if(resizePending){P.size();resizePending=false;} if(S!==sharpFor){sharpFor=S;sharpAge=0;}if((quality||sharpened)&&(sharpAge===0||sharpAge===150))sharpen(S);sharpAge++; frame++;U.ndWeather.value.set(o.time||0,S.userData.route===0||S.userData.route===1?(o.rain||0):S.userData.look&&S.userData.look.rain||0); U.ndSoak.value=S.userData.look&&S.userData.look.soak||0; U.uNF.value.set(cam.near, cam.far); var info = R.info; info.autoReset = false; info.reset();
-    U.tPrev.value = B?B.texture:null; U.tPrevD.value = B?B.depthTexture:null; R.setRenderTarget(A); R.clear(); R.render(S, cam); U.uPV.value.multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse); U.uOn.value = tablet?0:1; P.calls = info.render.calls; P.tri = info.render.triangles;
-    var u = bright.uniforms, i; u.t.value = A.texture; u.p.value.set(bloomDiv*.25 / W, bloomDiv*.25 / H); pass(bright, bl[0]);
-    var layers=tablet?(pressure?2:3):economy===2?3:economy===1?4:5;
+  P.render = function (S, cam, o) { if(resizePending){P.size();resizePending=false;} if(S!==sharpFor){sharpFor=S;sharpAge=0;}if((quality||sharpened)&&(sharpAge===0||sharpAge===150))sharpen(S);sharpAge++; frame++;U.ndWeather.value.set(o.time||0,S.userData.route===0||S.userData.route===1?(o.rain||0):S.userData.look&&S.userData.look.rain||0); U.ndSoak.value=S.userData.look&&S.userData.look.soak||0;if(tablet&&pressure>2)U.ndSoak.value=0; U.uNF.value.set(cam.near, cam.far); var info = R.info; info.autoReset = false; info.reset();
+    U.tPrev.value = B?B.texture:null; U.tPrevD.value = B?B.depthTexture:null; R.setRenderTarget(A); R.clear();
+    var haze=tablet&&pressure>1&&S.fog&&S.fog.far?S.fog:null,near0=haze&&haze.near,far0=haze&&haze.far; // kürzere Sicht verschwindet weich im Dunst
+    // Der Regen in Münster ist ein eigenes Netz und entfällt ab Stufe 2 wie der übrige Regen.
+    if(tablet&&pressure>1){if(S!==wetFor){wetFor=S;wetMesh=S.getObjectByName("Regen")||null;}if(wetMesh)wetMesh.visible=false;}
+    if(haze){var cut=P.reach/.86;haze.near=near0*cut;haze.far=far0*cut;}
+    R.render(S, cam);
+    if(haze){haze.near=near0;haze.far=far0;} U.uPV.value.multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse); U.uOn.value = tablet?0:1; P.calls = info.render.calls; P.tri = info.render.triangles;
+    var u = bright.uniforms, i; u.t.value = A.texture; u.p.value.set(bloomDiv*.25 / W, bloomDiv*.25 / H); var plain=tablet&&pressure>1; if(!plain)pass(bright, bl[0]);
+    var layers=plain?0:tablet?(pressure?2:3):economy===2?3:economy===1?4:5;
     for (i = 1; i < layers; i++) { var lk=S.userData.look,shader=i!==2?down:lk&&lk.shaft&&lk.shaft.U.ndSA.value?(!tablet&&economy<1&&lv===2?shaftPass(lk,cam):down):volume(S,cam)?scatter:down;u=shader.uniforms; u.t.value = bl[i * 2 - 2].texture; u.p.value.set(1 / bl[i * 2 - 2].width, 1 / bl[i * 2 - 2].height); pass(shader, bl[i * 2]); }
-    var last = bl[2*layers-2]; for (i = layers-2; i >= 0; i--) { u = up.uniforms;u.glare.value=!tablet&&!economy&&i===1&&lv===2&&S.userData.route!=null?(S.userData.route===2||S.userData.route>=4?.004:.014):0; u.t.value = last.texture; u.b.value = bl[i * 2].texture; u.p.value.set(1 / last.width, 1 / last.height); pass(up, bl[i * 2 + 1]); last = bl[i * 2 + 1]; }
+    var last = plain?{texture:black||(black=blackTex())}:bl[2*layers-2]; for (i = layers-2; i >= 0; i--) { u = up.uniforms;u.glare.value=!tablet&&!economy&&i===1&&lv===2&&S.userData.route!=null?(S.userData.route===2||S.userData.route>=4?.004:.014):0; u.t.value = last.texture; u.b.value = bl[i * 2].texture; u.p.value.set(1 / last.width, 1 / last.height); pass(up, bl[i * 2 + 1]); last = bl[i * 2 + 1]; }
     u=fin.uniforms;
     var loc=S.userData.route||0,look=S.userData.look;u.dusk.value=look?look.dusk:loc===2||loc===4?1:0;u.extraBloom.value=look&&look.bloom||0;
     var ssun=u.sunScreen.value;
@@ -7774,7 +7850,7 @@ window.ND_TRACK = (function () {
           var at=i*4;
           // Distant instance groups behind the solid fog contribute no useful detail.
           var dx=b[at]-camera.position.x,dy=b[at+1]-camera.position.y,dz=b[at+2]-camera.position.z;
-          var horizon=w.fog[2]*(lean?.86:1)+b[at+3];
+          var horizon=w.fog[2]*lean+b[at+3];
           if(dx*dx+dy*dy+dz*dz>horizon*horizon)continue;
           if(lod){var flat=dx*dx+dz*dz;if(lod.to&&flat>lod.to*lod.to||lod.from&&flat<=lod.from*lod.from)continue;}
           if(!visibleAt(b[at],b[at+1],b[at+2],b[at+3]))continue;
@@ -12221,7 +12297,7 @@ Promise.all([
   // Physikschritten je Bild werden die Puffer nur einmal geschrieben.
   function drawTraffic(){
     if(!traf)return;
-    var view=traf.view,limit=PO.lv===0?150:PO.lv===1?205:270;
+    var view=traf.view,limit=PO.lv===0?150:PO.lv===1?205:270*PO.reach;
     view.begin();
     for(var i=0;i<traf.cars.length;i++){
       var c=traf.cars[i];
@@ -12231,7 +12307,7 @@ Promise.all([
   }
   /* Teilchen: weiche Scheiben, die zur Kamera zeigen */
   function pool(n, c, bl) { var g = new T.PlaneGeometry(1, 1), m = new T.InstancedMesh(g, new T.MeshBasicMaterial({ map: ND_AUTOS.soft(), color: 0xffffff, transparent: true, depthWrite: false, blending: bl }), n); m.frustumCulled = false; m.renderOrder = 3; m.instanceMatrix.setUsage(T.DynamicDrawUsage); var a = [], col = new T.Color(c); for (var i = 0; i < n; i++) { a.push({ t: 0 }); m.setColorAt(i, col); m.setMatrixAt(i, new T.Matrix4().makeScale(0, 0, 0)); } return { m: m, a: a, i: 0 }; }
-  function puff(P, x, y, z, vx, vy, vz, s0, s1, l, c, a) { var i = P.i = (P.i + 1) % P.a.length, q = P.a[i];
+  function puff(P, x, y, z, vx, vy, vz, s0, s1, l, c, a) { if(PO.dust<1&&Math.random()>PO.dust)return; var i = P.i = (P.i + 1) % P.a.length, q = P.a[i];
     if(P.soft){q.tile=Math.floor(Math.random()*4);q.rot=(Math.random()-.5)*(c===sprayCol?.5:2.4);q.spin=(Math.random()-.5)*1.5;q.wide=c===sprayCol;q.a=a==null?.5:a;c=litPuff(c,x,z);} q.x = x; q.y = y; q.z = z; q.vx = vx; q.vy = vy; q.vz = vz; q.s0 = s0; q.s1 = s1; q.t = q.l = l; q.c = c; if (c) P.m.setColorAt(i, c), P.m.instanceColor.needsUpdate = true; }
   var _m = new T.Matrix4(), _q = new T.Quaternion(), _p = new V3(), _s = new V3();
   /* Rauch und Gischt nehmen das Licht der Umgebung an: Laternen, Himmel und die eigenen Rückleuchten */
@@ -13219,7 +13295,7 @@ Promise.all([
     if (!isUnlocked(GAR[carIdx])) { fx("no"); talk("DIESES AUTO HAST DU NOCH NICHT", "Du kannst es in der Lumina Station holen.", 2.4); return; }
     studio=false; if(!online.active)keepCar();earned=0;highWater=total;raceKey=storeKey;
     air = wrong = stopT = spinT = shiftT = 0; gear = 1; shiftUp = false;
-    load(pick); if(K.coast)K.coast.phase(0,true); PO.invalidate(); all.forEach(function (c) { S.remove(c.b.g); }); phase = "race"; musicRun++;scoreMusic.beginRace(); hitT=scrT=hitLevel=nextHorn=0;duck=1;grid(); resetProps(); resetTraffic(); cnt = 3.4; time = 0; boostHold=boostRush=punch = punchLock = burn = glow = pulse = 0; hang=0;hangLap=-1; dark = 1; cpN = 0; tank = .35; boost = 0; charge = 0; drift = 0; place = lastRank = all.length; res = null; tick = 9; lapT = 0; bestLap = 0; sayT = 0; shake = 0; comboPts = 0; comboMult = 1; comboT = 0; propChain = 0; mishaps = minus = 0; oncT = 0; draft = 0; draftT = 0; corrRush = foliageProx = foliageSide = rustleCd = 0; lastMastIdx = lastLampIdx = -1; rev = .2; launchDone = false; clearSkid(); snapCam(); fx("click"); }
+    load(pick); if(K.coast)K.coast.phase(0,true); PO.invalidate(); PO.race(); all.forEach(function (c) { S.remove(c.b.g); }); phase = "race"; musicRun++;scoreMusic.beginRace(); hitT=scrT=hitLevel=nextHorn=0;duck=1;grid(); resetProps(); resetTraffic(); cnt = 3.4; time = 0; boostHold=boostRush=punch = punchLock = burn = glow = pulse = 0; hang=0;hangLap=-1; dark = 1; cpN = 0; tank = .35; boost = 0; charge = 0; drift = 0; place = lastRank = all.length; res = null; tick = 9; lapT = 0; bestLap = 0; sayT = 0; shake = 0; comboPts = 0; comboMult = 1; comboT = 0; propChain = 0; mishaps = minus = 0; oncT = 0; draft = 0; draftT = 0; corrRush = foliageProx = foliageSide = rustleCd = 0; lastMastIdx = lastLampIdx = -1; rev = .2; launchDone = false; clearSkid(); snapCam(); fx("click"); }
   function choose(d) {
     // Beim Blättern wechselt nur das Bild. Die Strecke selbst baut erst begin() auf.
     pick=(pick+d+TR.open)%TR.open;menuUI.home(1,d);fx("click");
@@ -13407,6 +13483,7 @@ Promise.all([
 
   var DEF_P = { mass: 1, brake: 1, bite: 1, yaw: 1, drift: 1, driftHold: 1, roll: 1, pitch: 1, susp: 1 };
   // Standardbelegung der Gamepad-API. Tasten nur bei Flankenwechsel auslösen.
+  var navWay=0,navNext=0,testNav=false;
   var padState={x:0,y:0,gas:0,brake:0,drift:false,turbo:false}, padMask=0, padIndex=-1, padActive=false;
   var merged={}, idle={};
   function clearPad() {
@@ -13420,7 +13497,7 @@ Promise.all([
   function padText(el,text){if(el.textContent!==text)el.textContent=text;}
   function openPadTest(){
     if(testBox)return;
-    denyPad=padPolicyDenied();
+    denyPad=padPolicyDenied();testNav=false;
     var box=testBox=D.createElement("dialog");box.id="nd-test";
     box.setAttribute("aria-label","Controller testen");
     box.innerHTML='<strong>Controller testen</strong><small></small><p></p><output aria-live="off"></output><footer><button type="button">Tasten belegen</button><button type="button">Standard</button><button type="button">Fertig</button></footer>';
@@ -13479,7 +13556,7 @@ Promise.all([
       var pct=function(n){return Math.round(100*n)+" %";};
       padText(live,"Lenkung "+pct(padState.x)+"   ·   Gas "+pct(padState.gas)+"   ·   Bremse "+pct(padState.brake)+"\n"+(pressed.join("   ·   ")||"Keine Aktionstaste gedrückt"));
       hint=learn?notice+(learn.i+1)+" / 7  ·  "+actions[learn.i]+" – "+(learn.ready?(padName==="PlayStation"?psKeys[learn.i]+" drücken":"gewünschte Taste drücken"):"Tasten loslassen"):
-        (notice?notice+" ":"")+"Teste Stick, Tasten und Trigger. Bei falscher Zuordnung kannst du die Tasten neu belegen. Options beendet den Test.";
+        (notice?notice+" ":"")+"Teste Stick, Tasten und Trigger. Bei falscher Zuordnung kannst du die Tasten neu belegen. Options beendet den Test, das Steuerkreuz wählt die Knöpfe.";
     }
     padText(box.querySelector("p"),hint);
   }
@@ -13562,8 +13639,9 @@ Promise.all([
     var mask=0;
     for(i=0;i<16;i++)if(buttonValue(p,i)>.5)mask|=1<<i;
     var x=clamp(p.axes[0]||0,-1,1),y=clamp(p.axes[1]||0,-1,1);
-    if(!testBox&&(mode==="pause" || mode==="play" && phase==="pick")) {
-      if((mode==="pause"||!studio)&&Math.abs(x)>.65)mask|=1<<(x<0?14:15);
+    var windowed=netMenu.visible||mode!=="play"&&!$("ov").hidden;
+    if(!testBox&&(windowed || mode==="pause" || mode==="play" && phase==="pick")) {
+      if((windowed||!studio)&&Math.abs(x)>.65)mask|=1<<(x<0?14:15);
       if(Math.abs(y)>.65)mask|=1<<(y<0?12:13);
     }
     if(p.mapping!=="standard"&&p.axes.length>=10){
@@ -13571,6 +13649,10 @@ Promise.all([
       if(Math.abs(hat)<=1&&Math.abs(hat)>.04)mask|=[4096,36864,32768,40960,8192,24576,16384,20480][dir]||0;
     }
     var edge=mask&~padMask;padMask=mask;
+    // In Fenstern läuft die Auswahl weiter, solange eine Richtung gehalten wird.
+    var way=windowed&&!testBox?mask&61440:0,stamp=performance.now();
+    if(!way||way!==navWay){navWay=way;navNext=stamp+400;}
+    else if(stamp>navNext){edge|=way;navNext=stamp+120;}
     var a=Math.max(0,(Math.abs(x)-.13)/.87);
     padState.x=Math.sign(x)*a*(.55+.45*a);
     padState.y=studio&&inspectCar&&Math.abs(y)>.15?y:0;
@@ -13594,10 +13676,15 @@ Promise.all([
       else{
         if(learn)capturePad(p);
         renderTest(p,mask);
+        // Erst nach einem Druck aufs Steuerkreuz bestätigt A / × einen Knopf, sonst ließe sich die Taste nicht testen.
+        if(!learn&&edge&61440){testNav=true;padNav(testBox,edge);}
+        else if(!learn&&testNav&&edge&1){testNav=false;padNav(testBox,1);}
       }
       clearPad();return;
     }
+    D.body.classList.toggle("nd-pad",padActive);
     if(touch&&!padActive)clearPad();
+    if(padKeys.visible){clearPad();padKeys.pad(edge);return;}
     if(netMenu.visible){clearPad();netMenu.pad(edge);return;}
     roadFeedback(p,mode);
     if(mode==="play"&&menuUI.locked())return;
@@ -13608,7 +13695,11 @@ Promise.all([
         if(edge&8){$("cam").click();return;}
         if(edge&16){$("rumble").click();return;}
         if(edge)pauseNav(edge);
-      }else if((edge&513 || mode==="menu"&&$("go")&&$("go").classList.contains("nd-opening")&&(edge&15)) && (mode==="menu"||mode==="end") && !$("ov").hidden && $("go"))$("go").click();
+      }else if(!$("ov").hidden&&edge){
+        var go=$("go")||$("bx").querySelector(".go");
+        if(go&&(edge&512||go.classList.contains("nd-opening")&&edge&15))go.click();
+        else if(!go||!go.classList.contains("nd-opening"))padNav($("bx"),edge,go);
+      }
       return;
     }
     if(edge&512){ if($("ps"))$("ps").click();clearPad();return; }
@@ -14428,8 +14519,10 @@ Promise.all([
       }else{
         kills++;streak=time<chainEnd?streak+1:1;chainEnd=time+6;
         const bonus=450+Math.min(streak-1,4)*150;
-        const fill=Math.min(.35,2-tank);
+        // Belohnung: kräftig Boost in den Tank, dazu sofort ein kurzer Schub
+        const fill=Math.min(.7+.1*Math.min(streak-1,3),2-tank);
         tank+=fill;comboAdd(bonus,1);
+        boost=Math.max(boost,.75);ignite(true);
         notice={title:streak>1?"TAKEDOWN  ×"+streak:"TAKEDOWN",
           detail:kind+"   +"+bonus+"   /   "+(fill>.004?"+"+Math.round(fill*100)+" % BOOST":"BOOST VOLL"),
           left:1.6,self:false};
@@ -15165,7 +15258,7 @@ Promise.all([
     }
     var covered = me && !me.sc && K.isCovered && (K.isCovered(me.s,me.d) || K.isCovered(me.s - (view < 2 ? 6 : 0),me.d) || K.isCovered(me.s + 6,me.d));
     wxFade = damp(wxFade, covered ? 0 : 1, 18, Math.min(h, .05));
-    wx.m.visible = wxFade > .02;
+    wx.m.visible = wxFade > .02 && PO.rain;
     // Sanfte Böen, weiter mit demselben Pool und weichem Übergang an Tunneln.
     var gust=.5+.3*Math.sin(t*.43+K.nr)+.2*Math.sin(t*1.12);
     var wind=calm ? .22 : gust;
@@ -15824,7 +15917,7 @@ Promise.all([
       S.add(model);return;
     }
     if(still.active())return still.paint();
-    K.filterView(cam,!PO.rays);drawTraffic();castCars();
+    K.filterView(cam,PO.reach);drawTraffic();castCars();
     PO.render(S,cam,o||postValues);
   }
   // Eine gemeinsame Auswahl für Touch, Tastatur und Gamepad.
@@ -15950,9 +16043,12 @@ Promise.all([
     c.restore();
     if(wide)minimapPick(c,W,H,false);
   }
-  function draw(c, W, H, mode) { netMenu.auto(); pollPad(mode); if(I)mode=I.mode; if(menuUI.before(mode))return; c.clearRect(0, 0, W, H); layout(W, H); if (mode === "menu" || mode === "closed") { phase = "pick"; t += 1 / 60; if (K) { all.forEach(function (q) { ai(q, 1 / 60, true); }); stepTraffic(1 / 60); camera(1 / 60); } } if(mode!=="play" && report) report.style.visibility="hidden"; else if(report)report.style.visibility="visible"; if (mode !== "play") hush(); if (S && loadT <= 0 && (mode !== "pause" || !pausedFrame)) paint3();
+  function draw(c, W, H, mode) { netMenu.auto(); pollPad(mode); if(I)mode=I.mode; if(menuUI.before(mode))return;
+    // iPad: Anzeige im Rennen nur jedes zweite Bild neu zeichnen, die Strecke läuft mit voller Bildrate.
+    var stamp=performance.now(),hold=window.ndIsIPad&&mode==="play"&&phase==="race"&&!res&&stamp-hudAt<25;
+    if(!hold){hudAt=stamp;c.clearRect(0, 0, W, H);} layout(W, H); if (mode === "menu" || mode === "closed") { phase = "pick"; t += 1 / 60; if (K) { all.forEach(function (q) { ai(q, 1 / 60, true); }); stepTraffic(1 / 60); camera(1 / 60); } } if(mode!=="play" && report) report.style.visibility="hidden"; else if(report)report.style.visibility="visible"; if (mode !== "play") hush(); if (S && loadT <= 0 && (mode !== "pause" || !pausedFrame)) paint3();
     if (mode === "pause" && !pausedFrame) drop();
-    pausedFrame = mode === "pause"; watch(mode); if(mode==="menu"&&ARC.access("neon-drift")==="own")return frontEnd(c,W,H,true);if (mode === "menu" || mode === "closed") return; var port = H > W, top = safeTop + (phase==="pick"?70:60) * 600 / Math.min(innerWidth,innerHeight);
+    pausedFrame = mode === "pause"; watch(mode); if(hold)return; if(mode==="menu"&&ARC.access("neon-drift")==="own")return frontEnd(c,W,H,true);if (mode === "menu" || mode === "closed") return; var port = H > W, top = safeTop + (phase==="pick"?70:60) * 600 / Math.min(innerWidth,innerHeight);
     /* Dezente Rand-Streifen / Rausch-Optik an den Bildschirmrändern beim High-Speed-Vorbeirasen in Engstellen */
     if (!calm && phase === "race" && !res && (corrRush > .08 || foliageProx > .08)) {
       var rf = clamp(corrRush * .45 + foliageProx * .65, 0, 1);
@@ -16019,7 +16115,7 @@ Promise.all([
     c.lineWidth=2;c.strokeStyle="#041524";c.stroke();c.fillStyle="#ffb74f";c.fill();c.restore();
   }
   /* Leistungsmessung in echten Anzeigeintervallen. Fein bleibt fest eingestellt. */
-  var lt=0, pausedFrame=false;
+  var lt=0, pausedFrame=false, hudAt=0;
   var perf={fps:0,ms:0,peak:0,slowFrames:0}, frames=0, elapsed=0, peak=0, spikes=0, report=null;
   function showStats() {
     if(!report) {
@@ -16033,7 +16129,7 @@ Promise.all([
     if(!report || report.hidden) return;
     var m=R.info.memory;
     report.textContent=perf.fps+" FPS   "+perf.ms+" ms   max "+perf.peak+" ms\n"+
-      PO.w+" × "+PO.h+"   Reflexion "+(PO.rays?"an":"aus")+"\n"+
+      PO.w+" × "+PO.h+"   Reflexion "+(PO.rays?"an":"aus")+(window.ndIsIPad?"   Stufe "+PO.level5:"")+"\n"+
       (PO.calls||0)+" Aufrufe   "+Math.round((PO.tri||0)/1000)+"k Dreiecke\n"+
       m.geometries+" Geometrien   "+m.textures+" Texturen";
   }
@@ -16047,7 +16143,7 @@ Promise.all([
     if(elapsed>=600) {
       perf.fps=Math.round(1000*frames/elapsed); perf.ms=Math.round(elapsed*10/frames)/10;
       perf.peak=Math.round(peak); perf.slowFrames=spikes;
-      if(phase==="race"&&cnt<=0&&!res&&frames>1&&PO.budget(perf.fps)===true)qualityHint(perf.fps);
+      if(phase==="race"&&cnt<=0&&!res&&frames>1&&PO.budget(perf.fps,perf.peak)===true)qualityHint(perf.fps);
       elapsed=frames=peak=spikes=0; updateStats();
     }
     // Der HUD-Canvas bleibt bei allen Laststufen scharf.
@@ -16662,8 +16758,10 @@ Promise.all([
     const desc=o=>courses[o.course]+' · '+o.laps+(o.laps===1?' Runde':' Runden')+' · '+(o.reverse?'Rückwärts':'Vorwärts')+' · '+(o.mode?'Takedowns':'Normal');
     function send(data){if(sock?.readyState===1&&(data.t!=='frame'||sock.bufferedAmount<48000))sock.send(JSON.stringify(data))}
     function note(msg){if(get('status'))get('status').textContent=msg}
+    const soundText=()=>'Ton: '+($('snd').textContent==='🔊'?'an':'aus');
     function shell(title,html,foot='Zurück'){
-      page.hidden=false;page.innerHTML='<div class="sheet"><div class="cap">Neon Drift &nbsp; / &nbsp; Online</div><h1>'+esc(title)+'</h1>'+html+'<div class="notice" role="status" id="np-status"></div>'+btn('back',foot)+'</div>';
+      page.hidden=false;page.innerHTML='<div class="sheet"><div class="cap">Neon Drift &nbsp; / &nbsp; Online</div><h1>'+esc(title)+'</h1>'+html+'<div class="notice" role="status" id="np-status"></div><div class="pair">'+btn('back',foot)+btn('sound',soundText())+'</div></div>';
+      get('sound').onclick=()=>{$('snd').click();get('sound').textContent=soundText()};
       get('back').onclick=back;page.scrollTop=0;
     }
     function ping(){send({t:'ping',sent:performance.now()})}
@@ -16685,7 +16783,7 @@ Promise.all([
     function close(){
       clearInterval(watch);clearInterval(beat);
       let ws=sock;sock=null;if(ws)ws.close();
-      online.restore();room=loading=null;stage='';id='';drop();stopPulse();page.hidden=true;page.innerHTML='';row=7;
+      online.restore();room=loading=null;stage='';id='';drop();stopPulse();page.hidden=true;page.innerHTML='';padKeys.close();row=7;
     }
     function lost(msg){close();stage='error';shell('Offline',btn('again','Neu verbinden',true));note(msg);get('again').onclick=()=>{close();open()}}
     function back(){
@@ -16779,15 +16877,14 @@ Promise.all([
       if(m.t==='result')result(m)
     }
     function pad(edge){
-      if(!edge||page.hidden)return;
-      const els=[...page.querySelectorAll('input,button:not(:disabled),select')],curr=document.activeElement,i=els.indexOf(curr);
+      if(page.hidden||!padActive)return;
+      // Nach jedem Fensterwechsel steht die Auswahl gleich auf dem wichtigsten Knopf.
+      const held=page.contains(document.activeElement)&&document.activeElement!==page&&!document.activeElement.disabled;
+      const hot=page.querySelector('button.hot:not(:disabled)');
       if(edge&2)return back();
-      if(edge&1){if(i<0)els[0]?.focus();else curr.click();return}
-      if(edge&49152&&curr?.tagName==='SELECT'){
-        curr.selectedIndex=clamp(curr.selectedIndex+(edge&32768?1:-1),0,curr.options.length-1);
-        curr.dispatchEvent(new Event('change'));return
-      }
-      if(edge&61440)els[(Math.max(0,i)+(i===-1?0:edge&20480?-1:1)+els.length)%els.length]?.focus()
+      if(!held){padNav(page,0,hot);if(!(edge&61440))return;}
+      else if(!document.activeElement.classList.contains('nd-focus'))padNav(page,0);
+      if(edge&61441)padNav(page,edge,hot,null,true);
     }
     window.addEventListener('keydown',e=>{if(!page.hidden){
       e.stopImmediatePropagation();if(e.key==='Escape'){e.preventDefault();back()}
@@ -16810,29 +16907,68 @@ Promise.all([
   });
   var pauseItem=null;
   function pauseNav(edge){
-    var panel=$("nd-settings"),go=$("go");
-    var opts=[go].concat(Array.from(panel.querySelectorAll("button:not(:disabled),input")));
-    if(!pauseItem||!opts.includes(pauseItem))pauseItem=go;
-    var dir=(edge&16384)?-1:(edge&32768)?1:0;
-    if(dir&&pauseItem.type==="range"){
-      pauseItem.value=String(clamp(+pauseItem.value+dir*5,0,100));pauseItem.oninput();return;
-    }
-    if(edge&1){pauseItem.click();return;}
-    var at=opts.indexOf(pauseItem),delta=(edge&4096)?-1:(edge&8192)?1:dir;
-    if(delta){
-      var prev=pauseItem,rect=prev.getBoundingClientRect(),best=Infinity;
-      for(var i=0;i<opts.length;i++){
-        var r=opts[i].getBoundingClientRect(),dx=r.left+r.width/2-rect.left-rect.width/2,dy=r.top+r.height/2-rect.top-rect.height/2;
-        var along=delta*(dir?dx:dy),side=Math.abs(dir?dy:dx);
-        if(along<2||dir&&side>12)continue;
-        var cost=along+side*.48;
-        if(cost<best){best=cost;pauseItem=opts[i];}
-      }
-      if(prev===pauseItem)pauseItem=opts[(at+delta+opts.length)%opts.length];
-    }
-    opts.forEach(function(el){el.classList.toggle("nd-focus",el===pauseItem);});
-    pauseItem.focus({preventScroll:true});pauseItem.scrollIntoView({block:"nearest"});
+    if(pauseItem&&!pauseItem.isConnected)pauseItem=null;
+    pauseItem=padNav($("bx"),edge,$("go"),pauseItem)||$("go");
   }
+  /* Controller in Fenstern: Steuerkreuz oder Stick wählt, A / × bestätigt. Gilt für Pause, Online, Ergebnis und Controller-Test.
+     Links/rechts ändert Auswahllisten und Regler, Textfelder öffnen eine Bildschirmtastatur. */
+  function padNav(root,edge,first,item,inOrder){
+    var els=Array.from(root.querySelectorAll("button,select,input,a[href]")).filter(function(el){
+      return !el.disabled&&el.getClientRects().length&&!el.closest(".nd-src");});
+    if(!els.length)return null;
+    var cur=item&&els.includes(item)?item:els.includes(D.activeElement)?D.activeElement:null;
+    if(!cur){cur=first&&els.includes(first)?first:els[0];edge&=~61441;}
+    var side=edge&16384?-1:edge&32768?1:0,delta=edge&4096?-1:edge&8192?1:0;
+    if(side&&!delta&&cur.type==="range"){cur.value=String(clamp(+cur.value+side*5,0,100));cur.oninput();}
+    else if((side&&!delta||edge&1)&&cur.tagName==="SELECT"){
+      cur.selectedIndex=(cur.selectedIndex+(side||1)+cur.options.length)%cur.options.length;
+      cur.dispatchEvent(new Event("change",{bubbles:true}));return D.activeElement;
+    }
+    else if(edge&1){
+      if(cur.tagName==="INPUT"&&cur.type!=="range")padKeys.open(cur);else cur.click();
+      return cur.isConnected?cur:null;
+    }
+    else if(side||delta){
+      var at=els.indexOf(cur),next=null,best=Infinity,q=cur.getBoundingClientRect();
+      if(inOrder&&delta)next=els[(at+delta+els.length)%els.length];
+      else els.forEach(function(el){
+        var r=el.getBoundingClientRect(),dx=r.left+r.width/2-q.left-q.width/2,dy=r.top+r.height/2-q.top-q.height/2;
+        var along=delta?delta*dy:side*dx,off=Math.abs(delta?dx:dy);
+        if(el===cur||along<2||!delta&&off>Math.max(12,q.height*.6))return;
+        var cost=along+off*.48;if(cost<best){best=cost;next=el;}
+      });
+      cur=next||(delta?els[(at+delta+els.length)%els.length]:cur);fx("click");
+    }
+    root.querySelectorAll(".nd-focus").forEach(function(el){if(el!==cur)el.classList.remove("nd-focus");});
+    cur.classList.add("nd-focus");
+    if(D.activeElement!==cur)cur.focus({preventScroll:true});
+    if(side||delta)cur.scrollIntoView({block:"nearest"});
+    return cur;
+  }
+  /* Bildschirmtastatur für Name und Raumcode */
+  var padKeys=(function(){
+    var box=null,field=null,item=null;
+    function put(ch){
+      var max=field.maxLength>0?field.maxLength:40,v=field.value;
+      if(ch==="del")v=v.slice(0,-1);
+      else if(v.length<max)v+=field.id==="np-code"||!v||/ $/.test(v)?ch:ch.toLowerCase();
+      field.value=v;field.dispatchEvent(new Event("input",{bubbles:true}));box.querySelector("output").textContent=v||" ";
+    }
+    function close(){if(!box)return;box.remove();box=null;if(field&&field.isConnected)field.focus({preventScroll:true});}
+    function open(el){
+      close();field=el;item=null;box=D.createElement("div");box.id="nd-keys";
+      var code=el.id==="np-code",letters=(code?"ABCDEFGHIJKLMNOPQRSTUVWXYZ23456789":"ABCDEFGHIJKLMNOPQRSTUVWXYZÄÖÜß0123456789").split("");
+      box.innerHTML='<div><output></output><section>'+letters.map(function(k){return '<button type="button" data-k="'+k+'">'+k+'</button>';}).join("")+'</section><footer>'+(code?"":'<button type="button" data-k=" ">Leerzeichen</button>')+'<button type="button" data-k="del">Löschen</button><button type="button" data-k="ok">Fertig</button></footer><small>X / □ löscht · Start / Options ist fertig</small></div>';
+      box.onclick=function(e){var k=e.target.dataset&&e.target.dataset.k;if(k==="ok")close();else if(k)put(k);};
+      D.body.appendChild(box);box.querySelector("output").textContent=el.value||" ";item=padNav(box,0);
+    }
+    function pad(edge){
+      if(field&&!field.isConnected||edge&514)return close();
+      if(edge&4)put("del");
+      if(edge&61441)item=padNav(box,edge,null,item);
+    }
+    return {get visible(){return !!box;},open:open,close:close,pad:pad};
+  })();
   function pauseSettings(panel) {
     var buttons = {};
     function add(id, action) {
