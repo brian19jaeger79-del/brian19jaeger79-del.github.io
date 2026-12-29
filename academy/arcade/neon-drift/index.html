@@ -4763,7 +4763,7 @@ window.ND_POST = function (R) {
 <script src="/academy/arcade/neon-drift/rhein.js?v=1"></script>
 <script src="/academy/arcade/neon-drift/kueste.js?v=5"></script>
 <script src="/academy/arcade/neon-drift/skyline.js?v=3"></script>
-<script src="/academy/arcade/neon-drift/muenster.js?v=1"></script>
+<script src="/academy/arcade/neon-drift/muenster.js?v=2"></script>
 <script src="/academy/arcade/neon-drift/burg.js?v=1"></script>
 <script src="/academy/arcade/neon-drift/nullstadt.js?v=1"></script>
 <script src="/academy/arcade/neon-drift/wucht.js?v=3"></script>
@@ -12845,7 +12845,7 @@ Promise.all([
     return [rdPrefs.mode?"Takedowns":"Normal",n+(n===1?" Runde":" Runden"),rdPrefs.reverse?"Rückwärts":"Vorwärts"].join("   ·   ");
   }
   function rdTimeKey(index){
-    const legacy="nd-timeDE3-"+index+(index===4?"-wald":"");
+    const legacy="nd-timeDE3-"+index+(index===4?"-wald":index===7?"-kreisel":"");
     const id=[rdPrefs.mode,rdLaps(index),rdPrefs.reverse,rdCount(),rdPrefs.skill,rdPrefs.traffic];
     return id.join(".")===[0,TR[index].laps,0,7,1,2].join(".")?legacy:legacy+"-race-"+id.join(".");
   }
@@ -13206,7 +13206,7 @@ Promise.all([
         if (!shot("kegel", clamp(.55 + me.v * .012, .6, 1.3), 1)) fx("smash"); shake = Math.max(shake, p.kind === 0 ? .14 : .09);
         if (phase === "race") {
           tank = Math.min(2, tank + .02);
-          comboAdd(80, propChain % 3 === 0 ? 1 : 0, p.kind===8 ? "DURCH DIE SCHEIBE!" : propChain % 3 === 0 ? "ZERTRÜMMERT!" : "");
+          comboAdd(80, propChain % 3 === 0 ? 1 : 0, K.nr===7&&(p.kind===8||p.kind===11) ? "TISCH ABGERÄUMT!" : p.kind===8 ? "DURCH DIE SCHEIBE!" : propChain % 3 === 0 ? "ZERTRÜMMERT!" : "");
         }
       }
     }
@@ -13651,7 +13651,7 @@ Promise.all([
     } else oncT = Math.max(0, oncT - h);
 
     /* Runden und Checkpoints */
-    if (phase === "race") { var half = K.len / 2, k = Math.floor(c.s / half); if (k > cpN) { cpN = k; if (k >= LAPS * 2) return finish(); fx("check"); if (k % 2 === 0) { var l = lapT; bestLap = bestLap ? Math.min(bestLap, l) : l; lastLap = l; lapT = 0; if(K.coast)K.coast.phase(k/2,false); talk(k / 2 === LAPS - 1 ? "LETZTE RUNDE" : "RUNDE " + (k / 2 + 1), clock(l), 2.2); } add(250); credit(); }
+    if (phase === "race") { if(K.coast&&K.coast.flow)K.coast.flow(c.s/(K.len*LAPS)); var half = K.len / 2, k = Math.floor(c.s / half); if (k > cpN) { cpN = k; if (k >= LAPS * 2) return finish(); fx("check"); if (k % 2 === 0) { var l = lapT; bestLap = bestLap ? Math.min(bestLap, l) : l; lastLap = l; lapT = 0; if(K.coast)K.coast.phase(k/2,false); talk(k / 2 === LAPS - 1 ? "LETZTE RUNDE" : "RUNDE " + (k / 2 + 1), clock(l), 2.2); } add(250); credit(); }
       var fw = Math.cos(wrap(c.phi - q.h)); wrong = fw < -.2 && c.v > 5 ? wrong + h : 0; if (c.v < 3 && gas) stopT += h; else stopT = 0; if (wrong > 2.5 || stopT > 2.5) rescue(); } }
   function rescue() { me.deckLane=0;me.mergeEnd=0;neutralLoad(me);me.q=null;me.sc = null; var b = K.bounds ? K.bounds(me.s) : { isl: 0 }, rd = b.isl > .2 ? b.isl + 4.0 : 0, q = pos(me.s, rd); me.x = q.x; me.z = q.z; me.y = q.y; me.phi = q.h; me.beta = 0; me.yaw = 0; me.v = 18; me.vy = 0; me.d = rd; drift = 0; air = 0; wrong = stopT = 0; snapCam(); }
   function endDrift(ok) {
