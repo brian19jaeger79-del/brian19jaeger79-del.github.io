@@ -4310,7 +4310,7 @@ window.ND_POST = function (R) {
   var down = mat("uniform sampler2D t;uniform vec2 p;void main(){vec3 c=texture2D(t,v).rgb*4.;c+=texture2D(t,v+p*vec2(1.,1.)).rgb+texture2D(t,v+p*vec2(-1.,1.)).rgb+texture2D(t,v+p*vec2(1.,-1.)).rgb+texture2D(t,v-p).rgb;gl_FragColor=vec4(c/8.,1.);}", { t: { value: null }, p: { value: new T.Vector2() } });
   var up = mat("uniform sampler2D t,b;uniform vec2 p;uniform float k,glare;void main(){vec3 c=vec3(0.);for(int i=0;i<8;i++){float a=float(i)*.7854;c+=texture2D(t,v+vec2(cos(a),sin(a))*p*1.35).rgb;}vec3 spill=vec3(0.);if(glare>.0){for(int i=1;i<=5;i++){vec2 off=vec2(p.x*float(i)*1.6,0.);vec3 pair=texture2D(b,v-off).rgb+texture2D(b,v+off).rgb;spill+=max(pair-.21,vec3(0.))*(6.-float(i));}}gl_FragColor=vec4(c/8.*k+texture2D(b,v).rgb+spill*glare*vec3(.75,.91,1.),1.);}", { glare:{value:0},t: { value: null }, b: { value: null }, p: { value: new T.Vector2() }, k: { value: .80 } });
   var fin = mat([
-    "uniform sampler2D t,b,zScene;uniform vec2 px,g,c0,rangeNF;uniform vec3 deep,highTint,shadowTint;uniform vec4 hotAir;uniform vec3 sunScreen;uniform float dusk,extraBloom;uniform float mist;uniform float boost,speed,pulse,time,fade,dark,pixLv,lamp;",
+    "uniform sampler2D still;uniform vec4 stillBox;uniform float stillOn;uniform sampler2D t,b,zScene;uniform vec2 px,g,c0,rangeNF;uniform vec3 deep,highTint,shadowTint;uniform vec4 hotAir;uniform vec3 sunScreen;uniform float dusk,extraBloom;uniform float mist;uniform float boost,speed,pulse,time,fade,dark,pixLv,lamp;",
     "float bay(vec2 p){ivec2 q=ivec2(mod(p,4.));int i=q.x+q.y*4;int m[16]=int[16](0,8,2,10,12,4,14,6,3,11,1,9,15,7,13,5);return (float(m[i])+.5)/16.-.5;}",
     "float lum(vec3 c){return dot(c,vec3(.299,.587,.114));}",
     /* Kantenglättung gegen Treppchenbildung an schrägen Straßenrändern:
@@ -4395,8 +4395,13 @@ window.ND_POST = function (R) {
     "c=mix(vec3(l),c,1.085-.022*dusk)+vec3(.001,.002,.006);",
     "c*=1.-dark;c=pow(clamp(c,0.,1.),vec3(1./2.2));",
     "if(pixLv<.5){float n=52.;c=floor(c*n+.5+bay(gl_FragCoord.xy)*.34)/n;}else if(pixLv<1.5){float n=84.;c=floor(c*n+.5+bay(gl_FragCoord.xy)*.18)/n;}else{c+=bay(gl_FragCoord.xy)/255.;}",
+    // Streckenauswahl: Bild der Strecke, davor nur das Auto. Lichtschein neben dem Auto wird addiert.
+    "if(stillOn>.5){vec2 q=px*2.;float cov=0.;",
+    "  for(int i=0;i<4;i++)cov+=.25*step(texture2D(zScene,v+q*.5*(vec2(i%2,i/2)*2.-1.)).r,.99999);",
+    "  vec3 pic=texture2D(still,stillBox.xy+v*stillBox.zw).rgb*step(1.5,stillOn);",
+    "  c=mix(pic,c,cov)+.62*max(c-vec3(.16,.17,.25),0.)*(1.-cov);}",
     "gl_FragColor=vec4(clamp(c,0.,1.)*(1.-fade),1.);}"].join("\n"),
-    { zScene:{value:null},rangeNF:U.uNF,deep:{value:new T.Color()},highTint:{value:new T.Color()},shadowTint:{value:new T.Vector3()},hotAir:{value:new T.Vector4()},sunScreen:{value:new T.Vector3()},dusk:{value:0},extraBloom:{value:0},mist:{value:.3},t: { value: null }, b: { value: null }, px: { value: new T.Vector2() }, g: { value: new T.Vector2() }, c0: { value: new T.Vector2(.5, .47) }, boost: { value: 0 }, speed: { value: 0 }, pulse: { value: 0 }, lamp: {value:0}, time: { value: 0 }, fade: { value: 0 }, dark: { value: 0 }, pixLv: { value: 1 } });
+    { still:{value:null},stillBox:{value:new T.Vector4(0,0,1,1)},stillOn:{value:0},zScene:{value:null},rangeNF:U.uNF,deep:{value:new T.Color()},highTint:{value:new T.Color()},shadowTint:{value:new T.Vector3()},hotAir:{value:new T.Vector4()},sunScreen:{value:new T.Vector3()},dusk:{value:0},extraBloom:{value:0},mist:{value:.3},t: { value: null }, b: { value: null }, px: { value: new T.Vector2() }, g: { value: new T.Vector2() }, c0: { value: new T.Vector2(.5, .47) }, boost: { value: 0 }, speed: { value: 0 }, pulse: { value: 0 }, lamp: {value:0}, time: { value: 0 }, fade: { value: 0 }, dark: { value: 0 }, pixLv: { value: 1 } });
   var hdr = !R.extensions || R.extensions.has("EXT_color_buffer_float") || R.extensions.has("EXT_color_buffer_half_float");
   bright.uniforms.threshold.value.set(hdr?1.06:.84,hdr?2.36:.999);
   var scatter=mat([
@@ -4568,6 +4573,7 @@ window.ND_POST = function (R) {
       }else ssun.set(-2,-2,0);
     }
     u.zScene.value=A.depthTexture;
+    u.stillOn.value=o.still?(o.still.map?2:1):0;if(o.still){u.still.value=o.still.map;u.stillBox.value.copy(o.still.box);}
     u.deep.value.setHex([0x393875,0x226074,0x984f44,0x863a21,0x9b8391][loc]||0);
     u.highTint.value.setHex([0xfff6ff,0xfffcf4,0xffe6c6,0xffdec6,0xfff1de][loc]||0xffffff);
     u.mist.value=(look?look.mist:[.49,.6,.285,.52,.33][loc])+(o.wald||0);
@@ -12592,7 +12598,7 @@ Promise.all([
     if(!active&&!isUnlocked(GAR[carIdx]))carIdx=carOf(chosenKey());
     studio=active;activeRating=-1;explainUntil=0;hits.length=0;restore(); drop(); PO.invalidate();previewRPM=950;
     if(active){
-      if(loadT>0){loadT=0;attract();}else swapPreviewCar();
+      swapPreviewCar();
       angle=me.b.form==="apex"?.76:.803;put(me,0,0);resetTraffic();stepTraffic(0);me.q=pos(0,0);me.sp=0;me.st=0;clearSkid();
     }else {if(en)en.preview.gain.setTargetAtTime(0,ac.currentTime,.015);attract();}
   }
@@ -12653,6 +12659,54 @@ Promise.all([
     spot(0xffefda,2.62,4,6,2);spot(0x82daff,2.4,-4,3,-4);spot(0xffb974,1.65,0,1,-5);
     return scene;
   }
+  /* Streckenauswahl: je Strecke ein festes Bild (strecken/NN-quer.webp und NN-hoch.webp), davor das gewählte Auto in 3D.
+     Die Bilder sind mit genau der Kamera unten aufgenommen, deshalb steht das Auto richtig auf der Straße.
+     Neue Strecken brauchen beide Bilder; fehlt eines, bleibt der Hintergrund dunkel. */
+  var still=(function(){
+    var DIR="/academy/arcade/neon-drift/strecken/",maps={},stage=null,view={map:null,box:new T.Vector4(0,0,1,1)};
+    var SHOT={quer:{ratio:16/9,fov:40,h:1.9,ox:.225,oy:-.03,fx:.275,fy:.42},hoch:{ratio:.75,fov:63,h:1.6,ox:0,oy:.19,fx:.5}};
+    function kind(){return innerWidth/innerHeight<(window.ndIsIPad?1.26:1.342)?"hoch":"quer";}
+    function get(nr,done){
+      var id=String(nr+1).padStart(2,"0")+"-"+kind();
+      if(maps[id]){if(done&&maps[id].ready)done();return maps[id];}
+      var m=maps[id]={ready:false,map:null},img=new Image();
+      img.onload=function(){m.map=new T.CanvasTexture(img);m.map.generateMipmaps=false;m.map.minFilter=T.LinearFilter;m.map.needsUpdate=true;m.ready=true;if(done)done();};
+      img.onerror=function(){delete maps[id];};
+      img.decoding="async";img.src=DIR+id+".webp?v=1";
+      return m;
+    }
+    // Zuerst das gewählte Bild, dann die Nachbarn, damit das Weiterblättern sofort klappt.
+    function want(){
+      var n=pick;
+      get(n,function(){[1,-1,2,-2].forEach(function(d){get((n+d+TR.length)%TR.length);});});
+    }
+    function active(){return phase==="pick"&&!studio&&!!I&&I.mode!=="menu"&&I.mode!=="closed";}
+    function camera(){
+      var s=SHOT[kind()],a=innerWidth/innerHeight,w=Math.min(1,a/s.ratio),h=Math.min(1,s.ratio/a),az=28*PI/180;
+      // Hochkant auf dem Tablet reicht das Menü weit nach oben: oben etwas wegschneiden, damit das Auto frei steht.
+      if(s.ratio<1&&a>.6){w*=.945;h*=.945;}
+      var x=(1-w)*s.fx,y=(1-h)*(s.ratio<1?0:s.fy); // Ausschnitt des Bildes, y von unten
+      view.box.set(x,y,w,h);
+      var W=innerWidth/w,H=innerHeight/h;
+      cam.position.set(Math.sin(az)*8.2,s.h,Math.cos(az)*8.2);cam.up.set(0,1,0);cam.lookAt(0,.75,0);cam.fov=s.fov;
+      cam.setViewOffset(W,H,W*(s.ox+x),H*(s.oy+1-y-h),innerWidth,innerHeight);
+      cam.updateProjectionMatrix();
+    }
+    function paint(){
+      var m=get(pick);if(!m.ready)want();
+      view.map=m.map;
+      if(!stage){
+        stage=new T.Scene();stage.environment=env2;
+        stage.add(new T.HemisphereLight(0xe2f3ff,0x8090b0,1.1));
+        [[0xffefda,2.1,4,6,3],[0x82daff,1.5,-4,3,-4]].forEach(function(l){var d=new T.DirectionalLight(l[0],l[1]);d.position.set(l[2],l[3],l[4]);stage.add(d);});
+      }
+      var g=me.b.g,shown=g.visible;
+      g.visible=true;g.position.set(0,0,0);g.quaternion.identity();stage.add(g);
+      postValues.still=view;PO.render(stage,cam,postValues);postValues.still=null;
+      S.add(g);g.visible=shown;
+    }
+    return {want:want,active:active,camera:camera,paint:paint};
+  })();
   // Fit the car analytically, leaving the tuning and race cameras independent.
   // Project the four lower corners and the roofline to centre the orbit.
   function detailCamera(h){
@@ -12933,10 +12987,6 @@ Promise.all([
       }
       draft=null;row=save?3:6;
       homeHits.length=0;menuUI.blend();fx("click");
-      // Mit dem üblichen Loader nur bei einem geänderten Streckenaufbau laden.
-      if(save&&(K.nr!==pick||!!K.reverse!==!!rdPrefs.reverse||K.roadTraffic!==rdPrefs.traffic)){
-        menuUI.wait(TR[pick].n+" wird geladen …");loadT=.12;
-      }
     }
     function resetPanel(){draft=null;homeHits.length=0;}
     function disabled(i){return i===3&&!draft.mode||i===7&&!TR[pick].hang;}
@@ -13091,7 +13141,7 @@ Promise.all([
   function dropCombo() { if (comboPts > 0) { comboPts = 0; comboMult = 1; comboT = 0; } }
   function bankCombo(silent) { if (comboPts <= 0) return; var g = Math.round(comboPts * comboMult); add(g); bestCombo = Math.max(bestCombo, g); if (!silent && g > 0) { fx("combo"); talk("SERIE GESICHERT!", "+" + g, 1.35); } comboPts = 0; comboMult = 1; comboT = 0; }
   function reset() { racePanel.reset();air=glow=punch=boostRush=0;pkO.set(0,0,0);guide=false;row=3;loadT=0;musicRun++;scoreMusic.advance();studio=false;drop(); phase = "pick"; race = 0; won = 0; total = rdScore = 0; passed = 0; wins = 0; bestDrift = 0; shortcuts = 0; smashed = 0; bestCombo = 0; debt = 0; attract(); }
-  function attract() { pkO.set(0,0,0);garageBest=SHOP?0:bestTime(pick); load(pick); if(K.coast)K.coast.phase(0,true); if (me) all.forEach(function (c) { S.remove(c.b.g); }); grid(); all.forEach(function (c) { put(c,c.s+160,c.d); c.v=40; }); resetProps(); resetTraffic(); camH = 0; res = null; clearSkid(); }
+  function attract() { pkO.set(0,0,0);garageBest=SHOP?0:bestTime(pick); if(!K)load(pick); if(K.coast)K.coast.phase(0,true); if (me) all.forEach(function (c) { S.remove(c.b.g); }); grid(); all.forEach(function (c) { put(c,c.s+160,c.d); c.v=40; }); resetProps(); resetTraffic(); camH = 0; res = null; clearSkid(); still.want(); }
   function clearSkid(){
     skid.last={};
     if(trails){
@@ -13105,10 +13155,9 @@ Promise.all([
     air = wrong = stopT = spinT = shiftT = 0; gear = 1; shiftUp = false;
     load(pick); if(K.coast)K.coast.phase(0,true); PO.invalidate(); all.forEach(function (c) { S.remove(c.b.g); }); phase = "race"; musicRun++;scoreMusic.beginRace(); hitT=scrT=hitLevel=nextHorn=0;duck=1;grid(); resetProps(); resetTraffic(); cnt = 3.4; time = 0; boostHold=boostRush=punch = punchLock = burn = glow = pulse = 0; hang=0;hangLap=-1; dark = 1; cpN = 0; tank = .35; boost = 0; charge = 0; drift = 0; place = lastRank = all.length; res = null; tick = 9; lapT = 0; bestLap = 0; sayT = 0; shake = 0; comboPts = 0; comboMult = 1; comboT = 0; propChain = 0; mishaps = minus = 0; oncT = 0; draft = 0; draftT = 0; corrRush = foliageProx = foliageSide = rustleCd = 0; lastMastIdx = lastLampIdx = -1; rev = .2; launchDone = false; clearSkid(); snapCam(); fx("click"); }
   function choose(d) {
-    garageBest=0;pick=(pick+d+TR.length)%TR.length;menuUI.home(1,d);fx("click");
-    if(K.nr===pick&&!!K.reverse===!!rdPrefs.reverse&&K.roadTraffic===rdPrefs.traffic){loadT=0;garageBest=SHOP?0:bestTime(pick);return;}
-    menuUI.wait(TR[pick].n+" wird geladen …");
-    loadT=.16;
+    // Beim Blättern wechselt nur das Bild. Die Strecke selbst baut erst begin() auf.
+    pick=(pick+d+TR.length)%TR.length;menuUI.home(1,d);fx("click");
+    garageBest=SHOP?0:bestTime(pick);still.want();
   }
   function ex() { return K.par / 2 * Math.max(1.0, 1.2 - race * .035) + 1.6; }
   var ranking = []; function rank() { var a = ranking; a.length=all.length; for (var i=0;i<all.length;i++) a[i]=all[i]; a.sort(function (a, b) { return (b.fin || 0) - (a.fin || 0) || b.s - a.s; }); a.forEach(function (c, i) { c.pl = i + 1; }); return me.pl; }
@@ -13155,6 +13204,7 @@ Promise.all([
       attract();menuUI.blend();
     }
     if(studio && phase==="pick")return camera(h);
+    if(still.active())return camera(h);
     if (phase === "pick") { all.forEach(function (c) { ai(c, h, true); }); stepTraffic(h); collide(h); stepDebris(h); stepSparks(h); stepLeaves(h); return camera(h); }
     if (phase === "race" && cnt > 0) {
       var o = Math.ceil(cnt - .4); cnt -= h; var n = Math.ceil(cnt - .4);
@@ -14936,6 +14986,7 @@ Promise.all([
   function snapCam() { calmDown(); impact=impactSide=settle=shiftKick=camLoad=turnLead=flyby=lightPass=0; camH = me.phi; camera(1); camP.copy(cam.position); }
   function camera(h) { place3d(h); var port = innerHeight > innerWidth;
     if(studio && phase==="pick")studioCamera(h);
+    else if(still.active())still.camera();
     else if (phase === "pick") { var c = me || riv[0], q = pos(c.s + (port ? 6.6 : 7.8) + 2.4 * Math.sin(t * .26), clamp(c.d + (Math.sin(t * .33) > 0 ? 1 : -1) * (4.6 + 1.6 * Math.abs(Math.sin(t * .33))), -10, 10)), kk = h > .5 || pkO.lengthSq()<1 ? 900 : 3.2;
       /* Abstand zum Auto weich nachführen, damit es immer ganz im Bild bleibt */
       pkO.set(damp(pkO.x, q.x - c.x, kk, h), damp(pkO.y, Math.max(q.y, c.y) - c.y + 2 + Math.sin(t * .4) * .35, kk, h), damp(pkO.z, q.z - c.z, kk, h)); cam.position.set(c.x + pkO.x, c.y + pkO.y, c.z + pkO.z); camL.set(c.x, c.y + .75, c.z); cam.up.set(0, 1, 0); cam.lookAt(camL); cam.fov = port ? 63 : 40; riv.forEach(function (o) { o.b.g.visible = Math.abs(o.s - c.s) > 17; }); if(innerWidth/innerHeight<(window.ndIsIPad?1.26:1.342)) {
@@ -14999,7 +15050,7 @@ Promise.all([
     S.fog.near=lerp(f[1],6,hazy);S.fog.far=lerp(f[2],135,Math.pow(hazy,.6));S.fog.color.copy(hazeC.setHex(f[0])).lerp(HAZE,hazy*.75);
   }
   function smoothStep(a,b,x){x=clamp((x-a)/(b-a),0,1);return x*x*(3-2*x);}
-  function plain() { if (cam.view && cam.view.enabled) cam.clearViewOffset(); }
+  function plain() { if (cam.view && cam.view.enabled) cam.clearViewOffset(); cam.aspect = innerWidth / innerHeight; cam.updateProjectionMatrix(); }
   function track2(x, z, i) { var b = 1e9, y = 0; for (var j = -8; j <= 4; j++) { var q = K.P[(i + j + K.N) % K.N], e = (q.p.x - x) * (q.p.x - x) + (q.p.z - z) * (q.p.z - z); if (e < b) { b = e; y = q.p.y - Math.tan(q.bank) * ((x - q.p.x) * q.r.x + (z - q.p.z) * q.r.z); } } return y; }
   /* Dezentes, klares Wetter je Strecke – unter Dächern, in Tunneln, Unterführungen und Hallen fällt kein Regen/Schnee! */
   var wxFade = 1;
@@ -15679,6 +15730,7 @@ Promise.all([
       PO.render(room,cam,o||postValues);
       S.add(model);return;
     }
+    if(still.active())return still.paint();
     K.filterView(cam,!PO.rays);drawTraffic();castCars();
     PO.render(S,cam,o||postValues);
   }
@@ -16205,7 +16257,7 @@ Promise.all([
     '</div><div class="nd-tip">Gamepad · RT/R2 Gas · LT/L2 Bremse · X/□ Drift · A/× Boost · Y/△ Kamera · Start / Options Pause · dort L1/LB Rumble</div><div class="nd-tip">Am Kurvenausgang <b>Drift lösen</b>, weiterlenken und sofort <b>Boost</b> halten.</div>') +
     '<span class="nd-src">Klänge: elevenlabs.io · Boost-Start: <a href="https://freesound.org/people/newlocknew/sounds/716972/" target="_blank" rel="noopener">newlocknew, Freesound</a>, <a href="https://creativecommons.org/licenses/by-nc/4.0/deed.de" target="_blank" rel="noopener">CC BY-NC 4.0</a>, bearbeitet</span>';
 
-  var I = null; pick = 0; load(0); grid(); all.forEach(function (c) { put(c,c.s+160,c.d); c.v=40; }); lt = performance.now();
+  var I = null; pick = 0; still.want(); load(0); grid(); all.forEach(function (c) { put(c,c.s+160,c.d); c.v=40; }); lt = performance.now();
   if(SHOP&&ARC.onChange)ARC.onChange(function(){
     var id=storageName(),changed=id!==storeKey;
     if(changed){raceKey=null;storeKey=id;persistent=!!id;book=readBook();flipped=false;highWater=total;earned=0;}
