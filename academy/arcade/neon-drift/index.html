@@ -4769,7 +4769,7 @@ window.ND_POST = function (R) {
 <script src="/academy/arcade/neon-drift/rhein.js?v=1"></script>
 <script src="/academy/arcade/neon-drift/kueste.js?v=5"></script>
 <script src="/academy/arcade/neon-drift/skyline.js?v=3"></script>
-<script src="/academy/arcade/neon-drift/muenster.js?v=3"></script>
+<script src="/academy/arcade/neon-drift/muenster.js?v=4"></script>
 <script src="/academy/arcade/neon-drift/burg.js?v=1"></script>
 <script src="/academy/arcade/neon-drift/nullstadt.js?v=1"></script>
 <script src="/academy/arcade/neon-drift/wucht.js?v=3"></script>
@@ -12672,7 +12672,7 @@ Promise.all([
       var m=maps[id]={ready:false,map:null},img=new Image();
       img.onload=function(){m.map=new T.CanvasTexture(img);m.map.generateMipmaps=false;m.map.minFilter=T.LinearFilter;m.map.needsUpdate=true;m.ready=true;if(done)done();};
       img.onerror=function(){delete maps[id];};
-      img.decoding="async";img.src=DIR+id+".webp?v=1";
+      img.decoding="async";img.src=DIR+id+".webp?v="+(nr===7?2:1); // Strecke 8 hat seit dem Umbau neue Bilder
       return m;
     }
     // Zuerst das gewählte Bild, dann die Nachbarn, damit das Weiterblättern sofort klappt.
@@ -12966,7 +12966,7 @@ Promise.all([
     return [rdPrefs.mode?"Takedowns":"Normal",n+(n===1?" Runde":" Runden"),rdPrefs.reverse?"Rückwärts":"Vorwärts"].join("   ·   ");
   }
   function rdTimeKey(index){
-    const legacy="nd-timeDE3-"+index+(index===4?"-wald":index===7?"-kreisel":"");
+    const legacy="nd-timeDE3-"+index+(index===4?"-wald":index===7?"-promenade":"");
     const id=[rdPrefs.mode,rdLaps(index),rdPrefs.reverse,rdCount(),rdPrefs.skill,rdPrefs.traffic];
     return id.join(".")===[0,TR[index].laps,0,7,1,2].join(".")?legacy:legacy+"-race-"+id.join(".");
   }
