@@ -283,17 +283,21 @@ window.ND_WUCHT = (function () {
     function drive0(at, side, speed) { mode = "fahrt"; s = at; d = side; v = speed; yaw = roll = sway = 0; visible(true); place(); }
     function trip() { mode = "kippt"; T0 = 0; sTrip = s; dTrip = d; H.sound("kipp", near()); H.fx("reifen", near()); }
     function step(h, racing) {
-      clock += h; var m = H.me(); if (!racing || !m) { if (mode !== "off") reset(); blink(h, false); return; }
-      var here = m.s - OFF - (K.reverse ? L : 0), lap = Math.floor(here / L), ms = here - lap * L, main = K.reverse ? (H.laps() > 1 ? 0 : 99) : Math.min(1, H.laps() - 1);
+      /* z = Auto, das den Unfall auslöst: offline das eigene, online das führende. So kippt der Zug bei allen zugleich. */
+      clock += h; var m = H.me(), z = H.lead ? H.lead() : m, solo = z === m; if (!racing || !m) { if (mode !== "off") reset(); blink(h, false); return; }
+      var mine = m.s - OFF - (K.reverse ? L : 0), here = z.s - OFF - (K.reverse ? L : 0), lap = Math.floor(here / L), ms = here - lap * L, main = K.reverse ? (H.laps() > 1 ? 0 : 99) : Math.min(1, H.laps() - 1);
       if (lap < main) { /* Runde 1: ganz normaler Verkehr */
         if (mode === "off" && !K.reverse && ms > SHOW && ms < SHOW + 90) drive0(2440, 3.75, 17);
-        if (mode === "fahrt" && gap(here, s) > 240) { mode = "off"; visible(false); }
+        if (mode === "fahrt" && gap(here, s) > 240 && (solo || gap(mine, s) > 120 || gap(mine, s) < -420)) { mode = "off"; visible(false); }
       } else if (lap === main && !sent.done) {
         if (mode === "fahrt" && !sent.start && ms > 200) { mode = "off"; visible(false); }
         if (!sent.start && ms > SHOW) { sent.start = true; drive0(2478, 1.2, 15); }
-        if (!warned && ms > WARN - (K.reverse ? 95 : 34)) { warned = true; led.map = boards[1]; H.talk("ACHTUNG, LADUNG!", "LKW SCHWANKT · RECHTS VORBEI", 2.6); H.sound("alarm", 1); }
-        if (mode === "fahrt" && sent.start) { sway = Math.min(1, sway + h * (warned ? .75 : .2)); v = clamp(m.v * .3, 12, 21); if (s > 2552) v *= clamp((2572 - s) / 20, .12, 1); if (ms > clamp(2562 - m.v * 2.35, 2390, 2440)) { sent.done = true; trip(); } }
-      } else if (warned && lap > main && !sent.third && ms > WARN - (K.reverse ? 95 : 60) && (!K.reverse || lap < H.laps() - 1)) { sent.third = true; H.talk("UNFALLSTELLE", "RECHTS VORBEI", 1.9); H.sound("alarm", .6); }
+        if (!warned && ms > WARN - (K.reverse ? 95 : 34)) { warned = true; led.map = boards[1]; if (solo || Math.abs(gap(mine, s)) < 330) { sent["n" + Math.floor(mine / L)] = true; H.talk("ACHTUNG, LADUNG!", "LKW SCHWANKT · RECHTS VORBEI", 2.6); H.sound("alarm", 1); } }
+        if (mode === "fahrt" && sent.start) { sway = Math.min(1, sway + h * (warned ? .75 : .2)); v = clamp(z.v * .3, 12, 21); if (s > 2552) v *= clamp((2572 - s) / 20, .12, 1); if (ms > clamp(2562 - z.v * 2.35, 2390, 2440)) { sent.done = true; trip(); } }
+      } else if (solo && warned && lap > main && !sent.third && ms > WARN - (K.reverse ? 95 : 60) && (!K.reverse || lap < H.laps() - 1)) { sent.third = true; H.talk("UNFALLSTELLE", "RECHTS VORBEI", 1.9); H.sound("alarm", .6); }
+      if (!solo && warned) { /* Wer hinter dem Führenden ankommt, wird je Runde einmal gewarnt */
+        var ml = Math.floor(mine / L), mm = mine - ml * L; if (ml >= main && !sent["n" + ml] && mm > WARN - (K.reverse ? 95 : 60) && mm < SITE && (!K.reverse || ml < H.laps() - 1)) { sent["n" + ml] = true; H.talk("UNFALLSTELLE", "RECHTS VORBEI", 1.9); H.sound("alarm", .6); }
+      }
       if (mode === "fahrt") {
         s += v * h; var wob = Math.sin(clock * 2.7); if (sway) { d = lerp(d, -3.2 + wob * 1.1 * sway, 1 - Math.exp(-1.1 * h)); roll = -.075 * sway * Math.sin(clock * 2.7 + .9); yaw = -.05 * sway * Math.cos(clock * 2.7); }
         if (lap > main - 1 && sway > .4 && Math.random() < h * 14) { var w = H.pos(s - 5, d + 1.2 * (Math.random() < .5 ? -1 : 1)); H.smoke(w.x, w.y + .2, w.z, 0, .9, 0, .5, 2.6, .8, "reifen"); }
@@ -301,7 +305,7 @@ window.ND_WUCHT = (function () {
       } else if (mode === "kippt") fall(h);
       cargoStep(h); boxesNow(); traffic(m, lap >= main && warned);
       if (mode === "liegt" && lap > main && !sent.cones && ms < 1800) { sent.cones = true; led.map = boards[2]; showCones(true); }
-      if (sent.cones) cones.forEach(function (c, i) { if (!c.hit && Math.abs(gap(here, c.s)) < 2.1 && Math.abs(m.d - c.d) < 1.25) { c.hit = true; frame(c.s, c.d, 0, M); H.debris(M.elements[12], M.elements[13] + .5, M.elements[14], Math.sin(m.phi) * m.v * .7, 3, Math.cos(m.phi) * m.v * .7, 0xf0561c, 6, M.elements[13]); H.fx("kegel", 1); showCones(true); } });
+      if (sent.cones) cones.forEach(function (c, i) { if (!c.hit && Math.abs(gap(mine, c.s)) < 2.1 && Math.abs(m.d - c.d) < 1.25) { c.hit = true; frame(c.s, c.d, 0, M); H.debris(M.elements[12], M.elements[13] + .5, M.elements[14], Math.sin(m.phi) * m.v * .7, 3, Math.cos(m.phi) * m.v * .7, 0xf0561c, 6, M.elements[13]); H.fx("kegel", 1); showCones(true); } });
       blink(h, warned);
       list.length = 0; if (mode === "fahrt") entry.forEach(function (e, i) { e.s = ((s + OFF + (i - 1) * 6.6) % L + L) % L; e.d = d; e.v = v; list.push(e); });
     }
@@ -328,7 +332,7 @@ window.ND_WUCHT = (function () {
         }
       });
     }
-    function traffic(m, on) { if (!on) return; var cars = H.cars(); for (var i = 0; i < cars.length; i++) { var c = cars[i], r = gap(c.s - OFF, SITE); if (c.hit > 0 || r < -215 || r > 150) continue; var far = Math.abs(gap(c.s, m.s)); if (far > 165) { c.s = ((m.s + L * .5 + i * 17) % L + L) % L; H.setCar(c, null); } else if (c.dir < 0) { if (r > 30) c.s = ((SITE + OFF + 150) % L + L) % L; H.setCar(c, -10.5); } else if (r > -150) H.setCar(c, 11); } }
+    function traffic(m, on) { if (!on) return; var cars = H.cars(); for (var i = 0; i < cars.length; i++) { var c = cars[i], r = gap(c.s - OFF, SITE); if (c.hit > 0 || r < -215 || r > 150) continue; var far = Math.abs(gap(c.s, m.s)); if (far > 165 && !(H.guest && H.guest())) { c.s = ((m.s + L * .5 + i * 17) % L + L) % L; H.setCar(c, null); } else if (c.dir < 0) { if (r > 30) c.s = ((SITE + OFF + 150) % L + L) % L; H.setCar(c, -10.5); } else if (r > -150) H.setCar(c, 11); } }
     function blink(h, on) { var p = (clock * 1.7) % 1, a = on && p < .16 || on && p > .3 && p < .46; lampM.color.setRGB(a ? 7 : .5, a ? 3.4 : .22, a ? .5 : .05); halo.material.opacity = a ? .85 : 0; var k = on && mode !== "off";
       arrows.forEach(function (m, i) { var w = k ? .34 + .66 * Math.pow(Math.max(0, Math.cos((clock * 1.5 - i / 7) * PI * 2)), 3) : 0; m.material.opacity += (w - m.material.opacity) * Math.min(1, h * 12); m.visible = m.material.opacity > .01; });
       var hz = (clock * 1.35) % 1 < .5; flashM.opacity = hz && on ? .95 : 0; truck.amber.material.color.setRGB(hz && on ? 7 : .8, hz && on ? 3 : .34, .1); coneL.material.color.setRGB(a ? 7 : .7, a ? 3 : .3, .15); }

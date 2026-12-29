@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<!-- Neon Drift zum freien Teilen: dasselbe Spiel wie in der Lerngalaxie (academy/arcade/neon-drift/index.html), aber ohne Lumina, Zeitlimit und
+     Academy. Diese Seite lädt immer die aktuelle Fassung von dort und tauscht nur core.js gegen frei.js. Nach Spiel-Updates ist hier nichts zu tun.
+     Einladung zu einem Online-Rennen: /neon-drift/?ndjoin=CODE (erzeugt das Spiel selbst). Diese Räume sind von denen der Schule getrennt. -->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="robots" content="noindex">
+<title>Neon Drift</title>
+<meta name="description" content="Straßenrennen im Browser: driften, Boost zünden und online gegen Freunde fahren. Kostenlos und ohne Anmeldung.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Neon Drift – fahr mit mir ein Rennen">
+<meta property="og:description" content="Driften, Boost zünden und online gegeneinander fahren. Direkt im Browser auf Handy, Tablet und Computer.">
+<meta property="og:url" content="https://brian19jaeger79-del.github.io/neon-drift/">
+<meta property="og:image" content="https://brian19jaeger79-del.github.io/neon-drift/vorschau.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#050a12">
+<style>html,body{margin:0;height:100%;background:radial-gradient(ellipse at 48% 42%,#103255,#050c1b 65%);color:#90f4ff;font:700 18px/1.5 system-ui,sans-serif}
+main{height:100%;display:grid;place-content:center;justify-items:center;text-align:center;gap:14px;padding:0 20px}
+strong{font:italic 900 clamp(32px,8vw,72px)/1 system-ui,sans-serif;color:#e3fcff;transform:skewX(-6deg)}em{color:#ff9739}
+button{font:inherit;min-height:48px;padding:0 24px;border:0;border-radius:6px;background:#ff983d;color:#071220;cursor:pointer}</style>
+</head>
+<body>
+<main><strong>NEON <em>DRIFT</em></strong><span id="nd-text" role="status">Spiel wird geladen …</span><button id="nd-neu" type="button" hidden>Neu laden</button></main>
+<script>
+fetch("/academy/arcade/neon-drift/index.html", { cache: "no-cache" }).then(function (r) { if (!r.ok) throw new Error(r.status); return r.text(); }).then(function (html) {
+  function tausch(was, wodurch) { if (!was.test(html)) throw new Error("Aufbau geändert: " + was); html = html.replace(was, function () { return wodurch; }); }
+  tausch(/<script src="\/warp-in\.js[^"]*"><\/script>/, '<base href="/academy/arcade/neon-drift/">');
+  tausch(/<script src="\/academy\/arcade\/core\.js[^"]*"><\/script>/, '<script src="/neon-drift/frei.js?v=1"><\/script>');
+  tausch(/<title>[^<]*<\/title>/, '<title>Neon Drift</title><meta name="robots" content="noindex">');
+  document.open(); document.write(html); document.close();
+}).catch(function (e) {
+  console.error(e);
+  document.getElementById("nd-text").textContent = "Das Spiel konnte nicht geladen werden. Prüfe deine Verbindung.";
+  var b = document.getElementById("nd-neu"); b.hidden = false; b.onclick = function () { location.reload(); };
+});
+</script>
+</body>
+</html>
