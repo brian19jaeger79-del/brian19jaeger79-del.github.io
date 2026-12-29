@@ -277,7 +277,76 @@ window.ArcadeGame = function (G) {
   /* ---------- Ton ---------- */
   var ac = null, bus, on = (function () { try { return localStorage.getItem("lw-sfx") !== "0"; } catch (e) { return true; } })();
   var effectsBus;
-  function audio() { try { if (!ac) { ac = new (window.AudioContext || window.webkitAudioContext)(); bus = ac.createGain(); bus.connect(ac.destination); effectsBus=ac.createGain(); effectsBus.gain.value=G.effectsLevel(); effectsBus.connect(bus); } bus.gain.value = on ? 1 : 0; if (ac.state === "suspended" || ac.state === "interrupted") ac.resume(); } catch (e) {} }
+  // ND-iPad · one output graph for soundtrack, effects and engine.
+  var primed=false, retrySound=null, retryTimer=0, preparing=false;
+  function showAudioState(){
+    if(retrySound)retrySound.hidden=!on||D.hidden||mode==="menu"||mode==="closed"||!!(ac&&ac.state==="running");
+  }
+  function checkAudio(){
+    if(!on||ac&&ac.state==="running"){showAudioState();return;}
+    if(retryTimer)return;
+    retryTimer=setTimeout(function(){
+      retryTimer=0;
+      if(on&&(!ac||ac.state!=="running")&&!retrySound){
+        retrySound=D.createElement("button");retrySound.type="button";retrySound.id="nd-retry-audio";
+        retrySound.textContent="Ton aktivieren";
+        retrySound.style.cssText="position:fixed;z-index:90;top:calc(8px + env(safe-area-inset-top,0px));left:50%;transform:translateX(-50%);background:#07192d;color:#c4f6ff;border:1px solid #6beaff;padding:11px 18px;font:700 15px system-ui;border-radius:8px";
+        retrySound.onclick=function(){audio(true);};
+        D.body.appendChild(retrySound);
+      }
+      showAudioState();
+    },900);
+  }
+  function audio(gesture){
+    try{
+      if(!on&&!ac)return;
+      if(on&&window.ndIsIPad&&(!ac||gesture)){
+        try{if(navigator.audioSession&&navigator.audioSession.type!=="playback")navigator.audioSession.type="playback";}catch(e){}
+      }
+      if(!ac){
+        ac=new (window.AudioContext||window.webkitAudioContext)();
+        bus=ac.createGain();bus.connect(ac.destination);
+        effectsBus=ac.createGain();effectsBus.gain.value=G.effectsLevel();effectsBus.connect(bus);
+        ac.onstatechange=function(){
+          if(ac.state!=="running")primed=false;
+          checkAudio();
+        };
+      }
+      bus.gain.value=on?1:0;
+      if(on){
+        // Call synchronously inside the event, before fullscreen or async work.
+        if(ac.state==="suspended"||ac.state==="interrupted"){
+          var start=ac.resume();if(start&&start.catch)start.catch(checkAudio);
+        }
+        if(!primed||gesture&&ac.state!=="running"){
+          var source=ac.createBufferSource();
+          source.buffer=ac.createBuffer(1,128,ac.sampleRate);
+          source.connect(bus);source.onended=function(){source.disconnect();};
+          source.start(0);primed=true;
+        }
+      }
+      if(G.engineAudio&&!preparing){
+        preparing=true;
+        try{G.engineAudio(ac,bus,on);}finally{preparing=false;}
+      }
+    }catch(e){primed=false;}
+    checkAudio();
+  }
+  function audioGesture(e){
+    if(e.isTrusted===false||e.repeat||D.hidden||!on)return;
+    if(mode!=="play"&&mode!=="pause"&&!(e.target&&e.target.id==="go"))return;
+    if(!ac||ac.state!=="running"||!primed)audio(true);
+  }
+  ["touchend","pointerup","click","keydown"].forEach(function(name){
+    D.addEventListener(name,audioGesture,{capture:true,passive:true});
+  });
+  function returnAudio(){
+    if(!D.hidden&&ac&&on&&(mode==="play"||mode==="pause"))audio(false);
+  }
+  D.addEventListener("visibilitychange",returnAudio);
+  addEventListener("pageshow",returnAudio);
+  addEventListener("focus",returnAudio);
+
   function tone(f, at, d, v, ty, to) { if (!ac) return; var o = ac.createOscillator(), g = ac.createGain(); o.type = ty || "sine"; o.frequency.setValueAtTime(f, at); if (to) o.frequency.exponentialRampToValueAtTime(to, at + d); g.gain.setValueAtTime(.0001, at); g.gain.linearRampToValueAtTime(v, at + .012); g.gain.exponentialRampToValueAtTime(.0001, at + d); o.connect(g); g.connect(effectsBus); o.start(at); o.stop(at + d + .03); }
   var nb = null; /* Rauschen für Explosionen und Schlagzeug */
   function noise(at, d, v, f, to) { if (!ac) return; if (!nb) { nb = ac.createBuffer(1, ac.sampleRate, ac.sampleRate); var q = nb.getChannelData(0); for (var i = 0; i < q.length; i++) q[i] = Math.random() * 2 - 1; }
@@ -303,11 +372,12 @@ window.ArcadeGame = function (G) {
   function clock(dt) { if (mode !== "play") return; played += dt; if (played < 2) return; keep(); var l = A.playLeft();
     if (l <= 0) return over(); if (l <= 60 && !warned) { warned = true; A.toast("Noch 1 Minute Spielzeit" + (A.freeAt() ? " bis " + A.freeAt() + " Uhr" : " für heute")); } }
   addEventListener("pagehide", keep);
-  var STEU = { f: [["Joystick", "Lenken, Gas gibt das Auto von allein"], ["DRIFT halten + lenken", "Durch die Kurve rutschen"], ["BOOST halten", "Vollgas, sobald die Anzeige gefüllt ist"], ["BREMSE", "Bremsen"]],
+  var STEU = { f: [["Joystick", "Lenken, Gas gibt das Auto von allein"], ["DRIFT halten + lenken", "Durch die Kurve rutschen"], ["BOOST halten", "Vollgas, sobald die Anzeige gefüllt ist"]],
     k: [["↑|W", "Gas geben"], ["←|→", "Lenken"], ["↓|S", "Bremsen"], ["Leertaste halten + lenken", "Drift"], ["X halten|Umschalt", "Boost"], ["C", "Kamera wechseln"], ["Esc", "Pause und Einstellungen"]] };
   function steuer() { var m = function (s) { try { return matchMedia(s).matches; } catch (e) { return false; } }, coarse = m("(pointer:coarse)"), both = m("(any-pointer:coarse)") && m("(any-pointer:fine)");
     function list(l) { return '<dl class="steu">' + l.map(function (z) { return "<dt>" + z[0].split("|").map(function (t) { return "<kbd>" + t + "</kbd>"; }).join(" <i>oder</i> ") + "</dt><dd>" + z[1] + "</dd>"; }).join("") + "</dl>"; }
-    var F = "<h2>Mit dem Finger</h2>" + list(STEU.f), K = "<h2>Mit der Tastatur</h2>" + list(STEU.k); return (both ? (coarse ? F + K : K + F) : coarse ? list(STEU.f) : list(STEU.k)) + "<p>💡 Weich dem Verkehr ganz knapp aus oder drifte: So füllst du den Boost. Controller gehen auch.</p>"; }
+    var finger = STEU.f;
+    var F = "<h2>Mit dem Finger</h2>" + list(finger), K = "<h2>Mit der Tastatur</h2>" + list(STEU.k); return (both ? (coarse ? F + K : K + F) : coarse ? list(finger) : list(STEU.k)) + "<p>💡 Weich dem Verkehr ganz knapp aus oder drifte: So füllst du den Boost. Controller gehen auch.</p>"; }
   /* Der Knopf wird erst nach einem Moment aktiv, damit ein Doppelklick die Seite nicht überspringt */
   function brief() { if (A.playLeft() <= 0) return spent(); show("<h1>So steuerst du</h1>" + steuer() + '<button class="go" type="button" id="go">Verstanden, los!</button>' + back); $("ov").scrollTop = 0; var ab = Date.now() + 700; $("go").onclick = function () { if (Date.now() > ab) start(); }; }
   /* Punkte sichern, wenn man eine laufende Rennserie über das Hauptmenü beendet */
@@ -320,11 +390,11 @@ window.ArcadeGame = function (G) {
       if ($("go")) $("go").onclick = function () { if (A.rent(G.id)) brief(); else menu(); }; return; }
     if(ac==="own"&&G.opening){show('<button class="go nd-opening" type="button" id="go" aria-label="Neon Drift starten">Press Start</button>');$("go").onclick=start;return;}
     var b = A.state().hs[G.id]; show("<h1>" + G.title + "</h1><p>" + G.how + "</p>" + (b ? "<p><b>" + (G.recName || "Dein Rekord") + ": " + b + "</b></p>" : "") + (ac === "test" ? "<p>🎁 <b>Heute gratis zum Testen.</b> Ab morgen kostet ein Spieltag " + rt + " ✨.</p>" : "") + (A.lk && A.state().hp === 1 ? "<p>Du spielst als <b>" + A.hsName() + "</b> und stehst mit deinen Punkten in der Bestenliste.</p>" : "") + minutes() + '<button class="go" type="button" id="go">Los geht’s</button>' + back); $("go").onclick = brief; }
-  function start() { if (A.playLeft() <= 0) return spent(); if (!A.begin(G.id)) return menu(); if(autoScreen)screenSwitch(true); audio(); score = 0; (G.enterHome||G.reset)(W, H); $("ov").hidden = true; mode = "play"; $("ps").hidden=false; startedAt = Date.now(); if (D.activeElement) D.activeElement.blur(); }
+  function start() { if (A.playLeft() <= 0) return spent(); if (!A.begin(G.id)) return menu(); audio(true); if(autoScreen)screenSwitch(true); score = 0; (G.enterHome||G.reset)(W, H); $("ov").hidden = true; mode = "play"; $("ps").hidden=false; startedAt = Date.now(); if (D.activeElement) D.activeElement.blur(); }
   function pause() { if (mode !== "play") return; mode = "pause"; music(); keep(); G.up && G.up(); G.pauseInput && G.pauseInput(); show('<div class="nd-heading"><h1>Pause</h1><span>' + Math.floor(score).toLocaleString("de-DE") + ' Punkte</span></div>' + (G.pauseSettings ? '<div id="nd-settings" class="nd-settings"></div>' : "") + '<p id="nd-screen-note" hidden>Ohne Browserleisten spielen? Öffne Neon Drift über den Home-Bildschirm als Web-App.</p><button class="go" type="button" id="go">Weiter</button>' + (G.how.includes('<span class="nd-src">')?G.how.slice(G.how.indexOf('<span class="nd-src">')):"") + back); if (G.pauseSettings) { G.pauseSettings($("nd-settings")); screenSettings($("nd-settings")); if(G.mixPanel) G.mixPanel($("nd-settings"));
       var home=D.createElement("button");home.id="nd-home";home.type="button";home.textContent="Zum Hauptmenü";
       home.onclick=function(){if(G.confirmExit()&&!home.armed){home.armed=true;home.textContent="Rennen abbrechen? Erneut bestätigen";return;} bank();$("go").click();score=0;(G.enterHome||G.reset)(W,H);};
-      if(!$("nd-settings").classList.contains("from-home"))$("nd-settings").appendChild(home);$("bx").scrollTop=0;G.focusPause(); } $("go").onclick = function () { G.pauseInput && G.pauseInput(); if(autoScreen&&!screenFailed)screenSwitch(true); audio(); $("ov").hidden = true; $("ps").hidden=false; mode = "play"; if(G.resume)G.resume(); if (D.activeElement) D.activeElement.blur(); }; }
+      if(!$("nd-settings").classList.contains("from-home"))$("nd-settings").appendChild(home);$("bx").scrollTop=0;G.focusPause(); } $("go").onclick = function () { G.pauseInput && G.pauseInput(); audio(true); if(autoScreen&&!screenFailed)screenSwitch(true); $("ov").hidden = true; $("ps").hidden=false; mode = "play"; if(G.resume)G.resume(); if (D.activeElement) D.activeElement.blur(); }; }
   $("ps").onclick = pause;
   function over() { if (mode !== "play") return; mode = "end"; fx("over"); score = Math.floor(score);
     keep();
@@ -357,7 +427,7 @@ window.ArcadeGame = function (G) {
   G.reset(W, H); menu(); requestAnimationFrame(loop);
   setTimeout(function () { A.pull().catch(function () {}); }, 400);
   var guard = function () { A.checkLock().then(function (z) { if (z && mode !== "closed") closed(); }); }; guard(); setInterval(function () { if (!D.hidden) guard(); }, 45000);
-  return { over: over, fx: fx, add: function (n) { score += n; }, pop: function (s, px, py, c) { pops.push({ s: s, x: px, y: py, t: .9, c: c }); }, get score() { return score; }, get mode() { return mode; } };
+  return { wakeAudio:audio, over: over, fx: fx, add: function (n) { score += n; }, pop: function (s, px, py, c) { pops.push({ s: s, x: px, y: py, t: .9, c: c }); }, get score() { return score; }, get mode() { return mode; } };
 };
 
 </script>
@@ -4200,6 +4270,8 @@ three/build/three.module.js:
 <script>
 /* Neon Drift – Bildaufbau: knackiger Pixel-Look mit scharfer, klarer Fernsicht, ruhigen Spiegelungen und drei Bildstufen (grob, mittel, fein).
    ND_POST(renderer) → { size(), render(szene, kamera, werte), wet(material, nässe), level(n), px } */
+window.ndIsIPad=/iPad/i.test(navigator.userAgent)||
+  (navigator.maxTouchPoints>1&&(/Macintosh/i.test(navigator.userAgent)||navigator.platform==="MacIntel"));
 window.ND_POST = function (R) {
   "use strict";
   var T = window.THREE, LEVELS = [320, 560, 1080], lv = 2, ss = 1, W = 1, H = 1, A, B, bl = [], frame = 0;
@@ -4209,6 +4281,31 @@ window.ND_POST = function (R) {
   function mat(fs, u) { return new T.ShaderMaterial({ vertexShader: VS, fragmentShader: "varying vec2 v;" + fs, uniforms: u, depthTest: false, depthWrite: false, toneMapped: false }); }
   /* Dezentes Arcade-Bloom: nur echte HDR-Lichter, Neon & Rücklichter leuchten sanft nach – Details bleiben knackscharf */
   var economy=0,slowWindows=0,fastWindows=0,resizePending=false;
+  // ND-iPad · true for iPadOS in classic and desktop browsing mode.
+  var tablet=window.ndIsIPad, pressure=0, downCount=0, upCount=0;
+  // Offscreen history and volumetric light stay off on iPad. First thin out
+  // bloom, then reduce resolution only when the lower frame rate persists.
+  function tabletBudget(fps){
+    var isSlow=fps<[49,43,35][pressure];
+    downCount=isSlow?downCount+1:0;
+    upCount=fps>=56?upCount+1:0;
+    if(downCount>=4&&pressure<3){
+      pressure++;downCount=upCount=0;
+      if(pressure>=2)resizePending=true;
+    }else if(upCount>=24&&pressure>0){
+      if(pressure>=2)resizePending=true;
+      pressure--;downCount=upCount=0;
+    }
+  }
+  function tabletSize(dpr,s){
+    var tier=Math.max(0,pressure-1);
+    var shortSide=[1280,1120,960][tier], area=[2250000,1820000,1400000][tier];
+    var w=Math.max(1,innerWidth),h=Math.max(1,innerHeight);
+    var k=Math.min(dpr,shortSide/Math.min(w,h),Math.sqrt(area/(w*h)));
+    W=Math.max(2,Math.round(w*k));H=Math.max(2,Math.round(h*k));
+    s.width=w+"px";s.height=h+"px";s.imageRendering="auto";P.px=1;
+  }
+
   var bright = mat("uniform sampler2D t;uniform vec2 p,threshold;void main(){vec3 c=vec3(0.);float peak=0.;for(int i=0;i<4;i++){vec2 o=vec2(i%2,i/2)*2.-1.;vec3 a=min(texture2D(t,v+o*p).rgb,vec3(7.5));peak=max(peak,max(a.r,max(a.g,a.b)));c+=a;}c*=.25;float l=max(c.r,max(c.g,c.b));gl_FragColor=vec4(c*smoothstep(threshold.x,threshold.y,mix(l,peak,.38)),1.);}", { threshold:{value:new T.Vector2()},t: { value: null }, p: { value: new T.Vector2() } });
   var down = mat("uniform sampler2D t;uniform vec2 p;void main(){vec3 c=texture2D(t,v).rgb*4.;c+=texture2D(t,v+p*vec2(1.,1.)).rgb+texture2D(t,v+p*vec2(-1.,1.)).rgb+texture2D(t,v+p*vec2(1.,-1.)).rgb+texture2D(t,v-p).rgb;gl_FragColor=vec4(c/8.,1.);}", { t: { value: null }, p: { value: new T.Vector2() } });
   var up = mat("uniform sampler2D t,b;uniform vec2 p;uniform float k,glare;void main(){vec3 c=vec3(0.);for(int i=0;i<8;i++){float a=float(i)*.7854;c+=texture2D(t,v+vec2(cos(a),sin(a))*p*1.35).rgb;}vec3 spill=vec3(0.);if(glare>.0){for(int i=1;i<=5;i++){vec2 off=vec2(p.x*float(i)*1.6,0.);vec3 pair=texture2D(b,v-off).rgb+texture2D(b,v+off).rgb;spill+=max(pair-.21,vec3(0.))*(6.-float(i));}}gl_FragColor=vec4(c/8.*k+texture2D(b,v).rgb+spill*glare*vec3(.75,.91,1.),1.);}", { glare:{value:0},t: { value: null }, b: { value: null }, p: { value: new T.Vector2() }, k: { value: .80 } });
@@ -4254,9 +4351,9 @@ window.ND_POST = function (R) {
     "  float f=1.-smoothstep(.0,1.,dot(h*h,vec2(60.,395.)));",
     "  if(f>0.)u.x+=f*hotAir.z*.0029*sin(h.y*223.+time*32.+sin(h.x*79.-time*9.));}",
     "float cruise=smoothstep(.48,1.31,speed);",
-    "float amt=(boost*.072+pulse*.046+cruise*.028)*edge;",
+    "float amt=(boost*.072+pulse*.046+cruise*.028)*edge*(pixLv>2.5?.36:1.);",
     "vec3 c;",
-    "if(amt>.0006&&(pixLv<.5||boost<.06)){vec2 ds=(u-c0)*amt; c=texture2D(t,u).rgb*.48+texture2D(t,u-ds*.46).rgb*.32+texture2D(t,u-ds).rgb*.20;}",
+    "if(amt>.0006&&(pixLv>2.5||pixLv<.5||boost<.06)){vec2 ds=(u-c0)*amt; c=texture2D(t,u).rgb*.48+texture2D(t,u-ds*.46).rgb*.32+texture2D(t,u-ds).rgb*.20;}",
     "else if(amt>.0006){vec2 dir=(u-c0)*amt;c=vec3(0.);for(int i=0;i<8;i++){float f=(float(i)+.5)/8.;c+=min(texture2D(t,u-dir*f).rgb,vec3(10.));}c*=.125;float fr=boost*edge*.008;if(fr>.0008){vec2 fd=(u-c0)*fr;c.r=mix(c.r,min(texture2D(t,u+fd).r,10.),.42);c.b=mix(c.b,min(texture2D(t,u-fd).b,10.),.42);}}else{c=sampleImg(u);}",
     "float flash=smoothstep(.57,1.9,pulse);",
     "c+=texture2D(b,u).rgb*(.238-dusk*.118+extraBloom+flash*.18*edge);",
@@ -4368,7 +4465,7 @@ window.ND_POST = function (R) {
   var lp=new T.Vector3(),nearby=new Float32Array(4);
   function volume(scene,cam){
     var loc=scene.userData.route;
-    if(loc==null||economy>=1||lv<2)return false;
+    if(tablet||loc==null||economy>=1||lv<2)return false;
     var u=scatter.uniforms,s=u.sun.value;
     u.sceneDepth.value=A.depthTexture;u.invProjection.value=cam.projectionMatrixInverse;
     var look=scene.userData.look;
@@ -4401,10 +4498,11 @@ window.ND_POST = function (R) {
     return nearby[0]<82;
   }
   function rt(w, h, depth) { var q = new T.WebGLRenderTarget(w, h, { type: hdr ? T.HalfFloatType : T.UnsignedByteType, minFilter: T.LinearFilter, magFilter: T.LinearFilter, depthBuffer: !!depth }); if (depth) { q.depthTexture = new T.DepthTexture(w, h, T.UnsignedIntType); q.depthTexture.minFilter = q.depthTexture.magFilter = T.NearestFilter; } return q; }
-  var P = { invalidate: function(){ U.uOn.value = 0; }, get rays(){return !!U.uRays.value;}, get eco(){return economy;}, px: 1, get lv() { return lv; }, get ss() { return ss; } };
+  var P = { invalidate: function(){ U.uOn.value = 0; }, get rays(){return !!U.uRays.value;}, get eco(){return tablet?(pressure>=2?2:pressure):economy;}, px: 1, get lv() { return lv; }, get ss() { return ss; } };
   P.size = function () {
     var rawDpr = devicePixelRatio || 1, s = R.domElement.style;
-    if (lv === 0) {
+    if(tablet)tabletSize(rawDpr,s);
+    else if (lv === 0) {
       var w0 = innerWidth * rawDpr, h0 = innerHeight * rawDpr, px = Math.max(2, Math.round(Math.min(w0, h0) / LEVELS[0]));
       W = Math.max(2, Math.ceil(w0 / px)); H = Math.max(2, Math.ceil(h0 / px)); P.px = px;
       s.width = W * px / rawDpr + "px"; s.height = H * px / rawDpr + "px"; s.imageRendering = "pixelated";
@@ -4422,14 +4520,15 @@ window.ND_POST = function (R) {
     }
     P.w = W; P.h = H; R.setPixelRatio(1); R.setSize(W, H, false); s.right = s.bottom = "auto";
     [A, B].concat(bl).forEach(function (q) { if (q) { q.dispose(); } });
-    A = rt(W * ss, H * ss, true); B = rt(W * ss, H * ss, true); bl = [];
-    var a = Math.max(2, Math.ceil(W / 2)), b = Math.max(2, Math.ceil(H / 2));
-    for (var i = 0; i < 5; i++) { bl.push(rt(Math.max(2, a), Math.max(2, b)), rt(Math.max(2, a), Math.max(2, b))); a = Math.ceil(a / 2); b = Math.ceil(b / 2); }
+    A = rt(W * ss, H * ss, true); B = tablet?null:rt(W * ss, H * ss, true); bl = [];
+    var div=tablet?4:2; var a = Math.max(2, Math.ceil(W / div)), b = Math.max(2, Math.ceil(H / div));
+    for (var i = 0; i < (tablet?3:5); i++) { bl.push(rt(Math.max(2, a), Math.max(2, b)), rt(Math.max(2, a), Math.max(2, b))); a = Math.ceil(a / 2); b = Math.ceil(b / 2); }
     U.uOn.value = 0;
   };
-  P.level = function(n) { U.uRays.value = 1; lv = Number.isInteger(n) ? (n + 3) % 3 : 1; P.size(); return lv; };
+  P.level = function(n) { U.uRays.value = tablet?0:1; lv = Number.isInteger(n) ? (n + 3) % 3 : 1; P.size(); return lv; };
   // Hysteresis keeps isolated loading spikes from toggling effects.
   P.budget=function(fps){
+    if(tablet)return tabletBudget(fps);
     slowWindows=fps<48?slowWindows+1:0;
     fastWindows=fps>=57?fastWindows+1:0;
     var old=economy;
@@ -4442,19 +4541,20 @@ window.ND_POST = function (R) {
     }
   };
   P.faster = function(max) {
+    if(tablet)return false;
     if (lv === 0 && max > 0) { lv = 1; P.size(); return true; }
     if (!U.uRays.value) { U.uRays.value=1; return true; }
     if (lv < max) { P.level(lv+1); return true; }
     return false;
   };
-  P.slower = function () { if (U.uRays.value > 0 && lv === 0) { U.uRays.value = 0; return true; } if (ss > 1) { ss = 1; P.size(); return true; } if (lv > 1) { P.level(1); return true; } if (U.uRays.value > 0) { U.uRays.value = 0; return true; } if (lv > 0) { lv=0; P.size(); return true; } return false; };
+  P.slower = function () { if(tablet)return false; if (U.uRays.value > 0 && lv === 0) { U.uRays.value = 0; return true; } if (ss > 1) { ss = 1; P.size(); return true; } if (lv > 1) { P.level(1); return true; } if (U.uRays.value > 0) { U.uRays.value = 0; return true; } if (lv > 0) { lv=0; P.size(); return true; } return false; };
   function pass(m, to) { quad.material = m; R.setRenderTarget(to || null); R.render(qs, qc); }
   P.render = function (S, cam, o) { if(resizePending){P.size();resizePending=false;} frame++;U.ndWeather.value.set(o.time||0,S.userData.route===0||S.userData.route===1?(o.rain||0):0); U.uNF.value.set(cam.near, cam.far); var info = R.info; info.autoReset = false; info.reset();
-    U.tPrev.value = B.texture; U.tPrevD.value = B.depthTexture; R.setRenderTarget(A); R.clear(); R.render(S, cam); U.uPV.value.multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse); U.uOn.value = 1; P.calls = info.render.calls; P.tri = info.render.triangles;
-    var u = bright.uniforms, i; u.t.value = A.texture; u.p.value.set(.5 / W, .5 / H); pass(bright, bl[0]);
-    var layers=economy===2?3:economy===1?4:5;
-    for (i = 1; i < layers; i++) { var lk=S.userData.look,shader=i!==2?down:lk&&lk.shaft&&lk.shaft.U.ndSA.value?(economy<1&&lv===2?shaftPass(lk,cam):down):volume(S,cam)?scatter:down;u=shader.uniforms; u.t.value = bl[i * 2 - 2].texture; u.p.value.set(1 / bl[i * 2 - 2].width, 1 / bl[i * 2 - 2].height); pass(shader, bl[i * 2]); }
-    var last = bl[2*layers-2]; for (i = layers-2; i >= 0; i--) { u = up.uniforms;u.glare.value=!economy&&i===1&&lv===2&&S.userData.route!=null?(S.userData.route===2||S.userData.route>=4?.004:.014):0; u.t.value = last.texture; u.b.value = bl[i * 2].texture; u.p.value.set(1 / last.width, 1 / last.height); pass(up, bl[i * 2 + 1]); last = bl[i * 2 + 1]; }
+    U.tPrev.value = B?B.texture:null; U.tPrevD.value = B?B.depthTexture:null; R.setRenderTarget(A); R.clear(); R.render(S, cam); U.uPV.value.multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse); U.uOn.value = tablet?0:1; P.calls = info.render.calls; P.tri = info.render.triangles;
+    var u = bright.uniforms, i; u.t.value = A.texture; u.p.value.set((tablet?1:.5) / W, (tablet?1:.5) / H); pass(bright, bl[0]);
+    var layers=tablet?(pressure?2:3):economy===2?3:economy===1?4:5;
+    for (i = 1; i < layers; i++) { var lk=S.userData.look,shader=i!==2?down:lk&&lk.shaft&&lk.shaft.U.ndSA.value?(!tablet&&economy<1&&lv===2?shaftPass(lk,cam):down):volume(S,cam)?scatter:down;u=shader.uniforms; u.t.value = bl[i * 2 - 2].texture; u.p.value.set(1 / bl[i * 2 - 2].width, 1 / bl[i * 2 - 2].height); pass(shader, bl[i * 2]); }
+    var last = bl[2*layers-2]; for (i = layers-2; i >= 0; i--) { u = up.uniforms;u.glare.value=!tablet&&!economy&&i===1&&lv===2&&S.userData.route!=null?(S.userData.route===2||S.userData.route>=4?.004:.014):0; u.t.value = last.texture; u.b.value = bl[i * 2].texture; u.p.value.set(1 / last.width, 1 / last.height); pass(up, bl[i * 2 + 1]); last = bl[i * 2 + 1]; }
     u=fin.uniforms;
     var loc=S.userData.route||0,look=S.userData.look;u.dusk.value=look?look.dusk:loc===2||loc===4?1:0;u.extraBloom.value=look&&look.bloom||0;
     var ssun=u.sunScreen.value;
@@ -4474,11 +4574,11 @@ window.ND_POST = function (R) {
     u.shadowTint.value.fromArray([[.94,.945,1.17],[.78,1.055,1.11],[.96,.97,1.10],[1.10,.91,.85],[.905,1.02,1.09],[1,1,1]][loc]||[1,1,1]);
     if(look){u.deep.value.copy(look.deep);u.highTint.value.copy(look.high);u.shadowTint.value.copy(look.shadow);}
     u.hotAir.value.set(0,0,0,0);
-    if(o.vent&&o.boost>.05){
+    if(!tablet&&o.vent&&o.boost>.05){
       var a=o.vent;a.project(cam);
       if(a.z<1&&a.z>0)u.hotAir.value.set(.5+.5*a.x,.5+.5*a.y,Math.min(1.,o.boost),1.);
     }
-    u.t.value = A.texture; u.b.value = last.texture; u.px.value.set(.5 / W, .5 / H); u.g.value.set(W, H); u.boost.value = o.boost || 0; u.speed.value = o.speed || 0; u.pulse.value = o.pulse || 0; u.lamp.value = o.light || 0; u.time.value = o.time || 0; u.fade.value = o.fade || 0; u.dark.value = o.dark || 0; u.pixLv.value = lv; if (o.c) u.c0.value.set(o.c[0], o.c[1]); pass(fin, null); var q = A; A = B; B = q; };
+    u.t.value = A.texture; u.b.value = last.texture; u.px.value.set(.5 / W, .5 / H); u.g.value.set(W, H); u.boost.value = o.boost || 0; u.speed.value = o.speed || 0; u.pulse.value = o.pulse || 0; u.lamp.value = o.light || 0; u.time.value = o.time || 0; u.fade.value = o.fade || 0; u.dark.value = o.dark || 0; u.pixLv.value = tablet?3:lv; if (o.c) u.c0.value.set(o.c[0], o.c[1]); pass(fin, null); if(B){var q = A; A = B; B = q;} };
   /* Saubere, flimmerfreie Reflexionen auf nassem Asphalt (sanft gefilterte Kanten, 1-Schritt-Halbierung, niedrige GPU-Last) */
   // Eine gemeinsame, kachelbare Textur für Wasserfilm und lokale Oberflächenneigung.
   function asphalt(){
@@ -14582,7 +14682,7 @@ Promise.all([
     if(studio && phase==="pick")studioCamera(h);
     else if (phase === "pick") { var c = me || riv[0], q = pos(c.s + (port ? 6.6 : 7.8) + 2.4 * Math.sin(t * .26), clamp(c.d + (Math.sin(t * .33) > 0 ? 1 : -1) * (4.6 + 1.6 * Math.abs(Math.sin(t * .33))), -10, 10)), kk = h > .5 || pkO.lengthSq()<1 ? 900 : 3.2;
       /* Abstand zum Auto weich nachführen, damit es immer ganz im Bild bleibt */
-      pkO.set(damp(pkO.x, q.x - c.x, kk, h), damp(pkO.y, Math.max(q.y, c.y) - c.y + 2 + Math.sin(t * .4) * .35, kk, h), damp(pkO.z, q.z - c.z, kk, h)); cam.position.set(c.x + pkO.x, c.y + pkO.y, c.z + pkO.z); camL.set(c.x, c.y + .75, c.z); cam.up.set(0, 1, 0); cam.lookAt(camL); cam.fov = port ? 63 : 40; riv.forEach(function (o) { o.b.g.visible = Math.abs(o.s - c.s) > 17; }); if(innerWidth/innerHeight<1.342) {
+      pkO.set(damp(pkO.x, q.x - c.x, kk, h), damp(pkO.y, Math.max(q.y, c.y) - c.y + 2 + Math.sin(t * .4) * .35, kk, h), damp(pkO.z, q.z - c.z, kk, h)); cam.position.set(c.x + pkO.x, c.y + pkO.y, c.z + pkO.z); camL.set(c.x, c.y + .75, c.z); cam.up.set(0, 1, 0); cam.lookAt(camL); cam.fov = port ? 63 : 40; riv.forEach(function (o) { o.b.g.visible = Math.abs(o.s - c.s) > 17; }); if(innerWidth/innerHeight<(window.ndIsIPad?1.26:1.342)) {
         cam.setViewOffset(innerWidth,innerHeight,0,innerHeight*(I&&I.mode==="menu"?-.025:Math.min(.24,205/600*innerWidth/innerHeight)),innerWidth,innerHeight);
       } else cam.setViewOffset(innerWidth,innerHeight,innerWidth*.225,-innerHeight*.03,innerWidth,innerHeight); cam.updateProjectionMatrix(); }
     else { plain(); c = me; for (var ri = 0; ri < riv.length; ri++) riv[ri].b.g.visible = true; var tgt = c.phi + c.beta * .34; if (res) tgt += Math.min(2.6, res.t * .7); camH += wrap(tgt - camH) * (1 - Math.exp(-(drift ? 5.3 : 8.8-clamp(c.v/VT,0,1)*1.6) * h)); var k = c.v / VMAX, b = c.q || pos(c.s, c.d), sl = b.sl * 1;
@@ -14739,14 +14839,13 @@ Promise.all([
   function loopSrc(buf, to, at, a, b) { var s = ac.createBufferSource(), g = ac.createGain(); s.buffer = buf; s.loop = true; if (b) { s.loopStart = a; s.loopEnd = b; } g.gain.value = 0; s.connect(g); g.connect(to); s.start(0, at || 0); return [g.gain, s.playbackRate, 0]; }
   // Unlock audio inside the user gesture. Synthesis is independent of
   // input and can yield between pairs of RPM bands during menu startup.
-  function audio() {
-    try {
-      if(ac){if(ac.state==="suspended")ac.resume();return;}
-      ac=new (window.AudioContext||window.webkitAudioContext)();
-      if(ac.state==="suspended")ac.resume();
-      prepareEngine();
-    }catch(e){ac=null;}
+  var motorBus=null;
+  function connectEngine(context,master,enabled){
+    snd=enabled;
+    if(!enabled||ac===context)return;
+    ac=context;motorBus=master;prepareEngine();
   }
+  function audio(){if(I&&I.wakeAudio)I.wakeAudio();}
   async function prepareEngine(){
     try {
       var loaded=[],coasting=[];
@@ -14756,7 +14855,7 @@ Promise.all([
       }
       var out = ac.createGain(), nb = ac.createBuffer(1, ac.sampleRate * 2, ac.sampleRate), d = nb.getChannelData(0), i, b0 = 0, b1 = 0, b2 = 0;
       for (i = 0; i < d.length; i++) { var w = Math.random() * 2 - 1; b0 = .997 * b0 + w * .03; b1 = .985 * b1 + w * .045; b2 = .95 * b2 + w * .06; d[i] = clamp((b0 + b1 + b2 + w * .18) * 1.4, -1, 1); }
-      out.gain.value = 0; var fb = ac.createGain(), lim = ac.createDynamicsCompressor(); fb.gain.value = 0; lim.threshold.value = -8; lim.knee.value = 6; lim.ratio.value = 8; lim.attack.value = .002; lim.release.value = .16; out.connect(lim); fb.connect(lim); var mk = ac.createGain(); mk.gain.value = .6*effectsVolume; /* gleicht die automatische Anhebung des Begrenzers aus */ lim.connect(mk); mk.connect(ac.destination);
+      out.gain.value = 0; var fb = ac.createGain(), lim = ac.createDynamicsCompressor(); fb.gain.value = 0; lim.threshold.value = -8; lim.knee.value = 6; lim.ratio.value = 8; lim.attack.value = .002; lim.release.value = .16; out.connect(lim); fb.connect(lim); var mk = ac.createGain(); mk.gain.value = .6*effectsVolume; /* gleicht die automatische Anhebung des Begrenzers aus */ lim.connect(mk); mk.connect(motorBus);
       var bus = ac.createGain(), lp = ac.createBiquadFilter(), eg = ac.createGain(); lp.type = "lowpass"; lp.Q.value = .7; lp.frequency.value = 900; eg.gain.value = 0; bus.connect(lp); lp.connect(eg); eg.connect(out);
       var hi = loaded.map(function (buf) { return loopSrc(buf,bus); }), lo = coasting.map(function (buf) { return loopSrc(buf,bus); });
       /* kurzer Widerhall zwischen Häusern und Leitplanken */
@@ -14866,8 +14965,8 @@ Promise.all([
     return (.84 + .24 * Math.sin(PI * clamp((eng / 7600 - .12) / 1.02, 0, 1))) * GP[gear] * (shiftT > 0 && shiftUp ? .25+.75*Math.pow(1-shiftT/.135,2) : 1); }
 
   function layer(q, g, rate, n) { if (g > .001 || q[2]) { q[0].setTargetAtTime(g, n, .025); q[1].setTargetAtTime(clamp(rate, .5, 2), n, .02); q[2] = g > .001 ? 1 : 0; } }
-  var sndT = 0, snd = true;
-  function engine(h) { if ((sndT -= h) < 0) { sndT = .25; try { snd = localStorage.getItem("lw-sfx") !== "0"; } catch (e) {} }
+  var snd = true;
+  function engine(h) {
     if (bovCd > 0) bovCd -= h; if (burbleCd > 0) burbleCd -= h;
     var live = I && I.mode === "play" && phase !== "pick", v = me.v, rolling = phase === "race" && cnt <= .4, gs = phase === "race" ? (cnt > .4 ? (padState.gas || (touch && !padActive ? on.turbo || on.drift : on.up)) : (touch && !padActive ? !on.down : on.up || padState.gas) || boost > 0) : v < 34;
     if (phase === "race" && cnt > .4) { gear = 1; shiftT = 0; eng = 900 + rev * 7100; } me.rpm = phase === "race" && cnt > .4 ? rev : eng / 8000; h = Math.min(h, .05);
@@ -14948,13 +15047,71 @@ Promise.all([
   var mirrorStick=false,stickId=null,stickX=0,stickY=0;
   try{mirrorStick=localStorage.getItem("nd-stick")==="R";}catch(e){}
   function releaseStick(){stickId=null;stickX=stickY=on.sx=0;}
+  // Shared geometry for drawing, hit testing and analogue steering.
+  function padLayout(W,H){
+    var edge=Math.max(safeLeft,safeRight);
+    var floor=H-safeBottom-(ARC.DEMO?31:0),x=W-edge-62;
+    BT=[{n:"steer",x:edge+85,y:floor-86,r:45},
+        {n:"drift",x:x,y:floor-63,r:37},
+        {n:"turbo",x:x,y:floor-151,r:35}];
+    if(mirrorStick)BT.forEach(function(b){b.x=W-b.x;});
+  }
+  function padControl(c,b){
+    var steer=b.n==="steer",turbo=b.n==="turbo";
+    var held=steer?stickId!==null:!!on[b.n];
+    var accent=steer?"#96eaff":turbo?(tank>.08||cnt>.4?"#4aeaff":"#818c9c"):"#ff9a46";
+    var r=b.r;
+    c.save();c.translate(b.x,b.y);
+    if(held&&!steer)c.scale(.95,.95);
+    if(!window.ndIsIPad){c.scale(r/36,r/36);r=36;}
+    function disc(radius,fill,outline,weight){
+      c.beginPath();c.arc(0,0,radius,0,Math.PI*2);
+      c.fillStyle=fill;c.fill();c.strokeStyle=outline;c.lineWidth=weight;c.stroke();
+    }
+    disc(r,held&&!steer?accent:"#051327b8",held?"#fff":accent,held?2.8:1.6);
+    c.lineCap=c.lineJoin="round";
+    if(steer){
+      c.strokeStyle="#a5eaffbb";c.lineWidth=1.9;
+      c.beginPath();c.moveTo(-33,0);c.lineTo(33,0);
+      for(var sign of [-1,1]){
+        c.moveTo(sign*28,-6);c.lineTo(sign*34,0);c.lineTo(sign*28,6);
+      }
+      c.stroke();
+      c.translate(stickX*28,stickY*28);
+      disc(16,held?"#18c6f3":"#11486a","#bdf8ff",2);
+    }else{
+      var ink=held?"#041226":accent;
+      c.strokeStyle=ink;c.lineWidth=2.6;c.beginPath();
+      if(turbo){
+        for(var j=-9;j<=-2;j+=7){c.moveTo(-9,j);c.lineTo(0,j-6);c.lineTo(9,j);}
+      }else{
+        for(var k=-6;k<=6;k+=6){c.moveTo(k-4,-3);c.bezierCurveTo(k+8,-7,k-6,-10,k+4,-16);}
+      }
+      c.stroke();
+      fit(c,turbo?"BOOST":"DRIFT",0,16,15,2*r-12,held?"#041226":"#ffffff");
+    }
+    c.restore();
+  }
+  function padMeter(c,W,H){
+    var w=131,x=mirrorStick?W-Math.max(safeLeft,safeRight)-85-w/2:Math.max(safeLeft,safeRight)+85-w/2;
+    var y=H-safeBottom-(ARC.DEMO?31:0)-157;
+    c.save();
+    slab(c,x-4,y-21,w+8,33,.8,"#061226");
+    txt(c,"BOOST",x+2,y-6,13,"#95ecff","left");
+    txt(c,Math.round(tank*100)+" %",x+w-2,y-6,13,"#fff","right");
+    c.fillStyle="#254262";c.fillRect(x,y,w,6);
+    c.fillStyle=burn?"#fff":"#42dcff";c.fillRect(x,y,w*clamp(tank,0,1),6);
+    if(tank>1){c.fillStyle="#ffa549";c.fillRect(x,y,w*clamp(tank-1,0,1),6);}
+    c.restore();
+  }
   var lastW, lastH; function layout(W,H){
     if(W===lastW&&H===lastH)return;
     if(lastW||stickId!==null)drop();
     lastW=W;lastH=H;
+    if(window.ndIsIPad)return padLayout(W,H);
     var a=Math.max(safeLeft,safeRight)+24,y=H-safeBottom-(ARC.DEMO?112:81);
     BT=[{n:"steer",x:a+100,y:y-38,r:90},{n:"drift",x:W-a-55,y:y,r:54},
-        {n:"turbo",x:W-a-166,y:y-14,r:48},{n:"down",x:W-a-62,y:y-119,r:43}];
+        {n:"turbo",x:W-a-55,y:y-116,r:48}]; // wie auf dem iPad: Drift unten, Boost direkt darüber, keine Bremse
     if(mirrorStick)BT.forEach(function(b){b.x=W-b.x;});
   }
   function where(e) { var k = innerWidth > innerHeight ? 600 / innerHeight : 600 / innerWidth; return [e.clientX * k, e.clientY * k]; }
@@ -14962,10 +15119,10 @@ Promise.all([
     if(!b)return;
     var dx=p[0]-b.x,dy=p[1]-b.y;
     if(first&&cv.setPointerCapture)try{cv.setPointerCapture(e.pointerId);}catch(err){}
-    if(first&&stickId===null&&Math.hypot(dx,dy)<b.r+35)stickId=e.pointerId;
+    if(first&&stickId===null&&Math.hypot(dx,dy)<b.r+(window.ndIsIPad?17:35))stickId=e.pointerId;
     if(stickId===e.pointerId){
       ptr[e.pointerId]="steer";
-      stickX=clamp(dx/60,-1,1);stickY=clamp(dy/72,-1,1)*Math.sqrt(1-stickX*stickX);
+      stickX=clamp(dx/(b.r*2/3),-1,1);stickY=clamp(dy/(b.r*.8),-1,1)*Math.sqrt(1-stickX*stickX);
       var amount=Math.max(0,(Math.abs(stickX)-.055)/.945);
       on.sx=Math.sign(stickX)*amount*(.68+.32*amount);
       return "steer";
@@ -15025,6 +15182,7 @@ Promise.all([
     txt(c, Math.round(me.v * 3.6), x + r * .98, y + r * .66, r * .56, "#fff", "right"); txt(c, "km/h", x + r * .98, y + r * .88, 14, "#a8b8c8", "right"); txt(c, gear, x - r * .14, y + r * .66, 26, v > .86 ? hotc : "#ffb030"); }
   /* Lodernde Burnout-Boost-Anzeige mit animierten Flammenzungen, Glut-Funken & klarer Füllstands-Anzeige */
   function drawBoostBar(c, W, H, port) {
+    if(touch&&window.ndIsIPad)return padMeter(c,W,H);
     var f = clamp(tank, 0, 1), hot = burn || glow > .25, full = f >= 1;
     var bw = port ? Math.min(230, W * .52) : 264, bh = port ? 24 : 28, sk = 10;
     var x = safeLeft+(port ? 22 : 30), y = touch ? H - safeBottom - (ARC.DEMO ? 292 : 260) : H - (ARC.DEMO ? 104 : 72);
@@ -15236,7 +15394,7 @@ Promise.all([
     slab(c,-151,114,372,7,1,"#69efff");c.restore();
   }
   function frontEnd(c,W,H,title){
-    var port=H>W*1.09||W<805,wide=!port,mid=wide?W*.696:W*.5;
+    var port=H>W*1.09||W<(window.ndIsIPad?760:805),wide=!port,mid=wide?W*.696:W*.5;
     var glow=c.createLinearGradient(0,0,wide?W:0,wide?0:H);
     glow.addColorStop(0,wide?"#03091622":"#04081891");glow.addColorStop(.35,"#06102113");
     glow.addColorStop(.78,"#030b1bbc");glow.addColorStop(1,"#030916f5");
@@ -15262,7 +15420,7 @@ Promise.all([
     if(guide){
       var z=Math.min(W-50,657),Y=(H-448)/2;
       slab(c,W/2-z/2,Y,z,448,.98,"#071522f7");
-      var lines=padActive?["RT / R2    Gas      •      LT / L2    Bremse","Linker Stick    Lenken","X / □    Drift      •      A / ×    Boost","Start / Options    Pause","Garage: L1 / R1    Auto      •      X / □    Zurücksetzen","Steuerkreuz    Teile      •      A / ×    Kaufen"]:touch?["Gas automatisch    •    Joystick zum Lenken","BREMSE antippen    •    DRIFT halten","Am Kurvenausgang loslassen und BOOST halten","Pause oben rechts öffnet die Einstellungen","In der Garage am Auto ziehen, um es zu drehen."]:["W / ↑    Gas     •     S / ↓    Bremse","A / D oder ← / →    Lenken","Leertaste    Drift     •     X / Shift    Boost","Esc / P    Pause und Einstellungen","G    Garage     •     Q / E    Auto","Pfeile    Teile     •     Enter    Kaufen"];
+      var lines=padActive?["RT / R2    Gas      •      LT / L2    Bremse","Linker Stick    Lenken","X / □    Drift      •      A / ×    Boost","Start / Options    Pause","Garage: L1 / R1    Auto      •      X / □    Zurücksetzen","Steuerkreuz    Teile      •      A / ×    Kaufen"]:touch?["Gas automatisch    •    Joystick zum Lenken","Unten DRIFT halten    •    Darüber BOOST","Am Kurvenausgang loslassen und BOOST halten","Pause oben rechts öffnet die Einstellungen","In der Garage am Auto ziehen, um es zu drehen."]:["W / ↑    Gas     •     S / ↓    Bremse","A / D oder ← / →    Lenken","Leertaste    Drift     •     X / Shift    Boost","Esc / P    Pause und Einstellungen","G    Garage     •     Q / E    Auto","Pfeile    Teile     •     Enter    Kaufen"];
       fit(c,"STEUERUNG",W/2,Y+68,39,z-80,"#6deaff");
       lines.forEach(function(a,i){fit(c,a,W/2,Y+124+i*41,21,z-92,"#fff");});
       fit(c,touch?"ANTIPPEN   /   ZURÜCK":padActive?"B / ○   ZURÜCK":"ENTER   /   ZURÜCK",W/2,Y+406,22,z-40,"#ffb137");return;
@@ -15282,7 +15440,7 @@ Promise.all([
         [-1,1].forEach(function(d){txt(c,d===1?"›":"‹",d*(bw/2-29),y+12,39,active?"#ffbe53":"#8aefff");});
       }else if(i===6){
         fit(c,label,0,y-3,19,bw-54,active?"#ffffff":"#82efff");
-        fit(c,value,0,y+20,19,bw-49,rdPrefs.mode?"#ffb44d":"#edfaff");
+        fit(c,value,0,y+20,19,bw-92,rdPrefs.mode?"#ffb44d":"#edfaff");
         txt(c,"›",bw/2-22,y+10,30,"#8aefff");
       }else fit(c,label,0,y+(i>=4?6:9),i>=4?20:i===2?22:26,bw-34,active&&i===3?"#071625":i===3?"#ffae46":"#edfaff");
     }
@@ -15328,7 +15486,11 @@ Promise.all([
       c.restore();minimap(c, W - safeRight - (port ? 78 : 92), top + (port ? 72 : 80), port ? 104 : 128); routeHint(c,W-safeRight,top,port); if(touch){
         var tx=port?W*.5:mirrorStick?W*.5-178:W*.5+178,ty=H-safeBottom-(ARC.DEMO?112:82);
         if(W<955)tx=W*.5;
-        tacho(c,tx,ty,54);
+        if(window.ndIsIPad){
+          var offset=Math.max(safeLeft,safeRight)+183;
+          c.save();c.translate(mirrorStick?offset:W-offset,ty+3);
+          c.scale(.86,.86);tacho(c,0,0,54);c.restore();
+        }else tacho(c,tx,ty,54);
       }else tacho(c,W-124,H-(ARC.DEMO?140:108),78); drawBoostBar(c, W, H, port); }
     /* Laufende Punkteserie (Kombo) & Windschatten-Hinweis */
     if (phase === "race" && comboPts > 0 && !res) { var cw = 216, cx = W / 2 - cw / 2, cy = top + 6; slab(c, cx, cy, cw, 38, .72); txt(c, "SERIE  " + comboPts + (comboMult > 1 ? " ×" + comboMult : ""), W / 2, cy + 25, 20, comboMult >= 4 ? "#ff8a30" : "#f4c848"); slab(c, cx + 6, cy + 31, (cw - 12) * clamp(comboT / 4.4, 0, 1), 4, 1, "#f4c848"); }
@@ -15338,7 +15500,7 @@ Promise.all([
     if (drift && charge > .15) { var w = 210, x = W / 2 - w / 2, y = top + 148; slab(c, x, y, w, 14, .6); slab(c, x + 2, y + 3, (w - 4) * Math.min(1, charge / 2.2), 8, 1, charge > 2 ? "#ff6830" : charge > 1.1 ? "#ffb030" : "#e8c458"); }
     if (phase === "race" && cpN < 2 && cnt <= 0 && sayT <= 0&&!td.notice&&!me.crash) { var a = pos(me.s + 30 + me.v * .7, 0).k, tip = tank > .3 && Math.abs(a) < .004 && t % 9 > 4 && !burn ? (padActive ? "A / × halten: Boost!" : touch ? "BOOST gedrückt halten!" : "X halten: Boost!") : Math.abs(a) > .011 && !drift ? (padActive ? "X / □ halten und lenken" : touch ? "DRIFT halten und einlenken" : "Leertaste halten und einlenken") : ""; if (tip) txt(c, tip, W / 2, top + (comboPts > 0 ? 96 : 78), 24, "#e6eef6"); }
     if(rdPrefs.mode)td.hud(c,W,H,top);
-    if (touch && (phase === "race")) BT.forEach(function (b) { var d = on[b.n], cc = b.n === "drift" ? "255,130,40" : b.n === "turbo" ? (tank > .08 || cnt > .4 ? "232,140,40" : "90,100,115") : b.n === "down" ? "230,50,50" : "230,240,250"; c.beginPath(); c.arc(b.x, b.y, b.r, 0, 7); c.fillStyle = "rgba(" + cc + "," + (d ? .55 : .2) + ")"; c.fill(); c.lineWidth = 3; c.strokeStyle = "rgba(255,255,255," + (d ? 1 : .6) + ")"; c.stroke(); if(b.n==="steer"){
+    if (touch && (phase === "race")) BT.forEach(function (b) { if(window.ndIsIPad||b.n!=="steer")return padControl(c,b); var d = on[b.n], cc = b.n === "drift" ? "255,130,40" : b.n === "turbo" ? (tank > .08 || cnt > .4 ? "232,140,40" : "90,100,115") : b.n === "down" ? "230,50,50" : "230,240,250"; c.beginPath(); c.arc(b.x, b.y, b.r, 0, 7); c.fillStyle = "rgba(" + cc + "," + (d ? .55 : .2) + ")"; c.fill(); c.lineWidth = 3; c.strokeStyle = "rgba(255,255,255," + (d ? 1 : .6) + ")"; c.stroke(); if(b.n==="steer"){
         c.save();c.translate(b.x,b.y);
         c.strokeStyle="#93ebffa8";c.lineWidth=3;
         c.beginPath();c.moveTo(-66,0);c.lineTo(66,0);c.stroke();
@@ -15689,7 +15851,7 @@ Promise.all([
   /* In der Lerngalaxie erklärt shell.js die Steuerung auf einer eigenen Seite, deshalb hier nur ohne Lerngalaxie */
   var HOW_HTML = (TR.length>6?'Sieben Strecken und neun Autos, zwischen Nachtstadt, Palmenstrand und Skyline-Bucht.':'Sechs Strecken und neun Autos, zwischen Nachtstadt und Palmenstrand.')+' G öffnet das Tuning.'+(rdOpen?' Unter „Rennoptionen“ stellst du Takedowns, Runden, Richtung, Gegner und Verkehr ein.':'')+' Je voller der Balken, desto besser der Wert. Jede halbe Runde bringt Rennpunkte, mit denen du dein Auto umbaust.' + (SHOP ? ' Neue Autos holst du dir in der Lumina Station.' : '<div class="nd-ctl">' +
     '<div class="nd-col"><b>Tastatur (PC / Laptop)</b><div><span class="nd-k">↑</span><span class="nd-k">W</span> Gas &nbsp; <span class="nd-k">←</span><span class="nd-k">→</span> Lenken &nbsp; <span class="nd-k">↓</span><span class="nd-k">S</span> Bremse</div><div><span class="nd-k">Leertaste</span> Drift &nbsp; <span class="nd-k">X</span> / <span class="nd-k">⇧</span> Boost</div><div><span class="nd-k">Esc</span> Pause &amp; Einstellungen</div></div>' +
-    '<div class="nd-col"><b>Tablet &amp; Handy (Touch)</b><div>Gas gibt das Auto <b>automatisch</b></div><div>Mit dem Joystick lenken &nbsp; <span class="nd-k">DRIFT</span> halten</div><div><span class="nd-k">BOOST</span> halten &nbsp; <span class="nd-k">BREMSE</span> tippen</div></div>' +
+    '<div class="nd-col"><b>Tablet &amp; Handy (Touch)</b><div>Gas gibt das Auto <b>automatisch</b></div><div>Mit dem Joystick lenken &nbsp; <span class="nd-k">DRIFT</span> halten</div><div><span class="nd-k">BOOST</span> halten' + '</div></div>' +
     '</div><div class="nd-tip">Gamepad · RT/R2 Gas · LT/L2 Bremse · X/□ Drift · A/× Boost · Y/△ Kamera · Start / Options Pause · dort L1/LB Rumble</div><div class="nd-tip">Am Kurvenausgang <b>Drift lösen</b>, weiterlenken und sofort <b>Boost</b> halten.</div>') +
     '<span class="nd-src">Klänge: elevenlabs.io · Boost-Start: <a href="https://freesound.org/people/newlocknew/sounds/716972/" target="_blank" rel="noopener">newlocknew, Freesound</a>, <a href="https://creativecommons.org/licenses/by-nc/4.0/deed.de" target="_blank" rel="noopener">CC BY-NC 4.0</a>, bearbeitet</span>';
 
@@ -15772,7 +15934,7 @@ Promise.all([
     var id = {KeyC:"cam",KeyM:"mus",KeyR:"rumble"}[e.code];
     if(id && $(id)) {e.preventDefault(); $(id).click();}
   });
-  I = window.ArcadeGame({ id: "neon-drift", title: "Neon Drift", smooth: true, effectsLevel:function(){return effectsVolume;}, soundtrack:scoreMusic.tick, mixPanel:scoreMusic.panel, FX: FX, endDelay: 1600,
+  I = window.ArcadeGame({ id: "neon-drift", title: "Neon Drift", smooth: true, effectsLevel:function(){return effectsVolume;}, engineAudio:connectEngine, soundtrack:scoreMusic.tick, mixPanel:scoreMusic.panel, FX: FX, endDelay: 1600,
     enterHome:menuUI.reset,resume:menuUI.blend,opening:true,backMenu:function(){if(menuUI.locked())return true;if(phase!=="pick")return false;if(racePanel.active)racePanel.close(false);else if(studio&&inspectCar)toggleDetails();else if(studio)showCar(false);else if(guide)helpMenu(false);else return false;return true;},confirmExit:function(){return phase==="race";},focusPause:function(){pauseItem=null;if(padActive&&$("nd-settings").querySelectorAll)pauseNav(0);},
     how: HOW_HTML,
     rankScore: function () { return Math.max(0, Math.floor(rdScore)); },
