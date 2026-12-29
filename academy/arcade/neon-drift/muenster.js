@@ -600,9 +600,41 @@ window.ND_MUENSTER = (function () {
       merge([bx(2.2, .06, .5, 0, .76, 0, 0xe0a040), bx(2.2, .05, .26, 0, .46, -.62, 0xe0a040), bx(2.2, .05, .26, 0, .46, .62, 0xe0a040), bx(.06, .74, .44, -.9, .37, 0, 0x3a6a3a), bx(.06, .74, .44, .9, .37, 0, 0x3a6a3a), bx(.06, .44, .22, -.9, .22, -.62, 0x3a6a3a), bx(.06, .44, .22, .9, .22, -.62, 0x3a6a3a), bx(.06, .44, .22, -.9, .22, .62, 0x3a6a3a), bx(.06, .44, .22, .9, .22, .62, 0x3a6a3a), cyl(.06, .06, .2, 8, 0xffd060, -.5, .89, .08), cyl(.06, .06, .2, 8, 0xffd060, .3, .89, -.1), cyl(.06, .06, .06, 8, 0xffffff, .3, 1.01, -.1)]),
       bike(bx, tint, merge, 0x2a6ab8),
       merge([bx(1.1, .62, .7, 0, .31, 0, 0xd8b050), bx(1.12, .05, .72, 0, .2, 0, 0x9a7430), bx(1.12, .05, .72, 0, .44, 0, 0x9a7430)])
+    ].concat(marketGoods(bx, tint, merge, cyl));
+  }
+  /* Marktplatz: 14 Stehlampe mit leuchtendem Schirm, 15 Parkbank, 16 Obstwagen, 17 Blumenstand, 18 Stehtisch auf Weinfass, 19 Lampionständer, 20 Obstkisten */
+  function marketGoods(bx, tint, merge, cyl) {
+    function ball(r, x, y, z, c) { return tint(new T.IcosahedronGeometry(r, 0).translate(x, y, z), c); }
+    function wheel(x, z) { return tint(new T.CylinderGeometry(.36, .36, .07, 10).rotateX(Math.PI / 2).translate(x, .36, z), 0x4a2c18); }
+    function lampion(x, c, hot, low) { return [[.10, .22, 2.17, low], [.22, .29, 2.05, c], [.29, .29, 1.93, hot], [.29, .22, 1.81, c], [.22, .10, 1.69, low]].map(function (r) { return cyl(r[0], r[1], .12, 12, r[3], x, r[2], 0); }).concat(cyl(.02, .02, .22, 4, 0xffd45a, x, 1.54, 0)); }
+    var g, e, cart = [], stand = [], bench = [], fruit = [0xe8352a, 0xff8a1e, 0x9ccc34, 0xffd03a, 0x8a3a9a];
+    for (e = 0; e < 3; e++) bench.push(bx(1.9, .05, .13, 0, .46, -.16 + e * .16, 0xa8662e), bx(1.9, .13, .05, 0, .62 + e * .17, -.27 - e * .03, 0xb87434));
+    [-.78, .78].forEach(function (x) { bench.push(bx(.07, .46, .46, x, .23, 0, 0x24282c), bx(.07, .62, .07, x, .74, -.31, 0x24282c), bx(.06, .06, .5, x, .70, 0, 0x24282c)); });
+    cart.push(bx(2.3, .12, 1.15, 0, .74, 0, 0x8a5426), bx(2.36, .2, .06, 0, .86, .58, 0x2f7a46), bx(2.36, .2, .06, 0, .86, -.58, 0x2f7a46), wheel(-.7, .62), wheel(-.7, -.62), wheel(.7, .62), wheel(.7, -.62), bx(.06, .06, .9, 1.4, .8, 0, 0x5a3420), bx(.4, .05, .05, 1.25, .8, .3, 0x5a3420), bx(.4, .05, .05, 1.25, .8, -.3, 0x5a3420));
+    [[-1.08, .52], [1.08, .52], [-1.08, -.52], [1.08, -.52]].forEach(function (p) { cart.push(bx(.06, 1.35, .06, p[0], 1.45, p[1], 0xe8dcc0)); });
+    for (e = 0; e < 8; e++) cart.push(bx(.31, .05, 1.5, -1.085 + e * .31, 2.16, 0, e % 2 ? 0xf6f0e0 : 0xd8322a), bx(.31, .2, .04, -1.085 + e * .31, 2.06, .76, e % 2 ? 0xf6f0e0 : 0xd8322a), bx(.31, .2, .04, -1.085 + e * .31, 2.06, -.76, e % 2 ? 0xf6f0e0 : 0xd8322a));
+    for (e = 0; e < 15; e++) cart.push(ball(.17, -.9 + (e % 5) * .45, .92 + (e % 3 === 1 ? .1 : 0), -.34 + Math.floor(e / 5) * .34, fruit[e % 5]));
+    cart.push(bx(.16, .16, .16, 0, 1.94, 0, 0xfff0b0));
+    [[-.6, .30, 0], [.05, .30, 0], [.62, .30, 0], [-.3, .62, -.3], [.36, .62, -.3]].forEach(function (p, n) { var c = [0xf05a9a, 0xffd23c, 0xffffff, 0xe83a3a, 0xa86af0][n]; stand.push(cyl(.2, .15, .34, 7, 0x8a9298, p[0], p[1] - .13, p[2]), ball(.25, p[0], p[1] + .16, p[2], 0x3f8a36)); for (var i = 0; i < 4; i++) stand.push(bx(.13, .13, .13, p[0] + .15 * Math.cos(i * 1.6), p[1] + .34, p[2] + .15 * Math.sin(i * 1.6), c)); });
+    stand.push(bx(1.7, .06, .4, 0, .42, -.32, 0x8a5426));
+    var crates = [[-.36, .17, .1], [.4, .17, -.05], [0, .51, 0]]; g = []; crates.forEach(function (p, n) { g.push(bx(.72, .32, .52, p[0], p[1], p[2], [0xc08a4a, 0xb07a3e, 0xcc9654][n])); for (var i = 0; i < 6; i++) g.push(ball(.12, p[0] - .22 + (i % 3) * .22, p[1] + .2, p[2] - .11 + (i > 2 ? .22 : 0), fruit[(n * 2 + 1) % 5])); });
+    return [
+      merge([cyl(.05, .05, 1.75, 6, 0x15181c, 0, .9, 0), cyl(.24, .3, .08, 10, 0x15181c, 0, .04, 0), cyl(.2, .46, .5, 12, 0xffb45a, 0, 1.95, 0), cyl(.465, .465, .05, 12, 0xffe6b0, 0, 1.71, 0), cyl(.205, .205, .04, 12, 0xffe6b0, 0, 2.2, 0)]),
+      merge(bench), merge(cart), merge(stand),
+      merge([cyl(.30, .30, .22, 10, 0x8a5226, 0, .12, 0), cyl(.36, .36, .44, 10, 0xa0622e, 0, .44, 0), cyl(.30, .30, .22, 10, 0x8a5226, 0, .76, 0), cyl(.375, .375, .05, 10, 0x3a3e42, 0, .27, 0), cyl(.375, .375, .05, 10, 0x3a3e42, 0, .62, 0), cyl(.5, .5, .05, 12, 0xd09a58, 0, .9, 0), cyl(.05, .05, .2, 6, 0x9a1a34, .16, 1.02, 0), cyl(.05, .05, .2, 6, 0xffd060, -.14, 1.02, .1), cyl(.07, .07, .1, 6, 0xffe890, 0, .97, -.2)]),
+      merge([cyl(.045, .045, 2.3, 6, 0x15181c, 0, 1.15, 0), cyl(.26, .3, .08, 10, 0x15181c, 0, .04, 0), bx(1.3, .05, .05, 0, 2.28, 0, 0x15181c), ball(.09, 0, 2.36, 0, 0xffe6b0)].concat(lampion(-.56, 0xff4a36, 0xffa070, 0xb02418), lampion(.56, 0x3aa8ff, 0xa8e4ff, 0x1c5cb0))),
+      merge(g)
     ];
   }
-  function propMat() { return null; }
+  /* Lampenschirme und Lampions leuchten selbst, abends kräftiger (siehe apply) */
+  var lampGlow = null, wareM = null, wareGlow = { value: 0 };
+  function propMat(kind) {
+    if (kind !== 14 && kind !== 19) { /* alles andere: nachts warm angeleuchtet, damit man es im Dunkeln gut sieht */
+      if (!wareM || kind === 0) { wareM = new T.MeshStandardMaterial({ vertexColors: true, roughness: .52, emissive: 0x261a0c, emissiveIntensity: .38 }); wareM.onBeforeCompile = function (s) { s.uniforms.wareGlow = wareGlow; s.fragmentShader = s.fragmentShader.replace("#include <common>", "#include <common>\nuniform float wareGlow;").replace("#include <emissivemap_fragment>", "#include <emissivemap_fragment>\ntotalEmissiveRadiance+=vColor.rgb*vec3(1.,.80,.56)*wareGlow;"); }; wareM.customProgramCacheKey = function () { return "muensterWare"; }; }
+      return wareM;
+    }
+    if (!lampGlow || kind === 14) lampGlow = new T.MeshBasicMaterial({ vertexColors: true, color: new T.Color(1.5, 1.5, 1.5) }); return lampGlow;
+  }
 
   function parasols(k, put, open, split, o) {
     var i, j, n = 0, R = rng(909), N = k.N;
@@ -622,6 +654,24 @@ window.ND_MUENSTER = (function () {
       if (n % 4 === 0) { road([8, 11, 2][(n >> 2) % 3], i, (n % 8 ? -.4 : .4), 1.1, [wood, 0xe0a040, 0xb07a44][(n >> 2) % 3], "wood", n % 3 ? 0 : 1.57); }
       [-1, 1].forEach(function (s) { for (e = 0; e < 3; e++) { var d = s * (8.4 + e * 4.1 + (n % 2) * 1.5 + R() * .8); if (Math.abs(d) > w) continue; if (n % 4 === 1 && e === 1) { put(i, d, 6); continue; } if (n % 10 === 4 && e === 2) { put(i, d, 7); continue; } var kd = [8, 8, 11, 2, 8, 9, 1][(n * 3 + e * 2 + (s > 0 ? 1 : 0)) % 7]; road(kd, i, d, 1.05, { 8: wood, 11: 0xe0a040, 2: 0xb07a44, 9: 0x5a3a20, 1: 0x7a4a2c }[kd], "wood", R() * 3); } });
     });
+    /* Marktplatz, zweite Lage: Lampen, Bänke, Obstwagen, Blumen, Weinfässer und Kisten auf der ganzen Fläche. Frei bleiben nur die beiden Fahrspuren der Gegner. */
+    (function market() {
+      var used = [], Z = rng(1229), a = k.at(PLAZA[0]), b = k.at(PLAZA[1]);
+      var SIZE = { 6: 1.9, 7: 1.8, 14: .5, 15: 1.05, 16: 1.5, 17: 1, 18: .6, 19: .8, 20: .85 }, COL = { 14: 0xffc060, 15: 0xb87434, 16: 0xd8322a, 17: 0x3f8a36, 18: 0xa0622e, 19: 0xff6a4a, 20: 0xc08a4a }, MAT = { 14: "sign", 19: "glass" };
+      o.each(function (p) { used.push([p.x, p.z, p.kind === 7 ? 1.7 : p.kind === 6 ? 1.6 : p.kind === 11 ? 1.2 : 1]); });
+      function spot(i, d, kind, turn) {
+        i = ((i % N) + N) % N; var q = k.P[i], r = SIZE[kind], e = Math.abs(d); if (q.hw < 14 || e > q.hw - .5 - r || e + r > 2.35 && e - r < 6.35) return false;
+        var x = q.p.x + q.r.x * d, z = q.p.z + q.r.z * d; for (var n = 0; n < used.length; n++) { var u = used[n], dx = u[0] - x, dz = u[1] - z, m = u[2] + r + .35; if (dx * dx + dz * dz < m * m) return false; }
+        used.push([x, z, r]); if (kind < 8) put(i, d, kind); else road(kind, i, d, kind === 16 ? 1.35 : kind === 15 ? 1.05 : .85, COL[kind], MAT[kind] || "wood", turn); return true;
+      }
+      var len = b >= a ? b - a : b + N - a, e, s;
+      /* Lichterreihen links und rechts der Fahrspuren, abwechselnd Lampenschirm und Lampions */
+      for (e = 1; e < len; e += 4) [-1, 1].forEach(function (s) { spot(a + e, s * 7.3, (e >> 2) % 2 ? 19 : 14, 0) || spot(a + e + 1, s * 7.6, 14, 0); });
+      for (e = 3; e < len; e += 5) spot(a + e, 0, [20, 18, 15, 17][(e / 5 | 0) % 4], (e / 5 | 0) % 4 === 2 ? 1.57 : Z() * .5);
+      /* Marktstände in losen Reihen: große Teile zuerst, danach die Lücken füllen */
+      [[16, 11, 7, 3.4], [15, 9.4, 6, 0], [17, 14, 6, 1.7], [16, 17.4, 9, 5], [15, 18.6, 7, 3], [6, 12.6, 11, 6]].forEach(function (g) { for (e = g[3] | 0; e < len; e += g[2]) [-1, 1].forEach(function (s) { for (var n = 0; n < 5; n++) if (spot(a + e + (s > 0 ? 2 : 0) + n, s * (g[1] + (Z() - .5) * 2.2), g[0], g[0] === 15 ? (Z() < .5 ? 1.57 : -1.57) + (Z() - .5) * .5 : Z() * 3)) break; }); });
+      for (e = 0; e < 420; e++) spot(a + Math.floor(Z() * len), (Z() < .5 ? -1 : 1) * (7.2 + Z() * 13.6), [20, 18, 14, 17, 20, 15, 18][e % 7], Z() * 3);
+    })();
     /* Prinzipalmarkt: Cafétische und Räder vor den Bogengängen */
     each(16.25, 17.86, 4, function (i, n, q) { var s = n % 2 ? 1 : -1, e = n % 5; road([8, 12, 8, 0, 1][e], i, s * (q.hw + 1.25), 1, [wood, blue, wood, red, 0x7a4a2c][e], e === 1 || e === 3 ? "metal" : "wood", e === 1 || e === 3 ? s * .3 : e === 4 ? 1.57 : R() * 3); });
     /* Landstraße: Strohballen und Milchkannen am Rand */
@@ -1875,26 +1925,47 @@ window.ND_MUENSTER = (function () {
     var redP = c.glows(beacons, 6, 0xff2a2a, .9); if (redP) c.ticks.push(function (t) { redP.material.opacity = .22 + .78 * Math.pow(Math.max(0, Math.sin(t * 2.4)), 3); });
     var blockers = []; Object.keys(chunks).forEach(function (id) { var a = chunks[id], b = facadeMesh(a.b,townM), g = facadeMesh(a.g,glowM); if (b) { b.name = "Häuser " + id; b.userData.cast = true; c.group.add(b); } if (g) { g.name = "Läden " + id; c.group.add(g); } });
 
+    /* ================= Regen =================
+       Ab Runde 2 fängt es leicht an zu regnen, ab Runde 3 etwas kräftiger. Straßen und Plätze werden dabei nach und nach nass (soak 0…1). */
+    var wetGoal = 0, rainV = 0, soakV = 0, soakSet = 0, rainU = { t: { value: 0 }, amt: { value: 0 }, cov: { value: 1 }, vel: { value: new T.Vector3() }, eye: { value: new T.Vector3() }, warm: { value: 0 } };
+    (function rain() {
+      var M = MOB ? 420 : 1000, g = c.geo([-.5, 0, 0, .5, 0, 0, .5, 1, 0, -.5, 1, 0], null, [0, 1, 2, 0, 2, 3]), r = rng(77), a, b;
+      var m = new T.ShaderMaterial({ uniforms: rainU, transparent: true, depthWrite: false, side: T.DoubleSide, blending: T.AdditiveBlending,
+        vertexShader: "uniform float t,amt,cov;uniform vec3 vel,eye;varying vec2 v;varying float a,w0;void main(){vec4 off=instanceMatrix[0];vec3 B=vec3(56.,32.,56.);vec3 q=off.xyz*B;q.y-=t*25.*(.8+.4*off.w);q.x+=t*2.;vec3 w=eye+mod(q-eye+B*.5,B)-B*.5;w.y+=6.;vec3 d=w-eye;float ds=length(d);vec3 fall=normalize(vec3(2.,-25.,0.)-vel*.42);vec3 side=normalize(cross(fall,normalize(d)));vec3 p=w+side*position.x*(.017+.0009*ds)-fall*position.y*(.7+length(vel)*.012);v=vec2(position.x+.5,position.y);w0=off.w;a=smoothstep(3.,9.,ds)*smoothstep(29.,19.,ds)*step(off.z,amt)*cov*.46;gl_Position=projectionMatrix*viewMatrix*vec4(p,1.);}",
+        fragmentShader: "uniform float warm;varying vec2 v;varying float a,w0;void main(){if(a<.004)discard;float s=1.-abs(v.x-.5)*2.;vec3 k=mix(vec3(.58,.70,1.),vec3(1.,.78,.50),step(.6,w0)*warm);gl_FragColor=vec4(k*s*(1.-v.y)*v.y*4.*a,1.);}" });
+      var im = new T.InstancedMesh(g, m, M); for (a = 0; a < M; a++) for (b = 0; b < 4; b++) im.instanceMatrix.array[a * 16 + b] = r(); im.frustumCulled = false; im.renderOrder = 5; im.name = "Regen"; im.visible = false; c.group.add(im);
+      var roofs = []; for (a = 0; a < N; a++) if (P[a].tun) roofs.push(P[a].p); var old = new T.Vector3(), lt = null, cov = 1;
+      c.ticks.push(function (t, cam) {
+        var h = lt == null ? 0 : clamp(t - lt, 0, .1), top = wetGoal; lt = t;
+        rainV += clamp(top - rainV, -h * .1, h * .03); soakV += clamp((top > 0 ? 1 : 0) - soakV, -h * .1, h * .034 * ss(.02, .2, rainV));
+        look.rain = rainV; look.soak = soakV; if (link) link.K.rainy = rainV > .2; if (Math.abs(soakV - soakSet) > .02) apply(now);
+        im.visible = rainV > .005; if (!im.visible || !cam) return;
+        var e = cam.position, under = false; if (h > .0005) { var vx = (e.x - old.x) / h, vy = (e.y - old.y) / h, vz = (e.z - old.z) / h, V3 = rainU.vel.value; if (Math.hypot(vx, vy, vz) < 140) { V3.x += (vx - V3.x) * .2; V3.y += (vy - V3.y) * .2; V3.z += (vz - V3.z) * .2; } } old.copy(e);
+        for (var n = 0; n < roofs.length; n++) { var p = roofs[n]; if ((p.x - e.x) * (p.x - e.x) + (p.z - e.z) * (p.z - e.z) < 90 && e.y < p.y + 9) { under = true; break; } }
+        cov += ((under ? 0 : 1) - cov) * Math.min(1, h * 9); rainU.cov.value = cov; rainU.t.value = t; rainU.amt.value = rainV; rainU.eye.value.copy(e); rainU.warm.value = ss(.3, 1.2, now); im.visible = cov > .02;
+      });
+    })();
+
     /* ================= Lichtsteuerung ================= */
-    var sunlight = null, link = null, now = 0, from = 0, goal = 0, clock = 1, CB = new T.Color(), look = { dusk: 0, mist: 0, lamps: true, vol: 1, bloom: 0, shaftTint: new T.Color(0xffa860), shaftC: new T.Color(), sun: [0, 1, 0], deep: new T.Color(), high: new T.Color(), shadow: new T.Vector3() }, last = null, sunD = new T.Vector3(), moonD = new T.Vector3(), hazeM = [], burn = 0;
+    var sunlight = null, link = null, now = 0, from = 0, goal = 0, clock = 1, CB = new T.Color(), look = { dusk: 0, mist: 0, lamps: true, vol: 1, bloom: 0, rain: 0, soak: 0, shaftTint: new T.Color(0xffa860), shaftC: new T.Color(), sun: [0, 1, 0], deep: new T.Color(), high: new T.Color(), shadow: new T.Vector3() }, last = null, sunD = new T.Vector3(), moonD = new T.Vector3(), hazeM = [], burn = 0;
     function mixC(out, a, b, t) { return out.setHex(a).lerp(CB.setHex(b), t); }
     function apply(v) {
       var a = Math.min(1, Math.floor(v)), t = v - a, A = LIGHT[a], B = LIGHT[a + 1], W = WORLD, near = v < .5 ? 0 : v < 1.5 ? 1 : 2, num = function (k) { return lerp(A[k], B[k], t); }, i;
       sunD.fromArray(sunAt(lerp(2.6, -9, Math.min(1, v)))); moonD.fromArray(moonAt(lerp(-9, 24, ss(1.05, 2, v)))); var lead = v < 1 ? sunD : moonD; for (i = 0; i < 3; i++) look.sun[i] = W.sun[i] = lead.getComponent(i); if (W.sun[1] < .05) W.sun[1] = .05;
       /* Tag und Nacht der übrigen Technik (Autolack, Fahrbahn, Scheinwerfer) weich umschalten */
       W.dayMix = .5 * ss(.8, .1, v); W.night = v >= .22;
-      var SU = c.sky.U, SB = c.sky.B; SU.a.value = c.sky.maps[a]; SU.b.value = c.sky.maps[a + 1]; SU.m.value = t; SU.S.value.copy(sunD); SU.M.value.copy(moonD); SU.sunOn.value = ss(.75, .3, v); SU.moonOn.value = ss(1.08, 1.4, v); SU.stars.value = num("stars"); c.sky.mesh.material.map = c.sky.maps[near];
+      var SU = c.sky.U, SB = c.sky.B; SU.a.value = c.sky.maps[a]; SU.b.value = c.sky.maps[a + 1]; SU.m.value = t; SU.S.value.copy(sunD); SU.M.value.copy(moonD); SU.sunOn.value = ss(.75, .3, v); SU.moonOn.value = ss(1.08, 1.4, v) * (1 - .3 * soakV); SU.stars.value = num("stars") * (1 - .7 * soakV); c.sky.mesh.material.map = c.sky.maps[near];
       mixC(SB.fogC.value, A.fog, B.fog, t); SB.far.value.copy(SB.fogC.value).multiplyScalar(lerp(.60, .5, v / 2)); SB.near.value.copy(SB.fogC.value).multiplyScalar(lerp(.34, .24, v / 2)); SB.win.value = num("win") * .8;
       if (sunlight) { sunlight.mix(a, t); var Z = sunlight.U; Z.ndSun.value.copy(sunD); Z.ndSkA.value = c.sky.maps[a]; Z.ndSkB.value = c.sky.maps[a + 1]; Z.ndExp.value.w = t; Z.ndSP.value.z = num("cloud"); Z.ndExp.value.z = num("bounce"); mixC(Z.ndAmb.value, A.amb, B.amb, t); look.shaft = v < .72 ? { U: Z, color: mixC(look.shaftC, A.sunC, B.sunC, t), power: num("shaft") } : null; }
-      look.dusk = num("dusk") * ss(.8, .4, v); look.mist = num("mist"); look.vol = lerp(1.1, 1.9, Math.min(1, v)); look.bloom = num("bloom"); mixC(look.deep, A.deep, B.deep, t); mixC(look.high, A.high, B.high, t); look.shadow.set(lerp(A.shadow[0], B.shadow[0], t), lerp(A.shadow[1], B.shadow[1], t), lerp(A.shadow[2], B.shadow[2], t));
+      look.dusk = num("dusk") * ss(.8, .4, v); look.mist = num("mist"); look.vol = lerp(1.1, 1.9, Math.min(1, v)); look.bloom = num("bloom") + .022 * soakV; mixC(look.deep, A.deep, B.deep, t); mixC(look.high, A.high, B.high, t); look.shadow.set(lerp(A.shadow[0], B.shadow[0], t), lerp(A.shadow[1], B.shadow[1], t), lerp(A.shadow[2], B.shadow[2], t));
       var S = hgt.sea; mixC(S.deep.value, A.sea[0], B.sea[0], t); mixC(S.flat0.value, A.sea[1], B.sea[1], t); mixC(S.hor.value, A.sea[2], B.sea[2], t); mixC(S.glint.value, A.sea[3], B.sea[3], t).multiplyScalar(lerp(A.sea[4], B.sea[4], t) * (v < 1 ? ss(1, .6, v) : ss(1.1, 1.5, v))); S.colK.value = num("col"); S.sun.value.set(W.sun[0], Math.max(.06, W.sun[1]), W.sun[2]).normalize(); mixC(S.fogC.value, A.fog, B.fog, t); S.fogR.value.set(num("near"), num("far")); S.skA.value = c.sky.maps[a]; S.skB.value = c.sky.maps[a + 1]; S.skM.value = t; W.fog[2] = num("far");
       var gl = num("glow"), lp = num("lamp"); glowM.color.setScalar(gl); dim.forEach(function (m) { m.color.setScalar(.86 + .16 * gl); }); lampMs.forEach(function (m) { m[0].color.setHex(m[1]).multiplyScalar((.5 + gl * .95) * m[2] * lp); }); emis.forEach(function (e) { e[0].emissiveIntensity = e[2] ? e[1] * num("flood") : e[1] * (.8 + .5 * num("street")); }); glowArt.emissiveIntensity = 0; glowArt.color.setScalar(lerp(1, 2.6, ss(.2, 1, v)));
       flags.forEach(function (m) { m.color.setRGB(lerp(1.15, .62, Math.min(1, v)), lerp(1.02, .52, Math.min(1, v)), lerp(.9, .46, Math.min(1, v))); });
       FU.fWin.value = num("win"); FU.fRat.value = num("ratio"); mixC(FU.fGlass.value, A.glass, B.glass, t); mixC(FU.fSunC.value, A.sunG, B.sunG, t).multiplyScalar(ss(.9, .4, v)); FU.fSunD.value.copy(sunD).setY(Math.max(.05, sunD.y)).normalize(); FU.fStreet.value = num("street"); FU.fFlood.value = num("flood");
-      mist.a.value = lerp(0, lerp(.42, .62, ss(1, 2, v)), ss(.3, 1, v)); mixC(mist.col.value, 0xc8d0f0, 0x6a7cc0, ss(1, 2, v)).multiplyScalar(lerp(.8, .62, ss(1, 2, v))); beamM.uniforms.a.value = .13 * ss(.6, 1.6, v); coneU.a.value = lerp(.10, .42, ss(.15, 1.3, v)); promLight.value = ss(.2, 1.2, v); HP.forEach(function (h) { h[0].opacity = h[1] * lerp(.18, 1, Math.min(1, v)); }); burn = ss(.4, 1, v);
+      mist.a.value = lerp(0, lerp(.42, .62, ss(1, 2, v)), ss(.3, 1, v)); mixC(mist.col.value, 0xc8d0f0, 0x6a7cc0, ss(1, 2, v)).multiplyScalar(lerp(.8, .62, ss(1, 2, v))); beamM.uniforms.a.value = .13 * ss(.6, 1.6, v); coneU.a.value = lerp(.10, .42, ss(.15, 1.3, v)) * (1 + .45 * soakV); promLight.value = ss(.2, 1.2, v); HP.forEach(function (h) { h[0].opacity = h[1] * lerp(.18, 1, Math.min(1, v)) * (1 + .35 * soakV); }); wareGlow.value = .42 * ss(.7, 1.7, v); if (lampGlow) lampGlow.color.setScalar(lerp(1.35, 2.1, ss(.2, 1.4, v))); burn = ss(.4, 1, v);
       hazeM.forEach(function (m) { m.uniforms.tint.value.setHex(0xffe8cc).multiplyScalar(ss(.2, .9, v) * .9); });
       if (link) { link.scene.fog.color.copy(S.fogC.value); link.scene.fog.near = num("near"); link.scene.fog.far = num("far"); mixC(link.sun.color, A.sunC, B.sunC, t); baseSun = num("sunI"); link.sun.intensity = baseSun * exposure; mixC(link.hemi.color, A.hemi[0], B.hemi[0], t); mixC(link.hemi.groundColor, A.hemi[1], B.hemi[1], t); link.hemi.intensity = lerp(A.hemi[2], B.hemi[2], t); link.U.ndDry.value = -num("dry"); link.scene.userData.look = look; link.coat.sky.value = c.sky.maps[near]; link.coat.sun = W.sun; if (link.K.env !== c.sky.envs[near]) { link.K.env = c.sky.envs[near]; link.scene.environment = c.sky.envs[near]; } }
-      now = v;
+      now = v; soakSet = soakV;
     }
     /* Fahrzeuge kennen die Schattenkarte nicht. Fährt der Spieler im Schatten eines Hauses, dimmt die Sonne für alle Wagen, die Kulisse gleicht es wieder aus. */
     var exposure = 1, baseSun = 1, ray = castDir(0), rl = Math.hypot(ray[0], ray[2]); taken.forEach(function (o) { if (o[2] > 6.5 && o[2] < 23) blockers.push([o[0], o[1], hgt(o[0], o[1]) + 16, o[2]]); });
@@ -1905,7 +1976,7 @@ window.ND_MUENSTER = (function () {
       phase: function (n, cut) { goal = clamp(n, 0, 2); if (cut) { clock = 1; apply(goal); } else { from = now; clock = 0; } }, get value() { return now; }, names: LIGHT.map(function (l) { return l.name; }), free: function () { if (sunlight) sunlight.free(); if (link) link.U.ndDry.value = 0; } };
     /* Rennfortschritt 0…1 → Dämmerung, blaue Stunde, Nacht. Kleine Schritte, damit der Übergang nicht auffällt */
     ctl.flow = function (u) { var v = 2 * ss(.02, .86, u); if (Math.abs(v - now) > .004) apply(v); };
-    ctl.phase = function (n) { clock = 1; if (!n) { goal = 0; apply(0); } };
+    ctl.phase = function (n) { clock = 1; wetGoal = n > 1 ? .62 : n > 0 ? .42 : 0; if (!n) { goal = 0; rainV = soakV = look.rain = look.soak = 0; if (link) link.K.rainy = false; apply(0); } };
     apply(0); return ctl;
   }
 

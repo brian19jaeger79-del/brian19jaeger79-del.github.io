@@ -4554,7 +4554,7 @@ window.ND_POST = function (R) {
   };
   P.slower = function () { if(tablet)return false; if (U.uRays.value > 0 && lv === 0) { U.uRays.value = 0; return true; } if (ss > 1) { ss = 1; P.size(); return true; } if (lv > 1) { P.level(1); return true; } if (U.uRays.value > 0) { U.uRays.value = 0; return true; } if (lv > 0) { lv=0; P.size(); return true; } return false; };
   function pass(m, to) { quad.material = m; R.setRenderTarget(to || null); R.render(qs, qc); }
-  P.render = function (S, cam, o) { if(resizePending){P.size();resizePending=false;} frame++;U.ndWeather.value.set(o.time||0,S.userData.route===0||S.userData.route===1?(o.rain||0):S.userData.look&&S.userData.look.rain||0); U.uNF.value.set(cam.near, cam.far); var info = R.info; info.autoReset = false; info.reset();
+  P.render = function (S, cam, o) { if(resizePending){P.size();resizePending=false;} frame++;U.ndWeather.value.set(o.time||0,S.userData.route===0||S.userData.route===1?(o.rain||0):S.userData.look&&S.userData.look.rain||0); U.ndSoak.value=S.userData.look&&S.userData.look.soak||0; U.uNF.value.set(cam.near, cam.far); var info = R.info; info.autoReset = false; info.reset();
     U.tPrev.value = B?B.texture:null; U.tPrevD.value = B?B.depthTexture:null; R.setRenderTarget(A); R.clear(); R.render(S, cam); U.uPV.value.multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse); U.uOn.value = tablet?0:1; P.calls = info.render.calls; P.tri = info.render.triangles;
     var u = bright.uniforms, i; u.t.value = A.texture; u.p.value.set((tablet?1:.5) / W, (tablet?1:.5) / H); pass(bright, bl[0]);
     var layers=tablet?(pressure?2:3):economy===2?3:economy===1?4:5;
@@ -4608,7 +4608,7 @@ window.ND_POST = function (R) {
     }
     var map=new T.CanvasTexture(c);map.wrapS=map.wrapT=T.RepeatWrapping;return map;
   }
-  Object.assign(U,{ndDry:{value:0},ndWeather:{value:new T.Vector2()},ndRain:{value:asphalt()},ndSunDir:{value:new T.Vector3()},ndCar:{value:new T.Vector4()},ndAxis:{value:new T.Vector4()},
+  Object.assign(U,{ndSoak:{value:0},ndDry:{value:0},ndWeather:{value:new T.Vector2()},ndRain:{value:asphalt()},ndSunDir:{value:new T.Vector3()},ndCar:{value:new T.Vector4()},ndAxis:{value:new T.Vector4()},
     ndL1:{value:new T.Vector3()},ndL2:{value:new T.Vector3()},ndWarm:{value:new T.Color()},ndCast:{value:new T.Vector3()},ndHaze:{value:new T.Color()},ndSil:{value:null},ndSilM:{value:new T.Matrix4()},ndSilOn:{value:0}});
   P.surface=function(c,lights,fog,brake){
     var a=c.phi+c.beta, fx=Math.sin(a),fz=Math.cos(a),q=c.q;
@@ -4634,7 +4634,7 @@ window.ND_POST = function (R) {
        Object.keys(U).forEach(function (k) { s.uniforms[k] = U[k]; }); s.uniforms.uWet = { value: wet };
       s.vertexShader = s.vertexShader.replace("#include <common>", "#include <common>\nvarying vec3 vWP;").replace("#include <project_vertex>", "#include <project_vertex>\nvWP=(modelMatrix*vec4(transformed,1.)).xyz;");
       s.fragmentShader = s.fragmentShader.replace("#include <common>", ["#include <common>", "varying vec3 vWP;uniform sampler2D tPrev,tPrevD;uniform mat4 uPV;uniform vec2 uNF;uniform float uWet,uOn;uniform int uRays;",
-        "uniform sampler2D ndRain; uniform float ndDry; uniform vec2 ndWeather; uniform vec3 ndSunDir,ndHaze,ndCast,ndWarm,ndL1,ndL2; uniform vec4 ndAxis,ndCar;uniform sampler2D ndSil;uniform mat4 ndSilM;uniform float ndSilOn;",
+        "uniform sampler2D ndRain; uniform float ndDry,ndSoak; uniform vec2 ndWeather; uniform vec3 ndSunDir,ndHaze,ndCast,ndWarm,ndL1,ndL2; uniform vec4 ndAxis,ndCar;uniform sampler2D ndSil;uniform mat4 ndSilM;uniform float ndSilOn;",
         "float ndLamp(vec3 l,vec3 n,vec3 eye){float d=dot(l,l);vec3 h=normalize(l*inversesqrt(max(.01,d))+eye);float s=clamp(dot(n,h),0.,1.);return (pow(s,66.)*.42+pow(s,380.)*1.25)*(1.-smoothstep(80.,1600.,d));}",
         "float ld(float d){return uNF.x*uNF.y/(uNF.y-d*(uNF.y-uNF.x));}",
         "vec3 trace(vec3 o,vec3 d){float t=1.25,pt=1.25;vec2 uv=vec2(-1.);for(int i=0;i<16;i++){vec4 c=uPV*vec4(o+d*t,1.);if(c.w<.15)break;vec2 q=c.xy/c.w*.5+.5;if(q.x<.008||q.x>.992||q.y>.992||q.y<.008)break;uv=q;float s=ld(texture2D(tPrevD,q).r),df=c.w-s;if(df>0.025&&df<t*.46+1.05){/* Einmalige Mittelpunkts-Verfeinerung gegen flackernde Stufen */ float tm=.5*(pt+t);vec4 cm=uPV*vec4(o+d*tm,1.);if(cm.w>.15){vec2 qm=cm.xy/cm.w*.5+.5;if(qm.x>.008&&qm.x<.992&&qm.y>.008&&qm.y<.992){float dm=cm.w-ld(texture2D(tPrevD,qm).r);if(dm>0.02&&dm<tm*.46+1.05){q=qm;df=dm;t=tm;}}}vec2 b=smoothstep(vec2(0.),vec2(.14),q)*smoothstep(vec2(0.),vec2(.14),1.-q);float conf=smoothstep(.02,.14,df)*(1.-smoothstep(t*.28+.48,t*.46+1.05,df));vec2 off=vec2(.0016,.0023);if(ndAxis.w>.5){vec2 grid=vec2(435.,245.);q=mix(q,(floor(q*grid)+.5)/grid,.68);off=vec2(.0022,.0051);}vec3 col=(texture2D(tPrev,clamp(q+vec2(off.x,off.y),.008,.992)).rgb+texture2D(tPrev,clamp(q+vec2(-off.x,off.y),.008,.992)).rgb+texture2D(tPrev,clamp(q+vec2(off.x,-off.y),.008,.992)).rgb+texture2D(tPrev,clamp(q+vec2(-off.x,-off.y),.008,.992)).rgb)*.25;return mix(vec3(.016,.024,.044),min(col,vec3(2.8)),conf*min(1.,b.x+.35)*b.y);}pt=t;t=t*1.36+.38;}",
@@ -4658,7 +4658,9 @@ window.ND_POST = function (R) {
         "    mask+=.105*(film-.47);",
         "  }",
         "  float wetness=mix(uWet,.055+.93*dampRoad,ndAxis.w);",
-        "  float puddle=smoothstep(.415,.607,mask)*wetness;",
+        "  // Regen im Lauf des Rennens (Lichter von Münster): der Belag wird nach und nach nass.",
+        "  float soak=ndSoak*step(.2,uWet);wetness=mix(wetness,max(wetness,.8+.2*uWet),soak);",
+        "  float puddle=smoothstep(.415-.15*soak,.607-.12*soak,mask)*wetness;",
         "  float dampness=mix(.17,.95,puddle);",
         "  float rough=mix(.045,.004,dampness)*nearWeight;",
         "  vec2 slope=(puddleData.gb-.5)*rough+(micro.gb-.5)*rough*.62;",
@@ -4696,8 +4698,8 @@ window.ND_POST = function (R) {
         "  outgoingLight*=mix(.91,1.15,paint)*(1.-cue*.093*paintSafe);",
         "  outgoingLight+=vStreet.rgb*(.62+.45*micro.r+grit*.36)*(.86+.5*puddle);",
         "#endif",
-        "  outgoingLight*=mix(1.05,.59,puddle*(1.-paint))*(1.+grit*.45);",
-        "  outgoingLight+=rf*(.12+.66*fr)*mix(.25,1.04,puddle)*wetness*(1.-paint*.55);",
+        "  outgoingLight*=mix(1.05,.59,puddle*(1.-paint))*(1.+grit*.45)*(1.-.16*soak);",
+        "  outgoingLight+=rf*(.12+.66*fr)*mix(.25,1.04,puddle)*wetness*(1.-paint*.55)*(1.+.7*soak);",
         "  if(ndAxis.w>.5){",
         "    float sunDot=max(0.,dot(ray,ndSunDir));",
         "    float streak=pow(sunDot,66.)*.29+pow(sunDot,585.)*.57;",
@@ -4752,7 +4754,13 @@ window.ND_POST = function (R) {
         "  float dim=max(contact*.68+core*.245,shade*ndCast.z)*sameDeck;",
         "  outgoingLight*=vec3(1.)-dim*vec3(1.,.98,.97-.12*ndAxis.w);",
         "  // Gestreckte Reflexe der tatsächlich platzierten Straßenleuchten.",
-        "  if(ds<66.&&uWet>.5&&uRays>0){",
+        "  // Lange Lichtbahnen auf der regennassen Straße, gerechnet statt gespiegelt. Tablets und Handys haben keine Bildschirmspiegelung und bekommen sie kräftiger.",
+        "  if(soak>.02){",
+        "    float az=atan(ray.x,ray.z)*13.+micro.g*.5,cell=floor(az);vec2 rnd=texture2D(ndRain,vec2(cell*.0371+.013,.37)).gb;",
+        "    float column=smoothstep(.5,.06,abs(fract(az)-.5))*smoothstep(.42,.62,rnd.y)*smoothstep(.0,.05,ray.y)*smoothstep(.55,.10,ray.y);",
+        "    outgoingLight+=mix(vec3(1.,.58,.24),vec3(.62,.74,1.),step(.62,rnd.x))*column*(.05+.75*fr)*(.25+.75*puddle)*soak*(uRays==0?1.25:.8)*smoothstep(4.,14.,ds)*(1.-smoothstep(70.,150.,ds))*(1.-.6*ndAxis.w);",
+        "  }",
+        "  if(ds<66.&&(uWet>.5&&uRays>0||soak>.3)){",
         "    vec3 eye=-vd;",
         "    float spec=ndLamp(ndL1-vWP,n,eye)+ndLamp(ndL2-vWP,n,eye);",
         "    #ifdef LIT_ROAD",
@@ -4769,7 +4777,7 @@ window.ND_POST = function (R) {
 <script src="/academy/arcade/neon-drift/rhein.js?v=1"></script>
 <script src="/academy/arcade/neon-drift/kueste.js?v=5"></script>
 <script src="/academy/arcade/neon-drift/skyline.js?v=3"></script>
-<script src="/academy/arcade/neon-drift/muenster.js?v=5"></script>
+<script src="/academy/arcade/neon-drift/muenster.js?v=6"></script>
 <script src="/academy/arcade/neon-drift/burg.js?v=1"></script>
 <script src="/academy/arcade/neon-drift/nullstadt.js?v=1"></script>
 <script src="/academy/arcade/neon-drift/wucht.js?v=4"></script>
@@ -11374,7 +11382,7 @@ window.ND_TRACK = (function () {
       direction(.47,"NACHTMARKT ↑","ALTSTADT ↑");
     }
     if(NX&&NX.basics){var own=NX.basics(bx,tint,merge);gBar=own[0];gCone=own[1];parasol=own[2];stall=own[3];}
-    if(NX)NX.parasols(k,streetObj,inCutOpen,inSplit,{add:function(kind,x,y,z,ry,r,c,mat){while(pLists.length<=kind)pLists.push([]);addProp(kind,x,y,z,ry,r,c,mat);},at:at,scAt:scAt,cuts:cuts,inTun:inTun,inNarrow:inNarrow});
+    if(NX)NX.parasols(k,streetObj,inCutOpen,inSplit,{add:function(kind,x,y,z,ry,r,c,mat){while(pLists.length<=kind)pLists.push([]);addProp(kind,x,y,z,ry,r,c,mat);},each:function(f){props.forEach(f);},at:at,scAt:scAt,cuts:cuts,inTun:inTun,inNarrow:inNarrow});
     var pMeshes = [gBar, gCone, gProp2, gProp3, gProp4,lantern,parasol,stall].concat(NX&&NX.extra?NX.extra(bx,tint,merge):[]).map(function (gm, kind) { return pLists[kind]?inst(gm, NX&&NX.propMat&&NX.propMat(kind)||pMat, pLists[kind],true):null; });
     function hideProp(p) { var h = pMeshes[p.kind]; if (!h) return; M4.makeScale(0, 0, 0); h.setMatrixAt(p.idx, M4); h.instanceMatrix.needsUpdate = true; }
     function showProp(p) { var h = pMeshes[p.kind]; if (!h) return; setI(h, p.idx, pLists[p.kind][p.idx]); h.instanceMatrix.needsUpdate = true; }
@@ -11849,6 +11857,7 @@ Promise.all([
       else if (mat === "metal") { q.sx = sc * .85; q.sy = sc * .75; q.sz = sc * .85; }
       else if (mat === "cardboard") { q.sx=sc*1.22;q.sy=sc*.25;q.sz=sc*.83; }
       else if (mat === "glass") { q.sx=sc*.95;q.sy=sc*.09;q.sz=sc*.62;_dc.setHex([0x9fe8ff,0xe8fbff,0x5fc8f0,colHex][j%4]).multiplyScalar(1.5); }
+      else if (mat === "fruit") { q.sx = q.sy = q.sz = .2 + sc * .12; }
       else { q.sx = sc; q.sy = sc; q.sz = sc; }
       debris.m.setColorAt(i, _dc); } debris.m.instanceColor.needsUpdate = true; }
   function stepDebris(h) { if (!debris) return; var dirty = false; for (var i = 0; i < debris.a.length; i++) { var q = debris.a[i]; if (q.t <= 0) continue; dirty = true; q.t -= h; if (q.t <= 0) { debris.m.setMatrixAt(i, _dm.makeScale(0, 0, 0)); continue; } q.vy -= 22 * h; q.x += q.vx * h; q.y += q.vy * h; q.z += q.vz * h; if (q.y < q.gy + .12) { q.y = q.gy + .12; q.vy = Math.abs(q.vy) * .38; q.vx *= .78; q.vz *= .78; } q.rx += q.vrx * h; q.ry += q.vry * h; q.rz += q.vrz * h; var s = Math.min(1, q.t * 3);
@@ -13309,6 +13318,7 @@ Promise.all([
     if (phase === "race") { tank = Math.min(2, tank + .05); comboAdd(250 + 50 * Math.min(4, ghostRun - 1), 1, ghostRun > 1 ? "GEISTERSERIE ×" + ghostRun : "GEIST GEFANGEN!"); }
   }
   var GHOST_C = [new T.Color(1.5, 1, 3), new T.Color(2.6, 1.6, 3), new T.Color(.7, .6, 2.6)];
+  var MARKET_FRUIT = [0xe8352a, 0xff8a1e, 0x9ccc34, 0xffd03a, 0x8a3a9a];
   function stepProps(h) {
     if (!K || !K.props) return;
     var props = K.props;
@@ -13330,9 +13340,16 @@ Promise.all([
         for (var j = 0; j < spN; j++) puff(sparks, p.x, p.y + .5, p.z, vx + (Math.random() - .5) * 9, 2 + Math.random() * 3.8, vz + (Math.random() - .5) * 9, .26, .07, .32, CO);
         if (p.kind === 0 || p.mat === "metal") { me.v *= .965; me.hv -= .45; }
         if (!shot("kegel", clamp(.55 + me.v * .012, .6, 1.3), 1)) fx("smash"); shake = Math.max(shake, p.kind === 0 ? .14 : .09);
+        /* Marktplatz in Münster: Obst und Blüten fliegen, Lampen klirren, große Stände bringen mehr Boost */
+        var mk = K.nr === 7 ? p.kind : 0, big = mk === 16 || mk === 6 || mk === 7;
+        if (mk === 16 || mk === 20 || mk === 7) MARKET_FRUIT.slice(0, calm ? 2 : 5).forEach(function (c) { burstDebris(p.x, p.y + 1, p.z, vx, 4, vz, c, mk === 16 ? 3 : 2, p.y, "fruit"); });
+        if (mk === 17) [0xf05a9a, 0xffd23c, 0xa86af0].forEach(function (c) { burstDebris(p.x, p.y + .7, p.z, vx, 4, vz, c, 3, p.y, "glass"); });
+        if (mk === 14 || mk === 19) { fx("klirr"); for (var l = 0; l < 10; l++) puff(sparks, p.x, p.y + 1.9, p.z, vx + (Math.random() - .5) * 8, 1 + Math.random() * 5, vz + (Math.random() - .5) * 8, .3, .06, .45, CO); }
+        else if (mk >= 14 || big) fx("rumms");
+        if (big) shake = Math.max(shake, .2);
         if (phase === "race") {
-          tank = Math.min(2, tank + .02);
-          comboAdd(80, propChain % 3 === 0 ? 1 : 0, K.nr===7&&(p.kind===8||p.kind===11) ? "TISCH ABGERÄUMT!" : p.kind===8 ? "DURCH DIE SCHEIBE!" : propChain % 3 === 0 ? "ZERTRÜMMERT!" : "");
+          tank = Math.min(2, tank + (big ? .05 : mk >= 14 ? .03 : mk === 8 || mk === 11 ? .025 : .02));
+          comboAdd(big ? 120 : 80, propChain % 3 === 0 ? 1 : 0, mk === 16 || mk === 20 ? "OBSTSALAT!" : mk === 15 ? "BANK ZERLEGT!" : mk === 14 || mk === 19 ? "LICHT AUS!" : mk === 17 ? "BLUMENREGEN!" : mk === 18 ? "FASS AUF!" : mk===8||mk===11 ? "TISCH ABGERÄUMT!" : p.kind===8 ? "DURCH DIE SCHEIBE!" : propChain % 3 === 0 ? "ZERTRÜMMERT!" : "");
         }
       }
     }
@@ -15424,7 +15441,7 @@ Promise.all([
     if (nitT > 0) nitT -= h; if (nit && !burn && boost <= 0 && nitT <= 0) { nit.setTargetAtTime(0, n, .22); nit = null; }
     /* tiefes Schaben immer, das helle Quietschen kommt mit dem Tempo dazu */
     var sg = scrT > 0 && live ? 1 : 0, sf = clamp((v - 14) / 46, 0, 1); run("schaben", sg * (.18 + scrV * .48), .95 + sf * .27, sg ? .015 : .07, n); run("schrill", sg * (.04 + sf * .26)*scrV, .79 + sf * .21 + Math.sin(t * 3.7) * .02, sg ? .05 : .08, n);
-    var sp = clamp(v / 80, 0, 1), sf0 = me.surf || "asphalt"; en.wd[0].gain.setTargetAtTime(sp * sp * .15 + draft * .03 + corrRush * .055, n, .08); en.wd[1].frequency.setTargetAtTime(200 + sp * 620 + corrRush * 260, n, .08); en.sp[0].gain.setTargetAtTime(air < .05 && sf0 !== "gravel" ? sp * sp * (K.weather==="rain" ? .043 : .017) : 0, n, .08);
+    var sp = clamp(v / 80, 0, 1), sf0 = me.surf || "asphalt"; en.wd[0].gain.setTargetAtTime(sp * sp * .15 + draft * .03 + corrRush * .055, n, .08); en.wd[1].frequency.setTargetAtTime(200 + sp * 620 + corrRush * 260, n, .08); en.sp[0].gain.setTargetAtTime(air < .05 && sf0 !== "gravel" ? sp * sp * (K.weather==="rain"||K.nr===7&&K.rainy ? .043 : .017) : 0, n, .08);
     if (en.ru) { en.ru[0].gain.setTargetAtTime(live ? clamp(foliageProx * .065 + corrRush * .035, 0, .09) : 0, n, .05); en.ru[1].frequency.setTargetAtTime(620 + sp * 760 + corrRush * 320, n, .06); }
     var rbG = kerb ? .2 : sf0 === "cobble" ? .14 : sf0 === "gravel" ? .16 : sf0 === "metal" ? .13 : sf0 === "concrete" ? .09 : .06;
     var rbF = sf0 === "metal" ? 240 : sf0 === "gravel" ? 165 : sf0 === "cobble" ? 120 : sf0 === "concrete" ? 135 : 95;
@@ -16262,6 +16279,8 @@ Promise.all([
     tick: function (t, o) { o(740, t, .045, .04, "triangle"); },
     near: function (t, o, n) { n(t, .22, .11, 2100, 420); o(587, t + .04, .11, .035, "sine", 880); },
     smash: function (t, o, n) { n(t, .18, .24, 2400, 340); o(155, t, .09, .12, "sine", 52); o(310, t + .01, .06, .05, "triangle", 140); n(t + .055, .13, .13, 3400, 720); },
+    klirr: function (t, o, n) { [2350, 3120, 4180, 2790].forEach(function (f, i) { o(f, t + i * .028, .16, .022, "triangle", f * .82); }); n(t + .01, .16, .1, 6200, 2600); },
+    rumms: function (t, o, n) { o(118, t, .14, .13, "sine", 46); n(t, .1, .16, 900, 240); [.07, .13, .21].forEach(function (d, i) { o(230 - i * 42, t + d, .05, .05, "triangle", 120); n(t + d, .05, .07, 1800, 500); }); },
     combo: function (t, o) { [440, 554, 659].forEach(function (f, i) { o(f, t + i * .055, .16, .042, "triangle"); }); },
     check: function (t, o) { [440, 587, 659].forEach(function (f, i) { o(f, t + i * .06, .15, .045, "triangle"); }); },
     win: function (t, o) { [392, 494, 587, 784].forEach(function (f, i) { o(f, t + i * .1, .26, .06, "triangle"); o(f * .5, t + i * .1, .26, .045, "sine"); }); },
