@@ -213,7 +213,33 @@
       if (done) s += `<path d="M150 40 L60 0 L90 0Z M150 40 L240 0 L210 0Z" fill="#fff3a0" opacity=".6"/>`;
       return s;
     },
-    base() { return `<rect x="110" y="0" width="80" height="40" fill="#8fa3c8" stroke="#7d8fb3" stroke-width="2"/><rect x="138" y="14" width="24" height="26" fill="#5a6b85"/><rect x="0" y="40" width="300" height="30" fill="#8b93a6"/><path d="M0 55 h300" stroke="#fff" stroke-width="3" stroke-dasharray="18 14"/><text x="30" y="64" font-size="24" class="drive">🚗</text>`; },
+    /* Straße über die ganze Breite (-700 … 1000): Häuserzeile, Gehweg, zwei Fahrspuren, Grünstreifen. Fahrzeuge sind gezeichnet und schauen nach rechts; „back“ spiegelt sie für die Gegenspur. */
+    base() {
+      const X0 = -700, X1 = 1000, all = (step, fn, off) => { let s = ""; for (let x = X0 + (off || 0), k = 0; x < X1; x += step, k++) s += fn(x, k); return s; };
+      const free = (x, w) => x + w < 84 || x > 216; /* Platz vor dem Hochhaus frei lassen */
+      const HB = [74, 48, 92, 60, 82, 54], HC = ["#cfc6e2", "#c3cbe2", "#d8c8da"];
+      let s = all(62, (x, k) => { if (!free(x, 58)) return ""; const h = HB[k % 6]; let w = "";
+        for (let y = 38 - h + 10; y < 24; y += 15) for (let a = 9; a < 48; a += 14) w += `<rect x="${x + a}" y="${y}" width="7" height="8" rx="1" fill="${(a + y + k * 5) % 4 ? "#eeeaf7" : "#ffe3a1"}"/>`;
+        return `<rect x="${x}" y="${38 - h}" width="58" height="${h}" fill="${HC[k % 3]}"/>${k % 2 ? `<path d="M${x} ${38 - h} l29 -14 l29 14Z" fill="#b5a9cf"/>` : `<rect x="${x - 2}" y="${35 - h}" width="62" height="5" fill="#b5a9cf"/>`}${w}`; });
+      s += `<rect x="${X0}" y="36" width="1700" height="15" fill="#d9d6cf"/>` + all(28, (x) => `<path d="M${x} 36 v13" stroke="#c4c0b6" stroke-width="1"/>`) + `<rect x="${X0}" y="48" width="1700" height="4" fill="#aeb0b5"/>`;
+      s += `<rect x="${X0}" y="52" width="1700" height="54" fill="#6b7387"/>` + all(40, (x) => x > 90 && x < 186 ? "" : `<rect x="${x}" y="77.5" width="22" height="3" rx="1.5" fill="#fff" opacity=".9"/>`, 5);
+      for (let y = 55; y < 103; y += 10) s += `<rect x="128" y="${y}" width="44" height="6" rx="1" fill="#f4f4f0"/>`; /* Zebrastreifen */
+      s += `<rect x="${X0}" y="106" width="1700" height="4" fill="#aeb0b5"/><rect x="${X0}" y="110" width="1700" height="22" fill="#8cc87c"/><rect x="124" y="110" width="52" height="22" fill="#d9d6cf"/>`;
+      /* Erdgeschoss */
+      s += `<rect x="110" y="0" width="80" height="40" fill="#8fa3c8" stroke="#7d8fb3" stroke-width="2"/><rect x="116" y="13" width="16" height="16" rx="2" fill="#ffe3a1"/><rect x="168" y="13" width="16" height="16" rx="2" fill="#ffe3a1"/><rect x="138" y="14" width="24" height="26" fill="#4a5a76"/><path d="M150 14 v26" stroke="#8fa3c8" stroke-width="1.5"/><circle cx="147" cy="28" r="1.3" fill="#ffd36e"/><circle cx="153" cy="28" r="1.3" fill="#ffd36e"/><path d="M132 14 L136 6 H164 L168 14Z" fill="#e0604f"/><rect x="134" y="38" width="32" height="4" fill="#bdb9b0"/>`;
+      const tree = (x) => `<rect x="${x - 2.5}" y="18" width="5" height="25" fill="#8a6240"/><circle cx="${x}" cy="4" r="16" fill="#6fb56b"/><circle cx="${x - 9}" cy="11" r="10" fill="#7fc47a"/><circle cx="${x + 9}" cy="10" r="10" fill="#62a860"/>`;
+      const lamp = (x) => `<path d="M${x} 45 V-8 q0 -8 9 -8" stroke="#4a5670" stroke-width="3" fill="none"/><circle cx="${x + 11}" cy="-12" r="9" fill="#ffe08a" opacity=".35"/><circle cx="${x + 11}" cy="-13" r="4.5" fill="#fff0b3"/>`;
+      s += all(170, (x) => free(x - 16, 32) ? tree(x) : "", 60) + all(170, (x) => free(x, 20) ? lamp(x) : "", 130);
+      s += `<g fill="#9a6a42"><rect x="222" y="30" width="30" height="4" rx="1"/><rect x="222" y="37" width="30" height="4" rx="1"/><path d="M225 41 h3 v5 h-3Z M246 41 h3 v5 h-3Z"/></g><path d="M91 45 v-11 q0 -4 4 -4 q4 0 4 4 v11Z M88 36 h14 v4 h-14Z" fill="#e0453a"/>`;
+      s += all(46, (x, k) => x > 108 && x < 192 ? "" : `<ellipse cx="${x}" cy="124" rx="13" ry="8" fill="#6fb56b"/><circle cx="${x + 20}" cy="119" r="2.6" fill="${["#ff9fb4", "#fff", "#ffd36e"][k % 3]}"/>`, 12);
+      /* Fahrzeuge: Nullpunkt = Mitte auf der Fahrbahn, Front rechts, rotes Rücklicht links */
+      const wheel = (x) => `<circle cx="${x}" cy="-5" r="5.5" fill="#2b3242"/><circle cx="${x}" cy="-5" r="2.2" fill="#cfd5e0"/>`;
+      const car = (c, taxi) => `<ellipse cx="0" cy="0" rx="28" ry="3" fill="#16284a" opacity=".22"/><path d="M-26 -5 V-13 Q-26 -16 -22 -16 L-17 -17 L-11 -26 Q-10 -28 -7 -28 H4 Q7 -28 9 -26 L16 -17 L23 -15 Q27 -14 27 -10 V-5Z" fill="${c}"/><path d="M-13 -17 L-8 -25 H-3 V-17Z M0 -25 H4 Q6 -25 7 -23.5 L12 -17 H0Z" fill="#d8efff"/>${taxi ? '<rect x="-6" y="-32" width="11" height="5" rx="1" fill="#fff"/>' : ""}<rect x="23" y="-13" width="4" height="4" rx="1.5" fill="#fff6b0"/><rect x="-26" y="-13" width="3" height="4" rx="1" fill="#a3161a"/>${wheel(-15)}${wheel(15)}`;
+      const bus = `<ellipse cx="0" cy="0" rx="48" ry="3" fill="#16284a" opacity=".22"/><rect x="-46" y="-38" width="92" height="33" rx="5" fill="#2f8f9d"/><rect x="-46" y="-16" width="92" height="4" fill="#fff" opacity=".8"/>${[-41, -26, -11, 4].map((x) => `<rect x="${x}" y="-33" width="12" height="12" rx="1.5" fill="#d8efff"/>`).join("")}<rect x="21" y="-33" width="10" height="27" rx="1.5" fill="#bfe3ee"/><path d="M35 -33 H42 Q46 -33 46 -29 V-20 H35Z" fill="#d8efff"/><rect x="42" y="-12" width="4" height="4" rx="1.5" fill="#fff6b0"/><rect x="-46" y="-12" width="3" height="4" rx="1" fill="#a3161a"/>${wheel(-29)}${wheel(28)}`;
+      const go = (x, y, cls, g) => `<g transform="translate(${x} ${y})"><g class="${cls}">${g}</g></g>`;
+      const back = (g) => `<g transform="scale(-1 1)">${g}</g>`;
+      return s + go(250, 74, "drvL", back(car("#f2b632", true))) + go(20, 74, "drvL v2", back(bus)) + go(50, 101, "drvR", car("#e0453a")) + go(270, 101, "drvR v2", car("#4f7fd6"));
+    },
   };
 
   /* ---------------- Burg ---------------- */
@@ -250,7 +276,7 @@
     tree: '<i class="sun"></i><i class="cloud c1"></i><i class="cloud c2"></i><span class="dk" style="left:16%;top:22%">🦋</span>',
     flower: '<i class="sun"></i><i class="cloud c1"></i><i class="rainbow"></i><span class="dk" style="right:14%;top:40%">🦋</span>',
     lighthouse: '<i class="cloud c1"></i><i class="cloud c2"></i><span class="dk" style="left:14%;top:20%">🕊️</span><span class="dk" style="right:16%;top:44%">〰</span>',
-    tower: '<i class="moon"></i><span class="dk" style="left:6%;bottom:120px;font-size:56px;opacity:.35">🏢</span><span class="dk" style="right:5%;bottom:120px;font-size:64px;opacity:.35">🏬</span>',
+    tower: '<i class="moon"></i>',
     castle: '<i class="cloud c1"></i><i class="cloud c2"></i><span class="dk" style="left:12%;top:26%">✨</span>',
   };
 
