@@ -67,7 +67,7 @@
     ["i.ozean", "Ozeanbude", 5], ["i.minze", "Minzbude", 5], ["i.watte", "Zuckerwatte", 6], ["i.lava", "Lavagrill", 6], ["i.regenbogen", "Regenbogenbude", 10],
     ["l.rosen", "Rosenlicht", 5], ["l.mond", "Mondlicht", 5], ["l.farn", "Waldlicht", 6], ["l.glut", "Abendglut", 8], ["l.nacht", "Sternennacht", 10],
     /* seit 28.12.2026 neue Autos (Neon Drift Version 26). Die Kürzel sonne, kugel, bus, wueste, rallye, kombi, nacht, blaulicht, klassik, keil und schwebe sind verbraucht: Käufe stehen noch in alten Ständen, kosten nichts mehr und werden nicht neu vergeben. */
-    ["c.p206", "Éclair 206", 6], ["c.sti", "Hayate STI", 8], ["c.m46", "Isar M46", 8], ["c.rotor", "Rotor Seven", 10], ["c.raijin", "Raijin R", 10], ["c.tora", "Tora GT", 10], ["c.quak", "Quak Attack", 12], ["c.apex", "Apex X-01", 15]
+    ["c.p206", "Éclair 206", 6], ["c.sti", "Hayate STI", 8], ["c.m46", "Isar M46", 8], ["c.rotor", "Rotor Seven", 10], ["c.raijin", "Raijin R", 10], ["c.tora", "Tora GT", 10], ["c.quak", "Quak Attack", 12], ["c.apex", "Apex X-01", 15], ["c.vesper", "Vesper V8", 15]
   ].map(function (a) { return { id: a[0], kind: a[0].charAt(0), key: a[0].slice(2), title: a[1], cost: a[2], gold: !!a[3], soon: !!a[4] }; });
   var WORDS = ["KOMET", "MOND", "MARS", "VENUS", "SATURN", "ORBIT", "NOVA", "STERN", "ROVER", "RAKETE", "NEBEL", "KRATER", "SONNE", "PLUTO", "TITAN", "ATLAS", "LUNA", "ASTRO", "GALAXIE", "METEOR", "PULSAR", "QUASAR", "APOLLO", "POLAR", "ZENIT", "KOSMOS", "SONDE", "MODUL", "FUNKE", "AURORA"];
 

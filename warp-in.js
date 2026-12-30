@@ -404,7 +404,7 @@
     if (/^\/academy\/(index\.html)?$/.test(location.pathname)) return; /* die Academy bindet es selbst ein */
     var s = document.createElement("script"); s.src = "/academy/track.js?v=11"; s.defer = true;
     (document.head || document.documentElement).appendChild(s);
-    if (!window.ARC) { var c = document.createElement("script"); c.src = "/academy/arcade/core.js?v=35"; c.defer = true; (document.head || document.documentElement).appendChild(c); }
+    if (!window.ARC) { var c = document.createElement("script"); c.src = "/academy/arcade/core.js?v=36"; c.defer = true; (document.head || document.documentElement).appendChild(c); }
   } catch (e) {}
 })();
 

@@ -320,7 +320,22 @@ window.ND_COAST = (function () {
 
   /* ================= Gelände, Küstenlinie, Meer ================= */
   function toHalf(v) { if (v === 0) return 0; var s = v < 0 ? 0x8000 : 0; v = Math.abs(v); var e = Math.floor(Math.log2(v)); if (e < -14) return s; return s | (e + 15) << 10 | Math.min(1023, Math.round((v / Math.pow(2, e) - 1) * 1024)); }
-  function noise2(x, y) { function h(a, b) { var n = Math.sin(a * 127.1 + b * 311.7) * 43758.5453; return n - Math.floor(n); } var a = Math.floor(x), b = Math.floor(y), f = x - a, g = y - b; f = f * f * (3 - 2 * f); g = g * g * (3 - 2 * g); return (h(a, b) * (1 - f) + h(a + 1, b) * f) * (1 - g) + (h(a, b + 1) * (1 - f) + h(a + 1, b + 1) * f) * g; }
+  // Die gleichen Gitterpunkte werden für viele benachbarte Pixel abgefragt.
+  // Fester Platzbedarf (256 KiB), volle Genauigkeit, kein periodisches Kacheln.
+  var gridX = new Int32Array(16384), gridY = new Int32Array(16384), gridV = new Float64Array(16384);
+  function lattice(a, b) {
+    var i = (a & 127) | ((b & 127) << 7);
+    if (gridX[i] === a && gridY[i] === b) return gridV[i]; // (0,0) ergibt auch anfangs 0
+    var n = Math.sin(a * 127.1 + b * 311.7) * 43758.5453;
+    gridX[i] = a; gridY[i] = b;
+    return gridV[i] = n - Math.floor(n);
+  }
+  function noise2(x, y) {
+    var a = Math.floor(x), b = Math.floor(y), f = x - a, g = y - b;
+    f = f * f * (3 - 2 * f); g = g * g * (3 - 2 * g);
+    return (lattice(a, b) * (1 - f) + lattice(a + 1, b) * f) * (1 - g) +
+      (lattice(a, b + 1) * (1 - f) + lattice(a + 1, b + 1) * f) * g;
+  }
   function fbm(x, y) { return noise2(x, y) * .55 + noise2(x * 2.1 + 9, y * 2.1) * .28 + noise2(x * 4.3, y * 4.3 + 5) * .17; }
   var BOX = [-1050, 1620, -520, 1260];
 
@@ -696,7 +711,11 @@ window.ND_COAST = (function () {
      Fugen, Fensterlaibungen und Bohlen fangen dadurch wirklich Licht, Glas und Fliesen glänzen, Putz und Sand bleiben matt. */
   function coarse() { try { return matchMedia("(pointer:coarse)").matches; } catch (e) { return false; } }
   function relief(cv, w, h, strength, draw, rough, wrap) {
-    var src = cv(w, h, draw), x = src.getContext("2d"), im = x.getImageData(0, 0, w, h), a = im && im.data; if (!a || a.length !== w * h * 4) return null;
+    // Die Höhenmaske wird nur ausgelesen. Keine Synchronisation mit dem
+    // laufenden 3D-Aufbau für dieses temporäre Canvas erzwingen.
+    var src = document.createElement("canvas"); src.width = w; src.height = h;
+    var x = src.getContext("2d", { willReadFrequently: true }); draw(x, w, h);
+    var im = x.getImageData(0, 0, w, h), a = im && im.data; if (!a || a.length !== w * h * 4) return null;
     var H = new Float32Array(w * h), i, X, Y; for (i = 0; i < H.length; i++) H[i] = a[i * 4];
     function make(f) { return cv(w, h, function (c) { var o = c.createImageData(w, h); f(o.data); c.putImageData(o, 0, 0); }); }
     var n = make(function (d) { for (Y = 0; Y < h; Y++) for (X = 0; X < w; X++) { var l = Y * w + (X ? X - 1 : wrap ? w - 1 : 0), r = Y * w + (X < w - 1 ? X + 1 : wrap ? 0 : X), u = (Y ? Y - 1 : wrap ? h - 1 : 0) * w + X, b = (Y < h - 1 ? Y + 1 : wrap ? 0 : Y) * w + X, sx = (H[l] - H[r]) / 255 * strength, sy = (H[b] - H[u]) / 255 * strength, q = 127 / Math.sqrt(1 + sx * sx + sy * sy); i = (Y * w + X) * 4; d[i] = 128 + sx * q; d[i + 1] = 128 + sy * q; d[i + 2] = 128 + q; d[i + 3] = 255; } });

@@ -300,8 +300,34 @@ window.ND_BURG = (function () {
   function stones(S, nx, ny, seed, opt) {
     opt = opt || {}; var n = S * S, H = new Float32Array(n), Q = new Float32Array(n), K = new Float32Array(n), I = new Float32Array(n), r = rng(seed), px = [], py = [], id = [], i, j, c, M = S - 1, jit = opt.jitter == null ? .38 : opt.jitter, gap = opt.gap || .085;
     for (j = 0; j < ny; j++) for (i = 0; i < nx; i++) { px.push(i + .5 + (r() - .5) * 2 * jit + (j % 2) * (opt.shift || 0)); py.push(j + .5 + (r() - .5) * 2 * jit * (opt.flat || 1)); id.push(r()); }
-    for (c = 0; c < n; c++) { var x = (c % S) / S * nx, y = Math.floor(c / S) / S * ny, gx = Math.floor(x), gy = Math.floor(y), f1 = 9, f2 = 9, best = 0;
-      for (j = -2; j <= 2; j++) for (i = -2; i <= 2; i++) { var a = ((gx + i) % nx + nx) % nx, b = ((gy + j) % ny + ny) % ny, m = b * nx + a, dx = px[m] - a + gx + i - x, dy = py[m] - b + gy + j - y, d = opt.square ? Math.pow(Math.pow(Math.abs(dx), 3.4) + Math.pow(Math.abs(dy), 3.4), 1 / 3.4) : Math.sqrt(dx * dx + dy * dy); d -= id[m] * .10; if (d < f1) { f2 = f1; f1 = d; best = m; } else if (d < f2) f2 = d; }
+    // Die 25 Nachbarn sind für alle Pixel einer Zelle dieselben. Erst nahe
+    // Kandidaten prüfen, Gleichstände wie bisher nach Zeile und Spalte lösen.
+    var size = nx * ny * 25, cx = new Float64Array(size), cy = new Float64Array(size);
+    var ids = new Uint16Array(size), order = new Uint8Array(size), next = 0;
+    for (var gy = 0; gy < ny; gy++) for (var gx = 0; gx < nx; gx++) {
+      for (var ring = 0; ring <= 2; ring++) for (j = -ring; j <= ring; j++) for (i = -ring; i <= ring; i++) {
+        if (Math.max(Math.abs(i), Math.abs(j)) !== ring) continue;
+        var a = (gx + i + nx) % nx, b = (gy + j + ny) % ny, m = b * nx + a;
+        cx[next] = px[m] - a + gx + i; cy[next] = py[m] - b + gy + j;
+        ids[next] = m; order[next++] = (j + 2) * 5 + i + 2;
+      }
+    }
+    for (c = 0; c < n; c++) {
+      var x = (c % S) / S * nx, y = Math.floor(c / S) / S * ny;
+      var start = (Math.floor(y) * nx + Math.floor(x)) * 25;
+      var f1 = 9, f2 = 9, best = 0, priority = 25;
+      for (var ix = start; ix < start + 25; ix++) {
+        var dx = cx[ix] - x, dy = cy[ix] - y;
+        // Beide verwendeten Normen sind mindestens so groß wie jede
+        // Einzelkomponente. Der Zufallsabzug beträgt höchstens 0,10.
+        if (Math.abs(dx) > f2 + .101 || Math.abs(dy) > f2 + .101) continue;
+        m = ids[ix];
+        var d = opt.square ? Math.pow(Math.pow(Math.abs(dx), 3.4) + Math.pow(Math.abs(dy), 3.4), 1 / 3.4) : Math.sqrt(dx * dx + dy * dy);
+        d -= id[m] * .10;
+        if (d < f1 || (d === f1 && order[ix] < priority)) {
+          f2 = f1; f1 = d; best = m; priority = order[ix];
+        } else if (d < f2) f2 = d;
+      }
       var e = f2 - f1, dome = ss(gap * .35, gap + .30, e), g = fbm(x * 3.7 + id[best] * 9, y * 3.7) - .5, fine = fbm(x * 13, y * 13 + 5) - .5;
       K[c] = ss(gap * .4, gap * 1.3, e); I[c] = best; H[c] = dome * ((opt.high || 5) + id[best] * 2.2) + (g * 2.6 + fine * 1.5) * K[c] - (1 - K[c]) * (.6 - fine); Q[c] = lerp(.98, .52 + .26 * id[best] + g * .5, K[c]); }
     function img(f) { return canvas(S, S, function (x) { var im = x.createImageData(S, S); if (!im.data || im.data.length !== n * 4) return; for (var i = 0; i < n; i++) { f(im.data, i * 4, i % S, Math.floor(i / S), i); im.data[i * 4 + 3] = 255; } x.putImageData(im, 0, 0); }); }
@@ -374,7 +400,9 @@ window.ND_BURG = (function () {
   function grassImage(S) { return canvas(S, S, function (x) { x.fillStyle = "#808080"; x.fillRect(0, 0, S, S); var r = rng(21), i; for (i = 0; i < 90; i++) { var g = x.createRadialGradient ? null : null; x.fillStyle = r() < .5 ? "#5a5a5a30" : "#b0b0b028"; x.beginPath(); x.ellipse(r() * S, r() * S, 14 + r() * 30, 10 + r() * 24, r() * 3, 0, 7); x.fill(); } for (i = 0; i < 15000; i++) { var v = r(); x.strokeStyle = v < .5 ? "rgba(30,30,30,.34)" : v < .85 ? "rgba(196,196,196,.30)" : "rgba(250,250,250,.32)"; x.lineWidth = .8 + r() * .7; var a = r() * S, b = r() * S, l = 3 + r() * 7, t = (r() - .5) * 5; x.beginPath(); x.moveTo(a, b); x.lineTo(a + t, b - l); x.stroke(); } }); }
   /* Fels und Wiese in Weltkoordinaten: Gras auf flachen, Gestein auf steilen Flächen. mode 1 = nur Fels */
   function landMaterial(c, mode) {
-    if (!M_.rock) { M_.rock = c.tex(rockImage(small() ? 128 : 256), 1, 1); M_.rock.colorSpace = ""; M_.grass = c.tex(grassImage(256), 1, 1); M_.grass.colorSpace = ""; }
+    if (!M_.rock) { M_.rock = c.tex(rockImage(small() ? 128 : 256), 1, 1); M_.rock.colorSpace = ""; M_.grass = c.tex(grassImage(256), 1, 1); M_.grass.colorSpace = "";
+      c.sky.junk.push(M_.rock, M_.grass);
+    }
     var m = new T.MeshStandardMaterial({ vertexColors: true, roughness: .94, metalness: 0, envMapIntensity: .55 });
     m.onBeforeCompile = function (s) {
       s.uniforms.tR = { value: M_.rock }; s.uniforms.tG = { value: M_.grass };

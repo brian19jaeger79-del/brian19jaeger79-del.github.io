@@ -204,7 +204,7 @@ body.nd-front #ps{visibility:hidden}
   <div id="nd-loader" role="status" aria-live="polite" aria-atomic="true"><i class="nd-ring" aria-hidden="true"></i><span id="nd-label"></span></div>
   <div id="nd-boot" role="status"><strong>NEON <em>DRIFT</em></strong><span><i class="nd-ring" aria-hidden="true"></i>Spiel wird geladen …</span></div>
 </div>
-<script src="/academy/arcade/core.js?v=35"></script>
+<script src="/academy/arcade/core.js?v=36"></script>
 <script>
 /* Tuning liegt je Person auf diesem Gerät. Auf Schul-iPads und ohne Anmeldung wird nichts dauerhaft gespeichert. */
 if (!ARC.frei) ARC.tuningProfile = function () { try { if (ARC.lk) { var i = localStorage.getItem("aca-lk-id"); if (!i) { ARC.hsName(); i = localStorage.getItem("aca-lk-id"); } return i || "lk"; } var m = JSON.parse(localStorage.getItem("aca-me") || "null"); return m && m.id && !m.s ? String(m.id) : ""; } catch (e) { return ""; } };
@@ -302,6 +302,11 @@ window.ArcadeGame = function (G) {
   if(window.visualViewport)window.visualViewport.addEventListener("resize",screenChange);
   if(window.screen&&screen.orientation&&screen.orientation.addEventListener)screen.orientation.addEventListener("change",screenChange);
   addEventListener("resize",screenChange);size();syncViewport();
+  // Bei identischer Fenstergröße kann der Monitorwechsel allein die
+  // Pixeldichte ändern, ohne ein Resize- oder MediaQuery-Ereignis auszulösen.
+  setInterval(function(){
+    if(!D.hidden&&vd!==devicePixelRatio)screenChange();
+  },500);
   /* Läuft es auf diesem Gerät über 2 Sekunden lang zu langsam, wird das Bild etwas gröber gezeichnet (höchstens zweimal) */
   var slow = 0, avg = 1 / 60;
   function watch(dt) { if (mode !== "play" || Date.now() - startedAt < 1500) return; slow = avg > .0205 ? slow + dt : 0; if (slow > 2 && qual > .66) { slow = 0; qual *= .81; try { sessionStorage.setItem("arc-qual", qual); } catch (e) {} size(); } }
@@ -4346,40 +4351,106 @@ window.ND_POST = function (R) {
   var VS = "varying vec2 v;void main(){v=uv;gl_Position=vec4(position.xy,0.,1.);}";
   function mat(fs, u) { return new T.ShaderMaterial({ vertexShader: VS, fragmentShader: "varying vec2 v;" + fs, uniforms: u, depthTest: false, depthWrite: false, toneMapped: false }); }
   /* Dezentes Arcade-Bloom: nur echte HDR-Lichter, Neon & Rücklichter leuchten sanft nach – Details bleiben knackscharf */
-  var economy=0,slowWindows=0,fastWindows=0,resizePending=false;
-  // ND-iPad · true for iPadOS in classic and desktop browsing mode.
-  var tablet=window.ndIsIPad, pressure=0, downCount=0;
-  // iPad: Die Auflösung hat Vorrang. Wird es eng, fallen zuerst Effekte weg:
-  // 0 alles · 1 weniger Leuchten, einfache Schatten · 2 kein Leuchten, kein Regen, wenig Rauch · 3 kürzere Fernsicht
-  // Erst wenn auch das nicht reicht: 4 und 5 etwas gröberes Bild. Im Rennen geht es nur abwärts, sonst ruckelt das Hin und Her.
-  // Die passende Stufe merkt sich das Gerät, das nächste Rennen startet gleich flüssig.
-  var limitUp=0,windows=0,smooth=0;
-  if(tablet){pressure=1;try{var kept=parseInt(localStorage.getItem("nd-ipad-stufe"),10);if(kept>=0&&kept<=5)pressure=kept;}catch(e){}}
-  function setPressure(n){
-    if((n>3||pressure>3)&&n!==pressure)resizePending=true;
-    pressure=n;downCount=0;
-    try{localStorage.setItem("nd-ipad-stufe",String(n));}catch(e){}
+  // Auto folgt dem Ausgabefenster einschließlich der Betriebssystemskalierung.
+  // Nur die beiden festen Stufen umgehen die Lastregelung.
+  var tablet=window.ndIsIPad, phone=!tablet && navigator.maxTouchPoints>0 && matchMedia("(pointer:coarse)").matches;
+  var quality=0, pressure=0, economy=0, resizePending=false;
+  // Stufe 0–2 behalten auf dem PC die Zielhöhe, 3–5 senken sie nur
+  // bei Dauerlast. Stufe 6 spart den zweiten Vollbildpuffer bei gleicher Höhe.
+  // Auf dem iPad reduzieren erst die Stufen 4 und 5 die Pixelzahl.
+  var levels=[], stage=0, sourceW=0, sourceH=0, profile=-1;
+  var slowWindows=0,fastWindows=0,grace=0,trial=0,holdUp=0,laggy=0;
+  if(tablet){
+    try{
+      var kept=parseInt(localStorage.getItem("nd-ipad-stufe"),10);
+      if(kept>=0&&kept<=5)pressure=kept;
+    }catch(e){}
   }
-  function tabletBudget(fps,peak){
-    if(++windows<=4)return; // am Start werden noch Texturen geladen
-    smooth+=fps>=57?1:0;
-    // Gleichmäßige 30 Bilder kommen vom Stromsparmodus, dagegen hilft keine gröbere Auflösung.
-    var capped=fps>=29&&fps<=31&&peak<42;
-    downCount=fps<[55,53,52,46,41,0][pressure]&&!(capped&&pressure>=3)?downCount+1:0;
-    if(pressure<5&&downCount>=(pressure<3?2:6)){limitUp=Math.min(3,pressure+1);setPressure(pressure+1);}
+  function fixed(){return quality===1||quality===2;}
+  function settle(skip){
+    slowWindows=fastWindows=laggy=0;grace=skip;
   }
-  // Vor jedem Rennen: Lief das letzte durchgehend flüssig, darf eine Stufe zurück, aber nie auf eine, die schon zu langsam war.
-  function tabletRace(){
-    if(tablet&&windows>50&&smooth>(windows-4)*.97&&pressure>limitUp)setPressure(pressure-1);
-    windows=smooth=downCount=0;
+  function startBudget(){
+    // Einzelne Ladepausen am Rennstart sollen die Qualität nicht verändern.
+    settle(3);trial=0;
   }
-  function tabletSize(dpr,s){
-    var tier=Math.max(0,pressure-3);
-    var shortSide=[1280,1120,960][tier], area=[2250000,1820000,1400000][tier];
+  function selectStage(n){
+    stage=n;
+    if(tablet){
+      if(pressure!==n){
+        pressure=n;
+        try{localStorage.setItem("nd-ipad-stufe",String(n));}catch(e){}
+      }
+    }
+    economy=tablet?0:Math.min(2,n);
+    // 1 = volle Spiegelung, 2 = kürzere Suche, 0 = nur statischer Glanz.
+    U.uRays.value=tablet||n===6?0:n>=2?2:1;
+    resizePending=true;
+  }
+  function adaptiveSize(dpr,s){
     var w=Math.max(1,innerWidth),h=Math.max(1,innerHeight);
-    var k=Math.min(dpr,shortSide/Math.min(w,h),Math.sqrt(area/(w*h)));
-    W=Math.max(2,Math.round(w*k));H=Math.max(2,Math.round(h*k));
-    s.width=w+"px";s.height=h+"px";s.imageRendering="auto";P.px=1;
+    var sw=Math.round(w*dpr),sh=Math.round(h*dpr),short=Math.min(w,h),ratio=Math.max(w,h)/short;
+    if(sw!==sourceW||sh!==sourceH||profile!==quality){
+      // Ein Wechsel zwischen Monitor und Fernseher kann auch nur die Pixeldichte ändern.
+      var reset=profile!==quality||Math.abs(sw-sourceW)>sourceW*.18||Math.abs(sh-sourceH)>sourceH*.18;
+      sourceW=sw;sourceH=sh;profile=quality;
+      var nativeLines=short*dpr;
+      var goal=quality===3?Math.max(1080,nativeLines*1.5):nativeLines;
+      var top=Math.min(goal,tablet?1536:phone?1080:2160,Math.sqrt((tablet?3200000:phone?2240000:8900000)/ratio));
+      // Mindesthöhe nur soweit das Display sie ausgeben kann. Der explizite
+      // TV-Modus rendert auch im kleineren Fenster mindestens in Full HD.
+      var floor=Math.min(top,phone?720:1080);
+      if(tablet){
+        levels=[top,top,top,top,Math.min(top,1280),floor];
+      }else{
+        levels=[top,top,top,Math.min(top,1800),Math.min(top,1440),floor,floor];
+      }
+      if(reset){holdUp=trial=0;settle(2);}
+      selectStage(tablet?pressure:reset?0:stage);
+    }
+    var scale=levels[stage]/short;
+    W=Math.max(2,Math.round(w*scale));H=Math.max(2,Math.round(h*scale));P.px=1;
+    s.width=w+"px";s.height=h+"px";s.imageRendering="auto";
+  }
+  function changeStage(dir){
+    var n=stage+dir,last=levels.length-1;
+    // Unnötige Umbauten der Bildpuffer bei bereits kleineren Displays überspringen.
+    if(dir>0){
+      while(n<last&&n>(tablet?3:2)&&levels[n]>=levels[stage]-.5)n++;
+      if(tablet&&n===last&&levels[n]>=levels[stage]-.5)return;
+    }else{
+      while(n>(tablet?3:2)&&levels[n]===levels[n-1])n--;
+    }
+    if(n<0||n>last)return;
+    if(dir>0){
+      // War der letzte Aufstieg zu früh, die nächste Probe deutlich verschieben.
+      if(trial>0)holdUp=80;
+      trial=0;
+    }else trial=10;
+    selectStage(n);
+    settle(1);
+  }
+  function adapt(fps,peak){
+    if(fixed()){laggy=fps<45?laggy+1:0;return laggy>=6;}
+    if(!levels.length||lv!==2)return false;
+    if(grace>0){grace--;return;}
+    if(holdUp>0)holdUp--;
+    if(trial>0)trial--;
+    // Bei einer gleichmäßigen 30-Hz-Begrenzung bringen gröbere Pixel nichts.
+    // Ein einzelner Ausreißer (z. B. Laden) zählt nicht als anhaltende Last.
+    if(fps>=29&&fps<=31&&peak<=39){
+      // Auch bei einem 30-Hz-Limit eine sparsame gespeicherte Stufe
+      // vorsichtig wieder anheben, solange die Ausgabe gleichmäßig bleibt.
+      slowWindows=0;
+      if(stage>0&&!holdUp&&++fastWindows>=32)changeStage(-1);
+      return;
+    }
+    if(peak>115&&fps>=40){slowWindows=fastWindows=0;return;}
+    var effects=stage<(tablet?3:2);
+    slowWindows=fps<(effects?55:51)?slowWindows+1:0;
+    fastWindows=fps>=57&&peak<36&&!holdUp?fastWindows+1:0;
+    if(slowWindows>=(fps<35?2:effects?3:5))changeStage(1);
+    else if(stage>0&&fastWindows>=18)changeStage(-1);
   }
 
   var bright = mat("uniform sampler2D t;uniform vec2 p,threshold;void main(){vec3 c=vec3(0.);float peak=0.;for(int i=0;i<4;i++){vec2 o=vec2(i%2,i/2)*2.-1.;vec3 a=min(texture2D(t,v+o*p).rgb,vec3(7.5));peak=max(peak,max(a.r,max(a.g,a.b)));c+=a;}c*=.25;float l=max(c.r,max(c.g,c.b));gl_FragColor=vec4(c*smoothstep(threshold.x,threshold.y,mix(l,peak,.38)),1.);}", { threshold:{value:new T.Vector2()},t: { value: null }, p: { value: new T.Vector2() } });
@@ -4579,12 +4650,17 @@ window.ND_POST = function (R) {
     return nearby[0]<82;
   }
   function rt(w, h, depth) { var q = new T.WebGLRenderTarget(w, h, { type: hdr ? T.HalfFloatType : T.UnsignedByteType, minFilter: T.LinearFilter, magFilter: T.LinearFilter, depthBuffer: !!depth, samples: depth ? msaa : 0 }); if (depth) { q.depthTexture = new T.DepthTexture(w, h, T.UnsignedIntType); q.depthTexture.minFilter = q.depthTexture.magFilter = T.NearestFilter; } return q; }
-  var P = { invalidate: function(){ U.uOn.value = 0; }, get rays(){return !!U.uRays.value;}, get eco(){return tablet?(pressure?2:0):economy;}, race:tabletRace,
-    // Anteil der Teilchen und Fernsicht, nur auf dem iPad eingeschränkt
-    get dust(){return tablet?[1,.6,.35,.2,.2,.2][pressure]:1;}, get rain(){return !tablet||pressure<2;}, get reach(){return tablet?(pressure<2?.86:pressure===2?.74:.58):U.uRays.value?1:.86;}, get level5(){return pressure;}, px: 1, get lv() { return lv; }, get ss() { return ss; } };
-  /* Bildqualität für PC und Fernseher: 0 = Auto (bis etwa 1080 Zeilen, senkt bei Ruckeln selbst), 1 = Scharf (1440), 2 = TV / 4K (2160).
-     Ab Stufe 1 bleibt die Auflösung fest, dazu Kantenglättung und schärfere Texturen in der Ferne. */
-  var quality=0,msaa=0,bloomDiv=2,laggy=0,sharpFor=null,sharpAge=0,plainAniso=new WeakMap(),sharpened=false;
+  var P = { releaseScene: function(){ sharpFor=wetFor=wetMesh=null; },
+    invalidate: function(){ U.uOn.value = 0; }, get rays(){return !!U.uRays.value;}, get eco(){return tablet?(pressure?2:0):economy;}, race:startBudget,
+    get stage(){return stage;}, get samples(){return msaa;}, get adaptive(){return !fixed();},
+    get dust(){return tablet?[1,.75,.48,.30,.24,.18][pressure]:stage===6?.26:stage>=2?.58:1;},
+    get rain(){return !tablet||pressure<3;},
+    get drops(){return tablet?(pressure>=2?.5:1):stage===6?.3:stage>=2?.6:1;},
+    get reach(){return tablet?(pressure<2?.86:pressure===2?.76:.64):stage===6?.78:stage>=2?.91:1;},
+    get level5(){return pressure;}, px:1, get lv(){return lv;}, get ss(){return ss;} };
+  // Die bisherigen festen Profile behalten sowohl Auflösung als auch Effekte.
+  var msaa=0,bloomDiv=2,sharpFor=null,sharpAge=0,plainAniso=new WeakMap(),sharpened=false;
+  function highDetail(){return !tablet&&(!phone||fixed());}
   function qualitySize(dpr,s){
     var w=Math.max(1,innerWidth),h=Math.max(1,innerHeight),lines=quality===2?2160:1440,area=quality===2?8900000:5000000;
     var native=Math.min(w,h)*dpr,m=Math.min(dpr*Math.min(1.5,lines/native),Math.sqrt(area/(w*h)));
@@ -4598,23 +4674,24 @@ window.ND_POST = function (R) {
       ["map","normalMap","roughnessMap","emissiveMap"].forEach(function(n){
         var t=m[n];if(!t||!t.isTexture||t.isRenderTargetTexture||t.minFilter!==T.LinearMipmapLinearFilter||seen.has(t))return;seen.add(t);
         if(!plainAniso.has(t))plainAniso.set(t,t.anisotropy);
-        var v=quality?max:plainAniso.get(t);if(t.anisotropy===v)return;
+        var v=highDetail()?max:plainAniso.get(t);if(t.anisotropy===v)return;
         t.anisotropy=v;
         var g=R.properties.get(t).__webglTexture;
         if(g){R.state.activeTexture(gl.TEXTURE0);R.state.bindTexture(gl.TEXTURE_2D,g);gl.texParameterf(gl.TEXTURE_2D,ext.TEXTURE_MAX_ANISOTROPY_EXT,v);}
       });
     });});
-    sharpened=!!quality;
+    sharpened=highDetail();
   }
   P.quality=function(n){
     if(n===undefined||tablet)return quality;
-    n=n===1||n===2?n:0;if(n===quality)return quality;
-    quality=n;economy=slowWindows=fastWindows=laggy=0;resizePending=false;U.uRays.value=1;lv=2;sharpFor=null;P.size();return quality;
+    n=n===1||n===2||n===3?n:0;if(n===quality)return quality;
+    quality=n;profile=-1;holdUp=trial=0;settle(2);selectStage(0);
+    lv=2;sharpFor=null;P.size();return quality;
   };
   P.size = function () {
     var rawDpr = devicePixelRatio || 1, s = R.domElement.style;
-    if(tablet)tabletSize(rawDpr,s);
-    else if(quality)qualitySize(rawDpr,s);
+    if(fixed())qualitySize(rawDpr,s);
+    else if(tablet||lv===2)adaptiveSize(rawDpr,s);
     else if (lv === 0) {
       var w0 = innerWidth * rawDpr, h0 = innerHeight * rawDpr, px = Math.max(2, Math.round(Math.min(w0, h0) / LEVELS[0]));
       W = Math.max(2, Math.ceil(w0 / px)); H = Math.max(2, Math.ceil(h0 / px)); P.px = px;
@@ -4624,59 +4701,71 @@ window.ND_POST = function (R) {
       var w1 = innerWidth * rawDpr, h1 = innerHeight * rawDpr, sc1 = Math.min(1, LEVELS[1] / Math.max(1, Math.min(w1, h1)));
       W = Math.max(2, Math.round(w1 * sc1)); H = Math.max(2, Math.round(h1 * sc1)); P.px = Math.max(1, Math.round(1 / sc1));
       s.width = innerWidth + "px"; s.height = innerHeight + "px"; s.imageRendering = "pixelated";
-    } else {
-      var dpr = Math.min(rawDpr, 1.75), w2 = innerWidth * dpr, h2 = innerHeight * dpr;
-      var ceiling=economy===2?720:LEVELS[2];
-      var sc2 = Math.min(1, ceiling/Math.max(1,Math.min(w2,h2)),Math.sqrt((economy===2?975000:2240000)/(w2*h2)));
-      W = Math.max(2, Math.round(w2 * sc2)); H = Math.max(2, Math.round(h2 * sc2)); P.px = 1;
-      s.width = innerWidth + "px"; s.height = innerHeight + "px"; s.imageRendering = "auto";
     }
-    P.w = W; P.h = H; R.setPixelRatio(1); R.setSize(W, H, false); s.right = s.bottom = "auto";
-    [A, B].concat(bl).forEach(function (q) { if (q) { q.dispose(); } });
-    msaa=quality?(Math.min(W,H)>1900?2:4):0;
-    A = rt(W * ss, H * ss, true); B = tablet?null:rt(W * ss, H * ss, true); bl = [];
-    /* Lichtschein behält bei hoher Auflösung dieselbe Größe im Bild */
-    var div=bloomDiv=tablet?4:quality?Math.max(2,Math.min(W,H)/540):2; var a = Math.max(2, Math.ceil(W / div)), b = Math.max(2, Math.ceil(H / div));
+    resizePending=false;
+    var lines=Math.min(W,H),samples=0;
+    if(fixed()||(!stage&&highDetail()&&lines>=900))samples=lines>1900?2:4;
+    var div=tablet?4:fixed()||!phone?Math.max(2,lines/540):2;
+    var history=!tablet&&U.uRays.value!==0;
+    // Bei reinen Effektwechseln (und doppelten Resize-Ereignissen) die
+    // vorhandenen Puffer behalten. Ohne Spiegelung kein zweites Vollbild.
+    if(A&&P.w===W&&P.h===H&&msaa===samples&&bloomDiv===div&&!!B===history)return;
+    P.w=W;P.h=H;
+    if(R.domElement.width!==W||R.domElement.height!==H){
+      if(R.getPixelRatio()!==1)R.setPixelRatio(1);
+      R.setSize(W,H,false);
+    }
+    s.right=s.bottom="auto";
+    U.tPrev.value=U.tPrevD.value=null;
+    [A,B].concat(bl).forEach(function(q){if(q)q.dispose();});
+    msaa=samples;bloomDiv=div;
+    A=rt(W*ss,H*ss,true);B=history?rt(W*ss,H*ss,true):null;bl=[];
+    var a=Math.max(2,Math.ceil(W/div)),b=Math.max(2,Math.ceil(H/div));
     for (var i = 0; i < (tablet?3:5); i++) { bl.push(rt(Math.max(2, a), Math.max(2, b)), rt(Math.max(2, a), Math.max(2, b))); a = Math.ceil(a / 2); b = Math.ceil(b / 2); }
     U.uOn.value = 0;
   };
-  P.level = function(n) { U.uRays.value = tablet?0:1; lv = Number.isInteger(n) ? (n + 3) % 3 : 1; P.size(); return lv; };
-  // Hysteresis keeps isolated loading spikes from toggling effects.
-  P.budget=function(fps,peak){
-    if(tablet)return tabletBudget(fps,peak);
-    if(quality){laggy=fps<45?laggy+1:0;return laggy>=6;}
-    slowWindows=fps<48?slowWindows+1:0;
-    fastWindows=fps>=57?fastWindows+1:0;
-    var old=economy;
-    if(slowWindows>=3&&economy<2)economy++;
-    else if(fastWindows>=20&&economy>0)economy--;
-    if(old!==economy){
-      fastWindows=slowWindows=0;
-      U.uRays.value=economy===2?0:1;
-      if((old===2||economy===2)&&lv===2&&Math.min(innerWidth,innerHeight)*Math.min(devicePixelRatio||1,1.75)>720)resizePending=true;
-    }
+  P.level=function(n){
+    lv=Number.isInteger(n)?(n+3)%3:1;
+    U.uRays.value=tablet||stage===6?0:stage>=2?2:1;
+    P.size();return lv;
   };
-  P.faster = function(max) {
-    if(tablet)return false;
-    if (lv === 0 && max > 0) { lv = 1; P.size(); return true; }
-    if (!U.uRays.value) { U.uRays.value=1; return true; }
-    if (lv < max) { P.level(lv+1); return true; }
-    return false;
+  P.budget=adapt;
+  P.faster=function(){
+    if(fixed()||!stage)return false;
+    var before=stage;changeStage(-1);return stage!==before;
   };
-  P.slower = function () { if(tablet)return false; if (U.uRays.value > 0 && lv === 0) { U.uRays.value = 0; return true; } if (ss > 1) { ss = 1; P.size(); return true; } if (lv > 1) { P.level(1); return true; } if (U.uRays.value > 0) { U.uRays.value = 0; return true; } if (lv > 0) { lv=0; P.size(); return true; } return false; };
+  P.slower=function(){
+    if(fixed())return false;
+    var before=stage;changeStage(1);return stage!==before;
+  };
   var black=null,wetFor=null,wetMesh=null;
+  // Shader vor dem ersten Zeichnen gemeinsam an den Treiber übergeben.
+  // Nur einmal je Streckenszene und nur bei paralleler Kompilierung.
+  var prepared=new WeakSet(),parallel=!!R.getContext().getExtension("KHR_parallel_shader_compile");
   function blackTex(){var c=document.createElement("canvas");c.width=c.height=2;var x=c.getContext("2d");x.fillStyle="#000";x.fillRect(0,0,2,2);return new T.CanvasTexture(c);}
   function pass(m, to) { quad.material = m; R.setRenderTarget(to || null); R.render(qs, qc); }
-  P.render = function (S, cam, o) { if(resizePending){P.size();resizePending=false;} if(S!==sharpFor){sharpFor=S;sharpAge=0;}if((quality||sharpened)&&(sharpAge===0||sharpAge===150))sharpen(S);sharpAge++; frame++;U.ndWeather.value.set(o.time||0,S.userData.route===0||S.userData.route===1?(o.rain||0):S.userData.look&&S.userData.look.rain||0); U.ndSoak.value=S.userData.look&&S.userData.look.soak||0;if(tablet&&pressure>2)U.ndSoak.value=0; U.uNF.value.set(cam.near, cam.far); var info = R.info; info.autoReset = false; info.reset();
+  P.render = function (S, cam, o) { if(resizePending){P.size();resizePending=false;} if(S!==sharpFor){sharpFor=S;sharpAge=0;}if((highDetail()||sharpened)&&(sharpAge===0||sharpAge===150))sharpen(S);sharpAge++; frame++;U.ndWeather.value.set(o.time||0,S.userData.route===0||S.userData.route===1?(o.rain||0):S.userData.look&&S.userData.look.rain||0); U.ndSoak.value=S.userData.look&&S.userData.look.soak||0; U.uNF.value.set(cam.near, cam.far); var info = R.info; info.autoReset = false; info.reset();
     U.tPrev.value = B?B.texture:null; U.tPrevD.value = B?B.depthTexture:null; R.setRenderTarget(A); R.clear();
-    var haze=tablet&&pressure>1&&S.fog&&S.fog.far?S.fog:null,near0=haze&&haze.near,far0=haze&&haze.far; // kürzere Sicht verschwindet weich im Dunst
-    // Der Regen in Münster ist ein eigenes Netz und entfällt ab Stufe 2 wie der übrige Regen.
-    if(tablet&&pressure>1){if(S!==wetFor){wetFor=S;wetMesh=S.getObjectByName("Regen")||null;}if(wetMesh)wetMesh.visible=false;}
-    if(haze){var cut=P.reach/.86;haze.near=near0*cut;haze.far=far0*cut;}
+    var haze=(tablet?pressure>1:stage>=2)&&S.fog&&S.fog.far?S.fog:null;
+    var near0=haze&&haze.near,far0=haze&&haze.far;
+    // Münster und Nullstadt besitzen eigene Regen-Instanzen.
+    if(S!==wetFor){
+      wetFor=S;
+      wetMesh=S.userData.route===7||S.userData.route===9?S.getObjectByName("Regen"):null;
+    }
+    if(wetMesh&&wetMesh.isInstancedMesh){
+      wetMesh.count=P.rain?Math.round(wetMesh.instanceMatrix.count*P.drops):0;
+    }
+    // Entfernte Details im Dunst verschwinden lassen. Die nasse Straße
+    // und die vom Streckenskript gesteuerte Wetterlage bleiben erhalten.
+    if(haze){var cut=P.reach/(tablet?.86:1);haze.near=near0*cut;haze.far=far0*cut;}
+    if(parallel && S.userData.route!=null && !prepared.has(S)){
+      R.compile(S,cam);prepared.add(S);
+    }
     R.render(S, cam);
-    if(haze){haze.near=near0;haze.far=far0;} U.uPV.value.multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse); U.uOn.value = tablet?0:1; P.calls = info.render.calls; P.tri = info.render.triangles;
-    var u = bright.uniforms, i; u.t.value = A.texture; u.p.value.set(bloomDiv*.25 / W, bloomDiv*.25 / H); var plain=tablet&&pressure>1; if(!plain)pass(bright, bl[0]);
-    var layers=plain?0:tablet?(pressure?2:3):economy===2?3:economy===1?4:5;
+    if(haze){haze.near=near0;haze.far=far0;} U.uPV.value.multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse); U.uOn.value = B?1:0; P.calls = info.render.calls; P.tri = info.render.triangles;
+    var u = bright.uniforms, i; u.t.value = A.texture; u.p.value.set(bloomDiv*.25 / W, bloomDiv*.25 / H); var plain=tablet&&pressure>=3; if(!plain)pass(bright, bl[0]);
+    var layers=plain?0:tablet?(pressure?2:3):stage===6?2:economy===2?3:economy===1?4:5;
     for (i = 1; i < layers; i++) { var lk=S.userData.look,shader=i!==2?down:lk&&lk.shaft&&lk.shaft.U.ndSA.value?(!tablet&&economy<1&&lv===2?shaftPass(lk,cam):down):volume(S,cam)?scatter:down;u=shader.uniforms; u.t.value = bl[i * 2 - 2].texture; u.p.value.set(1 / bl[i * 2 - 2].width, 1 / bl[i * 2 - 2].height); pass(shader, bl[i * 2]); }
     var last = plain?{texture:black||(black=blackTex())}:bl[2*layers-2]; for (i = layers-2; i >= 0; i--) { u = up.uniforms;u.glare.value=!tablet&&!economy&&i===1&&lv===2&&S.userData.route!=null?(S.userData.route===2||S.userData.route>=4?.004:.014):0; u.t.value = last.texture; u.b.value = bl[i * 2].texture; u.p.value.set(1 / last.width, 1 / last.height); pass(up, bl[i * 2 + 1]); last = bl[i * 2 + 1]; }
     u=fin.uniforms;
@@ -4699,11 +4788,11 @@ window.ND_POST = function (R) {
     u.shadowTint.value.fromArray([[.94,.945,1.17],[.78,1.055,1.11],[.96,.97,1.10],[1.10,.91,.85],[.905,1.02,1.09],[1,1,1]][loc]||[1,1,1]);
     if(look){u.deep.value.copy(look.deep);u.highTint.value.copy(look.high);u.shadowTint.value.copy(look.shadow);}
     u.hotAir.value.set(0,0,0,0);
-    if(!tablet&&o.vent&&o.boost>.05){
+    if(!tablet&&stage<2&&o.vent&&o.boost>.05){
       var a=o.vent;a.project(cam);
       if(a.z<1&&a.z>0)u.hotAir.value.set(.5+.5*a.x,.5+.5*a.y,Math.min(1.,o.boost),1.);
     }
-    u.t.value = A.texture; u.b.value = last.texture; u.px.value.set(.5 / W, .5 / H); u.g.value.set(W, H); u.boost.value = o.boost || 0; u.speed.value = o.speed || 0; u.pulse.value = o.pulse || 0; u.lamp.value = o.light || 0; u.time.value = o.time || 0; u.fade.value = o.fade || 0; u.dark.value = o.dark || 0; u.pixLv.value = tablet?3:lv; if (o.c) u.c0.value.set(o.c[0], o.c[1]); pass(fin, null); if(B){var q = A; A = B; B = q;} };
+    u.t.value = A.texture; u.b.value = last.texture; u.px.value.set(.5 / W, .5 / H); u.g.value.set(W, H); u.boost.value = o.boost || 0; u.speed.value = o.speed || 0; u.pulse.value = o.pulse || 0; u.lamp.value = o.light || 0; u.time.value = o.time || 0; u.fade.value = o.fade || 0; u.dark.value = o.dark || 0; u.pixLv.value = tablet?3:stage===6?1:lv; if (o.c) u.c0.value.set(o.c[0], o.c[1]); pass(fin, null); if(B){var q = A; A = B; B = q;} };
   /* Saubere, flimmerfreie Reflexionen auf nassem Asphalt (sanft gefilterte Kanten, 1-Schritt-Halbierung, niedrige GPU-Last) */
   // Eine gemeinsame, kachelbare Textur für Wasserfilm und lokale Oberflächenneigung.
   function asphalt(){
@@ -4756,7 +4845,7 @@ window.ND_POST = function (R) {
         "uniform sampler2D ndRain; uniform float ndDry,ndSoak; uniform vec2 ndWeather; uniform vec3 ndSunDir,ndHaze,ndCast,ndWarm,ndL1,ndL2; uniform vec4 ndAxis,ndCar;uniform sampler2D ndSil;uniform mat4 ndSilM;uniform float ndSilOn;",
         "float ndLamp(vec3 l,vec3 n,vec3 eye){float d=dot(l,l);vec3 h=normalize(l*inversesqrt(max(.01,d))+eye);float s=clamp(dot(n,h),0.,1.);return (pow(s,66.)*.42+pow(s,380.)*1.25)*(1.-smoothstep(80.,1600.,d));}",
         "float ld(float d){return uNF.x*uNF.y/(uNF.y-d*(uNF.y-uNF.x));}",
-        "vec3 trace(vec3 o,vec3 d){float t=1.25,pt=1.25;vec2 uv=vec2(-1.);for(int i=0;i<16;i++){vec4 c=uPV*vec4(o+d*t,1.);if(c.w<.15)break;vec2 q=c.xy/c.w*.5+.5;if(q.x<.008||q.x>.992||q.y>.992||q.y<.008)break;uv=q;float s=ld(texture2D(tPrevD,q).r),df=c.w-s;if(df>0.025&&df<t*.46+1.05){/* Einmalige Mittelpunkts-Verfeinerung gegen flackernde Stufen */ float tm=.5*(pt+t);vec4 cm=uPV*vec4(o+d*tm,1.);if(cm.w>.15){vec2 qm=cm.xy/cm.w*.5+.5;if(qm.x>.008&&qm.x<.992&&qm.y>.008&&qm.y<.992){float dm=cm.w-ld(texture2D(tPrevD,qm).r);if(dm>0.02&&dm<tm*.46+1.05){q=qm;df=dm;t=tm;}}}vec2 b=smoothstep(vec2(0.),vec2(.14),q)*smoothstep(vec2(0.),vec2(.14),1.-q);float conf=smoothstep(.02,.14,df)*(1.-smoothstep(t*.28+.48,t*.46+1.05,df));vec2 off=vec2(.0016,.0023);if(ndAxis.w>.5){vec2 grid=vec2(435.,245.);q=mix(q,(floor(q*grid)+.5)/grid,.68);off=vec2(.0022,.0051);}vec3 col=(texture2D(tPrev,clamp(q+vec2(off.x,off.y),.008,.992)).rgb+texture2D(tPrev,clamp(q+vec2(-off.x,off.y),.008,.992)).rgb+texture2D(tPrev,clamp(q+vec2(off.x,-off.y),.008,.992)).rgb+texture2D(tPrev,clamp(q+vec2(-off.x,-off.y),.008,.992)).rgb)*.25;return mix(vec3(.016,.024,.044),min(col,vec3(2.8)),conf*min(1.,b.x+.35)*b.y);}pt=t;t=t*1.36+.38;}",
+        "vec3 trace(vec3 o,vec3 d){float t=1.25,pt=1.25;vec2 uv=vec2(-1.);for(int i=0;i<16;i++){if(uRays==2&&i==10)break;vec4 c=uPV*vec4(o+d*t,1.);if(c.w<.15)break;vec2 q=c.xy/c.w*.5+.5;if(q.x<.008||q.x>.992||q.y>.992||q.y<.008)break;uv=q;float s=ld(texture2D(tPrevD,q).r),df=c.w-s;if(df>0.025&&df<t*.46+1.05){/* Einmalige Mittelpunkts-Verfeinerung gegen flackernde Stufen */ float tm=.5*(pt+t);vec4 cm=uPV*vec4(o+d*tm,1.);if(cm.w>.15){vec2 qm=cm.xy/cm.w*.5+.5;if(qm.x>.008&&qm.x<.992&&qm.y>.008&&qm.y<.992){float dm=cm.w-ld(texture2D(tPrevD,qm).r);if(dm>0.02&&dm<tm*.46+1.05){q=qm;df=dm;t=tm;}}}vec2 b=smoothstep(vec2(0.),vec2(.14),q)*smoothstep(vec2(0.),vec2(.14),1.-q);float conf=smoothstep(.02,.14,df)*(1.-smoothstep(t*.28+.48,t*.46+1.05,df));vec2 off=vec2(.0016,.0023);if(ndAxis.w>.5){vec2 grid=vec2(435.,245.);q=mix(q,(floor(q*grid)+.5)/grid,.68);off=vec2(.0022,.0051);}vec3 col=(texture2D(tPrev,clamp(q+vec2(off.x,off.y),.008,.992)).rgb+texture2D(tPrev,clamp(q+vec2(-off.x,off.y),.008,.992)).rgb+texture2D(tPrev,clamp(q+vec2(off.x,-off.y),.008,.992)).rgb+texture2D(tPrev,clamp(q+vec2(-off.x,-off.y),.008,.992)).rgb)*.25;return mix(vec3(.016,.024,.044),min(col,vec3(2.8)),conf*min(1.,b.x+.35)*b.y);}pt=t;t=uRays==2?t*1.5+.47:t*1.36+.38;}",
         "if(uv.x<0.)return vec3(.016,.024,.044);return mix(vec3(.016,.024,.044),min(texture2D(tPrev,uv).rgb,vec3(1.2)),.24);}"].join("\n"))
       .replace("#include <opaque_fragment>", [
         "{",
@@ -4783,7 +4872,7 @@ window.ND_POST = function (R) {
         "  float dampness=mix(.17,.95,puddle);",
         "  float rough=mix(.045,.004,dampness)*nearWeight;",
         "  vec2 slope=(puddleData.gb-.5)*rough+(micro.gb-.5)*rough*.62;",
-        "  if(ndWeather.y>.02&&puddle>.3&&ds<24.&&uRays>0){",
+        "  if(ndWeather.y>.02&&puddle>.3&&ds<24.&&uRays==1){",
         "    vec2 cell=vWP.xz*1.52;",
         "    vec2 seed=texture2D(ndRain,(floor(cell)+.5)/256.).gb;",
         "    vec2 ripple=fract(cell)-.25-seed*.5;",
@@ -4796,7 +4885,7 @@ window.ND_POST = function (R) {
         "  vec3 ray=reflect(vd,n);",
         "  float fr=pow(1.-clamp(-dot(vd,n),0.,1.),3.);",
         "  vec3 sky=ndHaze*vec3(.39,.5,.68);",
-        "  float visible=smoothstep(3.2,9.,ds)*(1.-smoothstep(70.,170.,ds));",
+        "  float visible=smoothstep(3.2,9.,ds)*(1.-(uRays==2?smoothstep(32.,80.,ds):smoothstep(70.,170.,ds)));",
         "  vec3 rf=sky;",
         "  if(uOn>.5&&uRays>0&&visible>.01){",
         "    vec3 bounced=trace(vWP+baseN*.062,ray+baseN*.012);",
@@ -4893,11 +4982,11 @@ window.ND_POST = function (R) {
 
 </script>
 <script src="/academy/arcade/neon-drift/models.js?v=1"></script>
-<script src="/academy/arcade/neon-drift/rhein.js?v=1"></script>
-<script src="/academy/arcade/neon-drift/kueste.js?v=5"></script>
+<script src="/academy/arcade/neon-drift/rhein.js?v=2"></script>
+<script src="/academy/arcade/neon-drift/kueste.js?v=6"></script>
 <script src="/academy/arcade/neon-drift/skyline.js?v=3"></script>
 <script src="/academy/arcade/neon-drift/muenster.js?v=6"></script>
-<script src="/academy/arcade/neon-drift/burg.js?v=1"></script>
+<script src="/academy/arcade/neon-drift/burg.js?v=2"></script>
 <script src="/academy/arcade/neon-drift/nullstadt.js?v=1"></script>
 <script src="/academy/arcade/neon-drift/wucht.js?v=4"></script>
 <script src="/academy/arcade/neon-drift/online-daten.js?v=3"></script>
@@ -5029,6 +5118,13 @@ window.ND_AUTOS = (function () {
     cab:[[-1.896,0],[-1.382,1.012],[-.72,1.218],[-.296,1.254],[.112,1.219],[.377,1.118],[1.032,0]],
     win:[-1.172,.811],cw:[.761,.525],doors:[.844,-.57]
   });
+  special("vesper","muscle",{
+    ax:[-1.42,1.43],r:.356,fl:.148,fw:.068,ex:1,lamp:.806,lip:0,hutze:1,
+    plan:[[-2.46,1.056],[-1.42,1.058],[-.46,.937],[.64,.94],[1.43,1.009],[2.35,.965],[2.505,.39]],
+    deck:[[-2.46,.962],[-1.48,1.02],[-.56,.915],[.58,.922],[1.49,.914],[2.35,.82],[2.505,.61]],
+    cab:[[-1.48,.962],[-.826,1.286],[-.341,1.328],[.18,1.303],[.723,.921]],
+    win:[-1.18,.656],cw:[.798,.673],doors:[.65,-.498],pil:[-.47]
+  });
   special("apex","keil",{
     ax:[-1.49,1.46],r:.339,fw:.068,fl:.106,lamp:.659,
     plan:[[-2.39,.892],[-2.2,.98],[-1.49,.994],[-.34,.774],[.31,.8],[1.46,.977],[2.13,.887],[2.43,.5]],
@@ -5074,6 +5170,7 @@ window.ND_AUTOS = (function () {
     raijin:{form:"raijin",c:0x1042d6,wing:4,rim:0x393e50,neon:0x087aff},
     tora:{form:"tora",c:0xff5508,wing:3,rim:0xd9d3c7,neon:0xff3b10},
     rotor:{form:"rotor",c:0xc61040,wing:2,rim:0xe9c889,neon:0xfd1747},
+    vesper:{form:"vesper",c:0x24262b,rim:0x333539,neon:0,lamp:0xffb258},
     apex:{form:"apex",c:0xb6ede9,top:0x101324,rim:0x172234,neon:0x00ffce,lamp:0x69ffed},
     quak:{form:"quak",c:0xffc408,rim:0xff7214,neon:0xffad00},
   };
@@ -5088,6 +5185,7 @@ window.ND_AUTOS = (function () {
     {key:"rotor",name:"Rotor Seven"},
     {key:"quak",name:"Quak Attack"},
     {key:"apex",name:"Apex X‑01"},
+    {key:"vesper",name:"Vesper V8"},
   ];
   /* Klassenabhängige Fahrphysik-Profile (Topspeed bleibt fair; Charakter, Trägheit, Bremsweg, Biss, Drift & Federung unterscheiden sich deutlich) */
   var PHYS = {
@@ -5097,7 +5195,7 @@ window.ND_AUTOS = (function () {
     kombi:   { cls: "Kombi / Limousine", mass: 1.16, brake: .94, bite: .94, yaw: .88, drift: 1.10, driftHold: .86, roll: 1.18, pitch: 1.16, susp: .88 },
     schwer:  { cls: "Van / Jeep", mass: 1.42, brake: .82, bite: .80, yaw: .72, drift: 1.16, driftHold: .72, roll: 1.72, pitch: 1.55, susp: .66 }
   };
-  var FORM_CLS = {r32:"kompakt",m46:"sport",sti:"kompakt",p206:"kompakt",raijin:"sport",tora:"sport",rotor:"sport",quak:"kompakt",apex:"flach", keil: "flach", coupe: "sport", gt: "sport", klein: "kompakt", rallye: "kompakt", kombi: "kombi", limo: "kombi", muscle: "kombi", bus: "schwer", wagen: "schwer" };
+  var FORM_CLS = {vesper:"sport",r32:"kompakt",m46:"sport",sti:"kompakt",p206:"kompakt",raijin:"sport",tora:"sport",rotor:"sport",quak:"kompakt",apex:"flach", keil: "flach", coupe: "sport", gt: "sport", klein: "kompakt", rallye: "kompakt", kombi: "kombi", limo: "kombi", muscle: "kombi", bus: "schwer", wagen: "schwer" };
   function physFor(m) { var id = m.hover ? "flach" : (m.cls || FORM_CLS[m.form] || "sport"); return PHYS[id] || PHYS.sport; }
 
   // Profilwerte sind zugleich die Grundlage der Anzeigen in der Werkstatt.
@@ -5111,6 +5209,7 @@ window.ND_AUTOS = (function () {
     tora:[1.09,1.04,1.01,1.04,1.21,1.19,1,"GT · breiter Driftwinkel"],
     rotor:[.914,1.02,1.13,1.16,1.14,1.04,5,"Rotary · leichtfüßiger Drifter"],
     quak:[.91,1.056,1.17,1.24,1.02,1.075,8,"Rennente · wendig und frech"],
+    vesper:[1.16,1.10,1.01,1.025,1.23,1.18,8,"Muscle-Car · schwer, weiter Drift"],
     apex:[.93,1.14,1.24,1.12,.82,.955,10,"Prototyp · präzise Kurvenlinie"],
   };
   GARAGE.forEach(function(g){
@@ -6336,15 +6435,18 @@ window.ND_AUTOS = (function () {
       new T.Vector2(r * .15,   hw * .758), /* 15 Nabenkappe Rand */
       new T.Vector2(.002,      hw * .72)  /* 16 Nabenkappe Mitte (flach, saubere +X Normale) */
     ];
-    var P = pts.length, g = new T.LatheGeometry(pts,style<0?16:32).toNonIndexed();
+    var distant=style===-2;
+    if(distant)pts=[pts[0],pts[3],pts[5],pts[7],pts[9],pts[11],pts[14],pts[16]];
+    var P=pts.length,g=new T.LatheGeometry(pts,distant?10:style<0?16:32).toNonIndexed();
     var pos = g.attributes.position, uv = g.attributes.uv;
     for (var i = 0; i < pos.count; i += 3) {
       var r0 = Math.round(uv.getY(i) * (P - 1)), r1 = Math.round(uv.getY(i + 1) * (P - 1)), r2 = Math.round(uv.getY(i + 2) * (P - 1));
-      var band = Math.min(r0, r1, r2), isTread = band >= 3 && band <= 8;
+      var band=Math.min(r0,r1,r2),isTread=distant?band>=1&&band<4:band>=3&&band<=8;
       for (var j = 0; j < 3; j++) {
         var id = i + j;
         if (isTread) {
           var rk = Math.round(uv.getY(id) * (P - 1));
+          if(distant)rk=rk*2+1;
           uv.setXY(id, .525 + ((rk - 3) / 6) * .45, uv.getX(id) * 4);
         } else {
           uv.setXY(id, .25 + (pos.getX(id) / r) * .238, .5 + (pos.getZ(id) / r) * .476);
@@ -6986,8 +7088,9 @@ window.ND_TRACK = (function () {
   }
   function at(k, i, d, up) { var q = k.P[((i % k.N) + k.N) % k.N]; return [q.p.x + q.r.x * d, q.p.y - Math.tan(q.bank) * d + (up || 0), q.p.z + q.r.z * d]; }
   function ribbon(k, prof, vs, i0, i1, off) { var pos = [], uv = [], idx = [], m = prof.length; i0 = i0 || 0; i1 = i1 == null ? k.N : i1; for (var i = i0; i <= i1; i++) prof.forEach(function (q) { var a = at(k, i, q[0], q[1] + (off || 0)); pos.push(a[0], a[1], a[2]); uv.push(q[2], i * k.dl / vs); }); for (i = 0; i < i1 - i0; i++) for (var j = 0; j + 1 < m; j++) { var a = i * m + j, b = a + 1, c = a + m, d = c + 1; idx.push(a, b, c, b, d, c); } return geo(pos, uv, idx); }
+  var roadBands = new WeakSet();
   /* Band mit variabler Breite je Stützpunkt (für geteilte Straßen) */
-  function varRibbon(k, profFn, vs, i0, i1, off) { var pos = [], uv = [], idx = [], m = profFn(k.P[0],i0||0).length; i0 = i0 || 0; i1 = i1 == null ? k.N : i1; for (var i = i0; i <= i1; i++) { var q0 = k.P[((i % k.N) + k.N) % k.N]; profFn(q0,i).forEach(function (q) { var a = at(k, i, q[0], q[1] + (off || 0)); pos.push(a[0], a[1], a[2]); uv.push(q[2], i * k.dl / vs); }); } for (i = 0; i < i1 - i0; i++) for (var j = 0; j + 1 < m; j++) { var a = i * m + j, b = a + 1, c = a + m, d = c + 1; idx.push(a, b, c, b, d, c); } return geo(pos, uv, idx); }
+  function varRibbon(k, profFn, vs, i0, i1, off) { var pos = [], uv = [], idx = [], m = profFn(k.P[0],i0||0).length; i0 = i0 || 0; i1 = i1 == null ? k.N : i1; for (var i = i0; i <= i1; i++) { var q0 = k.P[((i % k.N) + k.N) % k.N]; profFn(q0,i).forEach(function (q) { var a = at(k, i, q[0], q[1] + (off || 0)); pos.push(a[0], a[1], a[2]); uv.push(q[2], i * k.dl / vs); }); } for (i = 0; i < i1 - i0; i++) for (var j = 0; j + 1 < m; j++) { var a = i * m + j, b = a + 1, c = a + m, d = c + 1; idx.push(a, b, c, b, d, c); } var band = geo(pos, uv, idx); roadBands.add(band); return band; }
 
   /* ---------- Welten (klarere Fernsicht: Nebel weit nach hinten gerückt) ---------- */
   function highCloud(x,W,w){
@@ -7835,7 +7938,62 @@ window.ND_TRACK = (function () {
         for(j=0;j<4;j++)planes[b+j]/=norm;
       }
     }
-    function cacheBatch(mesh){
+    // Lange Bänder blieben bisher auch hinter der Kamera vollständig im Bildaufbau.
+    // Teile nur den Index in Abschnitte. Positionen, Normalen, Licht und UVs bleiben
+    // gemeinsam, die sichtbaren Abschnitte behalten ihre Reihenfolge und einen Draw.
+    var strips=[];
+    function cacheStrip(mesh){
+      var gm=mesh.geometry;
+      if(!gm || !roadBands.has(gm) || mesh.userData.cast || mesh.material.transparent ||
+         !gm.index || gm.index.count<9000 || gm.groups.length || gm.drawRange.count!==Infinity)return;
+      var src=gm.index.array.slice(), xyz=gm.attributes.position.array;
+      // Eine halbe Gitterzeile wäre für den Berghang als Sichtbereich zu breit.
+      var step=gm===tgMountain?29*6:192*3, count=Math.ceil(src.length/step);
+      var bounds=new Float32Array(count*4),slots=new Int32Array(count);
+      for(var i=0;i<count;i++){
+        var minX=Infinity,minY=Infinity,minZ=Infinity,maxX=-Infinity,maxY=-Infinity,maxZ=-Infinity;
+        for(var j=i*step,end=Math.min(j+step,src.length);j<end;j++){
+          var at=3*src[j],x=xyz[at],y=xyz[at+1],z=xyz[at+2];
+          minX=Math.min(minX,x);maxX=Math.max(maxX,x);
+          minY=Math.min(minY,y);maxY=Math.max(maxY,y);
+          minZ=Math.min(minZ,z);maxZ=Math.max(maxZ,z);
+        }
+        var b=i*4;
+        bounds[b]=(minX+maxX)*.5;bounds[b+1]=(minY+maxY)*.5;bounds[b+2]=(minZ+maxZ)*.5;
+        bounds[b+3]=.5*Math.hypot(maxX-minX,maxY-minY,maxZ-minZ)+1;
+        slots[i]=i;
+      }
+      gm.index.setUsage(T.DynamicDrawUsage);
+      strips.push({gm:gm,src:src,step:step,bounds:bounds,slots:slots});
+    }
+    function filterStrips(){
+      for(var a=0;a<strips.length;a++){
+        var row=strips[a],gm=row.gm,idx=gm.index,src=row.src,step=row.step,b=row.bounds;
+        var n=0,used=0,lo=src.length,hi=0;
+        for(var i=0;i<row.slots.length;i++){
+          var j=i*4;
+          if(!visibleAt(b[j],b[j+1],b[j+2],b[j+3]))continue;
+          var first=i*step,size=Math.min(step,src.length-first);
+          if(row.slots[n]!==i){
+            row.slots[n]=i;
+            idx.array.set(src.subarray(first,first+size),used);
+            lo=Math.min(lo,used);hi=used+size;
+          }
+          n++;used+=size;
+        }
+        gm.setDrawRange(0,used);
+        if(hi){
+          // Änderungen bis zum nächsten tatsächlichen Upload zusammenfassen.
+          if(idx.updateRanges.length){
+            var pending=idx.updateRanges[0];
+            lo=Math.min(lo,pending.start);hi=Math.max(hi,pending.start+pending.count);
+            idx.clearUpdateRanges();
+          }
+          idx.addUpdateRange(lo,hi-lo);idx.needsUpdate=true;
+        }
+      }
+    }
+    function cacheBatch(mesh,hidden){
       var gm=mesh.geometry,n=mesh.count;
       if(n<6||mesh.material.transparent||n*(gm.index?gm.index.count:gm.attributes.position.count)<9000)return;
       if(!gm.boundingSphere)gm.computeBoundingSphere();
@@ -7847,21 +8005,24 @@ window.ND_TRACK = (function () {
         testSphere.center.toArray(bounds,i*4);bounds[i*4+3]=testSphere.radius+2;
         slots[i]=i;
       }
-      batches.push({mesh:mesh,bounds:bounds,slots:slots,src:mesh.instanceMatrix.array.slice(),
+      batches.push({mesh:mesh,hidden:hidden,bounds:bounds,slots:slots,src:mesh.instanceMatrix.array.slice(),
         colors:mesh.instanceColor&&mesh.instanceColor.array.slice()});
+      return hidden;
     }
     function filterView(camera,lean){
       prepareView(camera);
+      filterStrips();
       for(var j=0;j<batches.length;j++){
         var row=batches[j],m=row.mesh,b=row.bounds,n=0,dirty=false;
         var lod=m.userData.to||m.userData.from?m.userData:null; // Palmen: nah detailliert, fern vereinfacht
         var dst=m.instanceMatrix.array,colors=m.instanceColor&&m.instanceColor.array;
         for(var i=0;i<row.slots.length;i++){
+          if(row.hidden && row.hidden[i])continue;
           var at=i*4;
           // Distant instance groups behind the solid fog contribute no useful detail.
           var dx=b[at]-camera.position.x,dy=b[at+1]-camera.position.y,dz=b[at+2]-camera.position.z;
           var horizon=w.fog[2]*lean+b[at+3];
-          if(dx*dx+dy*dy+dz*dz>horizon*horizon)continue;
+          if(!row.hidden && dx*dx+dy*dy+dz*dz>horizon*horizon)continue;
           if(lod){var flat=dx*dx+dz*dz;if(lod.to&&flat>lod.to*lod.to||lod.from&&flat<=lod.from*lod.from)continue;}
           if(!visibleAt(b[at],b[at+1],b[at+2],b[at+3]))continue;
           if(row.slots[n]!==i){
@@ -8045,7 +8206,7 @@ window.ND_TRACK = (function () {
 
     /* ---- Gelände ---- */
     var B = [1e9, -1e9, 1e9, -1e9]; k.P.forEach(function (q) { B[0] = Math.min(B[0], q.p.x); B[1] = Math.max(B[1], q.p.x); B[2] = Math.min(B[2], q.p.z); B[3] = Math.max(B[3], q.p.z); });
-    var gt = groundTex(R, 0, .24), hgt;
+    var gt = groundTex(R, 0, .24), hgt, tgMountain;
     if (nr === 4) hgt = (function () { var M = 307, G = 174, x0 = B[0] - M, z0 = B[2] - M, sx = (B[1] - B[0] + M * 2) / G, sz = (B[3] - B[2] + M * 2) / G, H = new Float32Array((G + 1) * (G + 1)), pos = [], uv = [], idx = [], cl = [], gr = [col(0x838449), col(0x5c7043), col(0x919551)], RC = col(0x756b62);
       for (var j = 0; j <= G; j++) for (var i = 0; i <= G; i++) { var X = x0 + i * sx, Z = z0 + j * sz, e = near(X, Z, 4), y = e[2], E0 = e[0];
         /* Klarer Berg-gegen-Tal-Kontrast: Bergseite (innen) steigt steil an, Talseite (außen) fällt tief ab ins Lichtermeer! */
@@ -8086,6 +8247,7 @@ window.ND_TRACK = (function () {
         var a=grain()*256,b=grain()*256,n=grain()*grain()*20+1;
         grit.fillStyle=i%3?"#13202d22":"#fff7d55a";grit.fillRect(a,b,n,grain()*2+.44);
       }
+      roadBands.add(tg);tgMountain=tg;
       add(tg,new T.MeshStandardMaterial({map:gt,vertexColors:true,roughness:1,envMapIntensity:.35}));
       return function (x, z) { var u = (x - x0) / sx, v = (z - z0) / sz, a = Math.floor(u), b = Math.floor(v); if (a < 0 || b < 0 || a >= G || b >= G) return -5; u -= a; v -= b; var q = b * (G + 1) + a; return (H[q] * (1 - u) + H[q + 1] * u) * (1 - v) + (H[q + G + 1] * (1 - u) + H[q + G + 2] * u) * v; }; })();
     else if (NX) hgt = NX.ground({k:k,cuts:cuts,add:add,geo:geo,group:g,ticks:ticks,sky:sky,cv:cv,tex:function(c,a,b){return tex(c,a,b,R);}});
@@ -10154,7 +10316,8 @@ window.ND_TRACK = (function () {
         var off=-Math.max(0,qp.wall-WALL);
         return [[ga+off,.05,0],[ga+off+1.5,-.5,.1],[gb+off-1.5,-.5,.89],[gb+off,.05,1]];
       },10));
-      add(merge(ledge),new T.MeshStandardMaterial({color:0x7d8086,side:T.DoubleSide,roughness:.76}));
+      var sill=merge(ledge);roadBands.add(sill);
+      add(sill,new T.MeshStandardMaterial({color:0x7d8086,side:T.DoubleSide,roughness:.76}));
       add(varRibbon(k, function (qp) { var off = -Math.max(0, qp.wall - WALL); return [[ga + off, 0, 0], [ga + off, 2.5, .1], [ga + off + .3, 2.5, .12], [ga + off + .3, 1.6, .15]]; }, 8), gm2);
       add(varRibbon(k, function (qp) { var off = -Math.max(0, qp.wall - WALL); return [[gb + off - .3, 1.6, .15], [gb + off - .3, 2.36, .12], [gb + off, 2.36, .1], [gb + off, 0, 0]]; }, 8), gm2);
       add(varRibbon(k, function (qp) { var off = -Math.max(0, qp.wall - WALL); return [[ga + off + .3, 1.6, 0], [gb + off - .3, 1.6, 1]]; }, 15), make.wet(new T.MeshStandardMaterial({ map: rt, roughness: .75, envMapIntensity: .2 }), 1));
@@ -11503,8 +11666,15 @@ window.ND_TRACK = (function () {
     if(NX&&NX.basics){var own=NX.basics(bx,tint,merge);gBar=own[0];gCone=own[1];parasol=own[2];stall=own[3];}
     if(NX)NX.parasols(k,streetObj,inCutOpen,inSplit,{add:function(kind,x,y,z,ry,r,c,mat){while(pLists.length<=kind)pLists.push([]);addProp(kind,x,y,z,ry,r,c,mat);},each:function(f){props.forEach(f);},at:at,scAt:scAt,cuts:cuts,inTun:inTun,inNarrow:inNarrow});
     var pMeshes = [gBar, gCone, gProp2, gProp3, gProp4,lantern,parasol,stall].concat(NX&&NX.extra?NX.extra(bx,tint,merge):[]).map(function (gm, kind) { return pLists[kind]?inst(gm, NX&&NX.propMat&&NX.propMat(kind)||pMat, pLists[kind],true):null; });
-    function hideProp(p) { var h = pMeshes[p.kind]; if (!h) return; M4.makeScale(0, 0, 0); h.setMatrixAt(p.idx, M4); h.instanceMatrix.needsUpdate = true; }
-    function showProp(p) { var h = pMeshes[p.kind]; if (!h) return; setI(h, p.idx, pLists[p.kind][p.idx]); h.instanceMatrix.needsUpdate = true; }
+    // Sichtbare Slots dürfen sich ändern, die Kennung eines Hindernisses bleibt
+    // stabil. Bewegte Geister und kleine Gruppen behalten ihre direkten Slots.
+    var movingKinds=new Set(), propMasks=[];
+    props.forEach(function(p){if(p.mat==="ghost")movingKinds.add(p.kind);});
+    pMeshes.forEach(function(h,kind){
+      if(h && !movingKinds.has(kind))propMasks[kind]=cacheBatch(h,new Uint8Array(h.count));
+    });
+    function hideProp(p) { if(propMasks[p.kind]){propMasks[p.kind][p.idx]=1;return;} var h = pMeshes[p.kind]; if (!h) return; M4.makeScale(0, 0, 0); h.setMatrixAt(p.idx, M4); h.instanceMatrix.needsUpdate = true; }
+    function showProp(p) { if(propMasks[p.kind]){propMasks[p.kind][p.idx]=0;return;} var h = pMeshes[p.kind]; if (!h) return; setI(h, p.idx, pLists[p.kind][p.idx]); h.instanceMatrix.needsUpdate = true; }
     // Bewegte Kleinteile (Geister auf Strecke 9): Position und Anzeige laufen gemeinsam.
     if(NX&&NX.movers)ticks.push(NX.movers(k,props,function(p,size){
       var h=pMeshes[p.kind],a=pLists[p.kind][p.idx];if(!h)return;
@@ -11624,7 +11794,7 @@ window.ND_TRACK = (function () {
       }
       var paint=add(geo(vertices,uv,faces,colors),new T.MeshBasicMaterial({map:atlas,vertexColors:true,
         polygonOffset:true,polygonOffsetFactor:-2.5,polygonOffsetUnits:-148,side:T.DoubleSide}));
-      paint.name="Fahrstreifen und Ausfädelungen";
+      paint.name="Fahrstreifen und Ausfädelungen";roadBands.add(paint.geometry);
     })();
     // Niedrige Reflektoren folgen auch auf Steilstücken dem Fahrbahnrand.
     var studs=[], reflectors=[];
@@ -11680,6 +11850,7 @@ window.ND_TRACK = (function () {
       });
       daySurfaces.length=0;
     }
+    g.children.forEach(cacheStrip);
     return { coast: coast, nr: nr, name: d.n, group: g, lights:lightPoints, lightTints:lightPlan.tints, canopy:lightPlan.canopy, k: k, P: k.P, N: N, len: k.len, dl: k.dl, HW: HW, WALL: WALL, w: w, env: sky.env, sky: sky.mesh, cuts: cuts, splits: splits, ramps: ramps, catchers: catchers, narrows: narrows, props: props, weather: d.weather || "none", bounds: bounds, rampH: rampH, isCovered: isCovered, surface: surface, hideProp: hideProp, showProp: showProp,
       filterView:filterView, visibleAt:visibleAt,
       tick: function (t, cam) {
@@ -11849,10 +12020,10 @@ Promise.all([
   var boostHold=0,boostRush=0,punch=0, punchLock=0, PO = ND_POST(R), glow = 0, pulse = 0, burn = 0, dark = 0; ND_TRACK.wet = PO.wet; PO.level(2);
   var cam = new T.PerspectiveCamera(62, 1, .4, 1700), S = null, K = null, sunL, me, riv = [], bodies = {}, V3 = T.Vector3;
   /* Bildqualität: Wahl nur am PC und nur für die Lehrkraft, gemerkt pro Gerät. iPads, Handys und die Academy bleiben bei „Auto“. */
-  var QUAL=["Auto","Scharf","TV / 4K"],qualOk=!!(window.ARC&&ARC.lk)&&!window.ndIsIPad&&!(navigator.maxTouchPoints>0&&matchMedia("(pointer:coarse)").matches),qualTip=null,qualTold=false;
+  var QUAL=["Auto","Scharf","TV / 4K","TV / 4K Adaptiv"],qualOk=!!(window.ARC&&ARC.lk)&&!window.ndIsIPad&&!(navigator.maxTouchPoints>0&&matchMedia("(pointer:coarse)").matches),qualTip=null,qualTold=false;
   if(qualOk)try{PO.quality(+localStorage.getItem("nd-quality")||0);}catch(e){}
   function nextQuality(){
-    var n=(PO.quality()+1)%3;PO.quality(n);qualTold=false;if(qualTip)qualTip.hidden=true;size();
+    var n=(PO.quality()+1)%QUAL.length;PO.quality(n);qualTold=false;if(qualTip)qualTip.hidden=true;size();
     try{localStorage.setItem("nd-quality",String(n));}catch(e){}
   }
   function qualityHint(fps){
@@ -12370,20 +12541,64 @@ Promise.all([
 
   /* Leuchtspuren der Rücklichter: je Auto zwei Bänder */
   var TN = 22; function mkTrails() { var n = 16 * TN, g = new T.BufferGeometry(), idx = []; g.setAttribute("position", new T.BufferAttribute(new Float32Array(n * 6), 3).setUsage(T.DynamicDrawUsage)); g.setAttribute("color", new T.BufferAttribute(new Float32Array(n * 6), 3).setUsage(T.DynamicDrawUsage)); for (var r = 0; r < 16; r++) for (var i = 0; i + 1 < TN; i++) { var a = (r * TN + i) * 2; idx.push(a, a + 1, a + 2, a + 1, a + 3, a + 2); } g.setIndex(idx); var m = new T.Mesh(g, new T.MeshBasicMaterial({ vertexColors: true, blending: T.AdditiveBlending, transparent: true, depthWrite: false, side: T.DoubleSide, fog: false })); m.frustumCulled = false; m.renderOrder = 4; return { m: m, h: [] }; }
-  function trail(h) { var playerCos=Math.cos(camH),playerSin=Math.sin(camH), P = trails.m.geometry.attributes.position, C = trails.m.geometry.attributes.color, pa = P.array, ca = C.array; all.forEach(function (c, k) { [-1, 1].forEach(function (sd, q) { var r = k * 2 + q, H = trails.h[r] || (trails.h[r] = []), A = c.phi + c.beta, z = (c.b.tailZ||c.b.back) - .06, ox = sd * (c.b.tailX||c.b.w * .38), x = c.x + Math.sin(A) * z - Math.cos(A) * ox, y = c.y + c.b.lampY, zz = c.z + Math.cos(A) * z + Math.sin(A) * ox, l = H[0]; if (!l || Math.hypot(l[0] - x, l[2] - zz) > 60) { H.length = 0; H.push([x, y, zz]); } else if (Math.hypot(l[0] - x, l[2] - zz) > (c.me && glow > .3 ? 1.5 : 1)) { H.unshift([x, y, zz]); if (H.length > TN - 1) H.pop(); }
-      var a = c.me ? clamp((calm?0:punch*.74)+glow * 1.1 + (drift ? .55 : 0) + ((on.down || padState.brake) && c.v > 10 ? .4 : 0), 0, 1.3) : clamp(c.v / 60, 0, 1) * (c.push>0?1.18:.7), w = c.me ? .022 + glow * .02 : .05; c.ta = damp(c.ta || 0, a, 6, h || .016); a = c.ta; var cr = 1.95 * a, cg = c.me ? (.18 + glow * .25) * a : .16 * a, cb = .14 * a; for (var i = 0; i < TN; i++) { var e = i ? H[Math.min(i - 1, H.length - 1)] : [x, y, zz], n = H[Math.min(i, H.length - 1)] || e, dx = n[0] - e[0], dz = n[2] - e[2], u = i / (TN - 1), f = Math.pow(1 - u, 1.6), o = ((r * TN + i) * 6), vx = e[0] - cam.position.x, vz = e[2] - cam.position.z, L = Math.hypot(vx, vz) || 1, W = w * (1 + u * .5); f *= clamp((Math.hypot(L, e[1] - cam.position.y) - 1.8) / 4, 0, 1); pa[o] = e[0] - vz / L * W; pa[o + 1] = e[1] - W * .5; pa[o + 2] = e[2] + vx / L * W; pa[o + 3] = e[0] + vz / L * W; pa[o + 4] = e[1] + W * .5; pa[o + 5] = e[2] - vx / L * W; // Andere Leuchtspuren direkt am Spieler ausblenden, damit sie ihn beim Überholen nicht verdecken.
-      if(!c.me&&view<2&&phase==="race"){
-        var rx=e[0]-me.x,rz=e[2]-me.z;
-        var across=Math.abs(rx*playerCos-rz*playerSin),along=rx*playerSin+rz*playerCos;
-        f*=clamp(Math.max((across-1.32)*1.42,(along-2.55)*.62),0,1);
+  // Gleiche Leuchtspur, aber fester Punktepuffer statt neuer Arrays für jede
+  // Lampe und jedes Bild. Den Helligkeitsverlauf nur einmal berechnen.
+  var trailFade=new Float64Array(TN);
+  for(var ti=0;ti<TN;ti++)trailFade[ti]=Math.pow(1-ti/(TN-1),1.6);
+  function trail(h) {
+    var playerCos=Math.cos(camH),playerSin=Math.sin(camH),eye=cam.position;
+    var attr=trails.m.geometry.attributes,pa=attr.position.array,ca=attr.color.array;
+    for(var k=0;k<all.length;k++){
+      var c=all[k],angle=c.phi+c.beta,sn=Math.sin(angle),cs=Math.cos(angle);
+      var z=(c.b.tailZ||c.b.back)-.06,y=c.y+c.b.lampY;
+      var target=c.me?clamp((calm?0:punch*.74)+glow*1.1+(drift?.55:0)+((on.down||padState.brake)&&c.v>10?.4:0),0,1.3)
+                     :clamp(c.v/60,0,1)*(c.push>0?1.18:.7);
+      var w=c.me?.022+glow*.02:.05;
+      for(var q=0;q<2;q++){
+        var r=k*2+q,H=trails.h[r]||(trails.h[r]=[]),ox=(q?1:-1)*(c.b.tailX||c.b.w*.38);
+        var x=c.x+sn*z-cs*ox,zz=c.z+cs*z+sn*ox,last=H[0];
+        var distance=last?Math.hypot(last[0]-x,last[2]-zz):Infinity;
+        if(distance>(c.me&&glow>.3?1.5:1)){
+          var point=H.length===TN-1?H.pop():[0,0,0];
+          if(distance>60)H.length=0;
+          point[0]=x;point[1]=y;point[2]=zz;H.unshift(point);
+        }
+        // Die bisherige Dämpfung erfolgt je Rücklicht.
+        var a=c.ta=damp(c.ta||0,target,6,h||.016);
+        var cr=1.95*a,cg=c.me?(.18+glow*.25)*a:.16*a,cb=.14*a;
+        for(var i=0;i<TN;i++){
+          var e=i?H[Math.min(i-1,H.length-1)]:null;
+          var ex=e?e[0]:x,ey=e?e[1]:y,ez=e?e[2]:zz;
+          var o=(r*TN+i)*6,vx=ex-eye.x,vz=ez-eye.z,L=Math.sqrt(vx*vx+vz*vz)||1;
+          var W=w*(1+i/(TN-1)*.5),f=trailFade[i];
+          if(L<5.8)f*=clamp((Math.hypot(L,ey-eye.y)-1.8)/4,0,1);
+          var wx=vz/L*W,wz=vx/L*W;
+          pa[o]=ex-wx;pa[o+1]=ey-W*.5;pa[o+2]=ez+wz;
+          pa[o+3]=ex+wx;pa[o+4]=ey+W*.5;pa[o+5]=ez-wz;
+          if(c.crash||i>=H.length)f=0;
+          else if(!c.me&&view<2&&phase==="race"){
+            var rx=ex-me.x,rz=ez-me.z;
+            var across=Math.abs(rx*playerCos-rz*playerSin),along=rx*playerSin+rz*playerCos;
+            f*=clamp(Math.max((across-1.32)*1.42,(along-2.55)*.62),0,1);
+          }
+          ca[o]=ca[o+3]=cr*f;ca[o+1]=ca[o+4]=cg*f;ca[o+2]=ca[o+5]=cb*f;
+        }
       }
-      if (c.crash||i >= H.length) f = 0; for (var j = 0; j < 2; j++) { ca[o + j * 3] = cr * f; ca[o + j * 3 + 1] = cg * f; ca[o + j * 3 + 2] = cb * f; } } }); }); P.needsUpdate = C.needsUpdate = true; }
+    }
+    attr.position.needsUpdate=attr.color.needsUpdate=true;
+  }
 
   /* Dezente, realistische Auspuffflammen ohne blauen Ring */
-  function mkFire() { var g = new T.Group(), ms = [], u = { t: { value: 0 }, k: { value: 0 } }, geo = new T.ConeGeometry(1, 1, 10, 10, true); geo.translate(0, .5, 0); geo.rotateX(-PI / 2);
-    [-.52, .52].forEach(function (x, i) { [[.13, .72, 0], [.07, .48, 1]].forEach(function (q) { var m = new T.Mesh(geo, new T.ShaderMaterial({ uniforms: { t: u.t, k: u.k, c: { value: q[2] }, o: { value: i * 3.1 } }, transparent: true, depthWrite: false, blending: T.AdditiveBlending, side: T.DoubleSide, vertexShader: "uniform float t,k,o;varying float z;void main(){vec3 p=position;z=-p.z;float w=sin(z*16.-t*65.+o)*.1+sin(z*7.-t*40.+o)*.12;p.xy*=1.+w*z*1.4;p.z*=.75+.25*k+.12*sin(t*82.+o);gl_Position=projectionMatrix*modelViewMatrix*vec4(p,1.);}", fragmentShader: "uniform float t,k,c;varying float z;void main(){float f=pow(1.-clamp(z,0.,1.),1.4);vec3 a=mix(vec3(1.8,.62,.15),vec3(1.2,.85,.45),(1.-smoothstep(.4,1.,z)));a=mix(a,vec3(2.4,2.5,2.9),c*(1.-z));gl_FragColor=vec4(a*f*k,1.);}" })); m.scale.set(q[0], q[0], q[1]); m.userData = { x: x, l: q[1], r: q[0] }; m.frustumCulled = false; m.renderOrder = 5; g.add(m); ms.push(m); }); });
+  function mkFire() { var g = new T.Group(), ms = [], u = { t: { value: 0 }, k: { value: 0 }, jet: { value: 0 } }, geo = new T.ConeGeometry(1, 1, 10, 10, true); geo.translate(0, .5, 0); geo.rotateX(-PI / 2);
+    [-.52, .52].forEach(function (x, i) { [[.13, .72, 0], [.07, .48, 1]].forEach(function (q) { var m = new T.Mesh(geo, new T.ShaderMaterial({ uniforms: { t: u.t, k: u.k, jet:u.jet, c: { value: q[2] }, o: { value: i * 3.1 } }, transparent: true, depthWrite: false, blending: T.AdditiveBlending, side: T.DoubleSide, vertexShader: "uniform float t,k,o;varying float z;void main(){vec3 p=position;z=-p.z;float w=sin(z*16.-t*65.+o)*.1+sin(z*7.-t*40.+o)*.12;p.xy*=1.+w*z*1.4;p.z*=.75+.25*k+.12*sin(t*82.+o);gl_Position=projectionMatrix*modelViewMatrix*vec4(p,1.);}", fragmentShader: "uniform float t,k,c,jet;varying float z;void main(){float f=pow(1.-clamp(z,0.,1.),1.4);vec3 a=mix(vec3(1.8,.62,.15),vec3(1.2,.85,.45),(1.-smoothstep(.4,1.,z)));a=mix(a,vec3(2.4,2.5,2.9),c*(1.-z));a=mix(a,mix(vec3(.08,.38,1.45)+c*vec3(.48,.75,.9),vec3(2.6,.59,.07),smoothstep(.15,.64,z)),jet);gl_FragColor=vec4(a*f*k,1.);}" })); m.scale.set(q[0], q[0], q[1]); m.userData = { x: x, l: q[1], r: q[0] }; m.frustumCulled = false; m.renderOrder = 5; g.add(m); ms.push(m); }); });
     var hl = new T.Mesh(new T.PlaneGeometry(1, 1).rotateX(-PI / 2), new T.MeshBasicMaterial({ map: ND_AUTOS.soft(), color: 0xff8c38, transparent: true, blending: T.AdditiveBlending, depthWrite: false })); hl.renderOrder = 2; g.add(hl); return { g: g, ms: ms, u: u, hl: hl }; }
-  function burnFx(h) { var c = me, flare=calm?0:punch*punch, k = Math.max(glow,flare); fire.u.t.value = t; fire.u.k.value = Math.min(1.05, k * 1.15)+flare*.48; fire.g.visible = phase !== "pick" && view < 2; fire.g.position.copy(c.b.g.position); fire.g.quaternion.copy(c.b.g.quaternion); fire.ms.forEach(function (m) { m.visible = k > .04&&(!c.b.single||m.userData.x>0); m.position.set(c.b.pipeX?Math.sign(m.userData.x)*c.b.pipeX:m.userData.x, c.b.exY, c.b.back - .055); m.scale.set(m.userData.r * (1 + pulse * .35 + flare*.62), m.userData.r * (1 + pulse * .35 + flare*.62), m.userData.l * (1.25 * k + pulse * .7 + flare*1.65)); }); fire.hl.visible = k > .04; fire.hl.position.set(0, .07, c.b.back - 1.1); fire.hl.scale.set(3.8+flare*1.6, 1, 5.2+flare*2.7);
+  function burnFx(h) { var c = me, flare=calm?0:punch*punch, k = Math.max(glow,flare); fire.u.t.value = t; fire.u.k.value = Math.min(1.05, k * 1.15)+flare*.48; fire.g.visible = phase !== "pick" && view < 2; fire.g.position.copy(c.b.g.position); fire.g.quaternion.copy(c.b.g.quaternion); var jet=!!c.b.v8;fire.u.jet.value=jet?1:0;
+    fire.ms.forEach(function (m) { m.visible = k > .04&&(!c.b.single||m.userData.x>0); m.position.set(jet?0:c.b.pipeX?Math.sign(m.userData.x)*c.b.pipeX:m.userData.x, c.b.exY, c.b.back - (jet?.005:.055)); m.scale.set(m.userData.r * (1 + pulse * .35 + flare*.62), m.userData.r * (1 + pulse * .35 + flare*.62), m.userData.l * (jet?1.86:1) * (1.25 * k + pulse * .7 + flare*1.65));
+      if(jet){
+        m.position.applyQuaternion(c.b.body.quaternion).add(c.b.body.position);
+        m.quaternion.copy(c.b.body.quaternion);
+      }else m.quaternion.identity();
+    }); fire.hl.visible = k > .04; fire.hl.position.set(0, .07, c.b.back - 1.1); fire.hl.scale.set(3.8+flare*1.6, 1, 5.2+flare*2.7);
     fire.hl.material.opacity = k * (.24 + .06 * Math.sin(t * 50)) + flare*.48; }
   function ignite(small) { glow = Math.max(glow, .35); pulse = small ? .25 : .55; shake = Math.max(shake, small ? .08 : .2); boom(small); var A = me.phi + me.beta; for (var i = 0; i < 8; i++) puff(sparks, me.x + Math.sin(A) * me.b.back, me.y + .36, me.z + Math.cos(A) * me.b.back, Math.sin(me.phi) * me.v * .65 + (Math.random() - .5) * 6, .8 + Math.random() * 2.4, Math.cos(me.phi) * me.v * .65 + (Math.random() - .5) * 6, .22, .05, .24 + Math.random() * .2, CO); }
   var CB = new T.Color(.85, .92, 1), CO = new T.Color(2.6, 1.25, .42), sprayCol = new T.Color(.74, .82, .9);
@@ -12401,7 +12616,11 @@ Promise.all([
       seen.add(o); o.dispose();
     }
     function material(m) {
-      if (!m || keep.has(m)) return;
+      if (!m || keep.has(m) || seen.has(m)) return;
+      // Streckeneigene Fassadenreliefs sind nur als Shader-Uniforms hinterlegt.
+      var u = m.userData && m.userData.U;
+      if (u && u.fA) release(u.fA.value);
+      if (u && u.fB) release(u.fB.value);
       Object.keys(m).forEach(function (k) { if (m[k] && m[k].isTexture) release(m[k]); });
       release(m);
     }
@@ -12426,6 +12645,7 @@ Promise.all([
   function unload(){
     var keep=keptResources(),seen=new Set();
     function clean(root) { freeTree(root, keep, seen); }
+    PO.releaseScene();
     S.remove(K.group); K.free(clean); clean(S);
     if (sunL.shadow.map) sunL.shadow.dispose();
     if (R.renderLists) R.renderLists.dispose();
@@ -12600,7 +12820,7 @@ Promise.all([
   ];
   var wheelSets={
     r32:[11,1,6,9,0,3,7],m46:[6,9,1,11,0,5,10],sti:[2,6,11,9,0,1,4],p206:[0,5,2,6,4,11,8],
-    raijin:[9,0,1,6,2,11],tora:[1,5,0,9,10],rotor:[5,9,11,0,1],quak:[8,4,0,3,7],apex:[10,3,8,9,4],
+    raijin:[9,0,1,6,2,11],tora:[1,5,0,9,10],rotor:[5,9,11,0,1],quak:[8,4,0,3,7],apex:[10,3,8,9,4],vesper:[8,5,0,1,7,10],
   };
   function options(g,i){
     if(i===0)return wheelSets[g.key];
@@ -12731,7 +12951,7 @@ Promise.all([
     if(old)freeTree(old.g,keptResources());
     return b;
   }
-  var voices={r32:.907,m46:1.04,sti:.855,p206:1.178,raijin:.94,tora:.88,rotor:1.21,quak:1.29,apex:1.135};
+  var voices={r32:.907,m46:1.04,sti:.855,p206:1.178,raijin:.94,tora:.88,rotor:1.21,quak:1.29,apex:1.135,vesper:.765};
   var inspectCar=false,orbitPitch=.145,lastDragY=0;
   function toggleDetails(){
     menuUI.button("details");menuUI.blend();
@@ -12751,7 +12971,7 @@ Promise.all([
     studio=active;activeRating=-1;explainUntil=0;hits.length=0;restore(); drop(); PO.invalidate();previewRPM=950;
     if(active){
       swapPreviewCar();
-      angle=me.b.form==="apex"?.76:.803;put(me,0,0);resetTraffic();stepTraffic(0);me.q=pos(0,0);me.sp=0;me.st=0;clearSkid();
+      angle=me.b.form==="vesper"?-.81:me.b.form==="apex"?.76:.803;put(me,0,0);resetTraffic();stepTraffic(0);me.q=pos(0,0);me.sp=0;me.st=0;clearSkid();
     }else {if(en)en.preview.gain.setTargetAtTime(0,ac.currentTime,.015);attract();}
   }
   var room;
@@ -15089,6 +15309,11 @@ Promise.all([
       var hovY = c.b.wheels[0].userData.hover ? .08 + Math.sin(t * 3 + i) * .03 : 0;
       body.position.set(0, c.heave + hovY, 0);
       body.rotation.set(c.pit+(c.me?nod*.42:0), 0, c.roll);
+      if(c.b.v8){
+        var rpm=studio?previewRPM:eng, beat=t*46+.68*Math.sin(t*12);
+        c.b.v8.position.y=calm?0:(.0016+.0013*rpm/8000)*Math.sin(beat);
+        c.b.v8.rotation.z=calm?0:.0035*Math.sin(beat*.74);
+      }
       /* Räder drehen sich, lenken ein und hängen beim Sprung leicht nach unten aus */
       var droop = inAir ? -Math.min(.125, air * .34) : 0;
       c.bz += c.v * h / c.b.r; c.b.wheels.forEach(function (w, j) { if (w.userData.hover) { w.position.y = (w.userData.y0 || .26) + hovY; return; } w.position.y = (w.userData.y0 || c.b.r) + droop+(c.me?tireY[j]:0); w.userData.w.rotation.x = c.bz % (PI * 2); if (j < 2) w.rotation.y = damp(w.rotation.y, c.me && drift ? -c.beta*.61-c.st*.16 : -c.st*(.35-.20*clamp(c.v/58,0,1)), 12, h); });
@@ -15179,7 +15404,8 @@ Promise.all([
       var fast=clamp((me.v-25)/57,0,1),ground=air<.05?clamp(me.v/20,0,1):0;
       var rough=kerb?.34:me.surf==="gravel"?.24:me.surf==="cobble"?.18:me.surf==="metal"?.1:0;
       var tire=ground*(rough+(drift?.18+.12*Math.abs(me.st||0):0)+fast*fast*.10);
-      var low=clamp(impact*.95+settle*.9+shiftKick*.26+punch*.64+glow*.21+boostRush*.19+tire*.25,0,1);
+      var throb=me.b.form==="vesper"?ground*(.038+.055*thr)*(.69+.31*Math.sin(t*23)):0;
+      var low=clamp(throb+impact*.95+settle*.9+shiftKick*.26+punch*.64+glow*.21+boostRush*.19+tire*.25,0,1);
       var high=clamp(tire*(.8+.2*Math.sin(t*35))+flyby*.33+shake*.45+glow*.16+impact*.42,0,1);
       if(rdPrefs.mode&&td.thump>0){
         const age=.36-td.thump;
@@ -15296,9 +15522,10 @@ Promise.all([
     if (!wx.m.visible) return;
     var c = cam.position;
     if (wx.kind === "rain") {
+      wx.m.count=Math.round(wx.n*PO.drops);
       var d = wx.d, yaw = Math.atan2(camL.x - c.x, camL.z - c.z);
       _de.set(-.10-wind*.06,yaw,.035+wind*.12); _dq.setFromEuler(_de);
-      for (var i = 0; i < wx.n; i++) {
+      for (var i = 0; i < wx.m.count; i++) {
         var x = c.x - 24 + (((d[i * 3] + h*(.75+wind*3.1) - c.x + 24) % 48) + 48) % 48;
         var y = c.y - 6 + (((d[i * 3 + 1] - 24 * h - c.y + 6) % 22) + 22) % 22;
         var z = c.z - 24 + (((d[i * 3 + 2] - c.z + 24) % 48) + 48) % 48;
@@ -15579,6 +15806,33 @@ Promise.all([
 
   function layer(q, g, rate, n) { if (g > .001 || q[2]) { q[0].setTargetAtTime(g, n, .025); q[1].setTargetAtTime(clamp(rate, .5, 2), n, .02); q[2] = g > .001 ? 1 : 0; } }
   var snd = true;
+  // Crossplane-V8: acht Zündungen je zwei Umdrehungen. Laufzeit und Pegel
+  // beider Krümmer unterscheiden sich leicht. Ein Oszillator, erst bei Bedarf.
+  function exhaustV8(active,rpm,load,n){
+    var unit=en.vesper;
+    if(!active){
+      if(unit){
+        unit.gain.gain.setTargetAtTime(0,n,.012);
+        unit.source.stop(n+.065);en.vesper=null;
+      }
+      return;
+    }
+    if(!unit){
+      var src=ac.createOscillator(),amp=ac.createGain(),re=new Float32Array(33),im=new Float32Array(33);
+      var left=[1,0,0,1,0,1,1,0];
+      for(var h=2;h<re.length;h++)for(var j=0;j<8;j++){
+        var theta=h*2*PI*(j/8+(left[j]?.018:0));
+        var level=(left[j]?1:.54)/(1+h*h/72);
+        re[h]+=level*Math.cos(theta);im[h]+=level*Math.sin(theta);
+      }
+      src.setPeriodicWave(ac.createPeriodicWave(re,im));src.frequency.value=rpm/120;
+      amp.gain.value=0;src.connect(amp);amp.connect(en.lp);src.start(n);
+      src.onended=function(){src.disconnect();amp.disconnect();};
+      unit=en.vesper={source:src,gain:amp};
+    }
+    unit.source.frequency.setTargetAtTime(rpm/120,n,.018);
+    unit.gain.gain.setTargetAtTime(.17+.17*load,n,.028);
+  }
   function engine(h) {
     if (bovCd > 0) bovCd -= h; if (burbleCd > 0) burbleCd -= h;
     var live = I && I.mode === "play" && phase !== "pick", v = me.v, rolling = phase === "race" && cnt <= .4, gs = phase === "race" ? (cnt > .4 ? (padState.gas || (touch && !padActive ? on.turbo || on.drift : on.up)) : (touch && !padActive ? !on.down : on.up || padState.gas) || boost > 0) : v < 34;
@@ -15596,7 +15850,9 @@ Promise.all([
     }
     var R = (studio?previewRPM:eng)*pitch * (1 + Math.sin(t * 7.3) * .003 + (eng < 1500 ? Math.sin(t * 11) * .02 : 0)), i, k = 0, L = LAY.length; while (k < L - 2 && R > LAY[k + 1]) k++;
     var u = clamp((R - LAY[k]) / (LAY[k + 1] - LAY[k]), 0, 1), a = Math.cos(u * PI / 2), b = Math.sin(u * PI / 2), gOn = Math.sin((studio?pedal:thr)*PI/2), gOff = Math.cos((studio?pedal:thr)*PI/2);
-    for (i = 0; i < L; i++) { var w = i === k ? a : i === k + 1 ? b : 0; layer(en.hi[i], w * gOn, R / LAY[i], n); layer(en.lo[i], w * gOff * .62, R / LAY[i], n); }
+    var vesper=me.b.form==="vesper";
+    if(vesper||en.vesper)exhaustV8(vesper,(studio?previewRPM:eng)*(1-.32*slow),gOn,n);
+    for (i = 0; i < L; i++) { var w = (i === k ? a : i === k + 1 ? b : 0)*(vesper?.78:1); layer(en.hi[i], w * gOn, R / LAY[i], n); layer(en.lo[i], w * gOff * .62, R / LAY[i], n); }
     if(studio){
       en.lp.frequency.setTargetAtTime(900+previewRPM*.69,n,.035);
       en.eg.gain.setTargetAtTime(.32+.15*pedal,n,.04);
@@ -15800,10 +16056,46 @@ Promise.all([
     fit(c,sp.name,x,y+17,15,156,colour);
     txt(c,"BEIDE SEITEN   "+metres,x,y+36,14,"#ffffff");
   }
-  function minimap(c, x, y, z) { var cz=function(u,v){return ch?ch.z(u,v):v;},ch=TR[K.nr].chart,fl=ch?ch.flip:1; /* chart: eigene Kartendarstellung einer Strecke */ if (!mapPts) { var a = 1e9, b = -1e9, e = 1e9, f = -1e9; K.P.forEach(function (q) { a = Math.min(a, q.p.x); b = Math.max(b, q.p.x); var qz=cz(q.p.x,q.p.z);e = Math.min(e, qz); f = Math.max(f, qz); }); mapPts = { x: (a + b) / 2, z: (e + f) / 2, s: 1 / Math.max(b - a, f - e) }; } var M = mapPts, X = function (v) { return x - fl * (v - M.x) * M.s * z; }, Y = function (v, u) { return y - fl * (cz(u, v) - M.z) * M.s * z; }; c.lineJoin = "round"; [[9, "rgba(8,10,20,.6)"], [3.5, "#dfe8f0"]].forEach(function (q) { c.beginPath(); for (var i = 0; i < K.N; i += 5) { var p = K.P[i].p; i ? c.lineTo(X(p.x), Y(p.z,p.x)) : c.moveTo(X(p.x), Y(p.z,p.x)); } c.closePath(); c.lineWidth = q[0]; c.strokeStyle = q[1]; c.stroke(); });
-    /* Geteilte Straßen (Splits) und Abkürzungen auf der Minikarte */
-    if (K.splits) K.splits.forEach(function (sp) { [-1, 1].forEach(function (sd) { c.beginPath(); for (var ii = sp.i0; ii <= sp.i1; ii += 2) { var qp = K.P[((ii % K.N) + K.N) % K.N], off = sd * (qp.isl > .1 ? qp.isl + 4.8 : 0), px = qp.p.x + qp.r.x * off, pz = qp.p.z + qp.r.z * off; ii === sp.i0 ? c.moveTo(X(px), Y(pz,px)) : c.lineTo(X(px), Y(pz,px)); } c.lineWidth = 3; c.strokeStyle = "#88e0ff"; c.stroke(); }); });
-    if (K.cuts) K.cuts.forEach(function (sc) { c.beginPath(); for (var j = 0; j <= sc.N; j += 2) { var p = sc.P[j].p; j ? c.lineTo(X(p.x), Y(p.z,p.x)) : c.moveTo(X(p.x), Y(p.z,p.x)); } c.lineWidth=me.sc===sc?2.8:1.65;c.strokeStyle=me.sc===sc?"#94e9bb":"#7bb399b0"; c.stroke(); });
+  function minimap(c, x, y, z) { var cz=function(u,v){return ch?ch.z(u,v):v;},ch=TR[K.nr].chart,fl=ch?ch.flip:1; /* chart: eigene Kartendarstellung einer Strecke */ if (!mapPts) { var a = 1e9, b = -1e9, e = 1e9, f = -1e9; K.P.forEach(function (q) { a = Math.min(a, q.p.x); b = Math.max(b, q.p.x); var qz=cz(q.p.x,q.p.z);e = Math.min(e, qz); f = Math.max(f, qz); }); mapPts = { x: (a + b) / 2, z: (e + f) / 2, s: 1 / Math.max(b - a, f - e) }; } var M = mapPts, X = function (v) { return x - fl * (v - M.x) * M.s * z; }, Y = function (v, u) { return y - fl * (cz(u, v) - M.z) * M.s * z; };
+    // Nur Streckenwechsel oder ein anderes Layout ändern die Linienführung.
+    // Fahrzeuge und die Farbe der gerade befahrenen Abkürzung bleiben dynamisch.
+    if(!M.route||M.left!==x||M.top!==y||M.width!==z){
+      M.left=x;M.top=y;M.width=z;
+      M.route=new Path2D();M.splits=[];M.cuts=[];
+      for(var i=0;i<K.N;i+=5){
+        var p=K.P[i].p;
+        if(i)M.route.lineTo(X(p.x),Y(p.z,p.x));else M.route.moveTo(X(p.x),Y(p.z,p.x));
+      }
+      M.route.closePath();
+      if(K.splits)K.splits.forEach(function(sp){
+        for(var sd=-1;sd<=1;sd+=2){
+          var path=new Path2D();
+          for(var ii=sp.i0;ii<=sp.i1;ii+=2){
+            var qp=K.P[((ii%K.N)+K.N)%K.N],off=sd*(qp.isl>.1?qp.isl+4.8:0);
+            var px=qp.p.x+qp.r.x*off,pz=qp.p.z+qp.r.z*off;
+            if(ii===sp.i0)path.moveTo(X(px),Y(pz,px));else path.lineTo(X(px),Y(pz,px));
+          }
+          M.splits.push(path);
+        }
+      });
+      if(K.cuts)K.cuts.forEach(function(sc){
+        var path=new Path2D();
+        for(var j=0;j<=sc.N;j+=2){
+          var p=sc.P[j].p;
+          if(j)path.lineTo(X(p.x),Y(p.z,p.x));else path.moveTo(X(p.x),Y(p.z,p.x));
+        }
+        M.cuts.push(path);
+      });
+    }
+    c.lineJoin="round";
+    c.lineWidth=9;c.strokeStyle="rgba(8,10,20,.6)";c.stroke(M.route);
+    c.lineWidth=3.5;c.strokeStyle="#dfe8f0";c.stroke(M.route);
+    c.lineWidth=3;c.strokeStyle="#88e0ff";
+    for(var i=0;i<M.splits.length;i++)c.stroke(M.splits[i]);
+    for(var i=0;i<M.cuts.length;i++){
+      var active=me.sc===K.cuts[i];
+      c.lineWidth=active?2.8:1.65;c.strokeStyle=active?"#94e9bb":"#7bb399b0";c.stroke(M.cuts[i]);
+    }
     if(K.k.spiral){
       // Die obere Fahrbahn vor den Fahrzeugmarkern über die Anfahrt zeichnen.
       var top=K.k.spiral.upper==null?K.k.spiral.end+11:K.k.spiral.upper;
@@ -15941,6 +16233,37 @@ Promise.all([
   var postValues={},ventPoint=new T.Vector3();
   /* Schlagschatten: Sonne bei Tag, sonst die nächste Laterne. Bei knapper Leistung bleibt die einfache Schattenform. */
   var caster=null,castDir=new V3(),castT=0;
+  // Nur weit entfernte Gegner. Zwei Schaltschwellen vermeiden Flackern
+  // an der Grenze. Die Originalräder und alle Karosserien bleiben verfügbar.
+  var rivalParts=new WeakMap();
+  function rivalDetail(){
+    var focal=PO.h*.5*cam.projectionMatrix.elements[5];
+    for(var i=0;i<riv.length;i++){
+      var car=riv[i],b=car.b;
+      if(!b.g.visible)continue;
+      var detail=rivalParts.get(b);
+      if(!detail){
+        var wheels=[];
+        for(var j=0;j<b.wheels.length;j++){
+          var mount=b.wheels[j],hub=mount.userData.w,mesh=hub&&hub.children[0];
+          if(!mount.userData.hover&&mesh&&mesh.isMesh&&mesh.geometry===ND_AUTOS.wheel(b.r,false,-1))
+            wheels.push({mesh:mesh,original:mesh.geometry});
+        }
+        detail={wheels:wheels,low:false,plate:b.body.getObjectByName("Plaketten")};
+        rivalParts.set(b,detail);
+      }
+      var d2=cam.position.distanceToSquared(b.g.position);
+      var threshold=PO.stage>=2?17:12, distance=focal*b.r*2/(detail.low?threshold*1.25:threshold);
+      var low=PO.adaptive&&!car.crash&&d2>Math.max(detail.low?1296:2025,distance*distance);
+      if(detail.low===low)continue;
+      detail.low=low;
+      for(var j=0;j<detail.wheels.length;j++){
+        var wh=detail.wheels[j];
+        wh.mesh.geometry=low?ND_AUTOS.wheel(b.r,false,-2):wh.original;
+      }
+      if(detail.plate)detail.plate.visible=!low;
+    }
+  }
   function castCars(){
     if(!caster)caster=new ND_WUCHT.Caster(R,PO.reflection);
     if(!me||PO.eco===2||PO.lv===0){caster.off();return;}
@@ -15955,6 +16278,7 @@ Promise.all([
     caster.draw(cars,more,me.x,me.y,me.z,castDir,day,Math.min(.1,Math.max(0,t-castT)));castT=t;
   }
   function paint3(o) {
+    if(D.hidden){PO.invalidate();return;}
     var k=me ? me.v/VMAX : 0, play=phase==="race" && !calm;
     PO.surface(me,coat,S.fog.color,on.down || padState.brake>.1 || drift);
     postValues.boost=play ? glow*(burn?1.12:1)+boostRush*.80 : 0;
@@ -15978,7 +16302,7 @@ Promise.all([
       S.add(model);return;
     }
     if(still.active())return still.paint();
-    K.filterView(cam,PO.reach);drawTraffic();castCars();
+    K.filterView(cam,PO.reach);drawTraffic();rivalDetail();castCars();
     PO.render(S,cam,o||postValues);
   }
   // Eine gemeinsame Auswahl für Touch, Tastatur und Gamepad.
@@ -16300,7 +16624,8 @@ Promise.all([
     if(!report || report.hidden) return;
     var m=R.info.memory;
     report.textContent=perf.fps+" FPS   "+perf.ms+" ms   max "+perf.peak+" ms\n"+
-      PO.w+" × "+PO.h+"   Reflexion "+(PO.rays?"an":"aus")+(window.ndIsIPad?"   Stufe "+PO.level5:"")+"\n"+
+      PO.w+" × "+PO.h+"   Reflexion "+(PO.reflection.uRays.value===2?"reduziert":PO.rays?"an":"aus")+
+      (PO.adaptive?"   Stufe "+(PO.stage+1)+(window.ndIsIPad?"/6":"/7"):"   fest")+"\n"+
       (PO.calls||0)+" Aufrufe   "+Math.round((PO.tri||0)/1000)+"k Dreiecke\n"+
       m.geometries+" Geometrien   "+m.textures+" Texturen";
   }
@@ -16311,10 +16636,10 @@ Promise.all([
       elapsed=frames=peak=spikes=0; return;
     }
     frames++; elapsed+=d; peak=Math.max(peak,d); if(d>33.5) spikes++;
-    if(elapsed>=600) {
+    if(elapsed>=600&&frames>=2) {
       perf.fps=Math.round(1000*frames/elapsed); perf.ms=Math.round(elapsed*10/frames)/10;
       perf.peak=Math.round(peak); perf.slowFrames=spikes;
-      if(phase==="race"&&cnt<=0&&!res&&frames>1&&PO.budget(perf.fps,perf.peak)===true)qualityHint(perf.fps);
+      if(phase==="race"&&cnt<=0&&!res&&PO.budget(perf.fps,perf.peak)===true)qualityHint(perf.fps);
       elapsed=frames=peak=spikes=0; updateStats();
     }
     // Der HUD-Canvas bleibt bei allen Laststufen scharf.
@@ -16617,7 +16942,7 @@ Promise.all([
   function fx(n) { if (I) I.fx(n); }
 
   /* In der Lerngalaxie erklärt shell.js die Steuerung auf einer eigenen Seite, deshalb hier nur ohne Lerngalaxie */
-  var HOW_HTML = (TR.open>9?'Zehn Strecken und neun Autos, zwischen Nachtstadt, Münster, Burg Mondfall und Nullstadt.':TR.open>8?'Neun Strecken und neun Autos, zwischen Nachtstadt, Palmenstrand, Münster und Burg Mondfall.':TR.open>6?'Sieben Strecken und neun Autos, zwischen Nachtstadt, Palmenstrand und Skyline-Bucht.':'Sechs Strecken und neun Autos, zwischen Nachtstadt und Palmenstrand.')+' G öffnet das Tuning.'+(rdOpen?' Unter „Rennoptionen“ stellst du Takedowns, Runden, Richtung, Gegner und Verkehr ein.':'')+' Je voller der Balken, desto besser der Wert. Jede halbe Runde bringt Rennpunkte, mit denen du dein Auto umbaust.' + (SHOP ? ' Neue Autos holst du dir in der Lumina Station.' : '<div class="nd-ctl">' +
+  var HOW_HTML = (TR.open>9?'Zehn Strecken und zehn Autos, zwischen Nachtstadt, Münster, Burg Mondfall und Nullstadt.':TR.open>8?'Neun Strecken und zehn Autos, zwischen Nachtstadt, Palmenstrand, Münster und Burg Mondfall.':TR.open>6?'Sieben Strecken und zehn Autos, zwischen Nachtstadt, Palmenstrand und Skyline-Bucht.':'Sechs Strecken und zehn Autos, zwischen Nachtstadt und Palmenstrand.')+' G öffnet das Tuning.'+(rdOpen?' Unter „Rennoptionen“ stellst du Takedowns, Runden, Richtung, Gegner und Verkehr ein.':'')+' Je voller der Balken, desto besser der Wert. Jede halbe Runde bringt Rennpunkte, mit denen du dein Auto umbaust.' + (SHOP ? ' Neue Autos holst du dir in der Lumina Station.' : '<div class="nd-ctl">' +
     '<div class="nd-col"><b>Tastatur (PC / Laptop)</b><div><span class="nd-k">↑</span><span class="nd-k">W</span> Gas &nbsp; <span class="nd-k">←</span><span class="nd-k">→</span> Lenken &nbsp; <span class="nd-k">↓</span><span class="nd-k">S</span> Bremse</div><div><span class="nd-k">Leertaste</span> Drift &nbsp; <span class="nd-k">X</span> / <span class="nd-k">⇧</span> Boost</div><div><span class="nd-k">Esc</span> Pause &amp; Einstellungen</div></div>' +
     '<div class="nd-col"><b>Tablet &amp; Handy (Touch)</b><div>Gas gibt das Auto <b>automatisch</b></div><div>Mit dem Joystick lenken &nbsp; <span class="nd-k">DRIFT</span> halten</div><div><span class="nd-k">BOOST</span> halten' + '</div></div>' +
     '</div><div class="nd-tip">Gamepad · RT/R2 Gas · LT/L2 Bremse · X/□ Drift · A/× Boost · Y/△ Kamera · Start / Options Pause · dort L1/LB Rumble</div><div class="nd-tip">Am Kurvenausgang <b>Drift lösen</b>, weiterlenken und sofort <b>Boost</b> halten.</div>') +
@@ -16925,7 +17250,9 @@ Promise.all([
     const btn=(k,v,hot=false,disabled=false)=>'<button type="button" id="np-'+k+'" class="'+(hot?'hot':'')+'" '+(disabled?'disabled':'')+'>'+esc(v)+'</button>';
     const choose=(k,text,items,value)=>'<label>'+text+'<select id="np-'+k+'">'+items.map(([v,n])=>'<option value="'+esc(v)+'" '+(v==value?'selected':'')+'>'+esc(n)+'</option>').join('')+'</select></label>';
     const options=(k,text,names,v)=>choose(k,text,names.map((n,i)=>[i,n]),v);
-    const vehicles=()=>choose('car','Fahrzeug',GAR.filter(isUnlocked).map(g=>[g.key,g.name]),car);
+    // Der veröffentlichte V45-Katalog enthält nur die ersten neun Modelle.
+    const netCar=g=>g.key!=="vesper"&&isUnlocked(g);
+    const vehicles=()=>choose('car','Fahrzeug',GAR.filter(netCar).map(g=>[g.key,g.name]),car);
     const desc=o=>courses[o.course]+' · '+o.laps+(o.laps===1?' Runde':' Runden')+' · '+(o.reverse?'Rückwärts':'Vorwärts')+' · '+(o.mode?'Takedowns':'Normal');
     function send(data){if(sock?.readyState===1&&(data.t!=='frame'||sock.bufferedAmount<48000))sock.send(JSON.stringify(data))}
     function note(msg){if(get('status'))get('status').textContent=msg}
@@ -16938,7 +17265,7 @@ Promise.all([
     function ping(){send({t:'ping',sent:performance.now()})}
     function open(){
       if(!page.hidden||sock)return;
-      drop();who='';stage='connecting';car=isUnlocked(GAR[carIdx])?GAR[carIdx].key:GAR.find(isUnlocked).key;
+      drop();who='';stage='connecting';car=netCar(GAR[carIdx])?GAR[carIdx].key:GAR.find(netCar).key;
       shell('Verbindung aufbauen …','');
       if(protocol!==NET_PROTOCOL){stage='error';note('Die Spieldateien passen nicht zusammen. Bitte lade die Seite neu.');return}
       if(!netAddress){stage='error';note('Online ist noch nicht eingerichtet. Die Adresse des Spielservers fehlt.');return}
@@ -16965,6 +17292,7 @@ Promise.all([
     function main(){
       stage='main';
       shell('Online fahren','<div class="cols"><div class="stack"><label>Dein Name im Rennen<input maxlength="18" id="np-name" autocomplete="off" value="'+esc(nick)+'"></label>'+vehicles()+'<small>Nimm lieber einen Spitznamen, alle im Rennen sehen ihn.</small></div><div class="stack">'+btn('new','Rennen erstellen',true)+(listed?btn('find','Offene Rennen finden'):'')+'<label>Raumcode<div class="pair"><input id="np-code" placeholder="6 Zeichen" maxlength="6" autocapitalize="characters" value="'+esc(who||invite)+'">'+btn('join','Beitreten')+'</div></label></div></div>');
+      if(GAR[carIdx].key==='vesper')note('Der Vesper V8 ist im Einzelspieler verfügbar. Wähle hier deinen Wagen für das Online-Rennen.');
       get('name').oninput=e=>nick=e.target.value;get('car').onchange=e=>car=e.target.value;
       get('join').onclick=()=>join(get('code').value.trim().toUpperCase());
       get('code').onkeydown=e=>{if(e.key==='Enter')get('join').click()};
