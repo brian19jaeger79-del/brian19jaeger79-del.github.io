@@ -15697,7 +15697,7 @@ Promise.all([
         const side=chaser.d>me.d?1:-1;
         txt(c,side>0?"!  ›":"‹  !",W/2+side*Math.min(W*.29,245),H*.49,29,"#ff8340");
       }
-      if(!notice||small)return;
+      if(!notice||touchHud())return;
       const color=notice.self?"#ff6551":"#ffb139";
       const cy=Math.max(safeTop+78,H*.19),w=Math.min(336,W-313);
       c.save();c.globalAlpha=clamp(notice.left*4,0,1);
@@ -16587,7 +16587,8 @@ Promise.all([
     }
     c.restore();
   }
-  /* iPad: Boost oben in der Mitte, immer im Blick */
+  /* iPad und alle Handys/Tablets (Android, iPhone): Boost oben in der Mitte, Meldungen seitlich über dem Lenkkreis */
+  var fingerGeraet=touch; function touchHud(){return !!window.ndIsIPad||fingerGeraet||touch;}
   function padMeter(c,W,H){
     var w=Math.min(290,W*.36),h=15,x=W/2-w/2,y=safeTop+30,f=clamp(tank,0,1),hot=burn||glow>.25;
     c.save();
@@ -16604,11 +16605,11 @@ Promise.all([
     if(tank>1){c.fillStyle="#0c2c42";c.fillRect(x,y+h+4,w,5);c.fillStyle="#3df0f0";c.fillRect(x,y+h+4,w*clamp(tank-1,0,1),5);}
     c.restore();
   }
-  /* iPad: Drift, Knapp vorbei, Serie, Takedowns und Windschatten links unten über dem Lenkkreis (bei Joystick rechts entsprechend rechts) */
+  /* Touch-Geräte: Drift, Knapp vorbei, Serie, Takedowns und Windschatten links unten über dem Lenkkreis (bei Joystick rechts entsprechend rechts) */
   function padFeed(c,W,H){
     if(phase!=="race"||res)return;
     var edge=Math.max(safeLeft,safeRight)+26,al=mirrorStick?"right":"left",x=mirrorStick?W-edge:edge,d=mirrorStick?-1:1;
-    var y=H-safeBottom-(ARC.DEMO?31:0)-(touch?150:40),max=Math.min(290,W*.36);
+    var y=H-safeBottom-(ARC.DEMO?31:0)-(touch?(window.ndIsIPad?150:222):40),max=Math.min(290,W*.36);
     function line(s,yy,z,col){c.font="700 "+z+"px Hud,Space,sans-serif";var w=c.measureText(s).width;txt(c,s,x,yy,w>max?z*max/w:z,col,al);}
     if(comboPts>0){
       var bw=Math.min(max,186),bx=mirrorStick?x-bw:x;
@@ -16744,7 +16745,7 @@ Promise.all([
     txt(c, Math.round(me.v * 3.6), x + r * .98, y + r * .66, r * .56, "#fff", "right"); txt(c, "km/h", x + r * .98, y + r * .88, 14, "#a8b8c8", "right"); txt(c, gear, x - r * .14, y + r * .66, 26, v > .86 ? hotc : "#ffb030"); }
   /* Lodernde Burnout-Boost-Anzeige mit animierten Flammenzungen, Glut-Funken & klarer Füllstands-Anzeige */
   function drawBoostBar(c, W, H, port) {
-    if(window.ndIsIPad)return padMeter(c,W,H);
+    if(touchHud())return padMeter(c,W,H);
     var f = clamp(tank, 0, 1), hot = burn || glow > .25, full = f >= 1;
     var bw = port ? Math.min(230, W * .52) : 264, bh = port ? 24 : 28, sk = 10;
     var x = safeLeft+(port ? 22 : 30), y = touch ? H - safeBottom - (ARC.DEMO ? 292 : 260) : H - (ARC.DEMO ? 104 : 72);
@@ -17157,7 +17158,7 @@ Promise.all([
       return frontEnd(c,W,H,false);
     }
     if (phase === "end") return;
-    var pad=!!window.ndIsIPad;
+    var pad=!!window.ndIsIPad,seit=touchHud();
     if (!res) { c.save();if(pad){c.translate(safeLeft+8,safeTop+12);c.scale(.68,.68);c.translate(0,-top);}else c.translate(safeLeft,phase==="race"?safeTop+16-top:0); txt(c, place, 30, top + 58, 72, place === 1 ? "#ffb030" : "#fff", "left"); c.font = "700 72px Hud,sans-serif"; var pw = c.measureText(String(place)).width; txt(c, "/"+all.length, 36 + pw, top + 58, 30, "#a8b8c8", "left"); txt(c, "Runde " + clamp(Math.floor(me.s / K.len) + 1, 1, LAPS) + "/" + LAPS, 30, top + 88, 21, "#dfe8f0", "left"); txt(c, clock(lapT) + (bestLap && !port ? "   Beste " + clock(bestLap) : ""), 30, top + 112, 18, "#a8b8c8", "left");
       c.restore();minimap(c, W - safeRight - (pad ? 68 : port ? 78 : 92), top + (pad ? 56 : port ? 72 : 80), pad ? 90 : port ? 104 : 128); routeHint(c,W-safeRight,top-(pad?22:0),port); if(touch){
         var tx=port?W*.5:mirrorStick?W*.5-178:W*.5+178,ty=H-safeBottom-(ARC.DEMO?112:82);
@@ -17169,13 +17170,13 @@ Promise.all([
         }else tacho(c,tx,ty,54);
       }else tacho(c,W-124,H-(ARC.DEMO?140:108),78); drawBoostBar(c, W, H, port); }
     /* Laufende Punkteserie (Kombo) & Windschatten-Hinweis */
-    if (phase === "race" && comboPts > 0 && !res && !pad) { var cw = 216, cx = W / 2 - cw / 2, cy = top + 6; slab(c, cx, cy, cw, 38, .72); txt(c, "SERIE  " + comboPts + (comboMult > 1 ? " ×" + comboMult : ""), W / 2, cy + 25, 20, comboMult >= 4 ? "#ff8a30" : "#f4c848"); slab(c, cx + 6, cy + 31, (cw - 12) * clamp(comboT / 4.4, 0, 1), 4, 1, "#f4c848"); }
-    if (phase === "race" && draft > .35 && !res && cnt <= 0 && !pad) { txt(c, "WINDSCHATTEN", W / 2, top + (comboPts > 0 ? 66 : 38), 18, "#d8ecff"); }
+    if (phase === "race" && comboPts > 0 && !res && !seit) { var cw = 216, cx = W / 2 - cw / 2, cy = top + 6; slab(c, cx, cy, cw, 38, .72); txt(c, "SERIE  " + comboPts + (comboMult > 1 ? " ×" + comboMult : ""), W / 2, cy + 25, 20, comboMult >= 4 ? "#ff8a30" : "#f4c848"); slab(c, cx + 6, cy + 31, (cw - 12) * clamp(comboT / 4.4, 0, 1), 4, 1, "#f4c848"); }
+    if (phase === "race" && draft > .35 && !res && cnt <= 0 && !seit) { txt(c, "WINDSCHATTEN", W / 2, top + (comboPts > 0 ? 66 : 38), 18, "#d8ecff"); }
     if (cnt > .4) { var n = Math.ceil(cnt - .4), u = 1 - (cnt - .4) % 1; if (n <= 3) txt(c, n, W / 2, H * .47, 160 - u * 50, "#ffb030"); var m = padActive ? ["RT / R2 ins grüne Feld für den perfekten Start", "X / □ Drift · A / × Boost · Y / △ Kamera"] : touch ? ["BOOST antippen: Nadel im grünen Feld = Perfekter Start!", "DRIFT halten + lenken · Abkürzungen suchen"] : ["Gas antippen: Nadel im grünen Feld = Perfekter Start!", "Leertaste = Drift · X = Boost · M = Musik"]; slab(c, W / 2 - 275, H * .47 + 24, 550, 68, .75); m.forEach(function (s, i) { txt(c, s, W / 2, H * .47 + 52 + i * 28, port ? 17 : 20, "#fff"); }); } else if (cnt > 0) txt(c, "LOS!", W / 2, H * .47, 130, "#58ff9a");
-    else if (phase === "race" && wrong > .6) txt(c, "FALSCHE RICHTUNG", W / 2, H * .42, 40, "#ff4a28"); else if (sayT > 0 && !res&&!td.notice&&!pad) { var al = Math.min(1, sayT * 3); c.globalAlpha = al; var sy = comboPts > 0 ? top + 104 : top + 76; txt(c, say, W / 2, sy, say.length > 14 && port ? 28 : 36, "#fff"); if (sub) txt(c, sub, W / 2, sy + 30, 24, sub.charAt(0) === "\u2212" ? "#ff5a48" : "#ffb030"); c.globalAlpha = 1; }
-    if(pad)padFeed(c,W,H);
+    else if (phase === "race" && wrong > .6) txt(c, "FALSCHE RICHTUNG", W / 2, H * .42, 40, "#ff4a28"); else if (sayT > 0 && !res&&!td.notice&&!seit) { var al = Math.min(1, sayT * 3); c.globalAlpha = al; var sy = comboPts > 0 ? top + 104 : top + 76; txt(c, say, W / 2, sy, say.length > 14 && port ? 28 : 36, "#fff"); if (sub) txt(c, sub, W / 2, sy + 30, 24, sub.charAt(0) === "\u2212" ? "#ff5a48" : "#ffb030"); c.globalAlpha = 1; }
+    if(seit)padFeed(c,W,H);
     else if (drift && charge > .15) { var w = 210, x = W / 2 - w / 2, y = top + 148; slab(c, x, y, w, 14, .6); slab(c, x + 2, y + 3, (w - 4) * Math.min(1, charge / 2.2), 8, 1, charge > 2 ? "#ff6830" : charge > 1.1 ? "#ffb030" : "#e8c458"); }
-    if (phase === "race" && cpN < 2 && cnt <= 0 && sayT <= 0&&!td.notice&&!me.crash) { var a = pos(me.s + 30 + me.v * .7, 0).k, tip = tank > .3 && Math.abs(a) < .004 && t % 9 > 4 && !burn ? (padActive ? "A / × halten: Boost!" : touch ? "BOOST gedrückt halten!" : "X halten: Boost!") : Math.abs(a) > .011 && !drift ? (padActive ? "X / □ halten und lenken" : touch ? "DRIFT halten und einlenken" : "Leertaste halten und einlenken") : ""; if (tip) txt(c, tip, W / 2, pad ? safeTop + 92 : top + (comboPts > 0 ? 96 : 78), pad ? 20 : 24, "#e6eef6"); }
+    if (phase === "race" && cpN < 2 && cnt <= 0 && sayT <= 0&&!td.notice&&!me.crash) { var a = pos(me.s + 30 + me.v * .7, 0).k, tip = tank > .3 && Math.abs(a) < .004 && t % 9 > 4 && !burn ? (padActive ? "A / × halten: Boost!" : touch ? "BOOST gedrückt halten!" : "X halten: Boost!") : Math.abs(a) > .011 && !drift ? (padActive ? "X / □ halten und lenken" : touch ? "DRIFT halten und einlenken" : "Leertaste halten und einlenken") : ""; if (tip) txt(c, tip, W / 2, seit ? safeTop + 92 : top + (comboPts > 0 ? 96 : 78), pad ? 20 : 24, "#e6eef6"); }
     if(rdPrefs.mode)td.hud(c,W,H,top);
     if(online.active)online.hud(c,W,H);
     if (touch && (phase === "race")) BT.forEach(function (b) { if(window.ndIsIPad||b.n!=="steer")return padControl(c,b); var d = on[b.n], cc = b.n === "drift" ? "255,130,40" : b.n === "turbo" ? (tank > .08 || cnt > .4 ? "232,140,40" : "90,100,115") : b.n === "down" ? "230,50,50" : "230,240,250"; c.beginPath(); c.arc(b.x, b.y, b.r, 0, 7); c.fillStyle = "rgba(" + cc + "," + (d ? .55 : .2) + ")"; c.fill(); c.lineWidth = 3; c.strokeStyle = "rgba(255,255,255," + (d ? 1 : .6) + ")"; c.stroke(); if(b.n==="steer"){
