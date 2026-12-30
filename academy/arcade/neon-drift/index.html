@@ -16014,6 +16014,7 @@ Promise.all([
   function toggleRumble(){
     vibration=!vibration;
     if(!vibration)stopPulse();
+    buzz(vibration?35:0,9);
     try{localStorage.setItem("nd-rumble",vibration?"1":"0");}catch(e){}
   }
   function roadFeedback(p,mode){
@@ -16042,6 +16043,36 @@ Promise.all([
       var job=m.playEffect?m.playEffect("dual-rumble",{duration:76,startDelay:0,strongMagnitude:low,weakMagnitude:high}):m.pulse?m.pulse(Math.max(low,high),76):null;
       if(job&&job.catch)job.catch(function(){if(motor===m)nextPulse=performance.now()+2000;});
     }catch(e){nextPulse=now+2000;}
+  }
+  /* Vibration auf dem Handy (Android). Web-Seiten steuern nur die Dauer, nicht die Stärke: kurze Impulse wirken leicht.
+     iPhone und iPad bieten das nicht an, dort passiert nichts. Mit Controller vibriert stattdessen roadFeedback().
+     Rang: 3 Unfall/Takedown, 2 Aufprall/Landung/Start, 1 Boost/Streifen, 0 Rattern. Schwächeres unterbricht nie Stärkeres. */
+  var hap={rank:0,until:0,next:0,impact:0,settle:0,thump:0,punch:0,tick:9,crash:false,scrape:false};
+  function buzz(ms,rank){
+    if(!navigator.vibrate)return;
+    var now=performance.now();
+    if(ms&&now<hap.until&&rank<=hap.rank)return;
+    hap.rank=rank;hap.until=ms?now+[].concat(ms).reduce(function(a,b){return a+b;},0)+45:0;
+    try{navigator.vibrate(ms);}catch(e){}
+  }
+  function phoneFeedback(mode){
+    if(!navigator.vibrate)return;
+    var h=hap,go=vibration&&!padActive&&touchHud()&&mode==="play"&&phase==="race"&&me&&!res&&!(loadT>0);
+    if(go){
+      var n=cnt>.4?Math.ceil(cnt-.4):0,now=performance.now(),dead=!!me.crash;
+      if(n!==h.tick){if(n>0&&n<=3)buzz(22,2);else if(!n&&h.tick<=3)buzz(70,2);}
+      if(dead&&!h.crash)buzz([90,45,60],3);
+      else if(td.thump>h.thump+.1)buzz([70,40,45],3);
+      else if(impact>h.impact+.06)buzz(impact>.55?85:Math.round(18+impact*75),impact>.55?3:impact>.25?2:1);
+      else if(settle>h.settle+.12)buzz(Math.round(12+settle*42),2);
+      else if(punch>h.punch+.3)buzz(28,1);
+      else if(!dead&&cnt<=0&&air<.05&&me.v>9&&now>=h.next){
+        var gap=h.scrape?120:kerb?125:me.surf==="gravel"?170:me.surf==="cobble"?240:0;
+        if(gap){h.next=now+gap;buzz(h.scrape?16:12,0);}
+      }
+      h.tick=n;h.crash=dead;
+    }else{if(h.until>performance.now()&&h.rank<9)buzz(0,0);h.tick=9;h.crash=false;}
+    h.scrape=false;h.impact=impact;h.settle=settle;h.thump=td.thump;h.punch=punch;
   }
   addEventListener("blur",stopPulse);
   D.addEventListener("visibilitychange",function(){if(D.hidden)stopPulse();});
@@ -16404,7 +16435,7 @@ Promise.all([
     if(wall||hurt>.48)play("noise",.077,.21,840,235,.26*k,.014,4.2);
   }
   /* Schrammen: solange Blech aneinander reibt */
-  function scrape(v) { scrT = .11; scrV = clamp(v, .25, 1); if (!en || !en.lp4.schaben) { if (Math.random() < .3) fx("scrape"); } }
+  function scrape(v) { hap.scrape=true; scrT = .11; scrV = clamp(v, .25, 1); if (!en || !en.lp4.schaben) { if (Math.random() < .3) fx("scrape"); } }
   /* Boost zündet. small = kurzer Schub nach einem Drift oder guten Start: leiser. Endet der Boost, klingt auch die Zündung aus (engine) */
   var nit = null, nitT = 0;
   function boom(small) { if (nitT > 0) return; var g = shot("nitro", small ? .5 : 1, small ? 1.12 : 1, small ? 2400 : 0); if (g) { nit = g; nitT = .5; } else fx(small ? "boost" : "turbo"); }
@@ -17133,7 +17164,7 @@ Promise.all([
     var stamp=performance.now(),hold=window.ndIsIPad&&mode==="play"&&phase==="race"&&!res&&stamp-hudAt<25;
     if(!hold){hudAt=stamp;c.clearRect(0, 0, W, H);} layout(W, H); if (mode === "menu" || mode === "closed") { phase = "pick"; t += 1 / 60; if (K) { all.forEach(function (q) { ai(q, 1 / 60, true); }); stepTraffic(1 / 60); camera(1 / 60); } } if(mode!=="play" && report) report.style.visibility="hidden"; else if(report)report.style.visibility="visible"; if (mode !== "play") hush(); if (S && loadT <= 0 && (mode !== "pause" || !pausedFrame)) paint3();
     if (mode === "pause" && !pausedFrame) drop();
-    pausedFrame = mode === "pause"; watch(mode); if(hold)return; if(mode==="menu"&&ARC.access("neon-drift")==="own")return frontEnd(c,W,H,true);if (mode === "menu" || mode === "closed") return; var port = H > W, top = safeTop + (phase==="pick"?70:60) * 600 / Math.min(innerWidth,innerHeight);
+    pausedFrame = mode === "pause"; watch(mode); phoneFeedback(mode); if(hold)return; if(mode==="menu"&&ARC.access("neon-drift")==="own")return frontEnd(c,W,H,true);if (mode === "menu" || mode === "closed") return; var port = H > W, top = safeTop + (phase==="pick"?70:60) * 600 / Math.min(innerWidth,innerHeight);
     /* Dezente Rand-Streifen / Rausch-Optik an den Bildschirmrändern beim High-Speed-Vorbeirasen in Engstellen */
     if (!calm && phase === "race" && !res && (corrRush > .08 || foliageProx > .08)) {
       var rf = clamp(corrRush * .45 + foliageProx * .65, 0, 1);
@@ -17571,7 +17602,7 @@ Promise.all([
   var HOW_HTML = (TR.open>9?'Zehn Strecken und zehn Autos, zwischen Nachtstadt, Münster, Burg Mondfall und Nullstadt.':TR.open>8?'Neun Strecken und zehn Autos, zwischen Nachtstadt, Palmenstrand, Münster und Burg Mondfall.':TR.open>6?'Sieben Strecken und zehn Autos, zwischen Nachtstadt, Palmenstrand und Skyline-Bucht.':'Sechs Strecken und zehn Autos, zwischen Nachtstadt und Palmenstrand.')+' G öffnet das Tuning.'+(rdOpen?' Unter „Rennoptionen“ stellst du Takedowns, Runden, Richtung, Gegner und Verkehr ein.':'')+' Je voller der Balken, desto besser der Wert. Jede halbe Runde bringt Rennpunkte, mit denen du dein Auto umbaust.' + (SHOP ? ' Neue Autos holst du dir in der Lumina Station.' : '<div class="nd-ctl">' +
     '<div class="nd-col"><b>Tastatur (PC / Laptop)</b><div><span class="nd-k">↑</span><span class="nd-k">W</span> Gas &nbsp; <span class="nd-k">←</span><span class="nd-k">→</span> Lenken &nbsp; <span class="nd-k">↓</span><span class="nd-k">S</span> Bremse</div><div><span class="nd-k">Leertaste</span> Drift &nbsp; <span class="nd-k">X</span> / <span class="nd-k">⇧</span> Boost</div><div><span class="nd-k">Esc</span> Pause &amp; Einstellungen</div></div>' +
     '<div class="nd-col"><b>Tablet &amp; Handy (Touch)</b><div>Gas gibt das Auto <b>automatisch</b></div><div>Mit dem Joystick lenken &nbsp; <span class="nd-k">DRIFT</span> halten</div><div><span class="nd-k">BOOST</span> halten' + '</div></div>' +
-    '</div><div class="nd-tip">Gamepad · RT/R2 Gas · LT/L2 Bremse · X/□ Drift · A/× Boost · Y/△ Kamera · Start / Options Pause · dort L1/LB Rumble</div><div class="nd-tip">Am Kurvenausgang <b>Drift lösen</b>, weiterlenken und sofort <b>Boost</b> halten.</div>') +
+    '</div><div class="nd-tip">Gamepad · RT/R2 Gas · LT/L2 Bremse · X/□ Drift · A/× Boost · Y/△ Kamera · Start / Options Pause · dort L1/LB Vibration</div><div class="nd-tip">Am Kurvenausgang <b>Drift lösen</b>, weiterlenken und sofort <b>Boost</b> halten.</div>') +
     '<span class="nd-src">Klänge: elevenlabs.io · Boost-Start: <a href="https://freesound.org/people/newlocknew/sounds/716972/" target="_blank" rel="noopener">newlocknew, Freesound</a>, <a href="https://creativecommons.org/licenses/by-nc/4.0/deed.de" target="_blank" rel="noopener">CC BY-NC 4.0</a>, bearbeitet</span>';
 
   /* ================= Online-Rennen =================
@@ -18109,7 +18140,7 @@ Promise.all([
       buttons.stickSide.textContent="Joystick · "+(mirrorStick?"rechts":"links");
       buttons.cam.textContent = "Kamera · " + ["Verfolger","Nah","Haube","Stoßstange"][view];
       buttons.cam.setAttribute("aria-label", "Kamera wechseln: " + VIEWS[view]);
-      buttons.rumble.textContent="Rumble · "+(vibration?"an":"aus");
+      buttons.rumble.textContent="Vibration · "+(vibration?"an":"aus");
       buttons.rumble.setAttribute("aria-pressed",String(vibration));
       if(buttons.guide)buttons.guide.textContent="Steuerung ansehen";
       if(buttons.qual){
