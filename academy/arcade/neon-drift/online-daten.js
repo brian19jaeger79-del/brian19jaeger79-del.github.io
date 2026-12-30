@@ -8,6 +8,6 @@ window.ND_NET={
   url:"wss://neon-drift-online.mrjaeger.workers.dev/online",
   offen:false,
   protocol:2,
-  build:"f0e94849f1078ca3",
+  build:"6dd42846500a68d7",
   courses:["Nachtstadt","Hafen","Autobahn","Industriegebiet","Bergstraße","Küstenstraße","Skyline-Bucht","Lichter von Münster","Burg Mondfall","Nullstadt"]
 };

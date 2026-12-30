@@ -4989,7 +4989,7 @@ window.ND_POST = function (R) {
 <script src="/academy/arcade/neon-drift/burg.js?v=2"></script>
 <script src="/academy/arcade/neon-drift/nullstadt.js?v=1"></script>
 <script src="/academy/arcade/neon-drift/wucht.js?v=4"></script>
-<script src="/academy/arcade/neon-drift/online-daten.js?v=3"></script>
+<script src="/academy/arcade/neon-drift/online-daten.js?v=4"></script>
 <script src="/academy/arcade/neon-drift/online.js?v=1"></script>
 <script>
 /* Neon Drift – Autos: Karosserien mit echten Proportionen (Sportcoupé, Sportlimousine, Kompakter …), aber ohne fremde Marken und Logos.
@@ -17250,9 +17250,7 @@ Promise.all([
     const btn=(k,v,hot=false,disabled=false)=>'<button type="button" id="np-'+k+'" class="'+(hot?'hot':'')+'" '+(disabled?'disabled':'')+'>'+esc(v)+'</button>';
     const choose=(k,text,items,value)=>'<label>'+text+'<select id="np-'+k+'">'+items.map(([v,n])=>'<option value="'+esc(v)+'" '+(v==value?'selected':'')+'>'+esc(n)+'</option>').join('')+'</select></label>';
     const options=(k,text,names,v)=>choose(k,text,names.map((n,i)=>[i,n]),v);
-    // Der veröffentlichte V45-Katalog enthält nur die ersten neun Modelle.
-    const netCar=g=>g.key!=="vesper"&&isUnlocked(g);
-    const vehicles=()=>choose('car','Fahrzeug',GAR.filter(netCar).map(g=>[g.key,g.name]),car);
+    const vehicles=()=>choose('car','Fahrzeug',GAR.filter(isUnlocked).map(g=>[g.key,g.name]),car);
     const desc=o=>courses[o.course]+' · '+o.laps+(o.laps===1?' Runde':' Runden')+' · '+(o.reverse?'Rückwärts':'Vorwärts')+' · '+(o.mode?'Takedowns':'Normal');
     function send(data){if(sock?.readyState===1&&(data.t!=='frame'||sock.bufferedAmount<48000))sock.send(JSON.stringify(data))}
     function note(msg){if(get('status'))get('status').textContent=msg}
@@ -17265,7 +17263,7 @@ Promise.all([
     function ping(){send({t:'ping',sent:performance.now()})}
     function open(){
       if(!page.hidden||sock)return;
-      drop();who='';stage='connecting';car=netCar(GAR[carIdx])?GAR[carIdx].key:GAR.find(netCar).key;
+      drop();who='';stage='connecting';car=isUnlocked(GAR[carIdx])?GAR[carIdx].key:GAR.find(isUnlocked).key;
       shell('Verbindung aufbauen …','');
       if(protocol!==NET_PROTOCOL){stage='error';note('Die Spieldateien passen nicht zusammen. Bitte lade die Seite neu.');return}
       if(!netAddress){stage='error';note('Online ist noch nicht eingerichtet. Die Adresse des Spielservers fehlt.');return}
@@ -17292,7 +17290,6 @@ Promise.all([
     function main(){
       stage='main';
       shell('Online fahren','<div class="cols"><div class="stack"><label>Dein Name im Rennen<input maxlength="18" id="np-name" autocomplete="off" value="'+esc(nick)+'"></label>'+vehicles()+'<small>Nimm lieber einen Spitznamen, alle im Rennen sehen ihn.</small></div><div class="stack">'+btn('new','Rennen erstellen',true)+(listed?btn('find','Offene Rennen finden'):'')+'<label>Raumcode<div class="pair"><input id="np-code" placeholder="6 Zeichen" maxlength="6" autocapitalize="characters" value="'+esc(who||invite)+'">'+btn('join','Beitreten')+'</div></label></div></div>');
-      if(GAR[carIdx].key==='vesper')note('Der Vesper V8 ist im Einzelspieler verfügbar. Wähle hier deinen Wagen für das Online-Rennen.');
       get('name').oninput=e=>nick=e.target.value;get('car').onchange=e=>car=e.target.value;
       get('join').onclick=()=>join(get('code').value.trim().toUpperCase());
       get('code').onkeydown=e=>{if(e.key==='Enter')get('join').click()};
