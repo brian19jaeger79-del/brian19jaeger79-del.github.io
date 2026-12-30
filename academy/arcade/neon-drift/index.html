@@ -5045,11 +5045,11 @@ window.ND_POST = function (R) {
 
 </script>
 <script src="/academy/arcade/neon-drift/models.js?v=1"></script>
-<script src="/academy/arcade/neon-drift/chronos.js?v=1"></script>
+<script src="/academy/arcade/neon-drift/chronos.js?v=2"></script>
 <script src="/academy/arcade/neon-drift/rhein.js?v=3"></script>
 <script src="/academy/arcade/neon-drift/kueste.js?v=6"></script>
 <script src="/academy/arcade/neon-drift/skyline.js?v=3"></script>
-<script src="/academy/arcade/neon-drift/muenster.js?v=8"></script>
+<script src="/academy/arcade/neon-drift/muenster.js?v=9"></script>
 <script src="/academy/arcade/neon-drift/burg.js?v=2"></script>
 <script src="/academy/arcade/neon-drift/nullstadt.js?v=1"></script>
 <script src="/academy/arcade/neon-drift/wucht.js?v=4"></script>
@@ -14706,7 +14706,7 @@ Promise.all([
       var m=maps[id]={ready:false,map:null},img=new Image();
       img.onload=function(){m.map=new T.CanvasTexture(img);m.map.generateMipmaps=false;m.map.minFilter=T.LinearFilter;m.map.needsUpdate=true;m.ready=true;if(done)done();};
       img.onerror=function(){delete maps[id];};
-      img.decoding="async";img.src=DIR+id+".webp?v="+(nr===7?3:1); // Strecke 8 hat seit dem Umbau neue Bilder
+      img.decoding="async";img.src=DIR+id+".webp?v="+({1:2,2:2,3:2,7:4}[nr]||1); // Zahl erhöhen, wenn eine Strecke neue Bilder bekommt
       return m;
     }
     // Zuerst das gewählte Bild, dann die Nachbarn, damit das Weiterblättern sofort klappt.

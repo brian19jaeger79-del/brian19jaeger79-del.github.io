@@ -840,22 +840,29 @@ window.ND_MUENSTER = (function () {
       if (!labelItems.length) return;
       var uniq = [], keyMap = Object.create(null);
       labelItems.forEach(function (it) {
-        var k2 = it.txt + "|" + it.col + "|" + it.bg + "|" + it.font + "|" + (it.w / it.h > 2.2 ? 1 : 0);
+        var k2 = it.txt + "|" + it.col + "|" + it.bg + "|" + it.font + "|" + (it.w / it.h).toFixed(1);
         if (keyMap[k2] == null) { keyMap[k2] = uniq.length; uniq.push(it); }
         it.slot = keyMap[k2];
       });
-      var cols = 4, rows = Math.max(1, Math.ceil(uniq.length / cols)), cw = MOB ? 256 : 512, ch = MOB ? 96 : 160;
+      /* Breite Schilder belegen mehrere Felder nebeneinander, damit die Schrift scharf und unverzerrt bleibt. */
+      var cols = 4, cw = MOB ? 256 : 512, ch = MOB ? 96 : 160, cell = cw / ch, cx0 = 0, cy0 = 0;
+      uniq.forEach(function (it) {
+        var n = Math.max(1, Math.min(cols, Math.round(it.w / it.h / cell)));
+        if (cx0 + n > cols) { cx0 = 0; cy0++; }
+        it.cx = cx0; it.cy = cy0; it.span = n; cx0 += n;
+      });
+      var rows = cy0 + 1;
       var AW = cols * cw, AH = rows * ch;
       var at = c.tex(cv(AW, AH, function (x) {
         x.clearRect(0, 0, AW, AH); x.textAlign = "center"; x.textBaseline = "middle";
         uniq.forEach(function (it, idx) {
-          var ox = (idx % cols) * cw, oy = Math.floor(idx / cols) * ch, pad = 6;
-          x.save(); x.beginPath(); x.rect(ox + 2, oy + 2, cw - 4, ch - 4); x.clip();
-          if (it.bg) { x.fillStyle = it.bg; x.fillRect(ox + 2, oy + 2, cw - 4, ch - 4); }
+          var ox = it.cx * cw, oy = it.cy * ch, pad = 6, bw = it.span * cw, sx = bw / ch / (it.w / it.h);
+          x.save(); x.beginPath(); x.rect(ox + 2, oy + 2, bw - 4, ch - 4); x.clip();
+          if (it.bg) { x.fillStyle = it.bg; x.fillRect(ox + 2, oy + 2, bw - 4, ch - 4); }
           var fs = Math.round((ch - pad * 2) * .64);
           x.font = it.font + fs + "px Hud, 'Arial Black', sans-serif";
           if (!it.bg) { x.shadowColor = it.col; x.shadowBlur = ch * .14; }
-          x.fillStyle = it.col; x.fillText(it.txt, ox + cw * .5, oy + ch * .53, cw - pad * 3);
+          x.translate(ox + bw * .5, oy + ch * .53); x.scale(sx, 1); x.fillStyle = it.col; x.fillText(it.txt, 0, 0, (bw - pad * 3) / sx);
           x.restore();
         });
       }), 1, 1);
@@ -864,8 +871,8 @@ window.ND_MUENSTER = (function () {
         var pos = [], uv = [], idx = [];
         labelItems.forEach(function (it) {
           if (Boolean(!it.bg) !== trans) return;
-          var s = it.slot, cx = s % cols, cy = Math.floor(s / cols);
-          var u0 = (cx * cw + 4) / AW, u1 = ((cx + 1) * cw - 4) / AW;
+          var s = uniq[it.slot], cx = s.cx, cy = s.cy;
+          var u0 = (cx * cw + 4) / AW, u1 = ((cx + s.span) * cw - 4) / AW;
           var v1 = 1 - (cy * ch + 4) / AH, v0 = 1 - ((cy + 1) * ch - 4) / AH;
           var ca = Math.cos(it.ry), sa = Math.sin(it.ry), hw = it.w * .5, hh = it.h * .5, o = pos.length / 3;
           pos.push(

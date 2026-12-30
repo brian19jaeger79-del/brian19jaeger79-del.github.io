@@ -48,7 +48,7 @@ window.ND_CHRONOS=function(ctx){
   dc.fillStyle="#db5923";dc.fillRect(19,61,611,28);
   dc.fillStyle="#f6dd8d";dc.beginPath();dc.arc(325,89,65,PI,2*PI);dc.fill();
   dc.fillStyle="#812619";dc.font="900 48px sans-serif";dc.fillText("N E O N   D R I F T",325,63,505);
-  dc.fillStyle="#0e2450";dc.font="900 178px sans-serif";dc.fillText("OUTATIME",325,188,581);
+  dc.fillStyle="#0e2450";dc.font="900 178px sans-serif";dc.fillText("ND  088",325,188,581);
   dc.fillStyle="#141821";dc.fillRect(0,310,1024,202);
   dc.fillStyle="#d3d9df";dc.font="bold 130px sans-serif";dc.fillText("C H R O N O S",500,410,952);
   dc.fillStyle="#d6e0e8";dc.font="italic 900 126px sans-serif";dc.fillText("C88",839,136,281);
