@@ -205,7 +205,7 @@ body.nd-front #ps{visibility:hidden}
   <div id="nd-loader" role="status" aria-live="polite" aria-atomic="true"><i class="nd-ring" aria-hidden="true"></i><span id="nd-label"></span></div>
   <div id="nd-boot" role="status"><strong>NEON <em>DRIFT</em></strong><span><i class="nd-ring" aria-hidden="true"></i>Spiel wird geladen …</span></div>
 </div>
-<script src="/academy/arcade/core.js?v=36"></script>
+<script src="/academy/arcade/core.js?v=37"></script>
 <script>
 /* Tuning liegt je Person auf diesem Gerät. Auf Schul-iPads und ohne Anmeldung wird nichts dauerhaft gespeichert. */
 if (!ARC.frei) ARC.tuningProfile = function () { try { if (ARC.lk) { var i = localStorage.getItem("aca-lk-id"); if (!i) { ARC.hsName(); i = localStorage.getItem("aca-lk-id"); } return i || "lk"; } var m = JSON.parse(localStorage.getItem("aca-me") || "null"); return m && m.id && !m.s ? String(m.id) : ""; } catch (e) { return ""; } };
@@ -5045,14 +5045,15 @@ window.ND_POST = function (R) {
 
 </script>
 <script src="/academy/arcade/neon-drift/models.js?v=1"></script>
-<script src="/academy/arcade/neon-drift/rhein.js?v=2"></script>
+<script src="/academy/arcade/neon-drift/chronos.js?v=1"></script>
+<script src="/academy/arcade/neon-drift/rhein.js?v=3"></script>
 <script src="/academy/arcade/neon-drift/kueste.js?v=6"></script>
 <script src="/academy/arcade/neon-drift/skyline.js?v=3"></script>
 <script src="/academy/arcade/neon-drift/muenster.js?v=8"></script>
 <script src="/academy/arcade/neon-drift/burg.js?v=2"></script>
 <script src="/academy/arcade/neon-drift/nullstadt.js?v=1"></script>
 <script src="/academy/arcade/neon-drift/wucht.js?v=4"></script>
-<script src="/academy/arcade/neon-drift/online-daten.js?v=4"></script>
+<script src="/academy/arcade/neon-drift/online-daten.js?v=5"></script>
 <script src="/academy/arcade/neon-drift/online.js?v=1"></script>
 <script>
 /* Neon Drift – Autos: Karosserien mit echten Proportionen (Sportcoupé, Sportlimousine, Kompakter …), aber ohne fremde Marken und Logos.
@@ -5188,6 +5189,13 @@ window.ND_AUTOS = (function () {
     cab:[[-1.48,.962],[-.826,1.286],[-.341,1.328],[.18,1.303],[.723,.921]],
     win:[-1.18,.656],cw:[.798,.673],doors:[.65,-.498],pil:[-.47]
   });
+  special("chronos","coupe",{
+    ax:[-1.255,1.215],r:.326,fw:.036,fl:.139,ex:2,lamp:.702,lip:0,dl:0,
+    plan:[[-2.147,.863],[-1.95,.923],[-1.255,.942],[-.72,.912],[.76,.909],[1.215,.926],[1.944,.905],[2.149,.845]],
+    deck:[[-2.147,.831],[-1.95,.862],[-1.25,.871],[-.72,.852],[.78,.78],[1.215,.764],[1.944,.664],[2.149,.63]],
+    cab:[[-1.74,0],[-.762,1.192],[-.57,1.246],[.088,1.238],[.939,0]],
+    win:[-.69,.833],cw:[.831,.63],doors:[.81,-.704],pil:[-.63]
+  });
   special("apex","keil",{
     ax:[-1.49,1.46],r:.339,fw:.068,fl:.106,lamp:.659,
     plan:[[-2.39,.892],[-2.2,.98],[-1.49,.994],[-.34,.774],[.31,.8],[1.46,.977],[2.13,.887],[2.43,.5]],
@@ -5195,7 +5203,6 @@ window.ND_AUTOS = (function () {
     cab:[[-1.91,0],[-1.07,.945],[-.41,1.113],[.021,1.157],[.31,1.116],[.655,1.019],[1.528,0]],
     cw:[.586,.367],win:[-.914,1.19],doors:[1.14,-.522],pil:[]
   });
-  special("quak","klein",{fw:.064,cw:[.83,.657]});
   // Vier eigene Grundrisse mit getrennter Dach-, Gürtellinien- und Leuchtengeometrie.
   special("r32","klein",{
     sportKit:true,ax:[-1.265,1.255],r:.329,fl:.122,fw:.041,ex:2,lamp:.791,dl:1,
@@ -5235,7 +5242,7 @@ window.ND_AUTOS = (function () {
     rotor:{form:"rotor",c:0xc61040,wing:2,rim:0xe9c889,neon:0xfd1747},
     vesper:{form:"vesper",c:0x24262b,rim:0x333539,neon:0,lamp:0xffb258},
     apex:{form:"apex",c:0xb6ede9,top:0x101324,rim:0x172234,neon:0x00ffce,lamp:0x69ffed},
-    quak:{form:"quak",c:0xffc408,rim:0xff7214,neon:0xffad00},
+    chronos:{form:"chronos",c:0xbfc3c8,rim:0xc2c7cb,neon:0x186aff,lamp:0xfff0d0},
   };
 /* Reihenfolge in der Auswahl. Namen wie in der Lumina Station. Preise und Besitz stehen nur dort (core.js, SHOP) */
   var GARAGE = [
@@ -5246,9 +5253,9 @@ window.ND_AUTOS = (function () {
     {key:"raijin",name:"Raijin R"},
     {key:"tora",name:"Tora GT"},
     {key:"rotor",name:"Rotor Seven"},
-    {key:"quak",name:"Quak Attack"},
     {key:"apex",name:"Apex X‑01"},
     {key:"vesper",name:"Vesper V8"},
+    {key:"chronos",name:"Chronos 88"},
   ];
   /* Klassenabhängige Fahrphysik-Profile (Topspeed bleibt fair; Charakter, Trägheit, Bremsweg, Biss, Drift & Federung unterscheiden sich deutlich) */
   var PHYS = {
@@ -5258,7 +5265,7 @@ window.ND_AUTOS = (function () {
     kombi:   { cls: "Kombi / Limousine", mass: 1.16, brake: .94, bite: .94, yaw: .88, drift: 1.10, driftHold: .86, roll: 1.18, pitch: 1.16, susp: .88 },
     schwer:  { cls: "Van / Jeep", mass: 1.42, brake: .82, bite: .80, yaw: .72, drift: 1.16, driftHold: .72, roll: 1.72, pitch: 1.55, susp: .66 }
   };
-  var FORM_CLS = {vesper:"sport",r32:"kompakt",m46:"sport",sti:"kompakt",p206:"kompakt",raijin:"sport",tora:"sport",rotor:"sport",quak:"kompakt",apex:"flach", keil: "flach", coupe: "sport", gt: "sport", klein: "kompakt", rallye: "kompakt", kombi: "kombi", limo: "kombi", muscle: "kombi", bus: "schwer", wagen: "schwer" };
+  var FORM_CLS = {chronos:"sport",vesper:"sport",r32:"kompakt",m46:"sport",sti:"kompakt",p206:"kompakt",raijin:"sport",tora:"sport",rotor:"sport",apex:"flach", keil: "flach", coupe: "sport", gt: "sport", klein: "kompakt", rallye: "kompakt", kombi: "kombi", limo: "kombi", muscle: "kombi", bus: "schwer", wagen: "schwer" };
   function physFor(m) { var id = m.hover ? "flach" : (m.cls || FORM_CLS[m.form] || "sport"); return PHYS[id] || PHYS.sport; }
 
   // Profilwerte sind zugleich die Grundlage der Anzeigen in der Werkstatt.
@@ -5271,8 +5278,8 @@ window.ND_AUTOS = (function () {
     raijin:[1.04,1.09,1.11,1.06,1.08,1.12,9,"Street · stabil im langen Drift"],
     tora:[1.09,1.04,1.01,1.04,1.21,1.19,1,"GT · breiter Driftwinkel"],
     rotor:[.914,1.02,1.13,1.16,1.14,1.04,5,"Rotary · leichtfüßiger Drifter"],
-    quak:[.91,1.056,1.17,1.24,1.02,1.075,8,"Rennente · wendig und frech"],
     vesper:[1.16,1.10,1.01,1.025,1.23,1.18,8,"Muscle-Car · schwer, weiter Drift"],
+    chronos:[1.075,1.086,1.068,1.085,1.15,1.164,12,"Zeitmaschine · ruhiger, langer Drift"],
     apex:[.93,1.14,1.24,1.12,.82,.955,10,"Prototyp · präzise Kurvenlinie"],
   };
   GARAGE.forEach(function(g){
@@ -6312,7 +6319,7 @@ window.ND_AUTOS = (function () {
   /* ---------- Abgerundete Räder (LatheGeometry, 32 Segmente) + 2D-Canvas-Textur für 5-Speichen-Felge & Reifenflanke ---------- */
   var WG = {}, WM = {}, WT = {}, HOV_M;
   var spokeSpec=[[5,0,0,9,12],[12,17,0,3.8,2.7],[6,0,0,11,8],[10,0,22,6,9],[3,0,-12,16,24],
-              [5,0,0,15,7],[7,10,0,6,4],[8,0,0,12,17],[16,0,0,4,12],[5,18,0,7,5],[9,0,-23,8,14],[18,0,0,3,3]];
+              [5,0,0,15,7],[7,10,0,6,4],[8,0,0,12,17],[16,0,0,4,12],[5,18,0,7,5],[9,0,-23,8,14],[18,0,0,3,3],[36,0,0,1.56,2.21]];
   function wheelTex(rim, style) {
     style=style||0;var wid=rim+"_"+style;
     if (WT[wid]) return WT[wid];
@@ -14455,9 +14462,9 @@ Promise.all([
   }
   var GAR=catalogue(),studio=false,angle=1.02,turnId=null,lastDrag=0,gasId=null,previewRPM=950;
   // Die Artikelnummern bleiben unabhängig von der Reihenfolge am jeweiligen Modell.
-  var rims=["Vektor 5","Kreuznetz","Rallye 6","Turbine","Dreiklang","Classic 5","Split 7","Trail 8","Diskus","Ypsilon","Rotor","Draht 18"];
+  var rims=["Vektor 5","Kreuznetz","Rallye 6","Turbine","Dreiklang","Classic 5","Split 7","Trail 8","Diskus","Ypsilon","Rotor","Draht 18","Radial 36"];
   var sets=[
-    ["Felgen",0,rims,[680,1260,820,1130,880,690,950,980,790,1060,1250,1320]],
+    ["Felgen",0,rims,[680,1260,820,1130,880,690,950,980,790,1060,1250,1320,1280]],
     ["Felgenfarbe",240,["Serie","Chrom","Graphit","Bronze","Kupfer","Schnee","Kirschrot","Gold"],[0,0xe8effa,0x141920,0x976543,0xd66c36,0xffffff,0xdb1b39,0xe6b962]],
     ["Lack",420,["Serie","Perlweiß","Obsidian","Azzurro","Signalrot","Limette","Mandarine","Aubergine","Petrol","Candy Pink","Champagner","Mitternacht","Eisgrau","Smaragd"],[0,0xf1f4ec,0x080a11,0x147ef7,0xf01123,0xa3ed19,0xff580d,0x681bb0,0x059993,0xf41375,0xe8bd72,0x13245e,0x93a4b2,0x0d6144]],
     ["Dekor",540,["Serie","Pur","Doppelstreifen","Zielflagge","Blitz","Sunset","Baja","Startnummer 8","Goldlinie","Synthwave"]],
@@ -14467,7 +14474,7 @@ Promise.all([
   ];
   var wheelSets={
     r32:[11,1,6,9,0,3,7],m46:[6,9,1,11,0,5,10],sti:[2,6,11,9,0,1,4],p206:[0,5,2,6,4,11,8],
-    raijin:[9,0,1,6,2,11],tora:[1,5,0,9,10],rotor:[5,9,11,0,1],quak:[8,4,0,3,7],apex:[10,3,8,9,4],vesper:[8,5,0,1,7,10],
+    raijin:[9,0,1,6,2,11],tora:[1,5,0,9,10],rotor:[5,9,11,0,1],apex:[10,3,8,9,4],vesper:[8,5,0,1,7,10],chronos:[12,11,3,8,1,5],
   };
   function options(g,i){
     if(i===0)return wheelSets[g.key];
@@ -14598,12 +14605,19 @@ Promise.all([
     if(old)freeTree(old.g,keptResources());
     return b;
   }
-  var voices={r32:.907,m46:1.04,sti:.855,p206:1.178,raijin:.94,tora:.88,rotor:1.21,quak:1.29,apex:1.135,vesper:.765};
+  var voices={r32:.907,m46:1.04,sti:.855,p206:1.178,raijin:.94,tora:.88,rotor:1.21,apex:1.135,vesper:.765,chronos:.968};
   var inspectCar=false,orbitPitch=.145,lastDragY=0;
+  // Die Flügeltüren sind nur in der Detailansicht beweglich.
+  function toggleWings(){
+    if(!studio||!inspectCar||!me.b.doors)return;
+    me.b.doors.open=!me.b.doors.open;
+    menuUI.button("wings");fx("click");PO.invalidate();
+  }
   function toggleDetails(){
     menuUI.button("details");menuUI.blend();
     inspectCar=!inspectCar;
     if(inspectCar)orbitPitch=.145;
+    else if(me.b.doors)me.b.doors.close();
     turnId=null;hits.length=0;PO.invalidate();fx("click");
   }
   function showCar(active){
@@ -14614,6 +14628,7 @@ Promise.all([
   }
   function openStudio(active){
     inspectCar=false;
+    if(me&&me.b.doors)me.b.doors.close();
     if(!active&&!isUnlocked(GAR[carIdx]))carIdx=carOf(chosenKey());
     studio=active;activeRating=-1;explainUntil=0;hits.length=0;restore(); drop(); PO.invalidate();previewRPM=950;
     if(active){
@@ -14733,14 +14748,15 @@ Promise.all([
     orbitPitch=clamp(orbitPitch+tilt*h*.93,-.016,.776);
     var w=innerWidth,hgt=innerHeight,ratio=w/hgt,b=me.b;
     var dx=Math.sin(angle),dz=Math.cos(angle),sn=Math.sin(orbitPitch),cs=Math.cos(orbitPitch);
-    var height=b.form==="quak"?2.37:b.form==="apex"?1.29:b.form==="r32"?1.52:1.55;
+    var lift=b.doors?b.doors.amount:0;
+    var height=b.doors?1.46+.76*lift:b.form==="quak"?2.37:b.form==="apex"?1.29:b.form==="r32"?1.52:1.55;
     var target=height*.48,dist=8.4;
     cam.position.set(dx*dist*cs,target+dist*sn,dz*dist*cs);
     cam.up.set(0,1,0);cam.lookAt(0,target,0);
     var x0=1,y0=1,x1=-1,y1=-1;
     for(var i=0;i<12;i++){
       var roof=i>7,u=i<4?0:roof?height:height*.57;
-      var x=(i&1?1:-1)*Math.max(.92,b.w/2)*(roof?.81:1);
+      var x=(i&1?1:-1)*Math.max(.92,b.w/2)*(roof?.81:1)+(i<4?0:lift*.65);
       var z=(i&2?1:-1)*b.len*(roof?.385:.502);
       var zc=x*dx+z*dz,inv=1/(dist-cs*zc-sn*(u-target));
       var sx=(x*dz-z*dx)*inv,sy=((u-target)*cs-zc*sn)*inv;
@@ -14783,6 +14799,7 @@ Promise.all([
     var dir=(on.turnR?1:0)-(on.turnL?1:0)+padState.x;
     angle+=clamp(dir,-1,1)*h*2.35;
     if(inspectCar){
+      if(me.b.doors)me.b.doors.step(h,calm);
       detailCamera(h);riv.forEach(function(o){o.b.g.visible=false;});return;
     }
     var a=angle,w=innerWidth,tall=innerHeight,unit=600/Math.min(w,tall);
@@ -14835,7 +14852,12 @@ Promise.all([
       var wash=c.createLinearGradient(0,H-98,0,H);
       wash.addColorStop(0,"rgba(4,11,22,0)");wash.addColorStop(1,"rgba(4,11,22,.95)");
       rect(0,H-98,W,98,wash);
-      txt(c,g.name.toUpperCase(),23,44,26,white,"left");
+      txt(c,g.name.toUpperCase(),23+(me.b.doors?safeLeft:0),44+(me.b.doors?safeTop:0),26,white,"left");
+      if(me.b.doors){
+        var caption=me.b.doors.open?"SCHLIESSEN":"ÖFFNEN";
+        var padGap=Math.max(68,65*600/Math.min(innerWidth,innerHeight));
+        button(W-safeRight-padGap-220,safeTop+12,220,touch?57:43,(touch?"":padActive?"X/□  ":"T   ")+"TÜREN "+caption,"wings","#145667");
+      }
       txt(c,touch?"Zum Drehen und Neigen ziehen":padActive?"Stick dreht und neigt":"A / D drehen    ·    W / S neigen",24,bottom+28,17,teal,"left");
       button(W-191,bottom,167,43,touch?"ZURÜCK":padActive?"B   ZURÜCK":"V   ZURÜCK","details","#17435b");
       return;
@@ -14933,6 +14955,7 @@ Promise.all([
       var a=hits[i];if(w[0]<a.x||w[0]>=a.x+a.w||w[1]<a.y||w[1]>=a.y+a.h)continue;
       switch(a.act){
         case "rating":return explainRating(a.i);
+        case "wings":return toggleWings();
         case "details":return toggleDetails();
         case "wheel":tune(0,a.i-wheelSets[GAR[carIdx].key].indexOf(partsPreview[0]));menuUI.pulse(a);return;
         case "rev":menuUI.pulse(a);gasId=id;return;
@@ -15164,7 +15187,7 @@ Promise.all([
   function comboAdd(pts, multInc, label) { if (phase !== "race") return; comboPts += pts; comboMult = Math.min(8, comboMult + (multInc || 0)); comboT = 4.4; if (label) talk(label, "+" + pts + (comboMult > 1 ? "  ×" + comboMult : ""), 1.3); }
   function dropCombo() { if (comboPts > 0) { comboPts = 0; comboMult = 1; comboT = 0; } }
   function bankCombo(silent) { if (comboPts <= 0) return; var g = Math.round(comboPts * comboMult); add(g); bestCombo = Math.max(bestCombo, g); if (!silent && g > 0) { fx("combo"); talk("SERIE GESICHERT!", "+" + g, 1.35); } comboPts = 0; comboMult = 1; comboT = 0; }
-  function reset() { racePanel.reset();air=glow=punch=boostRush=0;pkO.set(0,0,0);guide=false;row=3;loadT=0;musicRun++;scoreMusic.advance();studio=false;drop(); phase = "pick"; race = 0; won = 0; total = rdScore = 0; passed = 0; wins = 0; bestDrift = 0; shortcuts = 0; smashed = 0; bestCombo = 0; debt = 0; attract(); }
+  function reset() { if(me&&me.b.doors)me.b.doors.close();racePanel.reset();air=glow=punch=boostRush=0;pkO.set(0,0,0);guide=false;row=3;loadT=0;musicRun++;scoreMusic.advance();studio=false;drop(); phase = "pick"; race = 0; won = 0; total = rdScore = 0; passed = 0; wins = 0; bestDrift = 0; shortcuts = 0; smashed = 0; bestCombo = 0; debt = 0; attract(); }
   function attract() { pkO.set(0,0,0);garageBest=SHOP?0:bestTime(pick); if(!K)load(pick); if(K.coast)K.coast.phase(0,true); if (me) all.forEach(function (c) { S.remove(c.b.g); }); grid(); all.forEach(function (c) { put(c,c.s+160,c.d); c.v=40; }); resetProps(); resetTraffic(); camH = 0; res = null; clearSkid(); still.want(); }
   function clearSkid(){
     skid.last={};
@@ -15175,6 +15198,7 @@ Promise.all([
   }
   function begin() {
     if (!isUnlocked(GAR[carIdx])) { fx("no"); talk("DIESES AUTO HAST DU NOCH NICHT", "Du kannst es in der Lumina Station holen.", 2.4); return; }
+    if(me&&me.b.doors)me.b.doors.close();
     studio=false; if(!online.active)keepCar();earned=0;highWater=total;raceKey=storeKey;resHits.length=0;resSel=1;
     air = wrong = stopT = spinT = shiftT = 0; gear = 1; shiftUp = false;
     load(pick); if(K.coast)K.coast.phase(0,true); PO.invalidate(); PO.race(); all.forEach(function (c) { S.remove(c.b.g); }); phase = "race"; musicRun++;scoreMusic.beginRace(); hitT=scrT=hitLevel=nextHorn=0;duck=1;grid(); resetProps(); resetTraffic(); cnt = 3.4; time = 0; boostHold=boostRush=punch = punchLock = burn = glow = pulse = 0; hang=0;hangLap=-1; dark = 1; cpN = 0; tank = .35; boost = 0; charge = 0; drift = 0; place = lastRank = all.length; res = null; tick = 9; lapT = 0; bestLap = 0; sayT = 0; shake = 0; comboPts = 0; comboMult = 1; comboT = 0; propChain = 0; mishaps = minus = 0; oncT = 0; draft = 0; draftT = 0; corrRush = foliageProx = foliageSide = rustleCd = 0; lastMastIdx = lastLampIdx = -1; rev = .2; launchDone = false; clearSkid(); snapCam(); fx("click"); }
@@ -15599,7 +15623,7 @@ Promise.all([
     if(phase==="pick") {
       if(guide){if(edge&3)helpMenu(false);return;}
       if(studio&&((edge&2048)||(inspectCar&&(edge&11)))){toggleDetails();return;}
-      if(studio&&inspectCar){if(edge&16)chooseCar(-1);else if(edge&32)chooseCar(1);return;}
+      if(studio&&inspectCar){if(edge&4)toggleWings();else if(edge&16)chooseCar(-1);else if(edge&32)chooseCar(1);return;}
       if(!racePanel.active&&(edge&8 || (studio && edge&2))){audio();showCar(!studio);return;}
       if(studio){
         if(edge&128)menuUI.button("rev");
@@ -16956,6 +16980,7 @@ Promise.all([
       var hovY = c.b.wheels[0].userData.hover ? .08 + Math.sin(t * 3 + i) * .03 : 0;
       body.position.set(0, c.heave + hovY, 0);
       body.rotation.set(c.pit+(c.me?nod*.42:0), 0, c.roll);
+      if(c.b.chronoLight)c.b.chronoLight(phase==="race"&&c.me?glow:0,calm);
       if(c.b.v8){
         var rpm=studio?previewRPM:eng, beat=t*46+.68*Math.sin(t*12);
         c.b.v8.position.y=calm?0:(.0016+.0013*rpm/8000)*Math.sin(beat);
@@ -17572,6 +17597,7 @@ Promise.all([
       if(studio&&n==="drift"&&!inspectCar)menuUI.button("rev");
       if(studio&&n==="details"){on.details=false;return toggleDetails();}
       if(studio&&inspectCar){
+        if(n==="wings")return toggleWings();
         if(n==="ok"||n==="garage")return toggleDetails();
         if(n==="quit"||n==="prev")chooseCar(n==="prev"?-1:1);
         return;
@@ -17588,7 +17614,7 @@ Promise.all([
       return homeKey(n); } if (phase === "done") return resKey(n==="quit"?"back":n); if (n === "turbo" && phase === "race" && cnt <= .4 && tank <= .08) fx("no"); }
   function toggleMus() { musOn = !musOn; try { localStorage.setItem("nd-music", musOn ? "1" : "0"); } catch (e) {} var b = $("mus"); if (b) b.textContent = musOn ? "Musik: an" : "Musik: aus"; }
   function toggleMot() { motOn = !motOn; try { localStorage.setItem("nd-motor", motOn ? "1" : "0"); } catch (e) {} var b = $("mot"); if (b) b.textContent = motOn ? "Motor: an" : "Motor: aus"; }
-  addEventListener("keydown", function (e) { var k = studio&&e.code==="KeyI"?"info":studio&&e.code==="KeyV"?"details":studio&&e.code==="KeyA"?"turnL":studio&&e.code==="KeyD"?"turnR":KEYS[e.code]; if (!k || !I || I.mode !== "play") return; if(k==="up" || k==="down" || k==="left" || k==="right")touch=false; e.preventDefault(); audio(); if (!e.repeat) press(k); }); addEventListener("keyup", function (e) { if(e.code==="KeyA")on.turnL=false;if(e.code==="KeyD")on.turnR=false;var k = KEYS[e.code]; if (k) on[k] = false; }); addEventListener("blur",function(){
+  addEventListener("keydown", function (e) { var k = studio&&inspectCar&&e.code==="KeyT"?"wings":studio&&e.code==="KeyI"?"info":studio&&e.code==="KeyV"?"details":studio&&e.code==="KeyA"?"turnL":studio&&e.code==="KeyD"?"turnR":KEYS[e.code]; if (!k || !I || I.mode !== "play") return; if(k==="up" || k==="down" || k==="left" || k==="right")touch=false; e.preventDefault(); audio(); if (!e.repeat) press(k); }); addEventListener("keyup", function (e) { if(e.code==="KeyA")on.turnL=false;if(e.code==="KeyD")on.turnR=false;var k = KEYS[e.code]; if (k) on[k] = false; }); addEventListener("blur",function(){
     drop();stopPulse();
     if(padActive&&I&&I.mode==="play"&&phase==="race"&&$("ps"))$("ps").click();
   }); function drop() { turnId=gasId=null; on = {}; ptr = {}; releaseStick(); clearPad(); }

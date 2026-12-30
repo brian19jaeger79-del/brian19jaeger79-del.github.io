@@ -50,7 +50,7 @@ window.ND_GARAGE = function (T, spec, hero, api) {
       for(const [index,n] of normals)g.attributes.normal.setXYZ(index,...n);
       const mesh=new T.Mesh(g,material);mesh.name=name;parent.add(mesh);return mesh;
     }
-    return {patch,finish,material};
+    return {patch,finish,material,get count(){return verts.length/3;}};
   }
   const lacquer=mat(.57,.232,.83,spec.deco?{map:api.decals(spec)}:{});
   const paint=batch(lacquer), trim=batch(mat(.08,.61,.49)), metal=batch(mat(.72,.233,1.28));
@@ -98,7 +98,7 @@ window.ND_GARAGE = function (T, spec, hero, api) {
     bin.patch(pts.map((_,i)=>i),1,(i,v)=>add(pts[i],v*ax,v*ay,v*az),h);
   }
   const id=spec.form,f=api.shape.f,axles=f.ax,[rear,front]=axles,R=f.r;
-  const code={r32:"R 32",m46:"M 46",sti:"STI",p206:"206",raijin:"R 34",tora:"GT",rotor:"R 7",quak:"Q 1",apex:"X 01",vesper:"V 8"}[id];
+  const code={r32:"R 32",m46:"M 46",sti:"STI",p206:"206",raijin:"R 34",tora:"GT",rotor:"R 7",quak:"Q 1",apex:"X 01",vesper:"V 8",chronos:"C 88"}[id];
   // Trim sheet: a single sampler for number plates, lettering, badges,
   // radiator mesh and moulded lens ribs. Canvas Y runs from top to bottom.
   function trimSheet(){
@@ -141,7 +141,9 @@ window.ND_GARAGE = function (T, spec, hero, api) {
     sheet.patch(1,1,(u,v)=>[x+(u-.5)*w*sign,y+(v-.5)*h,z],white,
       (u,v)=>[(area[0]+u*area[2])/1024,1-(area[1]+(1-v)*area[3])/512]);
   }
-  const mounts=id==="r32"?rhein():id==="vesper"?vesper():window.ND_MODELS({
+  const coach=id==="chronos"?window.ND_CHRONOS:window.ND_MODELS;
+  const mounts=id==="r32"?rhein():id==="vesper"?vesper():coach({
+    T,body,batch,mat,lamp,shape:api.shape,
     spec,id,hero,curve,f,axles,rear,front,R,K,lerp,mix,add,unit,smooth,steps,q,color,
     C,ink,rubber,steel,silver,white,lit,shade,paint,metal,trim,glass,glassTint,light,
     tail,clear,sheet,wrap,sideColor,topColor,topUV,blob,line,seam,circle,ribbon,graphic
@@ -827,6 +829,27 @@ window.ND_GARAGE = function (T, spec, hero, api) {
     lathe([[.105,.317],[.117,.303],[.119,.278],[.116,.245],[.113,.234]],
       white,(u,i,p)=>[.25+p[1]/.329*.237,.5+p[2]/.329*.475]);
     lathe([[-.113,.228],[-.088,.218],[.085,.218],[.115,.229]],0x262a30);
+    if(id==="chronos"&&style===12){
+      // Poliertes Tiefbett, 36 schmale Rippen und eine abgesetzte Nabe.
+      lathe([[.108,.234],[.119,.235],[.124,.227],[.118,.218],[.098,.213],[.077,.21],[.068,.08]],
+        (u,i)=>i===1||i===2?silver:i>=5?ink:rim,raw,48);
+      for(let j=0;j<36;j++){
+        const a=tau*j/36;
+        mesh.patch([0,1,2,3],[0,.53,1],(i,t)=>{
+          const r=.084+.133*t,face=i===1||i===2;
+          const ang=a+(i<2?-1:1)*(face?.023:.048);
+          return polar(.133-.023*t-(face?0:.036),r,ang);
+        },(i,t)=>shade(rim,(i===1||i===2?1.21:.21)*(.78+.22*t)),raw);
+      }
+      lathe([[.08,.089],[.131,.092],[.138,.079],[.139,.058],[.135,.045],[.144,.034],[.139,.03],[.14,0]],
+        (u,i)=>i===2||i===5?silver:i>5?rubber:rim,raw,32);
+      for(let i=0;i<8;i++){
+        const a=i*tau/8,y=.062*cos(a),z=.062*sin(a);
+        circle(mesh,(y,z)=>[.14,y,z],y,z,.010,.010,.01,1,ink,8,raw);
+        if(i%2===0)circle(mesh,(y,z)=>[.142,y,z],y,z,.006,.006,.01,1,steel,6,raw);
+      }
+      return mesh;
+    }
     if(id==="vesper"&&style===8){
       lathe([[.109,.232],[.119,.235],[.124,.23],[.124,.219],[.114,.213],[.105,.204],[.11,.195],[.124,.188],[.126,.15],[.131,.144],[.125,.139],[.125,.091],[.134,.083],[.137,.076],[.137,0]],
         (u,i)=>i===2||i===9||i===12?shade(rim,2.4):i===5||i===10?ink:rim);
