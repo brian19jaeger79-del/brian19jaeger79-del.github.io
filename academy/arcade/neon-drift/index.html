@@ -5048,7 +5048,7 @@ window.ND_POST = function (R) {
 <script src="/academy/arcade/neon-drift/rhein.js?v=2"></script>
 <script src="/academy/arcade/neon-drift/kueste.js?v=6"></script>
 <script src="/academy/arcade/neon-drift/skyline.js?v=3"></script>
-<script src="/academy/arcade/neon-drift/muenster.js?v=7"></script>
+<script src="/academy/arcade/neon-drift/muenster.js?v=8"></script>
 <script src="/academy/arcade/neon-drift/burg.js?v=2"></script>
 <script src="/academy/arcade/neon-drift/nullstadt.js?v=1"></script>
 <script src="/academy/arcade/neon-drift/wucht.js?v=4"></script>
@@ -8144,6 +8144,52 @@ window.ND_TRACK = (function () {
         for(i=0;i<6;i++)fixtures.push([657+6*i,0,11,8,palette[5],.035]);
         for(i=0;i<2;i++)fixtures.push([i?411:349,0,19,6,archB,.036]);
       }
+      if(nr===1){
+        /* Kühle Kran-Flutlichtpools & warme Kai-Akzente auf dem nassen Hafen-Asphalt */
+        var craneIce=col(0xb2e4ff),quayWarm=col(0xffbe68);
+        [.05,.146,.2,.71,.941].forEach(function(u){
+          var ci=Math.round(N*u);
+          fixtures.push([ci,0,16,13,craneIce,.085]);
+          canopy.push(at(k,ci,0,13.5));
+        });
+        [.32,.46,.82].forEach(function(u){
+          var qi=Math.round(N*u);
+          fixtures.push([qi,-inS*(k.P[qi].wall-2),13,12,quayWarm,.055]);
+        });
+      }
+      if(nr===2){
+        /* Warme Decken-Lichtpools unter Überführungen und Mautstation auf Asphalt und Autolack */
+        var tollWarm=col(0xffcf88),bridgeCyan=col(0x88d4ff);
+        [.269,.64].forEach(function(u){
+          var bi=Math.round(k.basis*u);
+          fixtures.push([bi,0,13,9,tollWarm,.062]);
+          canopy.push(at(k,bi,0,9.4));
+        });
+        splits.forEach(function(sp){
+          if(sp.kind==="toll"){
+            var mi=Math.round((sp.i0+sp.i1)/2);
+            for(var off=-2;off<=2;off+=2){
+              fixtures.push([mi+off,-7.2,8,10,tollWarm,.085]);
+              fixtures.push([mi+off,7.2,8,10,tollWarm,.085]);
+              canopy.push(at(k,mi+off,-7.2,6.4),at(k,mi+off,7.2,6.4));
+            }
+          }
+        });
+        [.415,.465].forEach(function(u){
+          var pi=Math.round(k.basis*u);
+          fixtures.push([pi,0,16,12,bridgeCyan,.042]);
+        });
+      }
+      if(nr===3){
+        /* Warme Natrium-Lichtpools unter Rohrbrücken und offenen Hallentoren im Industriegebiet */
+        var indWarm=col(0xffa648);
+        [.055,.44,.67,.85].forEach(function(u){
+          var bi=Math.round(k.basis*u);
+          fixtures.push([bi,0,14,10,indWarm,.068]);
+          canopy.push(at(k,bi,0,10.2));
+        });
+        for(var f0=8;f0<75;f0+=12)fixtures.push([f0,-(k.P[f0].wall-2.5),10,9,indWarm,.055]);
+      }
       if(NX&&NX.fixtures)NX.fixtures(k,fixtures,col);
       var warm=col(0xff921b),ice=col(0x4bdcff);
       function relief(a){a=Math.max(0,1-a*a);return a*a;}
@@ -9266,17 +9312,37 @@ window.ND_TRACK = (function () {
         marks.instanceColor.needsUpdate=true;
       });
     }
-    function overpass(u, n, train) { var i = Math.round(k.basis * u); addRoof(i - 1, i + 1); var o = side(i, 1, 0, 0), wl = k.P[i].wall, q = new T.Group(), dk = new T.MeshStandardMaterial({ color: 0x33363b, roughness: .82 }), c = [0xff5a28, 0x28d8ff, 0xffb030][n % 3], bx2 = function (w2, h2, d2, x, y, z, m, ch) { var b = new T.Mesh(ch ? cBeam : new T.BoxGeometry(1, 1, 1), m || dk); b.scale.set(w2, h2, d2); b.position.set(x, y, z); q.add(b); return b; };
-      /* Gefaster Überführungs-Überbau mit äußeren Stützpfeilern (nichts schwebt am Rand!) */
-      bx2(150, 1.35, 9.2, 0, 10.6, 0, dk, 1); bx2(150, .42, 9.7, 0, 11.2, 0, dk, 1); bx2(150, .85, .42, 0, 11.75, -4.45, dk, 1); bx2(150, .85, .42, 0, 11.75, 4.45, dk, 1);
+    function overpass(u, n, train) { var i = Math.round(k.basis * u); addRoof(i - 1, i + 1); var o = side(i, 1, 0, 0), wl = k.P[i].wall, q = new T.Group(), c = [0xff5a28, 0x28d8ff, 0xffb030][n % 3];
+      var st = [], li = [], addB = function (w2, h2, d2, x, y, z, colH) { st.push(bx(w2, h2, d2, x, y, z, colH)); };
+      var addL = function (w2, h2, d2, x, y, z, colH) { li.push(bx(w2, h2, d2, x, y, z, colH)); };
+      /* Gegliederter Überbau mit sichtbaren Stahl-Querträgern, hellerer Kassetten-Unterseite & Deckenleuchten */
+      addB(150, 1.15, 9.2, 0, 10.72, 0, 0x424852);
+      addB(150, .38, 9.8, 0, 11.34, 0, 0x5c6470);
+      addB(150, .86, .42, 0, 11.82, -4.45, 0x4a525e); addB(150, .86, .42, 0, 11.82, 4.45, 0x4a525e);
+      /* Unterseiten-Kassetten + Stahl-Querträger über der Fahrbahn (kein schwarzes Loch) */
+      addB(wl * 2 + 6, .18, 8.6, 0, 10.08, 0, 0x5a626e);
+      for (var gx = -wl - 2; gx <= wl + 2; gx += 4.2) {
+        addB(.34, .46, 9.0, gx, 9.94, 0, 0x38404c);
+      }
+      [-3.1, 0, 3.1].forEach(function (gz) {
+        addB(wl * 2 + 4, .22, .30, 0, 10.0, gz, 0x303844);
+      });
+      for (var lx = -wl * .65; lx <= wl * .65; lx += wl * .65) {
+        addB(2.6, .12, .72, lx, 9.86, -2.0, 0x262c34); addL(2.2, .09, .42, lx, 9.80, -2.0, 0xffe4b4);
+        addB(2.6, .12, .72, lx, 9.86, 2.0, 0x262c34); addL(2.2, .09, .42, lx, 9.80, 2.0, 0xffe4b4);
+      }
       [-1, 1].forEach(function (s) {
         [wl + 3.0, 44, 70].forEach(function (px, idx) {
           // Auf der Ausfahrtsseite überspannt der Träger beide Straßen.
           if(nr===2&&s<0&&idx===1)return;
-          bx2(idx ? 2.6 : 2.1, 28, idx ? 5.2 : 6.0, s * px, -3.5, 0, dk, 1); });
-        bx2(.3, 5, .3, s * (wl + 1.8), 5, -3.1, lit(c, 3)); bx2(.3, 5, .3, s * (wl + 1.8), 5, 3.1, lit(c, 3));
+          addB(idx ? 2.6 : 2.2, 28, idx ? 5.2 : 6.0, s * px, -3.5, 0, 0x4c525c);
+          addB(idx ? 3.2 : 2.8, .9, idx ? 6.0 : 6.8, s * px, 9.75, 0, 0x626a76);
+        });
+        addL(.28, 5, .28, s * (wl + 1.8), 5, -3.1, c); addL(.28, 5, .28, s * (wl + 1.8), 5, 3.1, c);
       });
-      if (train) { var tt = tex(cv(512, 64, function (x) { x.fillStyle = "#3a3e46"; x.fillRect(0, 0, 512, 64); x.fillStyle = "#ffe0a0"; for (var a = 0; a < 16; a++) if (a % 5 !== 4) x.fillRect(a * 32 + 4, 12, 25, 24); x.fillStyle = "#d8402c"; x.fillRect(0, 46, 512, 6); }), 1, 1, R), z = bx2(52, 3.4, 3, 0, 13.5, 0, new T.MeshStandardMaterial({ map: tt, emissive: 0xffffff, emissiveMap: tt, emissiveIntensity: 1.6 })); // Zugenden verschwinden stufenlos. Die Brücke endet jenseits der äußeren Pfeiler.
+      q.add(new T.Mesh(merge(st), new T.MeshStandardMaterial({ vertexColors: true, roughness: .72, metalness: .22 })));
+      q.add(new T.Mesh(merge(li), new T.MeshBasicMaterial({ vertexColors: true, color: hot(0xffffff, 2.3) })));
+      if (train) { var bx2 = function (w2, h2, d2, x, y, z, m) { var b = new T.Mesh(new T.BoxGeometry(1, 1, 1), m); b.scale.set(w2, h2, d2); b.position.set(x, y, z); q.add(b); return b; }; var tt = tex(cv(512, 64, function (x) { x.fillStyle = "#3a3e46"; x.fillRect(0, 0, 512, 64); x.fillStyle = "#ffe0a0"; for (var a = 0; a < 16; a++) if (a % 5 !== 4) x.fillRect(a * 32 + 4, 12, 25, 24); x.fillStyle = "#d8402c"; x.fillRect(0, 46, 512, 6); }), 1, 1, R), z = bx2(52, 3.4, 3, 0, 13.5, 0, new T.MeshStandardMaterial({ map: tt, emissive: 0xffffff, emissiveMap: tt, emissiveIntensity: 1.6 })); // Zugenden verschwinden stufenlos. Die Brücke endet jenseits der äußeren Pfeiler.
         var stripe=bx2(52.2,.09,3.04,0,14.55,0,lit(c,2.1));
         var front=bx2(.12,.32,2.75,0,12.92,0,lit(0xffeed4,4.1));
         ticks.push(function(t) {
@@ -9387,9 +9453,22 @@ window.ND_TRACK = (function () {
               rect(v,t,15.2,16.3,tone);rect(v,t,15.2,6,"#02101f33");rect(v,t,3,16.3,"#090e141b");
             }
             rect(l,85,124,2,"#817762");rect(l,87,124,6,"#04101f66");
-            rect(l+10,134,104,121,"#0e161c");rect(l+17,143,90,110,"#3a424c");
-            for(var j=144;j<251;j+=6){rect(l+17,j,90,2,"#141f29");rect(l+17,j+2,90,1,"#78838e");}
-            for(j=0;j<4;j++)rect(l+22+j*21,170,16,8,rand()<.82?"#141d24":lit[2]);
+            rect(l+10,134,104,121,"#0e161c");
+            var openBay=!port&&(bay===(n%4)||(n===2&&bay===0));
+            if(openBay){
+              /* Halb geöffnetes Werkstor mit warmem gelb-orangenem Innenlicht & Maschinen-Silhouette */
+              var ig=x.createLinearGradient(0,150,0,253);
+              ig.addColorStop(0,"#ffe29c");ig.addColorStop(.52,"#ff9a38");ig.addColorStop(1,"#7a3214");
+              rect(l+17,143,90,110,ig);
+              rect(l+26,198,22,55,"#2a1812");rect(l+66,208,28,45,"#241610");
+              rect(l+17,143,90,34,"#3a424c");
+              for(var j=144;j<176;j+=6){rect(l+17,j,90,2,"#141f29");rect(l+17,j+2,90,1,"#78838e");}
+              rect(l+17,175,90,4,"#e7a948");
+            }else{
+              rect(l+17,143,90,110,"#3a424c");
+              for(var j=144;j<251;j+=6){rect(l+17,j,90,2,"#141f29");rect(l+17,j+2,90,1,"#78838e");}
+              for(j=0;j<4;j++)rect(l+22+j*21,170,16,8,rand()<.82?"#141d24":lit[2]);
+            }
             rect(l+47,117,30,16,"#d4ba91");
             x.font="bold 14px sans-serif";x.textAlign="center";x.fillStyle="#151c27";
             x.fillText("ABCD"[n]+(bay+1),l+62,130);
@@ -9456,7 +9535,33 @@ window.ND_TRACK = (function () {
                 post(.175,.22,.185,edge,.86,face-1.29,0x242931);
               }
             }
-            if(sty===1||sty===2){
+            if(nr===3&&(sty===0||sty===1||sty===2)){
+              /* Markante Sägezahn-Sheddächer mit warm leuchtenden Oberlicht-Bändern */
+              var baysS=3,bwS=Wd*.96/baysS,rise=2.45+(sty%2)*.75;
+              for(var u=0;u<baysS;u++){
+                var sx=-Wd*.48+(u+.5)*bwS,y=mainH+.22;
+                post(bwS*.94,rise,Dp*.86,sx,y+rise*.5,0,steel);
+                AG.push(tint(mkBox(bwS*1.04,.28,Dp*.90,sx,y+rise*.62,0,function(b){b.rotateZ(-.34);}),shade));
+                NG.push(tint(mkBox(.12,rise*.68,Dp*.78,sx-bwS*.47,y+rise*.54,0),0xffb258));
+                NG.push(tint(mkBox(bwS*.72,.78,.12,sx,y+rise*.64,face+.12),0xffa852));
+              }
+              /* Angebautes Stahl-Silo & Rohrtrasse / Stahltreppe an jeder zweiten Halle */
+              if(sty!==1){
+                var sideX=sty===0?Wd*.5+2.1:-Wd*.5-2.1;
+                var sil=new T.CylinderGeometry(1.75,1.75,mainH+3.6,10).translate(sideX,(mainH+3.6)*.5,face+2.8).rotateY(ry).translate(p[0],p[1]-.2,p[2]);
+                AG.push(tint(sil,0x64605c));
+                var cap=new T.ConeGeometry(1.85,1.6,10).translate(sideX,mainH+4.4,face+2.8).rotateY(ry).translate(p[0],p[1]-.2,p[2]);
+                AG.push(tint(cap,0x443e3c));
+                post(2.6,.34,.34,sideX*.84,mainH*.72,face+1.4,0x78563c);
+                post(Wd*.92,.26,.26,0,mainH*.88,face-.52,0x826242);
+              }
+              if(sty===2){
+                /* Außenliegende Stahltreppe & Laufsteg am Hallen-Vordach */
+                post(Wd*.65,.18,1.15,-Wd*.12,canopy+.22,face-.95,0x363b42);
+                post(.18,canopy,.18,-Wd*.44,canopy*.5,face-1.45,0x363b42);
+                AG.push(tint(mkBox(5.2,.24,.88,Wd*.28,canopy*.5,face-1.15,function(b){b.rotateZ(-.68);}),0x3c424a));
+              }
+            }else if(sty===1||sty===2){
               var rise=sty===1?1.32+ran()*.71:1.55;
               for(var u=-1;u<=1;u+=2){
                 var y=mainH+.24,z=u*Dp*.22;
@@ -9531,39 +9636,111 @@ window.ND_TRACK = (function () {
         inst(plant,new T.MeshStandardMaterial({vertexColors:true,emissive:0x071816}),foliage);
       } else if (sp.kind === "dock") {
         addSurfZone(sp.i0, sp.i1, "concrete");
-        /* HAFEN: Container-Block + Kran-Stützpfeiler mitten zwischen beiden Fahrbahnen */
-        var dkM = new T.MeshStandardMaterial({ vertexColors: true, roughness: .65 }), cc = [0xb83822, 0x1c6294, 0xd49222, 0x2a7a50];
+        /* HAFEN: Container-Block + Stahl-Verladeportal als InstancedMesh (spart ~18 Draw-Calls) */
+        var cc = [0xb83822, 0x1c6294, 0xd49222, 0x2a7a50], dBoxes = [], dFrames = [];
         for (j = a0 + 7; j < a1 - 5; j += 6) {
           var co = side(j, 1, 0, .45), hSt = 2 + (j % 3);
-          for (var a = 0; a < hSt; a++) { var cb = new T.Mesh(bx(3.2, 2.6, 11.5, 0, 1.3 + a * 2.65, 0, cc[(j + a) % 4]), dkM); cb.position.set(co.x, co.y, co.z); cb.rotation.y = co.ry; g.add(cb); }
+          for (var a = 0; a < hSt; a++) dBoxes.push({ x: co.x, y: co.y + 1.3 + a * 2.65, z: co.z, ry: co.ry, sx: 3.2, sy: 2.6, sz: 11.5, c: cc[(j + a) % 4] });
+          dFrames.push(bx(.36, hSt * 2.65 + 2.2, .36, -1.7, (hSt * 2.65 + 2.2) * .5, 0, 0x3b4856).rotateY(co.ry).translate(co.x, co.y, co.z));
+          dFrames.push(bx(.36, hSt * 2.65 + 2.2, .36, 1.7, (hSt * 2.65 + 2.2) * .5, 0, 0x3b4856).rotateY(co.ry).translate(co.x, co.y, co.z));
+          dFrames.push(bx(3.8, .34, .44, 0, hSt * 2.65 + 2.1, 0, 0xc84821).rotateY(co.ry).translate(co.x, co.y, co.z));
         }
+        if (dBoxes.length) inst(new T.BoxGeometry(1, 1, 1), new T.MeshStandardMaterial({ roughness: .62, metalness: .22 }), dBoxes);
+        if (dFrames.length) add(merge(dFrames), new T.MeshStandardMaterial({ vertexColors: true, roughness: .56, metalness: .38 }));
         var bcn = side(midI, 1, 0, 12.2); glows([[bcn.x, bcn.y, bcn.z]], 14, 0xffaa30, .85);
       } else if (sp.kind === "toll") {
         addRoof(midI - 4, midI + 4); addSurfZone(sp.i0, sp.i1, "concrete");
-        /* AUTOBAHN: Breite beleuchtete Mautstation mit Dach über beide Spuren, Mauthäuschen & durchbrechbaren Schranken */
-        var tg = new T.Group(), wl = k.P[midI].wall, canopy = new T.Mesh(new T.BoxGeometry(wl * 2 + 4, 1.8, 18), new T.MeshStandardMaterial({ color: 0x263244, roughness: .4, metalness: .5 }));
-        canopy.position.y = 7.4; tg.add(canopy);
-        var strip = new T.Mesh(new T.BoxGeometry(wl * 2 + 4.2, .45, 18.2), lit(0x28d8ff, 2.2)); strip.position.y = 8.4; tg.add(strip);
-        var signC = tex(cv(512, 96, function (x) { x.fillStyle = "#0e223a"; x.fillRect(0, 0, 512, 96); x.fillStyle = "#58ff9a"; x.font = "900 54px Hud, Arial Black, sans-serif"; x.textAlign = "center"; x.textBaseline = "middle"; x.fillText("MAUT · FREIE FAHRT", 256, 50); }), 1, 1, R);
-        var sgM = new T.MeshBasicMaterial({ map: signC }), sb = new T.Mesh(new T.BoxGeometry(16, 2.2, .4), [canopy.material, canopy.material, canopy.material, canopy.material, sgM, sgM]);
-        sb.position.set(0, 9.6, -8.8); tg.add(sb);
-        /* Mauthäuschen auf der Mittelinsel */
-        var booth = new T.Mesh(new T.BoxGeometry(4.2, 4.2, 13), new T.MeshStandardMaterial({ color: 0xd8e0e8, roughness: .45 })); booth.position.y = 2.1; tg.add(booth);
-        var bWin = new T.Mesh(new T.BoxGeometry(4.35, 1.5, 9), lit(0xffe6a8, 1.5)); bWin.position.y = 2.7; tg.add(bWin);
-        [-wl, wl].forEach(function (xp) { var pil = new T.Mesh(new T.BoxGeometry(1.6, 8, 2.2), canopy.material); pil.position.set(xp, 3.6, 0); tg.add(pil); });
+        /* AUTOBAHN: Gebaute Mautstation mit Stahl-Kassettendecke, Deckenleuchten, verglastem Mauthäuschen & Rammschutz (3 Draw-Calls statt 11) */
+        var tg = new T.Group(), wl = k.P[midI].wall, W = wl * 2 + 4.4;
+        var tSt = [], tLi = [], tGlow = [];
+        var tb = function (w2, h2, d2, x, y, z, cH) { tSt.push(bx(w2, h2, d2, x, y, z, cH)); };
+        var tl = function (w2, h2, d2, x, y, z, cH) { tLi.push(bx(w2, h2, d2, x, y, z, cH)); };
+        /* Dachkonstruktion: Hauptkörper, Blende, hellere Akustik-Unterseite & sichtbare Stahl-Querträger */
+        tb(W, 1.35, 18.2, 0, 7.65, 0, 0x2c3648);
+        tb(W + .5, .42, 18.8, 0, 8.45, 0, 0x445064);
+        tb(W - .8, .18, 17.4, 0, 6.90, 0, 0x6e7b8e);
+        /* Längs- und Querträger unter der Decke (bricht die schwarze Fläche komplett auf) */
+        for (var gz = -8.0; gz <= 8.0; gz += 3.2) tb(W - .4, .38, .34, 0, 6.72, gz, 0x384354);
+        for (var gx = -wl; gx <= wl; gx += wl * .5) tb(.36, .34, 17.6, gx, 6.74, 0, 0x323d4e);
+        /* Eingelassene warme Deckenleuchten über beiden Fahrspuren + grüne Fahrspur-Signale */
+        [-7.2, 7.2].forEach(function (lx) {
+          [-5.2, 0, 5.2].forEach(function (lz) {
+            tb(3.4, .14, 1.45, lx, 6.76, lz, 0x242c38);
+            tl(3.0, .09, 1.12, lx, 6.69, lz, 0xfff0cc);
+            var wp = at(k, midI, lx, 6.55); tGlow.push([wp[0] + Math.sin(k.P[midI].h) * lz, wp[1], wp[2] + Math.cos(k.P[midI].h) * lz]);
+          });
+          [-9.18, 9.18].forEach(function (sz) {
+            tb(1.4, 1.1, .22, lx, 7.55, sz, 0x161c26);
+            tl(.82, .56, .26, lx, 7.55, sz, 0x48ff9a);
+          });
+        });
+        /* Dezente Lichtkante oben am Dach */
+        tl(W + .45, .24, 18.6, 0, 8.26, 0, 0x36d8ff);
+        /* Gebautes Mauthäuschen auf der Mittelinsel: Betonsockel, Rammschutz, verglaste Kabine mit Rahmen, Innenpult & Dachüberstand */
+        tb(4.1, 1.38, 12.8, 0, .69, 0, 0x485260);
+        tb(4.32, .22, 13.1, 0, 1.38, 0, 0x6c7684);
+        /* Gelb-schwarze Anfahr-Poller/Stoßkanten an Stirn- und Längsseiten */
+        [-6.65, 6.65].forEach(function (ez) {
+          tb(3.6, .88, .55, 0, .44, ez, 0x2a303a);
+          tb(3.7, .22, .58, 0, .68, ez, 0xe8a828);
+          tb(3.7, .16, .58, 0, .28, ez, 0xe8a828);
+        });
+        /* Dunkler Kabinen-Rahmen & warm beleuchteter Innenraum (kein glatter beiger Kasten!) */
+        tb(3.85, 2.25, 11.8, 0, 2.50, 0, 0x1e2632);
+        tl(3.96, 1.62, 10.6, 0, 2.58, 0, 0xffdc9a);
+        /* Vertikale Fensterpfosten, Quersprosse, Innen-Arbeitsfläche & Servicetür */
+        for (var mz = -5.4; mz <= 5.41; mz += 2.16) {
+          tb(4.14, 2.25, .22, 0, 2.50, mz, 0x323b48);
+        }
+        tb(4.12, .16, 11.4, 0, 1.72, 0, 0x3c4654);
+        tb(4.12, .14, 11.4, 0, 3.36, 0, 0x3c4654);
+        /* Kabinendach mit Überstand, Technikbox & warmem Unterlichtstreifen */
+        tb(4.65, .44, 13.4, 0, 3.84, 0, 0x4f5a6a);
+        tb(4.78, .18, 13.6, 0, 4.10, 0, 0x2b3340);
+        tb(2.6, .62, 5.2, 0, 4.48, 0, 0x3b4452);
+        [-2.24, 2.24].forEach(function (ux) { tl(.10, .09, 12.2, ux, 3.58, 0, 0xffd288); });
+        /* Äußere Hauptpfeiler mit Betonsockel, Stahlflanschen & Pfeilerleuchte */
+        [-wl, wl].forEach(function (xp) {
+          tb(2.2, 1.6, 3.4, xp, .80, 0, 0x5c6472);
+          tb(1.6, 6.2, 2.4, xp, 4.3, 0, 0x364050);
+          [-.9, .9].forEach(function (fz) { tb(1.88, 6.0, .28, xp, 4.3, fz, 0x4e5a6c); });
+          tl(.14, 1.2, 1.4, xp + (xp > 0 ? -.84 : .84), 4.6, 0, 0xffd898);
+        });
+        var tollMat = new T.MeshStandardMaterial({ vertexColors: true, roughness: .52, metalness: .35, emissive: 0x1a1e26, emissiveIntensity: .35 });
+        tg.add(new T.Mesh(merge(tSt), tollMat));
+        tg.add(new T.Mesh(merge(tLi), new T.MeshBasicMaterial({ vertexColors: true, color: hot(0xffffff, 1.95) })));
+        var signC = tex(cv(512, 96, function (x) { x.fillStyle = "#0e223a"; x.fillRect(0, 0, 512, 96); x.strokeStyle = "#36d8ff"; x.lineWidth = 4; x.strokeRect(4, 4, 504, 88); x.fillStyle = "#58ff9a"; x.font = "900 52px Hud, Arial Black, sans-serif"; x.textAlign = "center"; x.textBaseline = "middle"; x.fillText("MAUT · FREIE FAHRT", 256, 50); }), 1, 1, R);
+        var sgM = new T.MeshBasicMaterial({ map: signC }), sb = new T.Mesh(new T.BoxGeometry(16, 2.2, .4), [tollMat, tollMat, tollMat, tollMat, sgM, sgM]);
+        sb.position.set(0, 9.65, -8.9); tg.add(sb);
+        var sb2 = sb.clone(); sb2.position.z = 8.9; tg.add(sb2);
         tg.position.set(mo.x, mo.y, mo.z); tg.rotation.y = mo.ry; g.add(tg);
+        glows(tGlow, 6.2, 0xffe0a8, .36);
         /* Durchbrechbare Maut-Schranken links und rechts vormerken */
         [-8.6, -5.8, 5.8, 8.6].forEach(function (dd) { var p = at(k, midI, dd, .02); tollBarSpots.push({ x: p[0], y: p[1], z: p[2], ry: k.P[midI].h }); });
       } else if (sp.kind === "furnace") {
         addSurfZone(sp.i0, sp.i1, "concrete");
-        /* INDUSTRIEGEBIET: Massiver zentraler Stahl-Stützblock mit glühenden Rohren */
-        var fg = new T.Group(), stM = new T.MeshStandardMaterial({ color: 0x3e3834, roughness: .75, metalness: .5 });
+        /* INDUSTRIEGEBIET: Gegliederte Stahl-Rohrtrasse mit Gitterstützen & glühenden Ofen-Lamellen (2 Draw-Calls statt Einzel-Meshes) */
+        var fSt = [], fLi = [], fLen = (a1 - a0) * k.dl * .64;
         for (j = a0 + 5; j < a1 - 5; j += 5) {
-          var fo = side(j, 1, 0, .45), colB = new T.Mesh(new T.BoxGeometry(3.8, 12, 4.4), stM); colB.position.set(fo.x, fo.y + 6, fo.z); colB.rotation.y = fo.ry; g.add(colB);
+          var fo = side(j, 1, 0, .45);
+          [-1.55, 1.55].forEach(function (px) {
+            fSt.push(bx(.58, 12.2, .72, px, 6.1, 0, 0x3b3532).rotateY(fo.ry).translate(fo.x, fo.y, fo.z));
+          });
+          fSt.push(bx(3.8, .65, 3.8, 0, .35, 0, 0x524c48).rotateY(fo.ry).translate(fo.x, fo.y, fo.z));
+          fSt.push(bx(3.4, .45, 1.1, 0, 6.2, 0, 0x48403c).rotateY(fo.ry).translate(fo.x, fo.y, fo.z));
+          fSt.push(bx(3.6, .62, 1.2, 0, 11.4, 0, 0x48403c).rotateY(fo.ry).translate(fo.x, fo.y, fo.z));
+          fLi.push(bx(2.6, 1.1, .92, 0, 4.4, 0, 0xff7824).rotateY(fo.ry).translate(fo.x, fo.y, fo.z));
         }
-        var beam = new T.Mesh(new T.BoxGeometry(4.6, 2.4, (a1 - a0) * k.dl * .62), stM); beam.position.y = 12.2; fg.add(beam);
-        var glowBar = new T.Mesh(new T.BoxGeometry(4.8, .4, (a1 - a0) * k.dl * .6), lit(0xff7a20, 1.45)); glowBar.position.y = 6.5; fg.add(glowBar);
+        /* Längs-Rohrleitungen & Obergurt über die gesamte Mittelinsel */
+        var fg = new T.Group(), bS = [bx(4.2, 1.35, fLen, 0, 12.2, 0, 0x3e3834), bx(4.5, .28, fLen, 0, 13.0, 0, 0x5c4a3e)];
+        [-1.35, 0, 1.35].forEach(function (rx, ri) {
+          bS.push(tint(new T.CylinderGeometry(.42, .42, fLen, 8).rotateX(Math.PI / 2).translate(rx, 10.65, 0), ri === 1 ? 0xc27c2e : 0x625a54));
+        });
+        fg.add(new T.Mesh(merge(bS), new T.MeshStandardMaterial({ vertexColors: true, roughness: .62, metalness: .48 })));
+        fg.add(new T.Mesh(bx(4.4, .32, fLen * .96, 0, 7.2, 0, 0xff8228), lit(0xff8228, 1.65)));
         fg.position.set(mo.x, mo.y, mo.z); fg.rotation.y = mo.ry; g.add(fg);
+        if (fSt.length) add(merge(fSt), new T.MeshStandardMaterial({ vertexColors: true, roughness: .68, metalness: .45 }));
+        if (fLi.length) add(merge(fLi), new T.MeshBasicMaterial({ vertexColors: true, color: hot(0xffffff, 1.9) }));
       } else if (sp.kind === "rocksplit") {
         addRoof(a0 + 2, a1 - 2); addSurfZone(a0, a1, "concrete");
         /* BERGSTRASSE: Massiver Felsblock in der Mitte — Talseite = offene Lawinenschutz-Galerie mit Säulen, Bergseite = beleuchteter Felstunnel! */
@@ -11100,20 +11277,40 @@ window.ND_TRACK = (function () {
 
     /* ================= 1 Hafen ================= */
     if (nr === 1) {
-      var CT = tex(cv(256, 128, function (x) { x.fillStyle = "#fff"; x.fillRect(0, 0, 256, 128); for (var i = 0; i < 32; i++) { x.fillStyle = i % 2 ? "#0000003a" : "#ffffff30"; x.fillRect(i * 8, 6, 5, 116); } x.fillStyle = "#0006"; x.fillRect(0, 0, 256, 6); x.fillRect(0, 122, 256, 6); x.fillRect(0, 0, 5, 128); x.fillRect(251, 0, 5, 128); noise(x, 256, 128, 220, ["#3a2010", "#000"], .2, 4); x.fillStyle = "#ffffffb0"; x.fillRect(26, 26, 70, 20); x.fillRect(200, 22, 30, 8);
-        var wear=rng(9331);
-        for(var e=0;e<180;e++){
-          x.fillStyle=e%2?"#160d0029":"#20151016";
-          x.fillRect(wear()*255,4+111*(e%2),1+wear()*2,(1-2*(e%2))*wear()*19);
+      var CT = tex(cv(512, 256, function (x) {
+        x.fillStyle = "#e8eaee"; x.fillRect(0, 0, 512, 256);
+        /* Plastisches Trapez-Wellblechprofil mit tiefer Schattenfuge und Glanzkante */
+        for (var i = 16; i < 496; i += 14) {
+          x.fillStyle = "#08121e58"; x.fillRect(i, 14, 5, 228);
+          x.fillStyle = "#ffffff55"; x.fillRect(i + 5, 14, 3, 228);
+          x.fillStyle = "#0d182428"; x.fillRect(i + 8, 14, 2, 228);
         }
-        x.fillStyle="#151f29"; x.font="900 16px sans-serif";x.fillText("ND  08",30,42,61);
-        x.fillStyle="#111923ad";x.fillRect(195,33,40,18);
-        x.fillStyle="#ffffffe0"; x.font="bold 8px monospace";x.fillText("78431",199,46);
-        [6,242].forEach(function(px){
-          x.fillStyle="#030d18a1";x.fillRect(px,3,7,122);
-          x.fillStyle="#ffffff99";x.fillRect(px+1,4,2,122);
-          for(var a=0;a<4;a++){x.fillStyle="#171c22";x.fillRect(px-1,13+a*31,9,6);x.fillStyle="#fffe";x.fillRect(px,14+a*31,7,2);}
+        /* Schwere Rahmenprofile oben/unten & Eckbeschläge (Corner Castings) */
+        x.fillStyle = "#0a121c78"; x.fillRect(0, 0, 512, 15); x.fillRect(0, 241, 512, 15);
+        x.fillRect(0, 0, 16, 256); x.fillRect(496, 0, 16, 256);
+        x.fillStyle = "#ffffff50"; x.fillRect(16, 15, 480, 3); x.fillRect(16, 238, 480, 2);
+        [[2, 2], [492, 2], [2, 236], [492, 236]].forEach(function (cc) {
+          x.fillStyle = "#18202a"; x.fillRect(cc[0], cc[1], 18, 18);
+          x.fillStyle = "#070b10"; x.fillRect(cc[0] + 4, cc[1] + 5, 10, 8);
+          x.fillStyle = "#c8d4e060"; x.fillRect(cc[0] + 1, cc[1] + 1, 16, 2);
         });
+        /* Türen & Verriegelungsstangen an den Stirnkanten */
+        [20, 468].forEach(function (px) {
+          x.fillStyle = "#050d1688"; x.fillRect(px, 14, 24, 228);
+          x.fillStyle = "#aeb8c4"; x.fillRect(px + 5, 18, 4, 220); x.fillRect(px + 15, 18, 4, 220);
+          for (var a = 0; a < 4; a++) { x.fillStyle = "#1c242e"; x.fillRect(px + 2, 34 + a * 58, 20, 9); x.fillStyle = "#e6eef8a0"; x.fillRect(px + 4, 36 + a * 58, 16, 3); }
+        });
+        /* Salz-/Rost-Verwitterung & dezente Reederei-Markierung (erfundene Kennung) */
+        noise(x, 512, 256, 480, ["#3a2212", "#080d14"], .16, 5);
+        var wear = rng(9331);
+        for (var e = 0; e < 240; e++) {
+          x.fillStyle = e % 2 ? "#2a14062c" : "#1218221e";
+          x.fillRect(20 + wear() * 472, 14 + 216 * (e % 2), 2 + wear() * 3, (1 - 2 * (e % 2)) * (10 + wear() * 36));
+        }
+        x.fillStyle = "#f4f6f8cc"; x.fillRect(58, 52, 134, 38);
+        x.fillStyle = "#14202c"; x.font = "900 28px sans-serif"; x.fillText("ND · KAI 4", 66, 80, 118);
+        x.fillStyle = "#101924b8"; x.fillRect(368, 56, 82, 30);
+        x.fillStyle = "#f4f8ffdd"; x.font = "bold 15px monospace"; x.fillText("78431-B", 374, 77);
       }), 1, 1, R), CC = [0xa83420, 0x1c5a8a, 0x2c7a4a, 0xc88a20, 0x8a8c90, 0x6a2a5a, 0xc8c4b8, 0x1a7a80], cL = [];
       function stack(x, y, z, ry, len, h) { for (var a = 0; a < h; a++) cL.push({ x: x, y: y + 1.35 + a * 2.7, z: z, ry: ry, sx: 2.5, sy: 2.65, sz: len, c: CC[Math.floor(ran() * 8)] }); }
       /* PRÄGNANTES WAHRZEICHEN 1: Rot-weißer Leuchtturm draußen im Meer mit rotierendem Lichtkegel! */
@@ -11179,7 +11376,7 @@ window.ND_TRACK = (function () {
       /* Container-Wand nur auf der Landseite (innen) — Wasserseite bleibt weitgehend offen fürs Meer & die Schiffe! */
       [-1, 1].forEach(function (s) { for (i = 6; i < N - 6; i += 5) { var inn = s === inS, u = i / N; if (u > .53 && u < .61 || inNarrow(i)) continue; var block = fbm(i * .06 + s * 9, 3) > (inn ? .28 : .82); if (!block) continue; var h = 1 + Math.floor(fbm(i * .11, s * 5 + 20) * (inn ? 6 : 2.2)); var ex = Math.max(0, k.P[i].wall - WALL); for (var a = 0; a < (inn ? 3 : 1); a++) { var p = at(k, i, s * (17.4 + ex + a * 2.7)); if (near(p[0], p[2], 1)[0] < 16.6 + a * 2.6) continue; stack(p[0], p[1], p[2], k.P[i].h, 12.4, Math.max(1, h - (a === 1 ? 0 : Math.floor(ran() * 2)))); } } });
       spread(200, 34, 190, function (x, z) { if (!inside(x, z) || near(x, z, 2)[0] < 32) return null; var X = Math.round(x / 15) * 15, Z = Math.round(z / 8) * 8; if (near(X, Z, 2)[0] < 30 || !inside(X, Z)) return null; stack(X, -.1, Z, Math.PI / 2, 12.4, 1 + Math.floor(ran() * 4)); return { x: 0 }; });
-      inst(new T.BoxGeometry(1, 1, 1), (function () { var m = new T.MeshStandardMaterial({ map: CT, roughness: .7, metalness: .1 }); m.onBeforeCompile = function (s) { s.fragmentShader = s.fragmentShader.replace("#include <emissivemap_fragment>", "totalEmissiveRadiance += diffuseColor.rgb * .22;"); }; return m; })(), cL);
+      inst(new T.BoxGeometry(1, 1, 1), (function () { var m = new T.MeshStandardMaterial({ map: CT, roughness: .58, metalness: .32 }); m.onBeforeCompile = function (s) { s.fragmentShader = s.fragmentShader.replace("#include <emissivemap_fragment>", "totalEmissiveRadiance += diffuseColor.rgb * (.07 + .09 * max(normal.y, 0.)) * vec3(.86, .96, 1.08);"); }; return m; })(), cL);
       var ha=worksAtlas(true);
       row(ha, 4, { w: [24, 6], dp: 18, d: 25, sp: 7, gap: .42, r: .55, sv: .7, e: .55, arch: 1, ok: function (x, z, s, i) { return s === inS && fbm(i * .06 + s * 9, 3) <= .34; }, h: function (W) { return W * .48; } });
       /* Kaimauer-Poller am Meer & kleine Hafen-Bäume/Kioske am Terminal-Abschnitt */
@@ -11224,14 +11421,17 @@ window.ND_TRACK = (function () {
         [-35,29,57].forEach(function(end){span(-2,48,z,end,34,z,.155,0x8095a3);});
         for(j=-32;j<60;j+=16)workLights.push(bx(2.6,.19,.28,j,30.25,z+sign*.82,0xffdaa4));
       });
-      frame.push(bx(9,4.2,8.5,22,32,0,0x273446),bx(7,4.8,8,-30,34,0,0x364459),
-        bx(1.1,1.1,7,-2,48,0,0xcb4023),bx(4.5,3.8,4,15,28,2,0xc76c29));
-      workLights.push(bx(4.6,1.35,4.1,15,28.2,2,0xade5ff));
-      var cr=merge(frame),cw=new T.MeshStandardMaterial({vertexColors:true,metalness:.27,roughness:.6,emissive:0x692707,emissiveIntensity:.43}),kl=[],kr=[],red=[];
-      [.05, .2, .146, .71, .941].forEach(function (u) { var i = Math.round(N * u), o = side(i, 1, 0, -.3); o.ry += inS > 0 ? Math.PI : 0; kr.push(o); [-26, -8, 8, 26, 44].forEach(function (x) { kl.push({ x: o.x + Math.cos(o.ry) * x, y: o.y + 29.6, z: o.z - Math.sin(o.ry) * x, ry: o.ry }); }); red.push([o.x + Math.cos(o.ry) * -2, o.y + 48.5, o.z - Math.sin(o.ry) * -2], [o.x + Math.cos(o.ry) * 59, o.y + 33, o.z - Math.sin(o.ry) * 59]); });
+      frame.push(bx(9.5,4.4,8.6,22,32.2,0,0x273446),bx(9.9,.38,9.0,22,34.5,0,0x3c4d62),bx(7.2,5.0,8.2,-30,34,0,0x364459),
+        bx(1.1,1.1,7,-2,48,0,0xcb4023),
+        /* Ausgearbeitetes Kran-Führerhaus mit Dachüberstand, dunklem Fensterrahmen & Laufsteg-Geländer */
+        bx(5.2,3.9,4.4,15,27.8,2.2,0xc76c29),bx(5.6,.34,4.9,15,29.9,2.2,0x263242),bx(5.4,.28,4.6,15,25.8,2.2,0x263242),
+        bx(.22,2.1,4.6,17.6,28.1,2.2,0x1c2530),bx(.22,2.1,4.6,12.4,28.1,2.2,0x1c2530));
+      workLights.push(bx(4.8,1.55,4.55,15,28.05,2.2,0xffd898));
+      var cr=merge(frame),cw=new T.MeshStandardMaterial({vertexColors:true,metalness:.30,roughness:.56,emissive:0x692707,emissiveIntensity:.40}),kl=[],kr=[],red=[],craneCones=[];
+      [.05, .2, .146, .71, .941].forEach(function (u) { var i = Math.round(N * u), o = side(i, 1, 0, -.3); o.ry += inS > 0 ? Math.PI : 0; kr.push(o); [-26, -8, 8, 26, 44].forEach(function (x) { var lx = o.x + Math.cos(o.ry) * x, ly = o.y + 29.6, lz = o.z - Math.sin(o.ry) * x; kl.push({ x: lx, y: ly, z: lz, ry: o.ry }); craneCones.push({ x: lx, y: ly - .2, z: lz, sx: 7.4, sy: 27.5, sz: 7.4 }); }); red.push([o.x + Math.cos(o.ry) * -2, o.y + 48.5, o.z - Math.sin(o.ry) * -2], [o.x + Math.cos(o.ry) * 59, o.y + 33, o.z - Math.sin(o.ry) * 59]); });
       // Container, Laufkatzen und paarige Stahlseile. Drei instanzierte Gruppen für alle Kräne.
       (function(){
-        var loads=inst(new T.BoxGeometry(1,1,1),new T.MeshStandardMaterial({map:CT,roughness:.65}),kr);
+        var loads=inst(new T.BoxGeometry(1,1,1),new T.MeshStandardMaterial({map:CT,roughness:.60,metalness:.26}),kr);
         var cables=inst(new T.BoxGeometry(1,1,1),new T.MeshBasicMaterial({color:0x29354a}),kr.concat(kr));
         var hooks=inst(new T.BoxGeometry(1,1,1),lit(0xff9a22,1.45),kr);
         [loads,cables,hooks].forEach(function(o){o.frustumCulled=false;});
@@ -11252,8 +11452,59 @@ window.ND_TRACK = (function () {
       })();
       inst(merge(workLights),new T.MeshBasicMaterial({vertexColors:true,color:hot(0xffffff,2.1)}),kr);
       inst(cr, cw, kr); inst(new T.BoxGeometry(1.6, .3, 2.4), lit(0xd8f4ff, 3.6), kl); glows(kl.map(function (q) { return [q.x, q.y - .3, q.z]; }), 8, 0xb0e4ff, .38); glows(red, 6, 0xff3048);
-      var sh = tex(cv(256, 128, function (x) { x.fillStyle = "#c8ccd0"; x.fillRect(0, 0, 256, 128); for (var y = 0; y < 5; y++) for (var i = 0; i < 14; i++) { x.fillStyle = Math.random() < .6 ? "#ffe0a0" : "#20262c"; x.fillRect(8 + i * 17.5, 10 + y * 24, 11, 11); } }), 1, 1, R);
-      [.03, .3, .53, .78].forEach(function (u, n) { var i = Math.round(N * u), o = side(i, -inS, 54, 0), q = new T.Group(), hc = [0x7a1c18, 0x16283a, 0x1c4a3a, 0x2a2c30][n], H = new T.Shape(); if (near(o.x, o.z, 2)[0] < 46) return; H.moveTo(-9, -55); H.lineTo(9, -55); H.lineTo(10, 40); H.lineTo(0, 66); H.lineTo(-10, 40); H.closePath(); var hu = new T.Mesh(new T.ExtrudeGeometry(H, { depth: 9, bevelEnabled: false }).rotateX(Math.PI / 2), new T.MeshStandardMaterial({ color: hc, roughness: .6 })); hu.position.y = 7; q.add(hu); var br = new T.Mesh(new T.BoxGeometry(17, 15, 10), new T.MeshStandardMaterial({ map: sh, emissive: 0xffffff, emissiveMap: sh, emissiveIntensity: .75 })); br.position.set(0, 14, 44); q.add(br); var L = []; for (var a = 0; a < 6; a++) for (var b = 0; b < 6; b++) for (var c = 0; c < 1 + Math.floor(ran() * 4); c++) L.push(new T.BoxGeometry(2.6, 2.6, 12).translate(-7 + b * 2.8, 8.4 + c * 2.7, -46 + a * 13).toNonIndexed()), L[L.length - 1] = tint(L[L.length - 1], CC[Math.floor(ran() * 8)]); q.add(new T.Mesh(merge(L), VC)); q.add(new T.Mesh(new T.BoxGeometry(20.4, .25, 1).translate(0, 7.4, -55), lit(0xffc070, 4)), new T.Mesh(new T.BoxGeometry(17.4, .3, .3).translate(0, 21.6, 38.8), lit(0xffe0b0, 4))); q.position.set(o.x, 0, o.z); q.rotation.y = o.ry; g.add(q);
+      /* Kai-Flutlichtmasten an den offenen Hafenkurven (geben Tiefe & Lichtreflexe auf nassem Kai) */
+      (function quayMasts() {
+        var mSt = [], mLi = [], mGlow = [];
+        [.27, .35, .43, .65, .79, .87].forEach(function (u) {
+          var mi = Math.round(N * u);
+          if (inCutOpen(mi, -inS)) return;
+          var q0 = side(mi, -inS, k.P[mi].wall + 4.4, 0), H = 20.5;
+          var pushM = function (gm) { mSt.push(gm.rotateY(q0.ry).translate(q0.x, q0.y, q0.z)); };
+          var pushL = function (gm) { mLi.push(gm.rotateY(q0.ry).translate(q0.x, q0.y, q0.z)); };
+          pushM(bx(.58, H, .58, 0, H * .5 - 1, 0, 0x3b4858));
+          pushM(bx(1.15, 1.4, 1.15, 0, .5, 0, 0x525e6c));
+          pushM(bx(3.8, .36, .75, 0, H - .8, 0, 0x2c3848));
+          pushM(bx(3.4, .55, .42, 0, H - .25, 0, 0x3e4d5e));
+          pushL(bx(3.0, .42, .46, 0, H - .25, 0, 0xcaeaff));
+          var topP = [q0.x, q0.y + H - .5, q0.z];
+          mGlow.push(topP);
+          craneCones.push({ x: topP[0], y: topP[1], z: topP[2], sx: 8.5, sy: 20.5, sz: 8.5 });
+        });
+        if (mSt.length) add(merge(mSt), new T.MeshStandardMaterial({ vertexColors: true, roughness: .58, metalness: .42 }));
+        if (mLi.length) add(merge(mLi), new T.MeshBasicMaterial({ vertexColors: true, color: hot(0xffffff, 2.8) }));
+        if (mGlow.length) glows(mGlow, 9.5, 0xa8e0ff, .42);
+      })();
+      /* Alle Kran- & Flutlicht-Kegel im Hafendunst als 1 einzelnes InstancedMesh (NaN-sicher auf AMD/D3D11) */
+      if (craneCones.length) {
+        var hcg = new T.CylinderGeometry(.10, 1, 1, 14, 1, true).translate(0, -.5, 0);
+        var hcm = new T.ShaderMaterial({ transparent: true, depthWrite: false, side: T.DoubleSide, blending: T.AdditiveBlending,
+          vertexShader: "varying float h,f,ds;void main(){h=clamp(uv.y,0.,1.);vec4 p=instanceMatrix*vec4(position,1.);vec4 v=modelViewMatrix*p;ds=max(length(v.xyz),.001);vec3 n=normalize((modelViewMatrix*instanceMatrix*vec4(normalize(vec3(position.x,0.,position.z)+vec3(1e-5,0.,0.)),0.)).xyz);f=clamp(abs(dot(normalize(v.xyz),n)),0.,1.);gl_Position=projectionMatrix*v;}",
+          fragmentShader: "varying float h,f,ds;void main(){float s=pow(max(f,1e-4),1.85)*smoothstep(.02,.22,f)*pow(max(h,1e-4),1.55)*smoothstep(.0,.14,h)*smoothstep(8.,28.,ds)*smoothstep(280.,110.,ds);gl_FragColor=vec4(vec3(.66,.88,1.)*.22*s,1.);}" });
+        inst(hcg, hcm, craneCones);
+      }
+      /* Containerschiffe: getrennte Diffus- & Fenster-Leuchttextur (kein weiß überstrahlter Block!), Schornstein, Brücke & Radarmast */
+      var sh = tex(cv(256, 128, function (x) {
+        x.fillStyle = "#5c6a78"; x.fillRect(0, 0, 256, 128);
+        for (var y = 0; y < 5; y++) {
+          x.fillStyle = y === 0 ? "#24303e" : "#7a8896"; x.fillRect(0, y * 25, 256, 20);
+          x.fillStyle = "#18222e"; x.fillRect(0, y * 25 + 20, 256, 5);
+          for (var i = 0; i < 14; i++) { x.fillStyle = (i * 7 + y * 5) % 10 < 5 ? "#ffe0a0" : "#18222c"; x.fillRect(8 + i * 17.5, 5 + y * 25, 11, 10); }
+        }
+      }), 1, 1, R);
+      var shEm = tex(cv(256, 128, function (x) {
+        x.fillStyle = "#000000"; x.fillRect(0, 0, 256, 128);
+        for (var y = 0; y < 5; y++) for (var i = 0; i < 14; i++) {
+          if ((i * 7 + y * 5) % 10 < 5) { x.fillStyle = y === 0 ? "#9ad8ff" : "#ffd288"; x.fillRect(8 + i * 17.5, 5 + y * 25, 11, 10); }
+        }
+      }), 1, 1, R);
+      var shipBridgeM = new T.MeshStandardMaterial({ map: sh, emissive: 0xffffff, emissiveMap: shEm, emissiveIntensity: 1.35, roughness: .62, metalness: .22 });
+      [.03, .3, .53, .78].forEach(function (u, n) { var i = Math.round(N * u), o = side(i, -inS, 54, 0), q = new T.Group(), hc = [0x7a1c18, 0x16283a, 0x1c4a3a, 0x2a2c30][n], H = new T.Shape(); if (near(o.x, o.z, 2)[0] < 46) return; H.moveTo(-9, -55); H.lineTo(9, -55); H.lineTo(10, 40); H.lineTo(0, 66); H.lineTo(-10, 40); H.closePath(); var hu = new T.Mesh(new T.ExtrudeGeometry(H, { depth: 9, bevelEnabled: false }).rotateX(Math.PI / 2), new T.MeshStandardMaterial({ color: hc, roughness: .6 })); hu.position.y = 7; q.add(hu); var br = new T.Mesh(new T.BoxGeometry(17, 15, 10), shipBridgeM); br.position.set(0, 14, 44); q.add(br); var L = []; for (var a = 0; a < 6; a++) for (var b = 0; b < 6; b++) for (var c = 0; c < 1 + Math.floor(ran() * 4); c++) L.push(new T.BoxGeometry(2.6, 2.6, 12).translate(-7 + b * 2.8, 8.4 + c * 2.7, -46 + a * 13).toNonIndexed()), L[L.length - 1] = tint(L[L.length - 1], CC[Math.floor(ran() * 8)]);
+        /* Brückennock, Schornstein & Radarmast ins Schiffs-Mesh gemergt */
+        L.push(bx(23.6, 2.2, 3.2, 0, 21.8, 43.2, 0x62707e), bx(4.2, 7.6, 5.2, 0, 24.8, 47.4, hc), bx(4.4, 1.4, 5.4, 0, 28.4, 47.4, 0x1a2028), bx(.45, 9.5, .45, 0, 26.8, 41.2, 0x82909e), bx(5.4, .32, .32, 0, 29.8, 41.2, 0x82909e));
+        q.add(new T.Mesh(merge(L), VC));
+        var navL = [bx(20.4, .25, 1, 0, 7.4, -55, 0xffc070), bx(17.4, .3, .3, 0, 21.6, 38.8, 0xffe0b0), bx(.9, .7, .9, -11.6, 22.8, 43.2, 0xff3030), bx(.9, .7, .9, 11.6, 22.8, 43.2, 0x28ff78)];
+        q.add(new T.Mesh(merge(navL), new T.MeshBasicMaterial({ vertexColors: true, color: hot(0xffffff, 3.4) })));
+        q.position.set(o.x, 0, o.z); q.rotation.y = o.ry; g.add(q);
         ticks.push(function(t){
           var surge=Math.sin(t*.19+n)*2.1;
           q.position.set(o.x+Math.sin(o.ry)*surge,-.68+.17*Math.sin(t*.74+n),o.z+Math.cos(o.ry)*surge);
@@ -11328,33 +11579,45 @@ window.ND_TRACK = (function () {
         }
         opposite.end();
       });
-      /* PRÄGNANTES WAHRZEICHEN 1: Große beleuchtete Schrägseilbrücke bei u = 0.415 und u = 0.465 – gefaste A-Pylone (bis Boden gegründet) & exakte Seile als InstancedMesh! */
+      /* PRÄGNANTES WAHRZEICHEN 1: Große beleuchtete Schrägseilbrücke bei u = 0.415 und u = 0.465 – gegliederte A-Pylone mit Sockeln, Ankerköpfen, Warnfeuern & exakten Seilen! */
       (function () {
         addSurfZone(Math.round(k.basis * .395), Math.round(k.basis * .485), "metal");
-        var pyM = new T.MeshStandardMaterial({ color: 0xd0d6e0, roughness: .42, metalness: .38 }), cabM = lit(0x90c8ff, 1.7), ledM = lit(0x38d8ff, 3.0);
-        var pyB = [], ledB = [], cabB = [];
+        var pyM = new T.MeshStandardMaterial({ color: 0xd4dae4, roughness: .46, metalness: .32 }), trimM = new T.MeshStandardMaterial({ color: 0x465264, roughness: .52, metalness: .48 }), cabM = lit(0x8ac8ff, 1.45), ledM = lit(0x40d8ff, 2.5), warmM = lit(0xffcb78, 2.2);
+        var pyB = [], trimB = [], ledB = [], cabB = [], ancL = [], topRed = [], uplights = [];
         [.415, .465].forEach(function (u) {
-          var ti = Math.round(k.basis * u), wl = k.P[ti].wall + 1.0, baseY = k.P[ti].p.y;
+          var ti = Math.round(k.basis * u), wl = k.P[ti].wall + 1.0;
           [-1, 1].forEach(function (sd) {
             var foot = at(k, ti, sd * (wl + 3.2), 0), top = at(k, ti, sd * (wl - 5.2), 66);
             foot[1] = -18;
             pyB.push([foot, top, 2.5, 2.9]);
-            ledB.push([at(k, ti, sd * (wl + .4), 1.5), at(k, ti, sd * (wl - 4.8), 64), .36, .36]);
-            /* Fächerförmig gespannte Brückenseile exakt auf die gekrümmte Fahrbahnkante! */
+            /* Betonsockel-Kragen & Pylonkopf-Ankerverkleidung */
+            var baseP = side(ti, sd, wl + 2.6, 2.1); ancL.push({ x: baseP.x, y: baseP.y, z: baseP.z, ry: baseP.ry, sx: 3.4, sy: 4.8, sz: 4.0 });
+            trimB.push([at(k, ti, sd * (wl - 2.6), 34), at(k, ti, sd * (wl - 5.3), 66.5), 2.85, 3.25]);
+            ledB.push([at(k, ti, sd * (wl + .4), 1.5), at(k, ti, sd * (wl - 4.8), 64), .26, .26]);
+            topRed.push(at(k, ti, sd * (wl - 5.2), 67.2));
+            uplights.push(at(k, ti, sd * (wl + .8), 2.4));
+            /* Fächerförmig gespannte Brückenseile mit Deck-Ankerblöcken exakt auf die gekrümmte Fahrbahnkante! */
             for (var c = 1; c <= 6; c++) {
               var frac = (34 + c * 5.0) / 66;
               var pAnchor = at(k, ti, sd * (wl + 1.2 - frac * 6.4), 34 + c * 5.0);
               [-1, 1].forEach(function (dir) {
                 var aIdx = ((ti + dir * c * 4) % N + N) % N;
                 var deckPt = at(k, aIdx, sd * (k.P[aIdx].wall + .55), .25);
-                cabB.push([pAnchor, deckPt, .18, .18]);
+                cabB.push([pAnchor, deckPt, .15, .15]);
+                var ap = side(aIdx, sd, k.P[aIdx].wall + .58, .55);
+                ancL.push({ x: ap.x, y: ap.y, z: ap.z, ry: ap.ry, sx: .55, sy: 1.15, sz: .85 });
               });
             }
           });
           pyB.push([at(k, ti, -(wl - .6), 22), at(k, ti, wl - .6, 22), 2.3, 2.7]);
+          trimB.push([at(k, ti, -(wl - .2), 20.8), at(k, ti, wl - .2, 20.8), .55, 3.0]);
           pyB.push([at(k, ti, -(wl - 4.2), 56), at(k, ti, wl - 4.2, 56), 2.2, 2.6]);
+          trimB.push([at(k, ti, -(wl - 4.0), 54.9), at(k, ti, wl - 4.0, 54.9), .5, 2.9]);
+          /* Warmes Anstrahlband unter dem unteren Querriegel */
+          uplights.push(at(k, ti, 0, 20.5));
         });
-        instStruts(pyB, pyM, cBeam); instStruts(ledB, ledM, cBeam); instStruts(cabB, cabM, cBeam);
+        instStruts(pyB, pyM, cBeam); instStruts(trimB, trimM, cBeam); instStruts(ledB, ledM, cBeam); instStruts(cabB, cabM, cBeam); inst(cBeam, trimM, ancL);
+        glows(topRed, 7.5, 0xff3430, .92); glows(uplights, 8.5, 0xffc878, .34);
       })();
       /* PRÄGNANTES WAHRZEICHEN 2: Hell erleuchtete Autobahn-Raststätte / Tankstelle rechts bei u = 0.24 */
       (function () {
@@ -11378,15 +11641,22 @@ window.ND_TRACK = (function () {
         rg.add(new T.Mesh(merge(deck),VC));
         rg.position.set(ro.x, ro.y, ro.z); rg.rotation.y = ro.ry; g.add(rg);
       })();
-      // Die oberen Paneele der Schallschutzwand lassen Licht und Stadt durch.
-      var postsRing=[],glassRing=tex(cv(192,256,function(x){
-        x.fillStyle="#778d9e";x.fillRect(0,0,192,256);
+      // Die oberen Paneele der Schallschutzwand lassen Licht und Stadt durch; Betonsockel mit Fugen & Sicherheitsleuchten.
+      var postsRing=[],soundLamps=[],glassRing=tex(cv(192,256,function(x){
+        x.fillStyle="#73899b";x.fillRect(0,0,192,256);
         for(var i=0;i<256;i+=12){
-          x.fillStyle="#b4d7de";x.fillRect(0,i,192,2);
-          x.fillStyle="#34485f";x.fillRect(0,i+3,192,1);
+          x.fillStyle="#b6d9e0";x.fillRect(0,i,192,2);
+          x.fillStyle="#32465c";x.fillRect(0,i+3,192,1);
         }
-        x.fillStyle="#3c434b";x.fillRect(0,0,192,5);
+        x.fillStyle="#28323e";x.fillRect(0,0,192,7);x.fillRect(0,248,192,8);
       }),1,1,R);
+      var soundBaseT=tex(cv(256,128,function(x){
+        x.fillStyle="#525866";x.fillRect(0,0,256,128);
+        for(var i=0;i<256;i+=64){x.fillStyle="#282d38";x.fillRect(i,0,3,128);x.fillStyle="#767e8e";x.fillRect(i+3,0,2,128);}
+        x.fillStyle="#383e4a";x.fillRect(0,0,256,14);x.fillRect(0,104,256,24);
+        noise(x,256,128,420,["#161a22","#a8b0be"],.12,3);
+      }),1,1,R);
+      var soundBaseM=new T.MeshStandardMaterial({map:soundBaseT,roughness:.76,metalness:.12,side:T.DoubleSide});
       var soundMat=new T.MeshStandardMaterial({map:glassRing,side:T.DoubleSide,roughness:.27,metalness:.16,opacity:.43,transparent:true,depthWrite:false,envMapIntensity:.81});
       [.05,.51].forEach(function(q,n){
         var a=Math.round(k.basis*q), b=cuts[n].inOuter.main-3;
@@ -11403,17 +11673,22 @@ window.ND_TRACK = (function () {
           }
           geom.computeVertexNormals();add(geom,m);
         }
-        strip(.33,1.36,5,new T.MeshStandardMaterial({color:0x414558,roughness:.65,side:T.DoubleSide}));
-        strip(1.36,4.78,4.6,soundMat);
-        strip(4.78,4.9,5,new T.MeshBasicMaterial({color:0x191d29,side:T.DoubleSide}));
-        strip(1.22,1.30,6,new T.MeshBasicMaterial({color:hot(n?0xff9f4f:0x75edfc,1.56),side:T.DoubleSide}));
+        strip(.33,1.42,6,soundBaseM);
+        strip(1.42,4.78,4.6,soundMat);
+        strip(4.78,4.96,5,new T.MeshStandardMaterial({color:0x222834,roughness:.5,metalness:.45,side:T.DoubleSide}));
         for(var i=a;i<=b;i++){
-          var y=1.36+3.53*ss(a,a+6,i)*ss(b,b-7,i);
+          var y=1.42+3.54*ss(a,a+6,i)*ss(b,b-7,i);
           var p=side(i,1,k.P[i].wall+.82,y*.5);
           p.sy=y;postsRing.push(p);
+          if((i-a)%3===1&&i>a+2&&i<b-2){
+            var lp=side(i,1,k.P[i].wall+.76,1.28);
+            lp.sx=.12;lp.sy=.11;lp.sz=1.35;lp.c=n?0xffaa58:0x76e6ff;
+            soundLamps.push(lp);
+          }
         }
       });
-      inst(new T.BoxGeometry(.172,1,.144),new T.MeshStandardMaterial({color:0x323340,metalness:.48,roughness:.46}),postsRing);
+      inst(new T.BoxGeometry(.22,1,.18),new T.MeshStandardMaterial({color:0x343a48,metalness:.52,roughness:.44}),postsRing);
+      if(soundLamps.length)inst(new T.BoxGeometry(1,1,1),lit(0xffffff,1.85),soundLamps);
       // Anflug quer über den Stadtring. Die Landelichter folgen dem Flugzeug.
       (function(){
         var plane=new T.Group(),parts=[],lights=[];
@@ -11540,6 +11815,49 @@ window.ND_TRACK = (function () {
       })();
       /* PRÄGNANTES WAHRZEICHEN 2: Durchfahrbare offene Stahl-Werkshalle bei u = 0.24 .. 0.32 */
       workshop();
+      /* PRÄGNANTES WAHRZEICHEN 3: Stahl-Rohrbrücken über der Fahrbahn mit warmen Industrie-Lichtkegeln (3 Draw-Calls gesamt) */
+      (function pipeBridges() {
+        var pSt = [], pLi = [], pCones = [], pGlow = [];
+        [.055, .44, .67, .85].forEach(function (u) {
+          var bi = Math.round(N * u), q = k.P[bi], wl = q.wall + 2.2, W = wl * 2 + 4, o = side(bi, 1, 0, 0), H = 10.6;
+          var addP = function (gm) { pSt.push(gm.rotateY(o.ry).translate(o.x, o.y, o.z)); };
+          var addL = function (gm) { pLi.push(gm.rotateY(o.ry).translate(o.x, o.y, o.z)); };
+          /* Stahl-Gitterstützen links & rechts */
+          [-wl, wl].forEach(function (sx) {
+            addP(bx(1.1, H + 3.4, 2.2, sx, (H + 3.4) * .5 - .6, 0, 0x3b3532));
+            addP(bx(1.8, 1.5, 2.8, sx, .65, 0, 0x524c48));
+            addP(bx(1.9, .32, 2.9, sx, 1.4, 0, 0xd89628));
+          });
+          /* Obergurt, Untergurt & Fachwerk-Streben */
+          [-1.15, 1.15].forEach(function (gz) {
+            addP(bx(W, .42, .38, 0, H, gz, 0x463d39));
+            addP(bx(W, .42, .38, 0, H + 2.6, gz, 0x463d39));
+            for (var px = -wl; px <= wl; px += 4.2) addP(bx(.26, 2.6, .26, px, H + 1.3, gz, 0x584c44));
+          });
+          /* 3 parallele Industrie-Rohrleitungen über die Straße (Stahl, Ocker, isoliertes Alu) */
+          [[-.65, H + 1.15, .52, 0x6c6560], [0, H + 1.55, .64, 0xb87634], [.72, H + 1.05, .44, 0x867e78]].forEach(function (rp) {
+            addP(tint(new T.CylinderGeometry(rp[2], rp[2], W + 6, 8).rotateZ(Math.PI / 2).translate(0, rp[1], rp[0]), rp[3]));
+          });
+          /* Eingelassene Industrie-Tiefstrahler mit Lichtkegeln im orangen Dunst */
+          [-wl * .45, 0, wl * .45].forEach(function (lx) {
+            addP(bx(1.5, .28, .9, lx, H - .25, 0, 0x262220));
+            addL(bx(1.2, .12, .62, lx, H - .38, 0, 0xffd088));
+            var wp = at(k, bi, lx, H - .42);
+            pGlow.push(wp);
+            pCones.push({ x: wp[0], y: wp[1], z: wp[2], sx: 4.8, sy: 9.8, sz: 4.8 });
+          });
+        });
+        if (pSt.length) add(merge(pSt), new T.MeshStandardMaterial({ vertexColors: true, roughness: .62, metalness: .45 }));
+        if (pLi.length) add(merge(pLi), new T.MeshBasicMaterial({ vertexColors: true, color: hot(0xffffff, 2.4) }));
+        if (pGlow.length) glows(pGlow, 6.5, 0xffb050, .38);
+        if (pCones.length) {
+          var cg = new T.CylinderGeometry(.12, 1, 1, 14, 1, true).translate(0, -.5, 0);
+          var cm = new T.ShaderMaterial({ transparent: true, depthWrite: false, side: T.DoubleSide, blending: T.AdditiveBlending,
+            vertexShader: "varying float h,f,ds;void main(){h=clamp(uv.y,0.,1.);vec4 p=instanceMatrix*vec4(position,1.);vec4 v=modelViewMatrix*p;ds=max(length(v.xyz),.001);vec3 n=normalize((modelViewMatrix*instanceMatrix*vec4(normalize(vec3(position.x,0.,position.z)+vec3(1e-5,0.,0.)),0.)).xyz);f=clamp(abs(dot(normalize(v.xyz),n)),0.,1.);gl_Position=projectionMatrix*v;}",
+            fragmentShader: "varying float h,f,ds;void main(){float s=pow(max(f,1e-4),1.8)*smoothstep(.02,.22,f)*pow(max(h,1e-4),1.45)*smoothstep(.0,.14,h)*smoothstep(6.,22.,ds)*smoothstep(220.,85.,ds);gl_FragColor=vec4(vec3(1.,.62,.24)*.24*s,1.);}" });
+          inst(cg, cm, pCones);
+        }
+      })();
       // Schweißportale mit Funkenbögen an vier Punkten in der Werkshalle.
       (function(){
         var origins=[],frames=[];
@@ -12111,6 +12429,256 @@ window.ND_TRACK = (function () {
             inst(trees[0],trees[1],saplings);
           })();
         }else if (nr===0)cityWall(i0,i1,sd,hTop);
+        else if (nr===2) {
+          /* AUTOBAHN: Gegliederte Lärmschutzwand unten + einzelne versetzte Büro-/Gewerbebauten dahinter (statt Endlos-Rasterwand) */
+          (function hwyDistrict() {
+            var rnd = rng(421 + i0);
+            /* 1. Texturierte Lärmschutz- & Sockelwand (y = -0.5 .. 4.35 m) */
+            var noiseT = tex(cv(512, 256, function (x) {
+              x.fillStyle = "#363e4c"; x.fillRect(0, 0, 512, 256);
+              /* Unterer Sichtbeton-Sockel mit Fugen */
+              x.fillStyle = "#525a68"; x.fillRect(0, 174, 512, 82);
+              for (var j = 0; j < 512; j += 128) { x.fillStyle = "#262c36"; x.fillRect(j, 0, 4, 256); x.fillStyle = "#6c7686"; x.fillRect(j + 4, 174, 2, 82); }
+              /* Gerippte dunkle Akustik-Kassetten oben */
+              for (var y = 16; y < 166; y += 10) { x.fillStyle = "#202733"; x.fillRect(0, y, 512, 4); x.fillStyle = "#485466"; x.fillRect(0, y + 4, 512, 2); }
+              x.fillStyle = "#242b36"; x.fillRect(0, 0, 512, 16);
+              x.fillStyle = "#7a889b"; x.fillRect(0, 166, 512, 8);
+              noise(x, 512, 256, 700, ["#0c1018", "#9aa6b8"], .08, 3);
+            }), 1, 1, R);
+            var noiseM = new T.MeshStandardMaterial({ map: noiseT, roughness: .74, metalness: .18, side: T.DoubleSide });
+            var baseWall = varRibbon(k, function (qp) {
+              var df = sd * (qp.wall + .16), a = [[df, -.5, 0], [df, 4.35, 1]];
+              if (sd < 0) a.reverse();
+              return a;
+            }, 12, i0, i1);
+            var buv = baseWall.attributes.uv;
+            for (var bv = 0; bv < buv.count; bv++) buv.setXY(bv, sd * buv.getY(bv), buv.getX(bv));
+            add(baseWall, noiseM);
+            /* Stahl-H-Pfosten, Oberkante & rhythmische Wandleuchten unter Blenden (kein greller Dauer-Neonbalken) */
+            var posts = [], hLights = [], hTrim = [], hGlow = [];
+            for (var j = i0; j <= i1; j++) {
+              var qp = k.P[j];
+              if ((j - i0) % 2 === 0) {
+                var p = side(j, sd, qp.wall + .11, 2.0);
+                posts.push({ x: p.x, y: p.y, z: p.z, ry: p.ry, sx: .26, sy: 4.95, sz: .24 });
+              }
+              if ((j - i0) % 3 === 1 && j > i0 + 1 && j < i1 - 1) {
+                var lp = side(j, sd, qp.wall + .07, 4.02);
+                hLights.push({ x: lp.x, y: lp.y, z: lp.z, ry: lp.ry, sx: .12, sy: .12, sz: 1.55, c: ((j - i0) % 6 === 1) ? 0xffc878 : 0x6ce2ff });
+                if ((j - i0) % 6 === 1) hGlow.push([lp.x, lp.y - .1, lp.z]);
+                var lp2 = side(j, sd, qp.wall + .06, 1.18);
+                hLights.push({ x: lp2.x, y: lp2.y, z: lp2.z, ry: lp2.ry, sx: .10, sy: .09, sz: 1.1, c: 0x38d8ff });
+              }
+            }
+            var steelM = new T.MeshStandardMaterial({ color: 0x384252, metalness: .48, roughness: .46 });
+            inst(new T.BoxGeometry(1, 1, 1), steelM, posts);
+            if (hLights.length) inst(new T.BoxGeometry(1, 1, 1), lit(0xffffff, 1.75), hLights);
+            if (hGlow.length) glows(hGlow, 4.5, 0xffc478, .26);
+
+            /* 2. 4-teiliger Autobahn-Architektur-Atlas mit Abendrot-Spiegelung auf Glasflächen */
+            var hwyT = tex(cv(1024, 512, function (x) {
+              function r(c, l, t, w, h) { x.fillStyle = c; x.fillRect(l, t, w, h); }
+              var styles = [
+                { wall: "#5a3c36", band: "#221a1c", warm: "#ffc87c", cool: "#7a98b8", rows: 5, cols: 6, trim: "#c2b098" },
+                { wall: "#2b3544", band: "#151c28", warm: "#ffd898", cool: "#84a8cc", rows: 6, cols: 8, trim: "#586678" },
+                { wall: "#8c8478", band: "#242a34", warm: "#ffcf86", cool: "#7c9ab8", rows: 4, cols: 5, trim: "#cfc4b2" },
+                { wall: "#343b46", band: "#181e28", warm: "#ffbc6a", cool: "#6892b8", rows: 4, cols: 4, trim: "#626e80" }
+              ];
+              styles.forEach(function (st, idx) {
+                var ox = idx * 256;
+                r(st.wall, ox, 0, 256, 512);
+                /* Fassaden-Kassetten & vertikale Fugen */
+                for (var vx = 0; vx < 256; vx += 16) r("#0a0e1634", ox + vx, 0, 2, 512);
+                var stepY = 472 / st.rows;
+                for (var ry = 0; ry < st.rows; ry++) {
+                  var cy = 20 + ry * stepY, fh = stepY * .62;
+                  r(st.band, ox + 8, cy - 3, 240, fh + 6);
+                  var cw = 232 / st.cols;
+                  for (var cx = 0; cx < st.cols; cx++) {
+                    var px = ox + 12 + cx * cw, litK = (cx * 7 + ry * 11 + idx * 5) % 10;
+                    r("#0f1722", px, cy, cw - 4, fh);
+                    if (litK < 5) {
+                      var g0 = x.createLinearGradient(0, cy, 0, cy + fh);
+                      g0.addColorStop(0, litK < 3 ? st.warm : st.cool);
+                      g0.addColorStop(1, litK < 3 ? "#6c4830" : "#253446");
+                      r(g0, px + 2, cy + 2, cw - 8, fh - 5);
+                    }
+                    r("#141a24", px, cy + fh * .38, cw - 4, 2.5);
+                  }
+                  r(st.trim, ox + 6, cy + fh + 4, 244, 5);
+                  r("#080c1488", ox + 6, cy + fh + 9, 244, 4);
+                }
+                /* Sockel- und Dach-AO-Verlauf */
+                var ao = x.createLinearGradient(0, 0, 0, 512);
+                ao.addColorStop(0, "#06091070"); ao.addColorStop(.12, "#00000000"); ao.addColorStop(.86, "#00000000"); ao.addColorStop(1, "#06091090");
+                r(ao, ox, 0, 256, 512);
+              });
+            }), 1, 1, R);
+            var hwyM = new T.MeshStandardMaterial({ map: hwyT, emissive: 0xffffff, emissiveMap: hwyT, emissiveIntensity: .38, roughness: .56, metalness: .24 });
+            hwyM.onBeforeCompile = function (shader) {
+              shader.uniforms.ndGlassSky = { value: sky.mesh.material.map };
+              shader.fragmentShader = "uniform sampler2D ndGlassSky;\n" + shader.fragmentShader.replace("#include <opaque_fragment>", [
+                "{vec3 v=normalize(vViewPosition);vec3 dir=reflect(-v,normal)*mat3(viewMatrix);",
+                " float gl=1.-abs(dot(v,normal));",
+                " vec2 st=vec2(atan(dir.z,-dir.x)*.15915494,.5+asin(clamp(dir.y,-1.,1.))*.31830989);",
+                " vec3 sunset=texture2D(ndGlassSky,st).rgb;",
+                " outgoingLight+=sunset*(.09+.36*gl*gl)*step(abs(normal.y),.5);}",
+                "#include <opaque_fragment>"].join("\n"));
+            };
+            hwyM.customProgramCacheKey = function () { return "ringOfficeV2"; };
+
+            /* 3. Einzelne gegliederte Baukörper mit Lücken, variierenden Höhen, Rücksprüngen, Treppenhäusern & Dachaufbauten */
+            var fPos = [], fUv = [], fIdx = [], bTrim = [], bLit = [];
+            function addQuad(A, B, C, D, u0, v0, u1, v1) {
+              var o = fPos.length / 3;
+              fPos.push(A[0], A[1], A[2], B[0], B[1], B[2], C[0], C[1], C[2], D[0], D[1], D[2]);
+              fUv.push(u0, v0, u1, v0, u1, v1, u0, v1);
+              fIdx.push(o, o + 1, o + 2, o, o + 2, o + 3);
+            }
+            var j = i0, bNum = 0;
+            while (j < i1 - 3) {
+              var seg = Math.min(i1 - j, 5 + (bNum * 3) % 4); /* 15..24 m breite Einzelbauten */
+              var jEnd = j + seg, mid = Math.floor((j + jEnd) * .5);
+              var sb = [.45, 1.85, .95, 2.55][bNum % 4]; /* Rücksprung hinter Lärmschutzwand */
+              var A0 = at(k, j, sd * (k.P[j].wall + .45 + sb), 0), B0 = at(k, jEnd, sd * (k.P[jEnd].wall + .45 + sb), 0);
+              var dx = B0[0] - A0[0], dz = B0[2] - A0[2], L = Math.hypot(dx, dz);
+              if (L > 5) {
+                var ax = dx / L, az = dz / L;
+                /* Rechte-Hand-Gebäudekoordinaten: +z zeigt zur Straße, +x entlang Fassade */
+                var nx = sd * az, nz = -sd * ax, ux = nz, uz = -nx;
+                var cx = (A0[0] + B0[0]) * .5, cz = (A0[2] + B0[2]) * .5, cy = Math.min(A0[1], B0[1]);
+                var F = function (x, y, z) { return [cx + x * ux + z * nx, cy + y, cz + x * uz + z * nz]; };
+                var wB = Math.max(4, L - 2.2), dB = 9.5 + (bNum % 3) * 2.5;
+                var bh = [14.2, 21.8, 17.4, 24.2, 15.6, 19.8][bNum % 6];
+                var tile = bNum % 4, u0 = tile * .25 + .004, u1 = (tile + 1) * .25 - .004;
+                var y0 = 3.8, hw = wB * .5;
+                /* Hauptfassade + Seitenwände (sichtbar durch die 2,2 m Bau-Lücken!) */
+                addQuad(F(-hw, y0, 0), F(hw, y0, 0), F(hw, bh, 0), F(-hw, bh, 0), u0, 0, u1, 1);
+                addQuad(F(hw, y0, 0), F(hw, y0, -dB), F(hw, bh, -dB), F(hw, bh, 0), u0, 0, u0 + .12, 1);
+                addQuad(F(-hw, y0, -dB), F(-hw, y0, 0), F(-hw, bh, 0), F(-hw, bh, -dB), u0, 0, u0 + .12, 1);
+                /* Lokaler Quader-Helfer für plastische Pfeiler, Simse, Treppenhäuser & Dachaufbauten */
+                var ry = Math.atan2(nx, nz);
+                var qBox = function (arr, w2, h2, d2, lx, ly, lz, colH) {
+                  var g0 = bx(w2, h2, d2, lx, ly, lz, colH).rotateY(ry).translate(cx, cy, cz);
+                  arr.push(g0);
+                };
+                var trimC = [0x4c3c3a, 0x364254, 0x7c7870, 0x3e4858][tile];
+                /* Dachplatte & vorspringende Attika-Kante */
+                qBox(bTrim, wB + .6, .62, dB + .6, 0, bh + .28, -dB * .5, trimC);
+                qBox(bTrim, wB + .25, .45, .45, 0, bh + .68, -.15, 0x2a3240);
+                /* Eckpfeiler & mittleres Geschoss-Gesims */
+                [-hw + .25, hw - .25].forEach(function (px) { qBox(bTrim, .56, bh - y0 + .4, .58, px, (bh + y0) * .5, .12, trimC); });
+                qBox(bTrim, wB + .4, .34, .48, 0, y0 + (bh - y0) * .48, .16, trimC);
+                /* Vorspringender verglaster Treppenhauskern auf jedem 2. Gebäude */
+                if (bNum % 2 === 0 && wB > 11) {
+                  var sx = ((bNum >> 1) % 2 ? -1 : 1) * (hw - 2.6);
+                  qBox(bTrim, 3.2, bh - y0 + 2.2, 1.35, sx, (bh + y0) * .5 + 1.0, .42, 0x283240);
+                  qBox(bLit, 1.9, bh - y0 + .4, .18, sx, (bh + y0) * .5 + .3, 1.06, 0xffd28c);
+                  for (var sy = y0 + 2.4; sy < bh + .5; sy += 3.2) qBox(bTrim, 2.2, .18, .28, sx, sy, 1.08, 0x323d4e);
+                }
+                /* Zurückgesetztes Staffelgeschoss / Technik-Aufbau auf dem Dach */
+                if (bNum % 3 !== 2) {
+                  var pw = wB * .54, ph = 2.6 + (bNum % 2) * 1.4;
+                  qBox(bTrim, pw, ph, dB * .52, (bNum % 2 ? -.16 : .16) * wB, bh + .55 + ph * .5, -dB * .52, 0x424c5c);
+                  qBox(bTrim, pw + .35, .28, dB * .55, (bNum % 2 ? -.16 : .16) * wB, bh + .65 + ph, -dB * .52, 0x2a3240);
+                  if (bNum % 2 === 1) qBox(bLit, pw * .82, .12, .14, (bNum % 2 ? -.16 : .16) * wB, bh + .62, -1.6, 0xffc876);
+                } else {
+                  qBox(bTrim, 3.4, 1.6, 2.6, -hw * .3, bh + 1.3, -dB * .45, 0x525c6c);
+                  qBox(bTrim, 2.4, 1.3, 2.2, hw * .25, bh + 1.15, -dB * .55, 0x444e5c);
+                }
+                /* Dezentes warmes Fassaden-Akzentlicht unter dem Dachgesims */
+                if (bNum % 2 === 1) qBox(bLit, wB * .76, .11, .14, 0, bh - .12, .24, tile === 1 ? 0x7ce0ff : 0xffcc7c);
+              }
+              j = jEnd + 1; /* 1 Segment Lücke (~3 m) zwischen den Einzelbauten */
+              bNum++;
+            }
+            if (fIdx.length) add(geo(fPos, fUv, fIdx), hwyM).name = "Autobahn Bauten " + i0;
+            if (bTrim.length) add(merge(bTrim), new T.MeshStandardMaterial({ vertexColors: true, roughness: .58, metalness: .32 })).name = "Autobahn Details " + i0;
+            if (bLit.length) add(merge(bLit), new T.MeshBasicMaterial({ vertexColors: true, color: hot(0xffffff, 1.85) })).name = "Autobahn Lichter " + i0;
+          })();
+          catchers.push({ s0: ((i0 % N) + N) % N * k.dl, s1: ((i1 % N) + N) % N * k.dl, side: sd, yTop: hTop, name: cf.name || "AUFFANGWAND" });
+          return;
+        } else if (nr===3) {
+          /* INDUSTRIEGEBIET: Einzelne Werkshallen mit Sheddächern, halb offenen warm leuchtenden Toren, Silos, Rohren & Stahltreppen */
+          (function indDistrict() {
+            var indT = worksAtlas(false);
+            var indM = new T.MeshStandardMaterial({ map: indT, emissive: 0xffffff, emissiveMap: indT, emissiveIntensity: .56, roughness: .76, metalness: .18 });
+            /* Laderampen- & Betonsockelband an der Leitwand */
+            var dockBase = varRibbon(k, function (qp) {
+              var df = sd * (qp.wall + .16), a = [[df, -.5, 0], [df, 1.35, 1]];
+              if (sd < 0) a.reverse();
+              return a;
+            }, 10, i0, i1);
+            add(dockBase, new T.MeshStandardMaterial({ color: 0x3b3634, roughness: .84, side: T.DoubleSide }));
+            var fPos = [], fUv = [], fIdx = [], bTrim = [], bLit = [], bGlow = [];
+            function addQuad(A, B, C, D, u0, v0, u1, v1) {
+              var o = fPos.length / 3;
+              fPos.push(A[0], A[1], A[2], B[0], B[1], B[2], C[0], C[1], C[2], D[0], D[1], D[2]);
+              fUv.push(u0, v0, u1, v0, u1, v1, u0, v1);
+              fIdx.push(o, o + 1, o + 2, o, o + 2, o + 3);
+            }
+            var j = i0, bNum = 0;
+            while (j < i1 - 3) {
+              var seg = Math.min(i1 - j, 6 + (bNum * 2) % 3); /* 18..24 m breite Hallen-Abschnitte */
+              var jEnd = j + seg, sb = [.35, 1.45, .65][bNum % 3];
+              var A0 = at(k, j, sd * (k.P[j].wall + .35 + sb), 0), B0 = at(k, jEnd, sd * (k.P[jEnd].wall + .35 + sb), 0);
+              var dx = B0[0] - A0[0], dz = B0[2] - A0[2], L = Math.hypot(dx, dz);
+              if (L > 5) {
+                var ax = dx / L, az = dz / L, nx = sd * az, nz = -sd * ax, ux = nz, uz = -nx;
+                var cx = (A0[0] + B0[0]) * .5, cz = (A0[2] + B0[2]) * .5, cy = Math.min(A0[1], B0[1]);
+                var F = function (x, y, z) { return [cx + x * ux + z * nx, cy + y, cz + x * uz + z * nz]; };
+                var wB = Math.max(5, L - 2.4), dB = 10.5 + (bNum % 2) * 3.0, hw = wB * .5;
+                var bh = [11.8, 15.6, 13.4, 17.2][bNum % 4], tile = bNum % 4;
+                var u0 = tile * .25 + .004, u1 = (tile + 1) * .25 - .004;
+                addQuad(F(-hw, 0, 0), F(hw, 0, 0), F(hw, bh, 0), F(-hw, bh, 0), u0, 0, u1, 1);
+                addQuad(F(hw, 0, 0), F(hw, 0, -dB), F(hw, bh, -dB), F(hw, bh, 0), u0, 0, u0 + .10, 1);
+                addQuad(F(-hw, 0, -dB), F(-hw, 0, 0), F(-hw, bh, 0), F(-hw, bh, -dB), u0, 0, u0 + .10, 1);
+                var ry = Math.atan2(nx, nz);
+                var qBox = function (arr, w2, h2, d2, lx, ly, lz, colH, rz) {
+                  var g0 = bx(w2, h2, d2, lx, ly, lz, colH);
+                  if (rz) g0.rotateZ(rz);
+                  arr.push(g0.rotateY(ry).translate(cx, cy, cz));
+                };
+                /* Stahlstützen, Vordach über Laderampen & warme Tiefstrahler */
+                for (var s0 = -2; s0 <= 2; s0++) qBox(bTrim, .44, bh + .4, .56, s0 * hw * .48, bh * .5, .14, 0x463d38);
+                qBox(bTrim, wB + .5, .36, dB + .6, 0, bh + .18, -dB * .5, 0x3b3330);
+                qBox(bTrim, wB + .2, .26, 2.2, 0, 5.4, .95, 0x2d2a2a);
+                [-hw * .52, 0, hw * .52].forEach(function (lx) {
+                  qBox(bLit, 1.5, .11, .28, lx, 5.22, 1.45, 0xffbe68);
+                  bGlow.push(F(lx, 5.0, 1.5));
+                });
+                /* Echte Sägezahn-Sheddächer mit warmen Oberlicht-Bändern */
+                var nShed = 3, sw = wB * .96 / nShed, sh = 2.4 + (bNum % 2) * .8;
+                for (var k0 = 0; k0 < nShed; k0++) {
+                  var sx = -hw * .96 + (k0 + .5) * sw;
+                  qBox(bTrim, sw * .92, sh, dB * .84, sx, bh + .35 + sh * .5, -dB * .5, 0x4c423d);
+                  qBox(bTrim, sw * 1.04, .26, dB * .88, sx, bh + .35 + sh * .62, -dB * .5, 0x262426, -.32);
+                  qBox(bLit, sw * .72, .82, .14, sx, bh + .35 + sh * .64, -.12, 0xffaa50);
+                }
+                /* Siloturm in der Hallen-Lücke + horizontale Werk-Rohrleitung & Stahltreppe */
+                if (bNum % 2 === 0) {
+                  var silG = new T.CylinderGeometry(1.65, 1.65, bh + 3.4, 10).translate(hw + 1.1, (bh + 3.4) * .5, -2.2).rotateY(ry).translate(cx, cy, cz);
+                  bTrim.push(tint(silG, 0x625a54));
+                  var coneG = new T.ConeGeometry(1.75, 1.5, 10).translate(hw + 1.1, bh + 4.15, -2.2).rotateY(ry).translate(cx, cy, cz);
+                  bTrim.push(tint(coneG, 0x3e3836));
+                  qBox(bTrim, wB + 2.4, .34, .34, .6, bh * .74, .52, 0x8c5e38);
+                } else {
+                  /* Außenliegende Stahltreppe + Laufsteg */
+                  qBox(bTrim, wB * .58, .18, 1.05, 0, 5.65, .85, 0x363b42);
+                  qBox(bTrim, 4.8, .22, .82, -hw * .32, 2.9, .88, 0x3e4248, .66);
+                }
+              }
+              j = jEnd + 1;
+              bNum++;
+            }
+            if (fIdx.length) add(geo(fPos, fUv, fIdx), indM).name = "Industrie Bauten " + i0;
+            if (bTrim.length) add(merge(bTrim), new T.MeshStandardMaterial({ vertexColors: true, roughness: .64, metalness: .38 })).name = "Industrie Details " + i0;
+            if (bLit.length) add(merge(bLit), new T.MeshBasicMaterial({ vertexColors: true, color: hot(0xffffff, 2.0) })).name = "Industrie Lichter " + i0;
+            if (bGlow.length) glows(bGlow, 5.0, 0xffa848, .30);
+          })();
+          catchers.push({ s0: ((i0 % N) + N) % N * k.dl, s1: ((i1 % N) + N) % N * k.dl, side: sd, yTop: hTop, name: cf.name || "AUFFANGWAND" });
+          return;
+        }
         else {
           var fm = new T.MeshStandardMaterial({ map: catcherTex(cf.kind), emissive: 0xffffff, emissiveMap: catcherTex(cf.kind), emissiveIntensity: .41, roughness: .58, metalness: .22, side: T.DoubleSide });
           var front=varRibbon(k, function (qp) {
