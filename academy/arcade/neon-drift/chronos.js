@@ -4,7 +4,7 @@
    zugehörigen Punkte um die beiden Längsachsen im Dach gedreht. */
 window.ND_CHRONOS=function(ctx){
   "use strict";
-  const {T,body,batch,lamp,spec,hero,shape,front,rear,R,K,lerp,mix,add,unit,smooth,steps,q,color,
+  const {T,body,lamp,spec,hero,shape,front,rear,R,K,lerp,mix,add,unit,smooth,steps,q,color,
     C,ink,rubber,steel,silver,white,lit,shade,paint,metal,trim,glass,glassTint,light,
     tail,clear,sheet,wrap,sideColor,topColor,topUV,blob,line,seam,circle,ribbon,graphic}=ctx;
   const {sin,cos,abs,min,max,sqrt,PI}=Math,tau=2*PI;
@@ -13,6 +13,23 @@ window.ND_CHRONOS=function(ctx){
   paint.material.metalness=.655;paint.material.roughness=.318;paint.material.envMapIntensity=.91;
   metal.material.roughness=.303;metal.material.envMapIntensity=.96;
   glass.material.roughness=.153;glass.material.envMapIntensity=.81;
+  // Proportionen des ganzen Wagens. Alle Maße unten gelten für die Grundform,
+  // jeder Punkt läuft beim Zeichnen durch diese Verformung: WIDE macht breiter,
+  // FLAT staucht alles oberhalb der Radläufe. Die Radläufe bleiben rund.
+  const WIDE=1.075,FLAT=.79,LOW=.012;
+  const height=y=>{
+    const t=max(0,y-.66),e=min(t,.12);
+    return y-(1-FLAT)*(e*e/.24+max(0,t-.12))-LOW*unit(y/.15);
+  };
+  function reshape(bin){
+    const patch=bin.patch;
+    bin.patch=(nx,ny,position,...rest)=>patch(nx,ny,(u,v)=>{
+      const [x,y,z]=position(u,v);return [x*WIDE,height(y),z];
+    },...rest);
+    return bin;
+  }
+  [paint,metal,trim,glass,light,tail,clear,sheet].forEach(reshape);
+  const batch=material=>reshape(ctx.batch(material));
   const flux=hero?batch(lamp()):light;
   const quad=(bin,a,b,c,d,h,uv)=>bin.patch(1,1,(u,v)=>mix(mix(a,b,u),mix(d,c,u),v),h,uv);
   function box(bin,x,y,z,w,h,d,c){
@@ -311,13 +328,13 @@ window.ND_CHRONOS=function(ctx){
       pipe(trim,[[k*.716,1.095,z],[k*.713,1.155,z-.04],[k*.611,1.155,z-.13],[k*.56,1.089,z-.173]],.012,wire);
     }
     // Rechteckquerschnitte mit ausgeprägtem Versatz nach hinten.
-    const duct=[[.843,-1.544,-1.974,.143],[.97,-1.59,-2.079,.176],
-      [1.207,-1.704,-2.224,.194],[1.317,-1.839,-2.271,.195]];
+    const DUCT=.326,duct=[[.843,-1.544,-1.974,.15],[.932,-1.587,-2.057,.182],
+      [1.097,-1.693,-2.172,.2],[1.176,-1.822,-2.222,.201]];
     const ductAt=(i,s)=>[k*.464+s*duct[i][3],duct[i][0],duct[i][1]];
-    const grille=(u,v,d=0)=>[k*.464+(u-.5)*.386,.85+.467*v,-1.996-.275*v+d];
+    const grille=(u,v,d=0)=>[k*.464+(u-.5)*.398,.85+DUCT*v,-1.996-.226*v+d];
     for(const side of K){
       for(let j=1;j<duct.length;j++){
-        const a=ductAt(j-1,side),b=ductAt(j,side),c=grille((side+1)/2,(b[1]-.85)/.467),d=grille((side+1)/2,(a[1]-.85)/.467);
+        const a=ductAt(j-1,side),b=ductAt(j,side),c=grille((side+1)/2,(b[1]-.85)/DUCT),d=grille((side+1)/2,(a[1]-.85)/DUCT);
         quad(trim,a,b,c,d,0x202631);
         if(side===1)quad(trim,a,b,ductAt(j,-side),ductAt(j-1,-side),graphite);
         if(hero)pipe(metal,[a,d],.007,edge,4);
@@ -474,6 +491,7 @@ window.ND_CHRONOS=function(ctx){
     // Positions- und Normalenbereiche einmalig beim ersten Öffnen sichern.
     // Die Ausgangsdaten bleiben unverändert, auch nach vielen Wiederholungen.
     let fraction=0;
+    const hingeX=.141*WIDE,hingeY=height(1.228);
     function setHinge(t){
       if(fraction===t)return;
       fraction=t;
@@ -490,21 +508,30 @@ window.ND_CHRONOS=function(ctx){
         const {geo,p,n}=range,att=geo.attributes;
         const pos=att.position.array,norm=att.normal.array;
         for(let i=0;i<p.length;i+=3){
-          const j=i+first,x=p[i]-.141*k,y=p[i+1]-1.228;
-          pos[j]=.141*k+c*x-k*s*y;pos[j+1]=1.228+k*s*x+c*y;
+          const j=i+first,x=p[i]-hingeX*k,y=p[i+1]-hingeY;
+          pos[j]=hingeX*k+c*x-k*s*y;pos[j+1]=hingeY+k*s*x+c*y;
           norm[j]=c*n[i]-k*s*n[i+1];norm[j+1]=k*s*n[i]+c*n[i+1];
         }
-        att.position.needsUpdate=att.normal.needsUpdate=true;
+        // Nur die Türpunkte neu zur Grafikkarte schicken, wichtig beim Sprung im Rennen.
+        for(const a of [att.position,att.normal]){
+          if(a.updateRanges.length>8)a.clearUpdateRanges();
+          a.addUpdateRange(first,last-first);a.needsUpdate=true;
+        }
         geo.boundingSphere=null;geo.boundingBox=null;
       }
     }
     doors={open:false,get amount(){return fraction;},
       step(h,calm){const goal=this.open?1:0;setHinge(calm?goal:unit(fraction+(this.open?1:-1)*min(.06,h)*1.24));},
+      // Im Rennen: bei weiten Sprüngen auf, bei der Landung zügig wieder zu.
+      flight(h,long){
+        this.open=long;
+        if(long||fraction>0)setHinge(unit(fraction+(long?3.1:-3.4)*min(.05,h)));
+      },
       close(){this.open=false;setHinge(0);}};
     flux.finish(body,"Impulsleitungen");
   }
-  return {track:.781,len:4.48,w:1.942,back:-2.211,pipeX:.585,exY:.219,
-    lampY:.709,tailZ:-2.17,tailX:.617,hoodY:1.105,hoodZ:1.024,caliper:enamel,doors,
+  return {track:.781*WIDE,len:4.48,w:1.942*WIDE,back:-2.211,pipeX:.585*WIDE,exY:height(.219),
+    lampY:height(.709),tailZ:-2.17,tailX:.617*WIDE,hoodY:1.06,hoodZ:1.024,caliper:enamel,doors,
     chronoLight:hero?function(amount,calm){
       const t=calm?0:unit(amount);flux.material.color.setRGB(.86+8*t,1.06+3.4*t,1.22+2.56*t);
     }:null};

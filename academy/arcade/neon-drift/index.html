@@ -5045,7 +5045,7 @@ window.ND_POST = function (R) {
 
 </script>
 <script src="/academy/arcade/neon-drift/models.js?v=1"></script>
-<script src="/academy/arcade/neon-drift/chronos.js?v=2"></script>
+<script src="/academy/arcade/neon-drift/chronos.js?v=3"></script>
 <script src="/academy/arcade/neon-drift/rhein.js?v=3"></script>
 <script src="/academy/arcade/neon-drift/kueste.js?v=6"></script>
 <script src="/academy/arcade/neon-drift/skyline.js?v=3"></script>
@@ -14749,7 +14749,7 @@ Promise.all([
     var w=innerWidth,hgt=innerHeight,ratio=w/hgt,b=me.b;
     var dx=Math.sin(angle),dz=Math.cos(angle),sn=Math.sin(orbitPitch),cs=Math.cos(orbitPitch);
     var lift=b.doors?b.doors.amount:0;
-    var height=b.doors?1.46+.76*lift:b.form==="quak"?2.37:b.form==="apex"?1.29:b.form==="r32"?1.52:1.55;
+    var height=b.doors?1.33+.8*lift:b.form==="quak"?2.37:b.form==="apex"?1.29:b.form==="r32"?1.52:1.55;
     var target=height*.48,dist=8.4;
     cam.position.set(dx*dist*cs,target+dist*sn,dz*dist*cs);
     cam.up.set(0,1,0);cam.lookAt(0,target,0);
@@ -16949,6 +16949,16 @@ Promise.all([
     c.pitchRoad=(tireY[2]+tireY[3]-tireY[0]-tireY[1])*.185;
     c.rollRoad=(tireY[1]+tireY[3]-tireY[0]-tireY[2])*.3;
   }
+  /* Flügeltüren am Chronos 88: Beim Abheben wird die Flugzeit geschätzt, nur ab rund 0,75 s gehen sie auf. Bei der Landung schließen sie. */
+  var wingsOut=false;
+  function longJump(c,q){
+    if(calm||phase!=="race"||air<=.05)return wingsOut=false;
+    if(!wingsOut&&air>.09){
+      var drop=Math.max(0,c.y-q.y),rise=c.vy-c.v*(q.sl||0);
+      wingsOut=air+(rise+Math.sqrt(rise*rise+39*drop))/19.5>.75;
+    }
+    return wingsOut;
+  }
   function place3d(h) { all.forEach(function (c, i) { var q = c.q || pos(c.s, c.d), A = c.phi + c.beta + (c.me ? wobble : 0), g = c.b.g, body = c.b.body || g;
       U.set(q.nx != null ? q.nx : 0, q.ny != null ? q.ny : 1, q.nz != null ? q.nz : 0);
       var inAir = c.me && air > .06;
@@ -16981,6 +16991,7 @@ Promise.all([
       body.position.set(0, c.heave + hovY, 0);
       body.rotation.set(c.pit+(c.me?nod*.42:0), 0, c.roll);
       if(c.b.chronoLight)c.b.chronoLight(phase==="race"&&c.me?glow:0,calm);
+      if(c.me&&c.b.doors&&phase!=="pick")c.b.doors.flight(h,longJump(c,q));
       if(c.b.v8){
         var rpm=studio?previewRPM:eng, beat=t*46+.68*Math.sin(t*12);
         c.b.v8.position.y=calm?0:(.0016+.0013*rpm/8000)*Math.sin(beat);
