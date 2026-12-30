@@ -1,7 +1,7 @@
 /* Lerngalaxie Academy – direkt weiter von Aufgabe zu Aufgabe (für alle Trainer mit „Training stations“)
    Hängt unten an jede geöffnete Station eine Leiste: alle Aufgaben · Aufgabe 2 von 8 · Weiter: nächste Aufgabe.
    Braucht nur #stations mit .station[data-id] und #stage mit #stBody. Die Station „tools“ (Toolbox) ist der Spickzettel und zählt nicht als Aufgabe.
-   Einbinden nach academy.js: <script src="/academy/weiter.js?v=1"></script> */
+   Einbinden nach academy.js: <script src="/academy/weiter.js?v=2"></script> */
 (function () {
   "use strict";
   document.head.insertAdjacentHTML("beforeend", `<style>
@@ -38,5 +38,36 @@
     new MutationObserver(paint).observe(st, { childList: true, subtree: true });
     new MutationObserver(paint).observe(S, { childList: true });
   };
+  document.readyState === "loading" ? document.addEventListener("DOMContentLoaded", start) : start();
+})();
+
+/* ---------- Wortschatz üben: passendes Thema im Vocab Voyager ----------
+   Leiste unter den Stationen (zählt bewusst nicht als Aufgabe). Neuer Trainer: Ordnername + Themen-Kürzel aus vokabeln/packs.js eintragen.
+   „?von=<Ordner>“ sorgt im Vocab Voyager für den Zurück-Knopf zum Trainer. */
+(function () {
+  "use strict";
+  const T = {
+    interview: [["interview", "🎤 Interview Phrases"], ["jobs", "💼 Jobs & Applications"]],
+    textanalyse: [["toolkit", "🧰 Analysis Toolkit"], ["analysis", "📐 Analyse-Begriffe"]],
+    cartoon: [["cartoon", "🖼️ Cartoon Analysis"], ["analysis", "📐 Analyse-Begriffe"]],
+    gemaelde: [["art", "🎨 The World of Art"]],
+    werbung: [["design", "🖌️ Design & Media"], ["toolkit", "🧰 Analysis Toolkit"]],
+    charts: [["graphs", "📊 Graphs & Statistics"]],
+    comment: [["opinion", "💭 Opinion & Argument"]],
+    summary: [["summary", "✂️ Summary Skills"]],
+    mediation: [["mediation", "🔁 Mediation Skills"]],
+  };
+  const m = location.pathname.match(/^(.*\/academy\/)([a-z]+)\//), L = m && T[m[2]]; if (!L) return;
+  const lg = /[?&]lg\b/.test(location.search) ? "&lg" : "";
+  document.head.insertAdjacentHTML("beforeend", `<style>
+.wsz{display:flex;flex-wrap:wrap;align-items:center;gap:12px 16px;margin-top:16px;padding:16px 18px;border-radius:22px;background:#e0f4f7;color:var(--navy)}
+.wsz>big{display:grid;place-items:center;flex:none;width:54px;height:54px;border-radius:50%;background:#fff;font-size:28px}
+.wsz>div{flex:1 1 200px}.wsz b{display:block;font:900 18px var(--f)}.wsz span{font-size:15px}
+.wsz nav{display:flex;flex-wrap:wrap;gap:10px}.wsz a.btn{text-decoration:none}
+@media(max-width:600px){.wsz nav,.wsz a.btn{width:100%;box-sizing:border-box;text-align:center}}
+</style>`);
+  const start = () => { const S = document.getElementById("stations"); if (!S) return;
+    S.insertAdjacentHTML("afterend", `<div class="wsz"><big aria-hidden="true">🚀</big><div><b>Wortschatz üben</b><span>Die passenden Wörter dazu im Vocab Voyager</span></div><nav aria-label="Wortschatz üben">${L.map(([k, n]) => `<a class="btn" href="${m[1]}vokabeln/?von=${m[2]}${lg}#${k}" data-warp-title="Vocab Voyager" data-warp-ico="🛰️">${n.replace("&", "&amp;")} →</a>`).join("")}</nav></div>`); };
+  /* erst nach allen Seiten-Skripten: der Trainer-Baukasten legt #stations selbst an */
   document.readyState === "loading" ? document.addEventListener("DOMContentLoaded", start) : start();
 })();

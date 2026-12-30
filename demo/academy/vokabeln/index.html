@@ -465,8 +465,8 @@
 <script src="/demo/academy/arcade/core.js?v=34"></script>
 <script src="/demo/academy/klassen.js?v=6"></script>
 <script src="/demo/lib/lw-verbund.js?v=1"></script>
-<script src="/demo/academy/vokabeln/packs.js?v=20261225"></script>
-<script src="/demo/academy/vokabeln/scenes.js?v=20261224"></script>
+<script src="/demo/academy/vokabeln/packs.js?v=20261230"></script>
+<script src="/demo/academy/vokabeln/scenes.js?v=20261230"></script>
 <script>
 {
 const $ = (id) => document.getElementById(id), esc = ACA.esc, S = LW.sfx;
@@ -721,6 +721,10 @@ const TAGS = {
   analysis: "Textanalyse Stilmittel Sachtext Analyse text analysis",
   toolkit: "Textanalyse Analyse Formulierungen Satzanfänge Werkzeugkasten text analysis",
   graphs: "Diagramme Diagramm Statistik Grafiken Schaubild Kurven charts",
+  opinion: "Kommentar Meinung Argumentation Argumente Erörterung comment discussion",
+  summary: "Zusammenfassung zusammenfassen Inhaltsangabe Sachtext",
+  mediation: "Sprachmittlung Vermittlung übersetzen E-Mail Brief letter",
+  cartoon: "Karikatur Bildbeschreibung Bild beschreiben Stilmittel",
   phrasal: "Verben mit Präposition Phrasal Verb Grammatik"
 };
 const sNorm = (s) => String(s).toLowerCase().replace(/ä/g, "ae").replace(/ö/g, "oe").replace(/ü/g, "ue").replace(/ß/g, "ss").normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]+/g, " ").trim();
@@ -781,7 +785,7 @@ $("vHits").onclick = (e) => {
 let PK = null, PKCUR = 0, PKFRESH = false;
 function openPack(id) {
   const p = pack(id); if (!p) return home();
-  PK = id; ST.lastPk = id; save(); show("vPack"); history.replaceState(null, "", location.pathname + (/[?&]lg\b/.test(location.search) ? "?lg" : "") + "#" + encodeURIComponent(id));
+  PK = id; ST.lastPk = id; save(); show("vPack"); history.replaceState(null, "", location.pathname + (VON ? location.search : /[?&]lg\b/.test(location.search) ? "?lg" : "") + "#" + encodeURIComponent(id));
   $("pkTitle").textContent = p.label;
   const U = units(p);
   const sn = seenN(id, p.w), su = p.w.filter((w) => sure(id, w)).length;
@@ -819,6 +823,8 @@ $("pkTest").onclick = () => testSetup(PK, null);
 
 /* ---------- Vokabelaufträge: Lehrkraft gibt ein Thema mit Testdatum an ihre Klassen-Academies ----------
    Eigene Listen werden dafür einmal im Lerngalaxie-Script abgelegt (Code), fertige Themen nur über ihre ID. */
+const TRAINER_NAME = { interview: "Job Interview Trainer", textanalyse: "Text Analysis Trainer", cartoon: "Cartoon Analysis Trainer", gemaelde: "Painting Analysis Trainer", werbung: "Ad Analysis Trainer", charts: "Chart & Graph Trainer", comment: "Comment Trainer", summary: "Summary Trainer", mediation: "Mediation Trainer" };
+const VON = ((v) => Object.hasOwn(TRAINER_NAME, v) ? v : "")(new URLSearchParams(location.search).get("von") || "");
 const TEACH = !!window.LWV && (LWV.DEMO ? /[?&]lg\b/.test(location.search) : LWV.teacher());
 const taskItem = (id) => { const o = OWN.find((x) => x.id === id); return o ? (o.code ? { c: o.code } : null) : { p: id }; };
 const isTask = (x, id) => { const i = taskItem(id); return !!i && (i.c ? x.c === i.c : x.p === i.p && !x.c); };
@@ -1554,6 +1560,8 @@ paintDir();
 /* Sternenhimmel */
 $("sky").innerHTML = Array.from({ length: 34 }, () => `<i style="left:${Math.random() * 100}%;top:${Math.random() * 100}%;animation-delay:${(Math.random() * 4).toFixed(2)}s;animation-duration:${(3 + Math.random() * 3).toFixed(2)}s"></i>`).join("");
 stats();
+/* aus einem Trainer geöffnet (…/vokabeln/?von=interview#interview) → Zurück führt wieder in den Trainer */
+if (VON) { const b = $("backLink"); b.href = "/demo/academy/" + VON + "/" + (/[?&]lg\b/.test(location.search) ? "?lg" : ""); b.textContent = "← Zurück zum " + TRAINER_NAME[VON]; b.dataset.warpTitle = TRAINER_NAME[VON]; }
 const AUFTRAG = new URLSearchParams(location.search).get("auftrag"); if (AUFTRAG) $("backLink").href = "/demo/academy/#write";
 if (AUFTRAG && !location.hash) openTask(AUFTRAG);
 else if (!importFromHash()) { const h = decodeURIComponent(location.hash.slice(1)); if (h && pack(h)) openPack(h); else home(); }
