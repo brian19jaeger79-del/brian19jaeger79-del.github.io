@@ -205,7 +205,7 @@ body.nd-front #ps{visibility:hidden}
   <div id="nd-loader" role="status" aria-live="polite" aria-atomic="true"><i class="nd-ring" aria-hidden="true"></i><span id="nd-label"></span></div>
   <div id="nd-boot" role="status"><strong>NEON <em>DRIFT</em></strong><span><i class="nd-ring" aria-hidden="true"></i>Spiel wird geladen …</span></div>
 </div>
-<script src="/academy/arcade/core.js?v=38"></script>
+<script src="/academy/arcade/core.js?v=39"></script>
 <script>
 /* Tuning liegt je Person auf diesem Gerät. Auf Schul-iPads und ohne Anmeldung wird nichts dauerhaft gespeichert. */
 if (!ARC.frei) ARC.tuningProfile = function () { try { if (ARC.lk) { var i = localStorage.getItem("aca-lk-id"); if (!i) { ARC.hsName(); i = localStorage.getItem("aca-lk-id"); } return i || "lk"; } var m = JSON.parse(localStorage.getItem("aca-me") || "null"); return m && m.id && !m.s ? String(m.id) : ""; } catch (e) { return ""; } };
@@ -451,7 +451,7 @@ window.ArcadeGame = function (G) {
   /* Der Knopf wird erst nach einem Moment aktiv, damit ein Doppelklick die Seite nicht überspringt */
   function brief() { if (A.playLeft() <= 0) return spent(); show("<h1>So steuerst du</h1>" + steuer() + '<button class="go" type="button" id="go">Verstanden, los!</button>' + back); $("ov").scrollTop = 0; var ab = Date.now() + 700; $("go").onclick = function () { if (Date.now() > ab) start(); }; }
   /* Punkte sichern, wenn man eine laufende Rennserie über das Hauptmenü beendet */
-  function bank() { var n = G.rankScore ? G.rankScore() : Math.floor(score); if (n > 0) { A.finish(G.id, n); A.hsSend(G.id, n).catch(function () {}); } }
+  function bank() { var n = G.rankScore ? G.rankScore() : Math.floor(score); if (n > 0) { A.finish(G.id, n); } }  /* In die Bestenliste gehen nur Zeiten, gleich nach jedem Rennen (recordTime) */
   function menu() { mode = "menu";
     if (A.locked()) return closed();
     if (A.playLeft() <= 0) return spent();
@@ -459,7 +459,7 @@ window.ArcadeGame = function (G) {
     if (ac === "rent") { show("<h1>" + G.title + "</h1><p>Deinen Gratis-Tag hattest du schon. Für <b>" + rt + " Lumina</b> leihst du dir das Spiel für den ganzen heutigen Tag.</p><p>Du hast gerade <b>" + du + " ✨</b></p>" + (du >= rt ? '<button class="go" type="button" id="go">Für heute leihen · ' + rt + " ✨</button>" : "<p><b>Dir fehlen noch " + (rt - du) + " ✨.</b> Eine kleine Übung reicht dafür meistens schon.</p><a class=\"go\" href=\"" + A.BASE + '/academy/#grammatik" data-warp-title="Lerngalaxie Academy">Zu den Übungen</a>') + back);
       if ($("go")) $("go").onclick = function () { if (A.rent(G.id)) brief(); else menu(); }; return; }
     if(ac==="own"&&G.opening){show('<button class="go nd-opening" type="button" id="go" aria-label="Neon Drift starten">Press Start</button>'+(window.LWApp?LWApp.knopf():""));$("go").onclick=start;return;}
-    var b = A.state().hs[G.id]; show("<h1>" + G.title + "</h1><p>" + G.how + "</p>" + (b ? "<p><b>" + (G.recName || "Dein Rekord") + ": " + b + "</b></p>" : "") + (ac === "test" ? "<p>🎁 <b>Heute gratis zum Testen.</b> Ab morgen kostet ein Spieltag " + rt + " ✨.</p>" : "") + (A.lk && A.state().hp === 1 ? "<p>Du spielst als <b>" + A.hsName() + "</b> und stehst mit deinen Punkten in der Bestenliste.</p>" : "") + minutes() + '<button class="go" type="button" id="go">Los geht’s</button>' + (window.LWApp ? LWApp.knopf() : "") + back); $("go").onclick = brief; }
+    var b = 0; show("<h1>" + G.title + "</h1><p>" + G.how + "</p>" + (b ? "<p><b>" + (G.recName || "Dein Rekord") + ": " + b + "</b></p>" : "") + (ac === "test" ? "<p>🎁 <b>Heute gratis zum Testen.</b> Ab morgen kostet ein Spieltag " + rt + " ✨.</p>" : "") + (A.lk && A.state().hp === 1 ? "<p>Du spielst als <b>" + A.hsName() + "</b> und stehst mit deinen Zeiten in der Bestenliste.</p>" : "") + minutes() + '<button class="go" type="button" id="go">Los geht’s</button>' + (window.LWApp ? LWApp.knopf() : "") + back); $("go").onclick = brief; }
   function start() { if (A.playLeft() <= 0) return spent(); if (!A.begin(G.id)) return menu(); audio(true); if(!on){mutedUntil=Date.now()+9000;soundButton();setTimeout(showAudioState,60);setTimeout(showAudioState,9100);} if(autoScreen)screenSwitch(true); score = 0; (G.enterHome||G.reset)(W, H); $("ov").hidden = true; mode = "play"; $("ps").hidden=false; startedAt = Date.now(); if (D.activeElement) D.activeElement.blur(); }
   function pause() { if (mode !== "play") return; if(G.onlinePause&&G.onlinePause())return; mode = "pause"; music(); keep(); G.up && G.up(); G.pauseInput && G.pauseInput(); show('<div class="nd-heading"><h1>Pause</h1><span>' + Math.floor(score).toLocaleString("de-DE") + ' Punkte</span></div>' + (G.pauseSettings ? '<div id="nd-settings" class="nd-settings"></div>' : "") + '<p id="nd-screen-note" hidden>Ohne Browserleisten spielen? Öffne Neon Drift über den Home-Bildschirm als Web-App.</p><button class="go" type="button" id="go">Weiter</button>' + (G.how.includes('<span class="nd-src">')?G.how.slice(G.how.indexOf('<span class="nd-src">')):"") + back); if (G.pauseSettings) { G.pauseSettings($("nd-settings")); screenSettings($("nd-settings")); if(G.mixPanel) G.mixPanel($("nd-settings"));
       var home=D.createElement("button");home.id="nd-home";home.type="button";home.textContent="Zum Hauptmenü";
@@ -467,20 +467,20 @@ window.ArcadeGame = function (G) {
       if(!$("nd-settings").classList.contains("from-home"))$("nd-settings").appendChild(home);$("bx").scrollTop=0;G.focusPause(); } $("go").onclick = function () { G.pauseInput && G.pauseInput(); audio(true); if(autoScreen&&!screenFailed)screenSwitch(true); $("ov").hidden = true; $("ps").hidden=false; mode = "play"; if(G.resume)G.resume(); if (D.activeElement) D.activeElement.blur(); }; }
   $("ps").onclick = pause;
   /* Nach dem Rennen ohne Umweg ins Hauptmenü. Punkte werden vorher gesichert. Steht die Frage zur Bestenliste noch aus, kommt erst die Auswertung. */
-  function toHome() { if (mode !== "play") return; if (!A.game(G.id).nohs && A.hsOn() && A.hsAsk() && (G.rankScore ? G.rankScore() : score) > 0) return over(); bank(); keep(); score = 0; (G.enterHome || G.reset)(W, H); }
+  function toHome() { if (mode !== "play") return; if (!A.game(G.id).nohs && A.hsOn() && A.hsAsk() && G.lastRace()) return over(); bank(); keep(); score = 0; (G.enterHome || G.reset)(W, H); }
   function over() { if (mode !== "play") return; if(G.onlineEnd)G.onlineEnd(); mode = "end"; fx("over"); score = Math.floor(score);
     keep();
-    var pts = G.rankScore ? G.rankScore() : score, r = A.finish(G.id, pts), out = A.playLeft() <= 0, sent = A.hsSend(G.id, pts); sent.catch(function () {});
+    var pts = G.rankScore ? G.rankScore() : score, r = A.finish(G.id, pts), out = A.playLeft() <= 0, race = G.lastRace();
     setTimeout(function () { if (mode !== "end") return;
-      show("<p style=\"margin:0;font-weight:700\">" + (out ? "⏰ Spielzeit vorbei" : r.record && pts ? "🏆 Neuer Rekord!" : (G.endTitle && G.endTitle()) || "Runde vorbei") + '</p><div class="big">' + score + '</div><div class="nums"><div><b>' + r.best + '</b>Rekord</div></div>' + (G.endInfo ? G.endInfo() : "") + (out ? "<p>" + rest() + "</p>" : "") + (out ? '<a class="go" href="' + HOME + '" data-warp-title="' + WT + '">Zu den Spielen</a>' : '<button class="go" type="button" id="go">Zum Hauptmenü</button>' + back)); if ($("go")) $("go").onclick = start; board(pts, sent); }, G.endDelay || 750); }
+      show("<p style=\"margin:0;font-weight:700\">" + (out ? "⏰ Spielzeit vorbei" : r.record && pts ? "🏆 Neuer Rekord!" : (G.endTitle && G.endTitle()) || "Runde vorbei") + '</p><div class="big">' + score + '</div><div class="nums"><div><b>' + r.best + '</b>Rekord</div></div>' + (G.endInfo ? G.endInfo() : "") + (out ? "<p>" + rest() + "</p>" : "") + (out ? '<a class="go" href="' + HOME + '" data-warp-title="' + WT + '">Zu den Spielen</a>' : '<button class="go" type="button" id="go">Zum Hauptmenü</button>' + back)); if ($("go")) $("go").onclick = start; board(race); }, G.endDelay || 750); }
   /* Bestenliste: eigener Platz oder (einmal) die Frage, ob man mitmachen möchte */
-  function place(el, p) { p.then(function (r) { if (!r || !r.k) { el.remove(); return; } el.innerHTML = "🏆 Diese Woche: <b>Platz " + r.k.r + "</b> in deiner Klasse" + (r.a ? ", <b>Platz " + r.a.r + "</b> in allen Klassen" : "") + '<br><a href="' + A.BASE + (A.lg ? '/academy/arcade/bestenliste/?lg#' + G.id : '/academy/#bestenliste') + '" data-warp-title="Bestenliste" data-warp-ico="🏆">Zur Bestenliste</a>'; }).catch(function () { el.textContent = "Keine Verbindung zur Bestenliste. Deine Punkte werden später nachgetragen."; }); }
-  function board(n, sent) {
-    if (!A.hsOn() || !(n > 0) || A.game(G.id).nohs) return; var ask = A.hsAsk(); if (!ask && A.state().hp !== 1) return;
+  function place(el, p, name) { p.then(function (r) { if (!r || !r.k) { el.remove(); return; } el.innerHTML = "🏆 " + name + ", diese Woche: <b>Platz " + r.k.r + "</b> in deiner Klasse" + (r.a ? ", <b>Platz " + r.a.r + "</b> in allen Klassen" : "") + '<br><a href="' + A.BASE + (A.lg ? '/academy/arcade/bestenliste/?lg#' + G.id : '/academy/#bestenliste') + '" data-warp-title="Bestenliste" data-warp-ico="🏆">Zur Bestenliste</a>'; }).catch(function () { el.textContent = "Keine Verbindung zur Bestenliste. Deine Zeit wird später nachgetragen."; }); }
+  function board(race) {
+    if (!race || !A.hsOn() || A.game(G.id).nohs) return; var ask = A.hsAsk(); if (!ask && A.state().hp !== 1) return;
     var el = D.createElement("div"); el.className = "hsr"; el.setAttribute("role", "status"); $("bx").querySelector(".nums").insertAdjacentElement("afterend", el);
-    if (!ask) { el.textContent = "Dein Platz in der Bestenliste …"; return place(el, sent); }
+    if (!ask) { el.textContent = "Dein Platz in der Bestenliste …"; return place(el, race.sent, race.name); }
     el.innerHTML = "<b>Möchtest du in die Bestenliste?</b><br>Dann sehen alle Klassen deinen Vornamen, deine Klasse und deine Rekorde.<div><button type=\"button\" class=\"y\">Ja, mitmachen</button><button type=\"button\">Nein, danke</button></div>";
-    var b = el.querySelectorAll("button"); b[0].onclick = function () { el.textContent = "Einen Moment …"; place(el, A.hsJoin(G.id, n)); }; b[1].onclick = function () { A.hsNo(); el.textContent = "Alles klar. In der Lumina Station kannst du jederzeit noch einsteigen."; }; }
+    var b = el.querySelectorAll("button"); b[0].onclick = function () { el.textContent = "Einen Moment …"; place(el, A.hsJoin(race.id, race.n), race.name); }; b[1].onclick = function () { A.hsNo(); el.textContent = "Alles klar. In der Lumina Station kannst du jederzeit noch einsteigen."; }; }
 
   /* ---------- Steuerung: Finger, Maus oder Leertaste ---------- */
   cv.addEventListener("pointerdown", function (e) { e.preventDefault(); if (mode === "play") G.down(); });
@@ -15352,9 +15352,10 @@ Promise.all([
   function rdLaps(nr){return rdPrefs.laps||TR[nr].laps;}
   function rdCount(){return Math.min(ND_AUTOS.RIV.length,rdPrefs.rivals+1);}
   function rdTrafficScale(){return [0,.5,1,1.5][rdPrefs.traffic];}
-  // Bestenliste: nur vergleichbare Rennen zählen. Richtung ist frei, „Schwer“ und „Mittel“ zählen beide.
+  // Bestenliste: Bestzeit je Strecke, getrennt ohne und mit Takedowns (ARC.RENNEN). Nur vergleichbare Rennen zählen:
+  // vorwärts, normale Rundenzahl, sieben Gegner auf „Mittel“ oder „Schwer“, normaler Verkehr.
   let rdScore=0;
-  function rdFair(p,nr){return !p.mode&&(!p.laps||p.laps===TR[nr].laps)&&p.rivals===6&&p.skill>0&&p.traffic===2;}
+  function rdFair(p,nr){return !p.reverse&&(!p.laps||p.laps===TR[nr].laps)&&p.rivals===6&&p.skill>0&&p.traffic===2;}
   function rdRanked(){return rdFair(rdPrefs,pick);}
   function rdSummary(){
     const n=rdLaps(pick);
@@ -15365,7 +15366,7 @@ Promise.all([
     return (narrow?rdPrefs.mode?parts.slice(0,2):parts.slice(1):parts).join(" · ");
   }
   function rdTimeKey(index){
-    const legacy="nd-timeDE3-"+index+(index===4?"-wald":index===7?"-land":"");
+    const legacy="nd-timeDE3-"+index+(index===4?"-wald":index===7?"-turm":"");
     const id=[rdPrefs.mode,rdLaps(index),rdPrefs.reverse,rdCount(),rdPrefs.skill,rdPrefs.traffic];
     return id.join(".")===[0,TR[index].laps,0,7,1,2].join(".")?legacy:legacy+"-race-"+id.join(".");
   }
@@ -15382,7 +15383,7 @@ Promise.all([
       if(save){
         Object.assign(rdPrefs,draft);
         if(!rdShared)try{localStorage.setItem(rdKey,JSON.stringify(rdPrefs));}catch(e){}
-        garageBest=SHOP?0:bestTime(pick);
+        garageBest=bestTime(pick);
       }
       draft=null;row=save?3:6;
       homeHits.length=0;menuUI.blend();fx("click");
@@ -15464,13 +15465,25 @@ Promise.all([
   })();
 
   function timeKey(index){return rdTimeKey(index);}
+  // In der Lerngalaxie stehen die Bestzeiten im Spielstand der Person, beim freien Link nur auf dem Gerät.
+  var lastRace=null;
   function bestTime(index){
+    if(SHOP)return ARC.RENNEN&&rdFair(rdPrefs,index)?ARC.RENNEN.zeit(ARC.state().hs[ARC.RENNEN.id(index,rdPrefs.mode)]||0):0;
     var val=0;try{val=Number(localStorage.getItem(timeKey(index)));}catch(e){}
     return val>0&&isFinite(val)?val:0;
   }
   function recordTime(){
     var prev=bestTime(pick);res.record=false;
-    if(!SHOP&&time>0&&(!prev||time<prev))try{localStorage.setItem(timeKey(pick),String(time));res.record=true;}catch(e){}
+    if(SHOP){
+      if(!ARC.RENNEN||!rdRanked())return;
+      var id=ARC.RENNEN.id(pick,rdPrefs.mode),n=ARC.RENNEN.punkte(time,GAR[carIdx].key);
+      if(!n)return;
+      res.record=ARC.finish(id,n).record;
+      lastRace={id:id,n:n,name:TR[pick].n+(rdPrefs.mode?" mit Takedowns":""),sent:ARC.hsSend(id,n)};
+      lastRace.sent.catch(function(){});
+      return;
+    }
+    if(time>0&&(!prev||time<prev))try{localStorage.setItem(timeKey(pick),String(time));res.record=true;}catch(e){}
   }
   var garageBest=0;
   function worn() { if (SHOP) return (ARC.worn&&ARC.worn()||{}).c || ""; try { return localStorage.getItem("nd-car") || ""; } catch (e) { return ""; } }
@@ -15540,8 +15553,8 @@ Promise.all([
   function comboAdd(pts, multInc, label) { if (phase !== "race") return; comboPts += pts; comboMult = Math.min(8, comboMult + (multInc || 0)); comboT = 4.4; if (label) talk(label, "+" + pts + (comboMult > 1 ? "  ×" + comboMult : ""), 1.3); }
   function dropCombo() { if (comboPts > 0) { comboPts = 0; comboMult = 1; comboT = 0; } }
   function bankCombo(silent) { if (comboPts <= 0) return; var g = Math.round(comboPts * comboMult); add(g); bestCombo = Math.max(bestCombo, g); if (!silent && g > 0) { fx("combo"); talk("SERIE GESICHERT!", "+" + g, 1.35); } comboPts = 0; comboMult = 1; comboT = 0; }
-  function reset() { startToken++; PO.cancelPrepare(); if(me&&me.b.doors)me.b.doors.close();racePanel.reset();air=glow=punch=boostRush=0;pkO.set(0,0,0);guide=false;row=3;loadT=0;musicRun++;scoreMusic.advance();studio=false;drop(); phase = "pick"; race = 0; won = 0; total = rdScore = 0; passed = 0; wins = 0; bestDrift = 0; shortcuts = 0; smashed = 0; bestCombo = 0; debt = 0; attract(); }
-  function attract() { pkO.set(0,0,0);garageBest=SHOP?0:bestTime(pick); if(!K)load(pick); if(K.coast)K.coast.phase(0,true); if (me) all.forEach(function (c) { S.remove(c.b.g); }); grid(); all.forEach(function (c) { put(c,c.s+160,c.d); c.v=40; }); resetProps(); resetTraffic(); camH = 0; res = null; clearSkid(); still.want(); }
+  function reset() { startToken++; PO.cancelPrepare(); if(me&&me.b.doors)me.b.doors.close();lastRace=null;racePanel.reset();air=glow=punch=boostRush=0;pkO.set(0,0,0);guide=false;row=3;loadT=0;musicRun++;scoreMusic.advance();studio=false;drop(); phase = "pick"; race = 0; won = 0; total = rdScore = 0; passed = 0; wins = 0; bestDrift = 0; shortcuts = 0; smashed = 0; bestCombo = 0; debt = 0; attract(); }
+  function attract() { pkO.set(0,0,0);garageBest=bestTime(pick); if(!K)load(pick); if(K.coast)K.coast.phase(0,true); if (me) all.forEach(function (c) { S.remove(c.b.g); }); grid(); all.forEach(function (c) { put(c,c.s+160,c.d); c.v=40; }); resetProps(); resetTraffic(); camH = 0; res = null; clearSkid(); still.want(); }
   function clearSkid(){
     skid.last={};
     if(trails){
@@ -15590,7 +15603,7 @@ Promise.all([
   function choose(d) {
     // Beim Blättern wechselt nur das Bild. Die Strecke selbst baut erst begin() auf.
     pick=TR.weiter(pick,d);menuUI.home(1,d);fx("click");
-    garageBest=SHOP?0:bestTime(pick);still.want();
+    garageBest=bestTime(pick);still.want();
   }
   function ex() { return K.par / 2 * Math.max(1.0, 1.2 - race * .035) + 1.6; }
   var ranking = []; function rank() { var a = ranking; a.length=all.length; for (var i=0;i<all.length;i++) a[i]=all[i]; a.sort(function (a, b) { return (b.fin || 0) - (a.fin || 0) || b.s - a.s; }); a.forEach(function (c, i) { c.pl = i + 1; }); return me.pl; }
@@ -19623,8 +19636,9 @@ Promise.all([
   I = window.ArcadeGame({ id: "neon-drift", title: "Neon Drift", smooth: true, effectsLevel:function(){return effectsVolume;}, engineAudio:connectEngine, soundtrack:scoreMusic.tick, mixPanel:scoreMusic.panel, FX: FX, endDelay: 1600,
     onlinePause:online.pause,onlineEnd:netMenu.leave,enterHome:menuUI.reset,resume:menuUI.blend,opening:true,backMenu:function(){if(menuUI.locked())return true;if(phase!=="pick")return false;if(racePanel.active)racePanel.close(false);else if(studio&&inspectCar)toggleDetails();else if(studio)showCar(false);else if(guide)helpMenu(false);else return false;return true;},confirmExit:function(){return phase==="race";},focusPause:function(){pauseItem=null;if(padActive&&$("nd-settings").querySelectorAll)pauseNav(0);},
     how: HOW_HTML,
+    lastRace: function () { return lastRace; },
     rankScore: function () { return Math.max(0, Math.floor(rdScore)); },
-    endTitle: function () { return won >= TR.open ? "Alle "+TR.open+" Rennen gefahren!" : won === 1 ? "1 Rennen gefahren" : won + " Rennen gefahren"; }, endInfo: function () { return "<p>" + (wins ? wins + (wins === 1 ? " Sieg, " : " Siege, ") : "") + passed + " überholt, " + shortcuts + " Abkürzungen, beste Serie " + bestCombo + " Punkte</p>" + (rdScore < total ? "<p>Für die Bestenliste zählen " + Math.max(0, Math.floor(rdScore)).toLocaleString("de-DE") + " Punkte: nur Rennen ohne Takedowns, mit der Rundenzahl der Strecke und den normalen Einstellungen.</p>" : ""); },
+    endTitle: function () { return won >= TR.open ? "Alle "+TR.open+" Rennen gefahren!" : won === 1 ? "1 Rennen gefahren" : won + " Rennen gefahren"; }, endInfo: function () { return "<p>" + (wins ? wins + (wins === 1 ? " Sieg, " : " Siege, ") : "") + passed + " überholt, " + shortcuts + " Abkürzungen, beste Serie " + bestCombo + " Punkte</p>"; },
     reset: function () { drop(); if (I) reset(); }, step: step, after: function (h) { if (phase === "out" || phase === "end") { drive(h); stepTraffic(h); if(crash)crash.step(h,phase==="race"||phase==="done"||phase==="out"||phase==="end"); riv.forEach(function (c) { ai(c, h); }); collide(h); stepDebris(h); camera(h); } }, draw: function(c,w,h,mode){
       draw(c,w,h,mode);
       if(I.mode!=="pause"&&(I.mode!=="end"||!$("ov").hidden))menuUI.finish();

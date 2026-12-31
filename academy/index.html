@@ -6,7 +6,7 @@
 <title>Mr. Jaeger's Lerngalaxie Academy · für Lernende</title>
 <meta name="description" content="Escape Rooms, Grammatik-Training, Abi-Training und Wortschatz – zum selbstständigen Üben.">
 <link rel="preload" href="/academy/design/art/sky.webp" as="image">
-<link rel="stylesheet" href="/academy/design/start.css?v=20">
+<link rel="stylesheet" href="/academy/design/start.css?v=21">
 <script src="/academy/design/look.js?v=7"></script>
 <script src="/academy/design/motion.js?v=7" defer></script>
 </head>
@@ -103,11 +103,11 @@
 <script src="/academy/arbeitsblaetter.js?v=2"></script>
 <script src="/academy/grammatik.js?v=1"></script>
 <script src="/academy/track.js?v=12"></script>
-<script src="/academy/arcade/core.js?v=38"></script>
+<script src="/academy/arcade/core.js?v=39"></script>
 <script src="/academy/arcade/ships.js?v=1"></script>
 <script src="/academy/arcade/modelle.js?v=6"></script>
 <script src="/academy/arcade/zuckersturz/steine.js?v=1"></script>
-<script src="/academy/arcade/bestenliste.js?v=4"></script>
+<script src="/academy/arcade/bestenliste.js?v=5"></script>
 <script src="/academy/arcade/shop.js?v=19"></script>
 <script src="/academy/tour.js?v=4"></script>
 <script>
@@ -362,7 +362,7 @@ function arcadeHtml() {
   return bar + ACA_SHOP.html(() => ARC.locked() ? `<div class="empty"><h3>Die Spiele machen gerade Pause</h3><p>Deine Lehrkraft öffnet sie wieder. Outfits und Welten kannst du trotzdem holen.</p></div>` : gamesHtml(s, d));
 }
 function gamesHtml(s, d) {
-  return ARC.GAMES.map((g) => { const a = ARC.access(g.id), can = a !== "rent" || d >= g.rent, best = s.hs[g.id];
+  return ARC.GAMES.map((g) => { const a = ARC.access(g.id), can = a !== "rent" || d >= g.rent, best = g.zeit ? 0 : s.hs[g.id];
     const st = ARC.teacher ? "" : a === "test" ? `<span class="badge done">🎁 Heute gratis testen</span>` : a === "today" ? `<span class="badge done">Heute frei</span>` : `<span class="badge">${g.rent} ✨ für heute</span>`;
     const go = can ? `<a class="start" href="${ARC.BASE}/academy/arcade/${g.id}/" data-warp-title="${esc(g.title)}" data-warp-ico="${g.icon}" data-warp-img="${ART}arcade-${g.id}.webp">${a === "rent" ? "Leihen" : "Spielen"}</a>` : `<span class="badge closed"><i class="ic">${svg("lock")}</i>Noch ${g.rent - d} ✨</span>`;
     return `<article class="card arcg" data-area="arcade"><div class="head"><img class="arci" src="${ART}arcade-${g.id}.webp" alt="" width="92" height="92" loading="lazy" decoding="async"><h3>${esc(g.title)}</h3></div><p>${esc(g.info)}</p><div class="chips">${st}${best ? `<span class="badge">Rekord: ${best}</span>` : ""}</div><div class="cardfoot">${ACA_SHOP.modelBtn(g.id)}${go}</div></article>`; }).join("");
