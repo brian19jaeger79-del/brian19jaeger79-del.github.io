@@ -48,10 +48,10 @@
     { id: "zuckersturz", icon: "🍬", title: "Zuckersturz", info: "Süßigkeiten purzeln vom Himmel: Stapel sie zu vollen Reihen. Sechs Etappen mit Keksen, steigender Schokolade, frechen Lollis und einem Turm, der im Zuckernebel verschwindet.", rent: 6, ready: true },
     { id: "station-schabernack", icon: "🛸", title: "Station Schabernack", info: "24 Räume voller Gemeinheiten in drei Etappen: Böden verschwinden, Türen laufen weg, dein eigener Schatten jagt dich. Schaffst du es bis zum großen Finale?", rent: 8, ready: true },
     { id: "imbiss", icon: "🍜", title: "Imbiss am Ende der Milchstraße", info: "Koche für hungrige Aliens, verteidige das Dach gegen Asteroiden und baue deinen Imbiss aus.", rent: 10, ready: true },
-    { id: "neon-drift", icon: "🏎️", title: "Neon Drift", info: "Straßenrennen bei Nacht: Drifte durch nasse Kurven, zünde den Boost und überhol sieben Gegner. Fünf Strecken von der Nachtstadt bis zur Bergstraße.", rent: 8, ready: true },
+    { id: "neon-drift", icon: "🏎️", title: "Neon Drift", info: "Straßenrennen mit Drift und Boost: Überhol sieben Gegner und bau dein Auto um. Elf Strecken von Münster bis zur Sternenflut, dazu Rennoptionen mit Takedowns.", rent: 8, ready: true, zeit: true },
     { id: "sternenhof", icon: "🐄", title: "Sternenhof", info: "Dein eigener Bauernhof auf einem kleinen Planeten: säen, ernten, Weltraumtiere füttern und den Hof ausbauen. Er bleibt gespeichert und wächst auch weiter, wenn du nicht da bist.", rent: 5, ready: true, nohs: true },
   ];
-  /* Shop: Kürzel vor dem Punkt = Art (o Outfit, w Welt, s Raumschiff). Kürzel nie ändern, sie stehen in den Spielständen. r, m und t sind verbraucht (frühere Spiele und die früheren Titel, Käufe stehen noch in alten Ständen und kosten nichts mehr) und werden nicht neu vergeben. */
+  /* Shop: Kürzel vor dem Punkt = Art (o Outfit, w Welt, s Raumschiff). Kürzel nie ändern, sie stehen in den Spielständen. r, m und t sind verbraucht (frühere Spiele und die früheren Titel, Käufe stehen noch in alten Ständen und kosten nichts mehr) und werden nicht neu vergeben. Ebenso c.quak (Enten-Auto, bis 30.12.2026): Wer es gekauft hatte, bekommt die Lumina dadurch zurück. */
   var GOLD_DUST = 300;
   var SHOP = [
     ["o.streifen", "Hotdog-Matrose", 35], ["o.tarn", "Expedition", 35], ["o.silber", "Silber", 35], ["o.hase", "Hase", 40], ["o.leopard", "Leopard", 40], ["o.fussball", "Anpfiff", 40],
@@ -60,13 +60,14 @@
     ["w.herbst", "Herbstwelt", 70], ["w.strand", "Strandplanet", 70], ["w.mondnacht", "Mondnacht", 75], ["w.kirsch", "Kirschblüten", 75], ["w.winter", "Winterdorf", 80], ["w.zucker", "Süßigkeitenwelt", 80],
     ["w.eisringe", "Eisringe", 85], ["w.dschungel", "Dschungelplanet", 85], ["w.neonstadt", "Neonstadt", 95], ["w.glut", "Glutwelt", 95], ["w.unterwasser", "Unterwasserwelt", 100], ["w.riss", "Weltenriss", 100], ["w.elben", "Elbenwald", 100], ["w.loch", "Schwarzes Loch", 100 /* , 0, 1 = kommt bald */], ["w.schlacht", "Sternenschlacht", 150],
     ["s.pfeil", "Roter Pfeil", 6], ["s.biene", "Brummer", 8], ["s.ufo", "Untertasse", 10], ["s.hai", "Sternenhai", 10], ["s.rakete", "Retro-Rakete", 12], ["s.pizza", "Pizzablitz", 15], ["s.gold", "Goldener Falke", 50, 1],
-    /* Modelle für die Spiele: k Kometen, z Süßigkeiten (Zuckersturz, zuckersturz/steine.js), b Avatare, i Imbiss, l Lichtspuren (Paper Garden), c Autos (Neon Drift, neon-drift/autos.js) – gezeichnet in modelle.js bzw. kometenritt/art */
+    /* Modelle für die Spiele: k Kometen, z Süßigkeiten (Zuckersturz, zuckersturz/steine.js), b Avatare, i Imbiss, l Lichtspuren (Paper Garden), c Autos (Neon Drift, neon-drift/models.js) – gezeichnet in modelle.js bzw. kometenritt/art */
     ["k.rubin", "Rubin", 6], ["k.rosen", "Rosenquarz", 6], ["k.amethyst", "Amethyst", 8], ["k.smaragd", "Smaragd", 8], ["k.nacht", "Nachtkomet", 10], ["k.gold", "Goldstück", 15],
     ["z.lakritz", "Lakritzkonfekt", 6], ["z.eis", "Wassereis", 6], ["z.macaron", "Macarons", 8], ["z.donut", "Donuts", 10], ["z.gold", "Goldpapier", 15],
     ["b.kuerbis", "Kürbiskopf", 6], ["b.pinguin", "Pinguin", 6], ["b.katze", "Bordkatze", 8], ["b.astro", "Astronaut", 8], ["b.ninja", "Ninja", 10], ["b.pirat", "Pirat", 10],
     ["i.ozean", "Ozeanbude", 5], ["i.minze", "Minzbude", 5], ["i.watte", "Zuckerwatte", 6], ["i.lava", "Lavagrill", 6], ["i.regenbogen", "Regenbogenbude", 10],
     ["l.rosen", "Rosenlicht", 5], ["l.mond", "Mondlicht", 5], ["l.farn", "Waldlicht", 6], ["l.glut", "Abendglut", 8], ["l.nacht", "Sternennacht", 10],
-    ["c.sonne", "Sonnenkeil", 6], ["c.kugel", "Knutschkugel", 6], ["c.bus", "Strandbus", 8], ["c.wueste", "Wüstenfuchs", 8], ["c.rallye", "Rallye-Turbo", 8], ["c.kombi", "Street-Kombi", 8], ["c.nacht", "Nachtfalke", 10], ["c.blaulicht", "Blaulicht", 10], ["c.klassik", "Muscle-Coupé", 10], ["c.keil", "Flach-Sportler", 12], ["c.schwebe", "Schwebeflitzer", 15]
+    /* seit 28.12.2026 neue Autos (Neon Drift Version 26). Die Kürzel sonne, kugel, bus, wueste, rallye, kombi, nacht, blaulicht, klassik, keil und schwebe sind verbraucht: Käufe stehen noch in alten Ständen, kosten nichts mehr und werden nicht neu vergeben. */
+    ["c.p206", "Éclair 206", 6], ["c.sti", "Hayate STI", 8], ["c.m46", "Isar M46", 8], ["c.rotor", "Rotor Seven", 10], ["c.raijin", "Raijin R", 10], ["c.tora", "Tora GT", 10], ["c.apex", "Apex X-01", 15], ["c.vesper", "Vesper V8", 15], ["c.chronos", "Chronos 88", 15], ["c.ecto1", "Ecto-1", 15]
   ].map(function (a) { return { id: a[0], kind: a[0].charAt(0), key: a[0].slice(2), title: a[1], cost: a[2], gold: !!a[3], soon: !!a[4] }; });
   var WORDS = ["KOMET", "MOND", "MARS", "VENUS", "SATURN", "ORBIT", "NOVA", "STERN", "ROVER", "RAKETE", "NEBEL", "KRATER", "SONNE", "PLUTO", "TITAN", "ATLAS", "LUNA", "ASTRO", "GALAXIE", "METEOR", "PULSAR", "QUASAR", "APOLLO", "POLAR", "ZENIT", "KOSMOS", "SONDE", "MODUL", "FUNKE", "AURORA"];
 
@@ -279,6 +280,18 @@
     var s = state(); s.on = Object.assign({}, s.on); if (key) s.on[kind] = key; else delete s.on[kind]; s.ot = Date.now(); put(s); return true; }
   function worn() { if (teacher) { try { return JSON.parse(sessionStorage.getItem("arc-try") || "{}") || {}; } catch (e) { return {}; } }
     var s = state(), o = {}; Object.keys(s.on).forEach(function (k) { var id = k + "." + s.on[k], x = item(id); if (x && !x.soon && s.by.indexOf(id) >= 0) o[k] = s.on[k]; }); return o; }
+  /* Neon Drift: Bestenliste mit Bestzeit je Strecke, getrennt ohne und mit Takedowns (Spiel mit zeit: true in GAMES).
+     Das Script kennt nur „mehr ist besser“. Deshalb steht jede Zeit als Zahl darin: (400000 − Hundertstelsekunden) × 10 + Nummer des Autos.
+     Kennung je Liste: nd-<Streckennummer>, mit Takedowns nd-<Streckennummer>-td. Neue Strecken und Autos jeweils hinten anhängen.
+     Für die Autonummer gibt es nur eine Ziffer (das Script speichert ganze Zahlen). Die 9 teilen sich deshalb Chronos 88 (gerade Hundertstel) und Ecto-1 (ungerade);
+     passt es nicht, wird die Zeit um eine Hundertstel aufgerundet. */
+  var RENNEN = { namen: ["Nachtstadt", "Hafen", "Autobahn", "Industriegebiet", "Bergstraße", "Küstenstraße", "Skyline-Bucht", "Lichter von Münster", "Burg Mondfall", "Nullstadt", "Sternenflut"],
+    folge: [7, 4, 0, 1, 2, 3, 5, 6, 8, 9, 10], autos: ["r32", "m46", "sti", "p206", "raijin", "tora", "rotor", "apex", "vesper", "chronos", "ecto1"],
+    id: function (nr, td) { return "nd-" + (nr + 1) + (td ? "-td" : ""); },
+    punkte: function (sek, auto) { var z = Math.round(sek * 100), k = Math.max(0, RENNEN.autos.indexOf(auto)); if (k > 8) { if (z % 2 !== k - 9) z++; k = 9; } return z > 0 && z < 400000 ? (400000 - z) * 10 + k : 0; },
+    zeit: function (p) { return p > 0 ? (400000 - Math.floor(p / 10)) / 100 : 0; },
+    auto: function (p) { var d = p % 10, k = RENNEN.autos[d === 9 ? 9 + (400000 - Math.floor(p / 10)) % 2 : d], x = item("c." + k); return k === "r32" ? "Rhein R32" : x && x.title || ""; },
+    text: function (p) { var z = 400000 - Math.floor(p / 10), h = z % 100, s = Math.floor(z / 100); return Math.floor(s / 60) + ":" + ("0" + s % 60).slice(-2) + "," + ("0" + h).slice(-2); } };
   /* Runde beendet: nur der Bestwert zählt */
   function finish(id, score) {
     if (teacher && !LK) return { best: score, record: false };
@@ -320,7 +333,7 @@
   function hsRank(j, id) { var f = function (l) { return ((l || {})[id] || {}).me || null; }; return j.off ? null : { k: f(j.kw), a: f(j.aw) }; }
   function hsSend(id, n) { if (!hsOn() || !hsMe() || state().hp !== 1 || !(n > 0) || (game(id) || {}).nohs) return Promise.resolve(null); hsQueue(id, n); return hsFlush().then(function (j) { return hsRank(j, id); }); }
   /* mitmachen: bisherige Rekorde zählen für die ewige Liste, die gerade gespielte Runde (id, n) auch für diese Woche */
-  function hsOld() { var h = Object.assign({}, state().hs); GAMES.forEach(function (g) { if (g.nohs) delete h[g.id]; }); return h; }
+  function hsOld() { var h = Object.assign({}, state().hs); GAMES.forEach(function (g) { if (g.nohs || g.zeit) delete h[g.id]; }); return h; }
   function hsJoin(id, n) { if (!hsMe()) return Promise.reject(new Error("Nicht angemeldet")); if (id && n > 0) hsQueue(id, n); return hsFlush(hsOld()).then(function (j) { var s = state(); s.hp = 1; put(s, true); pushSoon(); return id ? hsRank(j, id) : j; }); }
   function hsNo() { var s = state(); s.hp = -1; put(s); }
   function hsOut() { return hsCall("hsOut").then(function () { lkP = null; var s = state(); s.hp = -1; delete s.hq; put(s); }); }
@@ -334,7 +347,7 @@
     setTimeout(function () { d.style.transform = "translate(-50%,-80px)"; setTimeout(function () { d.remove(); }, 600); }, 3600);
   }
 
-  window.ARC = { GAMES: GAMES, VALUES: VALUES, LEVELS: LEVELS, PLAY_MIN: PLAY_MIN, freeAt: freeAt, schoolDay: schoolDay, SMALL_DAY: SMALL_DAY, here: here, smallLeft: smallLeft, gramLine: gramLine, BASE: BASE, DEMO: DEMO, teacher: teacher, lg: LG, lk: LK, state: state, dust: dust, collect: collect, game: game, access: access, begin: begin, stage: stage, rent: rent, finish: finish, hsOn: hsOn, hsTop: hsTop, hsSend: hsSend, hsJoin: hsJoin, hsNo: hsNo, hsOut: hsOut, hsName: function () { var m = hsMe(); return m ? m.n : ""; }, hsAsk: function () { return hsOn() && !!hsMe() && !state().hp; }, limit: limit, playLeft: playLeft, addPlay: addPlay, redeem: redeem,
+  window.ARC = { GAMES: GAMES, RENNEN: RENNEN, VALUES: VALUES, LEVELS: LEVELS, PLAY_MIN: PLAY_MIN, freeAt: freeAt, schoolDay: schoolDay, SMALL_DAY: SMALL_DAY, here: here, smallLeft: smallLeft, gramLine: gramLine, BASE: BASE, DEMO: DEMO, teacher: teacher, lg: LG, lk: LK, state: state, dust: dust, collect: collect, game: game, access: access, begin: begin, stage: stage, rent: rent, finish: finish, hsOn: hsOn, hsTop: hsTop, hsSend: hsSend, hsJoin: hsJoin, hsNo: hsNo, hsOut: hsOut, hsName: function () { var m = hsMe(); return m ? m.n : ""; }, hsAsk: function () { return hsOn() && !!hsMe() && !state().hp; }, limit: limit, playLeft: playLeft, addPlay: addPlay, redeem: redeem,
     locked: locked, checkLock: checkLock, newCode: newCode, useCode: useCode, pull: pull, push: function (last) { pushHof(last); return push(last); }, klasse: klasse, toast: toast, onChange: function (f) { subs.push(f); },
     SHOP: SHOP, GOLD_DUST: GOLD_DUST, item: item, earned: function () { return earned(state()); }, hof: hof, saveHof: saveHof, onHof: function (f) { hofSubs.push(f); }, owns: owns, why: why, buy: buy, wear: wear, worn: worn,
     demoBonus: function (n) { if (!DEMO) return; var s = state(); s.bonus = (s.bonus || 0) + n; put(s); } };

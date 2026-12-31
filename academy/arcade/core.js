@@ -67,7 +67,7 @@
     ["i.ozean", "Ozeanbude", 5], ["i.minze", "Minzbude", 5], ["i.watte", "Zuckerwatte", 6], ["i.lava", "Lavagrill", 6], ["i.regenbogen", "Regenbogenbude", 10],
     ["l.rosen", "Rosenlicht", 5], ["l.mond", "Mondlicht", 5], ["l.farn", "Waldlicht", 6], ["l.glut", "Abendglut", 8], ["l.nacht", "Sternennacht", 10],
     /* seit 28.12.2026 neue Autos (Neon Drift Version 26). Die Kürzel sonne, kugel, bus, wueste, rallye, kombi, nacht, blaulicht, klassik, keil und schwebe sind verbraucht: Käufe stehen noch in alten Ständen, kosten nichts mehr und werden nicht neu vergeben. */
-    ["c.p206", "Éclair 206", 6], ["c.sti", "Hayate STI", 8], ["c.m46", "Isar M46", 8], ["c.rotor", "Rotor Seven", 10], ["c.raijin", "Raijin R", 10], ["c.tora", "Tora GT", 10], ["c.apex", "Apex X-01", 15], ["c.vesper", "Vesper V8", 15], ["c.chronos", "Chronos 88", 15]
+    ["c.p206", "Éclair 206", 6], ["c.sti", "Hayate STI", 8], ["c.m46", "Isar M46", 8], ["c.rotor", "Rotor Seven", 10], ["c.raijin", "Raijin R", 10], ["c.tora", "Tora GT", 10], ["c.apex", "Apex X-01", 15], ["c.vesper", "Vesper V8", 15], ["c.chronos", "Chronos 88", 15], ["c.ecto1", "Ecto-1", 15]
   ].map(function (a) { return { id: a[0], kind: a[0].charAt(0), key: a[0].slice(2), title: a[1], cost: a[2], gold: !!a[3], soon: !!a[4] }; });
   var WORDS = ["KOMET", "MOND", "MARS", "VENUS", "SATURN", "ORBIT", "NOVA", "STERN", "ROVER", "RAKETE", "NEBEL", "KRATER", "SONNE", "PLUTO", "TITAN", "ATLAS", "LUNA", "ASTRO", "GALAXIE", "METEOR", "PULSAR", "QUASAR", "APOLLO", "POLAR", "ZENIT", "KOSMOS", "SONDE", "MODUL", "FUNKE", "AURORA"];
 
@@ -282,13 +282,15 @@
     var s = state(), o = {}; Object.keys(s.on).forEach(function (k) { var id = k + "." + s.on[k], x = item(id); if (x && !x.soon && s.by.indexOf(id) >= 0) o[k] = s.on[k]; }); return o; }
   /* Neon Drift: Bestenliste mit Bestzeit je Strecke, getrennt ohne und mit Takedowns (Spiel mit zeit: true in GAMES).
      Das Script kennt nur „mehr ist besser“. Deshalb steht jede Zeit als Zahl darin: (400000 − Hundertstelsekunden) × 10 + Nummer des Autos.
-     Kennung je Liste: nd-<Streckennummer>, mit Takedowns nd-<Streckennummer>-td. Neue Strecken und Autos jeweils hinten anhängen. */
+     Kennung je Liste: nd-<Streckennummer>, mit Takedowns nd-<Streckennummer>-td. Neue Strecken und Autos jeweils hinten anhängen.
+     Für die Autonummer gibt es nur eine Ziffer (das Script speichert ganze Zahlen). Die 9 teilen sich deshalb Chronos 88 (gerade Hundertstel) und Ecto-1 (ungerade);
+     passt es nicht, wird die Zeit um eine Hundertstel aufgerundet. */
   var RENNEN = { namen: ["Nachtstadt", "Hafen", "Autobahn", "Industriegebiet", "Bergstraße", "Küstenstraße", "Skyline-Bucht", "Lichter von Münster", "Burg Mondfall", "Nullstadt", "Sternenflut"],
-    folge: [7, 4, 0, 1, 2, 3, 5, 6, 8, 9, 10], autos: ["r32", "m46", "sti", "p206", "raijin", "tora", "rotor", "apex", "vesper", "chronos"],
+    folge: [7, 4, 0, 1, 2, 3, 5, 6, 8, 9, 10], autos: ["r32", "m46", "sti", "p206", "raijin", "tora", "rotor", "apex", "vesper", "chronos", "ecto1"],
     id: function (nr, td) { return "nd-" + (nr + 1) + (td ? "-td" : ""); },
-    punkte: function (sek, auto) { var z = Math.round(sek * 100); return z > 0 && z < 400000 ? (400000 - z) * 10 + Math.max(0, RENNEN.autos.indexOf(auto)) : 0; },
+    punkte: function (sek, auto) { var z = Math.round(sek * 100), k = Math.max(0, RENNEN.autos.indexOf(auto)); if (k > 8) { if (z % 2 !== k - 9) z++; k = 9; } return z > 0 && z < 400000 ? (400000 - z) * 10 + k : 0; },
     zeit: function (p) { return p > 0 ? (400000 - Math.floor(p / 10)) / 100 : 0; },
-    auto: function (p) { var k = RENNEN.autos[p % 10], x = item("c." + k); return k === "r32" ? "Rhein R32" : x && x.title || ""; },
+    auto: function (p) { var d = p % 10, k = RENNEN.autos[d === 9 ? 9 + (400000 - Math.floor(p / 10)) % 2 : d], x = item("c." + k); return k === "r32" ? "Rhein R32" : x && x.title || ""; },
     text: function (p) { var z = 400000 - Math.floor(p / 10), h = z % 100, s = Math.floor(z / 100); return Math.floor(s / 60) + ":" + ("0" + s % 60).slice(-2) + "," + ("0" + h).slice(-2); } };
   /* Runde beendet: nur der Bestwert zählt */
   function finish(id, score) {

@@ -1,39 +1,36 @@
 <!DOCTYPE html>
 <html lang="de">
-<head><meta name="robots" content="noindex"><script src="/demo/demo-mode.js"></script><script src="/demo/warp-in.js?v=7"></script>
+<head>
+<!-- Neon Drift in der Demo: lädt immer die aktuelle Fassung aus academy/arcade/neon-drift/index.html und tauscht nur die Rahmendateien gegen die der Demo.
+     Nach Spiel-Updates ist hier nichts zu tun; neue Autos im Shop brauchen eine Kopie von academy/arcade/core.js nach demo/academy/arcade/.
+     Online-Rennen sind in der Demo aus, damit niemand auf den echten Spielserver kommt. -->
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="robots" content="noindex">
 <title>DEMO · Neon Drift · Arcade · Lerngalaxie Academy</title>
-<link rel="stylesheet" href="/demo/academy/arcade/arcade.css?v=5">
-<style>
-@font-face{font-family:Hud;src:url(/academy/arcade/neon-drift/hud.woff2?v=1) format("woff2");font-weight:700;font-display:swap}
-html,body{background:#06080c}
-#gl{position:fixed;left:0;top:0}
-.hud{padding-left:calc(14px + env(safe-area-inset-left,0px));padding-right:calc(14px + env(safe-area-inset-right,0px))}
-.hud>*{background:#0a0e14d0;color:#e6eef6;border-radius:4px;box-shadow:none;border:1px solid #ffffff2a;font-family:Hud,sans-serif}
-.lnk{color:#8ac8ff}
-.hud .sc{font-family:Hud,sans-serif;color:#ffb030}
-.over{background:#04060a80}
-.box{background:#0c1118f2;color:#e6eef6;border-radius:6px;border:1px solid #ffffff24;border-bottom:4px solid #e85a10;width:min(520px,100%)}
-.box h1{font:700 46px/1 Hud,sans-serif;color:#fff;letter-spacing:0}
-.box p{color:#b8c6d4}.box p b{color:#fff}
-.big{font-family:Hud,sans-serif;color:#ffb030;letter-spacing:0}
-.nums div{background:#ffffff12;color:#b8c6d4;border-radius:4px}.nums b{color:#fff;font-family:Hud,sans-serif}
-.go{background:#e85a10;border-radius:4px;font:700 22px/54px Hud,sans-serif}.go:hover{background:#ff7428}
-:focus-visible{outline-color:#58bcff}
-@media(max-height:460px){.over{padding:58px 12px 12px}.box{padding:14px 20px;width:min(640px,100%)}.box h1{font-size:28px;margin-bottom:4px}.box p{margin-bottom:8px;font-size:14px}.big{font-size:34px}.go{min-height:44px;line-height:44px}.nums{margin-bottom:8px}}
-</style>
+<meta name="theme-color" content="#050a12">
+<style>html,body{margin:0;height:100%;background:radial-gradient(ellipse at 48% 42%,#103255,#050c1b 65%);color:#90f4ff;font:700 18px/1.5 system-ui,sans-serif}
+main{height:100%;display:grid;place-content:center;justify-items:center;text-align:center;gap:14px;padding:0 20px}
+strong{font:italic 900 clamp(32px,8vw,72px)/1 system-ui,sans-serif;color:#e3fcff;transform:skewX(-6deg)}em{color:#ff9739}
+button{font:inherit;min-height:48px;padding:0 24px;border:0;border-radius:6px;background:#ff983d;color:#071220;cursor:pointer}</style>
 </head>
 <body>
-<script src="/demo/academy/arcade/core.js?v=34"></script>
-<script src="/demo/academy/arcade/shell.js?v=22"></script>
-<script src="/academy/arcade/neon-drift/three.js?v=2"></script>
-<script src="/demo/academy/arcade/neon-drift/nacht.js?v=2"></script>
-<script src="/demo/academy/arcade/neon-drift/autos.js?v=3"></script>
-<script src="/demo/academy/arcade/neon-drift/strecken.js?v=3"></script>
+<main><strong>NEON <em>DRIFT</em></strong><span id="nd-text" role="status">Spiel wird geladen …</span><button id="nd-neu" type="button" hidden>Neu laden</button></main>
 <script>
-/* erst die Schrift laden, weil sie auch auf Schilder und Anzeigen gemalt wird */
-document.fonts.load("700 20px Hud").catch(function(){}).then(function(){var s=document.createElement("script");s.src="/demo/academy/arcade/neon-drift/game.js?v=7";document.body.appendChild(s)});
+fetch("/academy/arcade/neon-drift/index.html", { cache: "no-cache" }).then(function (r) { if (!r.ok) throw new Error(r.status); return r.text(); }).then(function (html) {
+  function tausch(was, wodurch) { if (!was.test(html)) throw new Error("Aufbau geändert: " + was); html = html.replace(was, function () { return wodurch; }); }
+  tausch(/<script src="\/warp-in\.js[^"]*"><\/script>/, '<meta name="robots" content="noindex"><script src="/demo/demo-mode.js"><\/script><script src="/demo/warp-in.js?v=7"><\/script><base href="/academy/arcade/neon-drift/">');
+  tausch(/<script src="\/academy\/arcade\/app\.js[^"]*"><\/script>/, "");
+  tausch(/<script src="\/academy\/arcade\/core\.js[^"]*"><\/script>/, '<script src="/demo/academy/arcade/core.js?v=40"><\/script>');
+  tausch(/<script src="\/academy\/arcade\/neon-drift\/online-daten\.js[^"]*"><\/script>/, "");
+  tausch(/<script src="\/academy\/arcade\/neon-drift\/online\.js[^"]*"><\/script>/, "");
+  tausch(/<title>[^<]*<\/title>/, "<title>DEMO · Neon Drift · Arcade · Lerngalaxie Academy</title>");
+  document.open(); document.write(html); document.close();
+}).catch(function (e) {
+  console.error(e);
+  document.getElementById("nd-text").textContent = "Das Spiel konnte nicht geladen werden. Prüfe deine Verbindung.";
+  var b = document.getElementById("nd-neu"); b.hidden = false; b.onclick = function () { location.reload(); };
+});
 </script>
 </body>
 </html>

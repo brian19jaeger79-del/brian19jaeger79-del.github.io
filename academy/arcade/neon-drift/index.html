@@ -101,7 +101,10 @@ html,body{background:#06080c}
 #padStatus{grid-column:1/-1;color:#abdae9;font:600 13px/1.3 system-ui;text-align:center;padding:3px 4px}
 .nd-paused .box{max-height:94dvh;overflow-y:auto;touch-action:pan-y}
 .nd-paused input[type=range]{touch-action:none}
-.nd-settings #radioStyle{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap;padding:6px 12px;text-align:left;background:#10273a}
+.nd-settings #radioStyle{grid-column:1/-1;display:grid;grid-template-columns:52px minmax(0,1fr) 52px;gap:6px}
+.nd-settings #radioStyle button{margin:0;min-width:0;background:#10273a}
+.nd-settings #radioStyle .nd-arr{font-size:26px;line-height:1;padding:0;color:#86f6ea}
+#ndSong{display:flex;align-items:center;justify-content:space-between;gap:2px 10px;flex-wrap:wrap;padding:6px 12px;text-align:left}
 #radioStyle span{color:#86f6ea;font-size:.92em}
 @media(max-width:440px),(max-height:430px){.nd-mix{font-size:12px;padding:0 6px;gap:4px;grid-template-columns:auto 1fr 40px}.nd-settings #radioStyle{font-size:13px;padding:4px 6px}}
 .nd-mix input{width:100%;margin:0;min-width:0;height:40px;accent-color:#69efe6;cursor:pointer;touch-action:pan-y}
@@ -227,7 +230,7 @@ body.nd-front #ps{visibility:hidden}
   <div id="nd-loader" role="status" aria-live="polite" aria-atomic="true"><i class="nd-ring" aria-hidden="true"></i><span id="nd-label"></span></div>
   <div id="nd-boot" role="status"><strong>NEON <em>DRIFT</em></strong><span><i class="nd-ring" aria-hidden="true"></i>Spiel wird geladen …</span></div>
 </div>
-<script src="/academy/arcade/core.js?v=39"></script>
+<script src="/academy/arcade/core.js?v=40"></script>
 <script>
 /* Tuning liegt je Person auf diesem Gerät. Auf Schul-iPads und ohne Anmeldung wird nichts dauerhaft gespeichert. */
 if (!ARC.frei) ARC.tuningProfile = function () { try { if (ARC.lk) { var i = localStorage.getItem("aca-lk-id"); if (!i) { ARC.hsName(); i = localStorage.getItem("aca-lk-id"); } return i || "lk"; } var m = JSON.parse(localStorage.getItem("aca-me") || "null"); return m && m.id && !m.s ? String(m.id) : ""; } catch (e) { return ""; } };
@@ -5392,7 +5395,7 @@ window.ND_POST = function (R) {
 <script src="/academy/arcade/neon-drift/nullstadt.js?v=1"></script>
 <script src="/academy/arcade/neon-drift/sternenflut.js?v=1"></script>
 <script src="/academy/arcade/neon-drift/wucht.js?v=4"></script>
-<script src="/academy/arcade/neon-drift/online-daten.js?v=8"></script>
+<script src="/academy/arcade/neon-drift/online-daten.js?v=9"></script>
 <script src="/academy/arcade/neon-drift/online.js?v=1"></script>
 <script>
 /* Neon Drift – Autos: Karosserien mit echten Proportionen (Sportcoupé, Sportlimousine, Kompakter …), aber ohne fremde Marken und Logos.
@@ -16063,6 +16066,9 @@ Promise.all([
     } else if(phase==="race"){
       /* △ bzw. Y: Kamera durchschalten */
       if(edge&8)cycleView();
+      /* L1/R1 bzw. LB/RB: Song wechseln, außer eine eigene Belegung nutzt die Tasten schon */
+      var free=function(i){return !profile||!Object.keys(profile).some(function(k){return profile[k]&&profile[k].b===i;});};
+      if(edge&16&&free(4))scoreMusic.skip(-1);else if(edge&32&&free(5))scoreMusic.skip(1);
     } else if(phase==="done"){
       if(edge&2)resKey("back");else if(edge&1){audio();resKey("ok");}
       else if(edge&16384)resKey("left");else if(edge&32768)resKey("right");
@@ -18621,7 +18627,7 @@ Promise.all([
     if(guide){
       var z=Math.min(W-50,657),Y=(H-448)/2;
       panelBox(c,W/2-z/2,Y,z,448,.06,"#10263dfa","#050e1cfa","#4f86a577");
-      var lines=padActive?["RT / R2    Gas      •      LT / L2    Bremse","Linker Stick    Lenken","X / □    Drift      •      A / ×    Boost","Start / Options    Pause","Garage: L1 / R1    Auto      •      X / □    Zurücksetzen","Steuerkreuz    Teile      •      A / ×    Kaufen"]:touch?["Gas automatisch    •    Joystick zum Lenken","Unten DRIFT halten    •    Darüber BOOST","Am Kurvenausgang loslassen und BOOST halten","Pause oben rechts öffnet die Einstellungen","In der Garage am Auto ziehen, um es zu drehen."]:["W / ↑    Gas     •     S / ↓    Bremse","A / D oder ← / →    Lenken","Leertaste    Drift     •     X / Shift    Boost","Esc / P    Pause und Einstellungen","G    Garage     •     Q / E    Auto","Pfeile    Teile     •     Enter    Kaufen"];
+      var lines=padActive?["RT / R2    Gas      •      LT / L2    Bremse","Linker Stick    Lenken","X / □    Drift      •      A / ×    Boost","Start / Options    Pause","Garage: L1 / R1    Auto      •      X / □    Zurücksetzen","Steuerkreuz    Teile      •      A / ×    Kaufen"]:touch?["Gas automatisch    •    Joystick zum Lenken","Unten DRIFT halten    •    Darüber BOOST","Am Kurvenausgang loslassen und BOOST halten","Pause oben rechts öffnet die Einstellungen","In der Garage am Auto ziehen, um es zu drehen."]:["W / ↑    Gas     •     S / ↓    Bremse","A / D oder ← / →    Lenken","Leertaste    Drift     •     X / Shift    Boost","T    Nächster Song     •     Esc / P    Pause","G    Garage     •     Q / E    Auto","Pfeile    Teile     •     Enter    Kaufen"];
       fit(c,"STEUERUNG",W/2,Y+68,39,z-80,"#6deaff");
       lines.forEach(function(a,i){fit(c,a,W/2,Y+124+i*41,21,z-92,"#fff");});
       fit(c,touch?"ANTIPPEN   /   ZURÜCK":padActive?"B / ○   ZURÜCK":"ENTER   /   ZURÜCK",W/2,Y+406,22,z-40,"#ffb137");return;
@@ -18725,7 +18731,7 @@ Promise.all([
     /* Laufende Punkteserie (Kombo) & Windschatten-Hinweis */
     if (phase === "race" && comboPts > 0 && !res && !seit) { var cw = 216, cx = W / 2 - cw / 2, cy = top + 6; slab(c, cx, cy, cw, 38, .72); txt(c, "SERIE  " + comboPts + (comboMult > 1 ? " ×" + comboMult : ""), W / 2, cy + 25, 20, comboMult >= 4 ? "#ff8a30" : "#f4c848"); slab(c, cx + 6, cy + 31, (cw - 12) * clamp(comboT / 4.4, 0, 1), 4, 1, "#f4c848"); }
     if (phase === "race" && draft > .35 && !res && cnt <= 0 && !seit) { txt(c, "WINDSCHATTEN", W / 2, top + (comboPts > 0 ? 66 : 38), 18, "#d8ecff"); }
-    if (cnt > .4) { var n = Math.ceil(cnt - .4), u = 1 - (cnt - .4) % 1; if (n <= 3) txt(c, n, W / 2, H * .47, 160 - u * 50, "#ffb030"); var m = padActive ? ["RT / R2 ins grüne Feld für den perfekten Start", "X / □ Drift · A / × Boost · Y / △ Kamera"] : touch ? ["BOOST antippen: Nadel im grünen Feld = Perfekter Start!", "DRIFT halten + lenken · Abkürzungen suchen"] : ["Gas antippen: Nadel im grünen Feld = Perfekter Start!", "Leertaste = Drift · X = Boost · M = Musik"]; slab(c, W / 2 - 275, H * .47 + 24, 550, 68, .75); m.forEach(function (s, i) { txt(c, s, W / 2, H * .47 + 52 + i * 28, port ? 17 : 20, "#fff"); }); } else if (cnt > 0) txt(c, "LOS!", W / 2, H * .47, 130, "#58ff9a");
+    if (cnt > .4) { var n = Math.ceil(cnt - .4), u = 1 - (cnt - .4) % 1; if (n <= 3) txt(c, n, W / 2, H * .47, 160 - u * 50, "#ffb030"); var m = padActive ? ["RT / R2 ins grüne Feld für den perfekten Start", "X / □ Drift · A / × Boost · Y / △ Kamera · L1 / R1 Song"] : touch ? ["BOOST antippen: Nadel im grünen Feld = Perfekter Start!", "DRIFT halten + lenken · Abkürzungen suchen"] : ["Gas antippen: Nadel im grünen Feld = Perfekter Start!", "Leertaste = Drift · X = Boost · T = nächster Song"]; slab(c, W / 2 - 275, H * .47 + 24, 550, 68, .75); m.forEach(function (s, i) { txt(c, s, W / 2, H * .47 + 52 + i * 28, port ? 17 : 20, "#fff"); }); } else if (cnt > 0) txt(c, "LOS!", W / 2, H * .47, 130, "#58ff9a");
     else if (phase === "race" && wrong > .6) txt(c, "FALSCHE RICHTUNG", W / 2, H * .42, 40, "#ff4a28"); else if (sayT > 0 && !res&&!td.notice&&!seit) { var al = Math.min(1, sayT * 3); c.globalAlpha = al; var sy = comboPts > 0 ? top + 104 : top + 76; txt(c, say, W / 2, sy, say.length > 14 && port ? 28 : 36, "#fff"); if (sub) txt(c, sub, W / 2, sy + 30, 24, sub.charAt(0) === "\u2212" ? "#ff5a48" : "#ffb030"); c.globalAlpha = 1; }
     if(seit)padFeed(c,W,H);
     else if (drift && charge > .15) { var w = 210, x = W / 2 - w / 2, y = top + 148; slab(c, x, y, w, 14, .6); slab(c, x + 2, y + 3, (w - 4) * Math.min(1, charge / 2.2), 8, 1, charge > 2 ? "#ff6830" : charge > 1.1 ? "#ffb030" : "#e8c458"); }
@@ -18836,7 +18842,8 @@ Promise.all([
     // Datei, Anzeigename, Tempo, Spieldauer, Anfang des Takts für die Percussion
     var tracks=[
       // IDs 0–8 bleiben für alte Einstellungen reserviert.
-      null,null,null,null,null,null,null,null,null,
+      // Ausnahme 5: ruhiges Stück nur für Menü und Garage, steht nicht in der Songauswahl.
+      null,null,null,null,null,["06-After-Hours","After Hours",100,72,0],null,null,null,
       // Eigene Synthwave-Stücke. Letzter Wert: Einsatz beim Startsignal, der Countdown spielt den Wirbel davor.
       ["10-Midnight-Bay","Midnight Bay",102,48*240/102,16*240/102,8*240/102],
       ["11-Chrome-Horizon","Chrome Horizon",118,52*240/118,12*240/118,12*240/118]
@@ -18851,9 +18858,12 @@ Promise.all([
     var violetTrack=tracks.push(["Violet-Run","Violet Run",120,96,8])-1;
     var violetStation=formats.push("Synthwave 3")-1;
     tracks.push(...[["dnb-1", "Neuro Racer", 174, 259.3103448275862, 44.31, 44.31, "Drum & Bass", 0.9772, "Drum n Bass 1"], ["dnb-2", "Drum & Bass 2", 170, 175.05882352941177, 22.64, 22.64, "Drum & Bass", 0.8035, "Drum n Bass 2"], ["dnb-fun", "Drum & Bass Fun", 150, 176.0, 25.65, 25.65, "Drum & Bass", 0.7852, "Drum n Bass Fun"], ["hiphop-1", "Turbo Chopped", 100, 187.2, 21.77, 21.77, "Hip-Hop", 0.9441, "HipHop 1"], ["hiphop-2", "Turbo Overdrive", 99, 189.0909090909091, 18.64, 18.64, "Hip-Hop", 0.9886, "HipHop 2"], ["rock-1", "Nitro Shift", 104, 191.53846153846155, 13.845, 13.845, "Rock", 1.0116, "Rock 1"], ["rock-2", "Final Lap", 148, 191.35135135135135, 13.16, 13.16, "Rock", 1.0351, "Rock 2"], ["rock-3", "Rock 3", 152, 175.26315789473685, 4.32, 4.32, "Rock", 0.7244, "Rock 3"]]);
-    const garageSong=10,station=[null,null,null,null,null,9,10,11];
+    const garageSong=5,station=[null,null,null,null,null,9,10,11];
     const starts=[12,15,13,16,19,9,10,17,14,18,11];
     const routes={7:[17,18,19],8:[14,12,15,13,16]};
+    const songs=[17,18,19,14,12,13,15,16,9,10,11],choices=[4,0].concat(songs.map(id=>station.indexOf(id)<0?8+id:station.indexOf(id)));
+    // skipped: im laufenden Rennen per L1/R1 oder T gewählter Song. Gilt nur bis zum Ende dieses Rennens.
+    let skipped=null,skipAt=-1e4,pickedAt=0;
     let cursor=0,style=4,rotation=[12,17,15,9,13,18,16,10,14,19,11],slot=0,played=false;
     try{
       const value=localStorage.getItem("nd-radio"),found=tracks.findIndex(a=>a&&a[0]===value);
@@ -18863,19 +18873,31 @@ Promise.all([
       const next=Number(localStorage.getItem("nd-radio-next"));
       if(Number.isInteger(next)&&rotation[next])slot=next;
     }catch(e){}
-    function route(){return style===4?routes[pick]:null;}
+    function route(){return style===4&&skipped===null?routes[pick]:null;}
     function raceSong(){
+      if(skipped!==null)return skipped;
       return style===0?rotation[slot]:style===4?(route()?.[cursor]??starts[pick]??9):style>=8?style-8:station[style];
     }
     function caption(){return (formats[style]||"Einzeltitel")+"   /   "+tracks[raceSong()][1];}
+    function skip(dir){
+      if(!musOn||!master||$("snd").textContent!=="🔊"){talk("MUSIK IST AUS","In der Pause einschalten",1.6);return;}
+      const n=songs.length;
+      skipped=songs[(songs.indexOf(raceSong())+dir+n)%n];skipAt=performance.now();
+      talk("♫ "+tracks[skipped][1].toUpperCase(),tracks[skipped][6]||"Synthwave",1.7);
+    }
+    function choose(code){
+      skipped=null;pickedAt=performance.now();
+      if(style!==code){style=code;cursor=0;if(phase==="race")beginRace();}
+      try{localStorage.setItem("nd-radio",code>=8?tracks[code-8][0]:String(code));}catch(e){}
+    }
     function beginRace(){
-      cursor=0;played=false;
+      skipped=null;cursor=0;played=false;
       if(style!==0)return;
       played=true;
       try{localStorage.setItem("nd-radio-next",String((slot+1)%rotation.length));}catch(e){}
     }
     function advance(){
-      cursor=0;
+      skipped=null;cursor=0;
       if(played)slot=(slot+1)%rotation.length;
       played=false;
     }
@@ -18901,6 +18923,27 @@ Promise.all([
       });
       return item;
     }
+    // Kurze Hörproben (music/probe, je rund 180 KB) werden beim Öffnen der Einstellungen geladen und starten deshalb sofort.
+    const clips=new Map();
+    function clip(id){
+      let c=clips.get(id);
+      if(!c||c.retry&&performance.now()>c.retry){
+        c={data:null,buffer:null,busy:false,retry:0};clips.set(id,c);const it=c;
+        fetch("./music/probe/"+tracks[id][0]+".mp3").then(r=>{if(!r.ok)throw Error("Hörprobe fehlt");return r.arrayBuffer();})
+          .then(d=>{it.data=d;}).catch(()=>{it.retry=performance.now()+8000;});
+      }
+      return c;
+    }
+    function decodeClip(id){
+      const c=clip(id);
+      if(c.data&&!c.buffer&&!c.busy&&ctx){
+        c.busy=true;
+        new Promise((ok,no)=>ctx.decodeAudioData(c.data.slice(0),ok,no)).then(b=>{c.buffer=b;c.busy=false;})
+          .catch(()=>{c.busy=false;c.data=null;c.retry=performance.now()+8000;});
+      }
+      return c;
+    }
+    function dropClips(keep){clips.forEach((c,id)=>{if(!keep.includes(id))c.buffer=null;});}
     function keepOnly(a,b){
       cache.forEach(function(rec,id){
         if(id===a||id===b)return;
@@ -19025,14 +19068,17 @@ Promise.all([
         }
         limit.curve=shape;output.connect(limit);limit.connect(bus);}
       var t=ctx.currentTime;
-      if(dialog){
-        if(mode!=="pause"||!dialog.isConnected)closeList();
+      if(dialog&&(mode!=="pause"||!dialog.isConnected))closeList();
+      if(sample){
+        if(mode!=="pause"||!sample.key.isConnected)stopSample();
         else if(D.hidden||!audible||!musOn||!master)stopSample();
         else sampleTick(t);
       }
       if(mode!=="play"||!audible||!musOn||master===0){
         if(current)retire(.065,current.stage!=="finish"&&mode!=="end");
         if(mode==="end"||mode==="menu"||mode==="closed"){paused=null;selected=-1;}
+        // In der Pause neu gewählt: den ganzen Song schon laden, damit er beim Weiterfahren bereitsteht.
+        if(mode==="pause"&&phase==="race"&&pickedAt&&performance.now()-pickedAt>900){pickedAt=0;keepOnly(raceSong(),-1);request(raceSong());}
         modeBefore=mode;return;
       }
       if(ctx.state!=="running")return;
@@ -19045,6 +19091,12 @@ Promise.all([
         if(left<20&&request(list[next]).buffer&&left<.25){
           cursor=next;id=list[next];following=true;
         }
+      }
+      // Songwechsel während der Fahrt: Der alte Song läuft weiter, bis der neue geladen ist.
+      if(run===musicRun&&id!==target&&stage==="race"&&current?.stage==="race"&&current.id!==id){
+        if(performance.now()-skipAt<260){mix(stage,t);return;}
+        keepOnly(id,current.id);
+        if(!request(id).buffer){mix(stage,t);return;}
       }
       if(run!==musicRun||id!==target){
         run=musicRun;target=id;ended=false;paused=null;
@@ -19068,15 +19120,32 @@ Promise.all([
       mix(stage,t);
     }
     function panel(root){
-      var radio=D.createElement("button"),label=D.createElement("strong"),title=D.createElement("span");
-      radio.type="button";radio.id="radioStyle";
-      radio.appendChild(label);radio.appendChild(title);root.appendChild(radio);
+      // Links/rechts wechselt den Song und spielt ihn sofort an. Die Mitte öffnet die ganze Liste.
+      var radio=D.createElement("div"),prev=D.createElement("button"),mid=D.createElement("button"),next=D.createElement("button");
+      var label=D.createElement("strong"),title=D.createElement("span");
+      radio.id="radioStyle";mid.id="ndSong";mid.type=prev.type=next.type="button";
+      prev.className=next.className="nd-arr";prev.textContent="‹";next.textContent="›";
+      prev.tabIndex=next.tabIndex=-1;
+      prev.setAttribute("aria-label","Vorheriger Song");next.setAttribute("aria-label","Nächster Song");
+      mid.appendChild(label);mid.appendChild(title);radio.append(prev,mid,next);root.appendChild(radio);
       function refresh(){
-        var song=raceSong();
-        label.textContent="Songauswahl · "+(formats[style]||"Einzeltitel")+" ›";
-        title.textContent="♫ "+tracks[song][1];
+        var song=raceSong(),playing=sample&&sample.key===mid;
+        label.textContent=(playing?"▶ ":"♫ ")+tracks[song][1];
+        title.textContent=style===4?"Streckensongs":style===0?"Mix · jedes Rennen anders":tracks[song][6]||"Synthwave";
       }
-      radio.onclick=()=>openList(radio,refresh);
+      mid.ndStep=function(dir){
+        var n=choices.length;
+        stopSample();choose(choices[(choices.indexOf(style)+dir+n)%n]);
+        if(musOn&&master&&$("snd").textContent==="🔊"){
+          audio();sample={id:raceSong(),key:mid,at:0,done:refresh};
+          var at=choices.indexOf(style);
+          [1,-1].forEach(d=>{var c=choices[(at+d+n)%n];if(c>=5)decodeClip(c>=8?c-8:station[c]);});
+        }
+        refresh();
+      };
+      prev.onclick=()=>mid.ndStep(-1);next.onclick=()=>mid.ndStep(1);
+      mid.onclick=()=>{stopSample();openList(mid,refresh);};
+      songs.forEach(clip);
       refresh();
       var row=D.createElement("label"),caption=D.createElement("span"),level=D.createElement("input"),value=D.createElement("span");
       row.className="nd-mix";
@@ -19106,26 +19175,26 @@ Promise.all([
       const p=sample;sample=null;
       if(!p)return;
       if(p.node){p.node.onended=null;p.node.stop();p.node.disconnect();p.level.disconnect();}
+      if(p.done){p.done();return;}
       p.key.textContent="▶ 15 s";
-      keepOnly(paused?.id??-1,raceSong());
       info.textContent="Titel wählen oder 15 Sekunden anhören";
     }
     function sampleTick(t){
       const p=sample;
       if(!p||p.node||performance.now()<p.at)return;
-      keepOnly(paused?.id??-1,p.id);
-      const item=request(p.id);
-      if(item.retry){stopSample();info.textContent="Titel konnte nicht geladen werden";return;}
+      const item=decodeClip(p.id);
+      if(item.retry){stopSample();if(dialog)info.textContent="Titel konnte nicht geladen werden";return;}
       if(!item.buffer||ctx.state!=="running")return;
+      dropClips([p.id,...songs.filter((x,i)=>Math.abs(i-songs.indexOf(p.id))<2)]);
       const a=tracks[p.id],node=p.node=ctx.createBufferSource(),level=p.level=gain(0);
       node.buffer=item.buffer;node.connect(level);level.connect(output);
       level.gain.setValueAtTime(0,t);
-      level.gain.linearRampToValueAtTime(.42*(a[7]||1),t+.24);
+      level.gain.linearRampToValueAtTime(.42*(a[7]||1),t+.05);
       level.gain.setValueAtTime(.42*(a[7]||1),t+14.35);
       level.gain.linearRampToValueAtTime(0,t+15);
       node.onended=()=>{if(sample===p)stopSample()};
-      node.start(t,Math.min(a[5]||a[4]||12,item.buffer.duration-15),15);
-      info.textContent="▶  "+a[1]+"   ·   Hörprobe";
+      node.start(t,0,15);
+      if(!p.done)info.textContent="▶  "+a[1]+"   ·   Hörprobe";
     }
     function closeList(){
       if(!dialog)return;
@@ -19165,8 +19234,7 @@ Promise.all([
         if(code===style)focus=select;
         select.onclick=()=>{
           stopSample();
-          if(style!==code){style=code;cursor=0;if(phase==="race")beginRace();}
-          try{localStorage.setItem("nd-radio",code>=8?tracks[id][0]:String(code))}catch(e){}
+          choose(code);
           refresh();closeList();
         };
         listen.textContent="▶ 15 s";listen.setAttribute("aria-label",name+" anhören oder stoppen");
@@ -19179,14 +19247,14 @@ Promise.all([
       }
       add(4,"Streckensongs",pick===7?"Nitro Shift → Final Lap → Rock 3":pick===8?"Drum & Bass Fun → Drum & Bass und Hip-Hop":tracks[starts[pick]??9][1],starts[pick]??9);
       add(0,"Mix","Wechsel bei jedem Rennen",rotation[slot]);
-      for(const id of [17,18,19,14,12,13,15,16,9,10,11]){
+      for(const id of songs){
         const a=tracks[id],preset=station.indexOf(id);
         add(preset<0?8+id:preset,a[1],(a[6]||"Synthwave")+(a[8]&&a[8]!==a[1]?"  /  "+a[8]:"")+"   ·   "+a[2]+" BPM",id);
       }
       D.body.append(dialog);dialog.showModal();focus.focus();focus.scrollIntoView({block:"nearest"});
     }
 
-    return {tick,panel,beginRace,advance,caption,listPad};
+    return {tick,panel,beginRace,advance,caption,listPad,skip,get now(){return {id:current?.id,stage:current?.stage,sample:sample&&{id:sample.id,on:!!sample.node}};}};
   })();
   var musicRun=0;
   /* Mehrschichtige, realistischere Effekt-Klänge (Blech, Stoßstange, Holz/Plastik, Wind) */
@@ -19525,7 +19593,7 @@ Promise.all([
     const btn=(k,v,hot=false,disabled=false)=>'<button type="button" id="np-'+k+'" class="'+(hot?'hot':'')+'" '+(disabled?'disabled':'')+'>'+esc(v)+'</button>';
     const choose=(k,text,items,value)=>'<label>'+text+'<select id="np-'+k+'">'+items.map(([v,n])=>'<option value="'+esc(v)+'" '+(v==value?'selected':'')+'>'+esc(n)+'</option>').join('')+'</select></label>';
     const options=(k,text,names,v)=>choose(k,text,names.map((n,i)=>[i,n]),v);
-    const vehicles=()=>choose('car','Fahrzeug',GAR.filter(g=>g.key!=="ecto1"&&isUnlocked(g)).map(g=>[g.key,g.name]),car);
+    const vehicles=()=>choose('car','Fahrzeug',GAR.filter(isUnlocked).map(g=>[g.key,g.name]),car);
     const desc=o=>courses[o.course]+' · '+o.laps+(o.laps===1?' Runde':' Runden')+' · '+(o.reverse?'Rückwärts':'Vorwärts')+' · '+(o.mode?'Takedowns':'Normal');
     function send(data){if(sock?.readyState===1&&(data.t!=='frame'||sock.bufferedAmount<48000))sock.send(JSON.stringify(data))}
     function note(msg){if(get('status'))get('status').textContent=msg}
@@ -19685,12 +19753,13 @@ Promise.all([
      Links/rechts ändert Auswahllisten und Regler, Textfelder öffnen eine Bildschirmtastatur. */
   function padNav(root,edge,first,item,inOrder){
     var els=Array.from(root.querySelectorAll("button,select,input,a[href]")).filter(function(el){
-      return !el.disabled&&el.getClientRects().length&&!el.closest(".nd-src");});
+      return !el.disabled&&el.getClientRects().length&&!el.closest(".nd-src")&&!el.classList.contains("nd-arr");});
     if(!els.length)return null;
     var cur=item&&els.includes(item)?item:els.includes(D.activeElement)?D.activeElement:null;
     if(!cur){cur=first&&els.includes(first)?first:els[0];edge&=~61441;}
     var side=edge&16384?-1:edge&32768?1:0,delta=edge&4096?-1:edge&8192?1:0;
     if(side&&!delta&&cur.type==="range"){cur.value=String(clamp(+cur.value+side*5,0,100));cur.oninput();}
+    else if(side&&!delta&&cur.ndStep)cur.ndStep(side);
     else if((side&&!delta||edge&1)&&cur.tagName==="SELECT"){
       cur.selectedIndex=(cur.selectedIndex+(side||1)+cur.options.length)%cur.options.length;
       cur.dispatchEvent(new Event("change",{bubbles:true}));return D.activeElement;
@@ -19789,6 +19858,16 @@ Promise.all([
     var id = {KeyC:"cam",KeyM:"mus",KeyR:"rumble"}[e.code];
     if(id && $(id)) {e.preventDefault(); $(id).click();}
   });
+  // Pfeiltasten in den Einstellungen: wie das Steuerkreuz am Controller
+  addEventListener("keydown", function(e) {
+    if(testBox || !I || I.mode!=="pause" || netMenu.visible || padKeys.visible || e.ctrlKey || e.metaKey || e.altKey || !$("nd-settings")) return;
+    var way={ArrowUp:4096,ArrowDown:8192,ArrowLeft:16384,ArrowRight:32768}[e.code];
+    if(way){e.preventDefault();if(D.activeElement&&$("bx").contains(D.activeElement)&&D.activeElement!==$("go"))pauseItem=D.activeElement;pauseNav(way);}
+  });
+  // T: nächster Song im Rennen
+  addEventListener("keydown", function(e) {
+    if(e.code==="KeyT"&&phase==="race"&&I&&I.mode==="play"&&!e.repeat&&!e.ctrlKey&&!e.metaKey&&!e.altKey){e.preventDefault();audio();scoreMusic.skip(1);}
+  });
   I = window.ArcadeGame({ id: "neon-drift", title: "Neon Drift", smooth: true, effectsLevel:function(){return effectsVolume;}, engineAudio:connectEngine, soundtrack:scoreMusic.tick, mixPanel:scoreMusic.panel, FX: FX, endDelay: 1600,
     onlinePause:online.pause,onlineEnd:netMenu.leave,enterHome:menuUI.reset,resume:menuUI.blend,opening:true,backMenu:function(){if(menuUI.locked())return true;if(phase!=="pick")return false;if(racePanel.active)racePanel.close(false);else if(studio&&inspectCar)toggleDetails();else if(studio)showCar(false);else if(guide)helpMenu(false);else return false;return true;},confirmExit:function(){return phase==="race";},focusPause:function(){pauseItem=null;if(padActive&&$("nd-settings").querySelectorAll)pauseNav(0);},
     how: HOW_HTML,
@@ -19810,7 +19889,7 @@ Promise.all([
     $("snd").hidden = true;
   })();
 
-  window.__game = { get studio(){return studio;}, get crash(){return crash&&crash.state;}, get wucht(){return {mass:mass,dip:dipY,wobble:wobble,air:air,heave:me.heave,phi:me.phi};},get rpm(){return previewRPM;},drivers:drivers.map(function(d){return d.name;}), get ignition(){return punch;}, get calm(){return calm;}, get gamepad(){return padActive;}, stats:perf, showStats:showStats, klang: function () { return en ? Object.keys(en.one).concat(Object.keys(en.lp4)) : []; }, get s() { return { phase: phase, pick: pick, carIdx: carIdx, carKey: GAR[carIdx].key, race: race, s: Math.round(me.s), d: +me.d.toFixed(2), y: +me.y.toFixed(2), v: +me.v.toFixed(1), place: place, time: +time.toFixed(1), cp: cpN, tank: +tank.toFixed(2), drift: drift, draft: +draft.toFixed(2), beta: +me.beta.toFixed(2), charge: +charge.toFixed(2), boost: boost, air: +air.toFixed(2), view: view, total: Math.round(total), passed: passed, won: won, bestDrift: bestDrift, mishaps: mishaps, minus: minus, debt: debt, shortcuts: shortcuts, smashed: smashed, comboPts: comboPts, comboMult: comboMult, inShortcut: !!me.sc, musOn: musOn, motOn: motOn, lap: bestLap, mode: I.mode, glow: +glow.toFixed(2), px: PO.px, w: PO.w, h: PO.h, ss: PO.ss, calls: PO.calls, tri: PO.tri, len: K.len }; },
+  window.__game = { get studio(){return studio;}, get musik(){return scoreMusic.now;}, get crash(){return crash&&crash.state;}, get wucht(){return {mass:mass,dip:dipY,wobble:wobble,air:air,heave:me.heave,phi:me.phi};},get rpm(){return previewRPM;},drivers:drivers.map(function(d){return d.name;}), get ignition(){return punch;}, get calm(){return calm;}, get gamepad(){return padActive;}, stats:perf, showStats:showStats, klang: function () { return en ? Object.keys(en.one).concat(Object.keys(en.lp4)) : []; }, get s() { return { phase: phase, pick: pick, carIdx: carIdx, carKey: GAR[carIdx].key, race: race, s: Math.round(me.s), d: +me.d.toFixed(2), y: +me.y.toFixed(2), v: +me.v.toFixed(1), place: place, time: +time.toFixed(1), cp: cpN, tank: +tank.toFixed(2), drift: drift, draft: +draft.toFixed(2), beta: +me.beta.toFixed(2), charge: +charge.toFixed(2), boost: boost, air: +air.toFixed(2), view: view, total: Math.round(total), passed: passed, won: won, bestDrift: bestDrift, mishaps: mishaps, minus: minus, debt: debt, shortcuts: shortcuts, smashed: smashed, comboPts: comboPts, comboMult: comboMult, inShortcut: !!me.sc, musOn: musOn, motOn: motOn, lap: bestLap, mode: I.mode, glow: +glow.toFixed(2), px: PO.px, w: PO.w, h: PO.h, ss: PO.ss, calls: PO.calls, tri: PO.tri, len: K.len }; },
     set: function (o) { if (o.pick != null) pick = o.pick; if (o.carIdx != null) { carIdx = o.carIdx; swapPreviewCar(); } if (o.tank != null) tank = o.tank; if (o.view != null) view = o.view; if (o.touch != null) touch = o.touch; if (o.time) time = o.time; if (o.s != null) { put(me, o.s, o.d != null ? o.d : 0); if (o.v != null) me.v = o.v; snapCam(); } }, start: function () { loadT = 0; begin(); }, next: next, on: function (o) { on = o; }, post: PO, render: function (o) { paint3(o); }, three: function () { return [S, cam, R, K, me, riv]; },
     /* Testfahrer: art „gut“ driftet, weicht Verkehr und Split-Inseln aus und nutzt Turbo */
     bot: function (art) { if (phase !== "race") return; var c = me, a = pos(c.s + 10 + c.v * (art === "anfang" ? .3 : .42), 0), cb = K.bounds ? K.bounds(c.s) : { hw: K.HW, isl: 0 }, ab = K.bounds ? K.bounds(c.s + 26 + c.v * .45) : cb, tx = clamp(a.k * 330, -4, 4); var si = Math.max(cb.isl, ab.isl); if (si > .2) tx = (c.d >= 0 ? 1 : -1) * (si + 4.0); riv.forEach(function (r) { if(r.sc)return;var e = r.s - c.s; if (art !== "anfang" && e > 0 && e < 16 && Math.abs(r.d - tx) < 2.4) tx = r.d + (r.d > 0 ? -3 : 3); }); if (traf) { var L = K.len, cs = ((c.s % L) + L) % L; traf.cars.forEach(function (tr) { var ds = tr.s - cs; if (ds < -L * .5) ds += L; else if (ds > L * .5) ds -= L; if (ds > 2 && ds < 40 && Math.abs(tr.d - tx) < 3.0) tx = tr.d > 0 ? tr.d - 3.6 : tr.d + 3.6; }); } var mx = Math.max(5.8, cb.hw - 1.4); tx = clamp(tx, -mx, mx); var p = pos(c.s + 10 + c.v * .4, tx), ang = wrap(c.phi - Math.atan2(p.x - c.x, p.z - c.z)), kk = 0; for (var j = 0; j < 5; j++) { var q = pos(c.s + j * 12 + c.v * .3, 0).k; if (Math.abs(q) > Math.abs(kk)) kk = q; } var o = { up: true }, th = art === "anfang" ? .1 : .035; if (ang > th) o.right = true; if (ang < -th) o.left = true; var vm = Math.sqrt((art === "gut" ? 32 : 26) / Math.max(.0001, Math.abs(kk))); if (art === "gut" && Math.abs(kk) > .012 && c.v > 24 && (ang * kk > 0 || drift)) { o.drift = true; } if (c.v > vm * (art === "anfang" ? 1.5 : 1.12) && !o.drift) o.down = true, o.up = false; on = o; if (art === "gut" && tank > (burn ? 0 : .3) && Math.abs(kk) < .006) { on.turbo = true; } },
