@@ -1,6 +1,6 @@
 /* Neon Drift – Strecke 8 „Lichter von Münster“, Fassung vom 29.12.2026 nach Brians Skizze: Start am Fernsehturm (links: Eddi K., Wohnhaus, Nettchen),
-   Überführung, Feuerwehr, Kanalbrücke, Restaurantmeile, Bahntunnel, großer Kreisel, Aasee, Schloss, Kirmes mit Riesenrad, schnurgerade autofreie Promenade mit Buddenturm,
-   Kiepenkerl, Domplatz mit Markt, Prinzipalmarkt, Lambertikirche mit Himmelsleiter, Kirchgasse, Bahnunterführung, Hafen (links), Kino, Klappbrücke, wellige Landstraße durchs Münsterland.
+   Überführung, Feuerwehr, Kanalbrücke, Restaurantmeile, Bahntunnel, großer Kreisel, Aasee, Schloss, Kirmes mit Riesenrad, schnurgerade autofreie Promenade,
+   im Grünen links um den weißen Buddenturm herum (seit 31.12.2026), Kiepenkerl, Domplatz mit Markt, Prinzipalmarkt, Lambertikirche mit Himmelsleiter, Kirchgasse, Bahnunterführung, Hafen (links), Kino, Klappbrücke, wellige Landstraße durchs Münsterland.
    Licht: Start in der Abenddämmerung, im Lauf des Rennens wird es gleitend Nacht (flow).
    Eigene Datei nach dem Muster von skyline.js, damit alle bisherigen Strecken unverändert bleiben.
    Alle Läden, Lokale, Schilder und Marken sind erfunden. Bauwerke sind frei nachempfunden, nicht vermessen.
@@ -28,10 +28,10 @@ window.ND_MUENSTER = (function () {
     [-1130, 215, 140],    /* 8  Aasee, rechts nach Norden */
     [-1250, 20, 150],     /* 9  Allee am Schloss vorbei, links der Ehrenhof */
     [-1232, -606, 62],    /* 10 hinter der Kirmes rechts auf die Promenade */
-    [-1120, -608, 300],   /* 11 Promenade: schnurgerade auf den Domplatz zu */
-    [-1030, -609.6, 300], /* 12 */
-    [-940, -611, 300],    /* 13 */
-    [-850, -612, 300],    /* 14 Kiepenkerl, der Domplatz öffnet sich */
+    [-998, -608, 56],     /* 11 Ende der schnurgeraden Promenade: rechts um den Buddenturm herum */
+    [-946, -565, 70],     /* 12 im Grünen, der weiße Turm steht links */
+    [-895, -565, 72],     /* 13 links, geradewegs auf den Dom zu */
+    [-828, -613, 98],     /* 14 Kiepenkerl, rechts auf den Domplatz */
     [-610, -613, 600],    /* 15 Ende des Domplatzes, Domgasse */
     [-450, -620, 48],     /* 16 rechts auf den Prinzipalmarkt */
     [-412, -488, 400],    /* 17 */
@@ -63,7 +63,7 @@ window.ND_MUENSTER = (function () {
   var WELLEN = { v: 23.61, h: .8, len: 58, n: 2 };
   /* Bauart: Überführung, Kanalbrücke, Seebrücke, Klappbrücke · Tunnel · Tiefstraße zwischen Stützwänden · Pflaster */
   var FLYOVER = [.17, .47], CANALB = [1.36, 1.78], SEEB = [7.05, 7.6], HAFENB = [21.29, 21.505], TUNNEL = [3.32, 3.6], TUNNEL2 = [19.22, 19.4], RAMPT = [3.12, 3.32], RAMP2 = [3.6, 3.86], LOW = [18.97, 19.22], LOW2 = [19.4, 19.62],
-    COBBLE = [[9.4, 9.6], [14.02, 18.86]], PLAZA = [14.3, 15.0], PROM = [10.42, 13.92], LAND = [22.3, 26.86];
+    COBBLE = [[9.4, 9.6], [14.02, 18.86]], PLAZA = [14.3, 15.0], PROM = [10.26, 10.87], BUD = [10.9, 13.94], LAND = [22.3, 26.86];
   /* schmale Abschnitte: [von, bis, halbe Fahrbahn, Wandabstand, Name] */
   var SLIM = [[15.47, 15.7, 4.9, 6.0, "DOMGASSE"], [18.42, 18.8, 5.1, 6.3, "KIRCHGASSE"], [19.0, 19.5, 5.4, 6.8, "TIEFSTRASSE"]];
 
@@ -126,18 +126,18 @@ window.ND_MUENSTER = (function () {
       return function (i) { var x = ((i * dl - s0) % len + len) % len; if (x > w + m) x -= len; return ss(-m, m * .2, x) * ss(w + m, w - m * .2, x); };
     }
     /* Breiten: vier Spuren an Start und Allee, breite Driftkurven, sehr schmale Gassen */
-    var hw1 = ramp(27.42, 1.2, 60), hw2 = ramp(9.1, 9.6, 60), prom = ramp(PROM[0], PROM[1], 30), land = ramp(LAND[0], LAND[1], 60), market = ramp(16.2, 17.86, 40), square = ramp(PLAZA[0], PLAZA[1], 46), tube = ramp(TUNNEL[0], TUNNEL[1], 24), tube2 = ramp(TUNNEL2[0], TUNNEL2[1], 24), ring = ramp(4.2, 5.8, 30), curveWide = [];
+    var hw1 = ramp(27.42, 1.2, 60), hw2 = ramp(9.1, 9.6, 60), prom = ramp(PROM[0], PROM[1], 30), bud = ramp(BUD[0], BUD[1], 26), land = ramp(LAND[0], LAND[1], 60), market = ramp(16.2, 17.86, 40), square = ramp(PLAZA[0], PLAZA[1], 46), tube = ramp(TUNNEL[0], TUNNEL[1], 24), tube2 = ramp(TUNNEL2[0], TUNNEL2[1], 24), ring = ramp(4.2, 5.8, 30), curveWide = [];
     for (i = 0; i < N; i++) curveWide.push(ss(.0055, .021, Math.abs(P[i].k)));
     var smooth = []; for (i = 0; i < N; i++) { s = 0; for (j = -9; j <= 9; j++) s += curveWide[(i + j + N) % N]; smooth.push(s / 19); }
     for (i = 0; i < N; i++) { var h = Math.max(hw1(i), hw2(i)); q = P[i]; s = smooth[i]; q.hw = HW + 4.1 * h + 2.8 * s * (1 - h) - .3 * market(i); q.wall = q.hw + 4 - .7 * h - .9 * market(i); q.hwy = h; q.slim = 0; q.bank *= 1 - ring(i); var sq = square(i); q.hw += 13 * sq; q.wall += 12.4 * sq; q.wall = lerp(q.wall, q.hw + 2.2, Math.max(tube(i), tube2(i)));
-      /* Promenade: nur gut zwei Spuren, der Bordstein dicht am Wagen */ q.prom = prom(i); q.hw = lerp(q.hw, 5.9 + .9 * s, q.prom); q.wall = lerp(q.wall, 7.1 + 1.1 * s, q.prom); q.land = land(i); q.hw = lerp(q.hw, 7.3 + 1.2 * s, q.land); q.wall = lerp(q.wall, q.hw + 2.9, q.land); /* flacher Bordstein statt Leitwand */ q.rl = lerp(1, .26, Math.max(q.prom, q.land)); var mk = market(i); q.hw = lerp(q.hw, 7.9 + 1.2 * s, mk); q.wall = lerp(q.wall, 10.7 + 1.4 * s, mk); }
+      /* Promenade: nur gut zwei Spuren, der Bordstein dicht am Wagen */ q.prom = prom(i); q.hw = lerp(q.hw, 5.9 + .9 * s, q.prom); q.wall = lerp(q.wall, 7.1 + 1.1 * s, q.prom); q.bud = bud(i); q.hw = lerp(q.hw, 7 + 1.1 * s, q.bud); q.wall = lerp(q.wall, 9.2 + 1.2 * s, q.bud); q.land = land(i); q.hw = lerp(q.hw, 7.3 + 1.2 * s, q.land); q.wall = lerp(q.wall, q.hw + 2.9, q.land); /* flacher Bordstein statt Leitwand */ q.rl = lerp(1, .26, Math.max(q.prom, q.bud, q.land)); var mk = market(i); q.hw = lerp(q.hw, 7.9 + 1.2 * s, mk); q.wall = lerp(q.wall, 10.7 + 1.4 * s, mk); }
     (layout.splits || []).forEach(function (sp) {
       var i0 = Math.round(sp.u0 * N), i1 = Math.round(sp.u1 * N), span = i1 - i0;
       for (var i = i0; i <= i1; i++) { var q = P[i % N], u = (i - i0) / span, wOut = ss(0, .2, u) * ss(1, .8, u), wIn = ss(.18, .3, u) * ss(.82, .7, u); q.hw = Math.max(q.hw, HW + sp.extra * wOut); q.wall = Math.max(q.wall, q.hw + 3.4); q.isl = Math.max(q.isl, sp.isl * wIn); }
     });
     layout.cuts.forEach(function (c) { var idx = Math.round(c.u1 * N) + 12; for (var j = -28; j <= 44; j++) { var q = P[(idx + j + N) % N], e = (c.wide == null ? 4.4 : c.wide) * ss(-28, -7, j) * ss(44, 20, j); q.hw += e; q.wall += e; } });
     SLIM.forEach(function (z) { var w = ramp(z[0], z[1], 26); for (var i = 0; i < N; i++) { var a = w(i), q = P[i]; if (!a) continue; q.hw = lerp(q.hw, z[2], a); q.wall = lerp(q.wall, z[3], a); q.slim = Math.max(q.slim, a); } });
-    for (i = 0; i < N; i++) if (P[i].prom > .3) P[i].slim = Math.max(P[i].slim, .5 * P[i].prom); /* autofrei */
+    for (i = 0; i < N; i++) if (P[i].prom > .3 || P[i].bud > .3) P[i].slim = Math.max(P[i].slim, .5 * P[i].prom, .4 * P[i].bud); /* autofrei */
     function zone(z) { var a = at(z[0]), b = at(z[1]); return function (i) { return a <= b ? i >= a && i <= b : i >= a || i <= b; }; }
     var br = [FLYOVER, CANALB, SEEB, HAFENB].map(zone), tun1 = zone(TUNNEL), tun2 = zone(TUNNEL2), tun = function (i) { return tun1(i) || tun2(i); }, cut = [LOW, LOW2, RAMPT, RAMP2].map(zone), stone = COBBLE.map(zone);
     for (i = 0; i < N; i++) { q = P[i]; q.via = 0; br.forEach(function (f, n) { if (f(i)) q.via = n + 1; }); q.tun = tun(i); q.pit = cut.some(function (f) { return f(i); }); q.town = true; q.plaza = stone.some(function (f) { return f(i); }); q.skirt = -2.4; }
@@ -378,7 +378,7 @@ window.ND_MUENSTER = (function () {
     for (j = 0; j < sh; j++) for (i = 0; i < sw; i++) { var x = BOX[0] + i * CS, z = BOX[2] + j * CS; sd[j * sw + i] = Math.min(signed(CANAL, x, z), signed(LAKE, x, z)); }
     /* + = Land */
     function shore(x, z) { return Math.min(signed(CANAL, x, z), signed(LAKE, x, z)); }
-    function park(x, z) { /* Rasen: Aaseewiesen, Schlosspark, Turmhügel */ return Math.max(ss(-775, -835, x) * ss(-170, -90, z), ss(.1, .5, 1 - Math.hypot((x + 1260) / 230, (z + 300) / 330)), .9 * ss(.05, .35, 1 - Math.hypot((x - 520) / 120, (z - 120) / 74)), ss(.02, .22, 1 - Math.hypot((x + 1010) / 200, (z + 612) / 84)), country(x, z), ss(500, 560, x) * ss(70, 100, z)); }
+    function park(x, z) { /* Rasen: Aaseewiesen, Schlosspark, Turmhügel */ return Math.max(ss(-775, -835, x) * ss(-170, -90, z), ss(.1, .5, 1 - Math.hypot((x + 1260) / 230, (z + 300) / 330)), .9 * ss(.05, .35, 1 - Math.hypot((x - 520) / 120, (z - 120) / 74)), ss(.02, .22, 1 - Math.hypot((x + 1000) / 205, (z + 598) / 94)), country(x, z), ss(500, 560, x) * ss(70, 100, z)); }
     function country(x, z) { return Math.max(ss(225, 300, x) * ss(-85, -125, z), ss(930, 985, x)); }
     function natural(x, z) {
       var f = fbm(x * .006 + 3, z * .006) - .5, y = CITYH + .5 * f, l = signed(LAKE, x, z), cn = signed(CANAL, x, z);
@@ -597,7 +597,7 @@ window.ND_MUENSTER = (function () {
     if (kind === 8) { P("#ffc040", 0, function () { x.rect(-46, -44, 80, 118); }); P("#fff8e8", 0, function () { x.arc(-34, -50, 20, 0, 7); x.arc(-4, -60, 24, 0, 7); x.arc(26, -50, 19, 0, 7); }); P("#ffe8b8", 11, function () { x.arc(38, 14, 28, -1.4, 1.4); }); P("#e89a20", 6, function () { x.moveTo(-26, -20); x.lineTo(-26, 58); x.moveTo(-6, -20); x.lineTo(-6, 58); x.moveTo(14, -20); x.lineTo(14, 58); }); }
     x.restore();
   }
-  var ADS = [["LEEZE PLUS", "Mehr Rad fürs Rad", 0], ["REGENLIEBE", "Schirme für jede Stadt", 1], ["RADIO DOMSTADT", "Läuft. Auch bei Regen.", 2], ["NEON DRIFT", "Lichter von Münster", 3], ["HAFENKLANG", "Live am Becken", 4], ["CINEMA", "Heute: Doppelnacht", 5], ["SEEBLICK", "Tretboote · Kuchen", 6], ["PÖTTKES", "Kaffee aus der Region", 7], ["KIRMES", "Lichterfahrt ab 18 Uhr", 8], ["TURM FM", "aus 200 Metern Höhe", 9], ["MARKTTAG", "Mittwoch und Samstag", 10], ["KLINKER & CO", "Stein auf Stein", 11]];
+  var ADS = [["LEEZE PLUS", "Mehr Rad fürs Rad", 0], ["REGENLIEBE", "Schirme für jede Stadt", 1], ["RADIO DOMSTADT", "Läuft. Auch bei Regen.", 2], ["NEON DRIFT", "Lichter von Münster", 3], ["HAFENKLANG", "Live am Becken", 4], ["CINEPLEKS", "Heute: Doppelnacht", 5], ["SEEBLICK", "Tretboote · Kuchen", 6], ["PÖTTKES", "Kaffee aus der Region", 7], ["KIRMES", "Lichterfahrt ab 18 Uhr", 8], ["TURM FM", "aus 200 Metern Höhe", 9], ["MARKTTAG", "Mittwoch und Samstag", 10], ["KLINKER & CO", "Stein auf Stein", 11]];
   var T_SHOP = [], T_UP = [], T_AD = [], ti;
   for (ti = 0; ti < 12; ti++) T_SHOP.push([ti % 4 * 512, (ti >> 2) * 256, 512, 256]); for (ti = 0; ti < 8; ti++) T_UP.push([ti * 256, 768, 256, 512]); for (ti = 0; ti < 12; ti++) T_AD.push([ti % 4 * 512, 1280 + (ti >> 2) * 256, 512, 256]);
   function signSheet(cv) {
@@ -794,7 +794,7 @@ window.ND_MUENSTER = (function () {
     function free(x, z, r, gap) { for (var i = 0; i < taken.length; i++) { var o = taken[i], e = o[2] + r + (gap || 0), dx = o[0] - x, dz = o[1] - z; if (dx * dx + dz * dz < e * e) return false; } return true; }
     function place(x, z, r, gap) { if (!free(x, z, r, gap)) return false; taken.push([x, z, r]); return true; }
     function reserve(x0, z0, x1, z1, r) { var L = Math.hypot(x1 - x0, z1 - z0), m = Math.max(1, Math.ceil(L / r)); for (var e = 0; e <= m; e++) taken.push([lerp(x0, x1, e / m), lerp(z0, z1, e / m), r]); }
-    var beacons = [], halos = { warm: [], white: [], blue: [], fire: [] }, people = [], sitters = [];
+    var kinoBikes = [], beacons = [], halos = { warm: [], white: [], blue: [], fire: [] }, people = [], sitters = [];
     var BK = !!c.back, DR = BK ? 1 : -1; /* Rückwärts zeigen Schilder zur anderen Seite */
     function along(i, d, y) { q = P_(i); return frame(q.p.x + q.r.x * (d || 0), y == null ? q.p.y : y, q.p.z + q.r.z * (d || 0), DR * q.t.x, DR * q.t.z); } /* z zum Fahrer hin */
     function sideF(i, s, off, y) { /* Blick von der Straße auf eine Fassade am Rand */ var q = P_(i), d = s * (q.wall + off), x = q.p.x + q.r.x * d, z = q.p.z + q.r.z * d; return frame(x, y == null ? Math.max(hgt(x, z), q.p.y - .6) : y, z, -q.r.x * s, -q.r.z * s); }
@@ -1329,19 +1329,50 @@ window.ND_MUENSTER = (function () {
       engine(-13, 10, false); engine(2.2, 9, true); for (e = 0; e < 6; e++) people.push([F(-8 + e * 3.1, .05, 13 + (e % 2)), e]); [-24, -5, 14].forEach(function (u) { B.drum(F, u, 0, 16, .10, .07, 6.4, 7, 0x3a4240); G.box(F, u, 6.3, 16.2, .9, .14, .5, 0xffe2b0, 1.6); halos.warm.push(F(u, 6.2, 16)); cones.push([F(u, 6.2, 16), 3.4, 6]); });
       done(o, "Feuerwache");
     })();
+    /* Grünes Stück zwischen Promenade und Domplatz: links der weiße Buddenturm auf der Wiese, ringsum Bäume und vereinzelte kleine Wohnhäuser */
+    var TOWER = [-926, -593], cottages = [];
     (function buddenturm() {
-      /* Runder Wehrturm der alten Stadtbefestigung, dazu ein Rest der Stadtmauer */
-      var X = -1012, Z = -581, y = hgt(X, Z), F = frame(X, y, Z, -.62, -.78), o = own(), B = o.b, G = o.g, ST = 0xb8a284, S2 = 0xcbb898, k7 = function (s) { return [7, s, 4, 1]; }, e, a; if (!clear(X, Z, 5)) return; taken.push([X, Z, 12], [X - 16, Z - 6, 9]);
-      B.drum(F, 0, -3, 0, 8.2, 7.6, 4.6, 28, 0x9a8870, k7(.31)); B.drum(F, 0, 1.6, 0, 7.4, 7.0, 15.4, 28, ST, k7(.33)); B.drum(F, 0, 17, 0, 7.0, 7.9, .9, 28, S2, k7(.21)); B.drum(F, 0, 17.9, 0, 7.9, 7.9, 3.8, 28, ST, k7(.36)); B.drum(F, 0, 21.7, 0, 8.3, 8.3, .5, 28, S2, [0, 0, 4, 1]); [7.4, 12.6].forEach(function (h) { B.drum(F, 0, h, 0, 7.42, 7.42, .34, 28, S2, [0, 0, 4, 1]); });
-      B.drum(F, 0, 22.2, 0, 8.9, .15, 9.4, 28, 0x9a4630, [9, .31, 4, .32]); B.drum(F, 0, 31.4, 0, .22, .1, 2.2, 6, 0xe8b42c); B.box(F, .5, 32.6, .1, 1.3, .7, .06, 0xe8b42c);
-      for (e = 0; e < 14; e++) { a = PI2 * e / 14; var K = frame(X + Math.sin(a) * 7.95, y, Z + Math.cos(a) * 7.95, Math.sin(a), Math.cos(a)); relief(B, K, 0, 18.5, .03, .9, 2.0, 0x241c1a); if (e % 2) G.quad(K(-.36, 18.6, .06), K(.36, 18.6, .06), K(.36, 20.3, .06), K(-.36, 20.3, .06), 0xffb45c, 1); if (e % 3 === 0) [9, 14].forEach(function (h) { var L = frame(X + Math.sin(a) * 7.22, y, Z + Math.cos(a) * 7.22, Math.sin(a), Math.cos(a)); B.box(L, 0, h, .24, 1.0, 2, .3, S2, [0, 0, 4, 1]); relief(B, L, 0, h + .2, .27, .5, 1.6, 0x1c1614); }); }
-      /* Portal und Mauerrest */ var D = F(0, 0, 7.5); roundArch(B, function (u, v2, w) { return F(u, v2, w + 7.62); }, 0, .3, .1, 2.4, 4.4, S2, 0x4a2c1c); for (e = 0; e < 5; e++) B.box(F, -9.5 - e * 2.2, -2, .6, 2.3, 7.4 - e * .9 + (e % 2) * .7, 1.6, 0xa89478, k7(.4 + e * .01)); for (e = 0; e < 4; e++) B.box(F, 9.5 + e * 2.2, -2, .6, 2.3, 6.2 - e * 1.1 + (e % 2) * .6, 1.6, 0xa89478, k7(.5 + e * .01));
-      for (e = 0; e < 8; e++) { a = PI2 * e / 8 + .2; var S = [X + Math.sin(a) * 10.4, y + .3, Z + Math.cos(a) * 10.4]; G.box(frame(S[0], S[1], S[2], 0, 1), 0, -.2, .2, .5, .24, .4, 0xffc070, 1.6); halos.warm.push(S); }
-      label("BUDDENTURM", F(0, 6, 7.75), Math.atan2(-.62, -.78), 5, .8, "#ffe8c0", "#3a2a1c"); done(o, "Buddenturm");
+      var X = TOWER[0], Z = TOWER[1], y = hgt(X, Z), dl = Math.hypot(-.35, 1), F = frame(X, y, Z, -.35 / dl, 1 / dl), o = own(), B = o.b, G = o.g, WH = 0xf6f3ea, W2 = 0xe2dccd, ST = 0xc9b48f, RD = 5.7, H = 27.5, e, n, a, x, z;
+      /* Wiese freihalten: hier stellt die Stadt keine Häuserblöcke hin, die Bäume kommen gezielt (siehe woods) */
+      for (x = -1004; x <= -846; x += 12) for (z = -640; z <= -508; z += 12) if (clear(x, z, 1)) taken.push([x, z, 8]);
+      function K(t, r) { return frame(X + Math.sin(t) * r, y, Z + Math.cos(t) * r, Math.sin(t), Math.cos(t)); }
+      /* Sockel aus Sandstein, weiß gekalkter Rundturm, kaum sichtbar verjüngt */
+      B.drum(F, 0, -3, 0, RD + .55, RD + .3, 4.5, 36, ST, [7, .31, 4, .9]); B.drum(F, 0, 1.5, 0, RD + .34, RD + .06, .3, 36, 0xd8c6a2, [0, 0, 4, 1]);
+      B.drum(F, 0, 1.7, 0, RD, RD - .28, H - 1.7, 36, WH, [0, 0, 4, 1.25]);
+      /* Kalkputz: leicht wolkige Flecken, unten mehr vom alten Mauerwerk */
+      var r1 = rng(1540); for (e = 0; e < (MOB ? 60 : 170); e++) { a = r1() * PI2; var h = 2 + Math.pow(r1(), 1.35) * (H - 4), w = .5 + r1() * 1.3; relief(B, K(a, RD - .28 * h / H), 0, h, .035, w, .22 + r1() * .5, r1() < .72 ? W2 : 0xd2c8b4, 1.1); }
+      /* schmales Gesims, Kegeldach aus roten Ziegeln mit knappem Überstand, Wetterfahne */
+      B.drum(F, 0, H, 0, RD - .1, RD + .35, .5, 36, 0xe9e2d2, [0, 0, 4, 1.1]); B.drum(F, 0, H + .5, 0, RD + .62, RD + .62, .16, 36, 0x6e3222, [0, 0, 4, .5]);
+      B.drum(F, 0, H + .66, 0, RD + .62, .12, 8.6, 36, 0xc0502e, [9, .31, 4, .7]); B.drum(F, 0, H + 9.1, 0, .16, .07, 2, 6, 0x3a3a3c); B.box(F, .45, H + 10.4, .04, 1.1, .5, .05, 0xe8b42c); B.box(F, 0, H + 11, .05, .1, .1, .1, 0xe8b42c);
+      /* wenige kleine, dunkle Fenster, versetzt wie auf dem Foto; einzelne warm erleuchtet */
+      [[-.1, 19.4, 0], [.08, 11, 1], [-.06, 4.6, 0], [1.15, 22.6, 1], [1.2, 15.4, 0], [1.1, 8.2, 0], [-1.2, 21, 0], [-1.15, 13.6, 1], [-1.3, 6.2, 0], [2.5, 18, 0], [3.3, 10, 0], [-2.4, 16, 0]].forEach(function (q) { var L = K(q[0] - .34, RD - .28 * q[1] / H); relief(B, L, 0, q[1] - .16, .05, 1.16, 1.5, 0xcabfa8, .9); relief(B, L, 0, q[1], .09, .8, 1.16, 0x1e1a1a); if (q[2]) relief(G, L, 0, q[1] + .1, .12, .56, .92, 0xffb45c, .85); B.box(L, 0, q[1] - .26, .2, 1.24, .14, .24, 0xd8ccb4); });
+      /* Rest der alten Stadtmauer */
+      for (e = 0; e < 5; e++) { B.box(F, RD + .7 + e * 1.5, -2, .5, 1.56, 9.4 - e * 1.5 - (e % 2) * .6, 1.3, e % 2 ? 0xbfae8e : 0xcbbb9a, [7, .4 + e * .01, 4, .8]); }
+      /* Bodenstrahler rund um den Turm */
+      for (e = 0; e < 8; e++) { a = PI2 * e / 8 + .2; var S = [X + Math.sin(a) * 9.4, 0, Z + Math.cos(a) * 9.4]; S[1] = hgt(S[0], S[2]) + .1; G.box(frame(S[0], S[1], S[2], 0, 1), 0, 0, .2, .6, .3, .5, 0xffe2b0, 1.7); if (e % 2) halos.warm.push([S[0], S[1] + .4, S[2]]); }
+      halos.white.push(F(0, 5, RD + 1.6), F(2.6, 12, RD + 1)); done(o, "Buddenturm");
+      /* brauner Wegweiser am linken Fahrbahnrand */
+      var sg = own(), i = V(11.62), Q = along(i, -(P_(i).wall + 2.6)); [-1.5, 1.5].forEach(function (u) { sg.b.box(Q, u, -1, 0, .12, 3.3, .12, 0x4a4e50); }); sg.b.box(Q, 0, 1.2, .08, 3.9, 1.1, .12, 0x5a3420); label("BUDDENTURM", Q(0, 1.75, .12), P_(i).h + (BK ? 0 : Math.PI), 3.7, .92, "#fff4dc", "#6a3f26"); done(sg, "Turmschild", true);
+    })();
+    (function cottageRow() {
+      /* kleine Wohnhäuser mit Satteldach, Gartentür, Hecke und Licht in den Fenstern */
+      function house(X, Z, tx, tz, wall, roof, brick, ax) {
+        if (!clear(X, Z, 7)) return; var dx = tx - X, dz = tz - Z, l = Math.hypot(dx, dz); dx /= l; dz /= l; var y = hgt(X, Z), F = frame(X + dx * 4.4, y, Z + dz * 4.4, dx, dz), ch = chunk(X, Z), B = ch.b, G = ch.g, W = ax ? 8.2 : 10.4, D = ax ? 10.4 : 8.4, H = 3.7, rh = ax ? 5.2 : 4.6, sd = (Math.abs(X * 7 + Z * 13) % 97) / 97, kd = [brick ? 8 : 0, sd, 4, .4], e;
+        taken.push([X, Z, 8]); cottages.push([X, Z]);
+        B.box(F, 0, -4, .1, W + .2, 4.35, D + .2, 0x5c5048); B.box(F, 0, .3, 0, W, H, D, wall, kd); B.gable(F, 0, H + .3, 0, W, D, rh, ax ? 1 : 0, roof, [9, sd, 4], wall, kd, .55); B.box(F, W * .27, H + 1.4, -D * .55, .8, rh - .2, .8, 0x7a4636, [8, sd, 4]);
+        /* Tür mit Stufe und Lampe, Sprossenfenster mit Läden */
+        relief(B, F, 0, .3, .05, 1.5, 2.5, 0xf0ebe0, .9); relief(B, F, 0, .3, .1, 1.14, 2.2, [0x2a5a48, 0x7a2c22, 0x2a4a72][Math.floor(sd * 3)], 1); B.box(F, 0, -.1, 1.1, 2, .34, 1.1, 0xa89c8a); G.box(F, .95, 2.3, .22, .2, .32, .18, 0xffd090, 1.5); halos.warm.push(F(.95, 2.4, .5));
+        [-1, 1].forEach(function (s) { var u = s * W * .32; relief(B, F, u, 1.1, .05, 1.76, 1.7, 0xf4f0e6, 1); relief(G, F, u, 1.22, .09, 1.46, 1.44, 0xffc878, .85); B.box(F, u, 1.18, .14, .09, 1.5, .06, 0xf4f0e6); B.box(F, u, 1.92, .14, 1.5, .08, .06, 0xf4f0e6); [-1, 1].forEach(function (g) { relief(B, F, u + g * 1.2, 1.08, .07, .5, 1.74, [0x3c6a52, 0x8a3a2c, 0x3a5a84][Math.floor(sd * 3)], 1); }); });
+        if (ax) { relief(B, F, 0, H + 1, .07, 1.6, 1.7, 0xf4f0e6, 1); relief(G, F, 0, H + 1.14, .11, 1.3, 1.42, 0xffb860, .7); B.box(F, 0, H + 1.1, .16, .08, 1.5, .06, 0xf4f0e6); }
+        /* Vorgarten: Weg, Hecke, zwei Beete */
+        B.quad(F(-.8, .06, 6), F(.8, .06, 6), F(.8, .1, 1), F(-.8, .1, 1), 0xa09684); [-1, 1].forEach(function (s) { B.box(F, s * (W * .28 + 1), -.6, 6.4, W * .5, 1.5, .8, 0x3f6630); B.box(F, s * (W * .5 + 1.2), -.6, 6.2, .8, 1.5, 6.4, 0x456e34); for (e = 0; e < 3; e++) B.box(F, s * (1.7 + e * 1.1), -.1, 1.3, .8, .5, .7, [0xd8485a, 0xf0c040, 0xb868c8][(e + (s > 0 ? 1 : 0)) % 3]); });
+      }
+      [[-1003, -633, -992, -602, 0xf0e8d8, 0x9a4632, 0, 1], [-893, -634, -888, -570, 0x9c5442, 0x4e4a4c, 1, 1], [-868, -626, -872, -580, 0xe8dcc0, 0xa24a32, 0, 0],
+        [-1001, -562, -985, -596, 0x9a4e3c, 0x54484a, 1, 0], [-983, -545, -966, -580, 0xf2ecdf, 0x9c4430, 0, 1], [-968, -521, -958, -560, 0xa65a46, 0x7a3a2c, 1, 0], [-897, -533, -900, -566, 0xeee4cc, 0x94422e, 0, 1], [-873, -548, -882, -574, 0x9a5040, 0x504648, 1, 0], [-880, -516, -888, -560, 0xf0e8dc, 0xa04a34, 0, 0], [-850, -562, -858, -590, 0xe6dac4, 0x8c402e, 0, 1]].forEach(function (h) { house.apply(null, h); });
     })();
     (function kiepenkerl() {
       /* Der wandernde Händler mit der Kiepe auf dem Rücken, Bronze auf Sandstein */
-      var X = -853, Z, dx = -.86, dz = -.51; for (Z = -606; Z < -570 && !clear(X, Z, 7); Z++);
+      var X = -822, Z, dx = -.93, dz = .37; for (Z = -600; Z < -570 && !clear(X, Z, 7); Z++);
       var y = hgt(X, Z) + .1, F = frame(X, y, Z, dx, dz), o = own(), B = o.b, G = o.g, ST = 0xcdb890, BZ = 0x5a6a4e, B2 = 0x6e7a58, BR = 0x6a5236, kb = [0, 0, 4, .75], S = 1.75, e; taken.push([X, Z, 11]);
       [[6.4, .35], [5.2, .7], [4, 1.05]].forEach(function (r) { B.drum(F, 0, -1, 0, r[0], r[0], 1 + r[1], 8, 0xb0a084, [7, .2, 4, .8]); }); B.box(F, 0, 1.05, 1.7, 3.4, .5, 3.4, ST, [0, 0, 4, 1]); B.box(F, 0, 1.55, 1.35, 2.7, 3.2, 2.7, ST, [7, .3, 4, 1]); B.box(F, 0, 4.75, 1.6, 3.2, .45, 3.2, 0xe0d0a8, [0, 0, 4, 1], 1, { floor: true });
       var K = function (a, b, d) { return F(a * S, 5.2 + b * S, d * S); };
@@ -1534,8 +1565,8 @@ window.ND_MUENSTER = (function () {
     (function cathedral() {
       var X = -664, Z = -667, y = hgt(X, Z + 10) + .25, F = frame(X, y, Z, 0, 1), o = own(), B = o.b, G = o.g, ST = 0xcdb68a, S2 = 0xbda678, CU = 0x6aa890, kd = [7, .417, 4, 1.48], cu = [10, .3, 4, .42], e;
       reserve(X - 62, Z - 15, X + 62, Z - 15, 21);
-      /* Blickachse auf die monumentale Westfassade & Rosette vom Domplatz-Eingang freihalten */
-      reserve(X - 96, Z + 8, X - 58, Z + 8, 22);
+      /* Vor dem Dom steht nichts: Schon beim Einbiegen auf den Platz ist die ganze Westfassade zu sehen */
+      [-706, -688, -670, -652, -640].forEach(function (z) { reserve(-856, z, X - 68, z, 13); });
       function win(x, y, z, w, h, sd) { B.quad(F(x - w / 2, y, z), F(x + w / 2, y, z), F(x + w / 2, y + h, z), F(x - w / 2, y + h, z), ST, 1, [12, sd, 4, 1.38], [0, 0, 1, 1]); }
       function glowDisc(K, cx, cy, cz, rad, seg, col, b) {
         var c0 = K(cx, cy, cz);
@@ -2077,23 +2108,53 @@ window.ND_MUENSTER = (function () {
         }
       })();
       done(o, "Hafen");
-      /* Kino: Glaspalast mit Rundturm, Leuchtsäule und Filmleinwand. Blickfang am Ende des Hafens, davor geht es rechts ab */
+      /* Kino CINEPLEKS nach Brians Foto: blau leuchtender Glaswürfel mit weißem Raster, große Leuchtschrift, helles Portal, Filmkästen und Leezen davor.
+         Leicht gedreht, damit man wie auf dem Foto zwei Glasseiten sieht. Schriftzug und Zeichen sind eigene Entwürfe. */
       (function cinema() {
-        var x = -30, z = -132, y = Math.max(2.5, hgt(x, z - 6)), F = frame(x, y, z, 0, -1), K = own(), KB = K.b, KG = K.g, e, blue = 0x4a72ff, red = 0xff3a4a; reserve(x - 24, z + 16, x + 26, z + 16, 19); reserve(x - 24, z + 34, x + 26, z + 34, 14); reserve(x + 28, z - 20, x - 2, z - 22, 17); taken.push([x + 26, z - 46, 14]);
-        KB.box(F, 0, -4, -4, 66, 27, 32, 0x2a2c38, [0, .2, 2]); KB.box(F, 8, 6, 0, 46, 18, 6, 0x141a3c, [4, .433, 2], 1, { base: -6, floor: true });
-        /* Foyer: hell erleuchtet, mit Pfosten, darüber das Vordach mit Glühlampenreihen */
-        KB.box(F, 8, 0, -2, 46, 6, 4, 0x2a1a14); KG.quad(F(-15, .1, -1.9), F(31, .1, -1.9), F(31, 5.6, -1.9), F(-15, 5.6, -1.9), 0xffa050, .9); for (e = 0; e < 10; e++) KB.box(F, -15 + e * 5.1, 0, -1.7, .4, 6, .3, 0x101018);
-        KB.box(F, 8, 5.6, 5, 48, 1.3, 7, 0x1a1c2c, null, 1, { floor: true }); [5.7, 6.7].forEach(function (h) { KG.box(F, 8, h, 5.06, 48, .16, .08, red, 1.2); }); for (e = 0; e < 32; e++) KG.box(F, -15 + e * 1.48, 6.1, 5.12, .36, .36, .1, e % 2 ? 0xffe0a0 : 0xffb84a, 1.3);
-        /* große Leinwand und vier Filmplakate */
-        KB.box(F, 8, 8.4, 1, 26, 13.4, .8, 0x0a0c14, null, 1, { floor: true }); KG.quad(F(-4.4, 9, 1.06), F(20.4, 9, 1.06), F(20.4, 21.2, 1.06), F(-4.4, 21.2, 1.06), 0xffffff, 1.15, T_AD[3]); [-10, 26].forEach(function (g, n) { KB.box(F, g, 8.8, .8, 8.6, 12, .4, 0x101018, null, 1, { floor: true }); [0, 1].forEach(function (u) { KG.quad(F(g - 4, 9.2 + u * 6, .86), F(g + 4, 9.2 + u * 6, .86), F(g + 4, 14.2 + u * 6, .86), F(g - 4, 14.2 + u * 6, .86), 0xffffff, 1, T_AD[[8, 2, 4, 5][n * 2 + u]]); }); });
-        KB.box(F, 8, 24, 2, 50, 1.3, 40, 0x3a3c4a, null, 1, { floor: true }); KG.box(F, 8, 23.9, 2.06, 50, .22, .08, blue, 1.3); KG.box(F, 8, 25.2, 2.06, 50, .16, .08, blue, 1.1);
-        /* Rundturm an der Ecke mit leuchtenden Ringen */
-        KB.drum(F, -22, -3, -7, 11, 11, 9, 24, 0x2a2430, [3, .61, 2]); KB.drum(F, -22, 6, -7, 11.6, 11.6, 24, 24, 0x141a3c, [4, .47, 2]); KB.drum(F, -22, 30, -7, 12.6, 12.6, 1.4, 24, 0x3a3c4a); [6, 12, 18, 24, 30].forEach(function (h, n) { ring(KG, function (a, b, d) { return F(a - 22, b, d - 7); }, h, 12.7, .34, n % 2 ? red : blue, 1.3, 24); });
-        /* Leuchtsäule mit Buchstaben, von weit her zu sehen */
-        KB.box(F, -15, 0, 6, 6, 46, 1.6, 0x10121e); "CINEMA".split("").forEach(function (l, n) { label(l, F(-15, 41.4 - n * 6.2, 6.08), Math.PI, 5, 5.8, "#ff5a5a"); }); [-18.05, -11.95].forEach(function (d) { KG.box(F, d, .4, 6.1, .26, 45.6, .3, red, 1.2); }); KG.box(F, -15, 46, 6.1, 6.4, .3, 1.8, 0xffd080, 1.2);
-        /* Dachschrift */
-        for (e = 0; e < 7; e++) KB.box(F, -4 + e * 5, 25, -1, .3, 8.4, .3, 0x3a3c4a); label("CINEMA", F(13, 31, -.6), Math.PI, 42, 10.4, "#ffffff"); KG.box(F, 12, 25.7, -.7, 40, .22, .1, red, 1.3); KG.box(F, 12, 36.4, -.7, 40, .22, .1, red, 1.3);
-        for (e = -2; e <= 2; e++) halos.blue.push(F(e * 11 + 4, 14, 4)); halos.fire.push(F(-15, 26, 8), F(12, 31, 2)); for (e = 0; e < 8; e++) halos.warm.push(F(-12 + e * 5.6, 5, 5.6)); for (e = 0; e < 18; e++) people.push([F(-14 + R() * 44, 0, R() * 3.4), R() * 6.3]); beacons.push(F(-22, 32.4, -7), F(-15, 47, 5)); done(K, "Kino");
+        var x = -30, z = -131, y = Math.max(2.5, hgt(x, z - 6)), TH = .34, sn = Math.sin(TH), cs = Math.cos(TH), F = frame(x, y, z, sn, -cs), K = own(), KB = K.b, KG = K.g, H = 27, U0 = -25, U1 = 29, DP = 30, Z = rng(451), e, g, u;
+        reserve(x - 24, z + 16, x + 26, z + 16, 19); reserve(x - 24, z + 34, x + 26, z + 34, 14); reserve(x - 36, z + 4, x - 36, z + 22, 15); reserve(x + 28, z - 20, x - 2, z - 22, 17); taken.push([x + 26, z - 46, 14]);
+        var W = U1 - U0, M = (U0 + U1) / 2, p = F(U1, 0, -DP / 2), S = frame(p[0], p[1], p[2], -cs, -sn), q0 = F(U0, 0, -DP / 2), E = frame(q0[0], q0[1], q0[2], cs, sn);
+        KB.box(F, M, -4, -1.3, W - .4, H + 4, DP - 2.6, 0x0c1034, [0, .2, 2]);
+        /* eine Glasfront: Felder in Blau bis Violett, unten und oben von Strahlern aufgehellt, davor das weiße Stahlraster */
+        function glass(A, w, cols, y0, rows) {
+          var cw = w / cols, rh = (H - y0) / rows, c1 = new T.Color(0x1420e8), c2 = new T.Color(0x5a3cff), c3 = new T.Color(0x3a78ff), t = new T.Color();
+          for (var i = 0; i < cols; i++) { var beam = .5 + .5 * Math.sin(i * 1.9 + 1); for (var j = 0; j < rows; j++) { var v = (j + .5) / rows, a = -w / 2 + i * cw, b = y0 + j * rh, lum = .15 + .50 * Math.pow(1 - v, 1.9) * (.45 + .75 * beam) + .24 * Math.pow(v, 3) + .06 * Z(); t.copy(c1).lerp(c2, .18 + .34 * v + .2 * Z()); if (beam > .6) t.lerp(c3, .45 * (1 - v)); KG.quad(A(a, b, 0), A(a + cw, b, 0), A(a + cw, b + rh, 0), A(a, b + rh, 0), t.getHex(), lum); } }
+          for (i = 0; i <= cols; i++) KG.box(A, -w / 2 + i * cw, y0, .5, i % 4 ? .13 : .3, H - y0, .14, 0xaab6ff, i % 4 ? .5 : .72);
+          for (j = 0; j <= rows; j++) KG.box(A, 0, y0 + j * rh, .46, w, j % 3 ? .12 : .26, .14, 0xaab6ff, j % 3 ? .46 : .7);
+          /* schräge Zugstäbe */ if (!MOB) for (i = 0; i + 4 <= cols; i += 4) for (j = 0; j + 3 <= rows; j += 3) [[0, 0, 4, 3], [4, 0, 0, 3]].forEach(function (d) { var a0 = -w / 2 + (i + d[0]) * cw, a1 = -w / 2 + (i + d[2]) * cw, b0 = y0 + (j + d[1]) * rh, b1 = y0 + (j + d[3]) * rh; KG.quad(A(a0 - .05, b0, .3), A(a0 + .05, b0, .3), A(a1 + .05, b1, .3), A(a1 - .05, b1, .3), 0x8a98ff, .36); });
+        }
+        var FM = function (a, b, d) { return F(a + M, b, d); }; glass(FM, W, 20, 6.4, 9); glass(S, DP - .4, 11, 6.4, 9); glass(E, DP - .4, 8, 6.4, 6);
+        /* Foyer-Ebenen hinter dem Glas: warmes Licht, Treppe, Menschen */
+        [10.9, 15.5].forEach(function (h, n) { KG.quad(F(U0 + 1, h, .06), F(U1 - 1, h, .06), F(U1 - 1, h + .34, .06), F(U0 + 1, h + .34, .06), 0xffd8b0, .62); for (e = 0; e < 17; e++) { u = U0 + 3 + Z() * (W - 6); KB.quad(F(u - .24, h + .34, .1), F(u + .24, h + .34, .1), F(u + .18, h + 2, .1), F(u - .18, h + 2, .1), 0x0a0c22); } if (!n) for (e = 0; e < 5; e++) { u = U0 + 6 + e * 11; KG.quad(F(u - 2.4, h + 2.6, .05), F(u + 2.4, h + 2.6, .05), F(u + 2.4, h + 3.2, .05), F(u - 2.4, h + 3.2, .05), 0xffb870, .5); } });
+        for (e = 0; e < 14; e++) KG.box(F, -14 + e * .95, 6.5 + e * .32, .2, 1, .16, .1, 0xffe4c0, .7);
+        /* Dachkante */
+        KB.box(F, M, H, 1.3, W + 2.6, .9, DP + 2.6, 0x3a4060, null, 1, { floor: true }); KG.box(F, M, H - .12, 1.34, W + 2.6, .16, .1, 0x6a7cff, 1.2); KG.box(S, 0, H - .12, 1.34, DP + 2.4, .16, .1, 0x6a7cff, 1.2);
+        /* Erdgeschoss: Glas mit warmem Foyer, Portal in Weiß und Rot */
+        KG.quad(F(U0 + .4, .1, -1.1), F(U1 - .4, .1, -1.1), F(U1 - .4, 6, -1.1), F(U0 + .4, 6, -1.1), 0xff9a50, .52); KG.quad(S(-DP / 2 + .5, .1, -1.1), S(DP / 2 - .5, .1, -1.1), S(DP / 2 - .5, 6, -1.1), S(-DP / 2 + .5, 6, -1.1), 0xff9a50, .42);
+        for (e = 0; e <= 12; e++) KB.box(F, U0 + .3 + e * (W - .6) / 12, 0, .1, .34, 6.2, .5, 0x14182c); for (e = 0; e <= 7; e++) KB.box(S, -DP / 2 + .3 + e * (DP - .6) / 7, 0, .1, .34, 6.2, .5, 0x14182c);
+        KB.box(F, M, 5.8, 1.7, W + 1.4, .7, 3, 0x1c2140, null, 1, { floor: true }); KG.box(F, M, 5.74, 1.72, W + 1.4, .12, .06, 0xffb070, 1);
+        var PX = -7; KB.box(F, PX, 0, 4.2, 11.4, 6.9, 5, 0xe9e6ee, null, 1, { floor: true }); KG.quad(F(PX - 4.9, .1, 4.25), F(PX + 4.9, .1, 4.25), F(PX + 4.9, 5.5, 4.25), F(PX - 4.9, 5.5, 4.25), 0xff6a48, .92); KG.box(F, PX, 5.7, 4.36, 11.4, .5, .16, 0xff3326, 1.3); [-5.4, 5.4].forEach(function (d) { KG.box(F, PX + d, 0, 4.36, .5, 5.9, .16, 0xfff0e4, 1.1); });
+        [-3.3, -1.1, 1.1, 3.3].forEach(function (d) { KG.quad(F(PX + d - .95, .1, 4.3), F(PX + d + .95, .1, 4.3), F(PX + d + .95, 4, 4.3), F(PX + d - .95, 4, 4.3), 0xffe0b4, .95); KB.box(F, PX + d - 1.1, .1, 4.42, .16, 5.2, .12, 0x7a1c18); }); KB.box(F, PX + 4.4, .1, 4.42, .16, 5.2, .12, 0x7a1c18);
+        /* Filmkästen rechts vom Portal, zwei Reihen */
+        for (g = 0; g < 2; g++) for (e = 0; e < 6; e++) { u = 4.4 + e * 4.1; var h0 = 1 + g * 4.1; KB.box(F, u, h0 - .14, 2.1, 3.5, 2.5, .3, 0x101424, null, 1, { floor: true }); KG.quad(F(u - 1.6, h0, 2.14), F(u + 1.6, h0, 2.14), F(u + 1.6, h0 + 2.2, 2.14), F(u - 1.6, h0 + 2.2, 2.14), 0xffffff, 1.05, T_AD[[3, 8, 2, 9, 4, 5, 0, 10, 6, 1, 7, 11][g * 6 + e]]); }
+        /* geschlossener Saalbau links daneben, unten eine Bar */
+        KB.box(F, U0 - 8, -4, -2, 16, 27, DP - 6, 0x9a8272, [0, 0, 4, .5]); KB.box(F, U0 - 8, 23, -1.7, 16.5, .7, DP - 5.4, 0x5a4c46, null, 1, { floor: true }); for (e = 0; e < 5; e++) KB.box(F, U0 - 15.4 + e * 3.7, 6, -1.85, .16, 17, .16, 0x7c6658, [0, 0, 4, .4]);
+        KG.quad(F(U0 - 15, .3, -1.94), F(U0 - 1, .3, -1.94), F(U0 - 1, 4.4, -1.94), F(U0 - 15, 4.4, -1.94), 0xffc04a, .85); for (e = 0; e < 6; e++) KB.box(F, U0 - 15 + e * 2.8, 0, -1.7, .24, 4.6, .3, 0x2a1c14); label("KINOBAR", F(U0 - 8, 5.6, -1.6), Math.atan2(sn, -cs), 8, 1.3, "#ff5a48");
+        /* Leuchtschrift: Glasröhren aus eigenen Linienzügen, weiß im Kern, blau im Schein, darunter ein Lichtband aus Glühlampen */
+        var L = { C: [[[.92, .2], [.72, .04], [.36, .04], [.08, .3], [.08, .7], [.36, .96], [.72, .96], [.92, .8]]], I: [[[.5, .04], [.5, .96]]], N: [[[.1, .96], [.1, .04], [.9, .96], [.9, .04]]], E: [[[.9, .04], [.12, .04], [.12, .96], [.9, .96]], [[.12, .5], [.74, .5]]], P: [[[.12, .96], [.12, .04], [.62, .04], [.9, .16], [.9, .42], [.62, .56], [.12, .56]]], L: [[[.12, .04], [.12, .96], [.88, .96]]], K: [[[.12, .04], [.12, .96]], [[.88, .04], [.14, .54]], [[.38, .4], [.9, .96]]], S: [[[.88, .16], [.66, .04], [.3, .04], [.1, .18], [.12, .38], [.86, .62], [.9, .82], [.7, .96], [.32, .96], [.08, .84]]] };
+        var st = c.tex(cv(MOB ? 1024 : 2048, MOB ? 256 : 512, function (X, w, h) {
+          X.clearRect(0, 0, w, h); X.save(); X.scale(w / 2048, h / 512); X.lineCap = X.lineJoin = "round"; var word = "CINEPLEKS", wd = word.split("").map(function (l) { return l === "I" ? 70 : l === "C" ? 226 : 178; }), gap = 34, sum = wd.reduce(function (a, b) { return a + b + gap; }, -gap), x0 = 1024 - sum / 2;
+          function draw(col, lw, blur, sc) { X.strokeStyle = col; X.lineWidth = lw; X.shadowColor = sc || "transparent"; X.shadowBlur = blur; var px = x0; word.split("").forEach(function (l, n) { var top = n ? 118 : 60, hh = 372 - top; L[l].forEach(function (s) { X.beginPath(); s.forEach(function (p, m) { var a = px + p[0] * wd[n], b = top + p[1] * hh; if (!m) X.moveTo(a, b); else X.lineTo(a, b); }); X.stroke(); }); px += wd[n] + gap; }); }
+          draw("#101a78", 58, 0); draw("#2f56ff", 46, 34, "#3a62ff"); draw("#9fc0ff", 32, 12, "#6a92ff"); draw("#ffffff", 21, 0);
+          X.shadowColor = "#ffb040"; X.shadowBlur = 16; for (var i = 0; i < 44; i++) { X.fillStyle = i % 2 ? "#fff0c4" : "#ffc860"; X.beginPath(); X.arc(x0 + 10 + i * (sum - 20) / 43, 440, 9.5, 0, 7); X.fill(); } X.restore();
+        }), 1, 1); st.anisotropy = 8;
+        var pos = [], uv = [], idx = []; [[F, 4, 20.2, 2.1, 43], [S, 0, 21.4, 1.9, 24]].forEach(function (a) { var A = a[0], w = a[4] / 2, h = a[4] / 8, o = pos.length / 3; [[-w, -h, 0, 0], [w, -h, 1, 0], [w, h, 1, 1], [-w, h, 0, 1]].forEach(function (c4) { var P1 = A(a[1] + c4[0], a[2] + c4[1], a[3]); pos.push(P1[0], P1[1], P1[2]); uv.push(c4[2], c4[3]); }); idx.push(o, o + 1, o + 2, o, o + 2, o + 3); });
+        var sm = new T.MeshBasicMaterial({ map: st, transparent: true, depthWrite: false }); lampMs.push([sm, 0xffffff, .62]); var sg = c.add(c.geo(pos, uv, idx), sm); sg.renderOrder = 2; sg.name = "Kinoschrift";
+        [-12, 0, 12].forEach(function (d) { [-3.4, 3.4].forEach(function (v) { KB.box(F, 4 + d, 20.2 + v * .5, 2, .16, .16, 1.6, 0x2a3060); }); });
+        for (e = 0; e < 3; e++) halos.blue.push(F(U0 + 8 + e * 19, 13, 4)); halos.blue.push(S(0, 12, 3)); halos.fire.push(F(PX, 3.4, 9)); for (e = 0; e < 7; e++) halos.warm.push(F(U0 + 4 + e * 7.6, 5, 3)); for (e = 0; e < 26; e++) people.push([F(U0 - 8 + Z() * (W + 8), .05, 5.6 + Z() * 4), Z() * 6.3]);
+        /* Fahrradständer vor den Filmkästen */
+        for (e = 0; e < (MOB ? 12 : 26); e++) { var b = F(3.4 + e * .92, 0, 4.4); kinoBikes.push([b[0], Math.max(hgt(b[0], b[2]), y) + .02, b[2], Math.atan2(sn, -cs)]); }
+        KB.quad(F(U0 - 16, .04, 11), F(U1 + 4, .04, 11), F(U1 + 4, .04, -1), F(U0 - 16, .04, -1), 0x6e6862); beacons.push(F(U0, H + 1.6, 0), F(U1, H + 1.6, 0)); done(K, "Kino");
       })();
     })();
 
@@ -2303,7 +2364,7 @@ window.ND_MUENSTER = (function () {
     })();
     (function beerGarden() {
       /* Biergarten im Grünen neben der Promenade */
-      var X = -925, Z = -566, o = own(), B = o.b, G = o.g, y = hgt(X, Z), F = frame(X, y, Z, 0, -1), wires = [], lamps = [], e, n; if (!clear(X, Z, 14)) return; taken.push([X, Z, 15], [X - 14, Z, 9], [X + 14, Z, 9]);
+      var X = -932, Z = -536, o = own(), B = o.b, G = o.g, y = hgt(X, Z), F = frame(X, y, Z, 0, -1), wires = [], lamps = [], e, n; if (!clear(X, Z, 14)) return; taken.push([X, Z, 15], [X - 14, Z, 9], [X + 14, Z, 9]);
       B.quad(F(-20, .16, 9), F(20, .16, 9), F(20, .16, -9), F(-20, .16, -9), 0xa08a68); for (e = -3; e <= 3; e++) [-4.6, 0, 4.6].forEach(function (d, m) { B.box(F, e * 5.2, .8, d + .4, 2.4, .1, .8, 0xe0a040, null, 1, { floor: true }); [-.9, .9].forEach(function (u) { B.box(F, e * 5.2, .46, d + u + .15, 2.4, .08, .3, 0xe0a040, null, 1, { floor: true }); }); B.box(F, e * 5.2, .16, d + .1, 2, .7, .2, 0x3a6a3a); G.box(F, e * 5.2, .95, d + .1, .16, .24, .16, 0xffd070, 1.4); if ((e + m) % 2 === 0) sitters.push([F(e * 5.2 + .5, .02, d + .9), 3.1], [F(e * 5.2 - .5, .02, d - .9), 0]); });
       B.box(F, 0, 0, -11, 14, 3.2, 4, 0x8a5a34, [8, .2, 4]); B.gable(F, 0, 3.2, -11, 14, 4, 2, 0, 0x7a3a2c, [9, .2, 4], 0x8a5a34, [0, 0, 0], .7); G.quad(F(-6, 1, -10.94), F(6, 1, -10.94), F(6, 2.7, -10.94), F(-6, 2.7, -10.94), 0xffc878, 1.1); label("BIERGARTEN", F(0, 3.75, -10.2), Math.PI, 8, 1, "#ffe08a", "#4a2a18"); halos.warm.push(F(-3, 2, -10), F(3, 2, -10));
       [-19, 0, 19].forEach(function (u) { [-9, 9].forEach(function (d) { B.box(F, u, 0, d, .16, 5.4, .16, 0x4a3424); }); }); [[-19, -9, 0, 9], [0, 9, 19, -9], [-19, 9, 0, -9], [0, -9, 19, 9], [-19, -9, -19, 9], [19, -9, 19, 9], [0, -9, 0, 9]].forEach(function (w) { var prev = null; for (e = 0; e <= 9; e++) { var u = e / 9, p = F(lerp(w[0], w[2], u), 5.2 - 4.4 * u * (1 - u), lerp(w[1], w[3], u)); if (prev) wires.push([prev, p, .04, .04]); lamps.push({ x: p[0], y: p[1] - .15, z: p[2], c: [0xffd890, 0xffb060, 0xff8a60, 0xfff0c8][e % 4] }); prev = p; } }); done(o, "Biergarten"); addLamps(wires, lamps);
@@ -2370,7 +2431,7 @@ window.ND_MUENSTER = (function () {
           B.box(F, -rx * .5, H + 3.84, -2.4, w * .54, .32, d - 4.0, 0x3e4046);
         } };
       }
-      row(V(27.5), span(27.5, .3), [1], 9, wohn(3, 4)); row(V(27.35), span(27.35, 27.62), [-1], 9, wohn(2, 3)); row(V(.42), span(.42, 1.36), [1], 10, gross); row(V(.5), span(.5, 1.36), [-1], 10, wohn(2, 4)); row(V(21.56), span(21.56, 22.0), [-1, 1], 10, wohn(2, 3)); row(V(8.9), span(8.9, 9.95), [1], 14, wohn(3, 4, 10)); row(V(10.4), span(10.4, 13.9), [1], 46, wohn(3, 4, 5)); row(V(3.8), span(3.8, 7), [1], 9, gross); row(V(3.8), span(3.8, 4.5), [-1], 9, wohn(3, 4)); row(V(5.6), span(5.6, 6.9), [-1], 10, wohn(2, 3)); row(V(16.1), span(16.1, 18.1), [-1, 1], 24, wohn(3, 4, 5)); row(V(19.62), span(19.62, 20.2), [-1], 10, wohn(3, 4));
+      row(V(27.5), span(27.5, .3), [1], 9, wohn(3, 4)); row(V(27.35), span(27.35, 27.62), [-1], 9, wohn(2, 3)); row(V(.42), span(.42, 1.36), [1], 10, gross); row(V(.5), span(.5, 1.36), [-1], 10, wohn(2, 4)); row(V(21.56), span(21.56, 22.0), [-1, 1], 10, wohn(2, 3)); row(V(8.9), span(8.9, 9.95), [1], 14, wohn(3, 4, 10)); row(V(10.4), span(10.4, 10.86), [1], 46, wohn(3, 4, 5)); row(V(3.8), span(3.8, 7), [1], 9, gross); row(V(3.8), span(3.8, 4.5), [-1], 9, wohn(3, 4)); row(V(5.6), span(5.6, 6.9), [-1], 10, wohn(2, 3)); row(V(16.1), span(16.1, 18.1), [-1, 1], 24, wohn(3, 4, 5)); row(V(19.62), span(19.62, 20.2), [-1], 10, wohn(3, 4));
       /* Häuserblöcke im Raster, leicht gedreht */
       function lots(x0, x1, z0, z1, stp, dens, fl, ang) { var ca = Math.cos(ang), sa = Math.sin(ang); for (var x = x0; x < x1; x += stp) for (var z = z0; z < z1; z += stp) { if (R() > dens) continue; var X = x + (R() - .5) * 4, Z = z + (R() - .5) * 4, w = 11 + R() * 7, d = 10 + R() * 3; if (hgt.shore(X, Z) < 16 || hgt.park(X, Z) > .35 || !clear(X, Z, 13) || !place(X, Z, 7.6, .6)) continue; var t = R() < .5 ? 0 : 1, ox = t ? sa : ca, oz = t ? ca : -sa; if (R() < .5) { ox = -ox; oz = -oz; } haus(frame(X + ox * d / 2, hgt(X, Z), Z + oz * d / 2, ox, oz), w, d, fl + Math.floor(R() * 2), R(), chunk(X, Z), true); } }
       lots(-560, 40, -340, -40, 20, .92, 3, .1); lots(-1180, -560, -560, -110, 21, .9, 3, -.08); lots(-690, 40, -560, -190, 20, .92, 3, .22); lots(-1200, 40, -880, -640, 24, .8, 2, .1); lots(110, 330, -118, -40, 20, .9, 2, .1); lots(186, 262, -640, -250, 21, .9, 2, .05); lots(-640, 10, 40, 420, 22, .82, 2, .3); lots(100, 430, 30, 420, 21, .86, 3, 0);
@@ -2407,10 +2468,12 @@ window.ND_MUENSTER = (function () {
     (function promenade() {
       var a = V(PROM[0]) - 6, b = V(PROM[1]) + 4, i, e, q, leaves = [], LC = [0xd8a02c, 0xb8741c, 0xe0c048, 0x9a5a1c, 0xc8882a];
       function spot(i, s, off) { var q = P_(i), d = s * (q.wall + off); return [q.p.x + q.r.x * d, q.p.y, q.p.z + q.r.z * d]; }
-      function plant(i, s, off, size) { if (c.inCutOpen(i, s) || c.inCutOpen(i + 1, s) || c.inCutOpen(i - 1, s)) return; var p = spot(i, s, off + R() * .3); if (Math.hypot(p[0] + 1016, p[2] + 581) < 23 && s > 0) return; /* Blick auf den Buddenturm frei */ if (!clear(p[0], p[2], .9) || !place(p[0], p[2], .9, .5)) return; tree(5, p[0], p[2], size * (.93 + R() * .16), Math.max(hgt(p[0], p[2]), p[1] - .4)); }
+      function plant(i, s, off, size) { if (c.inCutOpen(i, s) || c.inCutOpen(i + 1, s) || c.inCutOpen(i - 1, s)) return; var p = spot(i, s, off + R() * .3); if (!clear(p[0], p[2], .9) || !place(p[0], p[2], .9, .5)) return; tree(5, p[0], p[2], size * (.93 + R() * .16), Math.max(hgt(p[0], p[2]), p[1] - .4)); }
       for (i = a; i < b; i += 2) [-1, 1].forEach(function (s) { plant(i, s, 3.7, 1.7); }); for (i = a + 1; i < b; i += MOB ? 4 : 3) [-1, 1].forEach(function (s) { plant(i, s, 9.4, 1.6); });
       /* Laternen zwischen den Stämmen, abwechselnd links und rechts */
       for (i = a + 3, e = 0; i < b; i += 5, e++) { var s = e % 2 ? 1 : -1; if (c.inCutOpen(i, s)) s = -s; if (c.inCutOpen(i, s)) continue; var p = spot(i, s, 3.1); if (!clear(p[0], p[2], .3)) continue; promLamps.push([p, i, s]); cones.push([[p[0], p[1] + 4.7, p[2]], 2.9, 4.8]); }
+      /* am Buddenturm weiter mit Altstadtlaternen, aber lichter */
+      for (i = V(BUD[0]) + 5, e = 0; i < V(BUD[1]); i += 7, e++) { s = e % 2 ? 1 : -1; p = spot(i, s, 2.9); if (!clear(p[0], p[2], .3)) continue; promLamps.push([p, i, s]); cones.push([[p[0], p[1] + 4.7, p[2]], 2.9, 4.8]); }
       // Lichter zwischen den Linden. Die Bögen hängen mindestens 6,75 m
       // über der Promenade, bleiben beidseitig sichtbar und enden vor den Gassen.
       for(i=a+12;i<b-8;i+=12){
@@ -2448,6 +2511,13 @@ window.ND_MUENSTER = (function () {
         var vx = 0, vz = 0; if (old && h > 0) { vx = clamp((C.x - old[0]) / h, -70, 70); vz = clamp((C.z - old[1]) / h, -70, 70); } old = [C.x, C.z]; var sp = Math.hypot(vx, vz), q0 = P[bi];
         L.forEach(function (l, e) { var dx = l.x - C.x, dz = l.z - C.z; if (l.y < q0.p.y - .6 || dx * dx + dz * dz > 1500) { var i = clamp(bi + Math.floor(Math.random() * 13) - 2, a, b), q = P_(i), d = (Math.random() * 2 - 1) * (q.wall + 2), low = sp > 14 && e % 2; l.x = q.p.x + q.r.x * d; l.z = q.p.z + q.r.z * d; l.y = q.p.y + (low ? .1 : 1 + Math.random() * 8); l.vy = low ? 1.5 + Math.random() * 3.4 : 0; l.vx = low ? vx * .16 + (Math.random() - .5) * 4 : 0; l.vz = low ? vz * .16 + (Math.random() - .5) * 4 : 0; }
           l.vx *= 1 - 1.1 * h; l.vz *= 1 - 1.1 * h; l.vy = Math.max(-1.5, l.vy - 3.6 * h); l.x += (l.vx + Math.sin(t * 1.7 + e) * .7) * h; l.z += (l.vz + Math.cos(t * 1.3 + e * 2) * .7) * h; l.y += l.vy * h; l.a += l.w * h; D.position.set(l.x, l.y, l.z); D.scale.setScalar(ss(16, 60, dx * dx + dz * dz)); D.rotation.set(l.a, l.a * .7 + e, Math.sin(l.a)); D.updateMatrix(); fl.setMatrixAt(e, D.matrix); }); fl.instanceMatrix.needsUpdate = true; });
+    })();
+    (function towerGreen() {
+      /* Kulisse aus Bäumen hinter dem Turm, lockere Gruppen am Rand; die Sicht von der Straße auf den Turm bleibt frei */
+      var list = [];
+[[-1014, -634], [-1002, -619], [-992, -641], [-984, -630], [-976, -641], [-968, -631], [-959, -640], [-951, -629], [-943, -638], [-935, -627], [-928, -639], [-920, -628], [-912, -638], [-905, -627], [-897, -619], [-908, -615], [-988, -618], [-974, -620], [-961, -619], [-946, -618], [-880, -642], [-878, -616], [-866, -606], [-858, -638], [-899, -604], [-888, -606], [-849, -622], [-1000, -628], [-918, -616]].forEach(function (p, n) { list.push([p[0], p[1], [0, 2, 0, 0, 1][n % 5], n < 15 ? 1.55 : 1.15]); });
+      [[-1018, -586], [-1022, -572], [-1010, -568], [-1024, -556], [-994, -571], [-990, -566], [-996, -548], [-975, -557], [-962, -545], [-957, -528], [-953, -516], [-908, -543], [-905, -520], [-884, -551], [-886, -528], [-862, -566], [-862, -536], [-846, -577], [-1012, -544], [-990, -528], [-976, -530], [-940, -512], [-924, -510], [-866, -520], [-850, -546], [-1002, -534], [-1022, -540], [-896, -514], [-858, -578]].forEach(function (p, n) { list.push([p[0], p[1], [0, 1, 0, 2, 1][n % 5], n % 3 ? 1.1 : 1.35]); });
+      list.forEach(function (p) { if (!clear(p[0], p[1], 3.6)) return; for (var n = 0; n < cottages.length; n++) if (Math.hypot(cottages[n][0] - p[0], cottages[n][1] - p[1]) < 9.5) return; if (Math.hypot(p[0] + 932, p[1] + 536) < 18) return; tree(p[2], p[0], p[1], p[3] * (.88 + R() * .22)); });
     })();
     (function woods() {
       function scatter(n, x0, x1, z0, z1, test, kinds, size) { if (MOB) n *= .55; for (var e = 0, t = 0; e < n && t < n * 7; t++) { var x = lerp(x0, x1, R()), z = lerp(z0, z1, R()); if (!test(x, z) || hgt.shore(x, z) < 3 || !clear(x, z, 4.4) || !place(x, z, 1.7, .5)) continue; tree(kinds[Math.floor(R() * kinds.length)], x, z, size * (.8 + R() * .5)); e++; } }
@@ -2539,6 +2609,7 @@ window.ND_MUENSTER = (function () {
       [-1, 1].forEach(function (s) { var m = MOB ? 8 : 19; for (var e = 0; e < m; e++) { var fwd = e % 3 !== 1; riders.push({ i0: V(10.46), L: span(10.46, 13.93), s: s, off: fwd === (s > 0) ? 1.05 : 2.05, v: (fwd ? 5.2 : 4.6), u: (e + .37 * (e * 7 % 3)) / m, dir: fwd ? 1 : -1 }); } });
       var bx = function (w, h, d, x, y, z, col) { return tint(new T.BoxGeometry(w, h, d).translate(x, y, z), col); }, rg = c.merge([bike(bx, tint, c.merge, 0xffffff).rotateZ(-.10), tint(new T.CylinderGeometry(.16, .2, .62, 6).rotateX(.35).translate(0, 1.26, -.06), 0xffffff), tint(new T.IcosahedronGeometry(.14, 0).translate(0, 1.72, .08), skin), tint(new T.BoxGeometry(.26, .5, .16).translate(0, .78, -.02), 0x3a4050), tint(new T.IcosahedronGeometry(.15, 0).scale(1, .75, 1).translate(0, 1.79, .06), 0xe8e4dc)]), rm = new T.InstancedMesh(rg, pm, riders.length), D = new T.Group(); riders.forEach(function (r, n) { rm.setColorAt(n, new T.Color(CL[n % 9])); }); rm.frustumCulled = false; rm.name = "Leezen"; c.group.add(rm);
       var lightG = c.merge([tint(new T.BoxGeometry(.13, .11, .08).translate(0, .96, .74), 0xfff2cc), tint(new T.BoxGeometry(.11, .09, .06).translate(0, .70, -.94), 0xff2010)]), lightM = new T.MeshBasicMaterial({ vertexColors: true }), rl2 = new T.InstancedMesh(lightG, lightM, riders.length); lampMs.push([lightM, 0xffffff, 1.3]); rl2.frustumCulled = false; rl2.name = "Radlichter"; c.group.add(rl2);
+      kinoBikes.forEach(function (p, n) { if (clear(p[0], p[2], .8)) racks.push({ x: p[0], y: p[1], z: p[2], ry: p[3] + .14 * Math.sin(n * 1.9), c: CL[(n * 4 + 1) % 9] }); });
       if(racks.length) {
         var parkedBikes=c.inst(bike(bx,tint,c.merge,0xffffff),pm,racks);
         parkedBikes.name="Leezen"; parkedBikes.userData.to=MOB?64:112;
@@ -2592,7 +2663,7 @@ window.ND_MUENSTER = (function () {
         [-1, 1].forEach(function (s) { B.box(F, s * (w + 1), -3, .3, .55, 11.6, .55, 0x7a8080); }); B.box(F, 0, 8, .24, 2 * w + 2.5, .5, .48, 0x7a8080, null, 1, { floor: true });
         lines.forEach(function (l, n) { var W = Math.min(9.4, 2 * w / lines.length - .8), X = (n - (lines.length - 1) / 2) * (W + .8), p = F(X, 8.3 + W * .19, .4); gPanels.push({ l: l, p: p, ry: q.h + (BK ? 0 : Math.PI), w: W, h: W * .375 }); B.box(F, X, 8.3, .3, W + .2, W * .375 + .1, .16, 0x3a3e40); }); }
       if (BK) { gantry(27.2, [["MÜNSTERLAND", "Landstraße", 2]]); gantry(16.96, [["BOGENGANG", "links · eng", 2], ["DOMPLATZ", "geradeaus", 0]], true); gantry(9.12, [["SEEWIESE", "links · Schotter", 2], ["SEEBRÜCKE", "geradeaus", 0]]); gantry(6.45, [["KREISEL", "geradeaus durch", 1]]); gantry(1.96, [["KANALBRÜCKE", "Sprung", 1]]); }
-      else { gantry(1.14, [["ALTSTADT", "Kanalbrücke · Sprung", 0], ["SCHLOSS", "über den Aasee", 1]]); gantry(3.92, [["KREISEL", "2. Ausfahrt", 1], ["AASEE", "geradeaus", 0]]); gantry(6.72, [["SEEBRÜCKE", "Sprung", 1], ["SCHLOSS", "geradeaus", 0]]); gantry(7.64, [["SCHLOSS", "geradeaus", 0], ["SEEWIESE", "rechts · Schotter", 2]]); gantry(9.6, [["KIRMES", "geradeaus", 1], ["PROMENADE", "rechts · autofrei", 2]]); gantry(15.08, [["MARKT", "geradeaus · eng", 0], ["BOGENGANG", "rechts", 2]], true); gantry(20.48, [["CINEMA", "Achtung: links ab", 1]]); gantry(21.17, [["MÜNSTERLAND", "Klappbrücke · Sprung", 2]]); gantry(22.2, [["LANDSTRASSE", "freie Fahrt", 0], ["HOFSPRUNG", "rechts", 2]]); gantry(24.3, [["FERNSEHTURM", "geradeaus", 1], ["FELDWEG", "rechts · Schotter", 2]]); }
+      else { gantry(1.14, [["ALTSTADT", "Kanalbrücke · Sprung", 0], ["SCHLOSS", "über den Aasee", 1]]); gantry(3.92, [["KREISEL", "2. Ausfahrt", 1], ["AASEE", "geradeaus", 0]]); gantry(6.72, [["SEEBRÜCKE", "Sprung", 1], ["SCHLOSS", "geradeaus", 0]]); gantry(7.64, [["SCHLOSS", "geradeaus", 0], ["SEEWIESE", "rechts · Schotter", 2]]); gantry(9.6, [["KIRMES", "geradeaus", 1], ["PROMENADE", "rechts · autofrei", 2]]); gantry(15.08, [["MARKT", "geradeaus · eng", 0], ["BOGENGANG", "rechts", 2]], true); gantry(20.48, [["CINEPLEKS", "Achtung: links ab", 1]]); gantry(21.17, [["MÜNSTERLAND", "Klappbrücke · Sprung", 2]]); gantry(22.2, [["LANDSTRASSE", "freie Fahrt", 0], ["HOFSPRUNG", "rechts", 2]]); gantry(24.3, [["FERNSEHTURM", "geradeaus", 1], ["FELDWEG", "rechts · Schotter", 2]]); }
       /* Alle Schilderbrücken-Tafeln in einem einzigen Atlas-Mesh (spart ~17 Draw-Calls) */
       if (gPanels.length) {
         var gCols = 4, gRows = Math.ceil(gPanels.length / gCols), gCW = MOB ? 256 : 512, gCH = MOB ? 96 : 192, gAW = gCols * gCW, gAH = gRows * gCH;
@@ -2633,7 +2704,7 @@ window.ND_MUENSTER = (function () {
         c.add(c.geo(gPos, gUv, gIdx), gMat).name = "Schilderbrücken";
       }
       /* Zwischenzeit in der Rundenmitte */
-      i = Math.round(N / 2); while (P[i].slim > .02 || P[i].tun) i += 4; q = P[i]; var F = along(i), w = q.wall + .9; [-1, 1].forEach(function (s) { B.box(F, s * w, -2, .3, .6, 10.2, .6, 0x3a3e40); }); B.box(F, 0, 7, .3, 2 * w + .6, 1.7, .5, 0x16181c, null, 1, { floor: true }); G.box(F, 0, 6.9, .34, 2 * w, .1, .08, 0xffb030); label("CHECKPOINT", F(0, 7.9, .36), q.h + (BK ? 0 : Math.PI), Math.min(13, 2 * w - 1), 1.4, "#ffb030", "#16181c");
+      i = Math.round(N / 2); while (P[i].tun) i += 4; q = P[i]; var F = along(i), w = q.wall + 1.7; /* zwei Stelen statt Querbalken: Der Dom dahinter bleibt frei */ [-1, 1].forEach(function (s) { B.box(F, s * w, -2, .3, 2.5, 6.4, .5, 0x16181c, null, 1, { floor: true }); [-1.3, 1.3].forEach(function (u) { G.box(F, s * w + u, -.2, .36, .12, 4.6, .14, 0xffb030, 1.2); }); G.box(F, s * w, 4.36, .36, 2.7, .12, .14, 0xffb030, 1.2); label("CHECK", F(s * w, 3.5, .36), q.h + (BK ? 0 : Math.PI), 2.3, .8, "#ffb030", "#16181c"); label("POINT", F(s * w, 2.6, .36), q.h + (BK ? 0 : Math.PI), 2.3, .8, "#ffb030", "#16181c"); });
       done(stand, "Schilder");
       flushLabels();
     })();
@@ -2649,7 +2720,7 @@ window.ND_MUENSTER = (function () {
 
     /* ================= Lichtstrahlen: Turm und Kino in der Nacht ================= */
     var beamM = new T.ShaderMaterial({ transparent: true, depthWrite: false, side: T.DoubleSide, blending: T.AdditiveBlending, uniforms: { a: { value: 0 } }, vertexShader: "varying vec2 v;void main(){v=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}", fragmentShader: "uniform float a;varying vec2 v;void main(){float s=1.-abs(v.x-.5)*2.;gl_FragColor=vec4(vec3(.62,.70,1.)*a*s*s*(1.-v.y)*(1.-v.y),1.);}" }), beams = [];
-    [[-8, 32, -123], [-54, 25, -109]].forEach(function (b, n) { [0, 1].forEach(function (u) { var g = c.geo([-1.2, 0, 0, 1.2, 0, 0, -20, 420, 0, 20, 420, 0], [0, 0, 1, 0, 0, 1, 1, 1], [0, 1, 2, 1, 3, 2]), m = c.add(g, beamM); m.position.set(b[0], b[1], b[2]); m.renderOrder = 2; m.rotation.order = "YXZ"; m.rotation.y = u * Math.PI / 2; beams.push([m, n, u]); }); });
+    [[-10, 28, -116], [-56, 28, -128]].forEach(function (b, n) { [0, 1].forEach(function (u) { var g = c.geo([-1.2, 0, 0, 1.2, 0, 0, -20, 420, 0, 20, 420, 0], [0, 0, 1, 0, 0, 1, 1, 1], [0, 1, 2, 1, 3, 2]), m = c.add(g, beamM); m.position.set(b[0], b[1], b[2]); m.renderOrder = 2; m.rotation.order = "YXZ"; m.rotation.y = u * Math.PI / 2; beams.push([m, n, u]); }); });
     c.ticks.push(function (t) { beams.forEach(function (b) { var s = .30 * Math.sin(t * .23 + b[1] * 2.1), e = .26 * Math.cos(t * .19 + b[1]); if (b[2]) { b[0].rotation.z = e; b[0].rotation.x = s; } else { b[0].rotation.z = s; b[0].rotation.x = -e; } }); });
 
     /* Lichtkegel unter Laternen: weicher Staub im Licht, NaN-sicher (kein schwarzer Rand auf AMD/D3D11) */
