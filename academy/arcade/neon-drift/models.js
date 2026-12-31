@@ -4,7 +4,7 @@
  * Detail meshes go into the shared material batches in rhein.js. */
 window.ND_MODELS = function (ctx) {
   "use strict";
-  const {spec,id,hero,curve,f,axles,rear,front,R,K,lerp,mix,add,unit,smooth,steps,q,color,
+  const {insetLights,spec,id,hero,curve,f,axles,rear,front,R,K,lerp,mix,add,unit,smooth,steps,q,color,
     C,ink,rubber,steel,silver,white,lit,shade,paint,metal,trim,glass,glassTint,light,
     tail,clear,sheet,wrap,sideColor,topColor,topUV,blob,line,seam,circle,ribbon,graphic}=ctx;
   const {sin,cos,abs,min,max,sqrt,PI,pow,exp}=Math,tau=2*PI;
@@ -144,14 +144,23 @@ window.ND_MODELS = function (ctx) {
         [0,.038,.086,.221,.324,.398,.448,.602,.729];
       const rows=heights.filter(t=>t<min(ends(d)[4],ends(d)[5])-base-.018);
       rows.push(1);
-      paint.patch(endSteps,rows,(u,h)=>face(d,k*u,h===1?endY(d,u):base+h),
+      const cutLight=d===1&&(bmw||rally||cat||sky||gt);
+      const start=cutLight?insetLights(k,(u,y,o)=>face(1,k*u,y,o),base,
+        rows.map(h=>h===1?ends(d)[5]:base+h),u=>endY(1,u),(u,v)=>deck(1,k*u,v)):null;
+      if(d<0&&(bmw||rally||cat||sky||gt)){
+        const rearSlot=n=>insetLights(k,(u,y,o)=>face(-1,k*u,y,o),base,
+          rows.map(h=>h===1?ends(d)[5]:base+h),u=>endY(-1,u),null,n);
+        rearSlot(1);
+        if(sky)rearSlot(2);
+      }else if(!cutLight)paint.patch(endSteps,rows,(u,h)=>face(d,k*u,h===1?endY(d,u):base+h),
         (u,h,p)=>shade(C,.54+.46*smooth((p[1]-.12)/.452)));
       const junction=rows.map(h=>face(d,k,h===1?ends(d)[5]:base+h));
       ribbon(paint,junction,-k*.004,0,-d*.035,shade(C,.86));
-      paint.patch(endSteps,q(d>0?21:12,d>0?9:5),(u,v)=>deck(d,k*u,v),topColor,topUV);
+      if(!cutLight)paint.patch(endSteps,q(d>0?21:12,d>0?9:5),(u,v)=>deck(d,k*u,v),topColor,topUV);
       if(hero){
         const edge=d===1?(proto?.424:cat?.668:.725):hatch?.594:.652;
-        seam(steps(20).map(v=>deck(d,k*lerp(edge,.939,v),v)),.0036);
+        const lead=start?start(edge):0;
+        seam(steps(20,lead,1).map(v=>deck(d,k*lerp(edge,.939,v),v)),.0036);
       }
     }
     const cut=a=>[a-arch-.023,a-arch-.002,...steps(arcs,PI-.022,.022).map(t=>a+arch*cos(t)),a+arch+.002,a+arch+.023];
@@ -466,73 +475,28 @@ window.ND_MODELS = function (ctx) {
           line(metal,steps(5).map(v=>kidney(u,v,.034)),.0062,0x78818e,4);
         }
       }
-      const p=rect(F,.327,.932,u=>.574+.041*u-.017*sin(u*PI*3)**2,u=>.729+.042*u,.099,.009);
-      bezel(p);eye(F,.419,.647,.063,"halo");eye(F,.594,.659,.071,"halo");
-      const corner=rect(F,.72,.904,u=>.622+.019*u,u=>.738+.016*u,.152,.016);
-      fill(metal,corner,.038,0xb7c3d1);
-      eye(F,.798,.688,.031,"amber",1.31);
-      if(hero)for(let i=1;i<13;i++)ribbon(metal,steps(4).map(t=>corner(i/13,t,.049)),.0023,0,0,steel);
-      if(hero)line(metal,across.map(u=>p(u,.95,.046)),.0071,silver);
       grille(rect(F,.546,.862,.206,u=>.321+.047*u,.214,.052),carbon);
       eye(F,.698,.277,.052,"fog",1.29);
       duct(k,.843,1.114,.683,.767,.025,3);
       if(hero)for(let j=0;j<3;j++)
         paint.patch(1,1,(u,v)=>flank(k,.88+j*.023+.018*u+.014*v,.703+.039*v,.023),[0x2197ec,0x093bc6,red][j]);
-      const lamp=rect(D,.295,.93,u=>.632+.039*u,u=>.82+.057*u,.088,.011);
-      redPanel(lamp);segment(lamp,.045,.434);segment(lamp,.52,.728,true);segment(lamp,.767,.99);
-      if(hero)seam(steps(10).map(v=>lamp(.334,v,.041)),.0051);
     }else if(rally){
-      const p=rect(F,.347,.926,u=>.545+.091*u+.058*abs(2*u-1)**3,u=>.769+.046*u+.044*sin(PI*u),.176,.021);
-      bezel(p);eye(F,.447,.678,.064);eye(F,.603,.698,.09);eye(F,.785,.738,.035,"amber",1.36);
-      if(hero){
-        line(light,across.map(u=>p(u,.055,.044)),.005,lit);
-        line(metal,across.map(u=>p(u,.105,.044)),.006,steel);
-      }
       grille(rect(F,.528,.894,.198,.481,.21,-.062),C);
       eye(F,.688,.339,.104,"fog",1.13);
       if(hero)for(const y of [.464,.507])ribbon(trim,steps(12,.619,.826).map(u=>F(u,y,.015)),0,.013,0,ink);
-      const p2=rect(D,.46,.963,u=>.591+.065*u,u=>.816+.11*u-.087*u*u,.123,.082);
-      redPanel(p2);segment(p2,.045,.316);segment(p2,.372,.573,true);segment(p2,.63,.94);
-      jewel(D,.6,.77,.073);jewel(D,.781,.757,.067,1.25);
     }else if(cat){
-      // Cat-eye cover continues over the outer bonnet crease.
-      const p=rect(H,.303,.95,u=>.506+.042*u+.181*u*u,u=>.601+.255*u+.056*sin(PI*u),.165,.019);
-      bezel(p);eye(H,.407,.582,.051);eye(H,.591,.637,.067,"low",1.175);eye(H,.785,.729,.036,"amber",1.493);
-      if(hero){
-        line(metal,across.map(u=>p(u,.95,.049)),.008,silver);
-        line(light,across.map(u=>p(u,.08,.048)),.0038,lit,4);
-      }
       grille(rect(F,.592,.866,.225,.383,.336,-.046),C);
       eye(F,.704,.304,.069,"fog",1.35);
-      const p2=rect(D,.544,.988,u=>.604+.054*u+.113*u*u,u=>.808+.166*sin(u*PI*.72),.186,.097);
-      redPanel(p2);segment(p2,.06,.32);segment(p2,.392,.584,true);segment(p2,.655,.96);
-      jewel(D,.649,.727,.067);jewel(D,.805,.85,.063,1.47,true);
     }else if(sky){
-      const p=rect(F,.374,.938,u=>.6+.046*u,u=>.757+.037*u,.062,.015);
-      bezel(p);eye(F,.453,.677,.053);eye(F,.595,.69,.064);eye(F,.776,.71,.038,"amber",1.345);
-      if(hero)line(metal,across.map(u=>p(u,.852,.046)),.007,silver);
       grille(rect(F,.51,.905,.191,u=>.47-.019*u,.117,.037),carbon,2);
       grille(rect(F,.458,.853,.482,.552,.081),ink);
       if(hero)ribbon(light,steps(10,.604,.783).map(u=>F(u,.531,.036)),0,.013,0,amber);
       duct(k,.748,.964,.263,u=>.44+.096*u,.086,2);
-      // The large inner / small outer pairs are individually inset.
-      for(const [x,y,r,s] of [[.433,.761,.114,1.01],[.707,.764,.094,1.24]]){
-        circle(paint,(u,v,t)=>D(u,v,.014+.011*t),x,y,r*s,r,1.06,1.245,shade(C,.705),q(30,12));
-        jewel(D,x,y,r,s);
-      }
       grille(rect(D,.692,.891,.263,.481,.143),carbon,3);
     }else if(gt){
-      const p=rect(H,.285,.947,u=>.483+.049*u+.118*u*u,u=>.625+.146*u+.048*sin(u*PI),.185,.044);
-      bezel(p);
-      eye(H,.397,.568,.053);eye(H,.546,.604,.072);eye(H,.703,.657,.05,"low",1.17);
-      if(hero)line(metal,across.map(u=>p(u,.184,.043)),.0056,steel);
       grille(rect(F,.56,.882,.216,.375,.182,.04),carbon);
       fill(light,rect(F,.63,.867,.418,.464,.207),.013,amber);
       duct(k,-.91,-.542,u=>.194+.071*u,u=>.57-.233*u,-.095);
-      const lens=rect(D,.204,.952,u=>.607+.039*u,u=>.833+.02*u,.143,.029);
-      redPanel(lens,true);
-      for(const [x,r,wide] of [[.306,.068,.938],[.469,.076,1],[.636,.067,1.118],[.792,.053,1.4]])
-        jewel(D,x,.702+.054*x,r,wide,x<.35);
     }else if(fd){
       const p=rect(F,.335,.931,u=>.459+.077*u,u=>.569+.096*u,.146,.032);
       bezel(p);
@@ -827,8 +791,8 @@ window.ND_MODELS = function (ctx) {
   // Exhaust, lights and camera points are derived from the same fittings
   // as the visible parts. This also covers single-sided and quad pipes.
   const [tx,ty]={m46:[.599,.755],sti:[.608,.762],p206:[.704,.788],
-    raijin:[.596,.759],tora:[.573,.738],rotor:[.51,.709],quak:[.706,.77],apex:[.684,.574]}[id];
-  const anchor=back(tx,ty,.043);
+    raijin:[.438,.761],tora:[.573,.738],rotor:[.51,.709],quak:[.706,.77],apex:[.684,.574]}[id];
+  const anchor=back(tx,ty,(bmw||rally||cat||sky||gt)?.009:.043);
   return {track,caliper,len:N[0]+B[0],w:2*width,back:-B[0],pipeX:cfg.pipes.reduce((a,b)=>a+b)/cfg.pipes.length,
     exY:cfg.ex,single:!!cfg.single,tailX:anchor[0],tailZ:anchor[2],lampY:ty,
     hoodZ:N[2]+N[6]+.048,hoodY:waist[1]+(rally?.375:.31)};

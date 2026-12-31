@@ -198,7 +198,29 @@ body.nd-front #ps{visibility:hidden}
 .steu kbd{display:inline-block;font:700 14px/1.25 system-ui,sans-serif;padding:6px 10px;border-radius:7px;border:2px solid currentColor;border-bottom-width:4px;background:#8fa8d02b;white-space:nowrap}
 @media(max-width:560px){.steu{gap:7px 11px}.steu kbd{white-space:normal;font-size:13px;padding:5px 8px}.steu dd{font-size:14px}}
 @media(max-height:460px){.steu{gap:4px 12px;margin-bottom:8px}.steu dt{line-height:1.8}.steu kbd{padding:3px 8px;font-size:13px}.steu dd{font-size:14px}}
-</style></head>
+</style><style>#ndSongs{width:min(560px,92vw);max-height:86vh;max-height:86dvh;box-sizing:border-box;display:flex;flex-direction:column;overflow:hidden;padding:clamp(10px,2vw,22px);background:linear-gradient(135deg,#102944,#050f20 65%);border:1px solid #407395;border-radius:18px;color:white;font:600 16px system-ui}
+#ndSongs::backdrop{background:#010714df}
+#ndSongs header,#ndSongs section div{display:flex;align-items:stretch;gap:8px;justify-content:space-between}
+#ndSongs b{font:italic 800 clamp(18px,4vw,27px)/44px system-ui;letter-spacing:1px}
+#ndSongs output{font-size:13px;color:#90f4ed;margin:6px 0 12px}
+#ndSongs section{overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y;padding:3px;scrollbar-color:#4293ac transparent}
+#ndSongs section div{margin-bottom:6px}
+#ndSongs button{background:#142c46;border:1px solid #385877;border-radius:9px;min-height:44px;color:#eafdff;font:700 14px system-ui;padding:7px 10px;cursor:pointer}
+#ndSongs button[aria-pressed]{flex:1;text-align:left;font-size:16px}
+#ndSongs button:last-child{width:85px;color:#81f5ea}
+#ndSongs button[aria-pressed=true]{background:#124c57;border-color:#76f6df}
+#ndSongs button[aria-pressed=true]::before{content:"✓  ";color:#78ffe4}
+#ndSongs small{display:block;color:#b9daef;font:500 12px system-ui;margin-top:3px}
+#ndSongs button:focus,#ndSongs button:hover{outline:2px solid #ffb95a;outline-offset:0}
+.ndRotate{display:none}
+@media (orientation:portrait) and (max-width:699px) and (any-pointer:coarse){
+#bx .ndRotate{display:flex;align-items:center;justify-content:center;gap:12px;color:#99fff1;background:#0e2943;border-radius:10px;padding:10px;font:600 14px system-ui}
+.ndRotate i{display:block;width:11px;height:20px;flex-shrink:0;border:2px solid currentColor;border-radius:3px;transform:rotate(90deg)}
+@media(prefers-reduced-motion:no-preference){.ndRotate i{animation:ndTurn 2.8s ease-in-out infinite}}
+}
+@keyframes ndTurn{0%,15%,100%{transform:rotate(0)}55%,80%{transform:rotate(90deg)}}
+</style>
+</head>
 <body>
 <div id="nd-motion">
   <div id="nd-hover"></div><div id="nd-shade"></div><div id="nd-flash"></div>
@@ -442,14 +464,6 @@ window.ArcadeGame = function (G) {
   function clock(dt) { if (mode !== "play") return; played += dt; if (played < 2) return; keep(); var l = A.playLeft();
     if (l <= 0) return over(); if (l <= 60 && !warned) { warned = true; A.toast("Noch 1 Minute Spielzeit" + (A.freeAt() ? " bis " + A.freeAt() + " Uhr" : " für heute")); } }
   addEventListener("pagehide", keep);
-  var STEU = { f: [["Joystick", "Lenken, Gas gibt das Auto von allein"], ["DRIFT halten + lenken", "Durch die Kurve rutschen"], ["BOOST halten", "Vollgas, sobald die Anzeige gefüllt ist"]],
-    k: [["↑|W", "Gas geben"], ["←|→", "Lenken"], ["↓|S", "Bremsen"], ["Leertaste halten + lenken", "Drift"], ["X halten|Umschalt", "Boost"], ["C", "Kamera wechseln"], ["Esc", "Pause und Einstellungen"]] };
-  function steuer() { var m = function (s) { try { return matchMedia(s).matches; } catch (e) { return false; } }, coarse = m("(pointer:coarse)"), both = m("(any-pointer:coarse)") && m("(any-pointer:fine)");
-    function list(l) { return '<dl class="steu">' + l.map(function (z) { return "<dt>" + z[0].split("|").map(function (t) { return "<kbd>" + t + "</kbd>"; }).join(" <i>oder</i> ") + "</dt><dd>" + z[1] + "</dd>"; }).join("") + "</dl>"; }
-    var finger = STEU.f;
-    var F = "<h2>Mit dem Finger</h2>" + list(finger), K = "<h2>Mit der Tastatur</h2>" + list(STEU.k); return (both ? (coarse ? F + K : K + F) : coarse ? list(finger) : list(STEU.k)) + "<p>💡 Weich dem Verkehr ganz knapp aus oder drifte: So füllst du den Boost. Controller gehen auch.</p>"; }
-  /* Der Knopf wird erst nach einem Moment aktiv, damit ein Doppelklick die Seite nicht überspringt */
-  function brief() { if (A.playLeft() <= 0) return spent(); show("<h1>So steuerst du</h1>" + steuer() + '<button class="go" type="button" id="go">Verstanden, los!</button>' + back); $("ov").scrollTop = 0; var ab = Date.now() + 700; $("go").onclick = function () { if (Date.now() > ab) start(); }; }
   /* Punkte sichern, wenn man eine laufende Rennserie über das Hauptmenü beendet */
   function bank() { var n = G.rankScore ? G.rankScore() : Math.floor(score); if (n > 0) { A.finish(G.id, n); } }  /* In die Bestenliste gehen nur Zeiten, gleich nach jedem Rennen (recordTime) */
   function menu() { mode = "menu";
@@ -457,9 +471,9 @@ window.ArcadeGame = function (G) {
     if (A.playLeft() <= 0) return spent();
     var ac = A.access(G.id), rt = A.game(G.id).rent, du = A.dust();
     if (ac === "rent") { show("<h1>" + G.title + "</h1><p>Deinen Gratis-Tag hattest du schon. Für <b>" + rt + " Lumina</b> leihst du dir das Spiel für den ganzen heutigen Tag.</p><p>Du hast gerade <b>" + du + " ✨</b></p>" + (du >= rt ? '<button class="go" type="button" id="go">Für heute leihen · ' + rt + " ✨</button>" : "<p><b>Dir fehlen noch " + (rt - du) + " ✨.</b> Eine kleine Übung reicht dafür meistens schon.</p><a class=\"go\" href=\"" + A.BASE + '/academy/#grammatik" data-warp-title="Lerngalaxie Academy">Zu den Übungen</a>') + back);
-      if ($("go")) $("go").onclick = function () { if (A.rent(G.id)) brief(); else menu(); }; return; }
-    if(ac==="own"&&G.opening){show('<button class="go nd-opening" type="button" id="go" aria-label="Neon Drift starten">Press Start</button>'+(window.LWApp?LWApp.knopf():""));$("go").onclick=start;return;}
-    var b = 0; show("<h1>" + G.title + "</h1><p>" + G.how + "</p>" + (b ? "<p><b>" + (G.recName || "Dein Rekord") + ": " + b + "</b></p>" : "") + (ac === "test" ? "<p>🎁 <b>Heute gratis zum Testen.</b> Ab morgen kostet ein Spieltag " + rt + " ✨.</p>" : "") + (A.lk && A.state().hp === 1 ? "<p>Du spielst als <b>" + A.hsName() + "</b> und stehst mit deinen Zeiten in der Bestenliste.</p>" : "") + minutes() + '<button class="go" type="button" id="go">Los geht’s</button>' + (window.LWApp ? LWApp.knopf() : "") + back); $("go").onclick = brief; }
+      if ($("go")) $("go").onclick = function () { if (A.rent(G.id)) start(); else menu(); }; return; }
+    if((ac==="own"||A.frei)&&G.opening){show('<button class="go nd-opening" type="button" id="go" aria-label="Neon Drift starten. Driften, Boost und optionale Takedowns.">Press Start</button>'+(window.LWApp?LWApp.knopf():""));$("go").onclick=start;return;}
+    var b = 0; show("<h1>" + G.title + "</h1><div class=ndRotate><i></i>Für Querformat das Handy drehen</div><p>" + G.how + "</p>" + (b ? "<p><b>" + (G.recName || "Dein Rekord") + ": " + b + "</b></p>" : "") + (ac === "test" ? "<p>🎁 <b>Heute gratis zum Testen.</b> Ab morgen kostet ein Spieltag " + rt + " ✨.</p>" : "") + (A.lk && A.state().hp === 1 ? "<p>Du spielst als <b>" + A.hsName() + "</b> und stehst mit deinen Zeiten in der Bestenliste.</p>" : "") + minutes() + '<button class="go" type="button" id="go">Los geht’s</button>' + (window.LWApp ? LWApp.knopf() : "") + back); $("go").onclick = start; }
   function start() { if (A.playLeft() <= 0) return spent(); if (!A.begin(G.id)) return menu(); audio(true); if(!on){mutedUntil=Date.now()+9000;soundButton();setTimeout(showAudioState,60);setTimeout(showAudioState,9100);} if(autoScreen)screenSwitch(true); score = 0; (G.enterHome||G.reset)(W, H); $("ov").hidden = true; mode = "play"; $("ps").hidden=false; startedAt = Date.now(); if (D.activeElement) D.activeElement.blur(); }
   function pause() { if (mode !== "play") return; if(G.onlinePause&&G.onlinePause())return; mode = "pause"; music(); keep(); G.up && G.up(); G.pauseInput && G.pauseInput(); show('<div class="nd-heading"><h1>Pause</h1><span>' + Math.floor(score).toLocaleString("de-DE") + ' Punkte</span></div>' + (G.pauseSettings ? '<div id="nd-settings" class="nd-settings"></div>' : "") + '<p id="nd-screen-note" hidden>Ohne Browserleisten spielen? Öffne Neon Drift über den Home-Bildschirm als Web-App.</p><button class="go" type="button" id="go">Weiter</button>' + (G.how.includes('<span class="nd-src">')?G.how.slice(G.how.indexOf('<span class="nd-src">')):"") + back); if (G.pauseSettings) { G.pauseSettings($("nd-settings")); screenSettings($("nd-settings")); if(G.mixPanel) G.mixPanel($("nd-settings"));
       var home=D.createElement("button");home.id="nd-home";home.type="button";home.textContent="Zum Hauptmenü";
@@ -5368,9 +5382,9 @@ window.ND_POST = function (R) {
 };
 
 </script>
-<script src="/academy/arcade/neon-drift/models.js?v=1"></script>
+<script src="/academy/arcade/neon-drift/models.js?v=2"></script>
 <script src="/academy/arcade/neon-drift/chronos.js?v=3"></script>
-<script src="/academy/arcade/neon-drift/rhein.js?v=3"></script>
+<script src="/academy/arcade/neon-drift/rhein.js?v=5"></script>
 <script src="/academy/arcade/neon-drift/kueste.js?v=6"></script>
 <script src="/academy/arcade/neon-drift/skyline.js?v=3"></script>
 <script src="/academy/arcade/neon-drift/muenster.js?v=11"></script>
@@ -7068,6 +7082,9 @@ window.ND_AUTOS = (function () {
 })();
 
 </script>
+<script src="/academy/arcade/neon-drift/ecto1.js?v=1"></script>
+<script src="/academy/arcade/neon-drift/ecto1-sirene.js?v=1"></script>
+<script src="/academy/arcade/neon-drift/chronos-funken.js?v=1"></script>
 <script>
 /* Neon Drift – die fünf Strecken: Verlauf, geteilte Straßen (Splits), Sprungschanzen, prägnante Wahrzeichen, Links/Rechts-Kontrast, Abkürzungen und streckentypische zerstörbare Objekte.
    Alles wird hier berechnet und gezeichnet, es werden keine Bilder aus dem Internet geladen.
@@ -14808,7 +14825,7 @@ Promise.all([
     return !SHOP||g.key==="r32"||!!ARC.owns("c."+g.key);
   }
   function catalogue(){
-    return ND_AUTOS.GARAGE.map(function(g){
+    return ND_AUTOS.GARAGE.filter(g=>g.key!=="ecto1"||!SHOP||ARC.item?.("c.ecto1")).map(function(g){
       var x=g.key!=="r32"&&SHOP&&ARC.item&&ARC.item("c."+g.key);
       return Object.assign({},g,{name:x&&x.title||g.name,cost:x&&x.cost||0});
     });
@@ -14826,6 +14843,7 @@ Promise.all([
     ["Spoiler",850,["Serie","Ohne","Lippe","Club","GT Carbon"]]
   ];
   var wheelSets={
+    ecto1:[8,11,5,0,6,9],
     r32:[11,1,6,9,0,3,7],m46:[6,9,1,11,0,5,10],sti:[2,6,11,9,0,1,4],p206:[0,5,2,6,4,11,8],
     raijin:[9,0,1,6,2,11],tora:[1,5,0,9,10],rotor:[5,9,11,0,1],apex:[10,3,8,9,4],vesper:[8,5,0,1,7,10],chronos:[12,11,3,8,1,5],
   };
@@ -14958,7 +14976,7 @@ Promise.all([
     if(old)freeTree(old.g,keptResources());
     return b;
   }
-  var voices={r32:.907,m46:1.04,sti:.855,p206:1.178,raijin:.94,tora:.88,rotor:1.21,apex:1.135,vesper:.765,chronos:.968};
+  var voices={ecto1:.788,r32:.907,m46:1.04,sti:.855,p206:1.178,raijin:.94,tora:.88,rotor:1.21,apex:1.135,vesper:.765,chronos:.968};
   var inspectCar=false,orbitPitch=.145,lastDragY=0;
   // Die Flügeltüren sind nur in der Detailansicht beweglich.
   function toggleWings(){
@@ -15090,7 +15108,10 @@ Promise.all([
       }
       var g=me.b.g,shown=g.visible;
       g.visible=true;g.position.set(0,0,0);g.quaternion.identity();stage.add(g);
-      postValues.still=view;PO.render(stage,cam,postValues);postValues.still=null;
+      var tallCar=me.b.form==="ecto1";
+      if(tallCar)g.scale.setScalar(kind()==="hoch"?.686:.733);
+      try{postValues.still=view;PO.render(stage,cam,postValues);}
+      finally{postValues.still=null;if(tallCar)g.scale.setScalar(1);}
       S.add(g);g.visible=shown;
     }
     return {want:want,active:active,camera:camera,paint:paint};
@@ -15103,7 +15124,7 @@ Promise.all([
     var w=innerWidth,hgt=innerHeight,ratio=w/hgt,b=me.b;
     var dx=Math.sin(angle),dz=Math.cos(angle),sn=Math.sin(orbitPitch),cs=Math.cos(orbitPitch);
     var lift=b.doors?b.doors.amount:0;
-    var height=b.doors?1.33+.8*lift:b.form==="quak"?2.37:b.form==="apex"?1.29:b.form==="r32"?1.52:1.55;
+    var height=b.doors?1.33+.8*lift:b.form==="ecto1"?3.03:b.form==="quak"?2.37:b.form==="apex"?1.29:b.form==="r32"?1.52:1.55;
     var target=height*.48,dist=8.4;
     cam.position.set(dx*dist*cs,target+dist*sn,dz*dist*cs);
     cam.up.set(0,1,0);cam.lookAt(0,target,0);
@@ -16006,6 +16027,7 @@ Promise.all([
     if(mode!=="play"){
       clearPad();
       if(mode==="pause"){
+        if(scoreMusic.listPad(edge))return;
         if(edge&514){$("go").click();return;}
         if(edge&8){$("cam").click();return;}
         if(edge&16){$("rumble").click();return;}
@@ -17390,6 +17412,7 @@ Promise.all([
       body.rotation.set(c.pit+(c.me?nod*.42:0), 0, c.roll);
       if(c.b.chronoLight)c.b.chronoLight(phase==="race"&&c.me?glow:0,calm);
       if(c.me&&c.b.doors&&phase!=="pick")c.b.doors.flight(h,longJump(c,q));
+      if(c.b.ectoTick)c.b.ectoTick(t,calm);
       if(c.b.v8){
         var rpm=studio?previewRPM:eng, beat=t*46+.68*Math.sin(t*12);
         c.b.v8.position.y=calm?0:(.0016+.0013*rpm/8000)*Math.sin(beat);
@@ -17582,6 +17605,10 @@ Promise.all([
         c.b.g.visible = true;
       } else {
         var dist = (view === 1 ? 4.3 : 5.5) + k*.46 + motion*(glow*.93+pulse*.45+camLoad*.36+c.exitLoad*.30-impact*.50-shiftKick*.11) + (port ? 1.6 : 0), hg = (view === 1 ? 1.5 : 1.95) - motion*(glow*.13+speedMix*.24+camLoad*.065) + (port ? .9 : 0), sx = Math.sin(camH), cz = Math.cos(camH);
+        if(c.b.form==="ecto1"&&view<2){
+          dist+=view===1?2.75:2.55;
+          hg+=view===1?2.33:2.28;
+        }
         camP.x = c.x - sx * dist - cz*impactSide*.18*motion; camP.z = c.z - cz * dist + sx*impactSide*.18*motion; var gy = c.sc ? c.y : track2(camP.x, camP.z, c.i); camP.y = h > .5 ? c.y + hg : damp(camP.y, Math.max(c.y + hg + (separation||0)*.81 + (air>.02?c.vy*.063:0) - sl * dist * .55, gy + 1.1), 11, h);
         if (view === 3 && !res&&!me.crash) { var A = c.phi + c.beta * .85; camP.set(c.x + Math.sin(A) * .75, c.y + 1.05, c.z + Math.cos(A) * .75); }
         cam.position.set(camP.x+jx, camP.y+jy, camP.z+jz);
@@ -17594,6 +17621,16 @@ Promise.all([
       }
     }
     if(rdPrefs.mode)td.camera();
+    if (me && me.b && me.b.form === "chronos" && window.ND_ChronosFunken) {
+      window.ND_ChronosFunken.tick(
+        me.b, h,
+        phase === "race" && cnt <= .4 && !studio && !res &&
+          !me.crash && !me.tag && !online.finished && !calm && !stillMenu.matches,
+        burn > 0, me.v, view,
+        !!(window.ndIsIPad || touch || PO.stage >= 2), me.beta
+      );
+    }
+
     haze(h);pools(h); weather(h); K.tick(t, cam); engine(h); }
   /* Nebelwald der Bergstraße: Sichtweite sinkt weich beim Hineinfahren und öffnet sich danach wieder */
   var hazy=0,hazeC=new T.Color(),HAZE=new T.Color(0xd9cbc8);
@@ -17894,7 +17931,7 @@ Promise.all([
   function scrape(v) { hap.scrape=true; scrT = .11; scrV = clamp(v, .25, 1); if (!en || !en.lp4.schaben) { if (Math.random() < .3) fx("scrape"); } }
   /* Boost zündet. small = kurzer Schub nach einem Drift oder guten Start: leiser. Endet der Boost, klingt auch die Zündung aus (engine) */
   var nit = null, nitT = 0;
-  function boom(small) { if (nitT > 0) return; var g = shot("nitro", small ? .5 : 1, small ? 1.12 : 1, small ? 2400 : 0); if (g) { nit = g; nitT = .5; } else fx(small ? "boost" : "turbo"); }
+  function boom(small) { if (nitT > 0) return; var g = shot("nitro", small ? .5 : (me.b.form==="ecto1" ? .66 : 1), small ? 1.12 : 1, small ? 2400 : 0); if (g) { nit = g; nitT = .5; } else fx(small ? "boost" : "turbo"); }
 
   /* Auspuff-Blubbern beim Gaswegnehmen und Zischen des Turbo-Ventils */
   function popBov(vent, soft) { if (!ac || !en || !snd || !motOn) return; var n = ac.currentTime + Math.random() * .01, k = soft ? .6 + Math.random() * .5 : 1;
@@ -17953,6 +17990,8 @@ Promise.all([
     if (live && rolling) { if (prevGas && !gs && bovCd <= 0) { popBov(spool, true); bovCd = .4; } else if (!gs && eng > 3000 && burbleCd <= 0 && Math.random() < h * 9) { popBov(0, true); burbleCd = .05 + Math.random() * .14; } }
     hitT=Math.max(0,hitT-h);scrT=Math.max(0,scrT-h);
     prevGas = gs; if (!en) return;
+    // Nur ein tatsächlich gezündeter manueller Turbo, keine automatischen Schubimpulse.
+    window.ND_ECTO_SIREN?.tick(ac,en.fb,live&&phase==="race"&&snd&&!studio&&!me.crash&&!me.tag&&!res&&!online.finished&&me.b.form==="ecto1",rolling&&burn>0&&tank>.005);
     var slow=td.slowMix;
     var pitch=(voices[GAR[carIdx].key]||1)*(1-.32*slow);
     var n = ac.currentTime;
@@ -17962,7 +18001,7 @@ Promise.all([
     }
     var R = (studio?previewRPM:eng)*pitch * (1 + Math.sin(t * 7.3) * .003 + (eng < 1500 ? Math.sin(t * 11) * .02 : 0)), i, k = 0, L = LAY.length; while (k < L - 2 && R > LAY[k + 1]) k++;
     var u = clamp((R - LAY[k]) / (LAY[k + 1] - LAY[k]), 0, 1), a = Math.cos(u * PI / 2), b = Math.sin(u * PI / 2), gOn = Math.sin((studio?pedal:thr)*PI/2), gOff = Math.cos((studio?pedal:thr)*PI/2);
-    var vesper=me.b.form==="vesper";
+    var vesper=me.b.form==="vesper"||me.b.form==="ecto1";
     if(vesper||en.vesper)exhaustV8(vesper,(studio?previewRPM:eng)*(1-.32*slow),gOn,n);
     for (i = 0; i < L; i++) { var w = (i === k ? a : i === k + 1 ? b : 0)*(vesper?.78:1); layer(en.hi[i], w * gOn, R / LAY[i], n); layer(en.lo[i], w * gOff * .62, R / LAY[i], n); }
     if(studio){
@@ -17978,7 +18017,7 @@ Promise.all([
     /* Quietschen: beim Driften immer deutlich, beim harten Bremsen und in sehr schnellen Kurven leiser */
     var sqv = slip > .14 ? .1 + slip * .5 : 0; run("reifen", sqv, .88 + slip * .16 + v * .0012 + Math.sin(t * 5.3) * .012, sqv ? .035 : .09, n); en.hs[0].gain.setTargetAtTime(slip * .05, n, .05);
     /* Boost-Fauchen und Schrammen */
-    var bg = live && glow > .03 ? Math.min(1, glow) : 0; run("brennt", bg * .95, .92 + bg * .1 + clamp(v / 86, 0, 1) * .1, bg > .5 ? .12 : .07, n);
+    var bg = live && glow > .03 ? Math.min(1, glow) : 0; run("brennt", bg * (burn && me.b.form==="ecto1" ? .72 : .95), .92 + bg * .1 + clamp(v / 86, 0, 1) * .1, bg > .5 ? .12 : .07, n);
     if (nitT > 0) nitT -= h; if (nit && !burn && boost <= 0 && nitT <= 0) { nit.setTargetAtTime(0, n, .22); nit = null; }
     /* tiefes Schaben immer, das helle Quietschen kommt mit dem Tempo dazu */
     var sg = scrT > 0 && live ? 1 : 0, sf = clamp((v - 14) / 46, 0, 1); run("schaben", sg * (.18 + scrV * .48), .95 + sf * .27, sg ? .015 : .07, n); run("schrill", sg * (.04 + sf * .26)*scrV, .79 + sf * .21 + Math.sin(t * 3.7) * .02, sg ? .05 : .08, n);
@@ -17997,7 +18036,7 @@ Promise.all([
     duck = Math.min(1, duck + h * 1.1); en.out.gain.setTargetAtTime(live && snd && motOn ? duck * duck * (1-.73*slow) : 0, n, duck < 1 ? .015 : .04); en.fb.gain.setTargetAtTime(live && snd ? 1 : 0, n, .04); }
   /* Schleife weich auf Lautstärke g und Tempo q stellen */
   function run(name, g, q, tau, n) { var l = en.lp4[name]; if (!l) return; l[0].setTargetAtTime(g, n, tau); l[1].setTargetAtTime(q, n, .07); }
-  function hush() { if (en) { en.preview.gain.setTargetAtTime(0,ac.currentTime,.015); en.out.gain.setTargetAtTime(0, ac.currentTime, .02); en.fb.gain.setTargetAtTime(0, ac.currentTime, .02); } }
+  function hush() { window.ND_ECTO_SIREN?.stop(); if (en) { en.preview.gain.setTargetAtTime(0,ac.currentTime,.015); en.out.gain.setTargetAtTime(0, ac.currentTime, .02); en.fb.gain.setTargetAtTime(0, ac.currentTime, .02); } }
 
   /* ---------- Eingabe ---------- */
   var on = {}, touch = false, ptr = {}, BT = [], VIEWS = ["VERFOLGER", "NAH", "MOTORHAUBE", "STOSSSTANGE"], KEYS = { KeyQ:"prev",KeyG:"garage", ArrowLeft: "left", KeyA: "left", ArrowRight: "right", KeyD: "right", ArrowUp: "up", KeyW: "up", ArrowDown: "down", KeyS: "down", Space: "drift", ShiftLeft: "turbo", ShiftRight: "turbo", KeyX: "turbo", Enter: "ok", KeyE: "quit" }; try { touch = matchMedia("(pointer:coarse)").matches; } catch (e) {}
@@ -18536,6 +18575,16 @@ Promise.all([
     for(var i=0;i<3;i++)slab(c,-218+i*22,114,15,7,1,["#fa531b","#ff982d","#ffe397"][i]);
     slab(c,-151,114,372,7,1,"#69efff");c.restore();
   }
+  function startControls(){
+    if(!padName)return touch?"DRIFT  ·  BOOST     Tasten rechts halten":"DRIFT   Leertaste       BOOST   X oder Shift";
+    const ps=padName==="PlayStation",sw=padName==="Switch";
+    function key(i){
+      const b=profile?.[i]?.b;
+      if(b!=null&&(b>3||livePad?.mapping!=="standard"))return "Taste "+(b+1);
+      return (ps?["×","○","□","△"]:sw?["B","A","Y","X"]:["A","B","X","Y"])[b??i];
+    }
+    return "DRIFT   "+key(2)+"          BOOST   "+key(0);
+  }
   function frontEnd(c,W,H,title){
     var port=H>W*1.09||W<(window.ndIsIPad?760:805),wide=!port,mid=wide?W*.696:W*.5;
     var glow=c.createLinearGradient(0,0,wide?W:0,wide?0:H);
@@ -18543,12 +18592,23 @@ Promise.all([
     glow.addColorStop(.78,"#030b1bbc");glow.addColorStop(1,"#030916f5");
     c.fillStyle=glow;c.fillRect(0,0,W,H);
     if(title){
-      var w=wide?Math.min(W*.46,585):Math.min(W*.79,H*.54);
-      logo(c,mid,wide?H*.37:H*.225,w);
+      const rotate=innerHeight>innerWidth && innerWidth<700 && (touch||navigator.maxTouchPoints);
+      const w=Math.min(wide?W*.45:W*.78,H*.67,550),space=wide?W*.56:W*.92;
+      const center=rotate?H*.22:H*.278;
+      logo(c,mid,center,w);
+      const line=rotate?H*.45:H*.555;
+      fit(c,startControls(),mid,line,wide?24:26,space,"#f7fdff");
+      fit(c,"Takedowns  ·  optional in den Rennoptionen",mid,line+34,wide?18:19,space,"#96edfa");
       var y=wide?H*.765:H*.795,btn=Math.min(334,W*.56);
       menuBox(c,mid-btn/2,y-31,btn,61,1,true);
-      fit(c,"PRESS START",mid,y+11,34,btn-36,"#081322");
-      fit(c,padName?padName+"   /   START":touch?"ZUM STARTEN TIPPEN":"ENTER   /   KLICKEN",mid,y+65,17,btn,"#c0f6ff");
+      fit(c,padName?"START DRÜCKEN":touch?"ZUM START TIPPEN":"ENTER  /  KLICKEN",mid,y+10,29,btn-36,"#081322");
+      if(rotate){
+        const cy=H*.65, angle=calmMenu()?1.57:1.57*(.5-.5*Math.cos(performance.now()*.003));
+        c.save();c.translate(mid,cy-36);c.rotate(angle);
+        c.strokeStyle="#8ffbf1";c.lineWidth=3;c.lineJoin="round";c.strokeRect(-11,-19,22,38);
+        c.fillStyle="#8ffbf1";c.fillRect(-4,13,8,2);c.restore();
+        fit(c,"Für Querformat das Handy drehen",mid,cy+13,21,W*.83,"#fff");
+      }
       return;
     }
     homeHits.length=0;
@@ -18557,7 +18617,7 @@ Promise.all([
     var X=wide?W-bw/2-Math.max(safeRight+34,W*.055):W/2;
     // Fünf Zeilen mit Luft nach unten: 412 Einheiten Menü, darunter die Bedienzeile.
     var free=H-safeTop-safeBottom,scale=wide?Math.min(1.08,(free-104)/446):H>950?1.15:Math.min(1,(free-60)/446);
-    var base=wide?safeTop+Math.max(40,(free-446*scale)*.42):H-safeBottom-446*scale-Math.min(70,free*.06);
+    var base=wide?safeTop+Math.max(40,(free-446*scale)*.42):safeTop+Math.max(12,(free-446*scale)*.69);
     if(guide){
       var z=Math.min(W-50,657),Y=(H-448)/2;
       panelBox(c,W/2-z/2,Y,z,448,.06,"#10263dfa","#050e1cfa","#4f86a577");
@@ -18567,7 +18627,7 @@ Promise.all([
       fit(c,touch?"ANTIPPEN   /   ZURÜCK":padActive?"B / ○   ZURÜCK":"ENTER   /   ZURÜCK",W/2,Y+406,22,z-40,"#ffb137");return;
     }
     if(wide)logo(c,safeLeft+W*.132+24,safeTop+77,Math.min(W*.25,252));
-    else if(H>810)logo(c,W/2,safeTop+93,285);
+    else if(base-safeTop>144)logo(c,W/2,safeTop+78,255);
     var now=performance.now(),dt=Math.min(60,now-menuSeen);if(now-menuSeen>450)menuIn=now;menuSeen=now;
     c.save();c.translate(X,base);c.scale(scale,scale);bw/=scale;
     function box(i,x,y,w,h){
@@ -18597,6 +18657,9 @@ Promise.all([
       menuIcon(c,i,x+29,y+h/2,on?"#ffffff":"#74e4f8");
       left(label,x+50,y+h/2-3,18,w-66,"#ffffff");left(sub,x+50,y+h/2+17,14,w-66,hot?"#ffbe5c":on?"#dcf3ff":"#a9c3d6");
     }
+    if(base-safeTop>37){
+      left("♫  "+scoreMusic.caption(),-bw/2+6,-13,16,bw-12,"#93fff2");
+    }
     enter(0,function(){chooser(1,0,100,"STRECKE",tr.n.toUpperCase(),(rdOpen?"":tr.laps+" Runden  ·  ")+(garageBest?"Bestzeit "+clock(garageBest):tr.info),TR.platz(pick),TR.open);});
     enter(1,function(){chooser(0,110,92,"FAHRZEUG",car.name.toUpperCase(),ok?car.info:"Gesperrt  ·  Lumina Station"+(car.cost?"  ·  "+car.cost:""),carIdx,GAR.length);});
     var pair=(bw-12)/2,rp=book.rp.toLocaleString("de-DE")+" RP";
@@ -18610,7 +18673,7 @@ Promise.all([
     });
     enter(4,function(){
       if(netOpen)tile(7,-bw/2,360,pair,54,"ONLINE","2 – 6 Personen");
-      tile(5,netOpen?6:-bw/2,360,netOpen?pair:bw,54,"EINSTELLUNGEN",pair<215?"Steuerung · Ton":"Steuerung · Ton · Controller");
+      tile(5,netOpen?6:-bw/2,360,netOpen?pair:bw,54,"EINSTELLUNGEN",pair<215?"Musik · Steuerung":"Musik · Ton · Controller");
     });
     fit(c,padActive?"Steuerkreuz wählen   ·   A / × bestätigen":touch?"Links oder rechts antippen zum Wechseln":"Pfeiltasten wählen   ·   Enter bestätigen",0,442,15,bw,"#bcd6e6");
     c.restore();
@@ -18623,7 +18686,7 @@ Promise.all([
     var stamp=performance.now(),hold=window.ndIsIPad&&mode==="play"&&phase==="race"&&!res&&stamp-hudAt<25;
     if(!hold){hudAt=stamp;c.clearRect(0, 0, W, H);} layout(W, H); if (mode === "menu" || mode === "closed") { phase = "pick"; t += 1 / 60; if (K) { all.forEach(function (q) { ai(q, 1 / 60, true); }); stepTraffic(1 / 60); camera(1 / 60); } } if(mode!=="play" && report) report.style.visibility="hidden"; else if(report)report.style.visibility="visible"; if (mode !== "play") hush(); if (S && loadT <= 0 && (mode !== "pause" || !pausedFrame)) paint3();
     if (mode === "pause" && !pausedFrame) drop();
-    pausedFrame = mode === "pause"; watch(mode); phoneFeedback(mode); if(hold)return; if(mode==="menu"&&ARC.access("neon-drift")==="own")return frontEnd(c,W,H,true);if (mode === "menu" || mode === "closed") return; var port = H > W, top = safeTop + (phase==="pick"?70:60) * 600 / Math.min(innerWidth,innerHeight);
+    pausedFrame = mode === "pause"; watch(mode); phoneFeedback(mode); if(hold)return; if(mode==="menu"&&$("ov").classList.contains("nd-title"))return frontEnd(c,W,H,true);if (mode === "menu" || mode === "closed") return; var port = H > W, top = safeTop + (phase==="pick"?70:60) * 600 / Math.min(innerWidth,innerHeight);
     /* Dezente Rand-Streifen / Rausch-Optik an den Bildschirmrändern beim High-Speed-Vorbeirasen in Engstellen */
     if (!calm && phase === "race" && !res && (corrRush > .08 || foliageProx > .08)) {
       var rf = clamp(corrRush * .45 + foliageProx * .65, 0, 1);
@@ -18772,15 +18835,8 @@ Promise.all([
   var scoreMusic=(function(){
     // Datei, Anzeigename, Tempo, Spieldauer, Anfang des Takts für die Percussion
     var tracks=[
-      ["01-Citybreaker","Citybreaker",160,96,24],
-      ["02-Tidal-Voltage","Tidal Voltage",150,89.6,12.8],
-      ["03-Overtake","Overtake",174,80,64*60/174],
-      ["04-Arc-Furnace","Arc Furnace",144,100,64*60/144],
-      ["05-Summit-Run","Summit Run",168,80,0],
-      ["06-After-Hours","After Hours",100,72,0],
-      ["07-Slipstream","Slipstream",174,88.3,64*60/174],
-      ["08-Redline","Redline",168,91.4,64*60/168],
-      ["09-Side-Street","Side Street",96,80,32*60/96],
+      // IDs 0–8 bleiben für alte Einstellungen reserviert.
+      null,null,null,null,null,null,null,null,null,
       // Eigene Synthwave-Stücke. Letzter Wert: Einsatz beim Startsignal, der Countdown spielt den Wirbel davor.
       ["10-Midnight-Bay","Midnight Bay",102,48*240/102,16*240/102,8*240/102],
       ["11-Chrome-Horizon","Chrome Horizon",118,52*240/118,12*240/118,12*240/118]
@@ -18794,23 +18850,32 @@ Promise.all([
     // Neon Drift · eigener Rennsong, vorhandene IDs bleiben erhalten.
     var violetTrack=tracks.push(["Violet-Run","Violet Run",120,96,8])-1;
     var violetStation=formats.push("Synthwave 3")-1;
-    var style=0,rotation=[6,7,6,7,8],slot=0,played=false;
+    tracks.push(...[["dnb-1", "Neuro Racer", 174, 259.3103448275862, 44.31, 44.31, "Drum & Bass", 0.9772, "Drum n Bass 1"], ["dnb-2", "Drum & Bass 2", 170, 175.05882352941177, 22.64, 22.64, "Drum & Bass", 0.8035, "Drum n Bass 2"], ["dnb-fun", "Drum & Bass Fun", 150, 176.0, 25.65, 25.65, "Drum & Bass", 0.7852, "Drum n Bass Fun"], ["hiphop-1", "Turbo Chopped", 100, 187.2, 21.77, 21.77, "Hip-Hop", 0.9441, "HipHop 1"], ["hiphop-2", "Turbo Overdrive", 99, 189.0909090909091, 18.64, 18.64, "Hip-Hop", 0.9886, "HipHop 2"], ["rock-1", "Nitro Shift", 104, 191.53846153846155, 13.845, 13.845, "Rock", 1.0116, "Rock 1"], ["rock-2", "Final Lap", 148, 191.35135135135135, 13.16, 13.16, "Rock", 1.0351, "Rock 2"], ["rock-3", "Rock 3", 152, 175.26315789473685, 4.32, 4.32, "Rock", 0.7244, "Rock 3"]]);
+    const garageSong=10,station=[null,null,null,null,null,9,10,11];
+    const starts=[12,15,13,16,19,9,10,17,14,18,11];
+    const routes={7:[17,18,19],8:[14,12,15,13,16]};
+    let cursor=0,style=4,rotation=[12,17,15,9,13,18,16,10,14,19,11],slot=0,played=false;
     try{
-      var pref=Number(localStorage.getItem("nd-radio"));
-      if(Number.isInteger(pref)&&formats[pref])style=pref;
-      var next=Number(localStorage.getItem("nd-radio-next"));
+      const value=localStorage.getItem("nd-radio"),found=tracks.findIndex(a=>a&&a[0]===value);
+      if(found>=0)style=8+found;
+      else if(value!==null&&formats[+value])style=({1:20,2:25,3:23})[value]??+value;
+      else if(value!==null)localStorage.setItem("nd-radio","4");
+      const next=Number(localStorage.getItem("nd-radio-next"));
       if(Number.isInteger(next)&&rotation[next])slot=next;
     }catch(e){}
+    function route(){return style===4?routes[pick]:null;}
     function raceSong(){
-      if(style===violetStation)return violetTrack;
-      return style===0?rotation[slot]:style===4?pick:style>4?style+4:style+5;
+      return style===0?rotation[slot]:style===4?(route()?.[cursor]??starts[pick]??9):style>=8?style-8:station[style];
     }
+    function caption(){return (formats[style]||"Einzeltitel")+"   /   "+tracks[raceSong()][1];}
     function beginRace(){
+      cursor=0;played=false;
       if(style!==0)return;
       played=true;
       try{localStorage.setItem("nd-radio-next",String((slot+1)%rotation.length));}catch(e){}
     }
     function advance(){
+      cursor=0;
       if(played)slot=(slot+1)%rotation.length;
       played=false;
     }
@@ -18883,7 +18948,8 @@ Promise.all([
         }
       }else v.bottom.connect(v.presence);v.presence.connect(v.air);
       v.air.connect(v.level);v.level.connect(output);
-      if(id!==5){
+      if(track[7]){const trim=gain(track[7]);v.level.disconnect();v.level.connect(trim);trim.connect(output);}
+      if(stage!=="garage"){
         // Eigener hoher Schlagzeuganteil, aus genau dieser Aufnahme herausgefiltert.
         // Ein Takt bleibt samplegenau mit dem Hauptstück und dessen Schleife synchron.
         var start=track[4],bar=period*4;
@@ -18892,7 +18958,7 @@ Promise.all([
         v.percussion=gain(0);
         var high=filter("highpass",6100,.64);
         v.hats.connect(high);high.connect(v.percussion);v.percussion.connect(v.level);
-        v.hats.start(t,start+offset%bar);
+        v.hats.start(t,start+(id>=12?((offset-start)%bar+bar)%bar:offset%bar));
         // Rhythmische, gefilterte Echos für lange Drifts und den Zieleinlauf.
         v.delay=ctx.createDelay(1);v.delay.delayTime.value=period*.75;
         v.echo=gain(0);var band=filter("bandpass",1600,.77);
@@ -18942,7 +19008,7 @@ Promise.all([
       slide(v.air.frequency,lerp(Math.min(19000,10800+speed*3500+push*3800+(last?1700:0)),1350,slow),t,slow?.036:.09);
       slide(v.bottom.gain,v.low+push*2.15+skid*.65,t,.055);
       slide(v.presence.gain,skid*1.35+push*1.8+(last?.7:0),t,.08);
-      if(v.percussion)slide(v.percussion.gain,v.snap+(last?.30:0)+skid*.22+push*.17,t,.095);
+      if(v.percussion)slide(v.percussion.gain,v.id>=12?.045:v.snap+(last?.30:0)+skid*.22+push*.17,t,.095);
       if(v.echo)slide(v.echo.gain,skid*.24+push*.11,t,.09);
       slide(v.level.gain,(.37+.065*speed+(last?.042:0)+push*.032)*(.82+.18*duck)*(1-.69*slow),t,slow?.032:.075);
     }
@@ -18959,6 +19025,11 @@ Promise.all([
         }
         limit.curve=shape;output.connect(limit);limit.connect(bus);}
       var t=ctx.currentTime;
+      if(dialog){
+        if(mode!=="pause"||!dialog.isConnected)closeList();
+        else if(D.hidden||!audible||!musOn||!master)stopSample();
+        else sampleTick(t);
+      }
       if(mode!=="play"||!audible||!musOn||master===0){
         if(current)retire(.065,current.stage!=="finish"&&mode!=="end");
         if(mode==="end"||mode==="menu"||mode==="closed"){paused=null;selected=-1;}
@@ -18966,7 +19037,15 @@ Promise.all([
       }
       if(ctx.state!=="running")return;
       if(phase==="done"||phase==="end"){finish();return;}
-      var garage=phase==="pick",id=garage?5:raceSong(),stage=garage?"garage":cnt>.4?"grid":"race";
+      var garage=phase==="pick",id=garage?garageSong:raceSong(),stage=garage?"garage":cnt>.4?"grid":"race";
+      const list=route();
+      let following=false;
+      if(list&&stage==="race"&&current?.stage==="race"&&current.id===id&&run===musicRun){
+        const left=current.length-(t-current.start),next=(cursor+1)%list.length;
+        if(left<20&&request(list[next]).buffer&&left<.25){
+          cursor=next;id=list[next];following=true;
+        }
+      }
       if(run!==musicRun||id!==target){
         run=musicRun;target=id;ended=false;paused=null;
         if(current)retire(.28,false);
@@ -18975,7 +19054,7 @@ Promise.all([
       if(modeBefore!=="play"){modeBefore="play";lastUpdate=-1;}
       var item=request(id);
       if(garage){
-        if(raceSong()!==selected){selected=raceSong();changedAt=t;keepOnly(5,selected);}
+        if(raceSong()!==selected){selected=raceSong();changedAt=t;keepOnly(garageSong,selected);}
         if(t-changedAt>.38)request(selected);
       }
       if(!item.buffer)return;
@@ -18984,7 +19063,7 @@ Promise.all([
         var len=Math.min(item.buffer.duration,tracks[id][3]);
         var entry=tracks[id][5]||0,pos=stage==="grid"?(entry||len)-(cnt-.4):entry;
         if(paused&&paused.id===id&&paused.stage===stage)pos=paused.offset;
-        paused=null;play(item,stage,pos);
+        paused=null;play(item,stage,following?0:pos);
       }
       mix(stage,t);
     }
@@ -18994,15 +19073,10 @@ Promise.all([
       radio.appendChild(label);radio.appendChild(title);root.appendChild(radio);
       function refresh(){
         var song=raceSong();
-        label.textContent="Rennmusik · "+formats[style]+" ›";
+        label.textContent="Songauswahl · "+(formats[style]||"Einzeltitel")+" ›";
         title.textContent="♫ "+tracks[song][1];
       }
-      radio.onclick=function(){
-        style=(style+1)%formats.length;
-        try{localStorage.setItem("nd-radio",String(style));}catch(e){}
-        if(phase==="race")beginRace();
-        refresh();
-      };
+      radio.onclick=()=>openList(radio,refresh);
       refresh();
       var row=D.createElement("label"),caption=D.createElement("span"),level=D.createElement("input"),value=D.createElement("span");
       row.className="nd-mix";
@@ -19027,7 +19101,92 @@ Promise.all([
       };
       sound.appendChild(text);sound.appendChild(input);sound.appendChild(pct);root.appendChild(sound);
     }
-    return {tick:tick,panel:panel,beginRace:beginRace,advance:advance};
+    let dialog=null,sample=null,info,origin;
+    function stopSample(){
+      const p=sample;sample=null;
+      if(!p)return;
+      if(p.node){p.node.onended=null;p.node.stop();p.node.disconnect();p.level.disconnect();}
+      p.key.textContent="▶ 15 s";
+      keepOnly(paused?.id??-1,raceSong());
+      info.textContent="Titel wählen oder 15 Sekunden anhören";
+    }
+    function sampleTick(t){
+      const p=sample;
+      if(!p||p.node||performance.now()<p.at)return;
+      keepOnly(paused?.id??-1,p.id);
+      const item=request(p.id);
+      if(item.retry){stopSample();info.textContent="Titel konnte nicht geladen werden";return;}
+      if(!item.buffer||ctx.state!=="running")return;
+      const a=tracks[p.id],node=p.node=ctx.createBufferSource(),level=p.level=gain(0);
+      node.buffer=item.buffer;node.connect(level);level.connect(output);
+      level.gain.setValueAtTime(0,t);
+      level.gain.linearRampToValueAtTime(.42*(a[7]||1),t+.24);
+      level.gain.setValueAtTime(.42*(a[7]||1),t+14.35);
+      level.gain.linearRampToValueAtTime(0,t+15);
+      node.onended=()=>{if(sample===p)stopSample()};
+      node.start(t,Math.min(a[5]||a[4]||12,item.buffer.duration-15),15);
+      info.textContent="▶  "+a[1]+"   ·   Hörprobe";
+    }
+    function closeList(){
+      if(!dialog)return;
+      stopSample();dialog.close();dialog.remove();dialog=null;
+      origin.focus({preventScroll:true});
+    }
+    function listPad(edge){
+      if(!dialog)return false;
+      if(edge&514)closeList();
+      else if(edge)padNav(dialog,edge);
+      return true;
+    }
+    D.addEventListener("visibilitychange",()=>{if(D.hidden)stopSample()});
+    window.addEventListener("keydown",e=>{
+      if(!dialog)return;
+      e.stopImmediatePropagation();
+      if(e.key==="Escape"){e.preventDefault();closeList();return;}
+      const mask={ArrowUp:4096,ArrowDown:8192,ArrowLeft:16384,ArrowRight:32768}[e.code];
+      if(mask){e.preventDefault();listPad(mask)}
+    },true);
+    function openList(button,refresh){
+      origin=button;
+      dialog=D.createElement("dialog");dialog.id="ndSongs";
+      dialog.setAttribute("aria-label","Rennmusik");
+      dialog.innerHTML='<header><b>RENNMUSIK</b><button type="button">Zurück</button></header><output aria-live="polite">Titel wählen oder 15 Sekunden anhören</output><section></section>';
+      dialog.querySelector("button").onclick=closeList;
+      dialog.oncancel=e=>{e.preventDefault();closeList()};
+      info=dialog.querySelector("output");
+      const box=dialog.querySelector("section");
+      let focus;
+      function add(code,name,detail,id){
+        const row=D.createElement("div"),select=D.createElement("button"),listen=D.createElement("button");
+        row.append(select,listen);box.append(row);
+        select.textContent=name;
+        const sub=D.createElement("small");sub.textContent=detail;select.append(sub);
+        select.setAttribute("aria-pressed",code===style?"true":"false");
+        if(code===style)focus=select;
+        select.onclick=()=>{
+          stopSample();
+          if(style!==code){style=code;cursor=0;if(phase==="race")beginRace();}
+          try{localStorage.setItem("nd-radio",code>=8?tracks[id][0]:String(code))}catch(e){}
+          refresh();closeList();
+        };
+        listen.textContent="▶ 15 s";listen.setAttribute("aria-label",name+" anhören oder stoppen");
+        listen.onclick=()=>{
+          const same=sample?.key===listen;stopSample();if(same)return;
+          if(!musOn||!master||$("snd").textContent!=="🔊"){info.textContent="Bitte Spielton und Musik einschalten und Lautstärke prüfen";return;}
+          audio();sample={id,key:listen,at:performance.now()+120};
+          listen.textContent="■ Stopp";info.textContent="Lädt … "+tracks[id][1];
+        };
+      }
+      add(4,"Streckensongs",pick===7?"Nitro Shift → Final Lap → Rock 3":pick===8?"Drum & Bass Fun → Drum & Bass und Hip-Hop":tracks[starts[pick]??9][1],starts[pick]??9);
+      add(0,"Mix","Wechsel bei jedem Rennen",rotation[slot]);
+      for(const id of [17,18,19,14,12,13,15,16,9,10,11]){
+        const a=tracks[id],preset=station.indexOf(id);
+        add(preset<0?8+id:preset,a[1],(a[6]||"Synthwave")+(a[8]&&a[8]!==a[1]?"  /  "+a[8]:"")+"   ·   "+a[2]+" BPM",id);
+      }
+      D.body.append(dialog);dialog.showModal();focus.focus();focus.scrollIntoView({block:"nearest"});
+    }
+
+    return {tick,panel,beginRace,advance,caption,listPad};
   })();
   var musicRun=0;
   /* Mehrschichtige, realistischere Effekt-Klänge (Blech, Stoßstange, Holz/Plastik, Wind) */
@@ -19061,11 +19220,8 @@ Promise.all([
   function fx(n) { if (I) I.fx(n); }
 
   /* In der Lerngalaxie erklärt shell.js die Steuerung auf einer eigenen Seite, deshalb hier nur ohne Lerngalaxie */
-  var HOW_HTML = (TR.open>10?'Elf Strecken und zehn Autos, von Münster über die Nachtstadt bis zur Sternenflut.':TR.open>9?'Zehn Strecken und zehn Autos, zwischen Nachtstadt, Münster, Burg Mondfall und Nullstadt.':TR.open>8?'Neun Strecken und zehn Autos, zwischen Nachtstadt, Palmenstrand, Münster und Burg Mondfall.':TR.open>6?'Sieben Strecken und zehn Autos, zwischen Nachtstadt, Palmenstrand und Skyline-Bucht.':'Sechs Strecken und zehn Autos, zwischen Nachtstadt und Palmenstrand.')+' G öffnet das Tuning.'+(rdOpen?' Unter „Rennoptionen“ stellst du Takedowns, Runden, Richtung, Gegner und Verkehr ein.':'')+' Je voller der Balken, desto besser der Wert. Jede halbe Runde bringt Rennpunkte, mit denen du dein Auto umbaust.' + (SHOP ? ' Neue Autos holst du dir in der Lumina Station.' : '<div class="nd-ctl">' +
-    '<div class="nd-col"><b>Tastatur (PC / Laptop)</b><div><span class="nd-k">↑</span><span class="nd-k">W</span> Gas &nbsp; <span class="nd-k">←</span><span class="nd-k">→</span> Lenken &nbsp; <span class="nd-k">↓</span><span class="nd-k">S</span> Bremse</div><div><span class="nd-k">Leertaste</span> Drift &nbsp; <span class="nd-k">X</span> / <span class="nd-k">⇧</span> Boost</div><div><span class="nd-k">Esc</span> Pause &amp; Einstellungen</div></div>' +
-    '<div class="nd-col"><b>Tablet &amp; Handy (Touch)</b><div>Gas gibt das Auto <b>automatisch</b></div><div>Mit dem Joystick lenken &nbsp; <span class="nd-k">DRIFT</span> halten</div><div><span class="nd-k">BOOST</span> halten' + '</div></div>' +
-    '</div><div class="nd-tip">Gamepad · RT/R2 Gas · LT/L2 Bremse · X/□ Drift · A/× Boost · Y/△ Kamera · Start / Options Pause · dort L1/LB Vibration</div><div class="nd-tip">Am Kurvenausgang <b>Drift lösen</b>, weiterlenken und sofort <b>Boost</b> halten.</div>') +
-    '<span class="nd-src">Klänge: elevenlabs.io · Boost-Start: <a href="https://freesound.org/people/newlocknew/sounds/716972/" target="_blank" rel="noopener">newlocknew, Freesound</a>, <a href="https://creativecommons.org/licenses/by-nc/4.0/deed.de" target="_blank" rel="noopener">CC BY-NC 4.0</a>, bearbeitet</span>';
+  var HOW_HTML = 'Driften · Boost · Takedowns (optional)<br>' +
+        '<span class="nd-src">Klänge: elevenlabs.io · Boost-Start: <a href="https://freesound.org/people/newlocknew/sounds/716972/" target="_blank" rel="noopener">newlocknew, Freesound</a>, <a href="https://creativecommons.org/licenses/by-nc/4.0/deed.de" target="_blank" rel="noopener">CC BY-NC 4.0</a>, bearbeitet</span>';
 
   /* ================= Online-Rennen =================
      online  = Anschluss an Fahrphysik, Startfeld und Verkehr. Ohne laufendes Online-Rennen tut es nichts.
@@ -19369,7 +19525,7 @@ Promise.all([
     const btn=(k,v,hot=false,disabled=false)=>'<button type="button" id="np-'+k+'" class="'+(hot?'hot':'')+'" '+(disabled?'disabled':'')+'>'+esc(v)+'</button>';
     const choose=(k,text,items,value)=>'<label>'+text+'<select id="np-'+k+'">'+items.map(([v,n])=>'<option value="'+esc(v)+'" '+(v==value?'selected':'')+'>'+esc(n)+'</option>').join('')+'</select></label>';
     const options=(k,text,names,v)=>choose(k,text,names.map((n,i)=>[i,n]),v);
-    const vehicles=()=>choose('car','Fahrzeug',GAR.filter(isUnlocked).map(g=>[g.key,g.name]),car);
+    const vehicles=()=>choose('car','Fahrzeug',GAR.filter(g=>g.key!=="ecto1"&&isUnlocked(g)).map(g=>[g.key,g.name]),car);
     const desc=o=>courses[o.course]+' · '+o.laps+(o.laps===1?' Runde':' Runden')+' · '+(o.reverse?'Rückwärts':'Vorwärts')+' · '+(o.mode?'Takedowns':'Normal');
     function send(data){if(sock?.readyState===1&&(data.t!=='frame'||sock.bufferedAmount<48000))sock.send(JSON.stringify(data))}
     function note(msg){if(get('status'))get('status').textContent=msg}
@@ -19382,7 +19538,7 @@ Promise.all([
     function ping(){send({t:'ping',sent:performance.now()})}
     function open(){
       if(!page.hidden||sock)return;
-      drop();who='';stage='connecting';car=isUnlocked(GAR[carIdx])?GAR[carIdx].key:GAR.find(isUnlocked).key;
+      drop();who='';stage='connecting';car=GAR[carIdx].key!=='ecto1'&&isUnlocked(GAR[carIdx])?GAR[carIdx].key:GAR.find(isUnlocked).key;
       shell('Verbindung aufbauen …','');
       if(protocol!==NET_PROTOCOL){stage='error';note('Die Spieldateien passen nicht zusammen. Bitte lade die Seite neu.');return}
       if(!netAddress){stage='error';note('Online ist noch nicht eingerichtet. Die Adresse des Spielservers fehlt.');return}
@@ -19642,7 +19798,7 @@ Promise.all([
     reset: function () { drop(); if (I) reset(); }, step: step, after: function (h) { if (phase === "out" || phase === "end") { drive(h); stepTraffic(h); if(crash)crash.step(h,phase==="race"||phase==="done"||phase==="out"||phase==="end"); riv.forEach(function (c) { ai(c, h); }); collide(h); stepDebris(h); camera(h); } }, draw: function(c,w,h,mode){
       draw(c,w,h,mode);
       if(I.mode!=="pause"&&(I.mode!=="end"||!$("ov").hidden))menuUI.finish();
-    }, down: function () { audio(); }, up: function () {}, pauseInput: function(){stopPulse();drop();}, pauseSettings: pauseSettings, viewport:size, insets:insets });
+    }, down: function () { audio(); }, up: function () {}, pauseInput: function(){window.ND_ECTO_SIREN?.stop();stopPulse();drop();}, pauseSettings: pauseSettings, viewport:size, insets:insets });
   bind();menuUI.bind();
   // Den Audiokontext auch beim Start per Klick mit anschließendem Gamepad freigeben.
   addEventListener("click",function(e){ if(e.target && e.target.id==="go" && I.mode==="play")audio(); });
