@@ -205,7 +205,7 @@ body.nd-front #ps{visibility:hidden}
   <div id="nd-loader" role="status" aria-live="polite" aria-atomic="true"><i class="nd-ring" aria-hidden="true"></i><span id="nd-label"></span></div>
   <div id="nd-boot" role="status"><strong>NEON <em>DRIFT</em></strong><span><i class="nd-ring" aria-hidden="true"></i>Spiel wird geladen …</span></div>
 </div>
-<script src="/academy/arcade/core.js?v=37"></script>
+<script src="/academy/arcade/core.js?v=38"></script>
 <script>
 /* Tuning liegt je Person auf diesem Gerät. Auf Schul-iPads und ohne Anmeldung wird nichts dauerhaft gespeichert. */
 if (!ARC.frei) ARC.tuningProfile = function () { try { if (ARC.lk) { var i = localStorage.getItem("aca-lk-id"); if (!i) { ARC.hsName(); i = localStorage.getItem("aca-lk-id"); } return i || "lk"; } var m = JSON.parse(localStorage.getItem("aca-me") || "null"); return m && m.id && !m.s ? String(m.id) : ""; } catch (e) { return ""; } };
@@ -7121,11 +7121,9 @@ window.ND_TRACK = (function () {
   TR.push(window.ND_COAST.TRACK);
   // Strecken 7 bis 11 (Skyline-Bucht bis Sternenflut) stehen immer in der Liste, damit in Online-Rennen
   // überall dieselbe Nummer dieselbe Strecke meint. Jede braucht die vorherige vor sich.
-  // TR.open = so viele Strecken sind im Menü wählbar. Vorerst nur für die Lehrkraft alle;
-  // für die Klassen in der Academy genügt es, die Bedingung bei TR.open zu entfernen.
-  TR.open=TR.length;
+  // TR.open = so viele Strecken sind im Menü wählbar. Seit 31.12.2026 auch für die Klassen in der Academy alle.
   [window.ND_SKYLINE,window.ND_MUENSTER,window.ND_BURG,window.ND_NULLSTADT,window.ND_STERNENFLUT].every(function(m){if(m)TR.push(m.TRACK);return !!m;});
-  if(window.ARC&&(ARC.lk||ARC.alleStrecken))TR.open=TR.length;
+  TR.open=TR.length;
   // Reihenfolge im Menü und für „Nächste Strecke“: zuerst Münster, Bergstraße, Nachtstadt, danach alle übrigen.
   // Die Nummern der Strecken selbst bleiben gleich, daran hängen Bestzeiten, Bilder, Musik und Online-Rennen.
   TR.folge=[7,4,0].filter(function(n){return n<TR.open;});
@@ -14010,8 +14008,8 @@ Promise.all([
   R.toneMapping = T.NoToneMapping; R.outputColorSpace = T.LinearSRGBColorSpace; R.shadowMap.enabled = false; R.autoClear = false;
   var boostHold=0,boostRush=0,punch=0, punchLock=0, PO = ND_POST(R), glow = 0, pulse = 0, burn = 0, dark = 0; ND_TRACK.wet = PO.wet; PO.level(2);
   var cam = new T.PerspectiveCamera(62, 1, .4, 1700), S = null, K = null, sunL, me, riv = [], bodies = {}, V3 = T.Vector3;
-  /* Bildqualität: Wahl nur am PC und nur für die Lehrkraft, gemerkt pro Gerät. iPads, Handys und die Academy bleiben bei „Auto“. */
-  var QUAL=["Auto","Scharf","TV / 4K","TV / 4K Adaptiv"],qualOk=!!(window.ARC&&ARC.lk)&&!window.ndIsIPad&&!(navigator.maxTouchPoints>0&&matchMedia("(pointer:coarse)").matches),qualTip=null,qualTold=false;
+  /* Bildqualität: Wahl nur am PC, gemerkt pro Gerät, seit 31.12.2026 auch in der Academy. iPads und Handys bleiben bei „Auto“. */
+  var QUAL=["Auto","Scharf","TV / 4K","TV / 4K Adaptiv"],qualOk=!!(window.ARC&&!ARC.frei)&&!window.ndIsIPad&&!(navigator.maxTouchPoints>0&&matchMedia("(pointer:coarse)").matches),qualTip=null,qualTold=false;
   if(qualOk)try{PO.quality(+localStorage.getItem("nd-quality")||0);}catch(e){}
   function nextQuality(){
     var n=(PO.quality()+1)%QUAL.length;PO.quality(n);qualTold=false;if(qualTip)qualTip.hidden=true;size();
@@ -15340,9 +15338,8 @@ Promise.all([
   const rdDefaults={mode:0,laps:0,reverse:0,camera:0,rivals:6,skill:1,traffic:2,hang:0};
   const rdPrefs=Object.assign({},rdDefaults);
   const rdKey="nd-race-settings-v1";
-  // Rennoptionen (und Violet Run, siehe scoreMusic) vorerst nur für die Lehrkraft, wie die Skyline-Bucht.
-  // Für die Klassen in der Academy genügt es, hier true zu setzen und dort die Bedingung zu entfernen.
-  const rdOpen=!!(window.ARC&&(ARC.lk||ARC.alleStrecken));
+  // Rennoptionen mit Takedowns: seit 31.12.2026 für alle offen, auch für die Klassen in der Academy.
+  const rdOpen=true;
   // Auf Schul-iPads wandert das Gerät durch viele Hände, dort gilt die Auswahl nur bis zum Neuladen.
   const rdShared=typeof ARC.tuningProfile==="function"&&!ARC.tuningProfile();
   if(rdOpen&&!rdShared)try{
@@ -18780,12 +18777,10 @@ Promise.all([
     try{var saved=localStorage.getItem("nd-soundtrack");if(saved!==null&&isFinite(+saved))master=clamp(+saved,0,1);}catch(e){}
 
     var formats=["Mix","Drum & Bass","Alternative Rock","Hip-Hop","Streckensongs"];
-    // Zum Probehören vorerst nur für die Lehrkraft. Für die Klassen die Bedingung entfernen.
-    if(window.ARC&&(ARC.lk||ARC.alleStrecken))formats.push("Synthwave 1","Synthwave 2");
+    formats.push("Synthwave 1","Synthwave 2");
     // Neon Drift · eigener Rennsong, vorhandene IDs bleiben erhalten.
     var violetTrack=tracks.push(["Violet-Run","Violet Run",120,96,8])-1;
-    // Wie die beiden Stücke davor vorerst nur für die Lehrkraft. Für die Klassen immer anhängen.
-    var violetStation=formats.length>5?formats.push("Synthwave 3")-1:-1;
+    var violetStation=formats.push("Synthwave 3")-1;
     var style=0,rotation=[6,7,6,7,8],slot=0,played=false;
     try{
       var pref=Number(localStorage.getItem("nd-radio"));
@@ -19053,7 +19048,7 @@ Promise.all([
   function fx(n) { if (I) I.fx(n); }
 
   /* In der Lerngalaxie erklärt shell.js die Steuerung auf einer eigenen Seite, deshalb hier nur ohne Lerngalaxie */
-  var HOW_HTML = (TR.open>10?'Elf Strecken und zehn Autos, von der Nachtstadt über Münster bis zur Sternenflut.':TR.open>9?'Zehn Strecken und zehn Autos, zwischen Nachtstadt, Münster, Burg Mondfall und Nullstadt.':TR.open>8?'Neun Strecken und zehn Autos, zwischen Nachtstadt, Palmenstrand, Münster und Burg Mondfall.':TR.open>6?'Sieben Strecken und zehn Autos, zwischen Nachtstadt, Palmenstrand und Skyline-Bucht.':'Sechs Strecken und zehn Autos, zwischen Nachtstadt und Palmenstrand.')+' G öffnet das Tuning.'+(rdOpen?' Unter „Rennoptionen“ stellst du Takedowns, Runden, Richtung, Gegner und Verkehr ein.':'')+' Je voller der Balken, desto besser der Wert. Jede halbe Runde bringt Rennpunkte, mit denen du dein Auto umbaust.' + (SHOP ? ' Neue Autos holst du dir in der Lumina Station.' : '<div class="nd-ctl">' +
+  var HOW_HTML = (TR.open>10?'Elf Strecken und zehn Autos, von Münster über die Nachtstadt bis zur Sternenflut.':TR.open>9?'Zehn Strecken und zehn Autos, zwischen Nachtstadt, Münster, Burg Mondfall und Nullstadt.':TR.open>8?'Neun Strecken und zehn Autos, zwischen Nachtstadt, Palmenstrand, Münster und Burg Mondfall.':TR.open>6?'Sieben Strecken und zehn Autos, zwischen Nachtstadt, Palmenstrand und Skyline-Bucht.':'Sechs Strecken und zehn Autos, zwischen Nachtstadt und Palmenstrand.')+' G öffnet das Tuning.'+(rdOpen?' Unter „Rennoptionen“ stellst du Takedowns, Runden, Richtung, Gegner und Verkehr ein.':'')+' Je voller der Balken, desto besser der Wert. Jede halbe Runde bringt Rennpunkte, mit denen du dein Auto umbaust.' + (SHOP ? ' Neue Autos holst du dir in der Lumina Station.' : '<div class="nd-ctl">' +
     '<div class="nd-col"><b>Tastatur (PC / Laptop)</b><div><span class="nd-k">↑</span><span class="nd-k">W</span> Gas &nbsp; <span class="nd-k">←</span><span class="nd-k">→</span> Lenken &nbsp; <span class="nd-k">↓</span><span class="nd-k">S</span> Bremse</div><div><span class="nd-k">Leertaste</span> Drift &nbsp; <span class="nd-k">X</span> / <span class="nd-k">⇧</span> Boost</div><div><span class="nd-k">Esc</span> Pause &amp; Einstellungen</div></div>' +
     '<div class="nd-col"><b>Tablet &amp; Handy (Touch)</b><div>Gas gibt das Auto <b>automatisch</b></div><div>Mit dem Joystick lenken &nbsp; <span class="nd-k">DRIFT</span> halten</div><div><span class="nd-k">BOOST</span> halten' + '</div></div>' +
     '</div><div class="nd-tip">Gamepad · RT/R2 Gas · LT/L2 Bremse · X/□ Drift · A/× Boost · Y/△ Kamera · Start / Options Pause · dort L1/LB Vibration</div><div class="nd-tip">Am Kurvenausgang <b>Drift lösen</b>, weiterlenken und sofort <b>Boost</b> halten.</div>') +
@@ -19343,7 +19338,7 @@ Promise.all([
   const netAddress=window.ND_ONLINE_URL||window.ND_NET&&ND_NET.url||(["localhost","127.0.0.1"].includes(location.hostname)?"ws://127.0.0.1:8787/online":"");
   // Wer „Online“ sieht, steht in online-daten.js (offen). Klassen laden sich gegenseitig in private Räume ein und wählen
   // dabei nur, was sie auch allein fahren können. Lumina gibt es für Rennen nicht. /neon-drift/ (ARC.frei) hat eine eigene Lobby.
-  const netOpen=!!(netAddress&&window.ND_NET&&window.ND_NETZ&&(rdOpen||ARC.frei||ND_NET.offen||/[?&]ndjoin=/.test(location.search)));
+  const netOpen=!!(netAddress&&window.ND_NET&&window.ND_NETZ&&(ARC.lk||ARC.frei||ND_NET.offen||/[?&]ndjoin=/.test(location.search)));
   const netMenu=(()=>{
     const {build='',protocol=0,courses=[]}=window.ND_NET||{},kit=window.ND_NETZ;
     // Ohne die Zusatzdateien bleibt das Menü ohne Online-Zeile und das Spiel unverändert.
