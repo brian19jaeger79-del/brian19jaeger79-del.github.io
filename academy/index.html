@@ -464,7 +464,7 @@ if (KLASSE && !TEACH && window.ACATrack) {
   let dev = ACATrack.device();
   const paintDev = () => $("regDev").querySelectorAll("[data-dev]").forEach((b) => b.setAttribute("aria-checked", b.dataset.dev === dev));
   $("regDev").onclick = (e) => { const b = e.target.closest("[data-dev]"); if (!b) return; dev = b.dataset.dev; paintDev(); err.hidden = true; LW.sfx.tap(); inp.focus(); };
-  const paintMe = () => { const m = ACATrack.me(); chip.hidden = !(m && m.k === KCODE); if (m) { chip.innerHTML = `<i class="ic">${svg(m.s ? "school" : "user")}</i><span class="nm">${esc(m.n)}</span><span><small>· Name wechseln</small></span>`; chip.setAttribute("aria-label", m.n + " – Name wechseln"); } ACA_SHOP.paint(); };
+  const paintMe = () => { const m = ACATrack.me(); chip.hidden = !(m && m.k === KCODE); if (m) { chip.innerHTML = `<i class="ic">${svg(m.s ? "school" : "user")}</i><span class="nm">${esc(m.n)}</span><span><small>· Name wechseln</small></span>`; chip.setAttribute("aria-label", m.n + " – Name wechseln"); } ACA_SHOP.sync(); };
   /* mode: "new" erste Anmeldung · "change" Name wechseln · "stay" Schul-iPad nach Pause: „Bist du noch …?“ */
   const open = (mode) => {
     const m = ACATrack.me();
