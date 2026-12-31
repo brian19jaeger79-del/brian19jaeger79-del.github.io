@@ -5052,8 +5052,9 @@ window.ND_POST = function (R) {
 <script src="/academy/arcade/neon-drift/muenster.js?v=9"></script>
 <script src="/academy/arcade/neon-drift/burg.js?v=2"></script>
 <script src="/academy/arcade/neon-drift/nullstadt.js?v=1"></script>
+<script src="/academy/arcade/neon-drift/sternenflut.js?v=1"></script>
 <script src="/academy/arcade/neon-drift/wucht.js?v=4"></script>
-<script src="/academy/arcade/neon-drift/online-daten.js?v=5"></script>
+<script src="/academy/arcade/neon-drift/online-daten.js?v=6"></script>
 <script src="/academy/arcade/neon-drift/online.js?v=1"></script>
 <script>
 /* Neon Drift – Autos: Karosserien mit echten Proportionen (Sportcoupé, Sportlimousine, Kompakter …), aber ohne fremde Marken und Logos.
@@ -6794,12 +6795,12 @@ window.ND_TRACK = (function () {
   });
   // Strecke 6 steht mit Verlauf und Kulisse in kueste.js.
   TR.push(window.ND_COAST.TRACK);
-  // Strecken 7 bis 10 (skyline.js, muenster.js, burg.js, nullstadt.js) stehen immer in der Liste, damit in Online-Rennen
+  // Strecken 7 bis 11 (Skyline-Bucht bis Sternenflut) stehen immer in der Liste, damit in Online-Rennen
   // überall dieselbe Nummer dieselbe Strecke meint. Jede braucht die vorherige vor sich.
   // TR.open = so viele Strecken sind im Menü wählbar. Vorerst nur für die Lehrkraft alle;
   // für die Klassen in der Academy genügt es, die Bedingung bei TR.open zu entfernen.
   TR.open=TR.length;
-  [window.ND_SKYLINE,window.ND_MUENSTER,window.ND_BURG,window.ND_NULLSTADT].every(function(m){if(m)TR.push(m.TRACK);return !!m;});
+  [window.ND_SKYLINE,window.ND_MUENSTER,window.ND_BURG,window.ND_NULLSTADT,window.ND_STERNENFLUT].every(function(m){if(m)TR.push(m.TRACK);return !!m;});
   if(window.ARC&&(ARC.lk||ARC.alleStrecken))TR.open=TR.length;
   /* ---------- Hilfen ---------- */
   function rng(s) { return function () { s |= 0; s = s + 0x6D2B79F5 | 0; var t = Math.imul(s ^ s >>> 15, 1 | s); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
@@ -6931,6 +6932,7 @@ window.ND_TRACK = (function () {
   /* ---------- Verlauf ---------- */
   function path(d,rdBack) {
     if(d.coast)return window.ND_COAST.path(d);
+    if(d.sternenflut)return window.ND_STERNENFLUT.path(d);
     if(d.nullstadt)return window.ND_NULLSTADT.path(d);
     if(d.muenster)return window.ND_MUENSTER.path(d);
     if(d.burg)return window.ND_BURG.path(d);
@@ -7380,6 +7382,7 @@ window.ND_TRACK = (function () {
   }
   function skyDome(R, w) {
     if(w.coast)return window.ND_COAST.sky(R,w);
+    if(w.sternenflut)return window.ND_STERNENFLUT.sky(R,w);
     if(w.nullstadt)return window.ND_NULLSTADT.sky(R,w);
     if(w.muenster)return window.ND_MUENSTER.sky(R,w);
     if(w.burg)return window.ND_BURG.sky(R,w);
@@ -7456,6 +7459,7 @@ window.ND_TRACK = (function () {
   });
 
   WORLD.push(window.ND_COAST.WORLD);WORLD.push(window.ND_SKYLINE.WORLD);if(window.ND_MUENSTER)WORLD.push(window.ND_MUENSTER.WORLD);if(window.ND_MUENSTER&&window.ND_BURG)WORLD.push(window.ND_BURG.WORLD);if(window.ND_MUENSTER&&window.ND_BURG&&window.ND_NULLSTADT)WORLD.push(window.ND_NULLSTADT.WORLD);
+  if(WORLD.length===10&&window.ND_STERNENFLUT)WORLD.push(window.ND_STERNENFLUT.WORLD);
   /* ---------- Texturen (dunkler, kontrastreicher Asphalt mit feiner Fahrspur-/Abrieb-Textur & hellen Randlinien) ---------- */
   function softBand(x, x0, w, y0, h, colS, op) {
     var g = x.createLinearGradient(x0 - 2.5, 0, x0 + w + 2.5, 0);
@@ -7593,7 +7597,7 @@ window.ND_TRACK = (function () {
         x.fillStyle="#5b6568a0";for(var i=-9;i<11;i+=3)x.fillRect(-10,i,20,1.2);x.restore();
       }
     }),1,.25,R);}
-  function railTex(R, kind) { if(kind==="coast")return tex(cv(256,128,window.ND_COAST.rail),1,1,R);if(kind==="skyline")return tex(cv(256,128,window.ND_SKYLINE.rail),1,1,R);if(kind==="muenster")return tex(cv(256,128,window.ND_MUENSTER.rail),1,1,R);if(kind==="nullstadt")return tex(cv(256,128,window.ND_NULLSTADT.rail),1,1,R);if(kind==="burg")return tex(cv(256,128,window.ND_BURG.rail),1,1,R); return tex(cv(256, 128, function (x, W, H) { if (kind === "steel") { var g = x.createLinearGradient(0, 0, 0, H); g.addColorStop(0, "#8a94a2"); g.addColorStop(.16, "#eef2f8"); g.addColorStop(.38, "#949eaa"); g.addColorStop(.52, "#626a76"); g.addColorStop(.68, "#dce2ea"); g.addColorStop(.86, "#8892a0"); g.addColorStop(1, "#525864"); x.fillStyle = g; x.fillRect(0, 0, W, H); x.fillStyle = "rgba(0,0,0,.22)"; x.fillRect(0, 0, 3, H); x.fillRect(128, 0, 3, H); }
+  function railTex(R, kind) { if(kind==="coast")return tex(cv(256,128,window.ND_COAST.rail),1,1,R);if(kind==="skyline")return tex(cv(256,128,window.ND_SKYLINE.rail),1,1,R);if(kind==="muenster")return tex(cv(256,128,window.ND_MUENSTER.rail),1,1,R);if(kind==="sternenflut")return tex(cv(256,128,window.ND_STERNENFLUT.rail),1,1,R);if(kind==="nullstadt")return tex(cv(256,128,window.ND_NULLSTADT.rail),1,1,R);if(kind==="burg")return tex(cv(256,128,window.ND_BURG.rail),1,1,R); return tex(cv(256, 128, function (x, W, H) { if (kind === "steel") { var g = x.createLinearGradient(0, 0, 0, H); g.addColorStop(0, "#8a94a2"); g.addColorStop(.16, "#eef2f8"); g.addColorStop(.38, "#949eaa"); g.addColorStop(.52, "#626a76"); g.addColorStop(.68, "#dce2ea"); g.addColorStop(.86, "#8892a0"); g.addColorStop(1, "#525864"); x.fillStyle = g; x.fillRect(0, 0, W, H); x.fillStyle = "rgba(0,0,0,.22)"; x.fillRect(0, 0, 3, H); x.fillRect(128, 0, 3, H); }
       else { x.fillStyle = "#5c5e62"; x.fillRect(0, 0, W, H); noise(x, W, H, 1000, ["#000", "#fff", "#4a4038"], .09, 5); x.fillStyle = "#0009"; x.fillRect(0, 100, W, 28); x.fillStyle = "#1a1a1c"; x.fillRect(0, 0, 3, H); x.fillRect(128, 0, 3, H); x.fillStyle = "#ffa628"; x.fillRect(22, 30, 14, 12); x.fillRect(150, 30, 14, 12); x.globalAlpha = .55; x.fillStyle = "#c8202c"; x.font = "italic 900 44px Arial Black, sans-serif"; x.fillText("//", 60, 82); x.fillStyle = "#e8e8e8"; x.fillText("//", 190, 82); x.globalAlpha = 1; } }), 1, 1, R); }
   function groundTex(R, c, sp) { return tex(cv(256, 256, function (x, W, H) { x.fillStyle = "#d8d8d8"; x.fillRect(0, 0, W, H); noise(x, W, H, 3200, ["#fff", "#8a8a8a", "#b8b8b8", "#707070"], sp || .24, 5); }), 1, 1, R); }
   /* Gefaster 8-eckiger Stahl-/Beton-Träger (keine harten 90°-Kanten an Brückenstreben & Pfeilern!) */
@@ -7784,7 +7788,7 @@ window.ND_TRACK = (function () {
   function make(nr, R, rdBack, rdTraffic) {
     var rdSign=rdBack?-1:1;
     if(rdTraffic==null)rdTraffic=1;
-    var NX = TR[nr].nullstadt?window.ND_NULLSTADT:nr===5?window.ND_COAST:nr===6?window.ND_SKYLINE:nr===7?window.ND_MUENSTER:nr===8?window.ND_BURG:null; // Strecken mit eigener Datei
+    var NX = TR[nr].sternenflut?window.ND_STERNENFLUT:TR[nr].nullstadt?window.ND_NULLSTADT:nr===5?window.ND_COAST:nr===6?window.ND_SKYLINE:nr===7?window.ND_MUENSTER:nr===8?window.ND_BURG:null; // Strecken mit eigener Datei
     var TU = NX&&NX.tune; // eigene Kennwerte statt der Tabellen je Streckennummer
     var d = TR[nr], w = WORLD[nr], g = new T.Group(), ran = rng(400 + nr * 77), k = path(d,rdBack), N = k.N, ticks = [], i, j, s, o, soft = ND_AUTOS.soft(), VC = new T.MeshStandardMaterial({ vertexColors: true, roughness: .8 });
     d=k.layout;
@@ -13385,7 +13389,7 @@ window.ND_TRACK = (function () {
           }
         }else if(NX){
           if(a.slim>.35)continue;
-          if(nr===7){ // weiße Leitlinien statt gelber Doppellinie
+          if(nr===7||w.sternenflut){ // weiße Leitlinien statt gelber Doppellinie
             if(i%5<2)stroke(i,0,0,.17,ivory,shade);
             if(i%5<2&&a.hwy>.7)for(s=-1;s<=1;s+=2)if(!(s>0&&sideGate))stroke(i,s*6.1,s*6.1,.15,ivory,shade);
             continue;
@@ -14712,6 +14716,7 @@ Promise.all([
     // Zuerst das gewählte Bild, dann die Nachbarn, damit das Weiterblättern sofort klappt.
     function want(){
       var n=pick;
+      if(TR[n].sternenflut)window.ND_STERNENFLUT.warm();
       get(n,function(){[1,-1,2,-2].forEach(function(d){get((n+d+TR.open)%TR.open);});});
     }
     function active(){return phase==="pick"&&!studio&&!!I&&I.mode!=="menu"&&I.mode!=="closed";}
@@ -18658,7 +18663,7 @@ Promise.all([
   function fx(n) { if (I) I.fx(n); }
 
   /* In der Lerngalaxie erklärt shell.js die Steuerung auf einer eigenen Seite, deshalb hier nur ohne Lerngalaxie */
-  var HOW_HTML = (TR.open>9?'Zehn Strecken und zehn Autos, zwischen Nachtstadt, Münster, Burg Mondfall und Nullstadt.':TR.open>8?'Neun Strecken und zehn Autos, zwischen Nachtstadt, Palmenstrand, Münster und Burg Mondfall.':TR.open>6?'Sieben Strecken und zehn Autos, zwischen Nachtstadt, Palmenstrand und Skyline-Bucht.':'Sechs Strecken und zehn Autos, zwischen Nachtstadt und Palmenstrand.')+' G öffnet das Tuning.'+(rdOpen?' Unter „Rennoptionen“ stellst du Takedowns, Runden, Richtung, Gegner und Verkehr ein.':'')+' Je voller der Balken, desto besser der Wert. Jede halbe Runde bringt Rennpunkte, mit denen du dein Auto umbaust.' + (SHOP ? ' Neue Autos holst du dir in der Lumina Station.' : '<div class="nd-ctl">' +
+  var HOW_HTML = (TR.open>10?'Elf Strecken und zehn Autos, von der Nachtstadt über Münster bis zur Sternenflut.':TR.open>9?'Zehn Strecken und zehn Autos, zwischen Nachtstadt, Münster, Burg Mondfall und Nullstadt.':TR.open>8?'Neun Strecken und zehn Autos, zwischen Nachtstadt, Palmenstrand, Münster und Burg Mondfall.':TR.open>6?'Sieben Strecken und zehn Autos, zwischen Nachtstadt, Palmenstrand und Skyline-Bucht.':'Sechs Strecken und zehn Autos, zwischen Nachtstadt und Palmenstrand.')+' G öffnet das Tuning.'+(rdOpen?' Unter „Rennoptionen“ stellst du Takedowns, Runden, Richtung, Gegner und Verkehr ein.':'')+' Je voller der Balken, desto besser der Wert. Jede halbe Runde bringt Rennpunkte, mit denen du dein Auto umbaust.' + (SHOP ? ' Neue Autos holst du dir in der Lumina Station.' : '<div class="nd-ctl">' +
     '<div class="nd-col"><b>Tastatur (PC / Laptop)</b><div><span class="nd-k">↑</span><span class="nd-k">W</span> Gas &nbsp; <span class="nd-k">←</span><span class="nd-k">→</span> Lenken &nbsp; <span class="nd-k">↓</span><span class="nd-k">S</span> Bremse</div><div><span class="nd-k">Leertaste</span> Drift &nbsp; <span class="nd-k">X</span> / <span class="nd-k">⇧</span> Boost</div><div><span class="nd-k">Esc</span> Pause &amp; Einstellungen</div></div>' +
     '<div class="nd-col"><b>Tablet &amp; Handy (Touch)</b><div>Gas gibt das Auto <b>automatisch</b></div><div>Mit dem Joystick lenken &nbsp; <span class="nd-k">DRIFT</span> halten</div><div><span class="nd-k">BOOST</span> halten' + '</div></div>' +
     '</div><div class="nd-tip">Gamepad · RT/R2 Gas · LT/L2 Bremse · X/□ Drift · A/× Boost · Y/△ Kamera · Start / Options Pause · dort L1/LB Vibration</div><div class="nd-tip">Am Kurvenausgang <b>Drift lösen</b>, weiterlenken und sofort <b>Boost</b> halten.</div>') +
