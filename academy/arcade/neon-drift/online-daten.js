@@ -6,7 +6,7 @@
    build  muss zu online-strecken.json passen; beides schreibt katalog.cjs nach neuen Strecken oder Autos. */
 window.ND_NET={
   url:"wss://neon-drift-online.mrjaeger.workers.dev/online",
-  offen:false,
+  offen:true,
   protocol:2,
   build:"cf5067bc4f038e0b",
   courses:["Nachtstadt","Hafen","Autobahn","Industriegebiet","Bergstraße","Küstenstraße","Skyline-Bucht","Lichter von Münster","Burg Mondfall","Nullstadt","Sternenflut"]
