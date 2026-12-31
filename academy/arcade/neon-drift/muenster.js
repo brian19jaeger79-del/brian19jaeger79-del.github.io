@@ -57,7 +57,10 @@ window.ND_MUENSTER = (function () {
     [25.75, 9.4], [26.2, 8], [26.6, 9.3], [27, 9], [27.4, 8.6]
   ];
   /* Sprungkuppen: Beginn, Höhe, Länge in Metern (Absprung nach 38 %) */
-  var CRESTS = [{ v: .2, h: 4.4, len: 108 }, { v: 1.335, h: 6.2, len: 136 }, { v: 7.03, h: 7.4, len: 128 }, { v: 21.272, h: 7, len: 108 }, { v: 23.3, h: 3.2, len: 86 }, { v: 23.62, h: 2.6, len: 66 }, { v: 24.12, h: 2.8, len: 72 }, { v: 25.4, h: 2.4, len: 62 }, { v: 27.13, h: 2.2, len: 70 }];
+  var CRESTS = [{ v: .2, h: 4.4, len: 108 }, { v: 1.335, h: 6.2, len: 136 }, { v: 7.03, h: 7.4, len: 128 }, { v: 21.272, h: 7, len: 108 }, { v: 25.4, h: 2.4, len: 62 }, { v: 27.13, h: 2.2, len: 70 }];
+  /* Zwei sanfte Bodenwellen zwischen Hofsprung und Feldweg: Beginn, Höhe, Länge einer Welle in Metern, Anzahl.
+     Sie enden gut 100 m vor dem Feldweg, damit das Auto dort am Boden ist und abbiegen kann. */
+  var WELLEN = { v: 23.61, h: .8, len: 58, n: 2 };
   /* Bauart: Überführung, Kanalbrücke, Seebrücke, Klappbrücke · Tunnel · Tiefstraße zwischen Stützwänden · Pflaster */
   var FLYOVER = [.17, .47], CANALB = [1.36, 1.78], SEEB = [7.05, 7.6], HAFENB = [21.29, 21.505], TUNNEL = [3.32, 3.6], TUNNEL2 = [19.22, 19.4], RAMPT = [3.12, 3.32], RAMP2 = [3.6, 3.86], LOW = [18.97, 19.22], LOW2 = [19.4, 19.62],
     COBBLE = [[9.4, 9.6], [14.02, 18.86]], PLAZA = [14.3, 15.0], PROM = [10.42, 13.92], LAND = [22.3, 26.86];
@@ -113,6 +116,7 @@ window.ND_MUENSTER = (function () {
     var pts = r.plan.map(function (p, i) { return new T.Vector3(p[0], r.ys[i], p[1]); });
     /* Sprungkuppen: erst steil, dann weich auslaufend */
     layout.crests.forEach(function (c) { var i0 = Math.round(c.u * N), span = Math.round(c.len / dl); for (var i = 0; i <= span; i++) { var t = i / span, s = t < .38 ? t / .38 : (1 - t) / .62; pts[(i0 + i) % N].y += c.h * s * s * (3 - 2 * s); } });
+    (function (c) { var i0 = Math.round(U(c.v) * N), span = Math.round(c.len * c.n / dl); for (var i = 0; i <= span; i++) pts[(i0 + i) % N].y += c.h * .5 * (1 - Math.cos(PI2 * c.n * i / span)); })(WELLEN);
     for (i = 0; i < N; i++) { var a = pts[(i + N - 1) % N], b = pts[(i + 1) % N], t = b.clone().sub(a).normalize(); P.push({ p: pts[i], t: t, r: new T.Vector3(-t.z, 0, t.x).normalize(), h: Math.atan2(t.x, t.z), hw: HW, wall: WALL, isl: 0 }); }
     for (i = 0; i < N; i++) { var dh = P[(i + 1) % N].h - P[(i + N - 1) % N].h; while (dh > Math.PI) dh -= PI2; while (dh < -Math.PI) dh += PI2; P[i].k0 = -dh / (2 * dl); }
     for (i = 0; i < N; i++) { s = 0; for (j = -2; j <= 2; j++) s += P[(i + j + N) % N].k0; P[i].k = s / 5; }
