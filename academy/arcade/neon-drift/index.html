@@ -239,7 +239,7 @@ window.ArcadeGame = function (G) {
   var D = document, A = window.ARC, HOME = A.frei ? "/neon-drift/" : A.BASE + (A.lg ? "/#arcade" : "/academy/#spiele"), WT = A.lg ? "Arcade" : "Lumina Station", WI = A.lg ? "🕹️" : "✨", $ = function (i) { return D.getElementById(i); };
   D.body.insertAdjacentHTML("beforeend", '<canvas id="cv" aria-label="' + G.title + '"></canvas><div class="hud"><a href="' + HOME + '" data-warp-title="' + WT + '" data-warp-ico="' + WI + '">← Spiele</a><span class="sc" id="sc">0</span><button id="snd" type="button"></button><button id="ps" type="button" aria-label="Pause und Einstellungen" hidden></button></div><div class="over" id="ov"><div class="box" id="bx" role="dialog" aria-live="polite"></div></div>');
   var cv = $("cv"), x = cv.getContext("2d", G.fit ? { alpha: false } : undefined), qual = 1, W = 0, H = 0, k = 1, mode = "menu", score = 0, shown = -1, last = 0, startedAt = 0;
-  function size() { var r = Math.min(2, devicePixelRatio || 1), w = innerWidth, h = innerHeight; if (G.fit) r = Math.min(r, Math.sqrt(2.6e6 / (w * h))) * qual; cv.width = w * r; cv.height = h * r; k = Math.min(w, h) / 600 * r; if (w > h) { H = 600; W = 600 * w / h; } else { W = 600; H = 600 * h / w; } }
+  function size() { var r = Math.min(2, devicePixelRatio || 1), w = innerWidth, h = innerHeight; if (G.fit) r = Math.min(r, Math.sqrt(2.6e6 / (w * h))) * qual; else if (!window.ndIsIPad && w * h * r * r > 2.6e6) r = Math.min(r, Math.sqrt(2.6e6 / (w * h))); cv.width = Math.round(w * r); cv.height = Math.round(h * r); k = Math.min(w, h) / 600 * r; if (w > h) { H = 600; W = 600 * w / h; } else { W = 600; H = 600 * h / w; } }
   if (G.fit) try { qual = +sessionStorage.getItem("arc-qual") || 1; } catch (e) {}
   // Nur eine echte Interaktion darf den Vollbildmodus starten.
   var root=D.documentElement, pendingScreen=false, autoScreen=true, screenFailed=false;
@@ -4361,19 +4361,103 @@ window.ND_POST = function (R) {
   // Auf dem iPad reduzieren erst die Stufen 4 und 5 die Pixelzahl.
   var levels=[], stage=0, sourceW=0, sourceH=0, profile=-1;
   var slowWindows=0,fastWindows=0,grace=0,trial=0,holdUp=0,laggy=0;
+  var stageKey="",hasMeasured=false,manualQualityReset=false,fromSaved=false;
+  var seenHighHz=false,cap30=false,probe30=null,failedAbove=0;
+  var stableWindows=0,cleanRaceWindows=0,raceHadSlow=false,upgradedOnce=false;
   if(tablet){
     try{
       var kept=parseInt(localStorage.getItem("nd-ipad-stufe"),10);
       if(kept>=0&&kept<=5)pressure=kept;
     }catch(e){}
   }
+  function makeStageKey(top){
+    var tier=top>=1900?2160:top>=1300?1440:top>=950?1080:720;
+    return (phone?"m":"p")+":"+quality+":"+tier;
+  }
+  function loadSavedStage(key){
+    if(tablet||!key)return -1;
+    try{
+      var raw=localStorage.getItem("nd-stufe");
+      if(!raw)return -1;
+      var map=JSON.parse(raw);
+      if(map&&typeof map==="object"){
+        var v=parseInt(map[key],10);
+        if(v>=0&&v<levels.length)return v;
+      }
+    }catch(e){}
+    return -1;
+  }
+  function storeSavedStage(key,n){
+    if(tablet||!key||n<0||n>=levels.length)return;
+    try{
+      var map={};
+      var raw=localStorage.getItem("nd-stufe");
+      if(raw){
+        var parsed=JSON.parse(raw);
+        if(parsed&&typeof parsed==="object"&&!Array.isArray(parsed))map=parsed;
+      }
+      if(map[key]===n)return;
+      map[key]=n;
+      localStorage.setItem("nd-stufe",JSON.stringify(map));
+    }catch(e){}
+  }
+  function stageCost(i){
+    var l=levels[i]||1080;
+    var px=(l*l)/(1080*1080);
+    var ms=(!i&&highDetail()&&l>=900)?1.2:1;
+    var rx=(tablet||i===6)?1:1.35;
+    return px*ms*rx;
+  }
+  function nextDistinctDown(from){
+    var last=levels.length-1,n=from+1;
+    while(n<last&&n>(tablet?3:2)&&levels[n]>=levels[from]-.5)n++;
+    return Math.min(last,n);
+  }
+  function dropTarget(fps,targetFps){
+    var last=levels.length-1;
+    if(stage>=last)return last;
+    var budget=stageCost(stage)*(Math.max(5,fps)/targetFps)*1.06;
+    var n=nextDistinctDown(stage);
+    while(n<last&&stageCost(n)>budget){
+      var next=nextDistinctDown(n);
+      if(next===n)break;
+      n=next;
+    }
+    return Math.min(last,n);
+  }
+  function probeTarget(){
+    var last=levels.length-1;
+    if(stage>=last)return last;
+    var limit=stageCost(stage)*.66;
+    var n=nextDistinctDown(stage);
+    while(n<last&&stageCost(n)>limit){
+      var next=nextDistinctDown(n);
+      if(next===n)break;
+      n=next;
+    }
+    return Math.min(last,n);
+  }
   function fixed(){return quality===1||quality===2;}
   function settle(skip){
     slowWindows=fastWindows=laggy=0;grace=skip;
   }
   function startBudget(){
-    // Einzelne Ladepausen am Rennstart sollen die Qualität nicht verändern.
-    settle(3);trial=0;
+    // Aufstieg zwischen zwei Rennen nur bei klarer, anhaltender Reserve.
+    if(!tablet&&!fixed()&&levels.length&&lv===2&&stage>0&&!raceHadSlow&&!probe30){
+      var need=fromSaved?60:35;
+      if(cleanRaceWindows>=need&&stage-1>=failedAbove&&(!fromSaved||!upgradedOnce)){
+        upgradedOnce=true;
+        var up=stage-1;
+        while(up>2&&levels[up]===levels[up-1])up--;
+        if(up>=failedAbove&&up<stage){
+          trial=12;
+          selectStage(up);
+        }
+      }
+    }
+    cleanRaceWindows=0;raceHadSlow=false;stableWindows=0;probe30=null;
+    // Einzelne Ladepausen am Rennstart (spiky) sollen die Qualität nicht verändern.
+    settle(tablet?3:2);if(tablet)trial=0;
   }
   function selectStage(n){
     stage=n;
@@ -4393,7 +4477,8 @@ window.ND_POST = function (R) {
     var sw=Math.round(w*dpr),sh=Math.round(h*dpr),short=Math.min(w,h),ratio=Math.max(w,h)/short;
     if(sw!==sourceW||sh!==sourceH||profile!==quality){
       // Ein Wechsel zwischen Monitor und Fernseher kann auch nur die Pixeldichte ändern.
-      var reset=profile!==quality||Math.abs(sw-sourceW)>sourceW*.18||Math.abs(sh-sourceH)>sourceH*.18;
+      var screenChanged=Math.abs(sw-sourceW)>sourceW*.18||Math.abs(sh-sourceH)>sourceH*.18;
+      var reset=profile!==quality||screenChanged;
       sourceW=sw;sourceH=sh;profile=quality;
       var nativeLines=short*dpr;
       var goal=quality===3?Math.max(1080,nativeLines*1.5):nativeLines;
@@ -4406,8 +4491,29 @@ window.ND_POST = function (R) {
       }else{
         levels=[top,top,top,Math.min(top,1800),Math.min(top,1440),floor,floor];
       }
-      if(reset){holdUp=trial=0;settle(2);}
-      selectStage(tablet?pressure:reset?0:stage);
+      if(reset){
+        holdUp=trial=0;
+        stageKey=tablet?"":makeStageKey(top);
+        cap30=false;probe30=null;failedAbove=0;
+        stableWindows=cleanRaceWindows=0;raceHadSlow=false;upgradedOnce=false;
+        if(screenChanged||manualQualityReset)seenHighHz=false;
+        settle(tablet?2:1);
+      }
+      var initial=stage;
+      if(tablet){
+        initial=pressure;
+      }else if(reset){
+        var keptStage=manualQualityReset?-1:loadSavedStage(stageKey);
+        if(keptStage>=0){
+          initial=keptStage;fromSaved=true;
+        }else{
+          // Beim ersten Start auf 4K vorsichtig bei 1800 Zeilen beginnen statt 4K+MSAA.
+          initial=!phone&&top>1800?3:0;
+          fromSaved=false;
+        }
+        manualQualityReset=false;
+      }
+      selectStage(Math.min(levels.length-1,Math.max(0,initial)));
     }
     var scale=levels[stage]/short;
     W=Math.max(2,Math.round(w*scale));H=Math.max(2,Math.round(h*scale));P.px=1;
@@ -4431,27 +4537,129 @@ window.ND_POST = function (R) {
     selectStage(n);
     settle(1);
   }
-  function adapt(fps,peak){
+  function observeHz(fps,peak){
+    if(fps>=42||(fps>=38&&peak<40)){seenHighHz=true;cap30=false;}
+  }
+  function adapt(fps,peak,opts){
     if(fixed()){laggy=fps<45?laggy+1:0;return laggy>=6;}
     if(!levels.length||lv!==2)return false;
-    if(grace>0){grace--;return;}
-    if(holdUp>0)holdUp--;
-    if(trial>0)trial--;
-    // Bei einer gleichmäßigen 30-Hz-Begrenzung bringen gröbere Pixel nichts.
-    // Ein einzelner Ausreißer (z. B. Laden) zählt nicht als anhaltende Last.
-    if(fps>=29&&fps<=31&&peak<=39){
-      // Auch bei einem 30-Hz-Limit eine sparsame gespeicherte Stufe
-      // vorsichtig wieder anheben, solange die Ausgabe gleichmäßig bleibt.
-      slowWindows=0;
-      if(stage>0&&!holdUp&&++fastWindows>=32)changeStage(-1);
+    hasMeasured=true;
+    // iPad behält seine eigene bewährte Regelung unverändert.
+    if(tablet){
+      if(grace>0){grace--;return;}
+      if(holdUp>0)holdUp--;
+      if(trial>0)trial--;
+      if(fps>=29&&fps<=31&&peak<=39){
+        slowWindows=0;
+        if(stage>0&&!holdUp&&++fastWindows>=32)changeStage(-1);
+        return;
+      }
+      if(peak>115&&fps>=40){slowWindows=fastWindows=0;return;}
+      var effectsT=stage<3;
+      slowWindows=fps<(effectsT?55:51)?slowWindows+1:0;
+      fastWindows=fps>=57&&peak<36&&!holdUp?fastWindows+1:0;
+      if(slowWindows>=(fps<35?2:effectsT?3:5))changeStage(1);
+      else if(stage>0&&fastWindows>=18)changeStage(-1);
       return;
     }
-    if(peak>115&&fps>=40){slowWindows=fastWindows=0;return;}
-    var effects=stage<(tablet?3:2);
-    slowWindows=fps<(effects?55:51)?slowWindows+1:0;
-    fastWindows=fps>=57&&peak<36&&!holdUp?fastWindows+1:0;
-    if(slowWindows>=(fps<35?2:effects?3:5))changeStage(1);
-    else if(stage>0&&fastWindows>=18)changeStage(-1);
+    var isCountdown=!!(opts&&opts.countdown);
+    var spiky=peak>Math.max(115,(1000/Math.max(1,fps))*1.85);
+    if(grace>0){
+      grace--;
+      // Nur echte Lade-Ausreißer überspringen; gleichmäßige Überlast sofort behandeln.
+      if(spiky)return;
+    }
+    if(holdUp>0)holdUp--;
+    if(trial>0)trial--;
+    if(fps>=36){seenHighHz=true;cap30=false;}
+
+    // Auswertung eines laufenden 30-Hz-Tests (probeweises Absenken).
+    if(probe30){
+      var from=probe30.from;
+      probe30=null;
+      if(fps>=36){
+        // Bildrate ist gestiegen → kein 30-Hz-Display, sondern überlastetes 60-Hz-Display.
+        seenHighHz=true;cap30=false;
+        failedAbove=Math.max(failedAbove,from+1);
+        raceHadSlow=true;
+        if(fps>=55){
+          slowWindows=0;stableWindows=1;
+          storeSavedStage(stageKey,stage);
+          return;
+        }
+      }else if(fps>=28&&fps<=32&&peak<=42){
+        // Trotz deutlich geringerer Pixellast weiter bei 30 FPS → echtes 30-Hz-Display.
+        cap30=true;slowWindows=0;stableWindows=2;
+        selectStage(from);
+        storeSavedStage(stageKey,from);
+        settle(1);
+        return;
+      }else{
+        // Selbst unter 28 FPS → echte Überlast, weiter nach unten regeln.
+        failedAbove=Math.max(failedAbove,from+1);
+        raceHadSlow=true;
+      }
+    }
+
+    // Gleichmäßiges 30-FPS-Plateau prüfen (30-Hz-Display vs. überlasteter 60-Hz-TV).
+    if(fps>=29&&fps<=31&&peak<=40){
+      if(cap30){
+        slowWindows=0;
+        if(++stableWindows===3)storeSavedStage(stageKey,stage);
+        if(!isCountdown&&peak<=37&&!raceHadSlow)cleanRaceWindows++;
+        return;
+      }
+      if(!seenHighHz&&stage<levels.length-1){
+        var pTarget=probeTarget();
+        if(pTarget>stage){
+          probe30={from:stage};
+          selectStage(pTarget);
+          settle(0);
+          return;
+        }
+      }
+    }
+
+    // Bestätigter 30-Hz-Bildschirm: Ziel sind stabile 30 FPS.
+    if(cap30){
+      if(spiky&&fps>=22){slowWindows=0;return;}
+      if(fps<26){
+        slowWindows++;stableWindows=0;raceHadSlow=true;
+        if(slowWindows>=(fps<20?1:2)&&stage<levels.length-1){
+          failedAbove=Math.max(failedAbove,stage+1);
+          var t30=dropTarget(fps,30);
+          selectStage(t30);
+          if(t30===levels.length-1)storeSavedStage(stageKey,t30);
+          settle(0);
+        }
+      }else{
+        slowWindows=0;
+        if(++stableWindows===3)storeSavedStage(stageKey,stage);
+        if(!isCountdown&&peak<=37&&!raceHadSlow)cleanRaceWindows++;
+      }
+      return;
+    }
+
+    // Einzelner Lade-Ausreißer zählt nicht als anhaltende Überlast.
+    if(peak>115&&fps>=40){slowWindows=0;return;}
+
+    if(fps<55){
+      slowWindows++;stableWindows=0;raceHadSlow=true;
+      var needSlow=fps<42?1:isCountdown?1:2;
+      if(slowWindows>=needSlow&&stage<levels.length-1){
+        failedAbove=Math.max(failedAbove,stage+1);
+        trial=0;
+        var tgt=dropTarget(fps,60);
+        selectStage(tgt);
+        if(tgt===levels.length-1)storeSavedStage(stageKey,tgt);
+        settle(0);
+      }
+    }else{
+      slowWindows=0;
+      stableWindows++;
+      if(stableWindows===(isCountdown?3:2))storeSavedStage(stageKey,stage);
+      if(!isCountdown&&fps>=58&&peak<=22&&!raceHadSlow)cleanRaceWindows++;
+    }
   }
 
   var bright = mat("uniform sampler2D t;uniform vec2 p,threshold;void main(){vec3 c=vec3(0.);float peak=0.;for(int i=0;i<4;i++){vec2 o=vec2(i%2,i/2)*2.-1.;vec3 a=min(texture2D(t,v+o*p).rgb,vec3(7.5));peak=max(peak,max(a.r,max(a.g,a.b)));c+=a;}c*=.25;float l=max(c.r,max(c.g,c.b));gl_FragColor=vec4(c*smoothstep(threshold.x,threshold.y,mix(l,peak,.38)),1.);}", { threshold:{value:new T.Vector2()},t: { value: null }, p: { value: new T.Vector2() } });
@@ -4700,7 +4908,8 @@ window.ND_POST = function (R) {
   P.quality=function(n){
     if(n===undefined||tablet)return quality;
     n=n===1||n===2||n===3?n:0;if(n===quality)return quality;
-    quality=n;profile=-1;holdUp=trial=0;settle(2);selectStage(0);
+    manualQualityReset=hasMeasured||fixed();
+    quality=n;profile=-1;holdUp=trial=0;settle(1);selectStage(0);
     lv=2;sharpFor=null;P.size();return quality;
   };
   P.size = function () {
@@ -4732,7 +4941,7 @@ window.ND_POST = function (R) {
     }
     s.right=s.bottom="auto";
     U.tPrev.value=U.tPrevD.value=null;
-    [A,B].concat(bl).forEach(function(q){if(q)q.dispose();});
+    [A,B].concat(bl).forEach(function(q){if(q){if(q.depthTexture)q.depthTexture.dispose();q.dispose();}});
     msaa=samples;bloomDiv=div;
     A=rt(W*ss,H*ss,true);B=history?rt(W*ss,H*ss,true):null;bl=[];
     var a=Math.max(2,Math.ceil(W/div)),b=Math.max(2,Math.ceil(H/div));
@@ -4745,6 +4954,7 @@ window.ND_POST = function (R) {
     P.size();return lv;
   };
   P.budget=adapt;
+  P.observeHz=observeHz;
   P.faster=function(){
     if(fixed()||!stage)return false;
     var before=stage;changeStage(-1);return stage!==before;
@@ -4757,6 +4967,120 @@ window.ND_POST = function (R) {
   // Shader vor dem ersten Zeichnen gemeinsam an den Treiber übergeben.
   // Nur einmal je Streckenszene und nur bei paralleler Kompilierung.
   var prepared=new WeakSet(),parallel=!!R.getContext().getExtension("KHR_parallel_shader_compile");
+  var warming=false,prepToken=0,postCompiled=false,stopPrepare=null;
+  // Bricht eine laufende Vorbereitung sofort ab (Hauptmenü, Online-Start, neue Strecke).
+  P.cancelPrepare=function(){
+    prepToken++;
+    if(stopPrepare){stopPrepare();stopPrepare=null;}
+    warming=false;
+  };
+  // compileAsync meldet sich nie, wenn die Szene inzwischen entladen wurde. Deshalb mit Abbruch und Höchstdauer warten.
+  function untilReady(work,token){
+    return new Promise(function(done){
+      var over=false,t0=performance.now();
+      function end(){if(!over){over=true;done();}}
+      work.then(end,end);
+      (function look(){
+        if(over)return;
+        if(token!==prepToken||performance.now()-t0>12000)end();else setTimeout(look,50);
+      })();
+    });
+  }
+  Object.defineProperty(P,"warming",{get:function(){return warming;}});
+  function nextFrame(){return new Promise(function(done){requestAnimationFrame(done);});}
+  function collectTextures(S,extra){
+    var seen=new Set(),list=[];
+    function addTex(t){
+      if(!t||!t.isTexture||t.isRenderTargetTexture||seen.has(t))return;
+      seen.add(t);
+      var p=R.properties&&R.properties.get(t);
+      if(!p||!p.__webglTexture)list.push(t);
+    }
+    addTex(S.environment);
+    addTex(U.ndRain.value);
+    if(extra)for(var k=0;k<extra.length;k++)addTex(extra[k]);
+    var slots=["map","normalMap","roughnessMap","emissiveMap","alphaMap","aoMap","metalnessMap","envMap","bumpMap","specularMap"];
+    S.traverse(function(o){
+      if(!o.material)return;
+      var mats=Array.isArray(o.material)?o.material:[o.material];
+      for(var i=0;i<mats.length;i++){
+        var m=mats[i];if(!m)continue;
+        for(var j=0;j<slots.length;j++)addTex(m[slots[j]]);
+        if(m.uniforms){
+          for(var uk in m.uniforms){
+            var uv=m.uniforms[uk]&&m.uniforms[uk].value;
+            if(uv&&uv.isTexture)addTex(uv);
+          }
+        }
+      }
+    });
+    return list;
+  }
+  P.prepare=function(S,cam,extra){
+    if(!S||!cam)return Promise.resolve();
+    P.cancelPrepare();
+    var token=++prepToken;
+    warming=true;
+    if(resizePending||!A){P.size();resizePending=false;}
+    if(highDetail()||sharpened){sharpen(S);sharpFor=S;sharpAge=1;}
+    var textures=collectTextures(S,extra);
+    // Versteckte Effekte (Boost, Regen, Partikel) für die Shader-Kompilierung kurz sichtbar schalten.
+    var restore=[];
+    S.traverse(function(o){
+      if(o.isInstancedMesh&&o.count===0&&o.instanceMatrix&&o.instanceMatrix.count>0){
+        restore.push([o,"count",0]);o.count=1;
+      }else if(!o.visible&&(o.isMesh||o.isPoints||o.isGroup)&&o.name!==""){
+        restore.push([o,"visible",false]);o.visible=true;
+      }
+    });
+    function cleanup(){
+      for(var i=0;i<restore.length;i++)restore[i][0][restore[i][1]]=restore[i][2];
+      restore=[];
+      if(token===prepToken){warming=false;stopPrepare=null;}
+    }
+    stopPrepare=cleanup;
+    return (async function(){
+      try{
+        // Texturen in kleinen Portionen (~6 ms pro Frame) auf die GPU laden.
+        if(typeof R.initTexture==="function"){
+          var idx=0;
+          while(idx<textures.length){
+            if(token!==prepToken)return;
+            var t0=performance.now();
+            while(idx<textures.length&&performance.now()-t0<6){
+              try{R.initTexture(textures[idx]);}catch(e){}
+              idx++;
+            }
+            if(idx<textures.length)await nextFrame();
+          }
+        }
+        if(token!==prepToken)return;
+        // Post-Processing-Shader vorab kompilieren.
+        if(!postCompiled){
+          var passes=[bright,down,up,fin,scatter];
+          for(var p=0;p<passes.length;p++){
+            quad.material=passes[p];
+            try{R.compile(qs,qc);}catch(e){}
+          }
+          postCompiled=true;
+        }
+        var lk=S.userData&&S.userData.look;
+        if(lk&&lk.shaft&&lk.shaft.U&&lk.shaft.U.ndSA&&lk.shaft.U.ndSA.value&&!tablet){
+          try{quad.material=shaftPass(lk,cam);R.compile(qs,qc);}catch(e){}
+        }
+        if(token!==prepToken)return;
+        if(!prepared.has(S)){
+          if(typeof R.compileAsync==="function")await untilReady(R.compileAsync(S,cam),token);
+          else R.compile(S,cam);
+          if(token===prepToken)prepared.add(S);
+        }
+      }catch(e){
+        // Fallback: reguläres Rendern kompiliert im Zweifel nach.
+      }finally{
+        cleanup();
+      }
+    })();
+  };
   function blackTex(){var c=document.createElement("canvas");c.width=c.height=2;var x=c.getContext("2d");x.fillStyle="#000";x.fillRect(0,0,2,2);return new T.CanvasTexture(c);}
   function pass(m, to) { quad.material = m; R.setRenderTarget(to || null); R.render(qs, qc); }
   P.render = function (S, cam, o) { if(resizePending){P.size();resizePending=false;} if(S!==sharpFor){sharpFor=S;sharpAge=0;}if((highDetail()||sharpened)&&(sharpAge===0||sharpAge===150))sharpen(S);sharpAge++; frame++;U.ndWeather.value.set(o.time||0,S.userData.route===0||S.userData.route===1?(o.rain||0):S.userData.look&&S.userData.look.rain||0); U.ndSoak.value=S.userData.look&&S.userData.look.soak||0; U.uNF.value.set(cam.near, cam.far); var info = R.info; info.autoReset = false; info.reset();
@@ -13491,7 +13815,7 @@ window.ND_TRACK = (function () {
     }
     if(cityLight)cityLight.finish();
     g.children.forEach(cacheStrip);
-    return { coast: coast, nr: nr, name: d.n, group: g, lights:lightPoints, cityBands:cityLight&&cityLight.bands, lightTints:lightPlan.tints, canopy:lightPlan.canopy, k: k, P: k.P, N: N, len: k.len, dl: k.dl, HW: HW, WALL: WALL, w: w, env: sky.env, sky: sky.mesh, cuts: cuts, splits: splits, ramps: ramps, catchers: catchers, narrows: narrows, props: props, weather: d.weather || "none", bounds: bounds, rampH: rampH, isCovered: isCovered, surface: surface, hideProp: hideProp, showProp: showProp,
+    return { coast: coast, nr: nr, name: d.n, group: g, lights:lightPoints, cityBands:cityLight&&cityLight.bands, lightTints:lightPlan.tints, canopy:lightPlan.canopy, k: k, P: k.P, N: N, len: k.len, dl: k.dl, HW: HW, WALL: WALL, w: w, env: sky.env, sky: sky.mesh, skyMaps: sky.maps, skyEnvs: sky.envs, cuts: cuts, splits: splits, ramps: ramps, catchers: catchers, narrows: narrows, props: props, weather: d.weather || "none", bounds: bounds, rampH: rampH, isCovered: isCovered, surface: surface, hideProp: hideProp, showProp: showProp,
       filterView:filterView, visibleAt:visibleAt,
       tick: function (t, cam) {
         prepareView(cam); sky.mesh.position.copy(cam.position);
@@ -13526,7 +13850,7 @@ Promise.all([
     var layer=$("nd-motion"),loader=$("nd-loader"),label=$("nd-label"),boot=$("nd-boot");
     var flash=$("nd-flash"),hover=$("nd-hover"),shade=$("nd-shade");
     var reduced=matchMedia("(prefers-reduced-motion: reduce)");
-    var job=null,painted=false,fading=false,busy=false,lastHit=null;
+    var job=null,painted=false,fading=false,busy=false,asyncBusy=false,lastHit=null;
     function animate(el,frames,time,hold){
       if(el.getAnimations)el.getAnimations().forEach(function(a){a.cancel();});
       if(el.animate)el.animate(frames,{duration:time,easing:"ease-out",fill:hold?"forwards":"none"});
@@ -13586,7 +13910,10 @@ Promise.all([
       loader.classList.toggle("immediate",!!instant);
       loader.classList.add("active");
     }
-    function locked(){return !!(job&&!job.preview);}
+    function locked(){return !!(asyncBusy||(job&&!job.preview));}
+    function status(text){
+      if(busy||asyncBusy)label.textContent=text;
+    }
     // Keep only the newest preview on quick left/right presses. A screen
     // change supersedes a pending preview and consumes one confirmation.
     function queue(text,run,preview){
@@ -13599,7 +13926,24 @@ Promise.all([
       if(!loadT||!preview)wait(text,!preview&&(loadT>0||phase==="done"||!I||I.mode!=="play"));
       job={run:run,preview:!!preview};
     }
+    function queueAsync(text,run){
+      if(locked())return;
+      clearHover();
+      job=null;painted=false;asyncBusy=true;fading=true;
+      if(!reduced.matches)animate(shade,[{opacity:0},{opacity:.52}],105,true);
+      wait(text,true);
+      requestAnimationFrame(function(){
+        requestAnimationFrame(function(){
+          Promise.resolve().then(function(){return run(status);}).catch(function(e){
+            console.error(e);
+          }).then(function(){
+            asyncBusy=false;
+          });
+        });
+      });
+    }
     function stepJob(){
+      if(asyncBusy)return true;
       if(!job)return false;
       if(!painted)return true;
       var run=job.run;job=null;painted=false;
@@ -13612,6 +13956,7 @@ Promise.all([
       if(layer.classList.contains("paused")!==paused){
         layer.classList.toggle("paused",paused);clearHover();
       }
+      if(asyncBusy&&mode==="play")return true;
       if(job&&mode==="play"){painted=true;return true;}
       return false;
     }
@@ -13620,7 +13965,7 @@ Promise.all([
         var title=boot;boot=null;title.classList.add("ready");
         setTimeout(function(){title.remove();},250);
       }
-      if(job||loadT>0)return;
+      if(asyncBusy||job||loadT>0)return;
       if(busy){
         busy=false;loader.classList.remove("active","immediate");label.textContent="";
       }
@@ -13633,7 +13978,7 @@ Promise.all([
         var wide=!(h>w*1.09||w<805),bw=Math.min(334,w*.56);
         pulse({x:w*(wide?.696:.5)-bw/2,y:h*(wide?.765:.795)-31,w:bw,h:61},true,true);
       }
-      job=null;painted=false;loadT=0;
+      asyncBusy=false;job=null;painted=false;loadT=0;
       queue("Hauptmenü wird geladen …",reset);
     }
     function result(i){
@@ -13650,8 +13995,8 @@ Promise.all([
         }
       });
     }
-    return {pulse:pulse,home:home,button:studioButton,blend:blend,wait:wait,locked:locked,
-      queue:queue,step:stepJob,before:beforeDraw,finish:finishFrame,reset:resetToHome,
+    return {pulse:pulse,home:home,button:studioButton,blend:blend,wait:wait,locked:locked,status:status,
+      queue:queue,queueAsync:queueAsync,step:stepJob,before:beforeDraw,finish:finishFrame,reset:resetToHome,
       result:result,bind:bindUI,clear:clearHover};
   })();
   var gl = D.createElement("canvas"); gl.id = "gl"; D.body.insertBefore(gl, D.body.firstChild); var R;
@@ -15192,7 +15537,7 @@ Promise.all([
   function comboAdd(pts, multInc, label) { if (phase !== "race") return; comboPts += pts; comboMult = Math.min(8, comboMult + (multInc || 0)); comboT = 4.4; if (label) talk(label, "+" + pts + (comboMult > 1 ? "  ×" + comboMult : ""), 1.3); }
   function dropCombo() { if (comboPts > 0) { comboPts = 0; comboMult = 1; comboT = 0; } }
   function bankCombo(silent) { if (comboPts <= 0) return; var g = Math.round(comboPts * comboMult); add(g); bestCombo = Math.max(bestCombo, g); if (!silent && g > 0) { fx("combo"); talk("SERIE GESICHERT!", "+" + g, 1.35); } comboPts = 0; comboMult = 1; comboT = 0; }
-  function reset() { if(me&&me.b.doors)me.b.doors.close();racePanel.reset();air=glow=punch=boostRush=0;pkO.set(0,0,0);guide=false;row=3;loadT=0;musicRun++;scoreMusic.advance();studio=false;drop(); phase = "pick"; race = 0; won = 0; total = rdScore = 0; passed = 0; wins = 0; bestDrift = 0; shortcuts = 0; smashed = 0; bestCombo = 0; debt = 0; attract(); }
+  function reset() { startToken++; PO.cancelPrepare(); if(me&&me.b.doors)me.b.doors.close();racePanel.reset();air=glow=punch=boostRush=0;pkO.set(0,0,0);guide=false;row=3;loadT=0;musicRun++;scoreMusic.advance();studio=false;drop(); phase = "pick"; race = 0; won = 0; total = rdScore = 0; passed = 0; wins = 0; bestDrift = 0; shortcuts = 0; smashed = 0; bestCombo = 0; debt = 0; attract(); }
   function attract() { pkO.set(0,0,0);garageBest=SHOP?0:bestTime(pick); if(!K)load(pick); if(K.coast)K.coast.phase(0,true); if (me) all.forEach(function (c) { S.remove(c.b.g); }); grid(); all.forEach(function (c) { put(c,c.s+160,c.d); c.v=40; }); resetProps(); resetTraffic(); camH = 0; res = null; clearSkid(); still.want(); }
   function clearSkid(){
     skid.last={};
@@ -15201,12 +15546,44 @@ Promise.all([
       trails.m.geometry.setDrawRange(0,all.length*2*(TN-1)*6);
     }
   }
+  var startToken=0;
   function begin() {
+    startToken++;PO.cancelPrepare();
     if (!isUnlocked(GAR[carIdx])) { fx("no"); talk("DIESES AUTO HAST DU NOCH NICHT", "Du kannst es in der Lumina Station holen.", 2.4); return; }
     if(me&&me.b.doors)me.b.doors.close();
     studio=false; if(!online.active)keepCar();earned=0;highWater=total;raceKey=storeKey;resHits.length=0;resSel=1;
     air = wrong = stopT = spinT = shiftT = 0; gear = 1; shiftUp = false;
     load(pick); if(K.coast)K.coast.phase(0,true); PO.invalidate(); PO.race(); all.forEach(function (c) { S.remove(c.b.g); }); phase = "race"; musicRun++;scoreMusic.beginRace(); hitT=scrT=hitLevel=nextHorn=0;duck=1;grid(); resetProps(); resetTraffic(); cnt = 3.4; time = 0; boostHold=boostRush=punch = punchLock = burn = glow = pulse = 0; hang=0;hangLap=-1; dark = 1; cpN = 0; tank = .35; boost = 0; charge = 0; drift = 0; place = lastRank = all.length; res = null; tick = 9; lapT = 0; bestLap = 0; sayT = 0; shake = 0; comboPts = 0; comboMult = 1; comboT = 0; propChain = 0; mishaps = minus = 0; oncT = 0; draft = 0; draftT = 0; corrRush = foliageProx = foliageSide = rustleCd = 0; lastMastIdx = lastLampIdx = -1; rev = .2; launchDone = false; clearSkid(); snapCam(); fx("click"); }
+  function yieldFrame(){return new Promise(function(done){requestAnimationFrame(done);});}
+  function beginAsync(setup,status){
+    var tok=++startToken;
+    return (async function(){
+      if(setup)setup();
+      var title=TR[pick]?TR[pick].n:"Strecke";
+      var rebuild=!(K&&K.nr===pick&&!!K.reverse===!!rdPrefs.reverse&&K.roadTraffic===rdPrefs.traffic);
+      if(rebuild&&S){
+        if(status)status(title+" · Strecke wird geladen …");
+        me&&S.remove(me.b.g);riv.forEach(function(r){S.remove(r.b.g);});
+        unload();S=null;K=null;
+        await yieldFrame();
+        if(tok!==startToken)return;
+      }
+      if(status)status(title+(rebuild?" · Strecke wird gebaut …":" · Rennen wird vorbereitet …"));
+      begin();
+      tok=startToken;
+      if(phase!=="race")return;
+      await yieldFrame();
+      if(tok!==startToken||phase!=="race")return;
+      if(status)status(title+" · Grafik wird vorbereitet …");
+      var extra=[ND_AUTOS.soft(),env2,coat.sky.value];
+      if(K&&K.skyMaps)extra=extra.concat(K.skyMaps);
+      if(K&&K.skyEnvs)extra=extra.concat(K.skyEnvs);
+      if(PO.prepare)await PO.prepare(S,cam,extra);
+      if(tok!==startToken||phase!=="race")return;
+      PO.invalidate();
+      cnt=3.4;dark=1;
+    })();
+  }
   function choose(d) {
     // Beim Blättern wechselt nur das Bild. Die Strecke selbst baut erst begin() auf.
     pick=(pick+d+TR.open)%TR.open;menuUI.home(1,d);fx("click");
@@ -15222,8 +15599,8 @@ Promise.all([
     if(res.last)return quit();
     menuUI.result(1);
     var nr=(pick+1)%TR.open;
-    menuUI.queue(TR[nr].n+" wird geladen …",function(){
-      scoreMusic.advance();race++;pick=nr;begin();
+    menuUI.queueAsync(TR[nr].n+" wird geladen …",function(status){
+      return beginAsync(function(){scoreMusic.advance();race++;pick=nr;},status);
     });
   }
   function quit() {
@@ -17999,7 +18376,7 @@ Promise.all([
     caster.draw(cars,more,me.x,me.y,me.z,castDir,day,Math.min(.1,Math.max(0,t-castT)));castT=t;
   }
   function paint3(o) {
-    if(D.hidden){PO.invalidate();return;}
+    if(D.hidden||PO.warming){PO.invalidate();return;}
     var k=me ? me.v/VMAX : 0, play=phase==="race" && !calm;
     PO.surface(me,coat,S.fog.color,on.down || padState.brake>.1 || drift);
     postValues.boost=play ? glow*(burn?1.12:1)+boostRush*.80 : 0;
@@ -18046,7 +18423,9 @@ Promise.all([
     if(n===3){
       menuUI.home(3);
       if(!isUnlocked(GAR[carIdx])){row=0;fx("no");return;}
-      menuUI.queue("Rennen wird vorbereitet …",function(){loadT=0;begin();});
+      menuUI.queueAsync((TR[pick]?TR[pick].n+" · ":"")+"Rennen wird vorbereitet …",function(status){
+        return beginAsync(function(){loadT=0;},status);
+      });
     }
     if(n===5){menuUI.home(5);$("ps").click();}
   }
@@ -18357,10 +18736,15 @@ Promise.all([
       elapsed=frames=peak=spikes=0; return;
     }
     frames++; elapsed+=d; peak=Math.max(peak,d); if(d>33.5) spikes++;
-    if(elapsed>=600&&frames>=2) {
+    var win=phase==="race"&&cnt>0&&!res?450:600;
+    if(elapsed>=win&&frames>=2) {
       perf.fps=Math.round(1000*frames/elapsed); perf.ms=Math.round(elapsed*10/frames)/10;
       perf.peak=Math.round(peak); perf.slowFrames=spikes;
-      if(phase==="race"&&cnt<=0&&!res&&PO.budget(perf.fps,perf.peak)===true)qualityHint(perf.fps);
+      if(phase==="pick"&&PO.observeHz)PO.observeHz(perf.fps,perf.peak);
+      else if(phase==="race"&&!res&&loadT<=0&&!PO.warming){
+        var warn=PO.budget(perf.fps,perf.peak,cnt>0?{countdown:true}:undefined);
+        if(cnt<=0&&warn===true)qualityHint(perf.fps);
+      }
       elapsed=frames=peak=spikes=0; updateStats();
     }
     // Der HUD-Canvas bleibt bei allen Laststufen scharf.
