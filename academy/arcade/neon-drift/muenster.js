@@ -25,7 +25,7 @@ window.ND_MUENSTER = (function () {
     [-713.6, 39.8, 50],   /* 5  Kreisel: links herum */
     [-759.9, 130.5, 110], /* 6  Kreisel: zweite Ausfahrt */
     [-850, 169, 250],     /* 7  ans Ufer */
-    [-1130, 215, 140],    /* 8  Aasee, rechts nach Norden */
+    [-1400, 259, 84],    /* 8  Aasee, rechts nach Norden */
     [-1250, 20, 150],     /* 9  Allee am Schloss vorbei, links der Ehrenhof */
     [-1232, -606, 62],    /* 10 hinter der Kirmes rechts auf die Promenade */
     [-998, -608, 56],     /* 11 Ende der schnurgeraden Promenade: rechts um den Buddenturm herum */
@@ -57,12 +57,12 @@ window.ND_MUENSTER = (function () {
     [25.75, 9.4], [26.2, 8], [26.6, 9.3], [27, 9], [27.4, 8.6]
   ];
   /* Sprungkuppen: Beginn, Höhe, Länge in Metern (Absprung nach 38 %) */
-  var CRESTS = [{ v: .2, h: 4.4, len: 108 }, { v: 1.335, h: 6.2, len: 136 }, { v: 7.03, h: 7.4, len: 128 }, { v: 21.272, h: 7, len: 108 }, { v: 25.4, h: 2.4, len: 62 }, { v: 27.13, h: 2.2, len: 70 }];
+  var CRESTS = [{ v: .2, h: 4.4, len: 108 }, { v: 1.335, h: 6.2, len: 136 }, { v: 7.0175, h: 7.4, len: 128 }, { v: 21.272, h: 7, len: 108 }, { v: 25.4, h: 2.4, len: 62 }, { v: 27.13, h: 2.2, len: 70 }];
   /* Zwei sanfte Bodenwellen zwischen Hofsprung und Feldweg: Beginn, Höhe, Länge einer Welle in Metern, Anzahl.
      Sie enden gut 100 m vor dem Feldweg, damit das Auto dort am Boden ist und abbiegen kann. */
   var WELLEN = { v: 23.61, h: .8, len: 58, n: 2 };
   /* Bauart: Überführung, Kanalbrücke, Seebrücke, Klappbrücke · Tunnel · Tiefstraße zwischen Stützwänden · Pflaster */
-  var FLYOVER = [.17, .47], CANALB = [1.36, 1.78], SEEB = [7.05, 7.6], HAFENB = [21.29, 21.505], TUNNEL = [3.32, 3.6], TUNNEL2 = [19.22, 19.4], RAMPT = [3.12, 3.32], RAMP2 = [3.6, 3.86], LOW = [18.97, 19.22], LOW2 = [19.4, 19.62],
+  var FLYOVER = [.17, .47], CANALB = [1.36, 1.78], SEEB = [7.03, 7.62], HAFENB = [21.29, 21.505], TUNNEL = [3.32, 3.6], TUNNEL2 = [19.22, 19.4], RAMPT = [3.12, 3.32], RAMP2 = [3.6, 3.86], LOW = [18.97, 19.22], LOW2 = [19.4, 19.62],
     COBBLE = [[9.4, 9.6], [14.02, 18.86]], PLAZA = [14.3, 15.0], PROM = [10.26, 10.87], BUD = [10.9, 13.94], LAND = [22.3, 26.86];
   /* schmale Abschnitte: [von, bis, halbe Fahrbahn, Wandabstand, Name] */
   var SLIM = [[15.47, 15.7, 4.9, 6.0, "DOMGASSE"], [18.42, 18.8, 5.1, 6.3, "KIRCHGASSE"], [19.0, 19.5, 5.4, 6.8, "TIEFSTRASSE"]];
@@ -141,6 +141,8 @@ window.ND_MUENSTER = (function () {
     function zone(z) { var a = at(z[0]), b = at(z[1]); return function (i) { return a <= b ? i >= a && i <= b : i >= a || i <= b; }; }
     var br = [FLYOVER, CANALB, SEEB, HAFENB].map(zone), tun1 = zone(TUNNEL), tun2 = zone(TUNNEL2), tun = function (i) { return tun1(i) || tun2(i); }, cut = [LOW, LOW2, RAMPT, RAMP2].map(zone), stone = COBBLE.map(zone);
     for (i = 0; i < N; i++) { q = P[i]; q.via = 0; br.forEach(function (f, n) { if (f(i)) q.via = n + 1; }); q.tun = tun(i); q.pit = cut.some(function (f) { return f(i); }); q.town = true; q.plaza = stone.some(function (f) { return f(i); }); q.skirt = -2.4; }
+    // Freier Landebereich bis hinter den Abzweig, auch in Gegenrichtung.
+    for(i=at(6.89);i<=at(8.06);i++)P[i].slim=Math.max(P[i].slim,.04);
     var V = P.map(function (q) { return Math.min(64, Math.sqrt(30 / Math.max(.0001, Math.abs(q.k)))); }), u, v;
     for (j = 0; j < 2; j++) for (i = N * 2 - 1; i >= 0; i--) { u = i % N; v = (i + 1) % N; V[u] = Math.min(V[u], Math.sqrt(V[v] * V[v] + 2 * 19 * dl)); }
     for (i = 0; i < N * 2; i++) { u = i % N; v = (i + N - 1) % N; V[u] = Math.min(V[u], Math.sqrt(V[v] * V[v] + 2 * 11 * dl)); }
@@ -150,7 +152,7 @@ window.ND_MUENSTER = (function () {
 
   var TRACK = { n: "Lichter von Münster", info: "Promenade, Prinzipalmarkt, Hafen & Landstraße", laps: 3, bank: .065, weather: "none", skyline: true, muenster: true, startX: 640, mid: [-120, -140], chart: chart, zoom: .1,
     cuts: [
-      { v0: 7.67, v1: 8.84, side: 1, name: "SEEWIESE", wide: 3.6, via: [[-1078, 156, 4.8], [-1142, 104, 5.2]], out: [[52, 15], [22, 7]] },
+      { v0: 7.74, v1: 8.84, side: 1, name: "SEEWIESE", wide: 3.6, via: [[-1250, 181, 4.8], [-1269, 126, 5.2]], out: [[52, 15], [22, 7]] },
       { v0: 15.22, v1: 16.62, side: 1, name: "BOGENGANG", wide: 3, via: [[-556, -562, 6.6], [-490, -527, 6.5]], out: [[42, 14], [18, 7]] },
       { v0: 24.42, v1: 25.7, side: 1, name: "FELDWEG", wide: 4, via: [[842, -312, 8.8], [902, -262, 9.2]], out: [[52, 15], [24, 7]] },
       { v0: 22.42, v1: 23.42, side: 1, name: "HOFSPRUNG", wide: 4, via: [[322, -262, 7.8], [388, -312, 8.2]], out: [[52, 15], [24, 7]] }
@@ -367,10 +369,10 @@ window.ND_MUENSTER = (function () {
   var BOX = [-1500, 1320, -900, 760];
   /* Kanal mit Hafenbecken, südlich davon quert die Klappbrücke; Aasee mit Bucht unter der Seebrücke */
   var CANAL = [[52, -1050], [96, -1050], [96, -540], [150, -540], [150, -262], [96, -262], [96, 640], [52, 640], [52, -262], [-2, -262], [-2, -540], [52, -540]];
-  var LAKE = [[-640, 520], [-700, 340], [-776, 250], [-850, 230], [-900, 226], [-908, 150], [-930, 116], [-958, 118], [-976, 156], [-982, 230], [-1040, 232], [-1092, 229], [-1142, 213], [-1192, 168], [-1226, 108], [-1268, 26], [-1304, -40], [-1390, -100], [-1500, -130], [-1900, -150], [-1900, 1200], [-640, 1200]];
+  var LAKE = [[-640, 520], [-700, 340], [-776, 250], [-850, 230], [-900, 226], [-908, 150], [-930, 116], [-958, 118], [-976, 156], [-982, 230], [-1040, 232], [-1092, 242], [-1160, 251], [-1230, 264], [-1280, 255], [-1326, 215], [-1349, 167], [-1336, 108], [-1313, 54], [-1304, -40], [-1390, -100], [-1500, -130], [-1900, -150], [-1900, 1200], [-640, 1200]];
   /* Lichtsäulen im Wasser: [x, z, Breite, Stärke, Farbe] */
   var COLUMNS = [[-14, -300, 9, 1.1, 0xffb060], [-14, -345, 9, 1, 0xff8a50], [-8, -392, 10, 1.18, 0x53b8ef], [-14, -432, 9, 1, 0xff9a60], [-14, -475, 9, .9, 0xffd090], [-30, -128, 13, 1.5, 0x4a6aff], [120, -252, 9, .8, 0xffb060], [158, -380, 9, 1.1, 0xf98f5c],
-    [-1010, 214, 7, 1, 0xffc070], [-1063, 262, 12, 1.1, 0xffb269], [-873, 272, 8, .91, 0xffc275], [-1242, 172, 10, .96, 0xffcf90], [-1330, 420, 12, .7, 0xffc880], [-800, 640, 12, .8, 0xff9a60]];
+    [-1010, 214, 7, 1, 0xffc070], [-1063, 262, 12, 1.1, 0xffb269], [-873, 272, 8, .91, 0xffc275], [-1336, 224, 10, .96, 0xffcf90], [-1330, 420, 12, .7, 0xffc880], [-800, 640, 12, .8, 0xff9a60]];
   function signed(poly, x, z) { var best = 1e9, inn = false; for (var a = 0, b = poly.length - 1; a < poly.length; b = a++) { var A = poly[a], B = poly[b], ex = B[0] - A[0], ez = B[1] - A[1], wx = x - A[0], wz = z - A[1], u = clamp((wx * ex + wz * ez) / (ex * ex + ez * ez), 0, 1), dx = wx - ex * u, dz = wz - ez * u, d2 = dx * dx + dz * dz; if (d2 < best) best = d2; if ((A[1] > z) !== (B[1] > z) && x < (B[0] - A[0]) * (z - A[1]) / (B[1] - A[1]) + A[0]) inn = !inn; } return (inn ? -1 : 1) * Math.sqrt(best); }
 
   function ground(c) {
@@ -1389,9 +1391,9 @@ window.ND_MUENSTER = (function () {
       var a = V(SEEB[0]), b = V(SEEB[1]), o = own(), B = o.b, G = o.g, wood = 0x8a6a48; deck(a, b, darkM, 1.6);
       for (i = a + 2; i < b; i += 5) { q = P[i]; if (hgt.shore(q.p.x, q.p.z) > 4) continue; var F = frame(q.p.x, 0, q.p.z, -q.t.x, -q.t.z); [-.8, -.27, .27, .8].forEach(function (e) { B.drum(F, e * q.wall, -5, 0, .45, .45, q.p.y + 3.6, 7, 0x6a5442); }); }
       [-1, 1].forEach(function (s) { for (i = a; i < b; i += 4) { q = P[i]; var F = along(i, s * (q.wall + 1.1)); B.box(F, 0, -.4, 0, .12, 4.4, .12, 0x2a2e30); G.box(F, 0, 4, .2, .42, .5, .42, 0xffe0a8, 1); halos.warm.push(F(0, 4.2, 0)); } });
-      /* Stege */ [[-1030, 246, 0], [-870, 240, 0], [-1255, 150, 1]].forEach(function (p) { var F = p[2] ? frame(p[0], 0, p[1], -.82, .57) : frame(p[0], 0, p[1], 0, 1); B.box(F, 0, .7, 34, 3, .22, 40, wood, null, 1, { floor: true }); B.box(F, 0, .7, 36, 14, .22, 3, wood, null, 1, { floor: true }); for (var e = 0; e < 5; e++) [-1.4, 1.4].forEach(function (x) { B.drum(F, x, -3, 2 + e * 8, .14, .14, 4.8, 6, 0x5a4634); }); G.box(F, 0, 1.7, 33, .2, .25, .2, 0xffd8a0, 1); halos.warm.push(F(0, 1.9, 33)); });
+      /* Stege */ [[-1030, 246, 0], [-870, 240, 0], [-1340, 190, 1]].forEach(function (p) { var F = p[2] ? frame(p[0], 0, p[1], -.82, .57) : frame(p[0], 0, p[1], 0, 1); B.box(F, 0, .7, 34, 3, .22, 40, wood, null, 1, { floor: true }); B.box(F, 0, .7, 36, 14, .22, 3, wood, null, 1, { floor: true }); for (var e = 0; e < 5; e++) [-1.4, 1.4].forEach(function (x) { B.drum(F, x, -3, 2 + e * 8, .14, .14, 4.8, 6, 0x5a4634); }); G.box(F, 0, 1.7, 33, .2, .25, .2, 0xffd8a0, 1); halos.warm.push(F(0, 1.9, 33)); });
       /* Die drei weißen Kugeln liegen im Dreieck zwischen Ufer und Abkürzung. */
-      var balls=[[-1117,168],[-1119,154],[-1104,155]], ballGeo=new T.SphereGeometry(2.36,MOB?16:30,MOB?10:18);
+      var balls=[[-1278,197],[-1290,178],[-1276,175]], ballGeo=new T.SphereGeometry(2.36,MOB?16:30,MOB?10:18);
       var normal=ballGeo.attributes.normal, tones=[];
       for(var l=0;l<normal.count;l++){
         var occlusion=.31+.69*ss(-.88,.41,normal.getY(l));
@@ -1413,7 +1415,7 @@ window.ND_MUENSTER = (function () {
           B.tri(foot(a),foot(b),f(0,.1,0),0x293d1a);
         }
       });
-      if(!MOB) [[-1030,246,0],[-870,240,0],[-1255,150,1]].forEach(function(p){
+      if(!MOB) [[-1030,246,0],[-870,240,0],[-1340,190,1]].forEach(function(p){
         var f=p[2]?frame(p[0],0,p[1],-.82,.57):frame(p[0],0,p[1],0,1);
         for(var a=0;a<39;a++) B.box(f,0,.92,34-a,3.09,.088,.94,a%3?0xab8053:0x916a45);
         [-5.95,5.95].forEach(function(x){
@@ -1460,8 +1462,8 @@ window.ND_MUENSTER = (function () {
            [[.55, 3.3, 1], [-2.9, .3, 0]].forEach(function (s) { var A = F(s[0], 1.4, 0), D = F(s[1], 1.5, .3), E = F(.4, s[2] ? 7 : 8.3, 0); tb.tri(A, D, E, s[2] ? 0xf6f2ea : col); tb.tri(D, A, E, s[2] ? 0xf6f2ea : col); }); }
         else { tb.box(F, 0, 0, 1, 2.6, .55, 2, col); tb.box(F, -.4, .55, .8, 1.2, .5, 1.6, 0xf0ece4); tb.box(F, 1.3, .3, .2, .4, 1.5, .4, 0xf6f4ee); tb.box(F, 1.5, 1.7, .22, .7, .42, .44, 0xf6f4ee); tb.box(F, 1.95, 1.78, .1, .3, .18, .2, 0xe8862a); g.box(F, -1.2, .6, .1, .15, .3, .2, 0xffd080, .8); }
         var gr = new T.Group(); gr.add(tb.mesh(plainM)); var gm = g.mesh(glowM); if (gm) gr.add(gm); gr.scale.setScalar(kind ? 1.3 : 1.6); c.group.add(gr); floats.push({ g: gr, x: x, z: z, a: R() * 6.28, r: kind ? 7 + R() * 8 : 14 + R() * 26, w: (kind ? .05 : .035) * (R() < .5 ? -1 : 1), k: kind }); }
-      [[-880, 300], [-940, 340], [-1010, 372], [-1120, 330], [-1190, 300], [-1250, 250], [-1060, 440], [-1330, 160], [-840, 400], [-1380, 60], [-1160, 420]].forEach(function (p, n) { if (MOB && n % 2) return; boat(0, p[0], p[1], [0xc8342c, 0x2a6ab8, 0xe8b42c, 0xf4f0e8][n % 4]); });
-      [[-944, 200], [-920, 262], [-990, 286], [-1040, 300], [-1100, 290], [-1210, 214], [-946, 160]].forEach(function (p, n) { boat(1, p[0], p[1], [0xc8342c, 0x3a8ad0, 0xe8b42c][n % 3]); });
+      [[-880, 300], [-940, 340], [-1010, 372], [-1120, 330], [-1190, 300], [-1282, 322], [-1060, 440], [-1415, 185], [-840, 400], [-1430, 70], [-1160, 420]].forEach(function (p, n) { if (MOB && n % 2) return; boat(0, p[0], p[1], [0xc8342c, 0x2a6ab8, 0xe8b42c, 0xf4f0e8][n % 4]); });
+      [[-945, 221], [-920, 262], [-990, 286], [-1040, 300], [-1100, 290], [-1210, 291], [-946, 160]].forEach(function (p, n) { boat(1, p[0], p[1], [0xc8342c, 0x3a8ad0, 0xe8b42c][n % 3]); });
       c.ticks.push(function (t) { floats.forEach(function (f) { var a = f.a + t * f.w; f.g.position.set(f.x + Math.cos(a) * f.r, .02 + Math.sin(t * 1.3 + f.a * 5) * .07, f.z + Math.sin(a) * f.r * .6); f.g.rotation.set(Math.sin(t * .9 + f.a) * .04, -a - (f.w > 0 ? Math.PI / 2 : -Math.PI / 2), Math.sin(t * .7 + f.a) * .05); }); });
       /* Heißluftballons über dem See: abends bunt, nachts glühen sie im Takt der Brenner */
       var bt = c.tex(cv(1024, 256, function (x) { [["#c8342c", "#f4efe2", "#e8b42c"], ["#1c4a8a", "#5ab0e0", "#f4efe2"], ["#e87a2a", "#f8d050", "#c8342c"], ["#3a7a4a", "#f4efe2", "#a8d060"]].forEach(function (p, n) { for (var i = 0; i < 12; i++) { x.fillStyle = p[i % 3 === 2 ? 2 : i % 2]; x.fillRect(n * 256 + i * 21.4, 0, 22, 256); } x.fillStyle = p[0]; x.fillRect(n * 256, 108, 256, 34); x.fillStyle = p[1]; for (i = 0; i < 12; i++) { x.beginPath(); x.moveTo(n * 256 + i * 21.4, 142); x.lineTo(n * 256 + i * 21.4 + 10.7, 108); x.lineTo(n * 256 + i * 21.4 + 21.4, 142); x.fill(); } }); }), 1, 1);
@@ -2663,7 +2665,7 @@ window.ND_MUENSTER = (function () {
         [-1, 1].forEach(function (s) { B.box(F, s * (w + 1), -3, .3, .55, 11.6, .55, 0x7a8080); }); B.box(F, 0, 8, .24, 2 * w + 2.5, .5, .48, 0x7a8080, null, 1, { floor: true });
         lines.forEach(function (l, n) { var W = Math.min(9.4, 2 * w / lines.length - .8), X = (n - (lines.length - 1) / 2) * (W + .8), p = F(X, 8.3 + W * .19, .4); gPanels.push({ l: l, p: p, ry: q.h + (BK ? 0 : Math.PI), w: W, h: W * .375 }); B.box(F, X, 8.3, .3, W + .2, W * .375 + .1, .16, 0x3a3e40); }); }
       if (BK) { gantry(27.2, [["MÜNSTERLAND", "Landstraße", 2]]); gantry(16.96, [["BOGENGANG", "links · eng", 2], ["DOMPLATZ", "geradeaus", 0]], true); gantry(9.12, [["SEEWIESE", "links · Schotter", 2], ["SEEBRÜCKE", "geradeaus", 0]]); gantry(6.45, [["KREISEL", "geradeaus durch", 1]]); gantry(1.96, [["KANALBRÜCKE", "Sprung", 1]]); }
-      else { gantry(1.14, [["ALTSTADT", "Kanalbrücke · Sprung", 0], ["SCHLOSS", "über den Aasee", 1]]); gantry(3.92, [["KREISEL", "2. Ausfahrt", 1], ["AASEE", "geradeaus", 0]]); gantry(6.72, [["SEEBRÜCKE", "Sprung", 1], ["SCHLOSS", "geradeaus", 0]]); gantry(7.64, [["SCHLOSS", "geradeaus", 0], ["SEEWIESE", "rechts · Schotter", 2]]); gantry(9.6, [["KIRMES", "geradeaus", 1], ["PROMENADE", "rechts · autofrei", 2]]); gantry(15.08, [["MARKT", "geradeaus · eng", 0], ["BOGENGANG", "rechts", 2]], true); gantry(20.48, [["CINEPLEKS", "Achtung: links ab", 1]]); gantry(21.17, [["MÜNSTERLAND", "Klappbrücke · Sprung", 2]]); gantry(22.2, [["LANDSTRASSE", "freie Fahrt", 0], ["HOFSPRUNG", "rechts", 2]]); gantry(24.3, [["FERNSEHTURM", "geradeaus", 1], ["FELDWEG", "rechts · Schotter", 2]]); }
+      else { gantry(1.14, [["ALTSTADT", "Kanalbrücke · Sprung", 0], ["SCHLOSS", "über den Aasee", 1]]); gantry(3.92, [["KREISEL", "2. Ausfahrt", 1], ["AASEE", "geradeaus", 0]]); gantry(6.72, [["SEEBRÜCKE", "Sprung", 1], ["SCHLOSS", "geradeaus", 0]]); gantry(7.545, [["SCHLOSS", "geradeaus", 0], ["SEEWIESE", "rechts · Schotter", 2]]); gantry(9.6, [["KIRMES", "geradeaus", 1], ["PROMENADE", "rechts · autofrei", 2]]); gantry(15.08, [["MARKT", "geradeaus · eng", 0], ["BOGENGANG", "rechts", 2]], true); gantry(20.48, [["CINEPLEKS", "Achtung: links ab", 1]]); gantry(21.17, [["MÜNSTERLAND", "Klappbrücke · Sprung", 2]]); gantry(22.2, [["LANDSTRASSE", "freie Fahrt", 0], ["HOFSPRUNG", "rechts", 2]]); gantry(24.3, [["FERNSEHTURM", "geradeaus", 1], ["FELDWEG", "rechts · Schotter", 2]]); }
       /* Alle Schilderbrücken-Tafeln in einem einzigen Atlas-Mesh (spart ~17 Draw-Calls) */
       if (gPanels.length) {
         var gCols = 4, gRows = Math.ceil(gPanels.length / gCols), gCW = MOB ? 256 : 512, gCH = MOB ? 96 : 192, gAW = gCols * gCW, gAH = gRows * gCH;

@@ -4,7 +4,7 @@
  * Detail meshes go into the shared material batches in rhein.js. */
 window.ND_MODELS = function (ctx) {
   "use strict";
-  const {insetLights,spec,id,hero,curve,f,axles,rear,front,R,K,lerp,mix,add,unit,smooth,steps,q,color,
+  const {insetLights,stitchFront,spec,id,hero,curve,f,axles,rear,front,R,K,lerp,mix,add,unit,smooth,steps,q,color,
     C,ink,rubber,steel,silver,white,lit,shade,paint,metal,trim,glass,glassTint,light,
     tail,clear,sheet,wrap,sideColor,topColor,topUV,blob,line,seam,circle,ribbon,graphic}=ctx;
   const {sin,cos,abs,min,max,sqrt,PI,pow,exp}=Math,tau=2*PI;
@@ -139,6 +139,7 @@ window.ND_MODELS = function (ctx) {
   // the smooth width function so that triangle fans never dent the doors.
   const arcs=q(30,14),endSteps=q(26,12);
   for(const k of K){
+    let frontBorder;
     for(const d of K){
       const heights=hero?[0,.018,.036,.051,.081,.166,.277,.317,.36,.38,.404,.436,.466,.555,.639,.706,.793,.875]:
         [0,.038,.086,.221,.324,.398,.448,.602,.729];
@@ -155,7 +156,8 @@ window.ND_MODELS = function (ctx) {
       }else if(!cutLight)paint.patch(endSteps,rows,(u,h)=>face(d,k*u,h===1?endY(d,u):base+h),
         (u,h,p)=>shade(C,.54+.46*smooth((p[1]-.12)/.452)));
       const junction=rows.map(h=>face(d,k,h===1?ends(d)[5]:base+h));
-      ribbon(paint,junction,-k*.004,0,-d*.035,shade(C,.86));
+      if(cutLight)frontBorder=start.rim;
+      else ribbon(paint,junction,-k*.004,0,-d*.035,shade(C,.86));
       if(!cutLight)paint.patch(endSteps,q(d>0?21:12,d>0?9:5),(u,v)=>deck(d,k*u,v),topColor,topUV);
       if(hero){
         const edge=d===1?(proto?.424:cat?.668:.725):hatch?.594:.652;
@@ -171,7 +173,9 @@ window.ND_MODELS = function (ctx) {
       const n=-1/Math.hypot(2*e,dy,dz);
       return [2*e*n,k*dy*n,k*dz*n];
     }
-    paint.patch(zs,bands,(z,v)=>flank(k,z,lerp(sill(z),crest(z),v)),sideColor,wrap,hero?normal:null);
+    const section=(z,v)=>flank(k,z,lerp(sill(z),crest(z),v));
+    if(frontBorder)stitchFront(zs,bands,frontBorder,section,hero?normal:null);
+    else paint.patch(zs,bands,section,sideColor,wrap,hero?normal:null);
     paint.patch(steps(q(62,23),-B[1],N[1]),q(7,3),(z,v)=>rolled(k,z,v),C);
     for(const a of axles){
       const lip=[flank(k,a-arch-.002,base),flank(k,a-arch,R),
@@ -193,7 +197,7 @@ window.ND_MODELS = function (ctx) {
       const lip=steps(endSteps).map(u=>face(d,k*u,base+.017,.023));
       ribbon(trim,lip,0,-.029,0,carbon);
       ribbon(trim,lip,0,-.003,-d*.074,ink);
-      if(hero&&!proto)seam(steps(endSteps).map(u=>face(d,k*u,base+.401,.003)),.0043);
+      if(hero&&!proto&&!(d===1&&frontBorder))seam(steps(endSteps).map(u=>face(d,k*u,base+.401,.003)),.0043);
     }
   }
   trim.patch(1,1,(u,v)=>[(2*u-1)*track,base+.006,lerp(-B[1]-.109,N[1]+.104,v)],shadow);

@@ -143,7 +143,7 @@ window.ND_GARAGE = function (T, spec, hero, api) {
   }
   const coach=id==="chronos"?window.ND_CHRONOS:window.ND_MODELS;
   const mounts=id==="r32"?rhein():id==="vesper"?vesper():coach({
-    T,body,batch,mat,lamp,insetLights,shape:api.shape,
+    T,body,batch,mat,lamp,insetLights,stitchFront,shape:api.shape,
     spec,id,hero,curve,f,axles,rear,front,R,K,lerp,mix,add,unit,smooth,steps,q,color,
     C,ink,rubber,steel,silver,white,lit,shade,paint,metal,trim,glass,glassTint,light,
     tail,clear,sheet,wrap,sideColor,topColor,topUV,blob,line,seam,circle,ribbon,graphic
@@ -443,7 +443,7 @@ window.ND_GARAGE = function (T, spec, hero, api) {
     const [a,b,r,lo,hi]=shapes[id],span=b-a;
     const us=hero?[0,.003,.012,.026,.047,.075,.11,.15,.2,.26,.32,.38,.44,.5,.56,.62,.68,.74,.8,.85,.89,.925,.953,.974,.988,.997,1]:
       [0,.013,.046,.1,.18,.28,.39,.5,.61,.72,.82,.9,.954,.987,1];
-    const x=t=>lerp(a,b,t),all=[...steps(q(9,5),rearLamp===2?.596:0,a).slice(0,-1),...us.map(x),...steps(q(5,3),rearLamp===1&&id==="raijin"?.596:1,b).slice(1)];
+    const x=t=>lerp(a,b,t),all=[...steps(q(9,5),rearLamp===2?.596:0,a).slice(0,-1),...us.map(x),...(rearLamp?steps(q(5,3),rearLamp===1&&id==="raijin"?.596:1,b):steps(q(7,4),b,1)).slice(1)];
     const arc=t=>.5*(1-sqrt(max(0,1-unit(1-min(t,1-t)/r)**2)));
     function edge(u,v){
       const t=unit((u-a)/span),f=arc(t);
@@ -456,6 +456,13 @@ window.ND_GARAGE = function (T, spec, hero, api) {
     paint.patch(all,lower,(u,h)=>skin(u,min(h,edge(u,0)),0),tint);
     paint.patch(all,q(5,3),(u,v)=>skin(u,lerp(min(top(u),edge(u,1)),top(u),v),0),tint);
     if(deckPoint)paint.patch(all,q(21,9),(u,v)=>deckPoint(u,lerp(start(u),1,v)),topColor,topUV);
+    // The front strip must end at u=1. Share the exact outer edge with the
+    // fender in both LODs, including its extra samples above the lamp.
+    if(!rearLamp){
+      const h=top(1),y=edge(1,0);
+      start.rim=[...lower.filter(v=>v<y),...steps(q(5,3),y,h)].map(v=>unit((v-base)/(h-base)));
+      start.columns=all;
+    }
     function surface(t,v,d=0){
       const u=x(t),y=edge(u,v),h=top(u),s=u**5;
       const p=y<=h?skin(u,y,0):deckPoint(u,(y-h)/.65);
@@ -556,6 +563,20 @@ window.ND_GARAGE = function (T, spec, hero, api) {
     }
     return start;
   }
+  function stitchFront(zs,bands,rim,section,normal){
+    paint.patch(zs.slice(0,-1),bands,section,sideColor,wrap,normal);
+    const a=zs[zs.length-2],b=zs[zs.length-1];
+    let i=0,j=0;
+    while(i+1<bands.length||j+1<rim.length){
+      const ni=bands[i+1]??Infinity,nj=rim[j+1]??Infinity;
+      const left=bands[i],right=rim[j];
+      if(ni<=nj)i++;
+      if(nj<=ni)j++;
+      const h=(z,t)=>z===a?(t?bands[i]:left):(t?rim[j]:right);
+      paint.patch([a,b],1,(z,t)=>section(z,h(z,t)),(z,t,p)=>sideColor(z,h(z,t),p),
+        (z,t,p)=>wrap(z,h(z,t),p),normal?(z,t,p)=>normal(z,h(z,t),p):null);
+    }
+  }
   function rhein(){
     // Body shell. Wheel openings are cut into the flank, not painted circles.
     const arch=.358,edge=1.708;
@@ -585,12 +606,12 @@ window.ND_GARAGE = function (T, spec, hero, api) {
       return [x+off*u**5,y,sign*(lerp(c,edge,bend)+off*(1-.64*t**5))];
     }
     const nose=(u,y,o)=>face(1,u,y,o),back=(u,y,o)=>face(-1,u,y,o);
-    const panelSteps=q(24,14);
+    const panelSteps=q(24,14);let noseBorder;
     for(const k of K){
       for(const dir of K){
           const ys=(dir===1?[0,.016,.034,.054,.088,.155,.224,.28,.316,.346,.378,.394,.403,.433,.515,.597,.625,.637,.645]:
           [0,.026,.067,.135,.234,.304,.325,.345,.363,.38,.39,.395,.421,.53,.648,.74,.764]).map(t=>t+base);
-        if(dir===1)insetLights(k,(u,y,o)=>nose(k*u,y,o),base,ys,()=>.785);
+        if(dir===1)noseBorder=insetLights(k,(u,y,o)=>nose(k*u,y,o),base,ys,()=>.785);
         else insetLights(k,(u,y,o)=>back(k*u,y,o),base,ys,()=>.904,null,1);
       }
       const arcs=q(34,20);
@@ -610,7 +631,9 @@ window.ND_GARAGE = function (T, spec, hero, api) {
         const inv=1/Math.hypot(2*e,dy,dz);
         return [-2*e*inv,-dy*k*inv,-dz*k*inv];
       }
-      paint.patch(zs,bands,(z,v)=>side(z,lerp(sillY(z),shoulder(z),v)),sideColor,wrap,hero?sideNormal:null);
+      const section=(z,v)=>side(z,lerp(sillY(z),shoulder(z),v));
+      // Stitch the last side strip to the bumper without inserting a T-junction.
+      stitchFront(zs,bands,noseBorder.rim,section,hero?sideNormal:null);
       for(const a of axles){
         const lip=[side(a-arch-.003,base),side(a-arch,R),
           ...steps(arcs-2,PI-.08,.08).map(t=>side(a+arch*cos(t),R+arch*sin(t))),side(a+arch,R),side(a+arch+.003,base)];
@@ -651,7 +674,7 @@ window.ND_GARAGE = function (T, spec, hero, api) {
         blob(metal,[k*.889,.788,-.332],[.006,.008,.009],steel);
         blob(metal,[k*.88,.756,.966],[.009,.016,.042],silver,.59);
         if(k<0)seam(steps(28,0,tau).map(t=>linePoint(-1.463+.072*cos(t),.796+.072*sin(t))),.0036);
-        seam(steps(12,1.511,edge).map(z=>linePoint(z,.565+.016*sin((z-1.511)*7))),.0042);
+        
         seam(steps(12,-edge,-1.546).map(z=>linePoint(z,.656-.133*((z+edge)/.162)**1.37)),.0042);
       }
     }
@@ -674,13 +697,13 @@ window.ND_GARAGE = function (T, spec, hero, api) {
         const a=beltFront(k*u,0),b=wind(1,k*u,0);
         const p=mix(a,b,v),z=lerp(edge,.865,v),h=shoulder(z);
         const rise=lerp(belt(z),h,smooth((z-.865)/.843))-lerp(.785,belt(.865),v);
-        p[0]+=k*u*(topWidthAt(z)-lerp(.821,.797,v));
+        p[0]+=k*u*(topWidthAt(z)-lerp(topWidthAt(edge),.797,v));
         p[1]+=rise*u**4+(.064*pow(v,.56)*(1-v)+.014*sin(v*PI))*(1-u**6)
           +(.014*smooth((u-.56+.12*v)/.085)-.014*smooth((u-.8)/.17))*sin(PI*v);
         return p;
       }
       function topWidthAt(z){return .797+.025*smooth((z-.865)/.843);}
-      paint.patch(q(28,16),q(18,10),hood,topColor,topUV);
+      paint.patch(noseBorder.columns,q(18,10),hood,topColor,topUV);
       paint.patch(panelSteps,7,(t,v)=>{
         const a=back(k*t,.904,0),b=wind(-1,k*t,0),p=mix(a,b,v);
         p[0]+=k*(v*v-v)*(.797-sideWidth(-edge,.904))*t**6;
@@ -838,7 +861,7 @@ window.ND_GARAGE = function (T, spec, hero, api) {
       if(hero){
         const washer=steps(5,.581,.698).map(u=>nose(k*u,.536,.007));
         ribbon(paint,washer,0,.022,-.011,shade(C,.74));seam(washer,.0037);
-        seam(steps(14,.345,1).map(u=>nose(k*u,.581,.001)),.0039);
+        // Continuous paint underneath the recessed projector.
       }
       // Recessed rear apron with a dark opening and concentric polished tips.
       const tx=k*.493;

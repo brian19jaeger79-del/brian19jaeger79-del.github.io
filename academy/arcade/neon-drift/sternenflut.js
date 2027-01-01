@@ -24,10 +24,10 @@ window.ND_STERNENFLUT = (function(){
     [16,8],[17,13],[17.52,25]
   ];
   const CRESTS=[{v:9.406,h:6.25,len:138},{v:14.27,h:2.45,len:87}];
-  const SLIM=[[3.24,3.8,5.75,7.65,"PRISMENGARTEN"],[11.7,12.52,6.2,8.15,"TIEFENRIFF"]];
+  const SLIM=[[3.38,3.68,1.67,1.94,"PRISMENSPALT"],[11.73,12.5,2.52,2.94,"TIEFENRIFF"]];
   const TUN=[11.5,13.47];
   const TRACK={
-    n:"Sternenflut",info:"Ringplanet, Sternenuhr, Sonnensturz & Tiefenriff",laps:3,bank:.115,weather:"none",
+    n:"Sternenflut",info:"Orbitalrolle, Planetenkollision & Prismenbrücke",laps:3,bank:.115,weather:"none",
     skyline:true,sternenflut:true,hang:true,startX:316,mid:[52,-9],zoom:.079,
     cuts:[
       {v0:1.695,v1:2.64,side:1,name:"MONDSICHEL",wide:3.7,via:[[-371,483,12],[-430,431,11.3]],out:[[68,18],[31,8.5]]},
@@ -102,7 +102,7 @@ window.ND_STERNENFLUT = (function(){
       for (var i = i0; i <= i1; i++) { var q = P[i % N], u = (i - i0) / span, wOut = ss(0, .2, u) * ss(1, .8, u), wIn = ss(.18, .3, u) * ss(.82, .7, u); q.hw = Math.max(q.hw, HW + sp.extra * wOut); q.wall = Math.max(q.wall, q.hw + 3.4); q.isl = Math.max(q.isl, sp.isl * wIn); }
     });
     layout.cuts.forEach(function (c) { var idx = Math.round(c.u1 * N) + 12; for (var j = -28; j <= 44; j++) { var q = P[(idx + j + N) % N], e = (c.wide == null ? 4.4 : c.wide) * ss(-28, -7, j) * ss(44, 20, j); q.hw += e; q.wall += e; } });
-    SLIM.forEach(function (z) { var w = ramp(z[0], z[1], 26); for (var i = 0; i < N; i++) { var a = w(i), q = P[i]; if (!a) continue; q.hw = lerp(q.hw, z[2], a); q.wall = lerp(q.wall, z[3], a); q.slim = Math.max(q.slim, a); } });
+    SLIM.forEach(function (z) { var w = ramp(z[0], z[1], 68); for (var i = 0; i < N; i++) { var a = w(i), q = P[i]; if (!a) continue; q.hw = lerp(q.hw, z[2], a); q.wall = lerp(q.wall, z[3], a); q.slim = Math.max(q.slim, a); } });
     var tun=zone(TUN),traffic=[[.27,1.65],[8.93,9.33],[14.81,16.75]].map(zone);
     for(i=0;i<N;i++){
       q=P[i];q.tun=tun(i);q.via=1;q.pit=false;q.town=false;q.skirt=-1.38;
@@ -231,6 +231,35 @@ window.ND_STERNENFLUT = (function(){
     m.onBeforeCompile=function(s,r){
       orig.call(m,s,r);
       s.uniforms.sfMap=m.userData.sfMap;
+      s.vertexShader="varying vec2 sfRoad;\n"+s.vertexShader.replace("#include <begin_vertex>","#include <begin_vertex>\n sfRoad=uv;");
+      s.fragmentShader=`      varying vec2 sfRoad;
+      // Zwölf breite, ruhige Glasbahnen. Die Kanten laufen in der Ferne
+      // weich ineinander, statt beim Fahren zwischen Pixeln zu springen.
+      vec3 prismTone(float h){
+        vec3 p=clamp(abs(fract(h+vec3(0.,.66667,.33333))*6.-3.)-1.,0.,1.);
+        return .024+.976*p*p;
+      }
+      vec3 prismDeck(vec2 uv,vec2 fw,vec3 road){
+        float x=clamp(uv.x,0.,.99999)*12.;
+        float lane=floor(x),u=fract(x),dx=max(.004,12.*fw.x);
+        float hue=.945-(lane+.5)*.081;
+        vec3 tint=prismTone(hue);
+        float side=sign(u-.5),dist=min(u,1.-u);
+        vec3 adj=prismTone(hue-.081*side);
+        tint=mix(adj,tint,.5+.5*smoothstep(0.,.08+dx*.5,dist));
+        float near=1.-smoothstep(.085,.65,dx);
+        // Ein leuchtender Kern pro Glasbahn. Die benachbarten Farben
+        // strahlen in die Fuge, ohne weitere Linien oder Blitzlichter.
+        float core=smoothstep(.01,.49,dist);
+        float beam=mix(.53,core,near);
+        float caustic=.5+.5*cos(uv.y*.64+uv.x*4.);
+        vec3 halo=prismTone(.945-x*.081);
+        vec3 glass=vec3(.014,.022,.051)+tint*(.32+.62*beam);
+        glass+=halo*(.20+.11*caustic)+vec3(.065,.083,.115)*beam*beam;
+        vec3 gloss=road/(vec3(1.)+road*1.6);
+        return glass+gloss*.43;
+      }
+`+s.fragmentShader;
       s.fragmentShader=s.fragmentShader.replace("#include <common>","#include <common>\nuniform sampler2D sfMap;")
         .replace("vec3 rf=sky;",`
         vec2 uvS=vec2(atan(ray.z,-ray.x)*.15915494, .5+asin(clamp(ray.y,-1.,1.))*.31830989);
@@ -247,10 +276,14 @@ window.ND_STERNENFLUT = (function(){
           float joint=1.-smoothstep(.0,.012+min(.3,fwidth(cells)),cells);
           outgoingLight*=1.-.24*joint*gutter;
           outgoingLight+=cool*(.07*gleam+.009*gutter);
+          float metre=sfRoad.y*15.;
+          float gate=smoothstep(4468.,4514.,metre)*(1.-smoothstep(5294.,5338.,metre));
+          vec2 fw=fwidth(vec2(sfRoad.x,metre));
+          if(gate>0.)outgoingLight=mix(outgoingLight,prismDeck(sfRoad,fw,outgoingLight),gate);
         }
         #include <opaque_fragment>`);
     };
-    m.customProgramCacheKey=()=>"sternendeck|"+key;
+    m.customProgramCacheKey=()=>"sternendeck71|"+key;
     m.userData.sfMap={value:null};
   }
   function prop(n,bx,tint,merge){
@@ -551,6 +584,8 @@ window.ND_STERNENFLUT = (function(){
         bar(h(s*r,-3,-1.15),h(s*r,3.6,-1.15),.53,.39,col,2.2);
         flare(h(s*r,3,0),kind?1:0);
       }
+      // Nur seitliche Lichtpylone vor dem Sprung. Freie Sicht auf die Planeten.
+      if(i>=at(9.17)&&i<=at(9.73))return;
       // Großzügiger Querschnitt sogar im Sprung. Der Ring ist außen offen.
       const center=move(p,up,3.5);
       arc(center,u,v,r,1.6,2.3,slate,0,-.04,PI+.04,count);
@@ -612,6 +647,44 @@ window.ND_STERNENFLUT = (function(){
       }
     }
     deck();islands();archway();
+    // Schmale Prismen außerhalb beider Fahrbahnränder.
+    const prismColors=[0x37edff,0xa660ff,0xff51ab,0xffbd30,0x68ffa7];
+    for(let i=1500;i<1774;i+=7)for(const side of [-1,1]){
+      const q=P[i],n=(i-1500)/7,p=loc(i,side*(q.wall+2),-.65);
+      const shade=prismColors[(n+(side<0?2:0))%5];
+      crystal(p,.56,3.8+1.6*Math.sin(i*.108),shade,side*1.35,q.r);
+      if(n%2===0)flare(move(p,up,2.4),n%3);
+    }
+    // Sanft auslaufendes Streulicht an den beiden Rändern der Lichtbrücke.
+    // Ein statisches Mesh für beide Seiten, keine zusätzlichen Lichtquellen.
+    {
+      const positions=[],tex=[],indices=[];
+      for(const side of [-1,1]){
+        const start=Math.floor(4468/k.dl),end=Math.ceil(5338/k.dl);
+        for(let i=start;i<=end;i++){
+          const base=positions.length/3,metre=i*k.dl;
+          const weight=ss(4468,4514,metre)*(1-ss(5294,5338,metre));
+          for(const h of [0,1]){
+            const p=loc(i,side*(P[i].wall-.38+h*.92),.04+h*2.65);
+            positions.push(p.x,p.y,p.z);tex.push(side*weight,h);
+          }
+          if(i>start)indices.push(base-2,base-1,base,base,base-1,base+1);
+        }
+      }
+      const g=new T.BufferGeometry();
+      g.setAttribute("position",new T.Float32BufferAttribute(positions,3));
+      g.setAttribute("uv",new T.Float32BufferAttribute(tex,2));g.setIndex(indices);
+      const mist=new T.Mesh(g,new T.ShaderMaterial({
+        transparent:true,blending:T.AdditiveBlending,side:T.DoubleSide,depthWrite:false,
+        vertexShader:`varying vec2 st;void main(){st=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
+        fragmentShader:`varying vec2 st;void main(){
+          float strength=abs(st.x)*(1.-st.y)*(1.-st.y);
+          vec3 col=mix(vec3(.12,.65,1.),vec3(.93,.22,.78),step(0.,st.x));
+          gl_FragColor=vec4(col*.42*strength,1.);
+        }`
+      }));
+      mist.name="Prismenlicht";c.group.add(mist);
+    }
     // FEATURES
     // Die Sternenuhr steht frei in der Kehre. Drei tatsächlich gegeneinander
     // rotierende Achsen, ein leuchtender Kern und ein eigener Satellit.
@@ -751,7 +824,7 @@ window.ND_STERNENFLUT = (function(){
         for(let s of [-1,1]){pos.push(s*(.021-.018*f),0,-.55-f*1.12);uv.push(s*.002,-.01-f);}
         if(j<24)ix.push(o,o+1,o+2,o+1,o+2,o+3);
       }
-      const places=[[75,66,526,103,71,29,.28],[-561,53,40,112,81,20,.14],[-199,108,-535,138,84,38,1.8],
+      const places=[[75,66,526,103,71,29,.28],[-561,53,40,112,81,20,.14],[-199,116,-388,138,48,38,1.8],
         [406,47,149,104,75,27,1.24],[99,36,-80,98,52,21,2.1]];
       const geo=new T.BufferGeometry();geo.setIndex(ix);
       geo.setAttribute("position",new T.Float32BufferAttribute(pos,3));geo.setAttribute("uv",new T.Float32BufferAttribute(uv,2));
@@ -819,11 +892,710 @@ window.ND_STERNENFLUT = (function(){
     flush();
     for(let i=0;i<3;i++)c.glows(glint[i],i===1?10:7,[aqua,amber,pink][i],.44);
   }
+  // Gleiche Querschnitte für die sichtbaren Schienen und die Fahrphysik.
+  // Die Startzeit des Rennens bestimmt die Schleuse auch im Gegenkurs.
+  function tideGate({k,group}){
+    const a=k.at(8.24),b=k.at(8.78),rows=[];
+    for(let i=a;i<=b;i++){
+      const q=k.P[i];
+      rows.push({q,i,bank:Math.tan(q.bank),wall:q.wall,hw:q.hw,
+        weight:ss(0,74,k.dl*Math.min(i-a,b-i))});
+    }
+    const geo=new T.BufferGeometry(),indices=[],rgb=[],profiles=[
+      [0,-.16,0x263068],[0,.14,0x394889],[0,.16,0x99faff],[0,.24,0x99faff],
+      [0,.25,0x132044],[0,1.08,0x344075],[0,1.1,0x66eeff],[0,1.28,0xeeffff],
+      [.025,1.29,0x4065aa],[.1,1.58,0x445586],[.13,1.59,0x232960],[1,.12,0x141d45]
+    ],n=profiles.length;
+    const pos=new T.BufferAttribute(new Float32Array(rows.length*2*n*3),3);
+    for(let j=0;j<rows.length;j++)for(let side=0;side<2;side++)for(let p=0;p<n;p++){
+      const idx=(2*j+side)*n+p,l=idx-2*n;
+      const col=color(profiles[p][2]).multiplyScalar(p===6||p===7||p===2||p===3?2.3:j%4===0?.52:1);
+      rgb.push(col.r,col.g,col.b);
+      if(j&&p)indices.push(l-1,l,idx,idx,l-1,idx-1);
+    }
+    geo.setIndex(indices);geo.setAttribute("position",pos);geo.setAttribute("color",new T.Float32BufferAttribute(rgb,3));
+    const fence=new T.Mesh(geo,new T.MeshBasicMaterial({side:T.DoubleSide,vertexColors:true}));
+    fence.name="Sternenschleuse";group.add(fence);
+    // Vor jeder Einfahrt zeigen drei Pfeilpaare die Verengung an.
+    const signals=new T.MeshBasicMaterial({color:0xffffff}),amber=new T.MeshBasicMaterial({color:color(0xffac38).multiplyScalar(2.4)});
+    const arrow=new T.InstancedMesh(new T.BoxGeometry(.24,.23,1),amber,48);
+    const alert=new T.InstancedMesh(arrow.geometry,signals,24),dummy=new T.Group();
+    let nc=0,ns=0;
+    for(const span of [...SLIM,[8.24,8.78]])for(const dir of [-1,1]){
+      const origin=k.at(span[dir===1?0:1]);
+      for(let j=0;j<3;j++){
+        const q=k.P[origin-dir*(32-5*j)];
+        for(const side of [-1,1])for(const dy of [-1,1]){
+          const d=side*(q.wall-1.42);
+          dummy.position.copy(q.p).addScaledVector(q.r,d);
+          dummy.position.y+=2.12+dy*.43-d*Math.tan(q.bank);
+          dummy.rotation.set(0,q.h+PI/2,side*dy*.8,"YXZ");
+          dummy.scale.set(1,1,1.45);dummy.updateMatrix();
+          if(span.length===2)alert.setMatrixAt(ns++,dummy.matrix);else arrow.setMatrixAt(nc++,dummy.matrix);
+        }
+      }
+    }
+    group.add(arrow,alert);
+    // Leuchtband und Richtungsanzeige liegen vor dem Beginn des beweglichen Teils.
+    const map=tex(canvas(1024,128,(x,w,h)=>{
+      x.fillStyle="#10112c";x.fillRect(0,0,w,h);
+      x.fillStyle="#84ecff";x.fillRect(0,0,w,5);x.fillRect(0,h-5,w,5);
+      x.fillStyle="#f1faff";x.font="italic 900 78px Hud, sans-serif";
+      x.textAlign="center";x.textBaseline="middle";x.fillText("STERNENSCHLEUSE",512,67,820);
+      x.fillStyle="#ffb02b";
+      for(const sign of [-1,1])for(let i=0;i<2;i++){
+        const edge=512+sign*(500-40*i);
+        x.beginPath();x.moveTo(edge,26);x.lineTo(edge-sign*33,64);x.lineTo(edge,102);
+        x.lineTo(edge-sign*18,102);x.lineTo(edge-sign*51,64);x.lineTo(edge-sign*18,26);x.fill();
+      }
+    }));
+    const badge=new T.MeshBasicMaterial({map}),label=new T.PlaneGeometry(16,2);
+    for(const dir of [-1,1]){
+      const q=k.P[dir>0?a-8:b+8],panel=new T.Mesh(label,badge);
+      panel.position.copy(q.p);panel.position.y+=8.7;panel.rotation.y=q.h+(dir>0?PI:0);
+      group.add(panel);
+      const signal=new T.Mesh(new T.BoxGeometry(15.95,.16,.28),signals);
+      signal.position.copy(panel.position);signal.position.y-=1.12;signal.rotation.y=q.h;group.add(signal);
+    }
+
+    // Ein Schwarm aus glühenden Meteoren zieht abwechselnd über die Schleuse.
+    const count=mobile?6:11;
+    const streak=new T.InstancedMesh(new T.ConeGeometry(.68,24,6),new T.MeshBasicMaterial({color:color(0xff8133).multiplyScalar(2.1),transparent:true,opacity:.56,blending:T.AdditiveBlending,depthWrite:false}),count);
+    const heads=new T.InstancedMesh(new T.IcosahedronGeometry(1,0),new T.MeshBasicMaterial({color:color(0xffebbd).multiplyScalar(3)}),count);
+    group.add(streak,heads);
+    const axis=new V(1,.21,-.19).normalize(),yAxis=new V(0,1,0);
+    function pulse(seconds,course){
+      const theta=seconds*PI2/14,alpha=.5-.5*Math.cos(theta);
+      signals.color.setHex(Math.sin(theta)>.05?0xff731c:0x2dffed).multiplyScalar(2.7);
+      let offset=0;
+      for(const row of rows){
+        const {q,bank,wall,hw,i,weight}=row;
+        q.wall=lerp(wall,2.85,alpha*weight);q.hw=lerp(hw,2.5,alpha*weight);
+        if(course?.reverse){
+          const mirror=course.P[(k.N-i)%k.N];mirror.wall=q.wall;mirror.hw=q.hw;
+        }
+        for(let side=-1;side<=1;side+=2)for(let p=0;p<n;p++){
+          const d=side*lerp(q.wall,wall,profiles[p][0]);
+          pos.setXYZ(offset++,q.p.x+d*q.r.x,q.p.y+profiles[p][1]-bank*d,q.p.z+d*q.r.z);
+        }
+      }
+      pos.needsUpdate=true;
+      for(let i=0;i<count;i++){
+        const u=(seconds+.42*i)%7,scale=.55+(i%4)*.26;
+        const q=rows[16+(i*19)%66].q;
+        dummy.position.copy(q.p).addScaledVector(axis,(3.5-u)*82);
+        dummy.position.y+=23+(i*7)%27;
+        dummy.scale.setScalar(scale);dummy.quaternion.setFromUnitVectors(yAxis,axis);
+        dummy.updateMatrix();heads.setMatrixAt(i,dummy.matrix);
+        dummy.position.addScaledVector(axis,12*scale);dummy.updateMatrix();streak.setMatrixAt(i,dummy.matrix);
+      }
+      heads.instanceMatrix.needsUpdate=streak.instanceMatrix.needsUpdate=true;
+    }
+    pulse(0);
+    // Feste Sichtkugeln umfassen auch die Bahnenden der bewegten Elemente.
+    geo.computeBoundingSphere();geo.boundingSphere.radius+=16;
+    for(const o of [heads,streak]){o.computeBoundingSphere();o.boundingSphere.center.copy(rows[46].q.p);o.boundingSphere.radius=490;}
+    return pulse;
+  }
+
+  // Pfeil, Manta und Kurier. Pro Modell ein lackiertes Netz und ein Lichtnetz.
+  function skiff(id){
+    const type=id%3,paint=[0xef5d2f,0x65e3cf,0xffcb37,0x738bff,0xd66aff,0x59ddff,0xff417c,0x8feb68][id%8],
+      ice=0xeaf0ff,graphite=0x202645,glass=0x164673,flame=[0x31edff,0xff639b,0x62a0ff][type];
+    const buffers=[[],[]],colors=[[],[]];
+    function face(a,b,c,d,h,lit=false){
+      const j=+lit,v=color(h).multiplyScalar(lit?3.4:1);
+      for(const p of [a,b,c,a,c,d]){buffers[j].push(...p);colors[j].push(v.r,v.g,v.b);}
+    }
+    // Profil = z, halbe Breite, halbe Höhe, Mittellinie, Farbe, seitlicher Versatz.
+    function loft(side,sections,segments=8,lit=false){
+      let prev;
+      for(const [z,w,h,y,tint,x=0] of sections){
+        const ring=[];
+        for(let j=0;j<segments;j++){
+          const a=(j+.5)*PI2/segments;
+          ring.push([side*x+w*Math.cos(a),y+h*Math.sin(a),z]);
+        }
+        if(prev)for(let j=0;j<segments;j++){
+          const next=(j+1)%segments;
+          face(prev[j],prev[next],ring[next],ring[j],tint,lit);
+        }
+        prev=ring;
+      }
+    }
+    const w=[.44,.59,.63][type],nose=[2.19,1.95,1.88][type],end=[-1.65,-1.23,-1.84][type];
+    loft(0,[[end,0,0,.68],[end,w*.88,.28,.7,graphite],[-.92,w,.36,.72,paint],
+      [-.63,w,.36,.72,ice],[.48,w,.28,.68,paint],[nose-.23,w*(type===2?.8:.2),.12,.54,paint],[nose,0,0,.51,graphite]]);
+    loft(0,[[-1.28,0,0,.86],[-.57,.35,.32,1,graphite],[-.39,.35,.33,1,ice],
+      [.25,.32,.28,.97,glass],[1.23,0,0,.65,0x3288b7]],10);
+    for(const side of [-1,1]){
+      const tx=[.69,.84,.74][type],z=[-1.92,-1.73,-2.05][type],wide=type===2?.29:.21;
+      // Flügel, Seitenflossen und abgesetzte Gondeln.
+      loft(side,[[-1.5,0,0,.72,0,.69],[-1.19,.44,.12,.74,graphite,.67],
+        [-.94,.44,.12,.73,ice,.65],[type===1?.83:-.27,type===1?.44:.32,.1,.65,paint,.61],
+        [type===1?1.77:1.04,0,0,.55,ice,.38]],4);
+      loft(side,[[z+.06,0,0,.64,0,tx],[z+.06,wide,.24,.64,graphite,tx],[z+.49,wide+.02,.25,.64,graphite,tx],
+        [z+.6,wide+.02,.25,.64,ice,tx],[type===1?.77:-.32,wide,.22,.64,paint,tx],
+        [type===0?1.57:1.21,.05,.06,.57,graphite,tx],[type===0?1.67:1.31,0,0,.57,ice,tx]]);
+      loft(side,[[z+.06,0,0,.75,0,tx],[z+.26,.045,.36,type===1?.9:1.12,paint,tx+.09],
+        [z+.4,.05,.33,type===1?.88:1.05,ice,tx+.08],[-.49,0,0,.77,graphite,tx]],4);
+      loft(side,[[z-.37,0,0,.64,0,tx],[z-.06,wide*.62,.13,.64,flame,tx],
+        [z+.025,wide*.81,.18,.64,0xf1ffff,tx],[z+.035,0,0,.64,flame,tx]],8,true);
+      loft(side,[[.2,0,0,.8,0,tx],[.58,.034,.052,.77,flame,tx],[1.18,0,0,.59,ice,tx]],6,true);
+    }
+    if(type===2){
+      // Breites drittes Triebwerk unter dem Heck des Kuriers.
+      loft(0,[[-2.2,0,0,.54],[-1.95,.29,.12,.54,flame],[-1.84,.32,.13,.54,ice]],8,true);
+    }else if(type===1){
+      // Nach oben gezogene Leuchtkanten des Manta.
+      for(const s of [-1,1]){
+        face([s*.31,.81,-1.26],[s*1.04,1.08,-1.41],[s*1.04,1.15,-1.41],[s*.31,.88,-1.26],flame,true);
+        face([s*.31,.81,-1.26],[s*1.04,1.08,-1.41],[s*.81,.82,.65],[s*.38,.7,.21],paint);
+      }
+    }else{
+      loft(0,[[-1.55,0,0,1],[-1.22,.047,.39,1.25,paint],[-1.11,.048,.34,1.26,ice],[-.44,0,0,1.04,paint]],4);
+    }
+    return buffers.map((v,j)=>{
+      const g=new T.BufferGeometry();g.setAttribute("position",new T.Float32BufferAttribute(v,3));
+      g.setAttribute("color",new T.Float32BufferAttribute(colors[j],3));g.computeVertexNormals();
+      const m=j?new T.MeshBasicMaterial({vertexColors:true,side:T.DoubleSide}):
+        new T.MeshStandardMaterial({vertexColors:true,side:T.DoubleSide,metalness:.27,roughness:.36});
+      return [g,m];
+    });
+  }
+  function craft(id){
+    const g=new T.Group(),body=new T.Group(),hover=new T.Group();
+    hover.userData.hover=true;g.add(body);body.name=["Pfeil","Manta","Kurier"][id%3];
+    for(const pair of skiff(id))body.add(new T.Mesh(...pair));
+    const brake=new T.MeshBasicMaterial({color:0xff3555}),strip=new T.Mesh(new T.BoxGeometry(.42,.055,.05),brake);
+    strip.position.set(0,.74,[-1.65,-1.23,-1.84][id%3]);body.add(strip);
+    return {g,body,form:"orbital",w:2,len:4.2,r:.32,back:-1.9,tailX:[.69,.84,.74][id%3],tailZ:[-1.92,-1.73,-2.05][id%3],lampY:.7,
+      phys:window.ND_AUTOS.PHYS.sport,shiny:[],wheels:[hover],blue:[],glowPools:[],brake};
+  }
+  function fleet(parent,total){
+    const meshes=[],stock=[];
+    function batch(g,m){
+      const o=new T.InstancedMesh(g,m,total);
+      o.count=0;o.frustumCulled=false;meshes.push(o);parent.add(o);return o;
+    }
+    for(let i=0;i<3;i++){
+      const [paint,light]=skiff(i+3);
+      stock.push({body:batch(...paint),light:batch(...light)});
+    }
+    const bm=batch(new T.PlaneGeometry(2.8,4.2).rotateX(-PI/2),new T.MeshBasicMaterial({
+      map:window.ND_AUTOS.soft(),transparent:true,opacity:.39,depthWrite:false,blending:T.AdditiveBlending,color:0x58caff}));
+    const right=new V(),n=new V(),ahead=new V(),mat=new T.Matrix4(),roll=new T.Matrix4();
+    return {stock,bm,begin(){for(const o of meshes)o.count=0;},
+      draw(c,camera,limit){
+        if(c.idle||(c.x-camera.position.x)**2+(c.z-camera.position.z)**2>limit*limit)return;
+        const {body,light}=stock[c.kind];
+        n.set(c.nx,c.ny,c.nz);ahead.set(Math.sin(c.h),0,Math.cos(c.h));
+        right.crossVectors(n,ahead).normalize();ahead.crossVectors(right,n);
+        mat.makeBasis(right,n,ahead).setPosition(c.x,c.y+.06,c.z);
+        bm.setMatrixAt(bm.count++,mat);
+        mat.multiply(roll.makeRotationZ(-.58*(c.steer||0)));
+        mat.setPosition(c.x,c.y+.11+.055*Math.sin(.126*c.travel+c.nid),c.z);
+        body.setMatrixAt(body.count++,mat);light.setMatrixAt(light.count++,mat);
+      },
+      end(){for(const o of meshes){o.visible=o.count>0;if(o.count)o.instanceMatrix.needsUpdate=true;}}};
+  }
+
+  // Fahrkoordinaten bleiben s/d in der Fahrbahnebene. Für die 3D-Darstellung
+  // wird jeder Querschnitt um die Mittellinie gedreht. Die beiden Enden
+  // liegen ganz auf der Geraden und vor dem Anschluss der Mondsichel.
+  function corkscrew(k){
+    const P=k.P,first=34,last=174,ax=new V(1,0,0),spin=new T.Quaternion(),m=new T.Matrix4(),v=new V();
+    const transform=new T.Matrix4(),zero=new T.Matrix4();
+    const lo=P[last].p.x,hi=P[first].p.x;
+    function frame(x,y,z){
+      if(x>=hi||x<=lo||z<497||z>546)return false;
+      const i=clamp(Math.floor(first+(hi-x)*(last-first)/(hi-lo)),first,last-1);
+      const a=P[i].p,b=P[i+1].p,u=(x-a.x)/(b.x-a.x);
+      const cy=lerp(a.y,b.y,u),cz=lerp(a.z,b.z,u);
+      if(Math.abs(y-cy)>15||Math.abs(z-cz)>22)return false;
+      const f=(hi-x)/(hi-lo);
+      // Durchgehende Drehung. Nur beim Ein- und Ausfahren wird sanft
+      // beschleunigt bzw. abgebremst. Auch bei 180° bleibt die Steigung konstant.
+      const ramp=.105,edge=Math.min(f,1-f),blend=Math.min(edge/ramp,1);
+      const integral=edge<ramp?ramp*(blend**3-.5*blend**4):edge-ramp*.5;
+      const theta=PI2*(f<=.5?integral/(1-ramp):1-integral/(1-ramp));
+      // Tangente der leicht abschüssigen Geraden als Drehachse.
+      ax.subVectors(a,b).normalize();
+      spin.setFromAxisAngle(ax,theta);
+      transform.makeRotationFromQuaternion(spin);
+      const e=transform.elements;
+      transform.setPosition(x-e[0]*x-e[4]*cy-e[8]*cz,
+        cy-e[1]*x-e[5]*cy-e[9]*cz,cz-e[2]*x-e[6]*cy-e[10]*cz);
+      return true;
+    }
+    function matrix(mat){
+      const e=mat.elements;
+      if(frame(e[12],e[13],e[14]))mat.premultiply(transform);
+      return mat;
+    }
+    function instances(o){
+      if(!o)return;
+      for(let j=0;j<o.count;j++){
+        o.getMatrixAt(j,m);
+        const e=m.elements;
+        if(!frame(e[12],e[13],e[14]))continue;
+        o.setMatrixAt(j,m.premultiply(transform));
+      }
+      o.instanceMatrix.needsUpdate=true;
+    }
+    function ribbon(p,start=0,end=p.count,n=null){
+      let changed=false;
+      for(let i=start;i<end;i++){
+        const x=p.getX(i);
+        if(x>=hi||x<=lo||!frame(x,p.getY(i),p.getZ(i)))continue;
+        v.fromBufferAttribute(p,i).applyMatrix4(transform);p.setXYZ(i,v.x,v.y,v.z);
+        if(n){v.fromBufferAttribute(n,i).applyQuaternion(spin);n.setXYZ(i,v.x,v.y,v.z);}
+        changed=true;
+      }
+      if(changed){p.needsUpdate=true;if(n)n.needsUpdate=true;}
+      return changed;
+    }
+    function bake(root){
+      const seen=new Set();
+      root.updateMatrixWorld(true);
+      root.traverse(o=>{
+        if(!o.geometry||!o.matrixWorld.equals(zero))return;
+        if(o.isInstancedMesh){
+          instances(o);o.userData.trackMatrix=matrix;
+          if(o.boundingSphere)o.computeBoundingSphere();
+          return;
+        }
+        const g=o.geometry;
+        if(seen.has(g)||!g.attributes.position)return;
+        seen.add(g);
+        if(ribbon(g.attributes.position,0,g.attributes.position.count,g.attributes.normal)){
+          g.computeBoundingSphere();if(g.boundingBox)g.computeBoundingBox();
+        }
+      });
+    }
+    function pose(o){
+      o.position.applyMatrix4(transform);o.quaternion.premultiply(spin);
+    }
+    function vehicles(all,cam,me,fire,blob,beams,trails,fx){
+      for(const c of all){
+        if(!frame(c.x,c.y,c.z))continue;
+        pose(c.b.g);
+        if(c===me){
+          pose(cam);cam.up.applyQuaternion(spin);pose(fire);
+          cam.updateMatrixWorld(true);
+        }
+      }
+      instances(blob);instances(beams);
+      ribbon(trails.geometry.attributes.position);
+      for(const obj of fx)if(obj?.isInstancedMesh&&obj.visible)instances(obj);
+    }
+    return {bake,matrix,ribbon,instances,vehicles};
+  }
+
+  // Jede Durchfahrt hat ihre eigene Inszenierung. Der Anflug ist an die
+  // Entfernung gebunden, die Explosion und ihre Stoßfront laufen in Spielzeit.
+  function conjunction(k,group,back){
+    const dir=back?-1:1,hit=back?3360:2970,origin=back?-590:575;
+    const scene=new T.Group();scene.name="Konjunktion";scene.visible=false;group.add(scene);
+    const center=new V(origin,back?248:214,-538);
+    const clock={value:0},heat={value:0};
+    const vert=`varying vec3 local;varying vec3 viewDir;
+      void main(){local=position;vec4 p=modelMatrix*vec4(position,1.);
+        viewDir=cameraPosition-p.xyz;gl_Position=projectionMatrix*viewMatrix*p;}`;
+    const noise=`
+      float hash(vec3 p){
+        p=fract(p*vec3(.1031,.11369,.13787));p+=dot(p,p.yzx+19.19);
+        return fract((p.x+p.y)*p.z);
+      }
+      float grain(vec3 p){
+        vec3 i=floor(p),u=fract(p);u=u*u*(3.-2.*u);
+        return mix(mix(mix(hash(i),hash(i+vec3(1,0,0)),u.x),
+             mix(hash(i+vec3(0,1,0)),hash(i+vec3(1,1,0)),u.x),u.y),
+             mix(mix(hash(i+vec3(0,0,1)),hash(i+vec3(1,0,1)),u.x),
+             mix(hash(i+vec3(0,1,1)),hash(i+vec3(1,1,1)),u.x),u.y),u.z);
+      }
+      float fbm(vec3 p){return .54*grain(p)+.27*grain(p*2.15+5.)+.13*grain(p*4.4)+.06*grain(p*9.3);}`;
+    // Die Oberfläche besteht aus geschlossenen Krustenstücken. Die Platten
+    // bleiben am Kontaktpunkt noch verbunden, bis die Bruchfront sie erreicht.
+    const age={value:-1},power={value:1},relief={value:1};
+    function crust(){
+      // Das duale Netz liefert Zellen mit gemeinsamen, unregelmäßigen Kanten.
+      const src=new T.IcosahedronGeometry(1,3),p=src.attributes.position;
+      const pos=[],cores=[],edges=[],seed=rng(3871),cells=new Map();
+      function read(i){
+        const v=new V().fromBufferAttribute(p,i),key=v.toArray().map(x=>x.toFixed(4)).join("/");
+        if(!cells.has(key))cells.set(key,{v,rim:[]});
+        return cells.get(key);
+      }
+      for(let j=0;j<p.count;j+=3){
+        const tri=[read(j),read(j+1),read(j+2)],center=new V();
+        for(const c of tri)center.addScaledVector(c.v,.24+seed()*.98);
+        center.normalize();
+        for(const c of tri)c.rim.push(center);
+      }
+      src.dispose();
+      for(const {v,rim} of cells.values()){
+        const u=rim[0].clone().cross(v).normalize(),w=u.clone().cross(v);
+        const angle=a=>Math.atan2(a.dot(u),a.dot(w));
+        rim.sort((a,b)=>angle(a)-angle(b));
+        const mid=v.clone().multiplyScalar(.92),jitter=seed();
+        const vertex=(x,e,t)=>{pos.push(...x.toArray());cores.push(...mid.toArray(),jitter);edges.push(e,t);};
+        const inner=v.clone().multiplyScalar(.6+.25*seed());
+        for(let l=0;l<rim.length;l++){
+          const a=rim[l],b=rim[(l+1)%rim.length];
+          const h=a.clone().lerp(b,.5).normalize();
+          const wobble=.021*Math.sin(h.x*280.+h.z*57.);
+          h.addScaledVector(east,wobble).addScaledVector(up,-wobble*.51).normalize();
+          for(const [x,y] of [[a,h],[h,b]]){
+            vertex(x,0,0);vertex(y,0,0);vertex(v,1,0);
+            vertex(y,0,1);vertex(x,0,1);vertex(inner,0,1);
+          }
+        }
+      }
+      const g=new T.BufferGeometry();
+      for(const [name,data,size] of [["position",pos,3],["plate",cores,4],["edge",edges,2]])
+        g.setAttribute(name,new T.Float32BufferAttribute(data,size));
+      return g;
+    }
+    const sphere=crust();
+    const worlds=[-1,1].map(side=>{
+      const mat=new T.ShaderMaterial({side:T.DoubleSide,uniforms:{clock,heat,age,relief,signZ:{value:side*dir},ice:{value:side<0?1:0}},
+        vertexShader:`
+        attribute vec4 plate;attribute vec2 edge;
+        uniform float age,signZ; varying vec3 local,viewDir,outer;varying vec2 border;varying float split,burn;
+        vec3 spinPlate(vec3 v,vec3 axis,float t){
+          return v*cos(t)+cross(axis,v)*sin(t)+axis*dot(axis,v)*(1.-cos(t));
+        }
+        void main(){
+          float j=plate.w;
+          vec3 n=normalize(plate.xyz);
+          // Der Bruch wandert vom Ort des Aufpralls zur abgewandten Seite.
+          float delay=(.5+.5*n.z*signZ)*.64+.16*j;
+          split=max(0.,age-delay);
+          burn=smoothstep(2.15+1.65*j,3.55+1.65*j,split);
+          vec3 d=normalize(n+vec3(.36*sin(j*77.),.39*cos(j*45.),signZ*.21));
+          vec3 axis=normalize(vec3(.24+j,sin(j*55.),cos(j*18.)));
+          float a=split*(.82+2.6*j);
+          vec3 q=plate.xyz+spinPlate(position-plate.xyz,axis,a);
+          // Die Krustenstücke breiten sich im Hintergrund seitlich aus.
+          // Die größeren Flugkörper im Vordergrund haben eigene Bahnen.
+          d.x*=.14;
+          vec2 away=normalize(vec2(d.y+.001,d.z+signZ*.45)+vec2(.0001));
+          q.yz+=away*max(0.,split-1.)*max(0.,split-1.)*.22;
+          q+=d*(split*(.38+1.34*j)+.066*split*split);
+          // Kleine Bruchstücke glühen von der Kante her auf und ziehen
+          // sich zu Funken zusammen. Kein zeitgesteuertes Pixelrauschen.
+          q-=spinPlate(position-plate.xyz,axis,a)*(burn*burn);
+          local=position;outer=spinPlate(normalize(position),axis,a);border=edge;
+          vec4 wp=modelMatrix*vec4(q,1.);viewDir=cameraPosition-wp.xyz;
+          gl_Position=projectionMatrix*viewMatrix*wp;
+        }`,fragmentShader:noise+`
+        uniform float clock,heat,age,signZ,ice,relief;
+        varying vec3 local,viewDir,outer;varying vec2 border;varying float split,burn;
+        void main(){
+          vec3 v=normalize(viewDir),n=normalize(outer);
+          vec3 sun=normalize(vec3(.35*v.x,.34,-signZ));
+          float edge=pow(1.-abs(dot(n,v)),3.);
+          float light=max(0.,dot(n,sun)),dawn=smoothstep(-.25,.4,dot(n,sun));
+          vec3 p=normalize(local);float t=(clock-max(age,0.))*.074*signZ;
+          p.xz=mat2(cos(t),sin(t),-sin(t),cos(t))*p.xz;
+          float cloud=fbm(p*5.2+vec3(0.,clock*.016,0.));
+          float ridges=fbm(p*11.+2.8*cloud);
+          float sea=smoothstep(.43,.64,cloud+.21*(ridges-.5));
+          vec3 tint=mix(vec3(1.,.24,.045),vec3(.09,.62,1.),ice);
+          vec3 land=mix(vec3(.016,.01,.05),tint*.8,sea);
+          land+=vec3(.74,.87,1.)*smoothstep(.59,.76,ridges)*(.26+.74*ice);
+          float cracks=1.-smoothstep(.003,.04+.025*heat,abs(ridges-.5));
+          vec3 c=land*(.14+1.23*light)+tint*(edge*(.44+1.25*dawn)+.09*dawn);
+          c+=mix(tint,vec3(1.,.53,.1),heat)*cracks*(.14+heat*1.35)*(.06+light);
+          float fracture=smoothstep(.2,.8,heat)*(.14+.86*smoothstep(-.08,.38,age));
+          float vein=exp(-border.x*17.)*fracture;
+          float cool=exp(-split*1.35);
+          float seam=smoothstep(.43,.64,ridges+.145*cloud);
+          vec3 core=vec3(.04,.012,.008)+vec3(1.8,.29,.014)*(.04+1.4*seam*seam)*(.11+cool);
+          c*=.14+.86*cool;
+          c=mix(c,core,border.y*.92)+vein*vec3(1.8,.56,.11)*(.12+cool);
+          c+=vec3(1.,.6,.24)*pow(light,5.)*heat*2.7*cool;
+          float ember=smoothstep(.01,.52,burn+.13*seam-.08*border.x)*smoothstep(0.,.15,burn);
+          vec3 coal=mix(vec3(.86,.064,.008),vec3(1.95,.49,.038),seam);
+          c=mix(c,coal,ember)*(1.-smoothstep(.77,1.,burn));
+          gl_FragColor=vec4(c*mix(1.,relief,smoothstep(.0,.25,split)),1.);
+        }`});
+      const o=new T.Mesh(sphere,mat);o.frustumCulled=false;scene.add(o);return o;
+    });
+    // Turbulenter Feuerball hinter den äußeren Gesteinsplatten.
+    const nova=new T.Mesh(new T.PlaneGeometry(1,1),new T.ShaderMaterial({
+      uniforms:{age,power},side:T.DoubleSide,transparent:true,blending:T.AdditiveBlending,depthWrite:false,
+      vertexShader:vert,fragmentShader:noise+`
+      varying vec3 local;uniform float age,power;
+      void main(){
+        vec2 p=local.xy*2.;float r=length(p),a=atan(p.y,p.x);
+        float u=max(0.,age),rad=.08+.84*(1.-exp(-.94*u));
+        vec2 flow=p/max(.24,.57+u*.44);
+        float b=fbm(vec3(flow*6.,u*.87));
+        float c=fbm(vec3(cos(a)*7.,sin(a)*7.,u*.37));
+        float plume=fbm(vec3(flow*14.+b*4.,u*1.42));
+        float d=r+(.52-b)*.47+(.51-plume)*.24;
+        float fire=1.-smoothstep(.055,.54,d+.055*u);
+        float rim=exp(-abs(r-rad)*120.)+exp(-abs(r-rad)*24.)*.25;
+        float core=exp(-8.*r)*(2.2+3.1*exp(-u*5.));
+        float rays=exp(-r*3.2)*pow(c,5.)*19.;
+        float flare=exp(-abs(p.y+.105*p.x)*112.-abs(p.x)*4.5-2.55*u);
+        vec3 col=mix(vec3(1.6,.125,.006),vec3(2.4,1.1,.175),plume)*fire*(.48+plume*1.6);
+        col+=vec3(1.,.69,.34)*rays+vec3(1.,.91,.73)*core;
+        col+=vec3(.33,.66,1.)*rim*2.4+vec3(1.,.7,.45)*flare*4.6;
+        gl_FragColor=vec4(col*power*(1.-smoothstep(.88,.99,r)),1.);
+      }`}));
+    nova.position.copy(center);nova.position.x-=dir*38;nova.rotation.y=-dir*PI/2;scene.add(nova);
+    // Die Druckfront wächst zu einem Lichtbogen mit einem breiten Nachlauf.
+    const count=64,points=[],uv=[],ix=[],wavePower={value:0};
+    for(let i=0;i<=count;i++){
+      const a=i/count*PI;
+      for(let j=0;j<=1;j++){
+        points.push(j*54,(46+5*j)*Math.sin(a)-2,(52+6*j)*Math.cos(a));uv.push(i/count,j);
+      }
+      const l=i*2;if(i)ix.push(l-2,l,l-1,l-1,l,l+1);
+    }
+    for(const [x,y,z,u,v] of [[0,.21,-44,0,0],[0,.21,44,1,0],[54,.22,-44,0,1],[54,.22,44,1,1]]){
+      points.push(x,y,z);uv.push(u,v);
+    }
+    const base=points.length/3-4;
+    ix.push(base,base+1,base+2,base+1,base+3,base+2);
+    const geo=new T.BufferGeometry();
+    geo.setAttribute("position",new T.Float32BufferAttribute(points,3));
+    geo.setAttribute("uv",new T.Float32BufferAttribute(uv,2));geo.setIndex(ix);
+    const surf=new T.Mesh(geo,new T.ShaderMaterial({uniforms:{wavePower},transparent:true,
+      depthWrite:false,blending:T.AdditiveBlending,side:T.DoubleSide,
+      vertexShader:`varying vec2 st;void main(){st=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
+      fragmentShader:`varying vec2 st;uniform float wavePower;
+        void main(){
+          float v=st.y;
+          float a=exp(-v*23.)+.34*exp(-v*4.)+.24*exp(-abs(v-.35)*17.);
+          gl_FragColor=vec4(mix(vec3(.12,.48,1.),vec3(.69,1.,1.),a*.72)*a*wavePower*1.52,1.);
+        }`}));
+    surf.name="Druckwelle";scene.add(surf);
+    const frontLight=new T.Mesh(new T.PlaneGeometry(126,58),new T.ShaderMaterial({
+      uniforms:{wavePower,age},transparent:true,side:T.DoubleSide,depthWrite:false,premultipliedAlpha:true,
+      vertexShader:vert,fragmentShader:`varying vec3 local;uniform float wavePower,age;
+        void main(){
+          vec2 p=local.xy+vec2(0.,.5);
+          float r=length(vec2(p.x*1.21,(p.y+.034)*.79));
+          float edge=abs(r-.5);
+          float rim=exp(-edge*117.)+.31*exp(-edge*28.);
+          float y=p.y-.22*p.x*p.x+.012*sin(24.*p.x+age*3.);
+          float stripe=exp(-abs(y-.113)*78.)+.40*exp(-abs(y-.105)*21.);
+          float veil=(.10+.08*cos(22.*r-3.*age))*(1.-smoothstep(.26,.50,r));
+          // Ein blauer Saum bleibt auch vor dem hellen Feuerball lesbar.
+          float shell=exp(-abs(r-.466)*35.);
+          float gain=wavePower*(1.-smoothstep(.445,.50,abs(p.x)));
+          vec3 light=vec3(.24,.57,1.)*(veil+stripe*.68)+vec3(.52,.98,1.)*rim;
+          light+=vec3(.018,.19,.53)*shell;
+          gl_FragColor=vec4(light*gain,clamp((.59*shell+.17*rim+.25*stripe)*gain,0.,.75));
+        }`}));
+    frontLight.position.y=28.7;frontLight.rotation.y=PI/2;surf.add(frontLight);
+    const rand=rng(68431),n=mobile?110:220,shards=new T.InstancedMesh(new T.IcosahedronGeometry(1,0),
+      new T.MeshBasicMaterial({fog:false,color:color(0xffbf62).multiplyScalar(2.4)}),n);
+    const paths=Array.from({length:n},()=>[rand()*PI2,51+rand()*206,rand()*182-120,.66+rand()*2.7]);
+    shards.frustumCulled=false;scene.add(shards);
+    const tmp=new T.Group();
+    // Die äußeren Brocken fliegen auf Augenhöhe an der Strecke vorbei.
+    // 27 m Mindestabstand zur Mittellinie, kein Eintrag in der Kollisionsliste.
+    const sizes=[6.7,4.2,5.4,8.2,3.8,5.6,4.4,3.2,4.8,6.1,3.3,4.5];
+    const rocks=mobile?8:12,stone=new T.IcosahedronGeometry(1,1);
+    const rockMat=new T.ShaderMaterial({uniforms:{age},vertexShader:`
+      varying vec3 loc,normalW;varying float distanceX;
+      void main(){
+        loc=position;float crag=1.+.17*sin(loc.x*9.+loc.y*12.)+.12*cos(loc.z*11.);
+        vec4 p=instanceMatrix*vec4(position*crag,1.);
+        normalW=normalize(mat3(instanceMatrix)*normal);
+        distanceX=abs(cameraPosition.x-p.x);
+        gl_Position=projectionMatrix*viewMatrix*p;
+      }`,fragmentShader:noise+`
+      varying vec3 loc,normalW;varying float distanceX;uniform float age;
+      void main(){
+        vec3 n=normalize(normalW);float ash=fbm(loc*4.);
+        float lava=1.-smoothstep(.007,.062,abs(ash-.49));
+        float hot=.5+.5*dot(n,normalize(vec3(.25,.36,-.75)));
+        vec3 c=vec3(.16,.095,.08)*(.21+ash)*(.35+hot);
+        c+=vec3(1.,.17,.012)*(.04+.44*hot*hot+lava*(.58+.77*hot));
+        c+=vec3(.57,.21,.045)*pow(1.-abs(n.x),3.);
+        gl_FragColor=vec4(c,1.);
+      }`});
+    const chunks=new T.InstancedMesh(stone,rockMat,rocks);
+    const wakes=new T.InstancedMesh(new T.ConeGeometry(1,1,7),
+      new T.MeshBasicMaterial({fog:false,color:color(0xff6a16).multiplyScalar(1.7),
+        transparent:true,blending:T.AdditiveBlending,opacity:.38,depthWrite:false}),rocks);
+    chunks.frustumCulled=wakes.frustumCulled=false;scene.add(chunks,wakes);
+    const toUp=new V(0,1,0),wake=new V();
+    const flights=Array.from({length:rocks},(_,i)=>{
+      const sign=(i%2?-1:1)*dir,delay=.12+i*.054;
+      const speed=[340,414,270,314,380,236,300,285,350,400,324,278][i];
+      const offset=sign*[28,37,43,32,55,36,51,60,30,46,54,38][i];
+      return {delay,speed,offset,z0:sign*(4+rand()*19),y0:center.y+rand()*54-24,
+        y1:76+rand()*29,wide:sign*(12+rand()*28),size:sizes[i]};
+    });
+    // Jeden Brocken erst hinter dem Fahrer samt Nachleuchten ausmustern.
+    // Die Fahrtrichtung gilt ebenso im Gegenkurs. Kein Ablauf per Lebenszeit.
+    const passed=new Uint8Array(rocks);
+    function fly(dt,playerX){
+      let count=0;
+      for(let i=0;i<rocks;i++){
+        if(passed[i])continue;
+        const f=flights[i],t=dt-f.delay;
+        if(t<=0)continue;
+        const dist=t*f.speed;
+        if(dir*(playerX-origin)+dist>22+7*f.size){
+          passed[i]=1;continue;
+        }
+        const u=Math.min(1,dist/524);
+        const x=origin-dir*dist,y=lerp(f.y0,f.y1,u)+Math.sin(u*PI)*11;
+        const dz=lerp(f.z0,f.offset,u)+f.wide*Math.max(0,dist-524)/410;
+        const radius=f.size*ss(0,.15,t);
+        tmp.position.set(x,y,-538+dz);tmp.rotation.set(t*3+i,t*2.7+i*.24,t*1.77);
+        tmp.scale.set(radius*1.18,radius,radius*.81);
+        tmp.updateMatrix();chunks.setMatrixAt(count,tmp.matrix);
+        wake.set(dir,dist<524?(f.y0-f.y1)/524:0,dist<524?(f.z0-f.offset)/524:-f.wide/410).normalize();
+        tmp.position.addScaledVector(wake,radius*3.3);
+        tmp.scale.set(radius*.69,radius*6.6,radius*.69);
+        tmp.quaternion.setFromUnitVectors(toUp,wake);tmp.updateMatrix();
+        wakes.setMatrixAt(count++,tmp.matrix);
+      }
+      chunks.count=wakes.count=count;chunks.visible=wakes.visible=count>0;
+      chunks.instanceMatrix.needsUpdate=wakes.instanceMatrix.needsUpdate=true;
+    }
+
+    let warning=false,fracture=false;
+    let lastLap=-1,previous=-Infinity,burst=-1,crossed=false,previousTime=-1;
+    return function update(me,t,active,quiet,shock,cue=()=>{}){
+      const lap=Math.floor(me.s/k.len),s=back?k.len-(me.s-lap*k.len):me.s-lap*k.len;
+      const progress=dir*(s-hit);
+      if(!active||lap!==lastLap||t<previousTime){
+        burst=-1;passed.fill(0);crossed=false;warning=fracture=false;previous=-Infinity;lastLap=lap;
+      }
+      previousTime=t;
+      if(active&&burst<0&&previous<0&&progress>=0&&progress<45){burst=t;cue("rupture");}
+      previous=progress;
+      const dt=burst<0?-1:t-burst;
+      scene.visible=active&&(burst<0?progress> -430&&progress<45:dt<7.5||passed.includes(0));
+      if(!scene.visible)return;
+      clock.value=t;age.value=dt;
+      const approach=clamp(1+progress/400,0,1);
+      const close=burst<0?approach:1;
+      const seconds=Math.max(0,dt);
+      heat.value=ss(.62,1,close);relief.value=quiet?.52:1;
+      worlds.forEach((o,j)=>{
+        const sign=j?1:-1,r=j?82:104;
+        o.scale.setScalar(r);
+        o.position.copy(center);
+        o.position.z+=dir*sign*(r+175*(1-close)-32*(1-Math.exp(-seconds*2.4)));
+        o.position.y+=sign*(5+35*(1-close));
+      });
+      const fade=ss(-430,-340,progress);
+      if(burst<0)for(const o of worlds)o.scale.multiplyScalar(Math.max(.001,fade));
+      nova.visible=shards.visible=dt>=0&&dt<4.95;
+      surf.visible=chunks.visible=wakes.visible=false;
+      if(dt<0)return;
+      power.value=(quiet?.34:1.04)*(1-ss(.85,4.95,dt));
+      nova.scale.setScalar(132+770*ss(0,1.52,dt)+dt*26);
+      fly(dt,Number.isFinite(me.x)?me.x:k.P[Math.floor(s/k.dl)%k.N].p.x);
+      if(!fracture&&dt>.55){fracture=true;cue("fly");}
+      if(shards.visible)for(let i=0;i<n;i++){
+        const [a,v,h,r]=paths[i],rad=dt*v;
+        tmp.position.copy(center);tmp.position.x+=h*dt;
+        tmp.position.y+=rad*Math.sin(a)-4*dt*dt;tmp.position.z+=rad*Math.cos(a);
+        tmp.rotation.set(-a,0,0);tmp.scale.set(r,r,r*(5.4-dt*.8)).multiplyScalar(Math.max(.001,power.value));
+        tmp.updateMatrix();shards.setMatrixAt(i,tmp.matrix);
+      }
+      if(shards.visible)shards.instanceMatrix.needsUpdate=true;
+      // Nach dem Aufbau verliert die Front Tempo. Ton und Bild verwenden
+      // dieselbe Entfernung zur Welle, auch bei Boost oder im Gegenkurs.
+      const travel=Math.max(0,dt-.48),tail=120*Math.exp(-travel/1.1);
+      const offset=525-70*travel-(120-tail);
+      const remaining=offset-progress;
+      const front=hit+dir*offset,u=front/k.dl,j=Math.floor(u);
+      if(!warning&&travel>0&&remaining>0){
+        const closing=70+clamp(me.v||0,0,110);
+        let lead=remaining/closing;
+        for(let i=0;i<3;i++)lead=(remaining-tail*(1-Math.exp(-lead/1.1)))/closing;
+        if(lead<=2.24){warning=true;cue("warning",lead);}
+      }
+      const rise=ss(.06,1.32,dt);
+      wavePower.value=(quiet?.27:1.04)*ss(.06,.97,dt)*(1-ss(54,85,-remaining));
+      if(remaining> -85){
+        surf.visible=true;surf.position.lerpVectors(k.P[j].p,k.P[j+1].p,u-j);
+        surf.scale.set(1,.15+.85*rise,.15+.85*rise);
+        surf.rotation.y=back?PI:0;
+      }
+      if(!crossed&&remaining<=0){crossed=true;shock(quiet);}
+    };
+  }
+
+  // Gemeinsamer Effektbus mit Lautstärkeregelung und Limiter des Spiels.
+  const windBuffers=new WeakMap();
+  function starSound(ac,out,type,at=ac.currentTime,lead=1.25){
+    let wind=windBuffers.get(ac);
+    if(!wind){
+      wind=ac.createBuffer(1,Math.ceil(ac.sampleRate*3),ac.sampleRate);
+      const data=wind.getChannelData(0),rand=rng(69291);
+      for(let i=0;i<data.length;i++)data[i]=rand()*2-1;
+      windBuffers.set(ac,wind);
+    }
+    function layer(shape,delay,hz,end,attack,decay,level,pan=0,q=.8){
+      const start=at+delay,peak=start+attack,finish=peak+decay;
+      const gain=ac.createGain(),air=shape==="bandpass"||shape==="lowpass";
+      const src=air?ac.createBufferSource():ac.createOscillator();
+      const f=air?ac.createBiquadFilter():src;
+      if(air){src.buffer=wind;src.loop=true;src.connect(f);f.Q.value=q;}
+      f.type=shape;
+      f.frequency.setValueAtTime(hz,start);
+      f.frequency.exponentialRampToValueAtTime(end,attack>decay?peak:start+decay*.78);
+      f.connect(gain);gain.gain.setValueAtTime(0,start);
+      gain.gain.linearRampToValueAtTime(level,peak);
+      gain.gain.exponentialRampToValueAtTime(.0001,finish);
+      if(ac.createStereoPanner&&pan){
+        const p=ac.createStereoPanner();p.pan.value=pan;gain.connect(p);p.connect(out);
+      }else gain.connect(out);
+      if(air)src.start(start,(delay*9+Math.abs(hz*.007)+pan+1)%2);
+      else src.start(start);
+      src.stop(finish+.01);
+    }
+    if(type==="rupture"){
+      layer("lowpass",0,2500,96,.009,2.4,.74);
+      layer("sine",.018,138,29,.012,1.93,.36);
+      layer("triangle",.033,267,53,.008,1.16,.19);
+      layer("bandpass",.09,630,74,.15,2.08,.67,-.23);
+      for(let i=0;i<8;i++){
+        const d=.055+i*.079+.028*Math.sin(i*17);
+        layer("bandpass",d,4400-287*i,240,.003,.24+.027*i,.44-i*.024,i%2?.54:-.61,1.1);
+      }
+    }else if(type==="fly"){
+      for(const [d,pan] of [[.06,-.73],[.51,.79],[1.06,-.65],[1.7,.74]]){
+        layer("bandpass",d,2700,155,.32,.82,.39,pan,.9);
+        layer("triangle",d+.14,256,57,.16,.49,.055,pan);
+      }
+    }else if(type==="warning"){
+      // Das Crescendo erreicht seinen Höhepunkt kurz vor der Wellenfront.
+      const rise=clamp(lead-.07,.42,2.4);
+      layer("sine",0,33,86,rise,.56,.27);
+      layer("triangle",0,71,172,rise,.43,.105);
+      layer("bandpass",0,140,1860,rise,.54,.48,-.38,1.18);
+      layer("lowpass",0,109,3250,rise,.48,.32,.43);
+    }else if(type==="impact"){
+      layer("lowpass",0,7800,74,.005,1.65,.88);
+      layer("sine",.004,127,30,.016,2.65,.52);
+      layer("triangle",.013,225,47,.012,1.57,.235);
+      layer("bandpass",.038,960,90,.085,2.37,.78,.28);
+      layer("lowpass",.15,409,62,.18,2.68,.74,-.45);
+      layer("sine",.21,86,33,.05,1.82,.22);
+    }
+  }
+
   function scenery(c){
     const {k,group,ticks,sky}=c, U=sky.U, N=k.N, P=k.P, at=k.at, rand=rng(5089);
     group.traverse(o=>{if(o.material?.userData?.sfMap)o.material.userData.sfMap.value=sky.mesh.material.map;});
     c.addRoof(at(TUN[0]),at(TUN[1]));
     buildWorld(c);
+    const pulse=tideGate(c),roll=corkscrew(k),event=conjunction(k,group,c.back);
     const look={dusk:0,mist:.17,vol:1.04,bloom:.155,deep:color(0x302567),high:color(0xfffaff),shadow:new V(.98,1.02,1.15),rain:0,soak:.22};
     let scene,sun,hemi,last=null,goal=0,from=0,blend=0;
     const air=color(WORLD.fog[0]),reef=color(0x09547b),corona=color(0xb05963),ice=color(0x52ebff),
@@ -839,11 +1611,11 @@ window.ND_STERNENFLUT = (function(){
       sun.intensity=2.24-dive*1.72;hemi.color.copy(ambient).lerp(ice,dive*.72);
       hemi.intensity=1.58-dive*.32;look.mist=.15+dive*.12;
     });
-    return {bind(s,a,b){scene=s;sun=a;hemi=b;scene.userData.look=look;},
+    return {pulse,roll,event,bind(s,a,b){scene=s;sun=a;hemi=b;scene.userData.look=look;},
       phase(n,cut){goal=n%3;from=U.sfMood.value;blend=cut?1:0;if(cut)U.sfMood.value=goal;},
       get value(){return U.sfMood.value;},names:["Sternenwind","Blaue Flut","Sonnenfeuer"]};
   }
-  return {TRACK,WORLD,CORNERS,path,guide,tune,sky,warm,zones,fixtures,surfaces,rail,railGlow:.84,walk,verge,asphalt,
+  return {starSound,fleet,craft,TRACK,WORLD,CORNERS,path,guide,tune,sky,warm,zones,fixtures,surfaces,rail,railGlow:.84,walk,verge,asphalt,
     settle:C.settle,seams:C.seams,aprons:C.aprons,lane:C.lane,prop,parasols,
     tunnels:k=>[[k.at(TUN[0]),k.at(TUN[1])]],ground:()=>()=>-140,scenery};
 })();
