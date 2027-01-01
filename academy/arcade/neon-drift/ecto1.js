@@ -38,6 +38,17 @@
     for(const part of car.body.children)if(part.geometry&&!part.userData.glow)part.scale.y*=.966;
     wheels(car,m,hero!==false&&!lean);
     beacons(car,hero!==false);
+    // V74 · Die Vorschaukamera skaliert das Wurzelobjekt separat.
+    const width=1.10,height=.90;
+    car.body.scale.set(width,height,1);
+    for(const hub of car.wheels){
+      hub.position.x*=width;hub.position.y*=height;hub.userData.y0*=height;
+      // Gleicher Radius in Y und Z lässt das Weißwandrad rund abrollen.
+      hub.scale.set(width,height,height);
+    }
+    for(const pool of car.glowPools)pool.scale.x*=width;
+    for(const key of ["w","track","tailX","pipeX"])car[key]*=width;
+    for(const key of ["exY","lampY","hoodY","r"])car[key]*=height;
     return car;
   };
   // Eine gemeinsame Textur für Frontgitter, Kennzeichen, Tür- und Heckembleme.
@@ -570,10 +581,10 @@
   }
   // Weißwand und verchromte Radkappe drehen zusammen mit den V49-Radnaben.
   function wheels(car,initial,hero){
-    const original=car.replaceWheels,slots=[];
+    const original=car.replaceWheels,slots=[],baseRadius=car.r;
     function mount(spec){
       if((spec.spokes??8)!==8)return;
-      const p=[],col=[],ix=[],n=hero?48:24,s=hero?1:car.r/.329;
+      const p=[],col=[],ix=[],n=hero?48:24,s=hero?1:baseRadius/.329;
       const rim=spec.rim??0xc8d3dd;
       function section(contour,h){
         for(let i=0;i<contour.length;i++){

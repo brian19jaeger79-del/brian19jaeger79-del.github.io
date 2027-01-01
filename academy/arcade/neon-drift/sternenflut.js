@@ -1259,19 +1259,21 @@ window.ND_STERNENFLUT = (function(){
     const vert=`varying vec3 local;varying vec3 viewDir;
       void main(){local=position;vec4 p=modelMatrix*vec4(position,1.);
         viewDir=cameraPosition-p.xyz;gl_Position=projectionMatrix*viewMatrix*p;}`;
+    const noiseMap={value:null},economy={value:0};
     const noise=`
-      float hash(vec3 p){
-        p=fract(p*vec3(.1031,.11369,.13787));p+=dot(p,p.yzx+19.19);
-        return fract((p.x+p.y)*p.z);
-      }
+      uniform sampler2D sfNoise;
+      uniform float sfEconomy;
       float grain(vec3 p){
         vec3 i=floor(p),u=fract(p);u=u*u*(3.-2.*u);
-        return mix(mix(mix(hash(i),hash(i+vec3(1,0,0)),u.x),
-             mix(hash(i+vec3(0,1,0)),hash(i+vec3(1,1,0)),u.x),u.y),
-             mix(mix(hash(i+vec3(0,0,1)),hash(i+vec3(1,0,1)),u.x),
-             mix(hash(i+vec3(0,1,1)),hash(i+vec3(1,1,1)),u.x),u.y),u.z);
+        vec2 st=(i.xy+vec2(37.,17.)*i.z+u.xy+.5)/256.;
+        vec2 v=textureLod(sfNoise,st,0.).rg;
+        return mix(v.r,v.g,u.z);
       }
-      float fbm(vec3 p){return .54*grain(p)+.27*grain(p*2.15+5.)+.13*grain(p*4.4)+.06*grain(p*9.3);}`;
+      float fbm(vec3 p){
+        float v=.54*grain(p)+.27*grain(p*2.15+5.);
+        if(sfEconomy>.5)return v+.095;
+        return v+.13*grain(p*4.4)+.06*grain(p*9.3);
+      }`;
     // Die Oberfläche besteht aus geschlossenen Krustenstücken. Die Platten
     // bleiben am Kontaktpunkt noch verbunden, bis die Bruchfront sie erreicht.
     const age={value:-1},power={value:1},relief={value:1};
@@ -1316,7 +1318,7 @@ window.ND_STERNENFLUT = (function(){
     }
     const sphere=crust();
     const worlds=[-1,1].map(side=>{
-      const mat=new T.ShaderMaterial({side:T.DoubleSide,uniforms:{clock,heat,age,relief,signZ:{value:side*dir},ice:{value:side<0?1:0}},
+      const mat=new T.ShaderMaterial({side:T.DoubleSide,uniforms:{sfNoise:noiseMap,sfEconomy:economy,clock,heat,age,relief,signZ:{value:side*dir},ice:{value:side<0?1:0}},
         vertexShader:`
         attribute vec4 plate;attribute vec2 edge;
         uniform float age,signZ; varying vec3 local,viewDir,outer;varying vec2 border;varying float split,burn;
@@ -1382,11 +1384,13 @@ window.ND_STERNENFLUT = (function(){
     });
     // Turbulenter Feuerball hinter den äußeren Gesteinsplatten.
     const nova=new T.Mesh(new T.PlaneGeometry(1,1),new T.ShaderMaterial({
-      uniforms:{age,power},side:T.DoubleSide,transparent:true,blending:T.AdditiveBlending,depthWrite:false,
+      uniforms:{sfNoise:noiseMap,sfEconomy:economy,age,power},side:T.DoubleSide,transparent:true,blending:T.AdditiveBlending,depthWrite:false,
       vertexShader:vert,fragmentShader:noise+`
       varying vec3 local;uniform float age,power;
       void main(){
-        vec2 p=local.xy*2.;float r=length(p),a=atan(p.y,p.x);
+        vec2 p=local.xy*2.;float r=length(p);
+        if(r>=.99)discard;
+        float a=atan(p.y,p.x);
         float u=max(0.,age),rad=.08+.84*(1.-exp(-.94*u));
         vec2 flow=p/max(.24,.57+u*.44);
         float b=fbm(vec3(flow*6.,u*.87));
@@ -1403,6 +1407,7 @@ window.ND_STERNENFLUT = (function(){
         col+=vec3(.33,.66,1.)*rim*2.4+vec3(1.,.7,.45)*flare*4.6;
         gl_FragColor=vec4(col*power*(1.-smoothstep(.88,.99,r)),1.);
       }`}));
+    nova.material.forceSinglePass=true;
     nova.position.copy(center);nova.position.x-=dir*38;nova.rotation.y=-dir*PI/2;scene.add(nova);
     // Die Druckfront wächst zu einem Lichtbogen mit einem breiten Nachlauf.
     const count=64,points=[],uv=[],ix=[],wavePower={value:0};
@@ -1450,16 +1455,16 @@ window.ND_STERNENFLUT = (function(){
           gl_FragColor=vec4(light*gain,clamp((.59*shell+.17*rim+.25*stripe)*gain,0.,.75));
         }`}));
     frontLight.position.y=28.7;frontLight.rotation.y=PI/2;surf.add(frontLight);
-    const rand=rng(68431),n=mobile?110:220,shards=new T.InstancedMesh(new T.IcosahedronGeometry(1,0),
+    const rand=rng(68431),n=mobile?140:280,shards=new T.InstancedMesh(new T.IcosahedronGeometry(1,0),
       new T.MeshBasicMaterial({fog:false,color:color(0xffbf62).multiplyScalar(2.4)}),n);
-    const paths=Array.from({length:n},()=>[rand()*PI2,51+rand()*206,rand()*182-120,.66+rand()*2.7]);
+    const paths=Array.from({length:n},()=>[rand()*PI2, 82+rand()*340, rand()*240-150, .48+rand()*3.8]);
     shards.frustumCulled=false;scene.add(shards);
     const tmp=new T.Group();
     // Die äußeren Brocken fliegen auf Augenhöhe an der Strecke vorbei.
     // 27 m Mindestabstand zur Mittellinie, kein Eintrag in der Kollisionsliste.
     const sizes=[6.7,4.2,5.4,8.2,3.8,5.6,4.4,3.2,4.8,6.1,3.3,4.5];
     const rocks=mobile?8:12,stone=new T.IcosahedronGeometry(1,1);
-    const rockMat=new T.ShaderMaterial({uniforms:{age},vertexShader:`
+    const rockMat=new T.ShaderMaterial({uniforms:{sfNoise:noiseMap,sfEconomy:economy,age},vertexShader:`
       varying vec3 loc,normalW;varying float distanceX;
       void main(){
         loc=position;float crag=1.+.17*sin(loc.x*9.+loc.y*12.)+.12*cos(loc.z*11.);
@@ -1505,7 +1510,7 @@ window.ND_STERNENFLUT = (function(){
           passed[i]=1;continue;
         }
         const u=Math.min(1,dist/524);
-        const x=origin-dir*dist,y=lerp(f.y0,f.y1,u)+Math.sin(u*PI)*11;
+        const x=origin-dir*dist,y=lerp(f.y0,f.y1,u)+Math.sin(u*PI)*11 - 11*ss(.35,2.4,t);
         const dz=lerp(f.z0,f.offset,u)+f.wide*Math.max(0,dist-524)/410;
         const radius=f.size*ss(0,.15,t);
         tmp.position.set(x,y,-538+dz);tmp.rotation.set(t*3+i,t*2.7+i*.24,t*1.77);
@@ -1523,7 +1528,7 @@ window.ND_STERNENFLUT = (function(){
 
     let warning=false,fracture=false,fired=false;
     let lastLap=-1,previous=-Infinity,burst=-1,crossed=false,previousTime=-1;
-    function update(me,t,active,quiet,shock,cue=()=>{}){
+    function update(me,t,active,quiet,shock,cue=()=>{},stage=0){
       const lap=Math.floor(me.s/k.len),s=back?k.len-(me.s-lap*k.len):me.s-lap*k.len;
       const progress=me.s-(k.len+(back?k.len-hit:hit));
       if(!active||lap!==lastLap||t<previousTime){
@@ -1535,12 +1540,13 @@ window.ND_STERNENFLUT = (function(){
       if(!active||lap!==1){scene.visible=false;return;}
       if(!fired&&previous<0&&progress>=0&&progress<45){
         fired=true;burst=t;cue("rupture");
+        shards.count=stage>=5?Math.round(.50*n):stage>=2?Math.round(.74*n):n;
       }
       previous=progress;
       const dt=burst<0?-1:t-burst;
       scene.visible=active&&(burst<0?!fired&&progress> -430&&progress<45:dt<7.5||passed.includes(0));
       if(!scene.visible)return;
-      clock.value=t;age.value=dt;
+      economy.value=stage>=2?1:0;clock.value=t;age.value=dt;
       const approach=clamp(1+progress/400,0,1);
       const close=burst<0?approach:1;
       const seconds=Math.max(0,dt);
@@ -1557,14 +1563,16 @@ window.ND_STERNENFLUT = (function(){
       nova.visible=shards.visible=dt>=0&&dt<4.95;
       surf.visible=chunks.visible=wakes.visible=false;
       if(dt<0)return;
-      power.value=(quiet?.34:1.04)*(1-ss(.85,4.95,dt));
-      nova.scale.setScalar(132+770*ss(0,1.52,dt)+dt*26);
+      power.value=(quiet?.42:1.28)*(1-ss(.85,4.95,dt));
+      nova.scale.setScalar(148+860*ss(0,1.52,dt)+dt*32);
       fly(dt,Number.isFinite(me.x)?me.x:k.P[Math.floor(s/k.dl)%k.N].p.x);
       if(!fracture&&dt>.55){fracture=true;cue("fly");}
-      if(shards.visible)for(let i=0;i<n;i++){
-        const [a,v,h,r]=paths[i],rad=dt*v;
-        tmp.position.copy(center);tmp.position.x+=h*dt;
-        tmp.position.y+=rad*Math.sin(a)-4*dt*dt;tmp.position.z+=rad*Math.cos(a);
+      const travelScale=dt*(1+.55*Math.exp(-dt*2.1));
+      if(shards.visible)for(let i=0;i<shards.count;i++){
+        const [a,v,h,r]=paths[i],rad=travelScale*v;
+        tmp.position.copy(center);tmp.position.x+=h*dt*(1.28-dt*0.11);
+        tmp.position.y+=rad*Math.sin(a)-8.2*dt*dt + Math.sin(dt*5.4+i)*2.4;
+        tmp.position.z+=rad*Math.cos(a) + Math.cos(dt*3.8+i*0.6)*2.8;
         tmp.rotation.set(-a,0,0);tmp.scale.set(r,r,r*(5.4-dt*.8)).multiplyScalar(Math.max(.001,power.value));
         tmp.updateMatrix();shards.setMatrixAt(i,tmp.matrix);
       }
@@ -1582,7 +1590,7 @@ window.ND_STERNENFLUT = (function(){
         if(lead<=2.24){warning=true;cue("warning",lead);}
       }
       const rise=ss(.06,1.32,dt);
-      wavePower.value=(quiet?.27:1.04)*ss(.06,.97,dt)*(1-ss(54,85,-remaining));
+      wavePower.value=(quiet?.34:1.22)*ss(.06,.97,dt)*(1-ss(54,85,-remaining));
       if(remaining> -85){
         surf.visible=true;surf.position.lerpVectors(k.P[j].p,k.P[j+1].p,u-j);
         surf.scale.set(1,.15+.85*rise,.15+.85*rise);
@@ -1590,6 +1598,23 @@ window.ND_STERNENFLUT = (function(){
       }
       if(!crossed&&remaining<=0){crossed=true;shock(quiet);}
     }
+    // Nur für die aktive Strecke erzeugen und beim Wechsel freigeben.
+    update.prepare=()=>{
+      const random=rng(7310),data=new Uint8Array(65536);
+      for(let i=0;i<data.length;i++)data[i]=random()*256;
+      const image=canvas(256,256,ctx=>{
+        const pixels=ctx.createImageData(256,256),p=pixels.data;
+        for(let i=0;i<data.length;i++){
+          p[4*i]=data[i];p[4*i+1]=data[(((i>>8)+17)&255)*256+((i+37)&255)];p[4*i+3]=255;
+        }
+        ctx.putImageData(pixels,0,0);
+      });
+      const texture=new T.CanvasTexture(image);
+      texture.flipY=false;texture.wrapS=texture.wrapT=T.RepeatWrapping;
+      texture.magFilter=texture.minFilter=T.LinearFilter;texture.generateMipmaps=false;
+      noiseMap.value=texture;
+    };
+    update.free=()=>{if(noiseMap.value)noiseMap.value.dispose();noiseMap.value=null;};
     update.reset=()=>{fired=false;lastLap=-2;scene.visible=false;};
     return update;
   }
@@ -1675,7 +1700,8 @@ window.ND_STERNENFLUT = (function(){
       sun.intensity=2.24-dive*1.72;hemi.color.copy(ambient).lerp(ice,dive*.72);
       hemi.intensity=1.58-dive*.32;look.mist=.15+dive*.12;
     });
-    return {pulse,roll,event,bind(s,a,b){scene=s;sun=a;hemi=b;scene.userData.look=look;},
+    event.prepare();
+    return {pulse,roll,event,free:event.free,bind(s,a,b){scene=s;sun=a;hemi=b;scene.userData.look=look;},
       phase(n,cut){if(cut&&n===0)event.reset();goal=n%3;from=U.sfMood.value;blend=cut?1:0;if(cut)U.sfMood.value=goal;},
       get value(){return U.sfMood.value;},names:["Sternenwind","Blaue Flut","Sonnenfeuer"]};
   }

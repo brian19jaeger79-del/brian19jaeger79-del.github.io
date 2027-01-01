@@ -182,8 +182,8 @@ window.ND_MUENSTER = (function () {
   /* Richtung der Schlagschatten je Stimmung: etwas steiler als das sichtbare Licht, sonst läge die ganze Altstadt im Dunkeln */
   function castDir(p) { return p === 0 ? dir(-.86, .50, 24) : p === 1 ? dir(-.7, .7, 52) : dir(.86, .5, 44); }
   var LIGHT = [
-    { name: "Abenddämmerung", sunC: 0xff8a50, sunI: 1.69, hemi: [0x929dd0, 0x72594d, 1.32], fog: 0xb47863, near: 210, far: 1650, cloud: .15, bounce: .6, bloom: .095, shaft: .8, amb: 0xc8c0ec,
-      dusk: 1, mist: .22, deep: 0xb05c58, high: 0xffeee0, shadow: [1.0, .95, 1.12], glow: 2.0, win: .85, ratio: .36, glass: 0x8a7ab8, sunG: 0xff8a50, stars: .05, street: .5, flood: .5, lamp: .9, dry: .2,
+    { name: "Abenddämmerung", sunC: 0xff8a50, sunI: 1.52, hemi: [0x8a96c4, 0x6b5348, 1.48], fog: 0xb47863, near: 210, far: 1650, cloud: .15, bounce: .72, bloom: .088, shaft: .75, amb: 0xc4bce6,
+      dusk: 1, mist: .24, deep: 0xa85652, high: 0xffeee0, shadow: [1.0, .95, 1.12], glow: 1.92, win: .82, ratio: .36, glass: 0x8a7ab8, sunG: 0xff8a50, stars: .05, street: .55, flood: .55, lamp: .95, dry: .2,
       sea: [0x133445, 0x235368, 0xe7956a, 0xffa060, 1.1], col: .6 },
     { name: "Blaue Stunde", sunC: 0x769ce4, sunI: .46, hemi: [0x5d84c2, 0x474357, 1.36], fog: 0x405e8c, near: 170, far: 1500, cloud: 0, bounce: .3, bloom: .075, shaft: 0, amb: 0xffffff,
       dusk: 0, mist: .30, deep: 0x284782, high: 0xf7f0e2, shadow: [.95, .97, 1.14], glow: 2.26, win: 1.37, ratio: .50, glass: 0x4a68c8, sunG: 0x000000, stars: .25, street: .8, flood: .8, lamp: 1, dry: 0,
@@ -420,7 +420,7 @@ window.ND_MUENSTER = (function () {
     /* Tiefstraße, Tunnel und Rampen bleiben frei, dort liegen eigene Stützwände und Platten */
     var pits = []; for (i = 0; i < N; i++) { q = k.P[i]; if (q.tun || q.pit) pits.push(q); }
     function pit(x, z) { for (var n = 0; n < pits.length; n++) { var o = pits[n], dx = o.p.x - x, dz = o.p.z - z, w = o.wall + 8.6; if (dx * dx + dz * dz < w * w) return true; } return false; }
-    var mat = soft(KIT.pbr("platten", { vertexColors: true, map: grain, envMapIntensity: .5 }, 3.4, 3.4, .7)), cols = 5, rows = 3, bx = Math.ceil((gw - 1) / cols), bz = Math.ceil((gh - 1) / rows);
+    var mat = soft(KIT.pbr("platten", { vertexColors: true, map: grain, envMapIntensity: .32 }, 3.4, 3.4, .7)), cols = 5, rows = 3, bx = Math.ceil((gw - 1) / cols), bz = Math.ceil((gh - 1) / rows);
     for (var bj = 0; bj < rows; bj++) for (var bi = 0; bi < cols; bi++) {
       var i0 = bi * bx, i1 = Math.min(gw - 1, i0 + bx), j0 = bj * bz, j1 = Math.min(gh - 1, j0 + bz), pos = [], nor = [], uv = [], col = [], idx = [], wd = i1 - i0 + 1, any = false;
       for (j = j0; j <= j1; j++) for (i = i0; i <= i1; i++) {
@@ -483,7 +483,7 @@ window.ND_MUENSTER = (function () {
   var CELL = [1, 2.9, 4.2, 2.4, 2.2, 2.1, 2.6, 1, 1, 1, 1, 3.4, 1];
   function facadeMaterial() {
     var U = { fWin: { value: 1 }, fRat: { value: .4 }, fGlass: { value: new T.Color() }, fSunC: { value: new T.Color() }, fSunD: { value: new T.Vector3(0, 1, 0) }, fStreet: { value: 1 }, fFlood: { value: 1 }, fA: { value: KIT.relief("beton").packed() }, fB: { value: KIT.relief("ziegel").packed() } };
-    var m = new T.MeshStandardMaterial({ vertexColors: true, roughness: 1, metalness: 0, envMapIntensity: .8 });
+    var m = new T.MeshStandardMaterial({ vertexColors: true, roughness: 1, metalness: 0, envMapIntensity: .55 });
     m.onBeforeCompile = function (s) {
       Object.keys(U).forEach(function (k) { s.uniforms[k] = U[k]; });
       s.vertexShader = "attribute vec4 kind;attribute vec2 fuv;varying vec4 vK;varying vec2 vM;varying vec3 vFn,vFp;\n" + s.vertexShader.replace("#include <begin_vertex>", "#include <begin_vertex>\n vK=kind;vM=fuv;vFn=normal;vFp=position;");
@@ -709,7 +709,7 @@ window.ND_MUENSTER = (function () {
   var lampGlow = null, wareM = null, wareGlow = { value: 0 };
   function propMat(kind) {
     if (kind !== 14 && kind !== 19) { /* alles andere: nachts warm angeleuchtet, damit man es im Dunkeln gut sieht */
-      if (!wareM || kind === 0) { wareM = new T.MeshStandardMaterial({ vertexColors: true, roughness: .52, emissive: 0x261a0c, emissiveIntensity: .38 }); wareM.onBeforeCompile = function (s) { s.uniforms.wareGlow = wareGlow; s.fragmentShader = s.fragmentShader.replace("#include <common>", "#include <common>\nuniform float wareGlow;").replace("#include <emissivemap_fragment>", "#include <emissivemap_fragment>\ntotalEmissiveRadiance+=vColor.rgb*vec3(1.,.80,.56)*wareGlow;"); }; wareM.customProgramCacheKey = function () { return "muensterWare"; }; }
+      if (!wareM || kind === 0) { wareM = new T.MeshStandardMaterial({ vertexColors: true, roughness: .68, emissive: 0x261a0c, emissiveIntensity: .32 }); wareM.onBeforeCompile = function (s) { s.uniforms.wareGlow = wareGlow; s.fragmentShader = s.fragmentShader.replace("#include <common>", "#include <common>\nuniform float wareGlow;").replace("#include <emissivemap_fragment>", "#include <emissivemap_fragment>\ntotalEmissiveRadiance+=vColor.rgb*vec3(1.,.80,.56)*wareGlow;"); }; wareM.customProgramCacheKey = function () { return "muensterWare"; }; }
       return wareM;
     }
     if (!lampGlow || kind === 14) lampGlow = new T.MeshBasicMaterial({ vertexColors: true, color: new T.Color(1.5, 1.5, 1.5) }); return lampGlow;
@@ -822,18 +822,20 @@ window.ND_MUENSTER = (function () {
       mesh.userData.msBase=base;
       if(!sphere) { geo.computeBoundingSphere(); sphere=geo.boundingSphere; }
       var limit=sphere.radius+(MOB?155:210);
-      detailRanges.push({geo:geo,center:sphere.center,limit:limit*limit,base:base,full:geo.index.count});
+      detailRanges.push({geo:geo,center:sphere.center,radius:sphere.radius,range:limit-sphere.radius,base:base,full:geo.index.count});
       return mesh;
     }
     c.ticks.push(function(t,camera){
       if(!camera) return;
-      var p=camera.position,j,item;
+      var p=camera.position,j,item,load=c.group.userData.msLoad||0;
+      const detail=load>=5?.54:load>=2?.75:1;
       for(j=0;j<detailRanges.length;j++) {
         item=detailRanges[j];
-        item.geo.setDrawRange(0,item.center.distanceToSquared(p)<item.limit?item.full:item.base);
+        const limit=item.radius+item.range*detail;
+        item.geo.setDrawRange(0,item.center.distanceToSquared(p)<limit*limit?item.full:item.base);
       }
       for(j=0;j<smallSigns.length;j++) {
-        item=smallSigns[j]; item.mesh.visible=item.mesh.position.distanceToSquared(p)<item.limit;
+        item=smallSigns[j]; item.mesh.visible=item.mesh.position.distanceToSquared(p)<item.limit*detail;
       }
     });
     function done(o, name, noCast) { var m = facadeMesh(o.b,townM), g = facadeMesh(o.g,glowM); if (m) { m.name = name; m.userData.cast = !noCast; c.group.add(m); } if (g) { g.name = name + " Licht"; c.group.add(g); } }
@@ -939,7 +941,7 @@ window.ND_MUENSTER = (function () {
 
     /* ================= 3 Kanalbrücke: zwei schlanke Stahlbögen mit Netzseilen ================= */
     (function canalBridge() {
-      var a = V(CANALB[0]), b = V(CANALB[1]), m = b - a, y0 = P[a].p.y, y1 = P[b].p.y, top = 31, white = new T.MeshStandardMaterial({ color: 0xe9e9e6, roughness: .42, metalness: .1, envMapIntensity: .8 }), rope = new T.MeshLambertMaterial({ color: 0xc8ccd0 }), arcs = [], ropes = [], bulbs = [], o = own();
+      var a = V(CANALB[0]), b = V(CANALB[1]), m = b - a, y0 = P[a].p.y, y1 = P[b].p.y, top = 31, white = new T.MeshStandardMaterial({ color: 0xe9e9e6, roughness: .72, metalness: .03, envMapIntensity: .42 }), rope = new T.MeshLambertMaterial({ color: 0xc8ccd0 }), arcs = [], ropes = [], bulbs = [], o = own();
       deck(a, b, null, 2.4);
       function pt(s, u) { var f = a + u * m, i = Math.floor(f), t = f - i, q = P_(i), e = P_(i + 1), h = 4 * u * (1 - u), d = s * (q.wall + 2.0 - 3.2 * h), y = lerp(y0, y1, u) - 1 + top * Math.pow(h, .92); return [lerp(q.p.x + q.r.x * d, e.p.x + e.r.x * d, t), y, lerp(q.p.z + q.r.z * d, e.p.z + e.r.z * d, t)]; }
       [-1, 1].forEach(function (s) { var prev = null; for (var e = 0; e <= 34; e++) { var cur = pt(s, e / 34); if (prev) arcs.push([prev, cur, 1.25, 1.5]); if (e % 1 === 0 && e > 1 && e < 33) bulbs.push([cur[0], cur[1] - .9, cur[2]]); prev = cur; }
@@ -1237,7 +1239,7 @@ window.ND_MUENSTER = (function () {
       function prof(q) { var w = W(q), y = q.p.y, r = [[-w, y - .5, 0], [-w, y + SPR, .24]], e; for (e = 1; e < 10; e++) { var u = e / 10 * 2 - 1; r.push([u * w, y + SPR + RISE * Math.sqrt(1 - u * u), .24 + .52 * e / 10]); } r.push([w, y + SPR, .76], [w, y - .5, 1]); return r; }
       var tt = c.tex(cv(1024, 512, function (x, w, h) { var r = rng(12), i, j; x.fillStyle = "#4a3028"; x.fillRect(0, 0, w, h); for (j = 0; j < 64; j++) for (i = 0; i < 26; i++) { var v = r(); x.fillStyle = v < .3 ? "#7a4a3a" : v < .6 ? "#6a4034" : v < .85 ? "#8a5644" : "#5a3a32"; x.fillRect(i * 9.6 + 1, j * 8 + (i % 2) * 4 + .6, 8.4, 6.8); x.fillRect(w - i * 9.6 - 9.4, j * 8 + (i % 2) * 4 + .6, 8.4, 6.8); } x.fillStyle = "#2c2624"; x.fillRect(250, 0, w - 500, h); for (i = 0; i < 2600; i++) { x.fillStyle = r() < .5 ? "#0000002c" : "#ffe8c810"; x.fillRect(250 + r() * (w - 500), r() * h, 3 + r() * 5, 2 + r() * 3); }
         [0, 1].forEach(function (s) { x.save(); if (s) { x.translate(w, 0); x.scale(-1, 1); } x.fillStyle = "#e8e0cc"; x.fillRect(58, 0, 64, h); x.fillStyle = "#c22e28"; x.fillRect(58, 0, 7, h); x.fillStyle = "#e8b42c"; x.fillRect(115, 0, 7, h); x.fillStyle = "#1a1412"; x.fillRect(0, 0, 14, h); /* Piktogramm: Rad */ [90, 346].forEach(function (y) { x.strokeStyle = "#2a3a4a"; x.lineWidth = 5; [y - 26, y + 26].forEach(function (p) { x.beginPath(); x.arc(82, p, 14, 0, 7); x.stroke(); }); x.beginPath(); x.moveTo(82, y - 26); x.lineTo(104, y - 10); x.lineTo(104, y + 18); x.lineTo(82, y + 4); x.lineTo(82, y - 26); x.moveTo(82, y + 26); x.lineTo(110, y + 16); x.stroke(); }); x.restore(); }); }), 1, 1);
-      var tm = KIT.pbr("ziegel", { map: tt, emissive: 0xffd8a8, emissiveMap: tt, side: T.DoubleSide, envMapIntensity: .35 }, 5, 5, .9); emis.push([tm, .34]);
+      var tm = KIT.pbr("ziegel", { map: tt, emissive: 0xffd8a8, emissiveMap: tt, side: T.DoubleSide, envMapIntensity: .22 }, 5, 5, .9); emis.push([tm, .34]);
       var tube = rib(a, b, prof, tm, 16); tube.name = "Tunnel"; tube.userData.cast = true;
       for (i = a + 1; i < b; i += 4) { q = P[i]; var F = along(i), w = W(q); [-1, 1].forEach(function (s) { G.box(F, s * w * .62, SPR + 1.72, .9, .5, .14, 1.9, 0xffc070, 1); halos.warm.push(F(s * w * .62, SPR + 1.6, 0)); c.canopy.push(F(s * w * .6, SPR + 1.6, 0)); }); if ((i - a) % 8 === 1) c.lights.push([q.p.x, q.p.y + SPR + 2, q.p.z, new T.Color(0xffa850)]); } c.addRoof(a, b);
       /* Portale mit Sandsteinbogen, Stützwände des Damms */
@@ -1272,7 +1274,7 @@ window.ND_MUENSTER = (function () {
     (function trench() {
       var o = own(), B = o.b, G = o.g, wt = c.tex(cv(2048, 256, function (x, w, h) { var r = rng(44), i, j; x.fillStyle = "#8a867e"; x.fillRect(0, 0, w, h); for (i = 0; i < 9000; i++) { x.fillStyle = r() < .5 ? "#0000001c" : "#ffffff16"; x.fillRect(r() * w, r() * h, 2 + r() * 6, 1 + r() * 3); } for (i = 0; i < w; i += 128) { x.fillStyle = "#4a4844"; x.fillRect(i, 0, 3, h); } for (i = 0; i < 50; i++) { x.fillStyle = "#2a282420"; x.fillRect(r() * w, 0, 6 + r() * 20, 60 + r() * 190); }
         /* Graffiti mit erfundenen Schriftzügen */ [["LEEZE", "#e8b42c", "#c22e28"], ["48 GRAD", "#2ac0c8", "#1a3a7a"], ["PÖMMES", "#f06aa0", "#5a1a6a"], ["REGEN?", "#7ad05a", "#1a4a3a"], ["DRIFT", "#ff7a2a", "#3a1a2a"], ["TIEFER", "#8ab0ff", "#2a2a6a"]].forEach(function (g, n) { var X = 170 + n * 336; x.save(); x.translate(X, 172); x.rotate((n % 2 ? 1 : -1) * .045); x.font = "italic 900 104px Hud, 'Arial Black', sans-serif"; x.textAlign = "center"; x.textBaseline = "middle"; x.lineJoin = "round"; x.lineWidth = 26; x.strokeStyle = g[2]; x.strokeText(g[0], 0, 0, 300); x.lineWidth = 9; x.strokeStyle = "#f4f0e6"; x.strokeText(g[0], 0, 0, 300); var q = x.createLinearGradient(0, -50, 0, 50); q.addColorStop(0, "#fff6d8"); q.addColorStop(.35, g[1]); q.addColorStop(1, g[2]); x.fillStyle = q; x.fillText(g[0], 0, 0, 300); x.restore(); for (j = 0; j < 14; j++) { x.fillStyle = g[1] + "90"; x.beginPath(); x.arc(X - 150 + r() * 300, 110 + r() * 130, 1 + r() * 5, 0, 7); x.fill(); } }); }), 1, 1); wt.anisotropy = 8;
-      var wm = KIT.pbr("beton", { map: wt, side: T.DoubleSide, envMapIntensity: .4 }, 24, 1, .7), bm = KIT.pbr("ziegel", { color: 0x9a5a46, side: T.DoubleSide, envMapIntensity: .4 }, 16, 2, .9), pav = KIT.pbr("platten", { color: 0x7c756c, side: T.DoubleSide }, 4, 1, .7);
+      var wm = KIT.pbr("beton", { map: wt, side: T.DoubleSide, envMapIntensity: .32 }, 24, 1, .7), bm = KIT.pbr("ziegel", { color: 0x9a5a46, side: T.DoubleSide, envMapIntensity: .32 }, 16, 2, .9), pav = KIT.pbr("platten", { color: 0x7c756c, side: T.DoubleSide }, 4, 1, .7);
       [[LOW, wm, 1], [LOW2, wm, 1], [RAMPT, bm, 0], [RAMP2, bm, 0]].forEach(function (z) {
         var i0 = V(z[0][0]), i1 = V(z[0][1]); [-1, 1].forEach(function (s) {
           function edge(q, d) { return Math.max(hgt(q.p.x + q.r.x * d, q.p.z + q.r.z * d), q.p.y + .1); }
@@ -1381,7 +1383,7 @@ window.ND_MUENSTER = (function () {
       [-.24, .24].forEach(function (s, n) { B.drum(K, s, 0, n ? .26 : -.14, .15, .17, 1.0, 8, BZ, kb); B.box(K, s, 0, (n ? .26 : -.14) + .34, .26, .16, .52, BR, kb); }); B.drum(K, 0, .85, .02, .46, .34, .7, 12, B2, kb); B.drum(K, 0, 1.5, .02, .34, .40, .62, 12, B2, kb); B.drum(K, 0, 2.12, .02, .40, .14, .16, 12, B2, kb);
       B.drum(K, 0, 2.24, .05, .13, .17, .12, 10, BZ, kb); B.drum(K, 0, 2.34, .06, .17, .17, .28, 10, 0x7a7458, kb); B.drum(K, 0, 2.60, .06, .36, .34, .05, 14, BZ, kb); B.drum(K, 0, 2.64, .06, .20, .17, .24, 12, BZ, kb); B.box(K, .12, 2.36, .40, .05, .05, .30, BR, kb); B.box(K, .12, 2.36, .46, .09, .15, .09, BR, kb);
       /* Kiepe */ B.box(K, 0, 1.05, -.36, .92, 1.42, .52, BR, kb, 1, { floor: true }); for (e = 0; e < 5; e++) B.box(K, 0, 1.1 + e * .28, -.33, .98, .08, .60, 0x86683e, kb, 1, { floor: true }); B.drum(K, -.2, 2.45, -.62, .2, .1, .22, 7, 0xb8a27a, kb); B.drum(K, .2, 2.45, -.62, .22, .08, .26, 7, 0x8a7048, kb);
-      /* Arme und Stock */ c.struts([[K(-.42, 2.0, .04), K(-.62, 1.5, .22), .2 * S, .2 * S], [K(-.62, 1.5, .22), K(-.60, 1.36, .56), .17 * S, .17 * S], [K(.42, 2.0, .04), K(.52, 1.55, .20), .2 * S, .2 * S], [K(.52, 1.55, .2), K(.20, 1.62, .48), .17 * S, .17 * S], [K(-.60, 2.0, .56), K(-.64, 0, .60), .07 * S, .07 * S]], new T.MeshStandardMaterial({ color: BZ, roughness: .45, metalness: .5, emissive: 0x4a3a1c, emissiveIntensity: .35 }), BX);
+      /* Arme und Stock */ c.struts([[K(-.42, 2.0, .04), K(-.62, 1.5, .22), .2 * S, .2 * S], [K(-.62, 1.5, .22), K(-.60, 1.36, .56), .17 * S, .17 * S], [K(.42, 2.0, .04), K(.52, 1.55, .20), .2 * S, .2 * S], [K(.52, 1.55, .2), K(.20, 1.62, .48), .17 * S, .17 * S], [K(-.60, 2.0, .56), K(-.64, 0, .60), .07 * S, .07 * S]], new T.MeshStandardMaterial({ color: BZ, roughness: .58, metalness: .35, emissive: 0x4a3a1c, emissiveIntensity: .28 }), BX);
       label("KIEPENKERL", F(0, 3.2, 1.42), Math.atan2(dx, dz), 2.3, .5, "#3a2a18", "#cdb890"); for (e = 0; e < 4; e++) { var a = e * 1.571 + .785, L = F(Math.sin(a) * 3.4, .5, Math.cos(a) * 3.4); G.box(frame(L[0], L[1], L[2], 0, 1), 0, 0, .2, .44, .26, .4, 0xffc878, 1.7); halos.warm.push(L); } for (e = 0; e < 7; e++) people.push([F(Math.sin(e * .9) * 8, 0, Math.cos(e * .9) * 8), e * .9 + 3.14]);
       done(o, "Kiepenkerl");
     })();
@@ -2177,7 +2179,7 @@ window.ND_MUENSTER = (function () {
     /* ================= Großer Kreisel hinter dem Bahntunnel ================= */
     var spins = [];
     (function roundabout() {
-      var o = own(), B = o.b, G = o.g, X = RING.x, Z = RING.z, Y = RING.y, F = frame(X, Y, Z, 0, 1), e, tarT = c.tex(cv(256, 256, function (x) { x.fillStyle = "#2c2e33"; x.fillRect(0, 0, 256, 256); var r = rng(31); for (var i = 0; i < 5000; i++) { x.fillStyle = r() < .5 ? "#00000030" : "#ffffff12"; x.fillRect(r() * 256, r() * 256, 1 + r() * 2, 1 + r() * 2); } }), 1, 1), tar = new T.MeshStandardMaterial({ map: tarT, roughness: .74, envMapIntensity: .6 }), pave = KIT.pbr("platten", { color: 0x8a837a }, 4, 4, .7), line = new T.MeshLambertMaterial({ color: 0xe6e4da });
+      var o = own(), B = o.b, G = o.g, X = RING.x, Z = RING.z, Y = RING.y, F = frame(X, Y, Z, 0, 1), e, tarT = c.tex(cv(256, 256, function (x) { x.fillStyle = "#2c2e33"; x.fillRect(0, 0, 256, 256); var r = rng(31); for (var i = 0; i < 5000; i++) { x.fillStyle = r() < .5 ? "#00000030" : "#ffffff12"; x.fillRect(r() * 256, r() * 256, 1 + r() * 2, 1 + r() * 2); } }), 1, 1), tar = new T.MeshStandardMaterial({ map: tarT, roughness: .74, envMapIntensity: .48 }), pave = KIT.pbr("platten", { color: 0x8a837a }, 4, 4, .7), line = new T.MeshLambertMaterial({ color: 0xe6e4da });
       function disc(r0, r1, y, m, a0, a1, dash) { var pos = [], uv = [], idx = [], n = 96; for (var i = 0; i <= n; i++) { var a = lerp(a0 || 0, a1 || PI2, i / n), s = Math.sin(a), k2 = Math.cos(a); pos.push(X + s * r0, y, Z + k2 * r0, X + s * r1, y, Z + k2 * r1); uv.push(s * r0 / 6, k2 * r0 / 6, s * r1 / 6, k2 * r1 / 6); if (i < n && !(dash && i % 4 > 1)) { var b = i * 2; idx.push(b, b + 1, b + 2, b + 1, b + 3, b + 2); } } return c.add(c.geo(pos, uv, idx), m); }
       /* ganze Ringfahrbahn und Gehweg: die gefahrene Hälfte liegt einen Hauch höher darauf */
       disc(34, 62, Y - .10, tar); disc(62, 69, Y - .06, pave); disc(49.8, 50.15, Y - .075, line, 0, PI2, true); disc(60.6, 60.9, Y - .075, line);

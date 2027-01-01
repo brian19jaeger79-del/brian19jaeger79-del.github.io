@@ -4711,9 +4711,9 @@ window.ND_POST = function (R) {
     // Einzelner Lade-Ausreißer zählt nicht als anhaltende Überlast.
     if(peak>115&&fps>=40){slowWindows=0;return;}
 
-    if(fps<55){
+    if(fps<(opts&&opts.busyRoute?58:55)){
       slowWindows++;stableWindows=0;raceHadSlow=true;
-      var needSlow=fps<42?1:isCountdown?1:2;
+      var needSlow=fps<42?1:isCountdown?1:fps>=55?4:2;
       if(slowWindows>=needSlow&&stage<levels.length-1){
         failedAbove=Math.max(failedAbove,stage+1);
         trial=0;
@@ -5441,10 +5441,10 @@ window.ND_POST = function (R) {
 <script src="/academy/arcade/neon-drift/rhein.js?v=6"></script>
 <script src="/academy/arcade/neon-drift/kueste.js?v=6"></script>
 <script src="/academy/arcade/neon-drift/skyline.js?v=3"></script>
-<script src="/academy/arcade/neon-drift/muenster.js?v=12"></script>
-<script src="/academy/arcade/neon-drift/burg.js?v=2"></script>
+<script src="/academy/arcade/neon-drift/muenster.js?v=13"></script>
+<script src="/academy/arcade/neon-drift/burg.js?v=3"></script>
 <script src="/academy/arcade/neon-drift/nullstadt.js?v=1"></script>
-<script src="/academy/arcade/neon-drift/sternenflut.js?v=7"></script>
+<script src="/academy/arcade/neon-drift/sternenflut.js?v=9"></script>
 <script src="/academy/arcade/neon-drift/wucht.js?v=4"></script>
 <script src="/academy/arcade/neon-drift/online-daten.js?v=10"></script>
 <script src="/academy/arcade/neon-drift/online.js?v=1"></script>
@@ -7136,7 +7136,7 @@ window.ND_AUTOS = (function () {
 })();
 
 </script>
-<script src="/academy/arcade/neon-drift/ecto1.js?v=1"></script>
+<script src="/academy/arcade/neon-drift/ecto1.js?v=2"></script>
 <script src="/academy/arcade/neon-drift/ecto1-sirene.js?v=1"></script>
 <script src="/academy/arcade/neon-drift/chronos-funken.js?v=1"></script>
 <script>
@@ -8867,6 +8867,8 @@ window.ND_TRACK = (function () {
       prepareView(camera);
       filterStrips();
       if(cityRanges)filterBlocks();
+      const msLoad=nr===7?(g.userData.msLoad||0):0;
+      const visScale=msLoad>=5?.80:msLoad>=2?.91:1;
       for(var j=0;j<batches.length;j++){
         var row=batches[j],m=row.mesh,b=row.bounds,n=0,dirty=false;
         var lod=m.userData.to||m.userData.from?m.userData:null; // Palmen: nah detailliert, fern vereinfacht
@@ -8876,7 +8878,11 @@ window.ND_TRACK = (function () {
           var at=i*4;
           // Distant instance groups behind the solid fog contribute no useful detail.
           var dx=b[at]-camera.position.x,dy=b[at+1]-camera.position.y,dz=b[at+2]-camera.position.z;
-          var horizon=w.fog[2]*lean+b[at+3];
+          var horizon=w.fog[2]*lean*visScale+b[at+3];
+          // Kleine entfernte Instanzen bekommen bei Last eine kürzere Sichtweite.
+          if(msLoad>=2&&!row.hidden&&!lod&&b[at+3]<7){
+            horizon=Math.min(horizon,(msLoad>=5?70:96)*b[at+3]);
+          }
           if(!row.hidden && dx*dx+dy*dy+dz*dz>horizon*horizon)continue;
           if(lod){var flat=dx*dx+dz*dz;if(lod.to&&flat>lod.to*lod.to||lod.from&&flat<=lod.from*lod.from)continue;}
           if(!visibleAt(b[at],b[at+1],b[at+2],b[at+3]))continue;
@@ -15213,7 +15219,7 @@ Promise.all([
     var w=innerWidth,hgt=innerHeight,ratio=w/hgt,b=me.b;
     var dx=Math.sin(angle),dz=Math.cos(angle),sn=Math.sin(orbitPitch),cs=Math.cos(orbitPitch);
     var lift=b.doors?b.doors.amount:0;
-    var height=b.doors?1.33+.8*lift:b.form==="ecto1"?3.03:b.form==="quak"?2.37:b.form==="apex"?1.29:b.form==="r32"?1.52:1.55;
+    var height=b.doors?1.33+.8*lift:b.form==="ecto1"?2.727:b.form==="quak"?2.37:b.form==="apex"?1.29:b.form==="r32"?1.52:1.55;
     var target=height*.48,dist=8.4;
     cam.position.set(dx*dist*cs,target+dist*sn,dz*dist*cs);
     cam.up.set(0,1,0);cam.lookAt(0,target,0);
@@ -16255,7 +16261,7 @@ Promise.all([
     /* Klassenabhängige Fahrphysik: trennt Bewegungsrichtung (phi) & Ausrichtung (phi + beta) und skaliert Masse, Bremsweg, Biss, Driftwinkel & Nachlauf */
     var P = c.b.phys || DEF_P;
     var massInv = rates.inertia(P.mass);
-    c.st = damp(c.st, st, (inputRate+exitGrip*4.6) * P.bite, h); /* bei hohem Tempo lenkt es ruhiger ein */
+    c.st = damp(c.st, st, (inputRate+exitGrip*4.6) * P.bite * (1 + fastSteer * 0.12), h); /* bei hohem Tempo lenkt es ruhiger ein, aber mit etwas mehr Biss */
     c.brakeLoad = damp(c.brakeLoad || 0, br && v > 12 ? br : 0, 7 * P.brake, h);
     if (c.gripKick > 0) c.gripKick = Math.max(0, c.gripKick - h * 2.5);
     var pull = trans(h, gas || boost > 0), top = ((boost > 0 ? VT : VMAX) + draft * 7.5) * (off ? .64 : grav ? .94 : 1), acc = 0; if (boost > 0) boost -= h;
@@ -16264,7 +16270,7 @@ Promise.all([
     // Direkter Einsatz, feinere Dosierung im mittleren Triggerbereich.
     var power=boost>0 ? 1 : pedal*(.82+.18*pedal);
     var launch=clamp(v/35,0,1);
-    var force=boost>0 ? 34 : 13.75 + 5.45*launch*launch*(3-2*launch);
+    var force=boost>0 ? 36 : 14.4 + 5.8*launch*launch*(3-2*launch);
     if(!drift && boost<=0) {
       // Schneller Kraftschluss mit kurzem Drehmomentminimum, kein voller Schub beim Auskuppeln.
       if(shiftUp && shiftT>0){
@@ -16285,7 +16291,7 @@ Promise.all([
       force+=16*exitGrip*grip;
       pull=Math.max(pull,.94);
     }
-    var drag=(-2.4-v*v*.0009-eng/7600*2.2)*massInv;
+    var drag=(-2.2-v*v*.00082-eng/7600*2.0)*massInv;
     acc=lerp(drag,(force*pull*massInv+draft*5.5)*Math.max(0,1-Math.pow(v/top,2.2)),power);
     if(v>top)acc=-(v-top)*1.15-3;
     if(br){
@@ -17583,13 +17589,13 @@ Promise.all([
       var ride=(c.rideRoad||0)-(raceLoad ? .014*c.scrub+.017*c.rebound:0);
       var spring=phase==="race"?(raceLoad?.84:1)*.91:1;
       if(phase==="race"){rollGoal*=1.055;pitchGoal*=1.045;}
-      c.rv+=((rollGoal-c.roll)*112*spring*P.susp-c.rv*14.8*sqS*Math.sqrt(spring))*hh;
+      c.rv+=((rollGoal-c.roll)*128*spring*P.susp-c.rv*13.2*sqS*Math.sqrt(spring))*hh;
       c.roll=clamp(c.roll+c.rv*hh,-.153,.153);
-      c.pv+=((pitchGoal-c.pit)*138*spring*P.susp-c.pv*15.3*sqS*Math.sqrt(spring))*hh;
+      c.pv+=((pitchGoal-c.pit)*152*spring*P.susp-c.pv*13.8*sqS*Math.sqrt(spring))*hh;
       c.pit=clamp(c.pit+c.pv*hh,-.094,.10);
-      c.hv+=((ride-c.heave)*184*P.susp-c.hv*(c.hv>0?16:13)*sqS*(c.me&&massT<.9?.72:1))*hh;
+      c.hv+=((ride-c.heave)*210*P.susp-c.hv*(c.hv>0?14.5:12)*sqS*(c.me&&massT<.9?.68:1))*hh;
       var give=c.me?mass*Math.exp(-3.2*massT):0;
-      c.heave=clamp(c.heave+c.hv*hh,-.087-(.075+.018*landingLoad)*give,.078);
+      c.heave=clamp(c.heave+c.hv*hh,-.102-(.082+.022*landingLoad)*give,.092);
       var hovY = c.b.wheels[0].userData.hover ? .08 + Math.sin(t * 3 + i) * .03 : 0;
       body.position.set(0, c.heave + hovY, 0);
       // Das zusätzliche Nachschwingen bewegt nur die Karosserie, nicht die Fahrtrichtung.
@@ -17843,7 +17849,7 @@ Promise.all([
     haze(h);pools(h); weather(h);
     if(K.coast?.roll){
       const racing=phase==="race"&&cnt<=0&&!res&&!me.fin&&!online.finished;
-      K.coast.event(me,time,racing,calm||stillMenu.matches,starShock,starCue);
+      K.coast.event(me,time,racing,calm||stillMenu.matches,starShock,starCue,PO.adaptive?PO.stage:0);
       // Der Schlag kippt nur die Ansicht. Fahrtrichtung und Tempo bleiben erhalten.
       if(!racing||calm||stillMenu.matches||studio||still.active()||time<shockAt)shockAt=-Infinity;
       const elapsed=time-shockAt;
@@ -17856,6 +17862,7 @@ Promise.all([
       if(!studio&&!still.active())K.coast.roll.vehicles(all,cam,me,fire.g,blob,beams,trails.m,
         [smoke.m,sparks.m,sparkS.m,leafS.m,debris.m]);
     }
+    if(K.w.muenster)K.group.userData.msLoad=PO.adaptive?PO.stage:0;
     K.tick(t, cam); engine(h); }
   /* Nebelwald der Bergstraße: Sichtweite sinkt weich beim Hineinfahren und öffnet sich danach wieder */
   var hazy=0,hazeC=new T.Color(),HAZE=new T.Color(0xd9cbc8);
@@ -19016,13 +19023,44 @@ Promise.all([
   /* Leistungsmessung in echten Anzeigeintervallen. Fein bleibt fest eingestellt. */
   var lt=0, pausedFrame=false, hudAt=0;
   var perf={fps:0,ms:0,peak:0,slowFrames:0}, frames=0, elapsed=0, peak=0, spikes=0, report=null;
+  // Fahrzeit statt Menüs oder Ladezeiten messen. Nur bei eingeblendeter
+  // Diagnose laufen Ringpuffer und Perzentilberechnung.
+  const ndTimings=new Float32Array(4096);
+  let ndStart=0,ndCount=0,ndSum=0,ndLastRace=-1,ndLastTime=-1;
+  function clearTimings(){
+    ndStart=ndCount=ndSum=0;ndLastTime=-1;
+  }
+  function addTiming(dt){
+    if(!report||report.hidden)return;
+    if(phase!=="race"||cnt>0||res||loadT>0||PO.warming){ndLastTime=-1;return;}
+    if(ndLastRace!==startToken||time<ndLastTime){clearTimings();ndLastRace=startToken;}
+    if(ndLastTime<0){ndLastTime=time;return;}
+    ndLastTime=time;
+    while(ndCount&&(ndSum+dt-ndTimings[ndStart]>=10000||ndCount===ndTimings.length)){
+      ndSum-=ndTimings[ndStart];ndStart=(ndStart+1)%ndTimings.length;ndCount--;
+    }
+    const idx=(ndStart+ndCount)%ndTimings.length;
+    ndTimings[idx]=dt;ndSum+=ndTimings[idx];ndCount++;
+  }
+  function timingLabel(){
+    if(ndCount<2)return "";
+    const values=new Float32Array(ndCount);
+    let late=0;
+    for(let i=0;i<ndCount;i++){
+      const dt=ndTimings[(ndStart+i)%ndTimings.length];
+      values[i]=dt;if(dt>25)late++;
+    }
+    values.sort();
+    return "\n"+(ndSum/1000).toFixed(1)+" s   Ø "+(1000*ndCount/ndSum).toFixed(1)+" FPS   P95 "+
+      values[Math.ceil(.95*ndCount)-1].toFixed(1)+" ms\nÜber 25 ms   "+late+" von "+ndCount+" Bildern";
+  }
   function showStats() {
     if(!report) {
       report=D.createElement("pre");
       report.style.cssText="position:fixed;left:8px;top:38%;z-index:40;color:#efffff;background:#06131eef;border-left:3px solid #ffae41;padding:8px;font:12px/1.45 monospace;pointer-events:none;margin:0";
       D.body.appendChild(report);
     } else report.hidden=!report.hidden;
-    updateStats();
+    clearTimings();updateStats();
   }
   function updateStats() {
     if(!report || report.hidden) return;
@@ -19031,14 +19069,15 @@ Promise.all([
       PO.w+" × "+PO.h+"   Reflexion "+(PO.reflection.uRays.value===2?"reduziert":PO.rays?"an":"aus")+
       (PO.adaptive?"   Stufe "+(PO.stage+1)+(window.ndIsIPad?"/6":"/7"):"   fest")+"\n"+
       (PO.calls||0)+" Aufrufe   "+Math.round((PO.tri||0)/1000)+"k Dreiecke\n"+
-      m.geometries+" Geometrien   "+m.textures+" Texturen";
+      m.geometries+" Geometrien   "+m.textures+" Texturen"+timingLabel();
   }
   addEventListener("keydown",function(e){if(e.code==="KeyF"&&!e.repeat&&!e.ctrlKey&&!e.metaKey&&!e.altKey)showStats();});
   function watch(mode) {
     var now=performance.now(), d=now-lt; lt=now;
     if (mode!=="play" || D.hidden || d<=0 || d>1500) {
-      elapsed=frames=peak=spikes=0; return;
+      elapsed=frames=peak=spikes=0;ndLastTime=-1;return;
     }
+    addTiming(d);
     frames++; elapsed+=d; peak=Math.max(peak,d); if(d>33.5) spikes++;
     var win=phase==="race"&&cnt>0&&!res?450:600;
     if(elapsed>=win&&frames>=2) {
@@ -19046,7 +19085,7 @@ Promise.all([
       perf.peak=Math.round(peak); perf.slowFrames=spikes;
       if(phase==="pick"&&PO.observeHz)PO.observeHz(perf.fps,perf.peak);
       else if(phase==="race"&&!res&&loadT<=0&&!PO.warming){
-        var warn=PO.budget(perf.fps,perf.peak,cnt>0?{countdown:true}:undefined);
+        var warn=PO.budget(perf.fps,perf.peak,{countdown:cnt>0,busyRoute:pick===7||pick===10});
         if(cnt<=0&&warn===true)qualityHint(perf.fps);
       }
       elapsed=frames=peak=spikes=0; updateStats();
