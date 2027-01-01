@@ -5444,7 +5444,7 @@ window.ND_POST = function (R) {
 <script src="/academy/arcade/neon-drift/muenster.js?v=12"></script>
 <script src="/academy/arcade/neon-drift/burg.js?v=2"></script>
 <script src="/academy/arcade/neon-drift/nullstadt.js?v=1"></script>
-<script src="/academy/arcade/neon-drift/sternenflut.js?v=6"></script>
+<script src="/academy/arcade/neon-drift/sternenflut.js?v=7"></script>
 <script src="/academy/arcade/neon-drift/wucht.js?v=4"></script>
 <script src="/academy/arcade/neon-drift/online-daten.js?v=10"></script>
 <script src="/academy/arcade/neon-drift/online.js?v=1"></script>
@@ -14285,33 +14285,45 @@ Promise.all([
         .forEach(function(row,i){if(view.stock[i])view.stock[i].paint=row.map(function(c){return new T.Color(c).multiplyScalar(1.1);});});
       return {spare:[],slots:[],check:0,cars:cars,view:view,coast:true};
     }
+    if(K.w.sternenflut)cars.forEach(window.ND_STERNENFLUT.trafficHull);
     if(K.nr>=6)return {spare:[],slots:[],check:0,cars:cars,view:view,coast:true};
     return {normal:normal,spare:cars.splice(normal),slots:slots,check:0,cars:cars,view:view};
   }
   // Küstenstraße: Der Verkehr läuft in einem Fenster um den Spieler mit. Auf dem Highway
   // fahren zwei Spuren pro Richtung dicht, in Stadt und am Strand deutlich lockerer.
   // Neue Autos erscheinen nur weit vorn, nie im Nahbereich.
-  function slimAt(s){var L=K.len;return K.P[Math.floor(((s%L)+L)%L/K.dl)%K.N].slim||0;}
+  function slimAt(s,c){
+    var L=K.len,q=K.P[Math.floor(((s%L)+L)%L/K.dl)%K.N];
+    // Nur der kleine Leitgleiter darf durch die Orbitalrolle.
+    return q.sfRoll&&c.nid!==0?1:q.slim||0;
+  }
   // Online hält der Gastgeber das Fenster um alle Menschen im Rennen offen.
   function coastFlow(h,fill){
     var cars=traf.cars,L=K.len,ms=((me.s%L)+L)%L,eyes=online.active?online.eyes():null;
     function gap(a,b){var x=(a-b)%L;return x>L/2?x-L:x< -L/2?x+L:x;}
     if(!fill){traf.check-=h;if(traf.check>0)return;traf.check=.12;}
+    const space=K.w.sternenflut,spacing=space?[0,165,94,69][rdPrefs.traffic]:0;
     function place(c,min,max){
       for(var tries=0;tries<14;tries++){
         var dir=Math.random()<.52?-1:1,ahead=min+Math.random()*(max-min),from=eyes?eyes[Math.floor(Math.random()*eyes.length)]:ms,s=((from+ahead)%L+L)%L,q=K.P[Math.floor(s/K.dl)%K.N];
         var wide=q.hwy>.6,outer=wide&&Math.random()<.5,room=wide?(dir<0?58:52):q.town?165:200,ok=true;
+        if(space){
+          room=spacing*(wide?.83:1);
+          // Große Schiffe bleiben auf den inneren Spuren.
+          outer=outer&&c.sfWidth<2.1&&!q.sfRoll;
+        }
         for(var j=0;j<cars.length&&ok;j++){
           var o=cars[j];if(o===c||o.idle||o.dir!==dir)continue;
           var g=Math.abs(gap(o.s,s));
-          if(g<(o.outer===outer?room:wide?21:room))ok=false;
+          if(g<(space?room:o.outer===outer?room:wide?21:room))ok=false;
         }
         for(j=0;j<riv.length&&ok;j++)if(Math.abs(gap(riv[j].s,s))<44)ok=false;
         if(eyes&&!fill)for(j=0;j<eyes.length&&ok;j++){var near=gap(s,eyes[j]);if(near>-60&&near<330)ok=false;}
         // Schmale Abschnitte bleiben frei: weder dort starten noch vor der Begegnung hineinfahren.
         if(ok&&K.w.skyline){
           var meet=clamp(ahead/Math.max(18,52-dir*25),0,16)+1.5,run=dir*26*meet;
-          for(j=0;j<=12&&ok;j++)if(slimAt(s+run*j/12)>.02)ok=false;
+          if(space)run=dir*(Math.max(0,Math.abs(run)-24)+62);
+          for(j=0;j<=12&&ok;j++)if(slimAt(s+run*j/12,c)>.02)ok=false;
         }
         if(!ok)continue;
         c.dir=dir;c.outer=outer;c.s=s;c.idle=false;c.v=c.baseV=dir<0?23+Math.random()*3:outer?23:28;
@@ -14324,9 +14336,12 @@ Promise.all([
       var c=cars[i],g=gap(c.s,ms);
       if(fill){c.idle=true;continue;}
       if(!c.idle&&(eyes?eyes.every(function(e){var x=gap(c.s,e);return x< -75||x>760;}):g< -75||g>760)&&!(c.hit>0&&g>-140))c.idle=true;
-      if(c.idle&&moved<2){if(place(c,470,730))moved++;}
+      if(c.idle&&moved<2){if(place(c,space?360:470,space?680:730))moved++;}
     }
-    if(fill)for(i=0;i<cars.length;i++)place(cars[i],i<4?120:210,740);
+    if(fill)for(i=0;i<cars.length;i++){
+      if(space&&i===0&&!K.reverse)place(cars[i],380,440);
+      else place(cars[i],i<4?120:210,740);
+    }
     // Wartende Autos parken außer Sicht hinter dem Spieler.
     for(i=0;i<cars.length;i++)if(cars[i].idle){c=cars[i];c.s=((ms-L*.5)%L+L)%L;c.v=0;c.d=99;c.x=c.z=9e4;c.y=-900;}
   }
@@ -14477,8 +14492,9 @@ Promise.all([
       } else {
         // Vor schmalen Abschnitten rollt der Verkehr am Rand aus und wartet.
         if(K.w.skyline&&!c.idle){
-          var stopAt=slimAt(c.s+c.dir*62)>.02||slimAt(c.s+c.dir*30)>.02||slimAt(c.s)>.02;
+          var stopAt=slimAt(c.s+c.dir*62,c)>.02||slimAt(c.s+c.dir*30,c)>.02||slimAt(c.s,c)>.02;
           c.v=stopAt?Math.max(0,c.v-13*h):Math.min(c.baseV,c.v+6*h);
+          if(K.w.sternenflut)c.v=window.ND_STERNENFLUT.follow(c,cars,L);
         }
         c.s = ((c.s + c.dir * c.v * h) % L + L) % L;
         var index=c.s/K.dl,j=Math.floor(index)%K.N,f=index-Math.floor(index);
@@ -14663,7 +14679,6 @@ Promise.all([
         // Die bisherige Dämpfung erfolgt je Rücklicht.
         var a=c.ta=damp(c.ta||0,target,6,h||.016);
         var cr=1.95*a,cg=c.me?(.18+glow*.25)*a:.16*a,cb=.14*a;
-        if(c.b.form==="orbital"){cr=.15*a;cg=1.55*a;cb=2.8*a;}
         for(var i=0;i<TN;i++){
           var e=i?H[Math.min(i-1,H.length-1)]:null;
           var ex=e?e[0]:x,ey=e?e[1]:y,ez=e?e[2]:zz;
@@ -14701,10 +14716,6 @@ Promise.all([
   function ignite(small) { glow = Math.max(glow, .35); pulse = small ? .25 : .55; shake = Math.max(shake, small ? .08 : .2); boom(small); var A = me.phi + me.beta; for (var i = 0; i < 8; i++) puff(sparks, me.x + Math.sin(A) * me.b.back, me.y + .36, me.z + Math.cos(A) * me.b.back, Math.sin(me.phi) * me.v * .65 + (Math.random() - .5) * 6, .8 + Math.random() * 2.4, Math.cos(me.phi) * me.v * .65 + (Math.random() - .5) * 6, .22, .05, .24 + Math.random() * .2, CO); }
   var CB = new T.Color(.85, .92, 1), CO = new T.Color(2.6, 1.25, .42), sprayCol = new T.Color(.74, .82, .9);
 
-  function orbitalBody(i){
-    const key="orbit"+i;
-    return bodies[key]||(bodies[key]=window.ND_STERNENFLUT.craft(i));
-  }
   function carBody(key, m) { if(!bodies[key]){
       var carModel=ND_AUTOS.build(m,key.slice(0,2)==="me");
       if(key.slice(0,2)==="me")ND_AUTOS.lacquer(carModel,coat,PO.reflection);
@@ -15605,7 +15616,7 @@ Promise.all([
 
   function grid() { td.clear();var key = phase === "pick" ? GAR[carIdx].key : chosenKey(); me = car(playerBody(GAR[carOf(key)]),0);me.me=true;
     if(online.active)return online.makeGrid();
-    riv = ND_AUTOS.RIV.slice(0,rdCount()).map(function (m, i) { return car(K.w.sternenflut?orbitalBody(i):carBody("r" + i, m), i + 1); }); all = riv.concat(me);
+    riv = ND_AUTOS.RIV.slice(0,rdCount()).map(function (m, i) { return car(carBody("r" + i, m), i + 1); }); all = riv.concat(me);
     var ord = riv.slice(); ord.forEach(function (c, i) { put(c, -8 - i * 8, i % 2 ? 3.4 : -3.4); c.band=0;c.sk=[1.007,.996,.981,.97,.959,.942,.928][i]+Math.min(3,race)*.004; }); put(me, -8 - riv.length * 8, riv.length%2?3.4:-3.4);
     for(let i=all.length;i<8;i++){blob.setMatrixAt(i,_m.makeScale(0,0,0));if(beams)beams.setMatrixAt(i,_m);}
      all.forEach(function (c) { S.add(c.b.g); }); }
@@ -17405,17 +17416,18 @@ Promise.all([
         var tr = cars[ti]; if (tr.hit > 0 || tr.idle) continue;
         var ds = tr.s - ms; if (ds < -L * .5) ds += L; else if (ds > L * .5) ds -= L;
         var ad = Math.abs(me.d - tr.d), as = Math.abs(ds);
+        const touchS=tr.sfLength||4.3,touchD=tr.sfWidth||1.92;
         // Erst hinter dem Fahrzeug werten. Bei Kontakt oder Ebenenwechsel verfällt der Kandidat.
         var sameLevel = Math.abs(me.y - tr.y) < 2.2;
         // Erst annähern, dann einen seitlichen Abstand während der Überlappung
         // messen. Nach dem Ausscheren bleibt der kleinste Abstand gespeichert.
         var eligible=sameLevel&&me.v>0&&me.v>tr.dir*tr.v&&tr.hit<=0&&!(tr.pen>0)&&tr.nm<=0;
         if(!eligible||as>12)tr.pass=0;
-        else if(ds>4.3){tr.pass=1;tr.sideAtPass=Infinity;}
-        if (as < 4.3 && ad < 1.92 && sameLevel) {
+        else if(ds>touchS){tr.pass=1;tr.sideAtPass=Infinity;}
+        if (as < touchS && ad < touchD && sameLevel) {
           tr.pass = 0;
           if(me.tag&&td.secondary(me,"VERKEHR"))break;
-          var olT = 1.92 - ad, osT = 4.3 - as, sT = Math.sign(me.d - tr.d) || (me.d >= 0 ? -1 : 1);
+          var olT = touchD - ad, osT = touchS - as, sT = Math.sign(me.d - tr.d) || (me.d >= 0 ? -1 : 1);
           if (osT < olT * 1.45) {
             /* Frontal- oder Auffahrrampler: kräftig bremsen & vorbeischieben, Spielfluss bleibt! */
             var rel = Math.abs(me.v - tr.dir * tr.v), heavy = rel > 36, mine = ds > 0 || me.v > tr.v;
@@ -17443,10 +17455,10 @@ Promise.all([
             for (var n = 0; n < 5; n++) puff(sparks, cxT, me.y + .5, czT, fxT * me.v * .42 + qT.rx * sT * (1.2 + Math.random() * 3.8), 1.6 + Math.random() * 2.4, fzT * me.v * .42 + qT.rz * sT * (1.2 + Math.random() * 3.8), .08, .52, .28);
           }
         } else if(tr.pass&&eligible){
-          if(as<=4.3&&ad<CLOSE_PASS&&ad<Math.abs(tr.sideAtPass)){
+          if(as<=touchS&&ad<CLOSE_PASS&&ad<Math.abs(tr.sideAtPass)){
             tr.pass=2;tr.sideAtPass=tr.d-me.d;
           }
-          if(ds> -4.4)continue;
+          if(ds> -(touchS+.1))continue;
           var clean=tr.pass===2;tr.pass=0;
           if(!clean)continue;
           trafficHorn(tr,tr.sideAtPass,me.v-tr.dir*tr.v);
@@ -17473,7 +17485,7 @@ Promise.all([
       for (var ti = 0; ti < cars.length; ti++) {
         var tr = cars[ti]; if (tr.hit > 0) continue;
         var ds = tr.s - rs; if (ds < -L * .5) ds += L; else if (ds > L * .5) ds -= L;
-        if (Math.abs(ds) < 4.1 && Math.abs(r.d - tr.d) < 1.85) {
+        if (Math.abs(ds) < (tr.sfLength||4.1) && Math.abs(r.d - tr.d) < (tr.sfWidth||1.85)) {
           if(rdPrefs.mode&&Math.abs(r.y-tr.y)>2.2)continue;
           if(r.tag&&td.secondary(r,"VERKEHR"))break;
           r.v *= .65; r.d = clamp(r.d + (r.d > tr.d ? 2.2 : -2.2), -rb.wall + 1.3, rb.wall - 1.3);
@@ -17583,7 +17595,6 @@ Promise.all([
       // Das zusätzliche Nachschwingen bewegt nur die Karosserie, nicht die Fahrtrichtung.
       const sway=c.me&&massT<1&&!stillMenu.matches?landingLoad*wobSide*Math.exp(-4.3*massT)*Math.sin(13*massT):0;
       body.rotation.set(c.pit+(c.me?nod*.42:0),.044*sway,c.roll+.019*sway);
-      if(c.b.form==="orbital")body.rotation.z+=clamp(-c.st*.24,-.26,.26);
       if(c.b.chronoLight)c.b.chronoLight(phase==="race"&&c.me?glow:0,calm);
       if(c.me&&c.b.doors&&phase!=="pick")c.b.doors.flight(h,longJump(c,q));
       if(c.b.ectoTick)c.b.ectoTick(t,calm);
@@ -19520,7 +19531,7 @@ Promise.all([
       riv=grid.map((p,i)=>i).filter(i=>i!==self).map((slot,i)=>{
         const p=grid[slot],key="net"+slot,old=bodies[key];
         if(old&&old.netKey!==p.car){delete bodies[key];freeTree(old.g,keptResources());}
-        const b=K.w.sternenflut&&p.bot?orbitalBody(slot):carBody(key,ND_AUTOS.L[p.car]||ND_AUTOS.RIV[i]);b.netKey=p.car;
+        const b=carBody(key,ND_AUTOS.L[p.car]||ND_AUTOS.RIV[i]);b.netKey=p.car;
         const g=ND_AUTOS.GARAGE.find(x=>x.key===p.car);if(g)b.phys=g.phys;
         const c=car(b,i+1);c.net=slot;return c;
       });

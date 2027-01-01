@@ -27,7 +27,7 @@ window.ND_STERNENFLUT = (function(){
   const SLIM=[[3.38,3.68,1.67,1.94,"PRISMENSPALT"],[11.73,12.5,2.52,2.94,"TIEFENRIFF"]];
   const TUN=[11.5,13.47];
   const TRACK={
-    n:"Sternenflut",info:"Orbitalrolle, Planetenkollision & Prismenbrücke",laps:3,bank:.115,weather:"none",
+    n:"Sternenflut",info:"Orbitalrolle, Lichtbrücke & Planetenkollision in Runde 2",laps:3,bank:.115,weather:"none",
     skyline:true,sternenflut:true,hang:true,startX:316,mid:[52,-9],zoom:.079,
     cuts:[
       {v0:1.695,v1:2.64,side:1,name:"MONDSICHEL",wide:3.7,via:[[-371,483,12],[-430,431,11.3]],out:[[68,18],[31,8.5]]},
@@ -103,10 +103,14 @@ window.ND_STERNENFLUT = (function(){
     });
     layout.cuts.forEach(function (c) { var idx = Math.round(c.u1 * N) + 12; for (var j = -28; j <= 44; j++) { var q = P[(idx + j + N) % N], e = (c.wide == null ? 4.4 : c.wide) * ss(-28, -7, j) * ss(44, 20, j); q.hw += e; q.wall += e; } });
     SLIM.forEach(function (z) { var w = ramp(z[0], z[1], 68); for (var i = 0; i < N; i++) { var a = w(i), q = P[i]; if (!a) continue; q.hw = lerp(q.hw, z[2], a); q.wall = lerp(q.wall, z[3], a); q.slim = Math.max(q.slim, a); } });
-    var tun=zone(TUN),traffic=[[.27,1.65],[8.93,9.33],[14.81,16.75]].map(zone);
+    var tun=zone(TUN),lock=zone([8.18,8.84]);
     for(i=0;i<N;i++){
       q=P[i];q.tun=tun(i);q.via=1;q.pit=false;q.town=false;q.skirt=-1.38;
-      if(!traffic.some(f=>f(i)))q.slim=Math.max(.03,q.slim);
+      // Außerhalb der Engstellen, der beweglichen Schleuse und der
+      // beiden Sprungzonen bleibt die Strecke für den Flugverkehr offen.
+      const m=i*dl;
+      q.sfRoll=m>=70&&m<=550;
+      if(lock(i)||(m>2960&&m<3300)||(m>4560&&m<4790))q.slim=Math.max(.03,q.slim);
     }
     var V = P.map(function (q) { return Math.min(64, Math.sqrt(30 / Math.max(.0001, Math.abs(q.k)))); }), u, v;
     for (j = 0; j < 2; j++) for (i = N * 2 - 1; i >= 0; i--) { u = i % N; v = (i + 1) % N; V[u] = Math.min(V[u], Math.sqrt(V[v] * V[v] + 2 * 19 * dl)); }
@@ -239,7 +243,7 @@ window.ND_STERNENFLUT = (function(){
         vec3 p=clamp(abs(fract(h+vec3(0.,.66667,.33333))*6.-3.)-1.,0.,1.);
         return .024+.976*p*p;
       }
-      vec3 prismDeck(vec2 uv,vec2 fw,vec3 road){
+      vec3 prismDeck(vec2 uv,vec2 fw,vec3 road,float clock){
         float x=clamp(uv.x,0.,.99999)*12.;
         float lane=floor(x),u=fract(x),dx=max(.004,12.*fw.x);
         float hue=.945-(lane+.5)*.081;
@@ -257,6 +261,12 @@ window.ND_STERNENFLUT = (function(){
         vec3 glass=vec3(.014,.022,.051)+tint*(.32+.62*beam);
         glass+=halo*(.20+.11*caustic)+vec3(.065,.083,.115)*beam*beam;
         vec3 gloss=road/(vec3(1.)+road*1.6);
+        // Eine weiche Lichtwelle läuft quer über die zwölf bestehenden Bahnen.
+        // Der Mittelwert bleibt stabil. In der Ferne verschwimmen die Phasen.
+        float phase=mix(x,lane+.5,.8*smoothstep(.0,.22,dist));
+        float glow=.5+.5*cos(1.63*clock-phase*1.04719755+uv.y*.113);
+        glow=mix(.5,glow,near);
+        glass+=glow*(.21*halo+.085*tint+.058*vec3(.74,.87,1.))*(.62+.38*beam);
         return glass+gloss*.43;
       }
 `+s.fragmentShader;
@@ -279,11 +289,11 @@ window.ND_STERNENFLUT = (function(){
           float metre=sfRoad.y*15.;
           float gate=smoothstep(4468.,4514.,metre)*(1.-smoothstep(5294.,5338.,metre));
           vec2 fw=fwidth(vec2(sfRoad.x,metre));
-          if(gate>0.)outgoingLight=mix(outgoingLight,prismDeck(sfRoad,fw,outgoingLight),gate);
+          if(gate>0.)outgoingLight=mix(outgoingLight,prismDeck(sfRoad,fw,outgoingLight,ndWeather.x),gate);
         }
         #include <opaque_fragment>`);
     };
-    m.customProgramCacheKey=()=>"sternendeck71|"+key;
+    m.customProgramCacheKey=()=>"sternendeck72|"+key;
     m.userData.sfMap={value:null};
   }
   function prop(n,bx,tint,merge){
@@ -998,10 +1008,31 @@ window.ND_STERNENFLUT = (function(){
     return pulse;
   }
 
-  // Pfeil, Manta und Kurier. Pro Modell ein lackiertes Netz und ein Lichtnetz.
+  // Fünf Verkehrstypen, je ein Rumpf- und ein Lichtnetz. Die ID ist im
+  // Onlinespiel stabil. Größere Schiffe haben einen passenden Kollisionsbereich.
+  const hulls=[
+    ["Pfeil",4.3,1.92],["Manta",4.3,1.92],["Kurier",4.3,1.92],
+    ["Frachtfähre",5.04,2.32],["Sternenliner",5.31,2.21]
+  ];
+  function trafficHull(car){
+    const type=[0,1,3,2,0,4,1,2][car.nid%8],h=hulls[type];
+    car.kind=type;car.sfLength=h[1];car.sfWidth=h[2];
+  }
+  // Gleicher Flugkorridor. Hinter einer wartenden Fähre versetzt abbremsen.
+  function follow(c,cars,L){
+    let v=c.v;
+    for(let i=0;i<cars.length;i++){
+      const other=cars[i];
+      if(c===other||other.idle||other.hit>0||other.dir!==c.dir)continue;
+      let gap=(other.s-c.s)*c.dir;
+      if(gap<0)gap+=L;
+      if(gap<52)v=Math.min(v,Math.max(0,other.v+(gap-12)*.76));
+    }
+    return v;
+  }
   function skiff(id){
-    const type=id%3,paint=[0xef5d2f,0x65e3cf,0xffcb37,0x738bff,0xd66aff,0x59ddff,0xff417c,0x8feb68][id%8],
-      ice=0xeaf0ff,graphite=0x202645,glass=0x164673,flame=[0x31edff,0xff639b,0x62a0ff][type];
+    const type=id%5,paint=[0xef5d2f,0x65e3cf,0xffcb37,0x738bff,0xd66aff,0x59ddff,0xff417c,0x8feb68][id%8],
+      ice=0xeaf0ff,graphite=0x202645,glass=0x164673,flame=[0x31edff,0xff639b,0x62a0ff,0xffae33,0x45faff][type];
     const buffers=[[],[]],colors=[[],[]];
     function face(a,b,c,d,h,lit=false){
       const j=+lit,v=color(h).multiplyScalar(lit?3.4:1);
@@ -1023,37 +1054,72 @@ window.ND_STERNENFLUT = (function(){
         prev=ring;
       }
     }
-    const w=[.44,.59,.63][type],nose=[2.19,1.95,1.88][type],end=[-1.65,-1.23,-1.84][type];
-    loft(0,[[end,0,0,.68],[end,w*.88,.28,.7,graphite],[-.92,w,.36,.72,paint],
-      [-.63,w,.36,.72,ice],[.48,w,.28,.68,paint],[nose-.23,w*(type===2?.8:.2),.12,.54,paint],[nose,0,0,.51,graphite]]);
-    loft(0,[[-1.28,0,0,.86],[-.57,.35,.32,1,graphite],[-.39,.35,.33,1,ice],
-      [.25,.32,.28,.97,glass],[1.23,0,0,.65,0x3288b7]],10);
-    for(const side of [-1,1]){
-      const tx=[.69,.84,.74][type],z=[-1.92,-1.73,-2.05][type],wide=type===2?.29:.21;
-      // Flügel, Seitenflossen und abgesetzte Gondeln.
-      loft(side,[[-1.5,0,0,.72,0,.69],[-1.19,.44,.12,.74,graphite,.67],
-        [-.94,.44,.12,.73,ice,.65],[type===1?.83:-.27,type===1?.44:.32,.1,.65,paint,.61],
-        [type===1?1.77:1.04,0,0,.55,ice,.38]],4);
-      loft(side,[[z+.06,0,0,.64,0,tx],[z+.06,wide,.24,.64,graphite,tx],[z+.49,wide+.02,.25,.64,graphite,tx],
-        [z+.6,wide+.02,.25,.64,ice,tx],[type===1?.77:-.32,wide,.22,.64,paint,tx],
-        [type===0?1.57:1.21,.05,.06,.57,graphite,tx],[type===0?1.67:1.31,0,0,.57,ice,tx]]);
-      loft(side,[[z+.06,0,0,.75,0,tx],[z+.26,.045,.36,type===1?.9:1.12,paint,tx+.09],
-        [z+.4,.05,.33,type===1?.88:1.05,ice,tx+.08],[-.49,0,0,.77,graphite,tx]],4);
-      loft(side,[[z-.37,0,0,.64,0,tx],[z-.06,wide*.62,.13,.64,flame,tx],
-        [z+.025,wide*.81,.18,.64,0xf1ffff,tx],[z+.035,0,0,.64,flame,tx]],8,true);
-      loft(side,[[.2,0,0,.8,0,tx],[.58,.034,.052,.77,flame,tx],[1.18,0,0,.59,ice,tx]],6,true);
-    }
-    if(type===2){
-      // Breites drittes Triebwerk unter dem Heck des Kuriers.
-      loft(0,[[-2.2,0,0,.54],[-1.95,.29,.12,.54,flame],[-1.84,.32,.13,.54,ice]],8,true);
-    }else if(type===1){
-      // Nach oben gezogene Leuchtkanten des Manta.
-      for(const s of [-1,1]){
-        face([s*.31,.81,-1.26],[s*1.04,1.08,-1.41],[s*1.04,1.15,-1.41],[s*.31,.88,-1.26],flame,true);
-        face([s*.31,.81,-1.26],[s*1.04,1.08,-1.41],[s*.81,.82,.65],[s*.38,.7,.21],paint);
+    if(type>=3){
+      // Breite Frachtfähre mit Ladebehältern und ein schlankes Passagierschiff.
+      const cargo=type===3,trim=cargo?0xffae33:0x45faff;
+      if(cargo){
+        loft(0,[[-2.85,0,0,1.05],[-2.8,.89,.76,1.04,graphite],[-2.55,.93,.8,1.05,ice],
+          [.68,.93,.8,1.05,paint],[.93,.89,.76,1.05,graphite],[1.24,.75,.73,1.14,ice],
+          [1.95,.71,.55,1.05,paint],[2.67,.59,.31,.89,glass],[2.84,0,0,.81,graphite]]);
+        // Drei voneinander abgesetzte Container, Halterungen und Positionslichter.
+        for(let bay=0;bay<3;bay++){
+          const a=-2.56+bay*1.07;
+          loft(0,[[a,0,0,1.57],[a+.08,1.02,.68,1.57,graphite],[a+.17,1.02,.7,1.57,ice],
+            [a+.95,1.02,.7,1.57,bay===1?0x344463:paint],[a+1,0,0,1.57,graphite]],8);
+          for(const d of [-1,1])loft(d,[[a+.18,0,0,1.77,0,.95],[a+.2,.042,.058,1.77,trim,.95],
+            [a+.85,.042,.058,1.77,trim,.95],[a+.87,0,0,1.77,trim,.95]],4,true);
+        }
+      }else{
+        loft(0,[[-2.96,0,0,1.2],[-2.65,.58,.48,1.14,graphite],[-1.88,.89,.77,1.11,ice],
+          [1.15,.88,.72,1.12,ice],[2.46,.57,.45,.91,glass],[3.07,.26,.23,.74,paint],[3.31,0,0,.71,ice]],10);
+        loft(0,[[-2.83,0,0,1.36],[-2.32,.08,.54,1.79,paint],[-2.12,.08,.54,1.79,ice],[-.83,0,0,1.57,paint]],4);
       }
+      for(const d of [-1,1]){
+        const x=cargo?1.09:1.04,r=cargo?.35:.28;
+        loft(d,[[-2.92,0,0,.91,0,x],[-2.88,r,.42,.91,graphite,x],[-2.57,r,.43,.91,ice,x],
+          [-1.59,r,.43,.91,paint,x],[-1.45,r,.42,.91,graphite,x],[1.2,r,.37,.88,cargo?graphite:paint,x],
+          [2.28,.13,.15,.78,ice,.87],[2.52,0,0,.75,graphite,.78]]);
+        loft(d,[[-3.34,0,0,.91,0,x],[-2.96,r*.75,.25,.91,trim,x],[-2.88,r*.91,.32,.91,ice,x]],8,true);
+        loft(d,[[1.27,0,0,1,0,x],[1.67,.1,.07,1,trim,x],[2.28,0,0,.83,ice,.88]],6,true);
+        if(!cargo)for(let win=0;win<7;win++){
+          const z=-1.63+win*.36;
+          face([d*.843,1.24,z],[d*.843,1.24,z+.23],[d*.802,1.42,z+.23],[d*.802,1.42,z],trim,true);
+        }
+      }
+      loft(0,[[-2.89,0,0,.97],[-2.84,.49,.075,.97,trim],[-2.52,.62,.09,.97,trim]],6,true);
     }else{
-      loft(0,[[-1.55,0,0,1],[-1.22,.047,.39,1.25,paint],[-1.11,.048,.34,1.26,ice],[-.44,0,0,1.04,paint]],4);
+      const w=[.44,.59,.63][type],nose=[2.19,1.95,1.88][type],end=[-1.65,-1.23,-1.84][type];
+      loft(0,[[end,0,0,.68],[end,w*.88,.28,.7,graphite],[-.92,w,.36,.72,paint],
+        [-.63,w,.36,.72,ice],[.48,w,.28,.68,paint],[nose-.23,w*(type===2?.8:.2),.12,.54,paint],[nose,0,0,.51,graphite]]);
+      loft(0,[[-1.28,0,0,.86],[-.57,.35,.32,1,graphite],[-.39,.35,.33,1,ice],
+        [.25,.32,.28,.97,glass],[1.23,0,0,.65,0x3288b7]],10);
+      for(const side of [-1,1]){
+        const tx=[.69,.84,.74][type],z=[-1.92,-1.73,-2.05][type],wide=type===2?.29:.21;
+        // Flügel, Seitenflossen und abgesetzte Gondeln.
+        loft(side,[[-1.5,0,0,.72,0,.69],[-1.19,.44,.12,.74,graphite,.67],
+          [-.94,.44,.12,.73,ice,.65],[type===1?.83:-.27,type===1?.44:.32,.1,.65,paint,.61],
+          [type===1?1.77:1.04,0,0,.55,ice,.38]],4);
+        loft(side,[[z+.06,0,0,.64,0,tx],[z+.06,wide,.24,.64,graphite,tx],[z+.49,wide+.02,.25,.64,graphite,tx],
+          [z+.6,wide+.02,.25,.64,ice,tx],[type===1?.77:-.32,wide,.22,.64,paint,tx],
+          [type===0?1.57:1.21,.05,.06,.57,graphite,tx],[type===0?1.67:1.31,0,0,.57,ice,tx]]);
+        loft(side,[[z+.06,0,0,.75,0,tx],[z+.26,.045,.36,type===1?.9:1.12,paint,tx+.09],
+          [z+.4,.05,.33,type===1?.88:1.05,ice,tx+.08],[-.49,0,0,.77,graphite,tx]],4);
+        loft(side,[[z-.37,0,0,.64,0,tx],[z-.06,wide*.62,.13,.64,flame,tx],
+          [z+.025,wide*.81,.18,.64,0xf1ffff,tx],[z+.035,0,0,.64,flame,tx]],8,true);
+        loft(side,[[.2,0,0,.8,0,tx],[.58,.034,.052,.77,flame,tx],[1.18,0,0,.59,ice,tx]],6,true);
+      }
+      if(type===2){
+        // Breites drittes Triebwerk unter dem Heck des Kuriers.
+        loft(0,[[-2.2,0,0,.54],[-1.95,.29,.12,.54,flame],[-1.84,.32,.13,.54,ice]],8,true);
+      }else if(type===1){
+        // Nach oben gezogene Leuchtkanten des Manta.
+        for(const s of [-1,1]){
+          face([s*.31,.81,-1.26],[s*1.04,1.08,-1.41],[s*1.04,1.15,-1.41],[s*.31,.88,-1.26],flame,true);
+          face([s*.31,.81,-1.26],[s*1.04,1.08,-1.41],[s*.81,.82,.65],[s*.38,.7,.21],paint);
+        }
+      }else{
+        loft(0,[[-1.55,0,0,1],[-1.22,.047,.39,1.25,paint],[-1.11,.048,.34,1.26,ice],[-.44,0,0,1.04,paint]],4);
+      }
     }
     return buffers.map((v,j)=>{
       const g=new T.BufferGeometry();g.setAttribute("position",new T.Float32BufferAttribute(v,3));
@@ -1063,24 +1129,15 @@ window.ND_STERNENFLUT = (function(){
       return [g,m];
     });
   }
-  function craft(id){
-    const g=new T.Group(),body=new T.Group(),hover=new T.Group();
-    hover.userData.hover=true;g.add(body);body.name=["Pfeil","Manta","Kurier"][id%3];
-    for(const pair of skiff(id))body.add(new T.Mesh(...pair));
-    const brake=new T.MeshBasicMaterial({color:0xff3555}),strip=new T.Mesh(new T.BoxGeometry(.42,.055,.05),brake);
-    strip.position.set(0,.74,[-1.65,-1.23,-1.84][id%3]);body.add(strip);
-    return {g,body,form:"orbital",w:2,len:4.2,r:.32,back:-1.9,tailX:[.69,.84,.74][id%3],tailZ:[-1.92,-1.73,-2.05][id%3],lampY:.7,
-      phys:window.ND_AUTOS.PHYS.sport,shiny:[],wheels:[hover],blue:[],glowPools:[],brake};
-  }
   function fleet(parent,total){
     const meshes=[],stock=[];
     function batch(g,m){
       const o=new T.InstancedMesh(g,m,total);
       o.count=0;o.frustumCulled=false;meshes.push(o);parent.add(o);return o;
     }
-    for(let i=0;i<3;i++){
-      const [paint,light]=skiff(i+3);
-      stock.push({body:batch(...paint),light:batch(...light)});
+    for(let i=0;i<hulls.length;i++){
+      const [paint,light]=skiff([5,6,7,3,4][i]);
+      stock.push({name:hulls[i][0],body:batch(...paint),light:batch(...light)});
     }
     const bm=batch(new T.PlaneGeometry(2.8,4.2).rotateX(-PI/2),new T.MeshBasicMaterial({
       map:window.ND_AUTOS.soft(),transparent:true,opacity:.39,depthWrite:false,blending:T.AdditiveBlending,color:0x58caff}));
@@ -1464,19 +1521,24 @@ window.ND_STERNENFLUT = (function(){
       chunks.instanceMatrix.needsUpdate=wakes.instanceMatrix.needsUpdate=true;
     }
 
-    let warning=false,fracture=false;
+    let warning=false,fracture=false,fired=false;
     let lastLap=-1,previous=-Infinity,burst=-1,crossed=false,previousTime=-1;
-    return function update(me,t,active,quiet,shock,cue=()=>{}){
+    function update(me,t,active,quiet,shock,cue=()=>{}){
       const lap=Math.floor(me.s/k.len),s=back?k.len-(me.s-lap*k.len):me.s-lap*k.len;
-      const progress=dir*(s-hit);
+      const progress=me.s-(k.len+(back?k.len-hit:hit));
       if(!active||lap!==lastLap||t<previousTime){
         burst=-1;passed.fill(0);crossed=false;warning=fracture=false;previous=-Infinity;lastLap=lap;
       }
       previousTime=t;
-      if(active&&burst<0&&previous<0&&progress>=0&&progress<45){burst=t;cue("rupture");}
+      // Die Startaufstellung hat negative Wegwerte. Runde zwei beginnt bei k.len.
+      // Bei einem Rücksetzer über die Rundenlinie bleibt das Ereignis verbraucht.
+      if(!active||lap!==1){scene.visible=false;return;}
+      if(!fired&&previous<0&&progress>=0&&progress<45){
+        fired=true;burst=t;cue("rupture");
+      }
       previous=progress;
       const dt=burst<0?-1:t-burst;
-      scene.visible=active&&(burst<0?progress> -430&&progress<45:dt<7.5||passed.includes(0));
+      scene.visible=active&&(burst<0?!fired&&progress> -430&&progress<45:dt<7.5||passed.includes(0));
       if(!scene.visible)return;
       clock.value=t;age.value=dt;
       const approach=clamp(1+progress/400,0,1);
@@ -1527,7 +1589,9 @@ window.ND_STERNENFLUT = (function(){
         surf.rotation.y=back?PI:0;
       }
       if(!crossed&&remaining<=0){crossed=true;shock(quiet);}
-    };
+    }
+    update.reset=()=>{fired=false;lastLap=-2;scene.visible=false;};
+    return update;
   }
 
   // Gemeinsamer Effektbus mit Lautstärkeregelung und Limiter des Spiels.
@@ -1612,10 +1676,10 @@ window.ND_STERNENFLUT = (function(){
       hemi.intensity=1.58-dive*.32;look.mist=.15+dive*.12;
     });
     return {pulse,roll,event,bind(s,a,b){scene=s;sun=a;hemi=b;scene.userData.look=look;},
-      phase(n,cut){goal=n%3;from=U.sfMood.value;blend=cut?1:0;if(cut)U.sfMood.value=goal;},
+      phase(n,cut){if(cut&&n===0)event.reset();goal=n%3;from=U.sfMood.value;blend=cut?1:0;if(cut)U.sfMood.value=goal;},
       get value(){return U.sfMood.value;},names:["Sternenwind","Blaue Flut","Sonnenfeuer"]};
   }
-  return {starSound,fleet,craft,TRACK,WORLD,CORNERS,path,guide,tune,sky,warm,zones,fixtures,surfaces,rail,railGlow:.84,walk,verge,asphalt,
+  return {starSound,fleet,trafficHull,follow,TRACK,WORLD,CORNERS,path,guide,tune,sky,warm,zones,fixtures,surfaces,rail,railGlow:.84,walk,verge,asphalt,
     settle:C.settle,seams:C.seams,aprons:C.aprons,lane:C.lane,prop,parasols,
     tunnels:k=>[[k.at(TUN[0]),k.at(TUN[1])]],ground:()=>()=>-140,scenery};
 })();
