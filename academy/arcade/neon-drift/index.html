@@ -346,7 +346,9 @@ window.ArcadeGame = function (G) {
   // auf älteren Geräten ohne navigator.audioSession immer.
   var quiet=null,stuckAt=-1,stuckFor=0,mutedUntil=0;
   function holdSession(){
-    if(!window.ndIsIPad)return;
+    if(!window.ndIsIPad||!on||D.hidden)return;
+    // Prefer a real playback session. Keep the silent fallback only on older Safari.
+    try{if(navigator.audioSession?.type==="playback"){if(quiet)quiet.pause();return;}}catch(e){}
     if(!quiet){
       var n=4000,b=new Uint8Array(44+n),v=new DataView(b.buffer);
       [[0,0x52494646],[8,0x57415645],[12,0x666d7420],[36,0x64617461]].forEach(function(q){v.setUint32(q[0],q[1]);});
@@ -358,42 +360,83 @@ window.ArcadeGame = function (G) {
     }
     if(quiet.paused){var p=quiet.play();if(p&&p.catch)p.catch(function(){});}
   }
-  // Nach dem Wechsel aus der Kamera (QR-Code) meldet Safari manchmal „läuft“, obwohl die Tonuhr steht.
-  setInterval(function(){
-    if(!window.ndIsIPad||!ac||!on||D.hidden||ac.state!=="running"||mode!=="play"){stuckAt=-1;stuckFor=0;showAudioState();return;}
-    if(ac.currentTime===stuckAt){
-      if(++stuckFor===2){primed=false;ac.suspend().then(function(){return ac.resume();}).catch(checkAudio);}
-    }else stuckFor=0;
-    stuckAt=ac.currentTime;showAudioState();
-  },700);
+  var repairing=false,backTimer=0,wasPlaying=false;
+  function audioState(){
+    if(!on)return "aus";
+    if(!ac||ac.state!=="running"||stuckFor>=2)return "aktivieren";
+    return "an";
+  }
   function showAudioState(){
+    var state=audioState(),bad=state==="aktivieren",off=!on&&Date.now()<mutedUntil;
+    var net=$("np-sound"),settings=$("pssnd");
+    if(net&&net.textContent!=="Ton "+state)net.textContent="Ton "+state;
+    if(settings&&settings.textContent!=="Spielton "+state)settings.textContent="Spielton "+state;
     if(!retrySound)return;
-    var off=!on&&Date.now()<mutedUntil,bad=on&&(!ac||ac.state!=="running"||stuckFor>2);
-    retrySound.hidden=D.hidden||mode==="menu"||mode==="closed"||!(off||bad);
-    retrySound.textContent=off?"Ton ist aus · einschalten":"Ton aktivieren";
+    retrySound.hidden=D.hidden||mode==="menu"||mode==="closed"||!!(net&&!$("nd-online").hidden)||!(off||bad);
+    retrySound.textContent=off?"Ton einschalten":"Ton aktivieren";
   }
   function soundButton(){
     if(retrySound)return;
     retrySound=D.createElement("button");retrySound.type="button";retrySound.id="nd-retry-audio";
     retrySound.style.cssText="position:fixed;z-index:230;top:calc(8px + env(safe-area-inset-top,0px));left:50%;transform:translateX(-50%);background:#07192d;color:#c4f6ff;border:1px solid #6beaff;padding:11px 18px;font:700 15px system-ui;border-radius:8px";
-    retrySound.onclick=function(){if(!on)$("snd").click();else{if(stuckFor>2&&ac){stuckFor=0;ac.suspend().catch(function(){});}audio(true);}showAudioState();};
+    retrySound.onclick=activateSound;
     D.body.appendChild(retrySound);
   }
   function checkAudio(){
-    if(!on||ac&&ac.state==="running"){showAudioState();return;}
-    if(retryTimer)return;
+    showAudioState();
+    if(audioState()!=="aktivieren"||retryTimer)return;
     retryTimer=setTimeout(function(){
       retryTimer=0;
-      if(on&&(!ac||ac.state!=="running"))soundButton();
+      if(audioState()==="aktivieren")soundButton();
       showAudioState();
-    },900);
+    },850);
   }
+  function recover(){
+    if(!ac||!on||D.hidden||repairing)return;
+    primed=false;
+    if(ac.state!=="running"){audio(true);return;}
+    repairing=true;
+    var timeout;
+    const finish=function(){clearTimeout(timeout);repairing=false;checkAudio()};
+    timeout=setTimeout(finish,1400);
+    ac.suspend().then(function(){if(on&&!D.hidden)audio(true);}).catch(checkAudio).finally(finish);
+  }
+  function activateSound(){
+    if(!on)$("snd").click();
+    else if(stuckFor>=2)recover();
+    else audio(true);
+    checkAudio();
+  }
+  function testSound(){
+    if(!on)return "Zuerst den Ton einschalten.";
+    if(stuckFor>=2)recover();else audio(true);
+    if(!ac||!bus)return "Ton konnte nicht gestartet werden.";
+    // One short signal on the master bus, independent of the two mix sliders.
+    var o=ac.createOscillator(),v=ac.createGain(),now=ac.currentTime;
+    o.frequency.value=620;v.gain.setValueAtTime(0,now);
+    v.gain.linearRampToValueAtTime(.09,now+.02);v.gain.linearRampToValueAtTime(0,now+.32);
+    o.connect(v);v.connect(bus);o.onended=()=>{o.disconnect();v.disconnect()};
+    o.start(now);o.stop(now+.33);
+    return "Kein Piepton? Medienlautstärke und Audioausgabe prüfen. Bei hörbarem Ton die Regler unter Einstellungen prüfen.";
+  }
+  // Detect a frozen clock even if Safari reports "running" and no button exists yet.
+  setInterval(function(){
+    if(!window.ndIsIPad||!ac||!on||D.hidden||mode!=="play"&&mode!=="pause"){
+      stuckAt=-1;stuckFor=0;showAudioState();return;
+    }
+    if(ac.state==="running"){
+      if(ac.currentTime===stuckAt){if(++stuckFor===2){soundButton();recover()}}
+      else stuckFor=0;
+      stuckAt=ac.currentTime;
+    }else stuckAt=-1;
+    checkAudio();
+  },650);
   function audio(gesture){
     try{
       if(!on&&!ac)return;
       if(on&&window.ndIsIPad&&(!ac||gesture)){
         try{if(navigator.audioSession&&navigator.audioSession.type!=="playback")navigator.audioSession.type="playback";}catch(e){}
-        if(gesture)holdSession();
+        if(gesture)try{holdSession()}catch(e){}
       }
       if(!ac){
         ac=new (window.AudioContext||window.webkitAudioContext)();
@@ -427,14 +470,22 @@ window.ArcadeGame = function (G) {
   function audioGesture(e){
     if(e.isTrusted===false||e.repeat||D.hidden||!on)return;
     if(mode!=="play"&&mode!=="pause"&&!(e.target&&e.target.id==="go"))return;
-    if(!ac||ac.state!=="running"||!primed||window.ndIsIPad&&(!quiet||quiet.paused))audio(true);
+    if(e.target?.closest?.("#np-sound,#pssnd,#nd-retry-audio,#np-testSound,#np-repair"))return;
+    if(!ac||ac.state!=="running"||!primed||quiet?.paused)audio(true);
   }
   ["touchend","pointerup","click","keydown"].forEach(function(name){
     D.addEventListener(name,audioGesture,{capture:true,passive:true});
   });
   function returnAudio(){
-    if(quiet){if(D.hidden||!on)quiet.pause();else holdSession();}
-    if(!D.hidden&&ac&&on&&(mode==="play"||mode==="pause"))audio(false);
+    clearTimeout(backTimer);
+    if(D.hidden||!on){if(quiet)quiet.pause();wasPlaying=!!ac;return;}
+    if(!ac||mode!=="play"&&mode!=="pause")return;
+    if(wasPlaying){primed=false;wasPlaying=false;stuckFor=0;stuckAt=-1;}
+    audio(!!window.ndIsIPad);
+    if(window.ndIsIPad)backTimer=setTimeout(function(){
+      if(on&&!D.hidden&&ac.state!=="running")audio(true);
+      checkAudio();
+    },550);
   }
   D.addEventListener("visibilitychange",returnAudio);
   addEventListener("pageshow",returnAudio);
@@ -516,7 +567,7 @@ window.ArcadeGame = function (G) {
   G.reset(W, H); menu(); requestAnimationFrame(loop);
   setTimeout(function () { A.pull().catch(function () {}); }, 400);
   var guard = function () { A.checkLock().then(function (z) { if (z && mode !== "closed") closed(); }); }; guard(); setInterval(function () { if (!D.hidden) guard(); }, 45000);
-  return { wakeAudio:audio, over: over, home: toHome, fx: fx, add: function (n) { score += n; }, pop: function (s, px, py, c) { pops.push({ s: s, x: px, y: py, t: .9, c: c }); }, get score() { return score; }, get mode() { return mode; } };
+  return { wakeAudio:audio, audioState, activateSound, testSound, recover, over: over, home: toHome, fx: fx, add: function (n) { score += n; }, pop: function (s, px, py, c) { pops.push({ s: s, x: px, y: py, t: .9, c: c }); }, get score() { return score; }, get mode() { return mode; } };
 };
 
 </script>
@@ -14455,7 +14506,7 @@ Promise.all([
         if(squeeze>0)c.d=lerp(c.d,c.dir*(K.nr===2?Math.sign(c.baseD)*2.34:2.31),squeeze);
         if(c.idle)continue;
         if(runway>0)c.d=lerp(c.d,Math.sign(c.baseD)*5.35,runway);
-        if(c.dir<0&&me&&phase==="race"&&cnt<=0&&h>0)yieldToPlayer(c,h,cars,ms0,L);
+        if(c.dir<0&&me&&!online.finished&&phase==="race"&&cnt<=0&&h>0)yieldToPlayer(c,h,cars,ms0,L);
       }
 
       deckLane(c,false);var q = pos(c.s, c.d); c.x = q.x; c.y = q.y; c.z = q.z; if(h>0&&c.hit<=0&&c.lastD!=null)c.trackYaw=damp(c.trackYaw||0,clamp(Math.atan2((c.lastD-c.d)*c.dir,c.v*h),-.25,.25),8,h);
@@ -15705,16 +15756,17 @@ Promise.all([
       if (cnt <= 0) cnt = 0;
     }
     if (phase === "race") {
-      time += h; lapT += h;
+      time += h; if(!online.finished)lapT += h;
       if (comboPts > 0) { comboT -= h; if (comboT <= 0) bankCombo(false); }
     }
-    if(!online.finished&&!(me.crash&&td.wreckStep(me,h))&&!(me.tag&&td.push(me,h)))drive(h);
+    if(online.finished)online.coast(me,h);
+    else if(!(me.crash&&td.wreckStep(me,h))&&!(me.tag&&td.push(me,h)))drive(h);
     stepTraffic(h);if(crash)crash.step(h,phase==="race"||phase==="done"||phase==="out"||phase==="end");
     riv.forEach(function(c){ai(c,h);});collide(h);
     if(online.active)online.broadcast();
-    if(!me.crash)stepProps(h);
+    if(!online.finished&&!me.crash)stepProps(h);
     stepNarrowFx(h); stepDebris(h); stepSparks(h); stepLeaves(h); if (res) { res.t += h; }
-    if (phase === "race") { place = rank(); if (place < lastRank) { var g = lastRank - place; passed += g; tank = Math.min(2, tank + .05 * g); comboAdd(150 * g, 0, "PLATZ " + place); fx("near"); } lastRank = place; }
+    if (phase === "race"&&!online.finished) { place = rank(); if (place < lastRank) { var g = lastRank - place; passed += g; tank = Math.min(2, tank + .05 * g); comboAdd(150 * g, 0, "PLATZ " + place); fx("near"); } lastRank = place; }
     camera(h); }
 
   /* Tempo-Feedback & Lichtmast-Vorbeizischen: exakt gekoppelt an echte 3D-Lichtmasten (links/rechts synchron) und Seitenpfosten in schmalen Passagen */
@@ -16655,6 +16707,7 @@ Promise.all([
     if(c.scs>=cut.len){ c.sc=null;c.d=cut.side*4.5;c.lv=-cut.side*1.4;c.i=cut.i1; }
   }
   function ai(c, h, demo) {
+    if(!demo&&online.active&&c.fin)return online.coast(c,h);
     if(c.crash&&td.wreckStep(c,h))return;
     if(!demo&&online.remote(c))return online.follow(c,h);
     if(c.tag&&td.push(c,h))return;
@@ -16706,7 +16759,7 @@ Promise.all([
     // Nur der zeitlich nächste Konflikt bestimmt das Ausweichziel. Keine Pendelbewegung pro Gegner.
     var soon=2,avoid=0,hazard=0;
     for(var oi=0;oi<all.length;oi++){
-      var o=all[oi]; if(o===c||o.sc||td.protectedCar(o))continue;
+      var o=all[oi]; if(o===c||o.sc||online.active&&o.fin||td.protectedCar(o))continue;
       var e=o.s-c.s, rel=c.v-o.v;
       if(e>0&&e<10+Math.max(0,rel)*style.pass&&Math.abs(o.d-c.d)<2.55) {
         var eta=e/Math.max(9,rel);
@@ -17378,7 +17431,7 @@ Promise.all([
     if(online.active&&!online.host)return;
     /* Gegner weichen Verkehr beim Streifen sauber aus */
     for (var ri = 0; ri < riv.length; ri++) {
-      var r = riv[ri]; if(online.remote(r)||r.sc||td.protectedCar(r))continue; var rb = K.bounds ? K.bounds(r.s) : { wall: K.WALL };
+      var r = riv[ri]; if(online.remote(r)||r.fin&&online.active||r.sc||td.protectedCar(r))continue; var rb = K.bounds ? K.bounds(r.s) : { wall: K.WALL };
       var rs = ((r.s % L) + L) % L;
       for (var ti = 0; ti < cars.length; ti++) {
         var tr = cars[ti]; if (tr.hit > 0) continue;
@@ -18806,7 +18859,7 @@ Promise.all([
     }
     if (phase === "end") return;
     var pad=!!window.ndIsIPad,seit=touchHud();
-    if (!res) { c.save();if(pad){c.translate(safeLeft+8,safeTop+12);c.scale(.68,.68);c.translate(0,-top);}else c.translate(safeLeft,phase==="race"?safeTop+16-top:0); txt(c, place, 30, top + 58, 72, place === 1 ? "#ffb030" : "#fff", "left"); c.font = "700 72px Hud,sans-serif"; var pw = c.measureText(String(place)).width; txt(c, "/"+all.length, 36 + pw, top + 58, 30, "#a8b8c8", "left"); txt(c, "Runde " + clamp(Math.floor(me.s / K.len) + 1, 1, LAPS) + "/" + LAPS, 30, top + 88, 21, "#dfe8f0", "left"); txt(c, clock(lapT) + (bestLap && !port ? "   Beste " + clock(bestLap) : ""), 30, top + 112, 18, "#a8b8c8", "left");
+    if (!res) { c.save();if(pad){c.translate(safeLeft+8,safeTop+12);c.scale(.68,.68);c.translate(0,-top);}else c.translate(safeLeft,phase==="race"?safeTop+16-top:0); txt(c, place, 30, top + 58, 72, place === 1 ? "#ffb030" : "#fff", "left"); c.font = "700 72px Hud,sans-serif"; var pw = c.measureText(String(place)).width; txt(c, "/"+all.length, 36 + pw, top + 58, 30, "#a8b8c8", "left"); txt(c, "Runde " + clamp(Math.floor(me.s / K.len) + 1, 1, LAPS) + "/" + LAPS + online.leg, 30, top + 88, 21, "#dfe8f0", "left"); txt(c, clock(lapT) + (bestLap && !port ? "   Beste " + clock(bestLap) : ""), 30, top + 112, 18, "#a8b8c8", "left");
       c.restore();minimap(c, W - safeRight - (pad ? 68 : port ? 78 : 92), top + (pad ? 56 : port ? 72 : 80), pad ? 90 : port ? 104 : 128); routeHint(c,W-safeRight,top-(pad?22:0),port); if(touch){
         var tx=port?W*.5:mirrorStick?W*.5-178:W*.5+178,ty=H-safeBottom-(ARC.DEMO?112:82);
         if(W<955)tx=W*.5;
@@ -18823,10 +18876,10 @@ Promise.all([
     else if (phase === "race" && wrong > .6) txt(c, "FALSCHE RICHTUNG", W / 2, H * .42, 40, "#ff4a28"); else if (sayT > 0 && !res&&!td.notice&&!seit) { var al = Math.min(1, sayT * 3); c.globalAlpha = al; var sy = comboPts > 0 ? top + 104 : top + 76; txt(c, say, W / 2, sy, say.length > 14 && port ? 28 : 36, "#fff"); if (sub) txt(c, sub, W / 2, sy + 30, 24, sub.charAt(0) === "\u2212" ? "#ff5a48" : "#ffb030"); c.globalAlpha = 1; }
     if(seit)padFeed(c,W,H);
     else if (drift && charge > .15) { var w = 210, x = W / 2 - w / 2, y = top + 148; slab(c, x, y, w, 14, .6); slab(c, x + 2, y + 3, (w - 4) * Math.min(1, charge / 2.2), 8, 1, charge > 2 ? "#ff6830" : charge > 1.1 ? "#ffb030" : "#e8c458"); }
-    if (phase === "race" && cpN < 2 && cnt <= 0 && sayT <= 0&&!td.notice&&!me.crash) { var a = pos(me.s + 30 + me.v * .7, 0).k, tip = tank > .3 && Math.abs(a) < .004 && t % 9 > 4 && !burn ? (padActive ? "A / × halten: Boost!" : touch ? "BOOST gedrückt halten!" : "X halten: Boost!") : Math.abs(a) > .011 && !drift ? (padActive ? "X / □ halten und lenken" : touch ? "DRIFT halten und einlenken" : "Leertaste halten und einlenken") : ""; if (tip) txt(c, tip, W / 2, seit ? safeTop + 92 : top + (comboPts > 0 ? 96 : 78), pad ? 20 : 24, "#e6eef6"); }
+    if (!online.finished && phase === "race" && cpN < 2 && cnt <= 0 && sayT <= 0&&!td.notice&&!me.crash) { var a = pos(me.s + 30 + me.v * .7, 0).k, tip = tank > .3 && Math.abs(a) < .004 && t % 9 > 4 && !burn ? (padActive ? "A / × halten: Boost!" : touch ? "BOOST gedrückt halten!" : "X halten: Boost!") : Math.abs(a) > .011 && !drift ? (padActive ? "X / □ halten und lenken" : touch ? "DRIFT halten und einlenken" : "Leertaste halten und einlenken") : ""; if (tip) txt(c, tip, W / 2, seit ? safeTop + 92 : top + (comboPts > 0 ? 96 : 78), pad ? 20 : 24, "#e6eef6"); }
     if(rdPrefs.mode)td.hud(c,W,H,top);
     if(online.active)online.hud(c,W,H);
-    if (touch && (phase === "race")) BT.forEach(function (b) { if(window.ndIsIPad||b.n!=="steer")return padControl(c,b); var d = on[b.n], cc = b.n === "drift" ? "255,130,40" : b.n === "turbo" ? (tank > .08 || cnt > .4 ? "232,140,40" : "90,100,115") : b.n === "down" ? "230,50,50" : "230,240,250"; c.beginPath(); c.arc(b.x, b.y, b.r, 0, 7); c.fillStyle = "rgba(" + cc + "," + (d ? .55 : .2) + ")"; c.fill(); c.lineWidth = 3; c.strokeStyle = "rgba(255,255,255," + (d ? 1 : .6) + ")"; c.stroke(); if(b.n==="steer"){
+    if (touch && (phase === "race")&&!online.finished) BT.forEach(function (b) { if(window.ndIsIPad||b.n!=="steer")return padControl(c,b); var d = on[b.n], cc = b.n === "drift" ? "255,130,40" : b.n === "turbo" ? (tank > .08 || cnt > .4 ? "232,140,40" : "90,100,115") : b.n === "down" ? "230,50,50" : "230,240,250"; c.beginPath(); c.arc(b.x, b.y, b.r, 0, 7); c.fillStyle = "rgba(" + cc + "," + (d ? .55 : .2) + ")"; c.fill(); c.lineWidth = 3; c.strokeStyle = "rgba(255,255,255," + (d ? 1 : .6) + ")"; c.stroke(); if(b.n==="steer"){
         c.save();c.translate(b.x,b.y);
         c.strokeStyle="#93ebffa8";c.lineWidth=3;
         c.beginPath();c.moveTo(-66,0);c.lineTo(66,0);c.stroke();
@@ -19388,7 +19441,7 @@ Promise.all([
   const NET_PROTOCOL=2;
   const online=(function(){
     let match=null,grid=[],host=false,self=-1,saved=null,startAt=Infinity,completed=false,roster=[];
-    let nextFrame=0,trafficAt=0,exitAt=0;
+    let nextFrame=0,trafficAt=0,exitAt=0,official=null,gpLeg="";
     const round=(x,k)=>Math.round((x||0)*k)/k;
     // Autos, die ein anderes Gerät führt
     const remote=c=>!!match&&c!==me&&(!host||!grid[c.net]||!grid[c.net].bot);
@@ -19421,7 +19474,7 @@ Promise.all([
       if(model<0)throw Error("Fahrzeug ist gesperrt");
       if(!saved)saved=save();
       grid=m.grid;host=m.host===id;self=slot;carIdx=model;
-      match=m.race;completed=false;startAt=Infinity;nextFrame=trafficAt=exitAt=0;
+      match=m.race;completed=false;official=null;gpLeg=m.gp?"  ·  GP "+(m.gp.index+1)+"/"+m.gp.plan.length:"";touched.clear();startAt=Infinity;nextFrame=trafficAt=exitAt=0;
       const {mode,reverse,laps,traffic,skill,course}=m.opts;
       Object.assign(rdPrefs,{mode,reverse,laps,traffic,skill,rivals:Math.max(0,grid.length-2)});
       pick=course;loadT=0;total=won=passed=wins=race=0;drop();begin();
@@ -19446,12 +19499,33 @@ Promise.all([
       }
     }
     function line(m){
-      const c=roster[m.slot];if(!c)return;
-      c.fin=1e6-m.place;
+      const c=roster[m.slot];if(!c||c.crossed)return;
+      if(c===me&&!completed)done();
+      c.fin=1e6-m.place;c.crossed=true;c.netTarget=null;
+      if(c===me){official=m;place=lastRank=m.place;}
       if(c===me){completed=true;stopPulse();fx(m.place<=3?"win":"check");talk("ZIEL  ·  PLATZ "+m.place,clock(m.ms/1000),5);}
     }
-    function done(){completed=true;endDrift(false);boost=burn=0;me.tag=null;me.v=0;me.s=K.len*LAPS+.8;stopPulse();}
-    function leader(){return all.reduce((a,b)=>b.s>a.s?b:a,me);}
+    function done(){
+      completed=true;endDrift(false);boost=burn=draft=draftT=spinT=wrong=0;
+      me.tag=null;me.s=K.len*LAPS+.8;me.finishPose=encode(me);
+      stopPulse();drop();
+    }
+    function coast(c,h){
+      if(!c.parade){
+        c.parade=true;c.tag=null;c.sc=null;c.crash=null;c.netTarget=null;c.band=0;
+        c.lane=clamp(c.d,-4,4);c.lv=0;c.push=0;
+        if(!c.finishPose)c.finishPose=encode(c);
+        if(c.me){air=0;c.vy=0;c.manualSlide=false;c.slipRate=0;}
+      }
+      // Use the traffic-aware demonstration driver, with no attacks or additional laps.
+      const fin=c.fin;c.fin=fin||1;
+      ai(c,h,true);c.fin=fin;
+    }
+    function leader(){
+      let first=null;
+      for(const c of all)if(!c.fin&&!(c.me&&completed)&&(!first||c.s>first.s))first=c;
+      return first||me;
+    }
     function prey(c){
       let best=null;
       for(const o of all)if(o!==c&&human(o)&&!o.fin&&(!best||Math.abs(o.s-c.s)<Math.abs(best.s-c.s)))best=o;
@@ -19465,6 +19539,7 @@ Promise.all([
     /* ---------- Senden ---------- */
     // Reihenfolge wie in hub.mjs: s, d, v, x, y, z, phi, beta, Lenkung, Abkürzung, deren Meter und Abstand, Unfall, unantastbar, Schub
     function encode(c){
+      if(c.finishPose)return c.finishPose;
       const fin=c.me?completed:!!c.fin;
       return [fin?K.len*LAPS+1:c.s,c.d,c.v,c.x,c.y,c.z,c.phi,c.beta,c.st,c.sc?K.cuts.indexOf(c.sc):-1,c.scs||0,c.scd||0,
         c.crash?1:0,c.safe>0||c.me&&air>.06?1:0,c.me?(burn>0?1:0):c.swipe&&c.swipe.until>time?2:0].map(x=>round(x,1000));
@@ -19504,7 +19579,7 @@ Promise.all([
     function receive(m){
       if(!match)return;
       const now=performance.now();
-      for(const [slot,a] of m.batch){const c=roster[slot];if(c&&remote(c))c.netTarget={a,at:now};}
+      for(const [slot,a] of m.batch){const c=roster[slot];if(c&&!c.fin&&remote(c))c.netTarget={a,at:now};}
       if(m.traffic&&traf&&!host)takeTraffic(m.traffic,now);
       if(m.bump&&traf&&host){
         const [nid,s,d,hit,spin,sr,vs,side,wreck]=m.bump,c=traf.cars.find(x=>x.nid===nid);
@@ -19568,7 +19643,7 @@ Promise.all([
       for(const c of all){
         if(remote(c)||c.sc||c.fin||c.me&&completed||td.protectedCar(c))continue;
         for(const o of all){
-          if(o===c||o.sc||o.fin||o.netSafe||td.protectedCar(o)||Math.abs(c.y-o.y)>1.65)continue;
+          if(o===c||o.sc||o.fin||o.me&&completed||o.netSafe||td.protectedCar(o)||Math.abs(c.y-o.y)>1.65)continue;
           const ds=c.s-o.s,dd=c.d-o.d;
           if(Math.abs(ds)>4.2||Math.abs(dd)>1.98)continue;
           const ol=1.98-Math.abs(dd),os=4.2-Math.abs(ds),rear=os<ol*1.4,dir=Math.sign(dd)||(c.net<o.net?1:-1);
@@ -19603,7 +19678,7 @@ Promise.all([
       burstConeSparks(q.x+fx0*.82,q.y+.54,q.z+fz0*.82,fx0,fz0,q.rx*side,q.rz*side,me.v,depth>.12?14:6,q.y,7.8);
     }
     function contact(m){
-      const a=roster[m.from],b=roster[m.to];if(!match||!a||!b)return;
+      const a=roster[m.from],b=roster[m.to];if(!match||!a||!b||a.fin||b.fin||completed&&(a.me||b.me))return;
       b.hurt=m.hurt||0;b.hurtT=time;
       if(m.crash){
         if(td.launch(b,a,m.force,m.side,m.kind,true)&&!remote(a)&&!m.late){a.v*=.955;bodyImpulse(a,-m.side*(a.me?2.05:1.35),-1.7);}
@@ -19645,18 +19720,23 @@ Promise.all([
     const spot=new V3();
     function hud(c,w,h){
       if(!match)return;
-      if(completed&&sayT<=0){slab(c,w/2-160,h*.59,320,36,.86);txt(c,"ZIEL  ·  Die anderen fahren noch",w/2,h*.59+24,18,"#8defff");}
+      if(completed){
+        const x=w/2,y=h*.65,n=roster.filter(o=>o.crossed).length;
+        slab(c,x-172,y,344,62,.85);
+        txt(c,official?("PLATZ "+official.place+"   ·   "+clock(official.ms/1000)):"ZIELEINLAUF",x,y+25,22,"#ffbd68");
+        txt(c,"KI fährt weiter   ·   "+n+" / "+roster.length+" im Ziel",x,y+48,16,"#8defff");
+      }
       if(me.crash)return;
       for(const r of riv){
         if(!human(r)||r.crash||Math.abs(r.s-me.s)>86)continue;
         spot.set(r.x,r.y+2.35,r.z).project(cam);
         if(spot.z<0||spot.z>=1||Math.abs(spot.x)>.92||Math.abs(spot.y)>.6)continue;
         const x=(1+spot.x)*w*.5,y=(1-spot.y)*h*.5;
-        slab(c,x-58,y-16,116,22,.79);fit(c,grid[r.net].name,x,y,14,109,"#83f5ff");
+        slab(c,x-58,y-16,116,22,.79);fit(c,(r.crossed?"✓ ":"")+grid[r.net].name,x,y,14,109,r.crossed?"#8af9cf":"#83f5ff");
       }
     }
-    return {get active(){return !!match;},get finished(){return completed;},get host(){return host;},
-      remote,makeGrid,prepare,restore,change,line,done,leader,prey,eyes,encode,broadcast,bump,fall,receive,follow,solid,
+    return {get active(){return !!match;},get finished(){return completed;},get leg(){return match?gpLeg:"";},get host(){return host;},
+      remote,makeGrid,prepare,restore,change,line,done,coast,leader,prey,eyes,encode,broadcast,bump,fall,receive,follow,solid,
       contact,hurt,countdown,pause,hud,go(at){startAt=at;}};
   })();
   // Adresse des Spielservers: online-daten.js (oder window.ND_ONLINE_URL). Beim lokalen Test automatisch der eigene Computer.
@@ -19671,7 +19751,40 @@ Promise.all([
     const page=document.createElement('section');page.id='nd-online';page.hidden=true;
     page.setAttribute('role','dialog');page.setAttribute('aria-label','Online-Rennen');
     document.body.appendChild(page);
-    const style=document.createElement('style');style.textContent=kit.css;document.head.appendChild(style);
+    const style=document.createElement('style');style.textContent=kit.css+`
+#nd-online{grid-template-columns:minmax(0,1fr);align-items:safe center}
+#nd-online .sheet{margin:auto;grid-template-columns:minmax(0,1fr)}
+#nd-online [hidden],#nd-online .notice:empty{display:none!important}
+#nd-online .cap{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+#nd-online .cap span{letter-spacing:.5px;color:#b1c9df;font-variant-numeric:tabular-nums}
+#nd-online .gp{display:grid;gap:10px;background:#051326a8;border:1px solid #33516b;padding:12px;border-radius:7px;min-width:0}
+#nd-online .gp-map{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+#nd-online .gp-map button{position:relative;text-align:left;background:#102842;padding:6px 6px 6px 35px;font-size:14px;overflow-wrap:anywhere}
+#nd-online .gp-map button:before{content:attr(data-pos);position:absolute;left:8px;top:50%;transform:translateY(-50%);width:21px;text-align:center;color:#90b3cc}
+#nd-online .gp-map button[aria-pressed=true]{border-color:#6bfada;color:#d9fff6;background:#0d424c}
+#nd-online .gp-map button[aria-pressed=true]:before{color:#052337;background:#78f4d0;border-radius:4px}
+#nd-online .itinerary{display:flex;flex-wrap:wrap;gap:5px 12px;color:#cfebff;font-size:14px}
+#nd-online .itinerary b,#nd-online .gp strong{color:#ffb064}
+#nd-online .points{white-space:nowrap;font-variant-numeric:tabular-nums;color:#ffca88}
+#nd-online .gp-table .row{padding:7px 10px}
+#nd-online .gp-table{gap:5px}
+#nd-online h2{color:#92eeff;font:700 15px system-ui;margin:0;text-align:left}
+#nd-online #np-next{font-variant-numeric:tabular-nums}
+#nd-online button{overflow-wrap:anywhere}
+@media(min-width:710px){
+#nd-online .setup{grid-template-columns:repeat(3,minmax(0,1fr));gap:10px 12px}
+#nd-online .setup select{padding:7px;font-size:15px}
+#nd-online .gp-map{grid-template-columns:repeat(4,minmax(0,1fr))}
+#nd-online .sheet:has(.setup){width:min(920px,100%);padding:16px 24px;gap:10px}
+#nd-online .gp:has(.gp-map){gap:7px;padding:9px 12px}
+}
+@media(min-width:355px) and (max-width:570px){
+#nd-online .cols.setup{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+#nd-online .setup select{padding:6px;font-size:16px}
+#nd-online .setup label:has(#np-pub){grid-column:1/-1}
+}
+@media(max-width:600px){#nd-online .gp-map{grid-template-columns:repeat(2,minmax(0,1fr))}#nd-online .foot button{font-size:14px;padding:7px 4px}#nd-online .gp{padding:8px}}
+`;document.head.appendChild(style);
     let sock=null,stage='',beat=0,watch=0,serverAt=0,best=Infinity,rooms=[],id='',room=null,ready=false,host=false,who='',race='',lastSeen=0;
     let car=GAR[carIdx].key,nick='Gast '+Math.floor(10+Math.random()*90),loading=null,listed=false;
     try{nick=localStorage.getItem('nd-online-name')||nick}catch{}
@@ -19685,10 +19798,27 @@ Promise.all([
     const desc=o=>courses[o.course]+' · '+o.laps+(o.laps===1?' Runde':' Runden')+' · '+(o.reverse?'Rückwärts':'Vorwärts')+' · '+(o.mode?'Takedowns':'Normal');
     function send(data){if(sock?.readyState===1&&(data.t!=='frame'||sock.bufferedAmount<48000))sock.send(JSON.stringify(data))}
     function note(msg){if(get('status'))get('status').textContent=msg}
-    const soundText=()=>'Ton: '+($('snd').textContent==='🔊'?'an':'aus');
+    let supportsGP=false,timer=0,latency=null,lastResult=null;
+    const available=()=>TR.folge.filter(i=>i<courses.length);
+    const soundText=()=>'Ton '+I.audioState();
+    const itinerary=a=>'<div class="itinerary">'+a.map((v,i)=>'<span><b>'+(i+1)+'</b> '+esc(courses[v])+'</span>').join('')+'</div>';
+    function showPing(){
+      if(get('ping'))get('ping').textContent=latency==null?'':('Ping '+latency+' ms'+(latency>180?' · Hoch':''));
+    }
     function shell(title,html,foot='Zurück'){
-      page.hidden=false;page.innerHTML='<div class="sheet"><div class="cap">Neon Drift &nbsp; / &nbsp; Online</div><h1>'+esc(title)+'</h1>'+html+'<div class="notice" role="status" id="np-status"></div><div class="pair">'+btn('back',foot)+btn('sound',soundText())+'</div></div>';
-      get('sound').onclick=()=>{$('snd').click();get('sound').textContent=soundText()};
+      clearInterval(timer);
+      page.hidden=false;page.innerHTML='<div class="sheet"><div class="cap">Neon Drift &nbsp; / &nbsp; Online<span id="np-ping"></span></div><h1>'+esc(title)+'</h1>'+html+'<div class="notice" role="status" id="np-status"></div><div class="pair foot">'+btn('back',foot)+btn('sound',soundText())+btn('testSound','Tontest')+'</div></div>';
+      showPing();
+      get('sound').onclick=()=>{if(I.audioState()==="aktivieren")I.activateSound();else $('snd').click();get('sound').textContent=soundText()};
+      get('testSound').onclick=()=>{
+        note(I.testSound());
+        if(window.ndIsIPad&&I.audioState()!=="aus"){
+          get('status').insertAdjacentHTML('beforeend',btn('repair','Ton neu starten'));
+          get('repair').onclick=()=>{
+            I.recover();note('Erneut auf Tontest tippen, um die Ausgabe zu prüfen.');
+          };
+        }
+      };
       get('back').onclick=back;page.scrollTop=0;
     }
     function ping(){send({t:'ping',sent:performance.now()})}
@@ -19708,7 +19838,7 @@ Promise.all([
     }
     function broken(err){console.error(err);lost('Das Online-Rennen konnte nicht geladen werden.')}
     function close(){
-      clearInterval(watch);clearInterval(beat);
+      clearInterval(watch);clearInterval(beat);clearInterval(timer);latency=lastResult=null;supportsGP=false;
       let ws=sock;sock=null;if(ws)ws.close();
       online.restore();room=loading=null;stage='';id='';drop();stopPulse();page.hidden=true;page.innerHTML='';padKeys.close();row=7;
     }
@@ -19727,31 +19857,68 @@ Promise.all([
       get('new').onclick=create;
       if(listed)get('find').onclick=()=>{stage='list';listing();send({t:'list'})};
     }
-    function identify(){nick=nick.trim()||'Gast';try{localStorage.setItem('nd-online-name',nick)}catch{}return {name:nick,car,build}}
+    function identify(){nick=nick.trim()||'Gast';try{localStorage.setItem('nd-online-name',nick)}catch{}return {name:nick,car,build,gpVersion:1}}
     function join(code){if(!/^[A-Z2-9]{6}$/.test(code))return note('Bitte sechs Zeichen eingeben.');who=code;send({t:'join',code,...identify()})}
     function listing(){
-      shell('Offene Rennen','<div class="stack">'+(rooms.map((r,i)=>btn('room'+i,r.name+' · '+r.count+'/'+r.opts.cap+'   /   '+desc(r.opts))).join('')||'<small>Momentan kein offener Raum. Erstelle selbst einen oder aktualisiere die Liste.</small>')+btn('refresh','Aktualisieren')+'</div>');
+      shell('Offene Rennen','<div class="stack">'+(rooms.map((r,i)=>btn('room'+i,r.name+' · '+r.count+'/'+r.opts.cap+'   /   '+(r.gpCount?'Grand Prix · '+r.gpCount+' Rennen · ':'')+desc(r.opts))).join('')||'<small>Momentan kein offener Raum. Erstelle selbst einen oder aktualisiere die Liste.</small>')+btn('refresh','Aktualisieren')+'</div>');
       get('refresh').onclick=()=>send({t:'list'});rooms.forEach((r,i)=>get('room'+i).onclick=()=>join(r.code))
     }
     function create(){
       stage='new';
       const alles=rdOpen||ARC.frei,fest={mode:0,reverse:0,pub:0},felder=[
         choose('course','Strecke',TR.folge.concat(courses.map((_,i)=>i).filter(i=>alles&&!TR.folge.includes(i))).map(i=>[i,courses[i]]),pick),
-        choose('laps','Runden',Array.from({length:9},(_,i)=>[i+1,i+1]),rdLaps(pick)),
-        choose('cap','Personen, mit dir',[2,3,4,5,6].map(v=>[v,'Bis zu '+v]),6),options('fill','KI-Autos',['Keine','Auf acht Autos auffüllen'],1),
+        choose('laps','Runden je Rennen',Array.from({length:9},(_,i)=>[i+1,i+1]),rdLaps(pick)),
+        choose('cap','Personen, mit dir',[2,3,4,5,6].map(v=>[v,'Bis zu '+v]),6),options('fill','KI-Autos',['Keine','Auf 8 auffüllen'],1),
         options('skill','KI-Stärke',['Leicht','Mittel','Schwer'],rdPrefs.skill),options('traffic','Verkehr',['Aus','Wenig','Normal','Viel'],rdPrefs.traffic)];
       if(alles)felder.splice(1,0,options('mode','Modus',['Normal','Mit Takedowns'],rdPrefs.mode),options('reverse','Richtung',['Vorwärts','Rückwärts'],rdPrefs.reverse));
-      if(listed)felder.push(options('pub','Sichtbarkeit',['Privat · nur mit Einladung','Öffentlich · mit deinem Namen in der Liste'],0));
-      shell('Rennen erstellen','<div class="cols">'+felder.join('')+'</div>'+(listed?'':'<small>Der Raum ist privat: Mitfahren kann nur, wer von dir den Code, den Link oder den QR-Code bekommt.</small>')+btn('create','Raum öffnen',true));
-      get('create').onclick=()=>{const opts={};for(const k of ['course','mode','laps','reverse','cap','fill','skill','traffic','pub'])opts[k]=get(k)?Number(get(k).value):fest[k];
-        send({t:'create',opts,...identify()})}
+      if(listed)felder.push(options('pub','Sichtbarkeit',['Privat · mit Einladung','Öffentlich · Name sichtbar'],0));
+      const tracks=available(),plan=[tracks.includes(pick)?pick:tracks[0]];
+      const format=supportsGP?options('format','Wettbewerb',['Einzelrennen','Grand Prix'],0):'';
+      const editor=supportsGP?'<section class="gp" id="np-editor" hidden><div class="pair"><h2 id="np-count"></h2></div><small>Tippe die Strecken in der gewünschten Reihenfolge an. Erneut antippen entfernt eine Strecke.</small><div class="gp-map">'+tracks.map(v=>btn('track'+v,courses[v])).join('')+'</div><div class="pair">'+btn('random','3 zufällige')+btn('all','Alle')+btn('clear','Leeren')+'</div><small>Pro Rennen gibt es 15, 12, 10, 8, 6, 4, 2 oder 1 Punkt. Ohne Zieleinlauf gibt es 0. Die Gesamtwertung zählt nur Menschen.</small></section>':'';
+      shell('Rennen erstellen','<div class="cols setup">'+format+felder.join('')+'</div>'+editor+
+        (supportsGP?'':'<small>Der verbundene Server bietet aktuell nur Einzelrennen an.</small>')+
+        (listed?'':'<small>Privater Raum · Lade Freunde über Code, Link oder QR-Code ein.</small>')+btn('create','Raum öffnen',true));
+      const gp=()=>get('format')?.value==='1';
+      function repaint(){
+        get('editor').hidden=!gp();get('course').parentNode.hidden=gp();
+        get('count').textContent='Streckenfolge · '+plan.length+' / '+tracks.length;
+        for(const v of tracks){
+          const b=get('track'+v),n=plan.indexOf(v)+1;
+          b.dataset.pos=n||'+';b.setAttribute('aria-pressed',String(!!n));
+          b.setAttribute('aria-label',(n?'Rennen '+n+' · ':'')+courses[v]);
+        }
+        get('create').disabled=gp()&&plan.length<2;
+        get('create').textContent=!gp()?'Raum öffnen':plan.length<2?'Mindestens 2 Strecken wählen':'Grand Prix erstellen · '+plan.length+' Rennen';
+      }
+      if(supportsGP){
+        get('format').onchange=repaint;
+        for(const v of tracks)get('track'+v).onclick=()=>{
+          const i=plan.indexOf(v);if(i<0)plan.push(v);else plan.splice(i,1);repaint();
+        };
+        get('clear').onclick=()=>{plan.length=0;repaint()};
+        get('all').onclick=()=>{plan.push(...tracks.filter(v=>!plan.includes(v)));repaint()};
+        get('random').onclick=()=>{
+          const a=tracks.slice();plan.length=0;
+          while(plan.length<3&&a.length)plan.push(a.splice(Math.floor(Math.random()*a.length),1)[0]);
+          repaint();
+        };
+        repaint();
+      }
+      get('create').onclick=()=>{
+        const opts={};for(const k of ['course','mode','laps','reverse','cap','fill','skill','traffic','pub'])opts[k]=get(k)?Number(get(k).value):fest[k];
+        if(gp()){
+          if(plan.length<2)return;
+          opts.course=plan[0];send({t:'gpCreate',opts,plan,...identify()});
+        }else send({t:'create',opts,...identify()});
+      };
     }
     function lobby(m){
       const prior=page.querySelector(':focus')?.id,scroll=page.scrollTop;room=m;host=id===m.host;stage='room';const me=m.people.find(x=>x.id===id);
       car=me.car;ready=me.ready;const o=m.opts;
       const link=new URL(location.origin+location.pathname);link.searchParams.set('ndjoin',m.code);
       const html='<small>'+esc(desc(o))+' · '+(o.pub?'Öffentlich':'Privat')+' · Verkehr '+['aus','wenig','normal','viel'][o.traffic]+' · KI '+(o.fill?['leicht','mittel','schwer'][o.skill]:'aus')+'</small><div class="cols"><div class="stack">'+m.people.map(p=>'<div class="row '+(p.id===id?'me':'')+'"><div>'+esc(p.name)+(p.id===m.host?' ★':'')+'<br><small>'+esc(GAR.find(g=>g.key===p.car)?.name)+'</small></div><small class="'+(p.ready?'ok':'')+'">'+(p.ready?'✓ Bereit':'Wartet')+'</small></div>').join('')+(o.fill?'<small>+ '+(8-m.people.length)+' KI-Autos beim Start</small>':'')+vehicles()+'</div><div class="stack"><div class="code">'+esc(m.code)+'</div><canvas id="np-qr" aria-label="Einladung als QR-Code"></canvas>'+btn('copy','Link kopieren')+(navigator.share?btn('share','Einladung teilen'):'')+'</div></div><div class="pair">'+btn('ready',ready?'Bereit ✓':'Bereit',!ready)+(host?btn('start','Starten',true,m.people.length<2||!m.people.every(p=>p.ready)):'')+'</div>';
-      shell('Startfeld  '+m.people.length+' / '+o.cap,html,'Raum verlassen');
+      shell((m.gp?'Grand Prix':'Startfeld')+'  ·  '+m.people.length+' / '+o.cap,
+        (m.gp?'<div class="gp"><h2>'+m.gp.plan.length+' Rennen · '+m.people.filter(p=>p.ready).length+' bereit</h2>'+itinerary(m.gp.plan)+'</div>':'')+html,'Raum verlassen');
       if(prior)document.getElementById(prior)?.focus({preventScroll:true});page.scrollTop=scroll;
       get('car').onchange=e=>send({t:'car',car:e.target.value});
       get('ready').onclick=()=>send({t:'ready',value:!ready});
@@ -19762,24 +19929,53 @@ Promise.all([
       if(['localhost','127.0.0.1'].includes(location.hostname))note('Lokaler Test: Link und QR-Code gelten nur auf diesem Computer.');
     }
     function result(m){
-      host=m.host===id;stage='result';online.restore();
-      shell('Zieleinlauf','<div class="stack">'+m.rows.map(p=>'<div class="row '+(p.id===id?'me':'')+'"><b>'+p.place+' &nbsp; '+esc(p.name)+(p.bot&&!p.name.startsWith('KI ')?' · KI':'')+'</b><span>'+(p.ms?clock(p.ms/1000):'DNF')+'</span></div>').join('')+'</div>'+btn('rematch','Revanche',true,!host),'Raum verlassen');
-      get('rematch').onclick=()=>send({t:'rematch'});note(host?'Die Revanche öffnet die Lobby wieder für alle.':'Wer den Raum eröffnet hat, kann die Revanche starten.')
+      host=m.host===id;stage='result';lastResult=m;online.restore();
+      const g=m.gp,more=g&&g.index+1<g.plan.length,running=more&&g.active.length>1;
+      const title=!g?'Zieleinlauf':more?(running?'Zwischenstand':'Grand Prix beendet'):'Endstand · Grand Prix';
+      const leg='<div class="stack gp-table">'+(g?'<h2>Rennen '+(g.index+1)+' / '+g.plan.length+' · '+esc(courses[g.plan[g.index]])+'</h2>':'')+
+        m.rows.map(p=>'<div class="row '+(p.id===id?'me':'')+'"><b>'+p.place+' &nbsp; '+esc(p.name)+(p.bot&&!p.name.startsWith('KI ')?' · KI':'')+'</b><span>'+(p.ms?clock(p.ms/1000):'DNF')+'</span></div>').join('')+'</div>';
+      const table=g?'<div class="stack gp-table"><h2>Gesamtwertung</h2>'+g.table.map(p=>
+        '<div class="row '+(p.id===id?'me':'')+'"><b>'+p.rank+' &nbsp; '+esc(p.name)+(g.active.includes(p.id)?'':' · raus')+'</b><span class="points"><small>+'+p.gain+'</small> &nbsp; <b>'+p.points+' P.</b></span></div>').join('')+'<small>Bei Gleichstand zählen Siege, dann Zielankünfte und Gesamtzeit.</small></div>':'';
+      const winners=g&&!more?g.table.filter(p=>p.rank===1&&p.finishes).map(p=>esc(p.name)).join(' &amp; '):'';
+      const banner=winners?'<div class="gp"><strong>★ &nbsp; '+winners+' · Gesamtsieg</strong></div>':'';
+      const controls=running?'<div class="gp"><strong id="np-next"></strong><div class="pair">'+btn('vote','Sofort weiter',true)+(host?btn('hold',g.held?'Countdown fortsetzen':'Countdown anhalten'):'')+'</div></div>':
+        ((!g&&host&&supportsGP)?choose('againCourse','Strecke für die Revanche',available().map(i=>[i,courses[i]]),room.opts.course):'')+
+        btn('rematch',g?'Grand Prix neu starten':'Revanche',true,!host);
+      const focus=page.querySelector(':focus')?.id,scroll=page.scrollTop;
+      shell(title,banner+(g?'<div class="cols">'+table+leg+'</div>':leg)+controls,'Raum verlassen');
+      if(focus&&document.getElementById(focus)){document.getElementById(focus).focus({preventScroll:true});page.scrollTop=scroll}
+      if(!running){
+        get('rematch').onclick=()=>send({t:'rematch',...(get('againCourse')?{course:+get('againCourse').value}:{})});
+        note(more?'Zu wenige Fahrer für das nächste Rennen. Der Raum bleibt offen, wenn du den Grand Prix neu startest.':host?'Die Revanche führt alle in denselben Raum zurück.':'Der Gastgeber kann die Revanche starten.');
+        return;
+      }
+      const update=()=>{
+        if(!get('next'))return;
+        const seconds=Math.max(0,Math.ceil((g.until-serverAt-performance.now())/1000));
+        get('next').textContent='Weiter auf '+courses[g.plan[g.index+1]]+' · '+(g.held?'Pause':seconds+' s');
+        get('vote').textContent=(g.votes.includes(id)?'Bereit ✓':'Sofort weiter')+' · '+g.votes.length+'/'+g.active.length;
+        get('vote').disabled=g.votes.includes(id);
+      };
+      get('vote').onclick=()=>send({t:'gpVote',race:g.race});
+      if(host)get('hold').onclick=()=>send({t:'gpHold',race:g.race});
+      timer=setInterval(update,300);update();
     }
     const later=f=>requestAnimationFrame(()=>requestAnimationFrame(f));
     function handle(m){
       if(m.t==='hi'){
         if(m.build!==build)return lost('Deine Spielversion passt nicht zum Server. Bitte lade die Seite neu.');
         serverAt=m.ts-performance.now();id=m.id;
-        listed=!!m.listed;ping();beat=setInterval(ping,4000);main();return
+        supportsGP=m.gpVersion===1;listed=!!m.listed;ping();beat=setInterval(ping,4000);main();return
       }
-      if(m.t==='pong'){let now=performance.now(),lag=now-m.sent;if(lag<best){best=lag;serverAt=m.ts+lag/2-now}return}
+      if(m.t==='pong'){let now=performance.now(),lag=now-m.sent;latency=Math.round(lag);showPing();if(lag<best){best=lag;serverAt=m.ts+lag/2-now}return}
       if(m.t==='error'){note(m.msg);return}
       if(m.t==='list'&&stage==='list'){rooms=m.rooms;listing();return}
+      if(m.t==='left')return;
+      if(!room&&stage==='main'&&m.t==='load')return;
       if(m.t==='room'){online.restore();ping();return lobby(m)}
       if(m.t==='load'){
         stage='loading';race=m.race;loading=m;
-        shell(courses[m.opts.course]+' wird geladen …','<small>Der Countdown beginnt, sobald alle bereit sind.</small>','Raum verlassen');
+        shell((m.gp?'GP '+(m.gp.index+1)+' / '+m.gp.plan.length+' · ':'')+courses[m.opts.course]+' wird geladen …','<small>Der Countdown beginnt, sobald alle bereit sind.</small>','Raum verlassen');
         const ticket=m.race,still=()=>stage==='loading'&&race===ticket;
         // Erst den Ladehinweis zeigen, dann die Strecke bauen
         later(()=>{
@@ -19795,7 +19991,10 @@ Promise.all([
         if(loading)Object.assign(loading,{grid:m.grid,host:m.host});
         if(online.active){online.change(m,id);talk('KI ÜBERNIMMT','Jemand hat das Rennen verlassen',2)}return
       }
-      if(m.t==='captain'&&stage==='result'){host=m.host===id;get('rematch').disabled=!host;return}
+      if((m.t==='captain'||m.t==='gpWait')&&stage==='result'&&lastResult){
+        if(m.gp&&m.gp.race!==lastResult.gp?.race)return;
+        return result({...lastResult,host:m.host,gp:m.gp||lastResult.gp});
+      }
       if(stage!=='race')return;
       if(m.t==='state')online.receive(m);
       if(m.t==='hit')online.contact(m);
@@ -19906,7 +20105,7 @@ Promise.all([
     }
     function update() {
       var allOn = $("snd").textContent === "🔊";
-      buttons.pssnd.textContent = "Spielton: " + (allOn ? "an" : "aus");
+      buttons.pssnd.textContent = "Spielton " + I.audioState();
       buttons.pssnd.setAttribute("aria-pressed", String(allOn));
       buttons.mus.textContent = "Musik: " + (musOn ? "an" : "aus");
       buttons.mus.setAttribute("aria-pressed", String(musOn));
@@ -19923,7 +20122,7 @@ Promise.all([
         buttons.qual.setAttribute("aria-label","Bildqualität wechseln: "+QUAL[PO.quality()]);
       }
     }
-    add("cam", cycleView); add("rumble", toggleRumble); add("pssnd", function () { $("snd").click(); });
+    add("cam", cycleView); add("rumble", toggleRumble); add("pssnd", function () { if(I.audioState()==="aktivieren")I.activateSound();else $("snd").click(); });
     add("mus", toggleMus); add("mot", toggleMot);
     add("stickSide",function(){
       mirrorStick=!mirrorStick;drop();lastW=0;
