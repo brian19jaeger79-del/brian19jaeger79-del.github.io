@@ -377,7 +377,7 @@ function scenery(c){
  function flush(){
    for(const [name,list] of batches){
      const [geom,mat]=materials[name],m=inst(geom,mat,list);if(m)m.name='Riviera · '+name;if(m){
-       const reach={boulder:mobile?268:402,grass:mobile?75:112,leaves:mobile?243:382,needles:mobile?226:350,cypress:mobile?305:445,bark:mobile?240:380,post:mobile?315:390,pine:370,spindle:mobile?145:240,iron:mobile?208:308};
+        const reach={boulder:mobile?295:430,grass:mobile?88:132,leaves:mobile?272:415,needles:mobile?248:375,cypress:mobile?335:475,palm:mobile?325:465,agave:mobile?125:210,bark:mobile?268:405,post:mobile?315:400,pine:380,spindle:mobile?155:245,iron:mobile?220:325};
        if(reach[name])m.userData.to=reach[name]
      }
    }
@@ -404,21 +404,94 @@ function scenery(c){
    #include <colorspace_fragment>
  }`});
  const sceneWater=add(new T.PlaneGeometry(5100,5100).rotateX(-pi/2),water);sceneWater.name='Mar Ligure';
- // Relief etagiert mit einem felsigen, zum Wasser hin auslaufenden Sockel.
- const rockmap=texture(512,512,(x,w,h)=>{
-   const a=rng(317);
-   rect(x,'#c9b9a2',0,0,w,h);
-   for(let j=0;j<800;j++){
-     let X=a()*w,Y=a()*h;
-     x.beginPath();x.moveTo(X,Y);
-     const span=3+a()*46;
-     for(let i=0;i<4;i++){X+=a()*span;Y+=(a()-.62)*span*.7;x.lineTo(X,Y)}
-     x.lineTo(X+10,Y+a()*37);x.closePath();x.fillStyle=pick(['#49473f41','#fcefdc3c','#4d443026','#fefbe126']);x.fill();
-     x.strokeStyle='#524a393a';x.lineWidth=a()*2;x.stroke()
-   }
-   grit(x,w,h,34,47000,2)
- });
- const cliff=KIT.pbr('beton',{map:rockmap,side:T.DoubleSide,vertexColors:true,envMapIntensity:.23},1.7,1.7,.58);
+  // Mehrschichtige Kalkstein-Textur (Albedo, Normalen, Rauheit) aus demselben Höhenfeld
+  // für plastische Felsbänder, Klüfte und realistische Bergflanken ohne Kacheleffekt.
+  const rockTexSet=(()=>{
+    const n=mobile?256:512,mask=n-1,N2=n*n,a=rng(3171);
+    const H=new Float32Array(N2),alb=new Uint8ClampedArray(N2*4),nrm=new Uint8ClampedArray(N2*4),rgh=new Uint8ClampedArray(N2*4);
+    const grid=Float32Array.from({length:64*64},a);
+    const sampleG=(u,v,sc)=>{
+      const X=((u*sc)%64+64)%64,Y=((v*sc)%64+64)%64,x0=X|0,y0=Y|0,x1=(x0+1)&63,y1=(y0+1)&63;
+      const fx=X-x0,fy=Y-y0,sx=fx*fx*(3-2*fx),sy=fy*fy*(3-2*fy);
+      return mix(mix(grid[y0*64+x0],grid[y0*64+x1],sx),mix(grid[y1*64+x0],grid[y1*64+x1],sx),sy);
+    };
+    const f=(x,y)=>(x&mask)+n*(y&mask);
+    for(let y=0;y<n;y++)for(let x=0;x<n;x++){
+      const u=x/n,v=y/n,i=f(x,y);
+      const warp=sampleG(u,v,4)*.14+sampleG(u+.37,v+.19,9)*.05;
+      const strata=Math.sin(tau*(v*5+warp*2.1))*.5+.32*Math.sin(tau*(v*13-warp*3.2+u))+.18*Math.cos(tau*(v*27+warp*4.5));
+      const crackY=Math.pow(clamp(1-Math.abs(Math.sin(tau*(v*7+warp*1.8)))*4.4),2);
+      const blockX=Math.floor((v*7+warp*1.8)*2);
+      const crackX=Math.pow(clamp(1-Math.abs(Math.sin(tau*(u*4+blockX*.37+sampleG(u,v,6)*.22)))*5.5),2);
+      const fissure=Math.max(crackY*.85,crackX*.65);
+      const fbm=sampleG(u,v,8)*.5+sampleG(u,v,19)*.3+sampleG(u,v,37)*.2;
+      const grain=(a()-.5)*.08;
+      const h=.52+.24*strata+.28*(fbm-.5)-.34*fissure+grain;
+      H[i]=h;
+      const cool=smooth(.36,.68,sampleG(u+.51,v+.23,5));
+      const ochre=smooth(.55,.85,sampleG(u+.17,v+.63,7));
+      const shade=.68+.46*clamp(h)+.11*strata-.34*fissure;
+      let R=mix(204,162,cool)+ochre*16,G=mix(190,159,cool)+ochre*4,B=mix(166,154,cool)-ochre*14;
+      R=clamp(R*shade+grain*42,35,244);G=clamp(G*shade+grain*38,33,238);B=clamp(B*shade+grain*34,30,226);
+      alb.set([R,G,B,255],i*4);
+      const rv=clamp(255*(.78+.18*fissure-.14*(fbm-.5)+grain*.5),145,252);
+      rgh.set([rv,rv,rv,255],i*4);
+    }
+    for(let y=0;y<n;y++)for(let x=0;x<n;x++){
+      const gx=(H[f(x-1,y)]-H[f(x+1,y)])*2.6,gy=(H[f(x,y+1)]-H[f(x,y-1)])*2.6;
+      const inv=127/Math.sqrt(1+gx*gx+gy*gy);
+      nrm.set([128+gx*inv,128+gy*inv,128+inv,255],4*f(x,y));
+    }
+    function mkMap(buf,color){
+      const t=tex(canvas(n,n,ctx=>ctx.putImageData(new ImageData(buf,n,n),0,0)),1,1);
+      if(!color)t.colorSpace='';
+      t.anisotropy=Math.min(t.anisotropy,mobile?2:6);
+      return t;
+    }
+    return {map:mkMap(alb,true),normalMap:mkMap(nrm,false),roughnessMap:mkMap(rgh,false)};
+  })();
+  const rockmap=rockTexSet.map;
+  const cliff=new T.MeshStandardMaterial({map:rockTexSet.map,normalMap:rockTexSet.normalMap,roughnessMap:rockTexSet.roughnessMap,normalScale:new T.Vector2(.88,.88),roughness:.92,metalness:0,side:T.DoubleSide,vertexColors:true,envMapIntensity:.22});
+  // Realistisches Bergmaterial für das Wasserfall-Massiv: Weltkoordinaten-Schichtung,
+  // Verwitterungsstreifen, hangabhängige Macchia und nasser Glanz in der Gischtzone.
+  const mountainMat=new T.MeshStandardMaterial({map:rockTexSet.map,normalMap:rockTexSet.normalMap,roughnessMap:rockTexSet.roughnessMap,normalScale:new T.Vector2(1.18,1.18),roughness:.94,metalness:0,side:T.DoubleSide,vertexColors:true,envMapIntensity:.24});
+  mountainMat.onBeforeCompile=shader=>{
+    shader.vertexShader='varying vec3 vMtnWPos;varying vec3 vMtnWNorm;\n'+shader.vertexShader.replace('#include <worldpos_vertex>',
+      '#include <worldpos_vertex>\nvMtnWPos=(modelMatrix*vec4(transformed,1.)).xyz;\nvMtnWNorm=normalize(mat3(modelMatrix)*objectNormal);');
+    shader.fragmentShader='varying vec3 vMtnWPos;varying vec3 vMtnWNorm;\n'+shader.fragmentShader
+      .replace('#include <color_fragment>',[
+        '#include <color_fragment>',
+        'vec3 wp=vMtnWPos,wn=normalize(vMtnWNorm);',
+        'float sw=sin(wp.x*.026+wp.z*.022)*5.4+sin(wp.x*.072-wp.z*.058)*2.1+cos(wp.z*.13+wp.x*.09)*.85;',
+        'float sy=wp.y+sw;',
+        'float s1=sin(sy*.32),s2=sin(sy*1.12+sin(wp.x*.11)*.9),s3=cos(sy*2.65+wp.z*.08);',
+        'float bedSeam=smoothstep(.76,.99,abs(s2))*.22+smoothstep(.82,.99,abs(s3))*.11;',
+        'float crackV=smoothstep(.84,.99,abs(sin(wp.x*.19-wp.z*.17+sin(wp.y*.08)*1.8)))*(1.-abs(wn.y))*.16;',
+        'float streak=.5+.5*sin(wp.x*.23+wp.z*.18+sin(wp.y*.055)*2.1);',
+        'vec3 warmStone=vec3(.88,.81,.70),coolStone=vec3(.58,.60,.62),ironVein=vec3(.69,.56,.44);',
+        'vec3 geoTint=mix(coolStone,warmStone,.5+.36*s1+.14*s2);',
+        'geoTint=mix(geoTint,ironVein,smoothstep(.55,.92,sin(sy*.19+1.4))*.38);',
+        'geoTint*=(1.-bedSeam-crackV)*(.92+.13*streak);',
+        'float slopeUp=smoothstep(.50,.82,wn.y);',
+        'float patchN=.5+.5*sin(wp.x*.052+wp.z*.044)*cos(wp.x*.091-wp.z*.076);',
+        'float altMask=smoothstep(14.,38.,wp.y);',
+        'float scrub=slopeUp*altMask*smoothstep(.24,.74,patchN+.22*wn.y);',
+        'vec3 macchia=mix(vec3(.28,.39,.20),vec3(.45,.51,.27),patchN);',
+        'vec3 dryGrass=vec3(.57,.53,.35);',
+        'vec3 veg=mix(dryGrass,macchia,smoothstep(.15,.72,patchN));',
+        'vec3 rockFinal=mix(geoTint,veg,scrub*.78);',
+        'float fallD=length((wp.xz-vec2(756.,367.))*vec2(.012,.015));',
+        'float wetMask=(1.-smoothstep(.45,1.08,fallD))*smoothstep(225.,190.,wp.y);',
+        'rockFinal=mix(rockFinal,rockFinal*vec3(.52,.58,.60),wetMask*.58);',
+        'diffuseColor.rgb*=rockFinal*1.28;'
+      ].join('\n'))
+      .replace('#include <roughnessmap_fragment>',[
+        '#include <roughnessmap_fragment>',
+        'float fallDr=length((vMtnWPos.xz-vec2(756.,367.))*vec2(.012,.015));',
+        'float wetR=(1.-smoothstep(.42,1.02,fallDr))*smoothstep(225.,185.,vMtnWPos.y);',
+        'roughnessFactor=mix(roughnessFactor,.30,wetR*.75);'
+      ].join('\n'));
+  };
  // Dieselbe verwitterte Kalksteinform pro Instanz. Gemeinsame Normalen
  // vermeiden die dreieckigen Lichtkanten des früheren Ikosaeders.
  const rockBody=new T.SphereGeometry(1,mobile?11:16,mobile?7:10);
@@ -523,14 +596,89 @@ function scenery(c){
    for(let j=0;j<n;j++)geoms.push(new T.PlaneGeometry(1,1).rotateX(j?.21:-.16).rotateY(j*pi/n));
    return [T.mergeGeometries(geoms),basic({map,alphaTest:.49,side:T.DoubleSide,color:colour})]
  }
- materials.leaves=c.foliageKit(c.R,'broad',false,WORLD.sun,clock);
- materials.needles=c.foliageKit(c.R,'fir',false,WORLD.sun,clock);
- materials.cypress=c.foliageKit(c.R,'cypress',false,WORLD.sun,clock);
- materials.grass=crossed(tuft,2);
- materials.cup=[new T.SphereGeometry(1,mobile?6:8,mobile?5:7),lit({flatShading:true})];
- materials.pine=[new T.ConeGeometry(1,1,8),lit({flatShading:true})];
- const greens=[0x8c9847,0x758644,0x536e3c,0x95a44f,0x608141,0x53704d,0x839243];
- const sprig=rng(39160);
+  materials.leaves=c.foliageKit(c.R,'broad',false,WORLD.sun,clock);
+  materials.needles=c.foliageKit(c.R,'fir',false,WORLD.sun,clock);
+  materials.cypress=c.foliageKit(c.R,'cypress',false,WORLD.sun,clock);
+  materials.grass=crossed(tuft,2);
+  // Küstenpalmen (Phönix-Palmen): ein einzelner instanziierter Wedelkranz mit Fieder-Textur.
+  const palmTex=texture(mobile?128:256,mobile?256:512,(x,w,h)=>{
+    x.clearRect(0,0,w,h);
+    const mid=w*.5;
+    x.strokeStyle='#5b7c34';x.lineWidth=Math.max(3,w*.035);x.beginPath();x.moveTo(mid,h);x.lineTo(mid,h*.05);x.stroke();
+    const pairs=26;
+    for(let i=0;i<pairs;i++){
+      const f=i/pairs,y=h*(.94-f*.88),span=w*(.47*Math.sin(Math.pow(f,.78)*pi*.94)+.04);
+      for(const sd of [-1,1]){
+        x.fillStyle=i%3===0?'#6e943c':i%2?'#4f7b30':'#7ea245';
+        x.beginPath();x.moveTo(mid,y);x.quadraticCurveTo(mid+sd*span*.55,y-h*.026,mid+sd*span,y+h*.024);
+        x.quadraticCurveTo(mid+sd*span*.48,y+h*.008,mid,y+h*.018);x.closePath();x.fill();
+      }
+    }
+  });
+  const palmCrownGeo=(()=>{
+    const pos=[],uv=[],idx=[];
+    const fronds=mobile?7:10,segs=4;
+    for(let f=0;f<fronds;f++){
+      const ang=tau*f/fronds+(f%2?.22:0),ca=Math.cos(ang),sa=Math.sin(ang);
+      const tier=f%2?1:.76,len=1.05*tier,arch=.42+.24*(f%3===0?1:.45),droop=.56-.18*(f%2);
+      const base=pos.length/3;
+      for(let s=0;s<=segs;s++){
+        const t=s/segs,r0=t*len,y=Math.sin(t*pi*.85)*arch-t*t*droop;
+        const halfW=(.26*Math.sin(t*pi*.9)+.04)*tier;
+        const rx=-sa*halfW,rz=ca*halfW;
+        pos.push(ca*r0-rx,y-.05*t,sa*r0-rz,ca*r0+rx,y-.05*t,sa*r0+rz);
+        uv.push(0,1-t,1,1-t);
+        if(s){const k0=base+s*2;idx.push(k0-2,k0-1,k0,k0-1,k0+1,k0);}
+      }
+    }
+    return c.geo(pos,uv,idx);
+  })();
+  materials.palm=[palmCrownGeo,lit({map:palmTex,alphaTest:.38,side:T.DoubleSide})];
+  // Agaven- & Farn-Rosette (für Küstenfelsen in Blaugrau, im Wald als sattgrüne Farne).
+  const agaveGeo=(()=>{
+    const pos=[],idx=[],col=[];
+    const blades=mobile?6:9;
+    for(let b=0;b<blades;b++){
+      const ang=tau*b/blades+(b%2?.19:0),ca=Math.cos(ang),sa=Math.sin(ang);
+      const tilt=.55+(b%3)*.18,len=.85+(b%2)*.24,base=pos.length/3;
+      const rx=-sa*.15,rz=ca*.15;
+      pos.push(-rx,0,-rz,rx,0,rz,ca*len*.52-rx*.6,tilt*.68,sa*len*.52-rz*.6,ca*len*.52+rx*.6,tilt*.68,sa*len*.52+rz*.6,ca*len,tilt*.78-.12,sa*len);
+      col.push(.55,.58,.55,.55,.58,.55,.88,.92,.88,.88,.92,.88,1,1,.96);
+      idx.push(base,base+1,base+2,base+1,base+3,base+2,base+2,base+3,base+4);
+    }
+    return c.geo(pos,null,idx,col);
+  })();
+  materials.agave=[agaveGeo,lit({side:T.DoubleSide,vertexColors:true})];
+  materials.cup=[new T.SphereGeometry(1,mobile?6:8,mobile?5:7),lit({flatShading:true})];
+  materials.pine=[new T.ConeGeometry(1,1,8),lit({flatShading:true})];
+  const greens=[0x8c9847,0x758644,0x536e3c,0x95a44f,0x608141,0x53704d,0x839243];
+  const oliveGreens=[0x8ea378,0x9cb083,0x7e9469,0xa5b68c];
+  const blooms=[0xdc3c7a,0xee6d52,0xf5c842,0x9a7ad4,0xf4ebd6,0x649042,0x528044];
+  const sprig=rng(39160);
+  function palmTree(p,h){
+    const rot=r()*tau,lean=.08+sprig()*.12,dx=-Math.sin(lean)*Math.cos(rot),dz=Math.sin(lean)*Math.sin(rot);
+    put('bark',p.clone().add(new V(dx*h*.45,h*.48,dz*h*.45)),h*.042,h*.98,h*.042,0xa28365,rot,lean);
+    const crown=p.clone().add(new V(dx*h*.94,h*.94,dz*h*.94));
+    const spread=h*(.42+sprig()*.12);
+    put('palm',crown,spread,spread*.76,spread,pick([0xa8c96c,0x92ba5b,0xbad47b]),rot);
+  }
+  function umbrellaPine(p,h){
+    const rot=r()*tau,tilt=(sprig()-.5)*.11,dx=-Math.sin(tilt)*Math.cos(rot),dz=Math.sin(tilt)*Math.sin(rot);
+    put('bark',p.clone().add(new V(dx*h*.4,h*.42,dz*h*.4)),h*.034,h*.88,h*.034,0x8f664b,rot,tilt);
+    const top=p.clone().add(new V(dx*h*.86,h*.86,dz*h*.86));
+    const W=h*(.92+sprig()*.24),H=h*(.31+sprig()*.08);
+    put('leaves',top,W,H,W,pick([0x66843c,0x557536,0x769244]),rot);
+    if(!mobile||sprig()<.65){
+      put('leaves',top.clone().add(new V(Math.cos(rot)*W*.2,H*.36,Math.sin(rot)*W*.2)),W*.66,H*.72,W*.66,pick([0x839e4b,0x708f42]),rot+1.1);
+    }
+  }
+  function oliveTree(p,h){
+    const rot=r()*tau;
+    put('bark',p.clone().add(new V(0,h*.28,0)),h*.055,h*.58,h*.055,0x897c6d,rot,(sprig()-.5)*.14);
+    const W=h*(.95+sprig()*.22),H=h*(.64+sprig()*.15),col=pick(oliveGreens);
+    put('leaves',p.clone().add(new V(0,h*.65,0)),W,H,W,col,rot);
+    if(!mobile)put('leaves',p.clone().add(new V(Math.cos(rot)*W*.22,h*.72,Math.sin(rot)*W*.22)),W*.6,H*.75,W*.6,col,rot+1.4);
+  }
  function cypress(p,h){
    const w=h*(.20+sprig()*.083);
    put('bark',p.clone().add(new V(0,h*.19,0)),h*.029,h*.44,h*.029,0x866a50);
@@ -573,41 +721,99 @@ function scenery(c){
       }
     }
  }
- for(let i=0;i<N;i++){
-   const q=P[i],m=seaSide(i),v=village(i);if(q.roadworks||q.guado||q.capo>.56)continue;
-   if(i>=k.bridge[0]-2&&i<=k.bridge[1]+2)continue;
-   if(m>.12){
-
-     if(i%8===0&&v<.35){
-       const w=2+r()*3,ht=m*(2+r()*4);
-       boulder(point(i,q.wall+w+1.68,ht*.26),w*.96,ht*.88,4.5+r()*4,pick([0xd4c4a8,0xe3d5bf,0xc0ad98,0xd4cbb8]),q.h,.12);
-     }
-     if(i%3===0){
-       const a=point(i,-q.wall-38-r()*39);a.y=-2;
-       boulder(a,4+r()*12,4+r()*14,8+r()*13,pick([0x898375,0x807e6b,0x8c816f]),q.h,.2);
-     }
-     for(const row of [2,3,4,5,6]){
-       if(r()>(row>3?.46:.24)||v>.32&&row<5)continue;
-       const [d,y]=relief(i,1,row),p=point(i,d,y-1.6),h=5+r()*10;
-       if(r()<.32)cypress(p,h);else tree(p,h,1,row<4);
-     }
-     if(i%3===1&&v<.7){
-       const sd=i%4?1:-1;
-       if(sd===1||r()<.32){
-         const p=point(i,sd*(q.wall+1.34),sd===1?.13:-1.55);
-         put('leaves',p,3.8,2.73,4.3,pick([0x84a339,0x548049,0xb5656a,0x649042]),q.h);
-         put('grass',point(i,sd*(q.wall+.75),.36),4,1.33,4,0xffffff,q.h)
-       }
-     }
-   }else if(q.forest<.05&&q.city<.15){
-     for(const sd of [-1,1]){
-       if(i%5===1)cypress(point(i,sd*(q.wall+2.35+sprig()*1.7),-.4),8+r()*6);
-       if(i%3===0)tree(point(i,sd*(q.wall+11+r()*14),.12),10+r()*11,1,false);
-       if(i%4===0)put('leaves',point(i,sd*(q.wall+4),.22),7.4,4.3,12.7,pick(greens),q.h)
-     }
-     if(q.isl>2&&i%5===0)cypress(point(i,0,.4),7+r()*2)
-   }
- }
+  for(let i=0;i<N;i++){
+    const q=P[i],m=seaSide(i),v=village(i);if(q.roadworks||q.guado||q.capo>.56)continue;
+    if(i>=k.bridge[0]-2&&i<=k.bridge[1]+2)continue;
+    if(m>.12){
+      // Küstenmauer-Pfeiler & Reflektoren entlang der Meerseite.
+      if(v<.58&&i%(mobile?5:4)===0&&q.pass<.2){
+        put('plinth',point(i,-(q.wall+.24),.42),.58,.96,.58,0xe5d5ba,q.h);
+        put('plinth',point(i,-(q.wall+.24),.94),.72,.14,.72,0xf7ebd2,q.h);
+        if(i%12===0)put('glow',point(i,-(q.wall+.05),.72),.16,.14,.16,0xffd078,q.h);
+      }
+      // Kurven-Leitpfosten an engeren Küstenbögen.
+      if(Math.abs(q.k)>.0085&&i%3===0&&q.pass<.15){
+        const out=q.k>0?-1:1;
+        put('post',point(i,out*(q.wall+.18),.55),.14,1.1,.14,0xefe7d6,q.h);
+        put('glow',point(i,out*(q.wall+.16),.92),.17,.2,.17,out<0?0xff8c2a:0xfff6cf,q.h);
+      }
+      // Trockenstein-Terrassenmauern am sonnigen Hang mit Olivenbäumen und Agaven.
+      if(v<.40&&q.pass<.32&&i%6===0){
+        const [d2,y2]=relief(i,1,2);
+        put('plinth',point(i,d2-.6,y2+.45),.85,1.85,12.5,pick([0xcab79b,0xbfa98c,0xd5c4ab]),q.h);
+        if(i%12===0)oliveTree(point(i,d2+1.2,y2+.95),5.2+r()*3.4);
+        if(i%18===0){
+          const [d3,y3]=relief(i,1,3);
+          put('plinth',point(i,d3-.8,y3+.35),.95,2.2,14.5,0xc2ae92,q.h);
+        }
+      }
+      // Küstenpalmen an Promenade, Dorfeinfahrten und sonnigen Aussichtspunkten.
+      if(q.pass<.15&&i%(mobile?15:11)===0){
+        const sd=(v>.25||i%22===0)?-1:1;
+        const pY=sd<0?-1.1:.12;
+        palmTree(point(i,sd*(q.wall+(sd<0?1.85:2.4)),pY),7.5+r()*4.5);
+      }
+      // Küstenlaternen nahe den Ortschaften und am Start-/Zielbereich.
+      if(i%10===0&&q.pass<.2&&(v>.12||i<95||i>N-85)){
+        put('iron',point(i,q.wall+.62,3.15),.16,6.3,.16,0x2c3c39,q.h);
+        put('glow',point(i,q.wall+.42,6.28),.44,.64,.44,0xffe49e,q.h);
+      }
+      // Felsen & blaugraue Küsten-Agaven am Straßenrand.
+      if(i%7===0&&v<.42){
+        const w=2+r()*3.2,ht=m*(2.2+r()*4.2);
+        boulder(point(i,q.wall+w+1.55,ht*.24),w*.96,ht*.88,4.6+r()*4.2,pick([0xd4c4a8,0xe3d5bf,0xc0ad98,0xd4cbb8]),q.h,.12);
+        put('agave',point(i,q.wall+1.45,.32),1.55+r()*.7,1.45+r()*.5,1.55+r()*.7,pick([0x5a8c79,0x6d9c86,0x4c7c6d]),r()*tau);
+      }
+      if(i%3===0){
+        const a=point(i,-q.wall-38-r()*39);a.y=-2;
+        boulder(a,4+r()*12,4+r()*14,8+r()*13,pick([0x898375,0x807e6b,0x8c816f]),q.h,.2);
+      }
+      // Abwechslungsreiche Hangvegetation: Schirm-Pinien, Zypressen, Olivenhaine & Laubkronen.
+      for(const row of [2,3,4,5]){
+        const chance=row>3?(mobile?.36:.46):(mobile?.30:.38);
+        if(r()>chance||v>.32&&row<5)continue;
+        const [d,y]=relief(i,1,row),p=point(i,d,y-1.5),h=5.5+r()*9.5,kind=r();
+        if(kind<.26)cypress(p,h);
+        else if(kind<.54)umbrellaPine(p,h*1.12);
+        else if(kind<.76&&row<4)oliveTree(p,h*.78);
+        else tree(p,h,1,row<3);
+      }
+      // Üppiger blühender Oleander-, Bougainvillea-, Mimosen- & Kräutersaum am Straßenrand.
+      if(i%2===1&&v<.82){
+        const sd=i%4===3?-1:1;
+        if(sd===1||r()<.52){
+          const p=point(i,sd*(q.wall+1.25),sd===1?.18:-1.35);
+          put('leaves',p,3.5+r()*1.9,2.2+r()*1.4,4.1+r()*1.8,pick(blooms),q.h+(r()-.5)*.4);
+          if(!mobile||i%4===1)put('grass',point(i,sd*(q.wall+.68),.35),3.7,1.22,3.7,0xffffff,q.h);
+          if(sd===1&&i%6===3)put('agave',point(i,q.wall+1.05,.24),1.25+r()*.5,1.2+r()*.4,1.25+r()*.5,0x649680,r()*tau);
+        }
+      }
+      // Terrakotta-Pflanzkübel mit Bougainvillea an Dorfeinfahrten & Aussichtspunkten.
+      if(i%8===2&&v>.18&&v<.88){
+        const p=point(i,q.wall+.78,.42);
+        put('post',p,.62,.76,.62,0xb35d3b,q.h);
+        put('leaves',p.clone().add(new V(0,.78,0)),1.5,1.18,1.5,pick([0xdc3c7a,0x55843c,0xf0704a,0xf5c842]),q.h);
+      }
+    }else if(q.forest<.05&&q.city<.15){
+      // Viale dei Cipressi & Hinterland: Zypressenallee, Schirm-Pinien, Oleander, Steinmäuerchen & Laternen.
+      for(const sd of [-1,1]){
+        if(i%3===1)cypress(point(i,sd*(q.wall+2.25+sprig()*1.3),-.35),8.5+r()*6.5);
+        if(i%4===0)umbrellaPine(point(i,sd*(q.wall+10.5+r()*12),.12),11+r()*9);
+        else if(i%5===2)oliveTree(point(i,sd*(q.wall+8.5+r()*9),.1),6.5+r()*3.5);
+        if(i%2===0)put('leaves',point(i,sd*(q.wall+3.4),.26),5.6+r()*2.4,3.1+r()*1.5,8.2+r()*3.2,pick(i%4===0?blooms:greens),q.h);
+        if(i%4===0)put('plinth',point(i,sd*(q.wall+.65),.42),.55,.92,10.5,0xd8c8ae,q.h);
+        if(i%8===0){
+          const d=sd*(q.wall+.95);
+          put('iron',point(i,d,3.25),.17,6.5,.17,0x2a3934,q.h);
+          put('glow',point(i,d,6.6),.5,.72,.5,0xffe296,q.h);
+        }
+      }
+      if(q.isl>1.6&&i%3===0){
+        if(i%6===0)cypress(point(i,0,.38),7.5+r()*2.5);
+        else put('leaves',point(i,0,.48),2.6,1.5,5.2,pick(blooms),q.h);
+      }
+    }
+  }
  // Dichte Baumreihen, versetzte Stämme und bodennaher Bewuchs.
  for(let i=forest[0]-19;i<forest[1]+18;i++){
    const q=P[i],dens=band(i,...forest,19);
@@ -643,39 +849,56 @@ function scenery(c){
        if(!q.roadworks&&i%2===0)put('leaves',point(i,s*(q.wall+1.03),.36),4.15,2.18,5.84,0x698035,q.h+.17);
        put('leaves',point(i,s*d,.23+sprig()*.53),5,1.6+r()*3.43,5,0x577441,q.h-.8,sprig()*.83-.4);
        put('leaves',point(i,s*(d-.41),.38+sprig()*.44),3.7,2.13,3.7,pick(greens),q.h+.57,.33-sprig()*.72);
-       if(i%11===1){
-         box(point(i,s*(q.wall+.25),.42),.14,1.1,.14,0xbfb999,q.h);
-         put('glow',point(i,s*(q.wall+.25),.78),.17,.23,.17,s===1?0xf76f14:0xfff4bc,q.h)
-       }
+        if(!q.roadworks&&i%(mobile?4:3)===0){
+          put('agave',point(i,s*(q.hw+.95+r()*.8),.14),1.45+r()*.65,1.15+r()*.45,1.45+r()*.65,pick([0x3c6f2a,0x518332,0x47772d]),r()*tau);
+        }
+        if(!q.roadworks&&i%14===0){
+          boulder(point(i,s*(q.wall+1.85),.35),1.5+r()*1.2,1.1+r()*.9,2.2+r()*1.4,0x5d6748,q.h,.18);
+        }
+        if(i%11===1){
+          box(point(i,s*(q.wall+.25),.42),.14,1.1,.14,0xbfb999,q.h);
+          put('glow',point(i,s*(q.wall+.25),.78),.17,.23,.17,s===1?0xf76f14:0xfff4bc,q.h)
+        }
      }
    }
  }
- // Volumetrisch wirkende Lichtfächer. Die Strahlen stehen fest in der Welt.
- // Das Ausblenden im Nahbereich verhindert ein Aufblitzen vor der Kamera.
- const beamsGeo=[],beamsUV=[],beamsI=[];
- const sun=new V(...WORLD.sun).normalize();
- for(let i=forest[0]+5;i<forest[1]-3;i+=4+Math.floor(r()*6)){
-   const base=point(i,(r()-.5)*8,-.25),axis=sun.clone().cross(P[i].t).normalize();
-   for(let j=0;j<7;j++){
-     const a=base.clone().addScaledVector(axis,r()*7-3);
-     const b=a.clone().addScaledVector(sun,33+r()*7),W=j===0?4.6:r()*.82+.13;
-     const n=beamsGeo.length/3;
-     for(const p of [a,b])for(const side of [-1,1]){
-       const z=p.clone().addScaledVector(axis,side*W*(p===a?1:.55));
-       beamsGeo.push(z.x,z.y,z.z);beamsUV.push(side,p===a?0:1);
-     }
-     beamsI.push(n,n+1,n+2,n+1,n+3,n+2)
-   }
- }
- const shaftMat=new T.ShaderMaterial({transparent:true,side:T.DoubleSide,depthWrite:false,blending:T.AdditiveBlending,
- vertexShader:`varying vec2 v;varying float dist;
- void main(){v=uv;vec4 p=modelViewMatrix*vec4(position,1.);dist=-p.z;gl_Position=projectionMatrix*p;}`,
- fragmentShader:`varying vec2 v;varying float dist;void main(){
- float a=(1.-smoothstep(.0,1.,abs(v.x)))*smoothstep(0.,.26,v.y)*(1.-smoothstep(.72,1.,v.y));
- a*=smoothstep(2.,11.,dist)*(1.-smoothstep(52.,149.,dist));
- gl_FragColor=vec4(1.,.76,.33,a*(.135+.04*sin(v.x*19.)));
- }`});
- const shafts=add(c.geo(beamsGeo,beamsUV,beamsI),shaftMat);shafts.renderOrder=4;shaftMat.forceSinglePass=true;shafts.userData.rvStrip=true;
+  // Volumetrisch wirkende Lichtfächer aus dem Kronendach. Beginnen über dem Boden
+  // (nie aus der Fahrbahn) und setzen in Runde 1 erst nach dem ersten Walddrittel ein.
+  const beamsGeo=[],beamsUV=[],beamsI=[],beamsCol=[];
+  const sun=new V(...WORLD.sun).normalize();
+  const forestSpan=Math.max(1,forest[1]-forest[0]);
+  for(let i=forest[0]+8;i<forest[1]-4;i+=4+Math.floor(r()*5)){
+    const prog=(i-forest[0])/forestSpan;
+    const base=point(i,(r()-.5)*7.5,1.55+r()*1.1),axis=sun.clone().cross(P[i].t).normalize();
+    for(let j=0;j<6;j++){
+      const a=base.clone().addScaledVector(axis,r()*6.5-3.25);
+      const b=a.clone().addScaledVector(sun,24+r()*8),W=j===0?3.9:r()*.75+.16;
+      const n=beamsGeo.length/3;
+      for(const p of [a,b])for(const side of [-1,1]){
+        const z=p.clone().addScaledVector(axis,side*W*(p===a?1.08:.52));
+        beamsGeo.push(z.x,z.y,z.z);beamsUV.push(side,p===a?0:1);
+        beamsCol.push(prog,0,0);
+      }
+      beamsI.push(n,n+1,n+2,n+1,n+3,n+2)
+    }
+  }
+  const shaftHour={value:0};
+  const shaftMat=new T.ShaderMaterial({uniforms:{uHour:shaftHour},vertexColors:true,transparent:true,side:T.DoubleSide,depthWrite:false,blending:T.AdditiveBlending,
+  vertexShader:[
+    'varying vec2 v;varying float dist;varying float vProg;',
+    'void main(){v=uv;vProg=color.r;vec4 p=modelViewMatrix*vec4(position,1.);dist=-p.z;gl_Position=projectionMatrix*p;}'
+  ].join('\n'),
+  fragmentShader:[
+    'uniform float uHour;varying vec2 v;varying float dist;varying float vProg;',
+    'void main(){',
+    'float thirdMask=mix(smoothstep(.34,.46,vProg),smoothstep(.06,.16,vProg),uHour);',
+    'float a=(1.-smoothstep(.0,1.,abs(v.x)))*smoothstep(0.,.38,v.y)*(1.-smoothstep(.76,1.,v.y));',
+    'a*=smoothstep(4.,14.,dist)*(1.-smoothstep(54.,148.,dist))*thirdMask;',
+    'vec3 col=mix(vec3(1.,.86,.56),vec3(1.,.68,.30),uHour);',
+    'gl_FragColor=vec4(col,a*(.11+.035*sin(v.x*19.)));',
+    '}'
+  ].join('\n')});
+  const shafts=add(c.geo(beamsGeo,beamsUV,beamsI,beamsCol),shaftMat);shafts.renderOrder=4;shaftMat.forceSinglePass=true;shafts.userData.rvStrip=true;
  const moss=texture(128,256,(x,w,h)=>{rect(x,gradient(x,[[0,'#503c25'],[.5,'#605434'],[1,'#626738']],0,h),0,0,w,h);grit(x,w,h,4,2600,4)});
  const mo=lit({map:moss,side:T.DoubleSide});
  for(const s of [-1,1]){
@@ -822,8 +1045,19 @@ function scenery(c){
    for(let i=id-9;i<id+9;i+=3){
      const d=P[i].wall+10+r()*3;home(i,-1,d,-18,8+r()*4,12+r()*9,9,pick(stucco),false)
    }
-   for(let i=id-20;i<id+22;i+=4)cypress(point(i,P[i].wall+1.6,-.3),6+r()*7)
- }
+    for(let i=id-20;i<id+22;i+=4)cypress(point(i,P[i].wall+1.6,-.3),6+r()*7);
+    for(let i=id-16;i<=id+16;i+=8)palmTree(point(i,-(P[i].wall+2.2),-1.1),8.5+r()*3.5);
+  }
+  // Ligurische Hangvillen und Zypressen-Gehöfte in den offenen Küstenabschnitten.
+  for(const uPos of [.65,3.45,4.35,17.9,19.4,31.2,32.15]){
+    const vi=k.at(uPos),q=P[vi];
+    if(q.ponte||q.roadworks)continue;
+    const sd=uPos>17&&uPos<20?-1:1;
+    home(vi,sd,q.wall+12.5,sd>0?2.5:-1.2,10.5,11.5,9.2,pick(stucco),false);
+    cypress(point(vi-2,sd*(q.wall+6.5),sd>0?1.2:-.4),9.5);
+    cypress(point(vi+2,sd*(q.wall+6.5),sd>0?1.2:-.4),8.5);
+    palmTree(point(vi,sd*(q.wall+5.2),sd>0?.8:-.6),8.2);
+  }
  for(let i=k.town[0];i<=k.town[1];i+=5){
    if(i>=hall[0]-9&&i<=hall[1]+12)continue;
    for(const s of [-1,1]){
@@ -835,7 +1069,7 @@ function scenery(c){
        put('post',point(i,d,.78),.39,1.81,.39,0x283731);
        put('glow',point(i,d,6.86),.62,.92,.62,0xffde95,q.h);
        put('pine',point(i,d,7.56),.62,.61,.62,0x233d34);
-       cypress(point(i+2,d,-.2),6.5+r()*2)
+        if(i%20<5)palmTree(point(i+2,d,-.15),8.2+r()*2.5);else cypress(point(i+2,d,-.2),6.5+r()*2)
      }
    }
  }
@@ -1149,15 +1383,21 @@ function scenery(c){
    }
  }
  const roadMat=new T.MeshStandardMaterial({color:0x626164,roughness:.86,envMapIntensity:.22,side:T.DoubleSide});
- for(const [n,[a,b]] of k.tornanti.entries()){
-   const side=n%2===0?-1:1;
-   board(a-9,side*(P[a-9].wall+1.1),3.19,5.6,'TORNANTE  '+(n+1));
-   for(let i=a;i<=b;i+=2){
-     const x=side*(P[i].wall+.35);
-     box(point(i,x,.44),.73,.8,6.24,0xbca590,P[i].h);
-     put('glow',point(i,x,.93),.87,.17,6.32,(i-a)%4?0xfef1de:0xd43b2a,P[i].h)
-   }
- }
+  for(const [n,[a,b]] of k.tornanti.entries()){
+    const side=n%2===0?-1:1;
+    board(a-9,side*(P[a-9].wall+1.1),3.19,5.6,'TORNANTE  '+(n+1));
+    for(let i=a;i<=b;i+=2){
+      const x=side*(P[i].wall+.35);
+      box(point(i,x,.44),.73,.8,6.24,0xbca590,P[i].h);
+      put('glow',point(i,x,.93),.87,.17,6.32,(i-a)%4?0xfef1de:0xd43b2a,P[i].h);
+      const inn=-side*(P[i].wall+1.65);
+      if((i-a)%4===0){
+        put('plinth',point(i,inn,.95),.9,2.1,7.5,0xc7b398,P[i].h);
+        put('leaves',point(i,inn-side*1.2,2.1),4.2,2.5,5.0,pick(blooms),P[i].h);
+        if((i-a)%8===0)put('agave',point(i,inn-side*.6,2.05),1.5,1.3,1.5,0x5c8d7a,P[i].h);
+      }
+    }
+  }
  const f0=forest[0],f1=forest[1];
  const gate=f0-36;
  panel('ROAD CLOSED AHEAD',16.32,2.7,point(gate,0,7.99),P[gate].h);
@@ -1637,156 +1877,156 @@ function scenery(c){
   gl_FragColor=vec4(c,fade*cover);
   #include <colorspace_fragment>
  }`});stream.forceSinglePass=true;
- // Felsstufen mit horizontaler Schichtung, Einschnitten, nassen Seiten und kleinen Terrassen.
- const rockFace=buffer(),bands=buffer(),pool=buffer();
- for(let level=0;level<3;level++){
-   const [y0,y1,d,u,w]=ledges[level],ext=level===0?67:74;
-   const ledge=(j,h)=>{
-     const x=-ext+2*ext*j/72;
-     const lip=smooth(.42,.89,Math.abs((x-u)/w));
-     const r=1.6*Math.sin(x*.29)+2.1*Math.sin(x*.49+.2)+1.4*Math.cos(x*1.31);
-     const y=mix(y0,y1,h)+(1-h)*lip*(5+r*1.8+9*Math.sin(x*.112)+4*Math.cos(x*.235));
-     return fallPos(x,y,d-3+3*h+lip*(6+3*Math.sin(x*.08))+r*.79+1.1*Math.sin(.31*y+x*.35))
-   };
-   for(let j=0;j<72;j++){
-     const x=-ext+2*ext*j/72,flank=Math.abs((x-u)/w),A=ledge(j,0),B=ledge(j+1,0);
-     for(let row=0;row<8;row++){
-       const a=row/8,b=(row+1)/8;
-       const tone=dry.clone().lerp(wet,1-smooth(.26,.65,flank)).multiplyScalar(.69+.26*fallR()+.21*Math.sin(x*.48)+.09*(row%2));
-       rockFace.quad(ledge(j,a),ledge(j+1,a),ledge(j+1,b),ledge(j,b),tone,.22,-.58,j*.22,-row*.58);
-     }
-     const rear=(l,v)=>fallPos(-ext+2*ext*l/72,v,d-30);
-     rockFace.quad(A,B,rear(j+1,y0+1),rear(j,y0+1),0x6d7354,.23,1.6,j*.23);
-     if(j===0||j===71){
-       const n=j===0?0:72;
-       const pointOnWall=(l,o)=>{
-          const t=l/12,w=o/6,p=ledge(n,t).lerp(rear(n,mix(y0+1,y1-1,t)),w);
-          const swell=Math.sin(pi*w)*Math.sin(pi*t)*(8+2*Math.cos(l*.87)+2*Math.sin(l*.64+o*1.16));
-          return p.addScaledVector(sideV,(n===0?-1:1)*swell)
-       };
-       for(let l=0;l<12;l++)for(let o=0;o<6;o++){
-          const a=pointOnWall(l,o);
-          rockFace.quad(a,pointOnWall(l+1,o),pointOnWall(l+1,o+1),pointOnWall(l,o+1),0xa69783,.58,.55,l*.58,o*.55);
-          if(n&&o%3===2&&l%4===2)put('leaves',a,6,3.8,7,0x577634,l);
-       }
-     }
-     if(flank>.46&&j%3===0){
-        const ht=2+fallR()*7;
-        boulder(A,2.4+fallR()*3,ht,4+fallR()*3,0x787263,fallR(),.3);
-        put('leaves',A.clone().add(new V(0,ht*.71,0)),8,ht*.91,8,pick(greens),fallR());
-        if(j%6===0)tree(A.clone().add(new V(0,ht*.82,0)),7+fallR()*11,1,false);
-        if(j%2===0)cypress(A,11+fallR()*15);
-        for(let l=0;l<2;l++){
-          const p=ledge(j,fallR());boulder(p,3+fallR()*5,4+fallR()*11,5+fallR()*5,pick([0x626357,0x827760,0x696853,0x656457]),.2,.19);
-          put('leaves',p.clone().add(new V(1,5,0)),8,5.6,8,pick(greens),.26)
-        }
-     }
-   }
-   const A=[],U=[],I=[],rows=14,cols=mobile?34:52;
-   for(let a=0;a<=cols;a++){
-     const side=a/cols-.5;
-     for(let b=0;b<=rows;b++){
-       const f=b/rows,spread=side*w*(.94+.14*f*f),x=u+spread+.8*Math.sin(f*3+side*7);
-       const y=y0+.36-(y0-y1+.56)*f*f;
-       const p=fallPos(x,y,d+1.1+f*(10+2*Math.cos(side*14))+1.2*Math.sin(side*37));
-       A.push(p.x,p.y,p.z);U.push(side+.5,f*f);
-       if(a&&b){const i=A.length/3-1;I.push(i-rows-2,i-rows-1,i,i-rows-2,i,i-1)}
-     }
-   }
-   const obj=add(c.geo(A,U,I),stream);obj.name='Cascata '+(level+1);obj.renderOrder=2;drops.push(obj);
-   const v=level===2?76:d+22;
-   pool.quad(fallPos(-54,y1+.84,d-2),fallPos(45,y1+.84,d-2),fallPos(45,y1+.84,v+1),fallPos(-54,y1+.84,v+1),0xffffff,1,1);
- }
- // Ein zusammenhängendes Hochtal. Die Flussmitte führt vom Einschnitt im
- // Hinterland bis zur ersten Fallkante. Seitenhänge laufen bis unter die Wasserlinie.
- // Jede Gitterstelle hat eine gemeinsame Normale und eine eigene Materialmischung.
- function slope(cols,rows,sample,dx,dy){
-   const pos=[],uv=[],faces=[],color=[];
-   for(let j=0;j<=cols;j++)for(let n=0;n<=rows;n++){
-     const a=sample(j,n),id=pos.length/3,step=rows+1;
-     pos.push(a.x,a.y,a.z);
-     uv.push(j*dx+.055*Math.sin(.25*a.y),n*dy+.09*Math.sin(.24*a.z));
-     if(j&&n)faces.push(id-step-1,id-1,id,id-step-1,id,id-step);
-   }
-   const geo=c.geo(pos,uv,faces),normal=geo.attributes.normal;
-   const shade=C(0x000000),stone=C(0xb7aa96);
-   for(let i=0;i<pos.length;i+=3){
-     const x=pos[i],y=pos[i+1],z=pos[i+2];
-     const band=.48*Math.sin(.16*x+.086*y)+.35*Math.cos(.32*z-.12*y)+.17*Math.sin(.49*y+.11*z);
-     const moss=smooth(.08,.84,Math.abs(normal.getY(i/3))+.42*band);
-     shade.setHex(0x6a8242).lerp(stone,1-moss).multiplyScalar(.82+.16*band+.08*Math.sin(y*.34));
-     color.push(shade.r,shade.g,shade.b)
-   }
-   geo.setAttribute('color',new T.Float32BufferAttribute(color,3));
-   const obj=add(geo,cliff);obj.name='Valle · Höhenzug und Schlucht';obj.userData.rvStrip=true;drops.push(obj)
- }
- const river=buffer(),canyonR=rng(41337);
- const bell=(a,b)=>Math.exp(-a*a/(b*b));
- const midline=t=>-8-132*t*t+12*Math.sin(5.2*t)*t;
- const halfBed=t=>34.5-18*t+3.2*Math.sin(10*t);
- const waterY=t=>214.39+9.7*t*t+3.3*t;
- const ridgeCount=mobile?62:86,rowsInland=mobile?23:34;
- function land(j,l){
-   const u=-355+j*427/ridgeCount,t=l/rowsInland;
-   const bed=Math.abs(u-midline(t))-halfBed(t);
-   const side=smooth(-4,35,bed),rim=smooth(-355,-253,u)*(1-smooth(52,72,u));
-   const rise=76*bell(u+37,73)*bell(t-.78,.35)+99*bell(u+166,105)*bell(t-.91,.54)+56*bell(u-39,41)*bell(t-.62,.28);
-   const ridge=14*Math.sin(.046*u+t*4)+7*Math.cos(.132*u-t*5)+3.6*Math.sin(.26*u+17*t)+1.62*Math.sin(.41*u-29*t);
-   const flank=1-(.34+.16*(1-t))*smooth(79+115*t,265+55*t,-u);
-   const y=waterY(t)-2.5+smooth(-4,7,bed)*4+side*(rise+ridge+23*Math.sin(t*2.7)+9);
-   const z=-2.8-(105+12*Math.sin(.022*u)-77*smooth(-31,73,u))*t;
-   return fallPos(u,-7+rim*(y+7)*flank,z);
- }
-   function lower(k,h){
-     const u=-355+427*k/ridgeCount,p=land(k,rowsInland);
-     const v=h/17,w=1.8*Math.sin(.17*u+h)+4.8*Math.sin(u*.08-h*.6);
-     const span=69-45*smooth(-64,52,u);
-     p.addScaledVector(frontV,-span*v-w*Math.sin(pi*v));
-     p.y=mix(p.y,-7,v)+2.4*w*Math.sin(pi*v);
-     return p
-   }
-   const wallPoint=(k,n)=>{
-     const h=n/15,u=-355+427*k/ridgeCount,peak=land(k,0);
-     const max=smooth(-355,-242,u);
-     const shelf=10*Math.sin(.041*u+7*h)+5*Math.cos(.106*u+10*h)+1.5*Math.sin(.26*u-21*h);
-     const z=-2.8+max*h*(37+34*smooth(-67,-193,u)+shelf);
-     return fallPos(u,mix(peak.y,-6,h)+shelf*max*h*(1-h)*2,z)
-   };
- slope(ridgeCount,rowsInland,land,.53,.39);
- slope(ridgeCount,17,lower,.59,1.3);
- slope(ridgeCount,15,wallPoint,.53,1.2);
- for(let j=0;j<ridgeCount;j++){
-   const u=-355+j*427/ridgeCount;
-   for(let l=0;l<rowsInland;l+=2){
-     const a=land(j,l),t=l/rowsInland;
-     if(a.y>172&&Math.abs(u-midline(t))>halfBed(t)+6&&canyonR()<.32){
-       put('leaves',a,9+8*canyonR(),7+5*canyonR(),10+6*canyonR(),0x4e762e,u)
-     }
-   }
-   for(let n=0;n<15;n++){
-     const a=wallPoint(j,n);
-     if(u< -63&&a.y>15&&Math.cos(.081*u+n*1.8)+Math.sin(n*.84+.035*u)>.4&&canyonR()<.34){
-       put('leaves',a,11,8,12,0x55722a,j*.7);
-       if(n%3===0)cypress(a,12+canyonR()*9);
-     }
-   }
- }
- for(let l=0;l<40;l++){
-   function streamBank(step,s){
-     const t=step/40,u=midline(t)+s*halfBed(t);
-     return fallPos(u,waterY(t),1.24-(109+12*Math.sin(.022*u)-77*smooth(-31,73,u))*t)
-   }
-   river.quad(streamBank(l,-1),streamBank(l,1),streamBank(l+1,1),streamBank(l+1,-1),0xffffff,1,.025,0,l/40)
- }
- const sourceMat=new T.ShaderMaterial({uniforms:sprayUniforms,side:T.DoubleSide,vertexShader:fallVertex,fragmentShader:fallFragment+`
- void main(){
-   float a=noiseAt(vec2(v.x*2.7,v.y*3.1+.44*tm));
-   float foam=smoothstep(.57,.84,a+.21*(1.-smoothstep(0.,.26,v.y)));
-   gl_FragColor=vec4(mix(vec3(.015,.245,.31),vec3(.75,.93,.97),foam),1.);
-   #include <colorspace_fragment>
- }`});
- drops.push(river.finish('Fiume · Zulauf',sourceMat));
- const waterfallRock=rockFace.finish('Cascata · Scogliera',cliff);drops.push(waterfallRock);
+  // Geschlossene, realistisch geschichtete Felswände ohne aufploppende Bäume.
+  // Statt einzelner flacher Kacheln bilden durchgehende Gitter weiche Übergänge und scharfe Felskanten.
+  const rockMass=[],bands=buffer(),pool=buffer();
+  function ridgeNoise(a,b){return 1-Math.abs(Math.sin(a)+.55*Math.cos(b))}
+  for(let level=0;level<3;level++){
+    const [y0,y1,d,u,w]=ledges[level],ext=level===0?69:77;
+    const colsF=mobile?48:72,rowsF=mobile?10:14;
+    const ledge=(j,h)=>{
+      const x=-ext+2*ext*j/colsF;
+      const flank=Math.abs((x-u)/w),lip=smooth(.38,.88,flank);
+      const buttress=lip*(7.5+4.2*Math.sin(x*.085+level)+2.6*ridgeNoise(x*.17+level,h*3.8));
+      const crag=1.9*Math.sin(x*.24+level)+1.5*Math.cos(x*.53-h*2.1)+1.1*ridgeNoise(x*.37,h*6.5);
+      const stepShelf=Math.sin(h*pi*4)*.95+Math.sin(h*pi*8)*.38;
+      const y=mix(y0,y1,h)+(1-h)*lip*(5.5+crag*1.4+7.5*Math.sin(x*.105)+3.5*Math.cos(x*.22));
+      const carve=(1-lip)*Math.sin(h*pi)*4.6;
+      const depth=d-3.2+3.6*h-carve+buttress+crag*.75+stepShelf*(.6+lip*.9);
+      return fallPos(x,y,depth)
+    };
+    const pos=[],uv=[],idx=[],col=[];
+    const step=rowsF+1;
+    for(let j=0;j<=colsF;j++){
+      const x=-ext+2*ext*j/colsF,flank=Math.abs((x-u)/w);
+      for(let row=0;row<=rowsF;row++){
+        const h=row/rowsF,p=ledge(j,h),id=pos.length/3;
+        pos.push(p.x,p.y,p.z);
+        uv.push(x*.045+.06*Math.sin(p.y*.18),-p.y*.045+.04*Math.cos(x*.14));
+        const wetMix=1-smooth(.24,.66,flank);
+        const ao=.72+.22*smooth(0,.3,flank)+.14*Math.sin(h*pi*4+x*.16)-.12*(1-h)*wetMix;
+        const tone=C(0xc5b8a3).lerp(C(0x46585c),wetMix*.68).multiplyScalar(clamp(ao,.48,1.14));
+        col.push(tone.r,tone.g,tone.b);
+        if(j&&row)idx.push(id-step-1,id-1,id,id-step-1,id,id-step);
+      }
+    }
+    const capBase=pos.length/3;
+    for(let j=0;j<=colsF;j++){
+      const x=-ext+2*ext*j/colsF,A=ledge(j,0),R=fallPos(x,y0+1.5,d-32);
+      pos.push(A.x,A.y,A.z,R.x,R.y,R.z);
+      uv.push(x*.04,0,x*.04,1.5);
+      const t=C(0x9a937e);col.push(t.r,t.g,t.b,t.r*.88,t.g*.9,t.b*.85);
+      if(j){const k0=capBase+j*2;idx.push(k0-2,k0,k0+1,k0-2,k0+1,k0-1);}
+    }
+    for(const sideEdge of [0,colsF]){
+      const sign=sideEdge===0?-1:1,wSteps=6,lSteps=10;
+      const wallPt=(l,o)=>{
+        const t=l/lSteps,ww=o/wSteps,p=ledge(sideEdge,t).lerp(fallPos(sign*ext,mix(y0+1,y1-1,t),d-32),ww);
+        const swell=Math.sin(pi*ww)*Math.sin(pi*t)*(9+2.4*Math.cos(l*.85)+1.8*Math.sin(l*.62+o*1.2));
+        return p.addScaledVector(sideV,sign*swell);
+      };
+      for(let l=0;l<=lSteps;l++)for(let o=0;o<=wSteps;o++){
+        const p=wallPt(l,o),id=pos.length/3;
+        pos.push(p.x,p.y,p.z);uv.push(l*.32,o*.34);
+        const c0=C(0xb2a590).multiplyScalar(.82+.16*Math.sin(l*.7+o));
+        col.push(c0.r,c0.g,c0.b);
+        if(l&&o)idx.push(id-wSteps-2,id-1,id,id-wSteps-2,id,id-wSteps-1);
+      }
+    }
+    const mCliff=add(c.geo(pos,uv,idx,col),mountainMat);mCliff.name='Cascata · Felswand '+(level+1);rockMass.push(mCliff);
+    const A=[],U=[],I=[],rows=14,cols=mobile?34:52;
+    for(let a=0;a<=cols;a++){
+      const side=a/cols-.5;
+      for(let b=0;b<=rows;b++){
+        const f=b/rows,spread=side*w*(.94+.14*f*f),x=u+spread+.8*Math.sin(f*3+side*7);
+        const y=y0+.36-(y0-y1+.56)*f*f;
+        const p=fallPos(x,y,d+1.1+f*(10+2*Math.cos(side*14))+1.2*Math.sin(side*37));
+        A.push(p.x,p.y,p.z);U.push(side+.5,f*f);
+        if(a&&b){const i=A.length/3-1;I.push(i-rows-2,i-rows-1,i,i-rows-2,i,i-1)}
+      }
+    }
+    const obj=add(c.geo(A,U,I),stream);obj.name='Cascata '+(level+1);obj.renderOrder=2;drops.push(obj);
+    const v=level===2?76:d+22;
+    pool.quad(fallPos(-54,y1+.84,d-2),fallPos(45,y1+.84,d-2),fallPos(45,y1+.84,v+1),fallPos(-54,y1+.84,v+1),0xffffff,1,1);
+  }
+  // Zusammenhängendes Gebirgsmassiv & Hochtal mit geschärften Felsgraten, Schichtstufen
+  // und Höhen-Umgebungsverdeckung. Keine aufploppenden Bäume und kein Chunk-Culling (rvStrip=false).
+  function slope(cols,rows,sample,dx,dy){
+    const pos=[],uv=[],faces=[],color=[];
+    for(let j=0;j<=cols;j++)for(let n=0;n<=rows;n++){
+      const a=sample(j,n),id=pos.length/3,step=rows+1;
+      pos.push(a.x,a.y,a.z);
+      uv.push(j*dx+.04*Math.sin(.16*a.y),n*dy+.06*Math.sin(.15*a.z));
+      if(j&&n)faces.push(id-step-1,id-1,id,id-step-1,id,id-step);
+    }
+    const geo=c.geo(pos,uv,faces),normal=geo.attributes.normal;
+    const shade=C(0x000000),stone=C(0xc8bba7),deep=C(0x6e6a64),sunPeak=C(0xdcd1be);
+    for(let i=0;i<pos.length;i+=3){
+      const x=pos[i],y=pos[i+1],z=pos[i+2],ny=Math.abs(normal.getY(i/3));
+      const strata=.5+.5*Math.sin(.14*y+.04*x+.035*z);
+      const crag=.5+.5*Math.cos(.085*x-.07*z+.19*y);
+      const alt=smooth(15,245,y);
+      shade.copy(deep).lerp(stone,.45+.4*strata).lerp(sunPeak,alt*.32*crag);
+      const ao=clamp(.66+.26*ny+.12*alt+.08*Math.sin(y*.28),.52,1.12);
+      shade.multiplyScalar(ao);
+      color.push(shade.r,shade.g,shade.b)
+    }
+    geo.setAttribute('color',new T.Float32BufferAttribute(color,3));
+    const obj=add(geo,mountainMat);obj.name='Valle · Höhenzug und Schlucht';rockMass.push(obj)
+  }
+  const river=buffer();
+  const bell=(a,b)=>Math.exp(-a*a/(b*b));
+  const midline=t=>-8-132*t*t+12*Math.sin(5.2*t)*t;
+  const halfBed=t=>34.5-18*t+3.2*Math.sin(10*t);
+  const waterY=t=>214.39+9.7*t*t+3.3*t;
+  const ridgeCount=mobile?66:90,rowsInland=mobile?24:36,wallRows=mobile?18:24;
+  function land(j,l){
+    const u=-355+j*427/ridgeCount,t=l/rowsInland;
+    const bed=Math.abs(u-midline(t))-halfBed(t);
+    const side=smooth(-4,34,bed),rim=smooth(-355,-253,u)*(1-smooth(52,72,u));
+    const rise=82*bell(u+37,72)*bell(t-.78,.34)+106*bell(u+166,102)*bell(t-.90,.52)+62*bell(u-39,40)*bell(t-.62,.28);
+    const crags=14*ridgeNoise(.034*u+t*3.1,.078*u-t*4.6)+7.5*Math.sin(.062*u+t*4.5)+4.2*Math.cos(.15*u-t*6.2)+2.1*Math.sin(.31*u+14*t);
+    const flank=1-(.34+.16*(1-t))*smooth(79+115*t,265+55*t,-u);
+    const y=waterY(t)-2.5+smooth(-4,7,bed)*4+side*(rise+crags+20*Math.sin(t*2.7)+7);
+    const z=-2.8-(105+12*Math.sin(.022*u)-77*smooth(-31,73,u))*t;
+    return fallPos(u,-7+rim*(y+7)*flank,z);
+  }
+  function lower(k,h){
+    const u=-355+427*k/ridgeCount,p=land(k,rowsInland);
+    const v=h/17,w=2.1*ridgeNoise(.11*u+h*.6,.06*u-h*.4)+4.2*Math.sin(u*.08-h*.6);
+    const span=69-45*smooth(-64,52,u);
+    p.addScaledVector(frontV,-span*v-w*Math.sin(pi*v));
+    p.y=mix(p.y,-7,v)+2.4*w*Math.sin(pi*v);
+    return p
+  }
+  const wallPoint=(k,n)=>{
+    const h=n/wallRows,u=-355+427*k/ridgeCount,peak=land(k,0);
+    const max=smooth(-355,-242,u);
+    const pillar=11.5*Math.sin(.043*u+3.8*h)+6.2*ridgeNoise(.088*u+h*2.4,.13*u-h*5.1);
+    const terrace=2.8*Math.sin(h*pi*7+.04*u)+1.4*Math.cos(h*pi*13-.09*u);
+    const shelf=pillar+terrace;
+    const z=-2.8+max*h*(38+35*smooth(-67,-193,u)+shelf);
+    return fallPos(u,mix(peak.y,-6,h)+shelf*max*h*(1-h)*1.85,z)
+  };
+  slope(ridgeCount,rowsInland,land,.46,.35);
+  slope(ridgeCount,17,lower,.52,1.15);
+  slope(ridgeCount,wallRows,wallPoint,.46,.85);
+  for(let l=0;l<40;l++){
+    function streamBank(step,s){
+      const t=step/40,u=midline(t)+s*halfBed(t);
+      return fallPos(u,waterY(t),1.24-(109+12*Math.sin(.022*u)-77*smooth(-31,73,u))*t)
+    }
+    river.quad(streamBank(l,-1),streamBank(l,1),streamBank(l+1,1),streamBank(l+1,-1),0xffffff,1,.025,0,l/40)
+  }
+  const sourceMat=new T.ShaderMaterial({uniforms:sprayUniforms,side:T.DoubleSide,vertexShader:fallVertex,fragmentShader:fallFragment+[
+    'void main(){',
+    '  float a=noiseAt(vec2(v.x*2.7,v.y*3.1+.44*tm));',
+    '  float foam=smoothstep(.57,.84,a+.21*(1.-smoothstep(0.,.26,v.y)));',
+    '  gl_FragColor=vec4(mix(vec3(.015,.245,.31),vec3(.75,.93,.97),foam),1.);',
+    '  #include <colorspace_fragment>',
+    '}'
+  ].join('\n')});
+  drops.push(river.finish('Fiume · Zulauf',sourceMat));
  const surface=new T.ShaderMaterial({uniforms:sprayUniforms,side:T.DoubleSide,vertexShader:fallVertex,fragmentShader:fallFragment+`
  void main(){
    float a=noiseAt(vec2(v.x*4.,v.y*2.-tm*.45));
@@ -1955,19 +2195,22 @@ function scenery(c){
    for(const o of pair){o.renderOrder=2;o.visible=false}
    brookParts.push({inlet,pair})
  }
- const center=fallPos(0,111,12);
- function fallsView(pos,idx){
-   const d2=pos.distanceToSquared(center),stage=group.userData.msLoad||0;
-   const range=mobile?610:690,inside=idx>=begin-125&&idx<end+65;
-   const active=(inside||idx<125||idx>end+64)&&d2<range*range;
-   for(const m of bridgeParts)m.visible=idx<60||idx>begin-195;
-   for(const m of drops)m.visible=active;
-   for(const m of mist)m.visible=active&&d2<(stage>=4?260:456)**2;
-   if(active){
-      waterTime.value=clock.value%1024;
-      fadeFall.value=1-smooth(range-170,range,Math.sqrt(d2));
-   }
- }
+  const center=fallPos(0,111,12);
+  function fallsView(pos,idx){
+    const d2=pos.distanceToSquared(center),stage=group.userData.msLoad||0;
+    const rockRange=mobile?980:1150,waterRange=mobile?780:900;
+    const inside=idx>=begin-215&&idx<end+95;
+    const showMass=(inside||idx<165||idx>end+60)&&d2<rockRange*rockRange;
+    const active=showMass&&d2<waterRange*waterRange;
+    for(const m of bridgeParts)m.visible=idx<65||idx>begin-215;
+    for(const m of rockMass)m.visible=showMass;
+    for(const m of drops)m.visible=active;
+    for(const m of mist)m.visible=active&&d2<(stage>=4?280:480)**2;
+    if(active){
+       waterTime.value=clock.value%1024;
+       fadeFall.value=1-smooth(waterRange-220,waterRange,Math.sqrt(d2));
+    }
+  }
  label(0,'R I V I E R A    D E L    S O L E',22.4,1.9,'#ffecb6','#135562');
  label(k.at(17.5),'CENTRO    •    GALLERIA',23.5,2.1,'#ffffff','#19765b');
  flush();
@@ -1975,8 +2218,8 @@ function scenery(c){
  let scene,light,hemi,lastSeen=0,hour=0,skyMesh;
  const evening=C(0xffa254),noon=C(WORLD.sunC),rosy=C(0xffb387),lavender=C(0xffb9a2),cool=C(WORLD.hemi[0]);
  const day=C(0xfff9eb),golden=C(0xffd69a),blue=C(0x546374),indigo=C(0x67485a);
- function setHour(w){
-    hour=w;look.sun[1]=.307-.147*w;
+  function setHour(w){
+     hour=w;shaftHour.value=w;look.sun[1]=.307-.147*w;
     if(skyMesh)skyMesh.userData.dusk.value=w;
     look.high.copy(day).lerp(golden,w);look.deep.copy(blue).lerp(indigo,w);
     look.shadow.set(.95+.122*w,1.01-.063*w,1.075-.12*w)
@@ -1992,7 +2235,7 @@ function scenery(c){
    nearMeshes.push(o)
  }
  group.children.forEach(o=>{
-   if(!o.isMesh||o.isInstancedMesh||o===floor||o===sceneWater||o===shafts||bridgeParts.includes(o)||drops.includes(o)||mist.includes(o))return;
+    if(!o.isMesh||o.isInstancedMesh||o===floor||o===sceneWater||o===shafts||bridgeParts.includes(o)||rockMass.includes(o)||drops.includes(o)||mist.includes(o))return;
    if(o.material===sideMat||o.material===vaultMat)register(o,315);
    if([...signs.values()].includes(o.material))register(o,188)
  });
@@ -2025,8 +2268,10 @@ function scenery(c){
     light.intensity*=(1-.17*hour)*(1-.96*shade);hemi.intensity*=(1-.14*hour)*(1-.62*shade);
     materials.leaves[1].color.setRGB(1-.27*f,1-.26*f,1-.13*f);
     materials.needles[1].color.setRGB(1-.28*f,1-.28*f,1-.15*f);
-    look.solar=(1-g)*(1-q.city*.83)*(1-shade)*(1.23+.07*hour);
-    look.vol=1.35+1.1*f;
+    const forestThird=forest[0]+Math.round(forestSpan/3);
+    const earlyForestLap1=(1-hour)*f*smooth(forestThird+16,forestThird-14,idx);
+    look.solar=(1-g)*(1-q.city*.83)*(1-shade)*(1.23+.07*hour)*(1-earlyForestLap1*.92);
+    look.vol=1.35+1.1*f*(1-earlyForestLap1*.88);
     look.bloom=.061+.075*f-.026*g+.18*shade;
 
     look.mist=.085+.042*f-.059*band(idx,begin,end,30)-.019*vista;
@@ -2036,7 +2281,7 @@ function scenery(c){
     sceneWater.visible=!(f>.95||g>.99);
     fallsView(pos,idx);
  });
- return {free(){marble.dispose();sprayMap.dispose()},bind(s,a,b,r,coat,track){scene=s;light=a;hemi=b;skyMesh=track.sky;s.userData.look=look;coat.sun=look.sun;setHour(0)},phase(){setHour(0)},fordWake(car){
+  return {free(){marble.dispose();sprayMap.dispose();palmTex.dispose();rockTexSet.map.dispose();rockTexSet.normalMap.dispose();rockTexSet.roughnessMap.dispose();mountainMat.dispose()},bind(s,a,b,r,coat,track){scene=s;light=a;hemi=b;skyMesh=track.sky;s.userData.look=look;coat.sun=look.sun;setHour(0)},phase(){setHour(0)},fordWake(car){
    wheel.value.set(car.x,car.y,car.z);heading.value.set(Math.sin(car.phi),Math.cos(car.phi),clamp(car.v/53));
  },timeOfDay(lap){setHour(smooth(.96,1.026,lap))},value:0,names:['Riviera del Sole']};
 }
